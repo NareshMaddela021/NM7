@@ -1,0 +1,928 @@
+{
+ "lesson": "dl-7-3",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A pile of 1,000 rows cut into batches of 32: 31 full batches and a small last one of 8. One pass over all of them is one epoch."
+  },
+  "example": "Meena trains a crop-photo model on 5,000 photos with batch 64: 79 steps per epoch (the last one has 8 photos). 10 epochs means 790 updates.",
+  "name": "Batch size and epochs",
+  "definition": "The batch size is how many rows make one update; an epoch is one pass over all the training rows, ceil(n / batch) updates.",
+  "usedIn": "Every training run: crop-photo CNNs on a GPU with batch 64, UPI fraud models on millions of rows in batches of 256, Telugu speech models with small batches of long clips."
+ },
+ "questions": [
+  {
+   "id": "dl-7-3-q1",
+   "display": "7.3.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Steps per epoch",
+   "prompt": "One line gives n (rows) and batch (the batch size). Print two lines: steps <s>, the number of updates in one epoch (round up: the last batch may be smaller), and last <r>, the number of rows in the last batch.",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "1000 32\n",
+     "out": "steps 32\nlast 8"
+    },
+    {
+     "in": "50 16\n",
+     "out": "steps 4\nlast 2"
+    },
+    {
+     "in": "640 64\n",
+     "out": "steps 10\nlast 64"
+    },
+    {
+     "in": "2322 8\n",
+     "out": "steps 291\nlast 2"
+    },
+    {
+     "in": "4143 64\n",
+     "out": "steps 65\nlast 47"
+    },
+    {
+     "in": "4651 16\n",
+     "out": "steps 291\nlast 11"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "ceil(1000 / 32) = 32 steps; the full batches hold 992 rows, so the last has 8."
+    },
+    {
+     "test": 1,
+     "why": "ceil(50 / 16) = 4 steps; the full batches hold 48 rows, so the last has 2."
+    },
+    {
+     "test": 2,
+     "why": "ceil(640 / 64) = 10 steps; the full batches hold 576 rows, so the last has 64. It divides exactly, so the last batch is full."
+    }
+   ],
+   "hints": {
+    "idea": "A batch of fewer rows still takes one step, so round n / batch up.",
+    "approach": "math.ceil(n / batch); the full batches before the last hold (steps - 1) * batch rows.",
+    "outline": "steps = math.ceil(n / batch); last = n - (steps - 1) * batch; print both."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n and batch as ints.",
+     "steps = math.ceil(n / batch).",
+     "last = n - (steps - 1) * batch.",
+     "Print steps and last."
+    ],
+    "why": "Counting steps tells you how many updates an epoch makes and how long it takes; a tiny last batch gives one extra noisy update. Time O(1)."
+   },
+   "solution": {
+    "python": "import math\nimport numpy as np\n\nn, batch = input().split()\nn, batch = int(n), int(batch)\nsteps = math.ceil(n / batch)\nlast = n - (steps - 1) * batch\nprint(\"steps\", steps)\nprint(\"last\", last)\n"
+   },
+   "starter": {
+    "python": "import math\nimport numpy as np\n\nn, batch = input().split()\nn, batch = int(n), int(batch)\n# steps per epoch (round up) and the rows in the last batch\nprint(\"steps\", n // batch)\nprint(\"last\", batch)\n"
+   },
+   "mistake": {
+    "text": "Using n // batch for the steps.",
+    "why": "That rounds down and forgets the last, smaller batch: 1000 // 32 = 31, but there are 32 batches."
+   }
+  },
+  {
+   "id": "dl-7-3-q2",
+   "display": "7.3.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Total updates",
+   "prompt": "The first line is k; then k lines, each n, batch and epochs. For each line print n batch epochs updates <u>, where u is the total number of updates: steps per epoch (rounded up) times epochs.",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "3\n50 16 10\n1000 1000 5\n1000 10 5\n",
+     "out": "50 16 10 updates 40\n1000 1000 5 updates 5\n1000 10 5 updates 500"
+    },
+    {
+     "in": "2\n2087 8 30\n2532 32 3\n",
+     "out": "2087 8 30 updates 7830\n2532 32 3 updates 240"
+    },
+    {
+     "in": "2\n2803 1 21\n802 8 18\n",
+     "out": "2803 1 21 updates 58863\n802 8 18 updates 1818"
+    },
+    {
+     "in": "2\n1818 32 25\n2015 128 18\n",
+     "out": "1818 32 25 updates 1425\n2015 128 18 updates 288"
+    },
+    {
+     "in": "2\n1452 16 7\n248 32 4\n",
+     "out": "1452 16 7 updates 637\n248 32 4 updates 32"
+    },
+    {
+     "in": "3\n1628 1 22\n2964 1 12\n1701 8 11\n",
+     "out": "1628 1 22 updates 35816\n2964 1 12 updates 35568\n1701 8 11 updates 2343"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each line: ceil(n / batch) steps per epoch times epochs. 50 16 10 updates 40; 1000 1000 5 updates 5; 1000 10 5 updates 500."
+    },
+    {
+     "test": 1,
+     "why": "Each line: ceil(n / batch) steps per epoch times epochs. 2087 8 30 updates 7830; 2532 32 3 updates 240."
+    },
+    {
+     "test": 2,
+     "why": "Each line: ceil(n / batch) steps per epoch times epochs. 2803 1 21 updates 58863; 802 8 18 updates 1818."
+    }
+   ],
+   "hints": {
+    "idea": "Updates = ceil(n / batch) x epochs.",
+    "approach": "Read each line with map(int, input().split()) in a loop of k.",
+    "outline": "for each line: per_epoch = math.ceil(n / batch); print(n, batch, epochs, updates, per_epoch * epochs)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read k.",
+     "Loop k times and read n, batch and epochs.",
+     "per_epoch = math.ceil(n / batch).",
+     "Print the three numbers, the word updates and per_epoch * epochs."
+    ],
+    "why": "The number of updates, not epochs alone, says how much the weights moved. Full batch for 5 epochs is 5 updates; batch 10 on 1000 rows for 5 epochs is 500. Time O(k)."
+   },
+   "solution": {
+    "python": "import math\nimport numpy as np\n\nk = int(input())\nfor _ in range(k):\n    n, batch, epochs = map(int, input().split())\n    per_epoch = math.ceil(n / batch)\n    print(n, batch, epochs, \"updates\", per_epoch * epochs)\n"
+   },
+   "starter": {
+    "python": "import math\nimport numpy as np\n\nk = int(input())\nfor _ in range(k):\n    n, batch, epochs = map(int, input().split())\n    # updates = steps per epoch times epochs\n    print(n, batch, epochs, \"updates\", n * epochs)\n"
+   },
+   "mistake": {
+    "text": "Multiplying n by epochs.",
+    "why": "That is the number of rows seen, not the number of updates; divide by the batch size (rounded up) first."
+   }
+  },
+  {
+   "id": "dl-7-3-q3",
+   "display": "7.3.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Cut the rows into batches",
+   "prompt": "The first line is the batch size; the second line a list of values (one per row, like prices). Cut the values into batches in order: rows 0 to batch - 1, then the next batch, and so on; the last batch may be smaller. Print one line per batch: its size and its mean with exactly 2 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "4\n36.2 49.1 97.5 119 117.6 104.2 110 62.1 102.7 73.2\n",
+     "out": "4 75.45\n4 98.48\n2 87.95"
+    },
+    {
+     "in": "4\n34.1 77.8 118.2 61.9 63 108.7 120.1 76.1 99.9 85.4\n",
+     "out": "4 73.00\n4 91.97\n2 92.65"
+    },
+    {
+     "in": "4\n42.8 98.5 117.7 105.4 87.4 55.4 127.1 22.4 91.5 38.8\n",
+     "out": "4 91.10\n4 73.07\n2 65.15"
+    },
+    {
+     "in": "3\n118.8 84.3 126.1 70.9 77.7 27.2 35.1\n",
+     "out": "3 109.73\n3 58.60\n1 35.10"
+    },
+    {
+     "in": "2\n106.3 107.1 63.2 123.5 28.8 77 49.4 38.4 60 100.6 35.7 90.5\n",
+     "out": "2 106.70\n2 93.35\n2 52.90\n2 43.90\n2 80.30\n2 63.10"
+    },
+    {
+     "in": "5\n78.7 106.7 98.9 86.2 105.2 33.6 63.1 61.4 38.6 85.5 57.6\n",
+     "out": "5 95.14\n5 56.44\n1 57.60"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Slices of 4 in order, the last one smaller: 4 75.45; 4 98.48; 2 87.95."
+    },
+    {
+     "test": 1,
+     "why": "Slices of 4 in order, the last one smaller: 4 73.00; 4 91.97; 2 92.65."
+    },
+    {
+     "test": 2,
+     "why": "Slices of 4 in order, the last one smaller: 4 91.10; 4 73.07; 2 65.15."
+    }
+   ],
+   "hints": {
+    "idea": "range(0, n, batch) gives the first row of each batch.",
+    "approach": "values[s:s + batch] is one batch; slicing past the end just stops at the end.",
+    "outline": "for s in range(0, len(values), batch): part = values[s:s + batch]; print(len(part), mean)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the batch size and the values into a numpy array.",
+     "Loop s over range(0, len(values), batch).",
+     "part = values[s:s + batch].",
+     "Print len(part) and part.mean() with 2 decimals."
+    ],
+    "why": "Slicing with range(0, n, batch) is how numpy makes mini-batches; each batch's mean differs from the overall mean, which is where batch noise comes from. Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nbatch = int(input())\nvalues = np.array([float(v) for v in input().split()])\nfor s in range(0, len(values), batch):\n    part = values[s:s + batch]\n    print(len(part), f\"{part.mean():.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nbatch = int(input())\nvalues = np.array([float(v) for v in input().split()])\n# cut values into batches in order; print each batch's size and mean\nprint(len(values), f\"{values.mean():.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Looping range(len(values) // batch), so the last short batch is lost.",
+    "why": "Use range(0, len(values), batch): its last start gives the smaller final batch."
+   }
+  },
+  {
+   "id": "dl-7-3-q4",
+   "display": "7.3.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "One batch's gradient",
+   "prompt": "The first line has x values and the second line y values (the same count): areas in 1000 sq ft and prices in 100 lakh. The third line gives w, start and batch.\nFor the model price = w * x, the MSE gradient is 2 * mean((w * x - y) * x). Print full <g> for all rows and batch <g> for only the rows start to start + batch - 1, each with exactly 4 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.0001,
+   "tests": [
+    {
+     "in": "1.39 0.69 1.36 1.4 1.64 0.63 1.2 1.32\n0.84 0.45 0.82 0.89 1.04 0.43 0.76 0.9\n0.2 3 4\n",
+     "out": "full -1.3546\nbatch -1.4186"
+    },
+    {
+     "in": "1.64 1.21 0.69 1.34 1.03 1.82 1.23\n1 0.73 0.42 0.89 0.74 1.16 0.71\n0.2 1 3\n",
+     "out": "full -1.5115\nbatch -1.0790"
+    },
+    {
+     "in": "0.72 1.27 1.76 1.29 0.82 1.46 1.2 0.85 1.8 0.72\n0.49 0.85 1.1 0.87 0.62 0.88 0.69 0.58 1.03 0.57\n0.8 2 2\n",
+     "out": "full 0.5250\nbatch 0.7511"
+    },
+    {
+     "in": "0.69 0.76 1.77 1.46 1.45 1.17 0.79\n0.41 0.45 1.01 0.91 0.95 0.82 0.6\n0.5 1 2\n",
+     "out": "full -0.3844\nbatch -0.2745"
+    },
+    {
+     "in": "1.92 0.84 0.61 1.79 0.86 1.68 1.18 1.17 1.09 1.81\n1.11 0.49 0.45 1.11 0.58 1.09 0.79 0.81 0.69 1.03\n0.2 1 4\n",
+     "out": "full -1.5759\nbatch -1.0838"
+    },
+    {
+     "in": "0.87 1.93 1.85 1.49 0.65 1.66\n0.58 1.24 1.08 0.95 0.49 0.99\n0.2 1 3\n",
+     "out": "full -1.8709\nbatch -2.6221"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The full gradient averages over every row; the batch one only over rows 3 to 6, so it is a noisy guess of it: full -1.3546, batch -1.4186."
+    },
+    {
+     "test": 1,
+     "why": "The full gradient averages over every row; the batch one only over rows 1 to 3, so it is a noisy guess of it: full -1.5115, batch -1.0790."
+    },
+    {
+     "test": 2,
+     "why": "The full gradient averages over every row; the batch one only over rows 2 to 3, so it is a noisy guess of it: full 0.5250, batch 0.7511."
+    }
+   ],
+   "hints": {
+    "idea": "A batch gradient is the same formula, using only the batch's rows.",
+    "approach": "x[start:start + batch] and y[start:start + batch] pick the batch.",
+    "outline": "full = 2 * np.mean((w * x - y) * x); xb, yb by slicing; part = the same on xb, yb; print both."
+   },
+   "tutorial": {
+    "steps": [
+     "Read x, y, then w, start and batch.",
+     "full = 2 * np.mean((w * x - y) * x).",
+     "Slice xb and yb with the same start and batch.",
+     "part = 2 * np.mean((w * xb - yb) * xb); print both with 4 decimals."
+    ],
+    "why": "Each mini-batch step uses a gradient like the batch one: close to the full gradient but not equal. Over many steps the errors average out. Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nx = np.array([float(v) for v in input().split()])\ny = np.array([float(v) for v in input().split()])\nw, start, batch = input().split()\nw, start, batch = float(w), int(start), int(batch)\nxb, yb = x[start:start + batch], y[start:start + batch]\nfull = 2 * np.mean((w * x - y) * x)\npart = 2 * np.mean((w * xb - yb) * xb)\nprint(f\"full {full:.4f}\")\nprint(f\"batch {part:.4f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nx = np.array([float(v) for v in input().split()])\ny = np.array([float(v) for v in input().split()])\nw, start, batch = input().split()\nw, start, batch = float(w), int(start), int(batch)\nfull = 2 * np.mean((w * x - y) * x)\n# the same gradient on the rows start to start + batch only\nprint(f\"full {full:.4f}\")\nprint(f\"batch {full:.4f}\")\n"
+   },
+   "mistake": {
+    "text": "Slicing x and y with different ranges.",
+    "why": "A row's x and y must stay together: use the same start and batch for both."
+   }
+  },
+  {
+   "id": "dl-7-3-q5",
+   "display": "7.3.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Shuffled batches with drop_last",
+   "prompt": "One line gives n, batch and epochs. Shuffle as in 5.5: rng = np.random.default_rng(0) made once, and every epoch order = rng.permutation(n). Now keep only full batches, like DataLoader(..., drop_last=True): the last n % batch row numbers of that epoch's order are left out. Print epoch <e> left out <rows> for each epoch (from 0), with the row numbers sorted and separated by spaces. Then print updates <u> (full batches over all epochs) and never seen <rows>: the rows left out in every epoch, sorted, or none.",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "10 4 2\n",
+     "out": "epoch 0 left out 1 8\nepoch 1 left out 1 5\nupdates 4\nnever seen 1"
+    },
+    {
+     "in": "13 3 1\n",
+     "out": "epoch 0 left out 1\nupdates 4\nnever seen 1"
+    },
+    {
+     "in": "7 2 2\n",
+     "out": "epoch 0 left out 1\nepoch 1 left out 3\nupdates 6\nnever seen none"
+    },
+    {
+     "in": "10 3 2\n",
+     "out": "epoch 0 left out 1\nepoch 1 left out 1\nupdates 6\nnever seen 1"
+    },
+    {
+     "in": "14 4 3\n",
+     "out": "epoch 0 left out 1 8\nepoch 1 left out 0 3\nepoch 2 left out 10 11\nupdates 9\nnever seen none"
+    },
+    {
+     "in": "7 3 3\n",
+     "out": "epoch 0 left out 1\nepoch 1 left out 3\nepoch 2 left out 5\nupdates 6\nnever seen none"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each epoch rng.permutation(10) as in 5.5; 10 // 4 = 2 full batches, so the last 2 of that order are left out: epoch 0 left out 1 8; epoch 1 left out 1 5; updates 4; never seen 1."
+    },
+    {
+     "test": 1,
+     "why": "Each epoch rng.permutation(13) as in 5.5; 13 // 3 = 4 full batches, so the last 1 of that order are left out: epoch 0 left out 1; updates 4; never seen 1."
+    },
+    {
+     "test": 2,
+     "why": "Each epoch rng.permutation(7) as in 5.5; 7 // 2 = 3 full batches, so the last 1 of that order are left out: epoch 0 left out 1; epoch 1 left out 3; updates 6; never seen none."
+    }
+   ],
+   "hints": {
+    "idea": "The shuffle is 5.5's; drop_last only decides which rows are cut off: the end of this epoch's order.",
+    "approach": "full = n // batch full batches, so order[full * batch:] is left out. Keep a set of the rows left out every epoch and shrink it with &=.",
+    "outline": "rng; full; never = set(range(n)); for epoch: order; left = sorted(order[full * batch:]); never &= set(left); print; then updates and never seen."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n, batch and epochs; make the rng once; full = n // batch.",
+     "Each epoch: order = rng.permutation(n) and left = the sorted row numbers in order[full * batch:].",
+     "Shrink the set of never-seen rows with never &= set(left) and print the epoch line.",
+     "Print updates = full * epochs, then the never-seen rows or none."
+    ],
+    "why": "drop_last=True keeps every step the same size. Because 5.5's shuffle gives a new order every epoch, different rows are left out each time, so after a few epochs almost every row has been seen. Without the shuffle the same last rows would be skipped in every epoch, never learned. Time O(n * epochs)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn, batch, epochs = map(int, input().split())\nrng = np.random.default_rng(0)\nfull = n // batch\nnever = set(range(n))\nfor epoch in range(epochs):\n    order = rng.permutation(n)\n    left = sorted(int(i) for i in order[full * batch:])\n    never &= set(left)\n    print(\"epoch\", epoch, \"left out\", \" \".join(str(i) for i in left) if left else \"none\")\nprint(\"updates\", full * epochs)\nprint(\"never seen\", \" \".join(str(i) for i in sorted(never)) if never else \"none\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn, batch, epochs = map(int, input().split())\nrng = np.random.default_rng(0)\nfull = n // batch\nnever = set(range(n))\nfor epoch in range(epochs):\n    order = np.arange(n)          # shuffle as in 5.5: rng.permutation(n) every epoch\n    left = sorted(int(i) for i in order[full * batch:])\n    never &= set(left)\n    print(\"epoch\", epoch, \"left out\", \" \".join(str(i) for i in left) if left else \"none\")\nprint(\"updates\", full * epochs)\nprint(\"never seen\", \" \".join(str(i) for i in sorted(never)) if never else \"none\")\n"
+   },
+   "mistake": {
+    "text": "Cutting the batches from np.arange(n) with no shuffle and drop_last on.",
+    "why": "Then the same last n % batch rows are left out in every epoch and the model never sees them. Shuffle every epoch, as in 5.5."
+   }
+  },
+  {
+   "id": "dl-7-3-q6",
+   "display": "7.3.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "How noisy is a batch gradient?",
+   "prompt": "The first line has x values and the second line y values (the same count): areas in 1000 sq ft and prices in 100 lakh. The third line gives w, batch and draws.\nFor price = w * x the gradient is 2 * mean((w * x - y) * x). With rng = np.random.default_rng(0), draw draws random batches, each idx = rng.choice(len(x), batch, replace=False), and work out the gradient on each. Print full <g> (all rows), mean <m> and std <s> of the batch gradients (np.std), each with exactly 3 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "1.82 1.96 1.26 1.74 1.15 1.16 1.34 1 1.58 1.82 1.84 1.29 0.92\n1.07 1.23 0.81 1.1 0.72 0.8 0.85 0.6 1.04 1.13 1.1 0.84 0.57\n0.2 5 100\n",
+     "out": "full -1.897\nmean -1.891\nstd 0.307"
+    },
+    {
+     "in": "0.96 1.21 0.7 1.42 1.11 1.21 1.48 1.84 1.48 1.68 0.81 2 1.89\n0.58 0.71 0.48 0.86 0.68 0.84 0.85 1.05 0.89 1.03 0.55 1.16 1.17\n0.4 6 100\n",
+     "out": "full -0.830\nmean -0.838\nstd 0.126"
+    },
+    {
+     "in": "1.01 0.92 1.37 1.87 1.19 1.17 1.15 0.65 0.83 1.29 0.68 0.82 1.32 1.4 0.61\n0.73 0.61 0.8 1.09 0.79 0.66 0.69 0.45 0.61 0.86 0.49 0.62 0.79 0.92 0.41\n0 4 200\n",
+     "out": "full -1.636\nmean -1.622\nstd 0.376"
+    },
+    {
+     "in": "1.55 1.23 1.46 1.86 1.74 1.4 1.99 1.15 1.22 0.9 1.77 0.66 1.42 1.45 1.17 1.83\n0.94 0.77 0.84 1.18 1.08 0.9 1.23 0.81 0.71 0.56 1.12 0.45 0.81 0.96 0.72 1.07\n0 4 300\n",
+     "out": "full -2.667\nmean -2.662\nstd 0.500"
+    },
+    {
+     "in": "1.68 1.74 1.33 1.8 1.26 1.28 0.97 0.68 1.44 1.49 1.57 1.84 1.44 0.85\n1.04 1 0.8 1.09 0.73 0.73 0.64 0.52 0.97 0.91 1.03 1.15 0.82 0.55\n0 3 300\n",
+     "out": "full -2.497\nmean -2.440\nstd 0.551"
+    },
+    {
+     "in": "1.33 1.78 1.15 0.79 1.69 1.28 1.4 1 1.96 1.04 1.92 0.7 1.01 0.76\n0.81 1.05 0.77 0.53 0.97 0.86 0.8 0.71 1.13 0.69 1.21 0.53 0.69 0.47\n0.2 5 300\n",
+     "out": "full -1.499\nmean -1.509\nstd 0.302"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Random batches of 5 rows: their gradients average close to the full gradient, and std shows how much one batch can be off: full -1.897, mean -1.891, std 0.307."
+    },
+    {
+     "test": 1,
+     "why": "Random batches of 6 rows: their gradients average close to the full gradient, and std shows how much one batch can be off: full -0.830, mean -0.838, std 0.126."
+    },
+    {
+     "test": 2,
+     "why": "Random batches of 4 rows: their gradients average close to the full gradient, and std shows how much one batch can be off: full -1.636, mean -1.622, std 0.376."
+    }
+   ],
+   "hints": {
+    "idea": "The batch gradients scatter around the full one; np.std measures how far.",
+    "approach": "Draw the batches in a loop with rng.choice and keep each gradient in a list.",
+    "outline": "full; grads = []; for k in range(draws): idx = rng.choice(...); grads.append(...); print full, np.mean, np.std."
+   },
+   "tutorial": {
+    "steps": [
+     "Read x, y, w, batch and draws; make the rng.",
+     "full = the gradient on all rows.",
+     "In a loop: idx = rng.choice(len(x), batch, replace=False), then the gradient on x[idx], y[idx].",
+     "Print full, the mean and the std of the list, 3 decimals each."
+    ],
+    "why": "The mean of many batch gradients is close to the full gradient (the batch gradient is a fair guess), and the std shrinks as the batch grows, about like 1 / sqrt(batch). Time O(draws * batch)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nx = np.array([float(v) for v in input().split()])\ny = np.array([float(v) for v in input().split()])\nw, batch, draws = input().split()\nw, batch, draws = float(w), int(batch), int(draws)\nrng = np.random.default_rng(0)\nfull = 2 * np.mean((w * x - y) * x)\ngrads = []\nfor k in range(draws):\n    idx = rng.choice(len(x), batch, replace=False)\n    grads.append(2 * np.mean((w * x[idx] - y[idx]) * x[idx]))\nprint(f\"full {full:.3f}\")\nprint(f\"mean {np.mean(grads):.3f}\")\nprint(f\"std {np.std(grads):.3f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nx = np.array([float(v) for v in input().split()])\ny = np.array([float(v) for v in input().split()])\nw, batch, draws = input().split()\nw, batch, draws = float(w), int(batch), int(draws)\nrng = np.random.default_rng(0)\nfull = 2 * np.mean((w * x - y) * x)\n# draws random batches with rng.choice(len(x), batch, replace=False); their gradients' mean and std\nprint(f\"full {full:.3f}\")\nprint(f\"mean {full:.3f}\")\nprint(f\"std {0:.3f}\")\n"
+   },
+   "mistake": {
+    "text": "Drawing with replacement, so one row can appear twice in a batch.",
+    "why": "Use replace=False: a mini-batch holds different rows."
+   }
+  },
+  {
+   "id": "dl-7-3-q7",
+   "display": "7.3.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Mini-batch training, epoch by epoch",
+   "prompt": "The first line has x values and the second line y values (the same count): areas in 1000 sq ft and prices in 100 lakh. The third line gives lr, batch and epochs.\nTrain price = w * x + b from w = b = 0 with mini-batches in order (no shuffle): for each batch rows s to s + batch - 1, err = w * xb + b - yb, w = w - lr * 2 * mean(err * xb), b = b - lr * 2 * mean(err) (both from the old w, b). After each epoch print the epoch (from 1) and the MSE on all rows with exactly 4 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.0001,
+   "tests": [
+    {
+     "in": "1.91 1.58 1.62 1.35 1.25 0.73 1.91 1.68\n1.09 1.01 1.05 0.92 0.76 0.47 1.07 0.97\n0.05 3 5\n",
+     "out": "1 0.0738\n2 0.0104\n3 0.0048\n4 0.0041\n5 0.0040"
+    },
+    {
+     "in": "0.62 1.64 1.77 0.69 1.1 1.85 1.44 0.78\n0.5 1.08 1.02 0.5 0.69 1.17 0.87 0.46\n0.2 2 3\n",
+     "out": "1 0.0114\n2 0.0099\n3 0.0087"
+    },
+    {
+     "in": "0.85 0.86 1.18 0.85 1.96 0.98 1.25 1.06 1.83 1.2\n0.49 0.65 0.76 0.62 1.1 0.71 0.71 0.76 1.16 0.69\n0.2 2 5\n",
+     "out": "1 0.0122\n2 0.0105\n3 0.0092\n4 0.0082\n5 0.0074"
+    },
+    {
+     "in": "0.68 1.57 0.79 1.27 1.87 1.16 0.71 1.19 1.65\n0.43 0.99 0.61 0.82 1.06 0.78 0.51 0.7 1.07\n0.05 4 3\n",
+     "out": "1 0.0738\n2 0.0095\n3 0.0049"
+    },
+    {
+     "in": "1.45 1.4 1.35 0.92 1.1 1.56 1.33\n0.95 0.8 0.88 0.56 0.75 0.91 0.81\n0.2 2 3\n",
+     "out": "1 0.0031\n2 0.0031\n3 0.0031"
+    },
+    {
+     "in": "0.81 0.68 1.09 1.78 1.54 1.01 1.06 1.44 0.87 1.52\n0.48 0.44 0.66 1.03 0.99 0.63 0.64 0.9 0.65 0.95\n0.05 3 4\n",
+     "out": "1 0.0476\n2 0.0076\n3 0.0059\n4 0.0061"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Batches of 3 rows in order, one update each; after each epoch the MSE on all rows: 1 0.0738; 2 0.0104; 3 0.0048; 4 0.0041; 5 0.0040."
+    },
+    {
+     "test": 1,
+     "why": "Batches of 2 rows in order, one update each; after each epoch the MSE on all rows: 1 0.0114; 2 0.0099; 3 0.0087."
+    },
+    {
+     "test": 2,
+     "why": "Batches of 2 rows in order, one update each; after each epoch the MSE on all rows: 1 0.0122; 2 0.0105; 3 0.0092; 4 0.0082; 5 0.0074."
+    }
+   ],
+   "hints": {
+    "idea": "Two loops: epochs outside, batches inside. The loss is measured on all rows after each epoch.",
+    "approach": "Update w and b together in one line so both use the old values.",
+    "outline": "for epoch: for s in range(0, n, batch): slice; err; w, b = ...; print epoch and mean((w * x + b - y) ** 2)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read x, y and lr, batch, epochs; set w = b = 0.",
+     "Loop epoch from 1 to epochs.",
+     "Inside, loop s over range(0, len(x), batch) and update w and b on the batch.",
+     "After the inner loop print the epoch and the full MSE with 4 decimals."
+    ],
+    "why": "This is the numpy form of the PyTorch training loop with a DataLoader: an outer loop over epochs and an inner loop over batches, each batch one update. Time O(epochs * n)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nx = np.array([float(v) for v in input().split()])\ny = np.array([float(v) for v in input().split()])\nlr, batch, epochs = input().split()\nlr, batch, epochs = float(lr), int(batch), int(epochs)\nw, b = 0.0, 0.0\nfor epoch in range(1, epochs + 1):\n    for s in range(0, len(x), batch):\n        xb, yb = x[s:s + batch], y[s:s + batch]\n        err = w * xb + b - yb\n        w, b = w - lr * 2 * np.mean(err * xb), b - lr * 2 * np.mean(err)\n    print(epoch, f\"{np.mean((w * x + b - y) ** 2):.4f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nx = np.array([float(v) for v in input().split()])\ny = np.array([float(v) for v in input().split()])\nlr, batch, epochs = input().split()\nlr, batch, epochs = float(lr), int(batch), int(epochs)\nw, b = 0.0, 0.0\nfor epoch in range(1, epochs + 1):\n    # one update per batch, in order, then the loss on all rows\n    print(epoch, f\"{np.mean((w * x + b - y) ** 2):.4f}\")\n"
+   },
+   "mistake": {
+    "text": "Updating w first and then using the new w for b.",
+    "why": "Work out both gradients from the same old w and b: w, b = w - ..., b - ... in one line."
+   }
+  },
+  {
+   "id": "dl-7-3-q8",
+   "display": "7.3.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Same epochs, different batch sizes",
+   "prompt": "The first line has x values and the second line y values (the same count): areas in 1000 sq ft and prices in 100 lakh. The third line gives lr and epochs; the fourth a list of batch sizes.\nFor each batch size train price = w * x + b from w = b = 0 for the same number of epochs with mini-batches in order (one update per batch, the update as in the last problem). Print batch <size> updates <u> loss <L>: the number of updates and the final MSE on all rows with exactly 4 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.0001,
+   "tests": [
+    {
+     "in": "1.1 0.71 0.81 1.84 1.06 1.89 1.14 1.62 1.35\n0.69 0.57 0.56 1.04 0.65 1.08 0.69 1.01 0.81\n0.05 4\n4 3 2\n",
+     "out": "batch 4 updates 12 loss 0.0024\nbatch 3 updates 12 loss 0.0022\nbatch 2 updates 20 loss 0.0020"
+    },
+    {
+     "in": "1.5 1.42 0.8 1.87 1.52 0.72 1.3 0.68\n0.92 0.81 0.61 1.1 0.87 0.42 0.88 0.48\n0.05 2\n8 3 1\n",
+     "out": "batch 8 updates 2 loss 0.1914\nbatch 3 updates 6 loss 0.0231\nbatch 1 updates 16 loss 0.0050"
+    },
+    {
+     "in": "0.93 1.09 1.5 0.69 0.64 1.02 0.82 1.5 1.27 1.24\n0.67 0.66 0.96 0.42 0.52 0.67 0.63 0.98 0.86 0.83\n0.05 2\n10 4 3\n",
+     "out": "batch 10 updates 2 loss 0.2075\nbatch 4 updates 6 loss 0.0270\nbatch 3 updates 8 loss 0.0122"
+    },
+    {
+     "in": "1.72 1.86 0.73 1.06 1.81 1.85 1.62 1.35 1.72\n1.1 1.08 0.51 0.65 1.08 1.16 1.05 0.88 1.11\n0.05 4\n9 3 1\n",
+     "out": "batch 9 updates 4 loss 0.0372\nbatch 3 updates 12 loss 0.0034\nbatch 1 updates 36 loss 0.0036"
+    },
+    {
+     "in": "1.12 1.37 0.93 1.45 1.47 1.53 1.46 1.55\n0.76 0.79 0.68 0.92 0.92 0.96 0.84 1.02\n0.1 3\n8 6 2\n",
+     "out": "batch 8 updates 3 loss 0.0066\nbatch 6 updates 6 loss 0.0022\nbatch 2 updates 12 loss 0.0023"
+    },
+    {
+     "in": "1.1 1.11 1.1 1.99 1.22 0.71 1.86 0.95 1.79 1.49\n0.77 0.77 0.66 1.23 0.83 0.5 1.16 0.56 1.05 0.94\n0.05 3\n4 3 2\n",
+     "out": "batch 4 updates 9 loss 0.0062\nbatch 3 updates 12 loss 0.0053\nbatch 2 updates 15 loss 0.0051"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Same data, same lr, same 4 epochs; smaller batches make more updates: batch 4 updates 12 loss 0.0024; batch 3 updates 12 loss 0.0022; batch 2 updates 20 loss 0.0020."
+    },
+    {
+     "test": 1,
+     "why": "Same data, same lr, same 2 epochs; smaller batches make more updates: batch 8 updates 2 loss 0.1914; batch 3 updates 6 loss 0.0231; batch 1 updates 16 loss 0.0050."
+    },
+    {
+     "test": 2,
+     "why": "Same data, same lr, same 2 epochs; smaller batches make more updates: batch 10 updates 2 loss 0.2075; batch 4 updates 6 loss 0.0270; batch 3 updates 8 loss 0.0122."
+    }
+   ],
+   "hints": {
+    "idea": "Count an update every time the weights change.",
+    "approach": "Wrap the training of the last problem in a loop over the batch sizes, resetting w, b and the counter each time.",
+    "outline": "for batch in sizes: w = b = 0; updates = 0; epochs x batches: update, updates += 1; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read x, y, lr, epochs and the list of sizes.",
+     "For each size reset w, b and updates to 0.",
+     "Train for the epochs with batches in order, adding 1 to updates per batch.",
+     "Print the size, the updates and the final MSE."
+    ],
+    "why": "With the same epochs, a smaller batch makes more updates and usually gets lower in the same passes over the data, but each update is noisier and slower on a GPU. Counting updates keeps the comparison honest. Time O(len(sizes) * epochs * n)."
+   },
+   "solution": {
+    "python": "import math\nimport numpy as np\n\nx = np.array([float(v) for v in input().split()])\ny = np.array([float(v) for v in input().split()])\nlr, epochs = input().split()\nlr, epochs = float(lr), int(epochs)\nsizes = [int(v) for v in input().split()]\nfor batch in sizes:\n    w, b, updates = 0.0, 0.0, 0\n    for epoch in range(epochs):\n        for s in range(0, len(x), batch):\n            xb, yb = x[s:s + batch], y[s:s + batch]\n            err = w * xb + b - yb\n            w, b = w - lr * 2 * np.mean(err * xb), b - lr * 2 * np.mean(err)\n            updates += 1\n    print(\"batch\", batch, \"updates\", updates, f\"loss {np.mean((w * x + b - y) ** 2):.4f}\")\n"
+   },
+   "starter": {
+    "python": "import math\nimport numpy as np\n\nx = np.array([float(v) for v in input().split()])\ny = np.array([float(v) for v in input().split()])\nlr, epochs = input().split()\nlr, epochs = float(lr), int(epochs)\nsizes = [int(v) for v in input().split()]\n# for every batch size: train from 0 for the same epochs, count the updates, print the final loss\nfor batch in sizes:\n    print(\"batch\", batch, \"updates\", 0, f\"loss {np.mean(y ** 2):.4f}\")\n"
+   },
+   "mistake": {
+    "text": "Not resetting w and b between batch sizes.",
+    "why": "Each size must start from w = b = 0, or it continues the previous training."
+   }
+  },
+  {
+   "id": "dl-7-3-q9",
+   "display": "7.3.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Shuffled mini-batches on flat prices",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Use x = area_sqft / 1000 and y = price_lakh / 100. The input line is lr, batch and epochs.\nTrain y = w * x + b from w = b = 0 with shuffled mini-batches: rng = np.random.default_rng(0) made once; every epoch order = rng.permutation(n), batches order[s:s + batch] for s in range(0, n, batch), and for each batch the MSE update (w and b from the old values). After each epoch print the epoch (from 1) and the RMSE on all rows in lakh, sqrt(MSE) * 100, with exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1500,3,5,Lake View,85.4\n1630,3,5,Station Road,99.4\n1980,4,10,Mango Garden,119.9\n610,1,25,Mango Garden,26.3\n1460,3,0,Station Road,84.7\n1460,3,21,Lake View,77.0\n1640,4,15,Lake View,99.1\n1290,3,9,Kaveri Nagar,77.8\n840,2,4,Kaveri Nagar,61.1\n650,2,15,Mango Garden,33.0\n1420,4,1,Kaveri Nagar,90.0\n1710,4,18,Station Road,97.7\n"
+   },
+   "tests": [
+    {
+     "in": "0.05 4 5\n",
+     "out": "1 30.79\n2 14.70\n3 11.14\n4 10.61\n5 10.44",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1500,3,5,Lake View,85.4\n1630,3,5,Station Road,99.4\n1980,4,10,Mango Garden,119.9\n610,1,25,Mango Garden,26.3\n1460,3,0,Station Road,84.7\n1460,3,21,Lake View,77.0\n1640,4,15,Lake View,99.1\n1290,3,9,Kaveri Nagar,77.8\n840,2,4,Kaveri Nagar,61.1\n650,2,15,Mango Garden,33.0\n1420,4,1,Kaveri Nagar,90.0\n1710,4,18,Station Road,97.7\n"
+     }
+    },
+    {
+     "in": "0.1 5 4\n",
+     "out": "1 11.66\n2 10.83\n3 10.59\n4 9.98",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n610,2,12,Station Road,25.4\n1340,2,4,Kaveri Nagar,84.4\n1190,3,20,Mango Garden,63.1\n1660,3,12,Lake View,91.3\n770,2,4,Mango Garden,47.9\n1320,3,11,Lake View,78.7\n1410,2,1,Lake View,85.9\n1930,4,18,Mango Garden,115.1\n1390,3,7,Station Road,74.0\n690,2,11,Kaveri Nagar,44.8\n660,2,9,Mango Garden,38.0\n1890,4,15,Mango Garden,113.9\n1060,2,4,Kaveri Nagar,63.6\n"
+     }
+    },
+    {
+     "in": "0.1 2 4\n",
+     "out": "1 9.36\n2 9.63\n3 8.62\n4 8.40",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n890,2,13,Lake View,44.7\n1850,4,20,Kaveri Nagar,102.5\n1960,4,2,Lake View,120.2\n1270,3,4,Station Road,75.4\n730,2,5,Kaveri Nagar,44.5\n1460,3,2,Mango Garden,89.7\n1450,4,19,Mango Garden,89.8\n1490,3,19,Mango Garden,78.1\n1690,4,11,Kaveri Nagar,104.8\n890,2,1,Lake View,63.3\n1080,3,3,Mango Garden,75.7\n940,2,7,Station Road,55.5\n1130,3,18,Lake View,64.4\n1410,3,21,Mango Garden,76.7\n990,2,2,Lake View,57.4\n1080,2,23,Mango Garden,53.5\n"
+     }
+    },
+    {
+     "in": "0.05 2 5\n",
+     "out": "1 11.70\n2 11.48\n3 11.48\n4 11.23\n5 10.77",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1630,3,20,Station Road,84.4\n1520,4,3,Kaveri Nagar,102.1\n660,1,18,Station Road,32.0\n1160,3,10,Mango Garden,67.4\n1140,3,14,Lake View,65.1\n1680,4,14,Mango Garden,96.2\n1490,3,9,Mango Garden,86.8\n1040,2,4,Mango Garden,69.2\n1870,4,12,Station Road,100.8\n1880,4,9,Station Road,110.8\n970,1,22,Station Road,37.2\n1290,3,24,Station Road,61.5\n1730,4,22,Station Road,93.5\n1570,3,3,Kaveri Nagar,97.2\n1960,4,11,Kaveri Nagar,113.3\n680,2,5,Station Road,44.4\n"
+     }
+    },
+    {
+     "in": "0.05 4 3\n",
+     "out": "1 24.08\n2 13.20\n3 12.30",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1610,3,25,Station Road,81.8\n1480,3,20,Mango Garden,84.1\n1360,3,10,Mango Garden,83.2\n1130,2,22,Lake View,59.4\n1870,4,16,Lake View,113.2\n810,2,9,Station Road,42.8\n1750,3,13,Kaveri Nagar,102.8\n1540,3,6,Kaveri Nagar,94.2\n1380,3,7,Mango Garden,90.4\n1220,2,24,Kaveri Nagar,60.4\n1370,2,3,Mango Garden,80.9\n720,2,7,Lake View,44.9\n1700,3,0,Lake View,110.0\n1470,3,3,Station Road,88.2\n620,1,25,Station Road,20\n870,2,4,Kaveri Nagar,62.6\n"
+     }
+    },
+    {
+     "in": "0.2 5 6\n",
+     "out": "1 9.88\n2 9.82\n3 15.45\n4 7.48\n5 13.78\n6 9.92",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1200,2,12,Station Road,67.0\n1250,3,2,Station Road,73.2\n1050,2,6,Lake View,57.9\n1040,2,6,Station Road,57.6\n620,1,8,Station Road,37.2\n1160,2,21,Station Road,58.0\n1430,3,3,Lake View,88.9\n1560,3,23,Mango Garden,90.6\n1120,2,13,Mango Garden,70.5\n1350,2,19,Station Road,68.7\n1210,2,14,Kaveri Nagar,69.1\n870,2,21,Mango Garden,42.6\n1730,3,16,Lake View,92.1\n1550,3,8,Mango Garden,91.7\n1260,3,24,Lake View,70.2\n1120,2,9,Kaveri Nagar,72.2\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "rng with seed 0 shuffles the rows every epoch; batches of 4, lr 0.05. RMSE in lakh after each epoch: 1 30.79; 2 14.70; 3 11.14; 4 10.61; 5 10.44."
+    },
+    {
+     "test": 1,
+     "why": "rng with seed 0 shuffles the rows every epoch; batches of 5, lr 0.1. RMSE in lakh after each epoch: 1 11.66; 2 10.83; 3 10.59; 4 9.98."
+    },
+    {
+     "test": 2,
+     "why": "rng with seed 0 shuffles the rows every epoch; batches of 2, lr 0.1. RMSE in lakh after each epoch: 1 9.36; 2 9.63; 3 8.62; 4 8.40."
+    }
+   ],
+   "hints": {
+    "idea": "Index x and y with the same idx = order[s:s + batch] so rows stay paired.",
+    "approach": "The rng is made once before the epochs; each epoch calls rng.permutation(n).",
+    "outline": "Read; rng; for epoch: order; for s: idx; err; w, b; print epoch and RMSE in lakh."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv; make x and y.",
+     "Make rng = np.random.default_rng(0) once.",
+     "Each epoch: order = rng.permutation(n), then loop over the batches of order.",
+     "Update w and b on x[idx], y[idx].",
+     "Print the epoch and sqrt(MSE) * 100 with 2 decimals."
+    ],
+    "why": "Shuffled mini-batch SGD is how every network trains; here it is a straight line so you can watch the RMSE fall epoch by epoch. Time O(epochs * n)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\nx = flats[\"area_sqft\"].to_numpy() / 1000\ny = flats[\"price_lakh\"].to_numpy() / 100\nlr, batch, epochs = input().split()\nlr, batch, epochs = float(lr), int(batch), int(epochs)\nrng = np.random.default_rng(0)\nw, b = 0.0, 0.0\nn = len(x)\nfor epoch in range(1, epochs + 1):\n    order = rng.permutation(n)\n    for s in range(0, n, batch):\n        idx = order[s:s + batch]\n        err = w * x[idx] + b - y[idx]\n        w, b = w - lr * 2 * np.mean(err * x[idx]), b - lr * 2 * np.mean(err)\n    rmse = np.sqrt(np.mean((w * x + b - y) ** 2)) * 100\n    print(epoch, f\"{rmse:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\nx = flats[\"area_sqft\"].to_numpy() / 1000\ny = flats[\"price_lakh\"].to_numpy() / 100\nlr, batch, epochs = input().split()\nlr, batch, epochs = float(lr), int(batch), int(epochs)\nrng = np.random.default_rng(0)\nw, b = 0.0, 0.0\nfor epoch in range(1, epochs + 1):\n    # shuffle with rng.permutation, one update per batch, then the RMSE in lakh on all rows\n    print(epoch, f\"{np.sqrt(np.mean(y ** 2)) * 100:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Shuffling x with one order and y with another.",
+    "why": "Use one order: x[idx] and y[idx] with the same idx."
+   }
+  },
+  {
+   "id": "dl-7-3-q10",
+   "display": "7.3.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Full batch or mini-batches on power demand",
+   "prompt": "power.csv has the columns time, demand_mw, temp_c and holiday. Use x = (temp_c - 30) / 5, y = demand_mw / 100 and the model y = w * x + b with the MSE loss. The input line is lr, batch and epochs.\nTrain twice for the same epochs from w = b = 0: first full batch (batch size n), then mini-batches of the given size. In both runs make rng = np.random.default_rng(0) at the start of the run and every epoch order = rng.permutation(n), batches order[s:s + size]. Print <name> updates <u> rmse <r> for full and then mini, r = sqrt(MSE) * 100 in MW with exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-02 05:00,31.5,21.4,0\n2025-06-02 06:00,35.9,22.7,0\n2025-06-02 07:00,43.1,23.4,0\n2025-06-02 08:00,47.2,25.2,0\n2025-06-02 09:00,48.3,26.2,0\n2025-06-02 10:00,56.7,29.1,0\n2025-06-02 11:00,56.0,30.4,0\n2025-06-02 12:00,61.1,31.3,0\n2025-06-02 13:00,64.4,32.7,0\n2025-06-02 14:00,61.0,34.6,0\n2025-06-02 15:00,60.3,33.1,0\n2025-06-02 16:00,60.0,32.8,0\n2025-06-02 17:00,56.0,34.0,0\n2025-06-02 18:00,61.6,32.8,0\n2025-06-02 19:00,56.3,31.2,0\n2025-06-02 20:00,50.9,29.5,0\n2025-06-02 21:00,48.6,27.0,0\n"
+   },
+   "tests": [
+    {
+     "in": "0.05 6 9\n",
+     "out": "full updates 9 rmse 22.19\nmini updates 27 rmse 5.61",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-02 05:00,31.5,21.4,0\n2025-06-02 06:00,35.9,22.7,0\n2025-06-02 07:00,43.1,23.4,0\n2025-06-02 08:00,47.2,25.2,0\n2025-06-02 09:00,48.3,26.2,0\n2025-06-02 10:00,56.7,29.1,0\n2025-06-02 11:00,56.0,30.4,0\n2025-06-02 12:00,61.1,31.3,0\n2025-06-02 13:00,64.4,32.7,0\n2025-06-02 14:00,61.0,34.6,0\n2025-06-02 15:00,60.3,33.1,0\n2025-06-02 16:00,60.0,32.8,0\n2025-06-02 17:00,56.0,34.0,0\n2025-06-02 18:00,61.6,32.8,0\n2025-06-02 19:00,56.3,31.2,0\n2025-06-02 20:00,50.9,29.5,0\n2025-06-02 21:00,48.6,27.0,0\n"
+     }
+    },
+    {
+     "in": "0.05 8 3\n",
+     "out": "full updates 3 rmse 20.98\nmini updates 6 rmse 17.74",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-02 20:00,53.0,28.8,0\n2025-06-02 21:00,44.9,26.7,0\n2025-06-02 22:00,42.9,25.4,0\n2025-06-02 23:00,31.8,22.6,0\n2025-06-03 00:00,27.3,22.5,0\n2025-06-03 01:00,28.7,20.9,0\n2025-06-03 02:00,28.0,21.1,0\n2025-06-03 03:00,25.3,19.0,0\n2025-06-03 04:00,28.3,19.4,0\n2025-06-03 05:00,31.5,20.7,0\n2025-06-03 06:00,36.5,21.5,0\n2025-06-03 07:00,44.5,23.9,0\n2025-06-03 08:00,45.8,24.9,0\n2025-06-03 09:00,50.7,26.1,0\n"
+     }
+    },
+    {
+     "in": "0.1 4 8\n",
+     "out": "full updates 8 rmse 18.47\nmini updates 40 rmse 3.48",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-02 18:00,61.8,31.5,0\n2025-06-02 19:00,58.0,30.2,0\n2025-06-02 20:00,49.4,28.4,0\n2025-06-02 21:00,47.3,26.9,0\n2025-06-02 22:00,40.5,24.3,0\n2025-06-02 23:00,32.2,23.0,0\n2025-06-03 00:00,27.4,22.1,0\n2025-06-03 01:00,26.8,21.3,0\n2025-06-03 02:00,24.4,19.3,0\n2025-06-03 03:00,26.9,20.5,0\n2025-06-03 04:00,31.5,20.2,0\n2025-06-03 05:00,32.5,20.4,0\n2025-06-03 06:00,36.2,22.3,0\n2025-06-03 07:00,40.3,24.4,0\n2025-06-03 08:00,47.7,25.9,0\n2025-06-03 09:00,50.6,27.1,0\n2025-06-03 10:00,53.5,28.4,0\n2025-06-03 11:00,59.7,29.6,0\n2025-06-03 12:00,62.6,31.5,0\n2025-06-03 13:00,63.1,33.0,0\n"
+     }
+    },
+    {
+     "in": "0.2 2 3\n",
+     "out": "full updates 3 rmse 16.63\nmini updates 27 rmse 3.19",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-02 02:00,27.3,20.2,0\n2025-06-02 03:00,29.4,20.1,0\n2025-06-02 04:00,29.9,21.2,0\n2025-06-02 05:00,32.0,20.7,0\n2025-06-02 06:00,37.3,22.3,0\n2025-06-02 07:00,40.4,23.7,0\n2025-06-02 08:00,48.0,25.5,0\n2025-06-02 09:00,50.2,27.1,0\n2025-06-02 10:00,57.0,29.2,0\n2025-06-02 11:00,59.8,29.7,0\n2025-06-02 12:00,62.8,32.9,0\n2025-06-02 13:00,62.1,33.5,0\n2025-06-02 14:00,64.1,34.2,0\n2025-06-02 15:00,63.6,33.5,0\n2025-06-02 16:00,56.9,33.5,0\n2025-06-02 17:00,57.4,32.6,0\n2025-06-02 18:00,59.7,32.4,0\n"
+     }
+    },
+    {
+     "in": "0.05 4 9\n",
+     "out": "full updates 9 rmse 23.48\nmini updates 54 rmse 4.81",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-02 18:00,58.3,31.3,0\n2025-06-02 19:00,57.5,30.9,0\n2025-06-02 20:00,50.1,28.7,0\n2025-06-02 21:00,45.0,26.2,0\n2025-06-02 22:00,44.1,24.3,0\n2025-06-02 23:00,29.8,22.6,0\n2025-06-03 00:00,28.6,23.0,0\n2025-06-03 01:00,26.8,21.7,0\n2025-06-03 02:00,29.1,20.5,0\n2025-06-03 03:00,27.5,20.9,0\n2025-06-03 04:00,31.1,20.6,0\n2025-06-03 05:00,30.8,20.2,0\n2025-06-03 06:00,37.6,22.3,0\n2025-06-03 07:00,43.4,24.1,0\n2025-06-03 08:00,45.2,25.9,0\n2025-06-03 09:00,49.3,26.5,0\n2025-06-03 10:00,55.6,28.9,0\n2025-06-03 11:00,56.2,30.0,0\n2025-06-03 12:00,61.7,31.0,0\n2025-06-03 13:00,63.3,33.2,0\n2025-06-03 14:00,63.4,33.7,0\n"
+     }
+    },
+    {
+     "in": "0.1 6 9\n",
+     "out": "full updates 9 rmse 9.12\nmini updates 27 rmse 3.99",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-02 08:00,43.5,24.4,0\n2025-06-02 09:00,52.1,26.7,0\n2025-06-02 10:00,55.4,28.8,0\n2025-06-02 11:00,59.1,30.4,0\n2025-06-02 12:00,59.8,32.0,0\n2025-06-02 13:00,63.9,32.3,0\n2025-06-02 14:00,61.2,34.7,0\n2025-06-02 15:00,59.6,33.1,0\n2025-06-02 16:00,58.9,34.1,0\n2025-06-02 17:00,56.3,33.8,0\n2025-06-02 18:00,59.4,31.2,0\n2025-06-02 19:00,54.8,30.2,0\n2025-06-02 20:00,54.8,29.7,0\n2025-06-02 21:00,44.7,26.4,0\n2025-06-02 22:00,44.6,24.5,0\n2025-06-02 23:00,31.7,23.7,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Same lr 0.05 and 9 epochs; the full batch makes one update per epoch, the mini-batches of 6 make many: full updates 9 rmse 22.19; mini updates 27 rmse 5.61."
+    },
+    {
+     "test": 1,
+     "why": "Same lr 0.05 and 3 epochs; the full batch makes one update per epoch, the mini-batches of 8 make many: full updates 3 rmse 20.98; mini updates 6 rmse 17.74."
+    },
+    {
+     "test": 2,
+     "why": "Same lr 0.1 and 8 epochs; the full batch makes one update per epoch, the mini-batches of 4 make many: full updates 8 rmse 18.47; mini updates 40 rmse 3.48."
+    }
+   ],
+   "hints": {
+    "idea": "One train(size, rng) function serves both runs; full batch is just size = n.",
+    "approach": "Return the number of updates and the RMSE from the function.",
+    "outline": "def train(size, rng): epochs x batches; count; return; call it for (full, n) and (mini, batch) with a fresh rng."
+   },
+   "tutorial": {
+    "steps": [
+     "Read power.csv; make x and y; n = len(x).",
+     "Write train(size, rng) that shuffles each epoch and updates per batch.",
+     "Count the updates in the function.",
+     "Call it for the full batch and for the mini-batch size, each with np.random.default_rng(0).",
+     "Print name, updates and the RMSE in MW."
+    ],
+    "why": "With few epochs the full batch takes only a few steps and is still far from the best line; mini-batches take many more steps in the same passes. A power company's model with millions of hourly rows must use mini-batches anyway: the full data does not fit in memory. Time O(epochs * n)."
+   },
+   "solution": {
+    "python": "import math\nimport numpy as np\nimport pandas as pd\n\npower = pd.read_csv(\"power.csv\")\nx = (power[\"temp_c\"].to_numpy() - 30) / 5\ny = power[\"demand_mw\"].to_numpy() / 100\nlr, batch, epochs = input().split()\nlr, batch, epochs = float(lr), int(batch), int(epochs)\nn = len(x)\n\n\ndef train(size, rng):\n    w, b, updates = 0.0, 0.0, 0\n    for epoch in range(epochs):\n        order = rng.permutation(n)\n        for s in range(0, n, size):\n            idx = order[s:s + size]\n            err = w * x[idx] + b - y[idx]\n            w, b = w - lr * 2 * np.mean(err * x[idx]), b - lr * 2 * np.mean(err)\n            updates += 1\n    return updates, np.sqrt(np.mean((w * x + b - y) ** 2)) * 100\n\n\nfor name, size in [(\"full\", n), (\"mini\", batch)]:\n    updates, rmse = train(size, np.random.default_rng(0))\n    print(name, \"updates\", updates, f\"rmse {rmse:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import math\nimport numpy as np\nimport pandas as pd\n\npower = pd.read_csv(\"power.csv\")\nx = (power[\"temp_c\"].to_numpy() - 30) / 5\ny = power[\"demand_mw\"].to_numpy() / 100\nlr, batch, epochs = input().split()\nlr, batch, epochs = float(lr), int(batch), int(epochs)\n# train twice for the same epochs: full batch, then shuffled mini-batches (rng seed 0 for each run)\nfor name in [\"full\", \"mini\"]:\n    print(name, \"updates\", epochs, f\"rmse {np.sqrt(np.mean(y ** 2)) * 100:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Counting epochs as updates for the mini-batch run.",
+    "why": "Each batch is an update: a mini-batch run has ceil(n / batch) updates per epoch."
+   }
+  },
+  {
+   "id": "dl-7-3-q11",
+   "display": "Assignment 7.3",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Mini-batch softmax on digits",
+   "prompt": "digits.csv has 64 pixel columns p0 to p63 (0 to 16) and the label digit. X = pixels / 16, Y = one-hot of digit (np.eye(10)[labels]). The input line is lr, batch and epochs.\nTrain softmax regression (6.1): W = zeros (64, 10), b = zeros (10), P = softmax(X @ W + b) with the row max subtracted. Use rng = np.random.default_rng(0) made once; every epoch order = rng.permutation(n) and for each batch idx: dZ = (P_batch - Y_batch) / len(idx), W = W - lr * X_batch.T @ dZ, b = b - lr * dZ.sum(axis=0). After each epoch print <epoch> loss <L> accuracy <a> on all rows: L the mean cross-entropy (natural log, P clipped to 1e-12 to 1) and a the share correct, both with exactly 3 decimals.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.001,
+   "files": {
+    "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,12,15,14,14,0,0,1,11,15,0,0,9,16,0,0,0,0,0,0,13,12,1,0,0,2,0,15,16,0,0,0,0,0,14,14,0,3,0,0,0,16,12,0,0,3,0,0,14,14,0,0,0,0,0,0,15,15,16,13,13,15,0,2\n1,0,0,11,11,0,0,0,0,3,11,16,8,0,0,0,4,13,0,13,16,0,0,0,0,0,0,10,13,0,0,0,0,0,0,14,12,0,0,0,0,0,0,9,11,0,0,0,0,0,2,12,11,5,0,5,0,13,16,8,16,16,12,0,1\n0,15,12,16,14,9,10,0,2,0,0,0,0,11,13,0,0,2,0,1,16,10,0,0,0,0,0,0,10,11,0,0,0,0,0,12,8,0,0,3,0,0,0,16,9,0,0,0,0,0,13,16,0,0,0,0,2,0,13,9,0,0,0,0,7\n0,4,14,16,12,14,0,0,0,13,14,0,0,12,14,0,0,12,15,0,0,15,16,0,0,0,13,16,14,16,0,0,0,15,13,0,0,9,12,0,0,14,14,0,0,13,15,0,0,12,14,0,0,12,16,0,1,0,13,16,16,16,0,0,8\n0,4,15,16,15,16,0,0,1,13,13,2,0,10,14,0,0,15,16,0,0,16,16,0,0,0,11,14,16,16,0,0,0,16,16,0,0,10,13,0,0,11,16,0,0,15,11,0,0,11,13,0,0,11,14,0,0,0,12,16,14,16,0,0,8\n0,0,13,11,16,12,2,0,0,14,10,0,2,15,13,0,0,15,14,0,0,13,12,0,0,0,15,16,13,12,14,0,0,0,0,0,0,11,15,4,7,0,4,0,0,11,13,0,0,0,0,0,16,14,0,7,0,0,14,13,15,0,0,0,9\n0,4,9,12,9,13,0,0,0,9,14,0,2,13,12,0,0,11,0,0,0,0,9,4,0,12,1,0,0,0,15,0,0,11,0,0,0,0,11,0,0,11,0,0,0,0,16,0,0,12,16,0,0,9,16,0,0,0,13,8,9,14,0,0,0\n0,0,0,0,14,14,0,0,0,3,0,11,16,11,0,0,0,0,14,2,15,16,0,0,0,11,3,0,13,16,0,0,0,11,16,10,12,12,14,0,0,1,0,0,11,11,0,0,0,0,0,0,14,10,0,0,0,0,0,0,14,12,0,0,4\n0,0,0,14,11,0,0,0,0,2,11,16,11,0,0,0,1,14,0,10,15,0,0,0,0,0,0,11,13,0,2,0,0,0,0,16,10,0,0,0,0,0,0,8,11,0,0,0,0,0,1,12,9,2,0,4,0,10,13,12,16,16,13,0,1\n0,0,0,0,9,10,0,0,0,0,0,14,12,16,0,0,0,0,12,0,16,12,0,0,0,16,0,0,16,11,0,0,0,13,12,12,16,15,14,0,0,0,0,0,9,16,0,0,0,0,0,0,11,12,0,0,0,0,0,6,11,16,6,1,4\n0,15,10,14,13,12,13,0,3,0,0,0,0,10,15,0,0,4,0,0,16,11,0,0,0,0,0,0,12,11,0,0,0,0,0,12,11,0,0,3,0,1,0,16,9,0,0,0,0,0,13,16,0,0,0,0,0,0,13,9,0,0,0,0,7\n0,0,13,13,11,15,2,0,7,16,11,0,0,0,0,0,0,11,14,4,0,0,0,0,0,15,11,16,15,10,0,0,0,11,14,0,1,9,15,0,0,15,10,0,0,15,16,5,0,13,12,0,2,11,9,0,0,0,16,16,16,12,0,0,6\n0,0,10,16,13,11,1,0,0,13,10,0,0,11,13,0,0,0,0,0,0,11,14,0,0,0,0,10,16,14,0,0,0,2,0,0,0,14,8,0,0,0,0,0,0,14,14,0,0,11,9,0,0,15,16,0,0,5,9,10,14,9,0,0,3\n0,0,13,14,10,16,2,0,6,16,8,0,0,0,0,0,0,10,12,1,0,0,0,0,0,13,10,15,14,13,0,0,0,11,16,2,0,12,12,0,2,15,14,0,0,12,16,3,0,11,12,0,1,11,12,0,0,0,16,13,16,11,0,0,6\n0,11,14,9,12,15,14,0,0,11,11,6,0,0,0,0,0,10,14,0,0,0,0,0,0,14,14,16,8,15,0,0,0,0,0,0,0,13,13,0,0,3,0,0,0,12,15,0,0,13,11,0,7,13,10,0,0,0,11,9,15,12,0,4,5\n0,0,12,12,10,14,0,0,3,15,10,0,0,0,0,0,0,11,12,2,0,0,2,0,0,14,13,13,16,13,0,0,0,11,16,0,0,12,14,0,0,14,13,0,0,12,16,6,0,12,14,0,4,12,9,0,0,0,16,16,14,13,0,0,6\n0,14,10,16,14,8,10,0,4,0,0,0,0,12,14,0,0,1,0,3,15,10,0,0,0,0,0,0,11,13,0,0,0,0,0,11,11,0,0,0,0,0,0,16,10,0,0,0,0,0,14,16,0,0,0,0,0,0,11,9,0,0,0,0,7\n0,0,13,12,11,14,0,0,0,15,13,0,0,0,0,0,0,16,14,0,0,0,0,0,0,12,9,14,14,10,0,0,0,11,14,0,0,11,13,1,0,14,11,0,0,14,16,1,0,16,12,0,0,12,14,0,0,0,12,16,13,16,0,0,6\n0,0,13,12,10,16,0,0,0,16,15,0,0,0,0,0,0,15,11,0,0,0,0,0,0,16,9,16,16,12,0,0,0,10,14,0,0,12,11,0,0,14,11,0,0,16,16,4,0,13,12,0,0,9,16,0,1,0,10,16,14,16,0,0,6\n0,0,0,10,16,0,0,0,0,2,9,16,11,0,3,0,0,16,0,16,16,0,0,0,0,0,0,15,16,0,0,3,0,0,0,13,10,0,0,0,1,0,0,13,16,0,0,0,0,0,0,14,12,0,0,0,0,14,9,15,11,11,14,0,1\n0,1,10,16,16,15,0,0,0,16,13,0,0,16,11,0,0,0,0,0,0,12,11,0,0,0,0,0,13,9,0,0,0,0,0,13,15,0,0,2,0,0,16,9,0,0,0,0,7,16,9,0,0,0,0,0,0,12,16,13,15,13,15,1,2\n0,0,11,14,9,11,0,0,0,12,15,0,0,16,14,0,0,8,11,0,0,14,15,0,2,0,11,11,12,15,14,0,0,0,0,0,0,10,13,0,0,0,0,2,2,13,12,0,3,0,0,0,11,11,0,0,1,0,16,13,12,0,0,0,9\n0,0,0,0,16,16,0,0,0,7,0,10,12,12,0,0,2,0,12,0,16,14,0,2,0,11,5,0,15,16,0,0,0,12,14,8,10,12,15,0,0,4,0,0,12,14,0,0,0,0,0,0,15,11,0,0,0,0,0,0,14,8,0,0,4\n0,0,0,12,14,0,0,0,0,3,13,14,11,0,0,0,4,14,0,13,16,0,0,0,0,0,0,12,10,0,0,0,0,2,0,16,12,0,0,0,0,0,0,9,12,0,0,0,0,0,2,13,10,2,0,3,0,12,13,9,15,15,12,0,1\n0,0,12,16,11,11,2,1,0,13,12,0,0,13,11,0,0,0,0,0,0,11,16,0,0,0,0,10,16,15,0,0,0,0,0,0,0,16,9,1,0,0,0,0,0,14,13,0,0,13,12,0,0,16,13,0,0,5,12,12,16,9,0,0,3\n"
+   },
+   "tests": [
+    {
+     "in": "0.2 10 7\n",
+     "out": "1 loss 1.823 accuracy 0.360\n2 loss 1.513 accuracy 0.680\n3 loss 1.290 accuracy 0.760\n4 loss 1.121 accuracy 0.840\n5 loss 0.993 accuracy 0.840\n6 loss 0.883 accuracy 0.840\n7 loss 0.794 accuracy 0.800",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,12,15,14,14,0,0,1,11,15,0,0,9,16,0,0,0,0,0,0,13,12,1,0,0,2,0,15,16,0,0,0,0,0,14,14,0,3,0,0,0,16,12,0,0,3,0,0,14,14,0,0,0,0,0,0,15,15,16,13,13,15,0,2\n1,0,0,11,11,0,0,0,0,3,11,16,8,0,0,0,4,13,0,13,16,0,0,0,0,0,0,10,13,0,0,0,0,0,0,14,12,0,0,0,0,0,0,9,11,0,0,0,0,0,2,12,11,5,0,5,0,13,16,8,16,16,12,0,1\n0,15,12,16,14,9,10,0,2,0,0,0,0,11,13,0,0,2,0,1,16,10,0,0,0,0,0,0,10,11,0,0,0,0,0,12,8,0,0,3,0,0,0,16,9,0,0,0,0,0,13,16,0,0,0,0,2,0,13,9,0,0,0,0,7\n0,4,14,16,12,14,0,0,0,13,14,0,0,12,14,0,0,12,15,0,0,15,16,0,0,0,13,16,14,16,0,0,0,15,13,0,0,9,12,0,0,14,14,0,0,13,15,0,0,12,14,0,0,12,16,0,1,0,13,16,16,16,0,0,8\n0,4,15,16,15,16,0,0,1,13,13,2,0,10,14,0,0,15,16,0,0,16,16,0,0,0,11,14,16,16,0,0,0,16,16,0,0,10,13,0,0,11,16,0,0,15,11,0,0,11,13,0,0,11,14,0,0,0,12,16,14,16,0,0,8\n0,0,13,11,16,12,2,0,0,14,10,0,2,15,13,0,0,15,14,0,0,13,12,0,0,0,15,16,13,12,14,0,0,0,0,0,0,11,15,4,7,0,4,0,0,11,13,0,0,0,0,0,16,14,0,7,0,0,14,13,15,0,0,0,9\n0,4,9,12,9,13,0,0,0,9,14,0,2,13,12,0,0,11,0,0,0,0,9,4,0,12,1,0,0,0,15,0,0,11,0,0,0,0,11,0,0,11,0,0,0,0,16,0,0,12,16,0,0,9,16,0,0,0,13,8,9,14,0,0,0\n0,0,0,0,14,14,0,0,0,3,0,11,16,11,0,0,0,0,14,2,15,16,0,0,0,11,3,0,13,16,0,0,0,11,16,10,12,12,14,0,0,1,0,0,11,11,0,0,0,0,0,0,14,10,0,0,0,0,0,0,14,12,0,0,4\n0,0,0,14,11,0,0,0,0,2,11,16,11,0,0,0,1,14,0,10,15,0,0,0,0,0,0,11,13,0,2,0,0,0,0,16,10,0,0,0,0,0,0,8,11,0,0,0,0,0,1,12,9,2,0,4,0,10,13,12,16,16,13,0,1\n0,0,0,0,9,10,0,0,0,0,0,14,12,16,0,0,0,0,12,0,16,12,0,0,0,16,0,0,16,11,0,0,0,13,12,12,16,15,14,0,0,0,0,0,9,16,0,0,0,0,0,0,11,12,0,0,0,0,0,6,11,16,6,1,4\n0,15,10,14,13,12,13,0,3,0,0,0,0,10,15,0,0,4,0,0,16,11,0,0,0,0,0,0,12,11,0,0,0,0,0,12,11,0,0,3,0,1,0,16,9,0,0,0,0,0,13,16,0,0,0,0,0,0,13,9,0,0,0,0,7\n0,0,13,13,11,15,2,0,7,16,11,0,0,0,0,0,0,11,14,4,0,0,0,0,0,15,11,16,15,10,0,0,0,11,14,0,1,9,15,0,0,15,10,0,0,15,16,5,0,13,12,0,2,11,9,0,0,0,16,16,16,12,0,0,6\n0,0,10,16,13,11,1,0,0,13,10,0,0,11,13,0,0,0,0,0,0,11,14,0,0,0,0,10,16,14,0,0,0,2,0,0,0,14,8,0,0,0,0,0,0,14,14,0,0,11,9,0,0,15,16,0,0,5,9,10,14,9,0,0,3\n0,0,13,14,10,16,2,0,6,16,8,0,0,0,0,0,0,10,12,1,0,0,0,0,0,13,10,15,14,13,0,0,0,11,16,2,0,12,12,0,2,15,14,0,0,12,16,3,0,11,12,0,1,11,12,0,0,0,16,13,16,11,0,0,6\n0,11,14,9,12,15,14,0,0,11,11,6,0,0,0,0,0,10,14,0,0,0,0,0,0,14,14,16,8,15,0,0,0,0,0,0,0,13,13,0,0,3,0,0,0,12,15,0,0,13,11,0,7,13,10,0,0,0,11,9,15,12,0,4,5\n0,0,12,12,10,14,0,0,3,15,10,0,0,0,0,0,0,11,12,2,0,0,2,0,0,14,13,13,16,13,0,0,0,11,16,0,0,12,14,0,0,14,13,0,0,12,16,6,0,12,14,0,4,12,9,0,0,0,16,16,14,13,0,0,6\n0,14,10,16,14,8,10,0,4,0,0,0,0,12,14,0,0,1,0,3,15,10,0,0,0,0,0,0,11,13,0,0,0,0,0,11,11,0,0,0,0,0,0,16,10,0,0,0,0,0,14,16,0,0,0,0,0,0,11,9,0,0,0,0,7\n0,0,13,12,11,14,0,0,0,15,13,0,0,0,0,0,0,16,14,0,0,0,0,0,0,12,9,14,14,10,0,0,0,11,14,0,0,11,13,1,0,14,11,0,0,14,16,1,0,16,12,0,0,12,14,0,0,0,12,16,13,16,0,0,6\n0,0,13,12,10,16,0,0,0,16,15,0,0,0,0,0,0,15,11,0,0,0,0,0,0,16,9,16,16,12,0,0,0,10,14,0,0,12,11,0,0,14,11,0,0,16,16,4,0,13,12,0,0,9,16,0,1,0,10,16,14,16,0,0,6\n0,0,0,10,16,0,0,0,0,2,9,16,11,0,3,0,0,16,0,16,16,0,0,0,0,0,0,15,16,0,0,3,0,0,0,13,10,0,0,0,1,0,0,13,16,0,0,0,0,0,0,14,12,0,0,0,0,14,9,15,11,11,14,0,1\n0,1,10,16,16,15,0,0,0,16,13,0,0,16,11,0,0,0,0,0,0,12,11,0,0,0,0,0,13,9,0,0,0,0,0,13,15,0,0,2,0,0,16,9,0,0,0,0,7,16,9,0,0,0,0,0,0,12,16,13,15,13,15,1,2\n0,0,11,14,9,11,0,0,0,12,15,0,0,16,14,0,0,8,11,0,0,14,15,0,2,0,11,11,12,15,14,0,0,0,0,0,0,10,13,0,0,0,0,2,2,13,12,0,3,0,0,0,11,11,0,0,1,0,16,13,12,0,0,0,9\n0,0,0,0,16,16,0,0,0,7,0,10,12,12,0,0,2,0,12,0,16,14,0,2,0,11,5,0,15,16,0,0,0,12,14,8,10,12,15,0,0,4,0,0,12,14,0,0,0,0,0,0,15,11,0,0,0,0,0,0,14,8,0,0,4\n0,0,0,12,14,0,0,0,0,3,13,14,11,0,0,0,4,14,0,13,16,0,0,0,0,0,0,12,10,0,0,0,0,2,0,16,12,0,0,0,0,0,0,9,12,0,0,0,0,0,2,13,10,2,0,3,0,12,13,9,15,15,12,0,1\n0,0,12,16,11,11,2,1,0,13,12,0,0,13,11,0,0,0,0,0,0,11,16,0,0,0,0,10,16,15,0,0,0,0,0,0,0,16,9,1,0,0,0,0,0,14,13,0,0,13,12,0,0,16,13,0,0,5,12,12,16,9,0,0,3\n"
+     }
+    },
+    {
+     "in": "0.3 4 7\n",
+     "out": "1 loss 0.891 accuracy 0.848\n2 loss 0.657 accuracy 0.848\n3 loss 1.289 accuracy 0.545\n4 loss 0.213 accuracy 1.000\n5 loss 0.369 accuracy 0.848\n6 loss 0.131 accuracy 1.000\n7 loss 0.110 accuracy 1.000",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,10,16,9,11,0,0,0,15,13,0,2,16,11,0,0,10,11,0,0,16,16,0,5,0,13,15,12,16,16,0,0,0,0,0,0,12,16,0,0,0,1,3,2,11,10,2,2,0,0,0,13,12,0,0,0,0,16,13,12,2,0,0,9\n0,0,9,15,9,13,0,1,0,15,13,0,0,14,10,0,0,9,15,0,0,16,16,0,1,0,15,12,8,13,16,0,0,0,0,0,0,11,12,0,0,0,0,2,2,10,10,0,1,0,0,0,13,11,0,0,0,0,16,15,15,0,0,0,9\n0,0,0,12,14,0,0,0,0,3,13,15,9,0,0,0,4,16,0,10,15,0,0,0,0,0,0,11,12,0,0,0,0,0,0,16,8,0,0,0,0,0,0,9,11,0,0,0,0,0,2,14,13,5,0,2,0,12,15,12,16,16,13,0,1\n0,0,12,15,16,14,0,0,5,12,15,0,0,11,14,1,0,0,0,0,0,12,13,0,0,0,0,2,15,14,0,0,0,0,0,14,11,0,2,0,0,0,14,14,0,0,4,0,0,16,13,0,0,0,0,0,0,14,13,16,13,16,13,0,2\n3,0,2,0,15,15,0,0,1,6,0,12,14,12,0,0,0,0,15,0,15,16,0,0,0,11,3,0,16,16,0,0,0,12,15,12,12,12,13,0,0,1,1,0,11,10,0,0,0,0,0,0,12,10,0,0,2,0,0,0,16,9,0,0,4\n0,3,10,12,10,10,0,0,0,11,12,0,0,12,12,0,0,10,0,0,0,0,12,2,0,12,0,0,0,0,12,0,0,11,0,0,0,0,11,0,0,12,0,0,0,0,16,0,0,11,14,0,0,12,16,0,0,0,16,12,10,14,0,0,0\n0,0,0,10,15,0,0,0,0,0,13,15,10,0,0,0,5,16,0,14,16,0,1,0,0,0,0,10,14,0,0,0,0,0,0,14,11,0,0,0,0,0,0,11,12,0,0,0,0,0,3,10,13,5,0,6,0,13,16,10,14,15,14,0,1\n0,2,8,16,16,16,0,0,0,16,16,0,0,16,13,0,1,0,0,0,0,12,11,0,0,0,0,0,9,10,0,0,0,0,0,12,16,0,0,1,0,0,14,12,0,0,0,0,6,16,11,0,0,0,0,0,0,9,16,12,12,14,13,0,2\n0,0,11,8,10,14,0,0,0,16,11,0,0,0,0,0,0,16,14,0,0,0,0,0,0,12,12,13,15,13,0,0,0,10,16,0,0,9,13,0,0,16,9,2,0,13,15,5,0,16,14,0,0,13,15,0,0,0,13,16,12,16,1,0,6\n0,13,11,16,11,8,9,0,2,0,2,0,1,10,14,0,0,4,0,3,15,10,0,0,0,0,0,0,10,13,0,0,0,0,0,10,8,0,0,1,0,0,0,16,10,0,0,0,0,0,13,16,0,0,0,0,0,0,13,10,0,0,0,0,7\n1,12,10,16,14,10,11,0,1,0,0,0,0,12,12,0,0,1,0,2,13,13,0,0,0,0,0,0,12,11,0,0,0,0,0,13,9,0,0,1,2,0,0,15,9,0,0,0,0,0,14,16,0,0,0,0,0,0,13,12,0,0,0,0,7\n0,0,12,16,16,16,0,0,2,14,16,2,0,9,16,0,0,0,0,0,0,13,11,0,0,0,0,0,16,14,0,0,0,0,0,12,12,0,3,0,0,0,16,11,0,0,2,0,0,14,12,0,0,0,0,0,0,13,16,16,16,13,14,0,2\n0,0,0,14,11,0,0,0,0,1,12,15,9,0,0,0,5,13,0,11,16,0,0,0,0,0,0,13,11,0,0,0,0,0,0,16,11,0,0,1,0,0,0,11,15,0,0,0,0,0,5,14,12,6,0,4,0,10,15,8,16,14,16,0,1\n0,0,0,10,13,0,2,0,0,2,12,16,9,0,0,0,5,15,0,10,16,0,0,0,0,0,0,13,13,0,0,0,0,0,0,16,8,0,0,0,0,0,0,9,15,0,0,0,0,0,1,14,10,3,0,5,0,13,16,10,16,16,15,0,1\n0,0,13,12,15,16,0,0,0,12,14,0,0,10,15,0,0,0,0,0,0,11,12,0,0,4,0,13,14,14,0,0,0,0,1,0,0,13,15,0,0,0,0,0,0,12,16,0,0,10,16,0,3,12,13,3,0,0,14,16,16,16,0,2,3\n0,0,15,11,12,16,0,0,4,15,9,0,0,0,0,0,2,8,16,1,0,0,0,0,0,16,12,13,15,13,0,0,0,10,14,0,0,10,14,0,0,16,11,0,0,15,16,3,0,12,13,0,1,12,8,0,0,0,16,16,13,12,0,0,6\n0,0,13,9,14,16,0,0,0,16,12,0,0,12,12,0,0,0,0,0,0,11,11,0,0,6,0,14,16,13,0,0,0,0,0,0,0,10,14,0,0,0,0,0,0,10,16,0,0,8,14,0,1,13,10,2,0,0,15,14,16,16,0,1,3\n0,0,0,13,16,3,0,0,0,4,12,16,13,0,2,0,0,14,1,14,16,0,0,0,0,0,0,16,16,0,0,1,0,0,0,14,11,0,0,0,0,0,0,16,13,0,0,0,0,0,0,11,9,0,0,0,0,15,10,16,12,11,14,0,1\n0,4,11,16,10,14,0,0,0,9,14,0,0,9,11,0,0,12,0,2,0,2,10,3,0,9,1,0,0,0,16,0,0,9,0,0,0,2,12,0,0,15,0,0,0,0,16,0,0,8,16,0,0,9,16,0,0,0,15,12,9,15,0,0,0\n0,16,16,10,9,14,14,0,0,1,2,0,0,9,10,1,0,0,0,0,13,15,0,0,0,0,0,0,13,11,0,0,1,0,0,16,12,0,0,0,0,0,0,10,16,0,7,0,0,0,15,13,0,0,0,4,0,0,10,12,0,0,0,0,7\n0,0,13,13,16,13,0,0,0,16,11,0,2,15,11,0,0,15,11,1,0,14,15,0,0,0,16,16,14,12,12,0,0,0,0,0,0,12,16,3,4,0,5,0,0,9,13,0,0,0,0,0,15,15,0,6,0,0,15,12,13,0,0,0,9\n2,0,0,0,16,13,0,0,0,4,0,10,16,12,0,0,0,0,15,0,16,14,0,0,2,11,6,0,16,16,0,1,0,14,16,8,11,9,14,0,0,1,0,0,10,11,0,0,0,0,0,0,13,12,0,0,0,0,0,0,14,12,0,0,4\n3,0,0,0,16,16,0,0,0,5,0,12,13,9,0,0,0,0,15,0,16,16,0,0,0,11,3,0,15,14,0,0,0,11,14,9,11,8,15,0,0,3,0,0,13,11,0,0,0,0,0,0,11,10,0,0,0,0,0,0,16,10,0,1,4\n0,15,10,15,12,9,11,0,4,0,0,0,0,13,13,0,0,3,0,2,15,13,0,0,0,0,1,0,11,12,0,0,0,0,0,10,12,0,0,3,0,0,0,14,13,0,0,0,0,0,16,16,0,2,0,0,0,0,10,12,0,0,0,0,7\n0,0,0,11,11,2,0,0,0,3,15,15,9,0,0,0,1,14,0,12,13,0,0,0,1,1,0,12,13,0,0,0,0,0,0,15,9,0,2,0,0,0,0,9,14,2,0,0,0,0,2,10,12,2,0,2,0,12,16,12,16,13,13,0,1\n0,5,14,15,13,16,0,0,0,14,14,0,0,12,15,0,0,15,16,2,0,16,16,0,0,0,13,15,15,16,0,0,0,14,14,0,0,10,10,0,0,12,15,0,0,13,14,0,0,11,13,0,0,8,16,2,0,0,13,14,16,14,0,0,8\n2,0,12,10,12,16,0,0,0,15,11,0,0,0,2,0,0,16,13,1,0,0,0,0,0,14,13,16,15,11,0,0,0,12,16,0,0,11,14,0,0,16,11,0,0,16,15,1,0,16,11,0,0,9,13,0,0,0,14,15,13,14,0,0,6\n0,0,0,1,13,12,0,0,0,0,0,11,11,15,0,0,0,0,12,0,14,13,0,0,0,15,0,0,14,11,0,0,0,15,15,14,16,16,16,0,0,0,0,0,13,14,0,0,1,0,0,0,14,10,0,0,0,0,3,6,10,15,6,0,4\n0,0,9,15,16,16,0,0,1,11,16,0,0,11,15,0,0,0,0,0,0,13,14,0,0,2,0,0,14,16,0,0,0,0,0,16,12,0,3,0,0,0,16,14,0,0,6,0,0,16,10,0,0,0,0,0,0,13,13,14,16,16,13,0,2\n1,0,0,0,16,13,0,0,0,4,0,10,14,8,0,0,0,0,14,0,13,14,0,0,0,8,4,0,13,16,0,0,0,12,16,11,10,12,16,0,0,3,0,0,12,11,0,0,0,0,0,0,11,10,0,0,0,0,0,0,15,12,0,0,4\n0,2,14,14,14,15,0,0,4,14,10,0,0,0,0,0,0,8,12,4,0,0,0,0,0,14,11,13,13,13,0,0,0,11,15,0,0,10,15,0,0,13,14,0,0,13,16,3,0,13,16,0,3,11,10,0,0,0,16,16,15,11,2,0,6\n0,0,0,11,12,0,1,0,0,3,12,14,10,2,0,0,1,13,0,10,15,0,0,0,0,0,0,10,12,0,0,0,0,0,0,15,9,0,0,0,0,0,2,10,11,1,0,0,0,0,3,10,12,2,0,5,0,13,14,8,16,16,15,0,1\n0,0,0,12,15,0,0,0,0,0,11,16,10,0,0,0,5,14,0,14,14,0,0,0,0,0,0,13,14,0,0,0,0,0,0,14,11,0,0,0,0,0,0,8,11,1,0,0,0,0,4,11,13,6,0,2,0,13,14,9,16,16,13,0,1\n"
+     }
+    },
+    {
+     "in": "0.1 10 5\n",
+     "out": "1 loss 2.080 accuracy 0.065\n2 loss 1.896 accuracy 0.258\n3 loss 1.727 accuracy 0.484\n4 loss 1.564 accuracy 0.387\n5 loss 1.468 accuracy 0.387",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,2,12,14,16,14,0,0,0,16,14,0,0,14,13,0,0,2,0,0,0,12,13,0,0,1,0,0,9,11,0,0,0,0,0,12,15,0,0,0,0,0,13,8,0,0,0,0,3,16,9,0,0,2,0,0,0,10,16,10,15,15,14,0,2\n0,16,10,16,13,10,11,0,4,0,0,0,0,11,14,0,0,1,0,0,16,13,0,0,0,0,0,0,12,13,0,0,0,0,0,11,8,0,0,1,0,0,0,16,11,2,0,0,0,0,16,14,0,0,0,0,0,0,12,12,0,0,0,0,7\n0,0,11,10,11,15,0,0,0,13,15,0,0,13,15,0,0,0,0,0,0,14,12,0,0,5,0,10,16,13,0,0,0,0,0,0,0,9,16,0,0,0,0,0,0,12,16,0,0,10,14,0,1,13,12,3,0,0,16,16,15,14,0,0,3\n0,0,13,12,15,16,0,0,0,14,11,0,0,13,11,0,0,0,0,0,0,11,11,0,0,5,0,12,13,14,0,0,0,0,0,0,0,12,14,0,0,0,0,0,0,11,16,0,0,12,14,0,2,12,10,2,0,0,14,16,14,16,0,3,3\n0,0,12,10,14,13,0,0,0,16,15,0,0,0,0,0,0,16,15,0,0,0,0,0,0,15,11,12,16,12,0,0,0,9,16,0,0,9,15,0,0,16,12,0,0,15,14,3,0,16,11,0,0,12,13,0,0,2,11,16,12,16,0,0,6\n0,0,12,9,13,15,0,0,4,15,11,0,3,10,10,0,0,10,12,0,0,10,11,0,0,0,14,13,16,16,0,0,0,13,16,0,0,14,16,0,0,10,16,0,0,15,9,0,0,14,14,0,0,13,12,0,0,0,10,14,16,15,0,0,8\n0,0,0,12,15,0,0,0,0,0,14,14,11,0,0,0,3,14,0,10,16,0,0,0,0,0,0,9,11,1,0,0,0,0,0,14,12,0,0,0,0,0,0,11,13,0,0,0,0,0,4,12,12,3,0,2,0,10,15,8,15,14,13,0,1\n0,0,13,12,10,16,0,0,0,16,12,0,0,0,0,0,0,15,12,0,0,1,0,0,0,12,13,14,14,10,0,0,0,8,16,0,0,8,12,0,0,15,12,0,1,14,16,4,0,16,10,0,0,9,13,0,0,0,10,16,11,15,0,0,6\n0,10,16,11,14,16,13,0,0,8,12,3,0,0,0,0,0,8,11,0,0,0,0,0,0,13,10,14,9,15,0,0,0,0,0,0,0,11,13,0,0,2,0,0,0,11,16,0,0,11,11,0,5,14,12,0,0,0,12,8,12,13,0,1,5\n0,0,12,13,13,13,0,0,5,16,13,0,0,8,12,3,0,11,13,0,0,13,12,0,0,0,13,12,14,16,0,0,0,16,14,0,0,16,14,0,0,8,15,0,0,12,10,0,0,12,16,0,0,15,14,0,0,0,12,14,15,16,0,0,8\n0,0,12,12,15,12,0,0,0,15,11,0,1,11,14,0,0,12,11,0,0,13,15,0,0,0,14,16,14,10,14,0,0,2,0,0,0,8,15,5,6,0,3,0,0,13,14,2,0,0,0,0,12,16,0,4,0,0,16,11,14,0,0,0,9\n0,12,9,16,11,10,11,0,3,0,0,0,0,13,12,0,0,2,0,3,14,13,0,0,0,0,0,0,12,14,0,0,0,0,0,12,10,0,0,1,0,0,0,16,13,0,0,0,0,0,16,15,0,0,0,0,0,0,11,10,0,0,0,0,7\n0,0,13,16,11,11,0,0,0,14,10,0,0,12,10,0,0,0,0,0,0,13,13,0,0,0,0,13,16,13,0,0,0,0,0,0,0,16,10,0,2,0,0,0,0,16,11,0,0,11,9,0,0,16,15,0,0,3,13,11,14,9,0,0,3\n0,0,12,13,15,14,0,0,0,12,13,0,0,10,13,0,0,0,0,0,0,10,10,0,0,4,0,14,13,14,0,0,0,0,0,0,0,12,16,0,0,0,0,0,2,11,15,0,0,12,16,0,5,15,13,0,0,0,15,16,16,16,0,4,3\n0,0,13,16,10,12,3,0,0,14,11,0,0,12,12,0,0,0,0,0,0,10,16,0,0,0,0,12,16,14,0,0,0,0,0,0,0,16,9,0,0,0,0,0,0,12,15,0,0,13,9,0,0,16,14,0,0,6,10,9,13,9,0,0,3\n0,1,11,13,10,14,0,0,0,11,14,0,0,9,11,0,0,9,0,0,0,0,13,0,0,10,0,0,0,0,14,1,0,10,0,0,0,0,12,0,0,15,0,0,0,0,16,0,0,11,15,0,0,11,15,0,0,0,15,9,12,13,0,0,0\n0,16,12,16,11,11,12,0,4,2,0,0,0,11,13,0,0,2,0,1,16,13,0,0,0,0,0,0,10,13,0,0,0,0,0,11,9,0,0,2,0,0,0,16,13,0,0,0,0,0,14,14,0,0,0,0,0,0,10,13,0,0,0,0,7\n0,0,13,9,11,14,0,0,0,12,13,0,0,11,15,0,0,0,0,0,0,11,8,0,0,2,0,14,14,14,0,0,0,0,0,0,0,13,16,0,0,1,0,0,0,11,16,0,2,8,14,0,1,16,10,0,0,0,16,16,13,14,0,3,3\n0,0,10,11,11,15,0,0,0,14,12,0,0,10,12,0,0,0,1,0,0,10,12,0,0,6,0,14,15,13,0,0,0,0,0,0,0,11,15,0,0,0,2,0,0,9,16,0,0,9,13,1,3,14,11,0,0,0,16,16,16,16,1,1,3\n0,5,9,16,16,16,1,0,0,16,13,0,0,16,9,0,0,0,0,0,0,9,12,0,0,0,0,0,11,12,0,0,0,0,0,14,14,0,0,0,0,0,16,9,0,0,0,0,6,16,12,0,0,0,0,0,0,9,16,12,13,16,13,0,2\n0,0,12,11,12,15,0,0,4,16,14,0,3,12,13,1,0,11,9,0,0,12,13,0,0,0,15,14,13,16,0,0,0,16,16,0,0,13,16,0,0,9,16,0,0,13,10,0,0,15,14,0,0,14,13,0,0,0,8,13,16,16,0,2,8\n0,0,16,12,16,14,0,0,0,16,12,0,0,13,14,0,0,13,15,0,0,11,12,0,0,0,16,16,14,11,12,0,0,0,0,0,0,9,13,5,7,0,3,2,0,12,14,2,0,0,0,0,12,13,0,5,0,0,15,12,13,0,0,0,9\n0,5,16,14,12,16,0,0,0,15,14,0,0,14,16,0,0,15,16,0,0,16,16,0,0,0,12,15,15,16,0,0,0,16,13,0,0,11,11,0,1,13,16,0,0,11,12,0,0,10,11,0,0,12,15,0,0,0,11,16,16,13,0,0,8\n0,14,11,15,13,9,13,0,2,0,0,0,0,14,13,0,0,0,0,2,15,12,0,0,0,0,0,0,10,11,0,0,0,0,0,11,11,0,0,0,0,0,2,15,12,0,0,0,0,0,16,16,0,0,0,0,0,0,13,13,0,0,0,0,7\n2,0,8,13,14,14,0,0,2,14,13,0,0,11,15,0,0,0,0,0,0,12,12,0,0,0,0,0,13,16,0,0,0,0,0,14,11,0,1,0,0,0,16,14,0,0,5,0,0,16,14,0,0,0,0,0,0,14,13,16,16,16,15,0,2\n0,0,11,16,12,11,0,0,0,13,16,0,0,16,12,0,0,8,14,0,0,12,15,0,3,0,15,11,9,13,15,0,0,0,0,0,0,10,15,0,0,0,0,3,0,13,12,0,4,0,0,0,10,11,0,0,0,0,14,14,15,0,0,0,9\n0,1,11,12,10,14,0,0,0,9,12,0,0,12,12,0,0,9,0,0,0,0,10,4,0,9,0,0,0,0,14,0,0,12,0,0,0,0,8,0,0,12,0,0,0,0,16,0,0,9,15,0,0,11,15,0,0,0,13,12,10,13,0,0,0\n0,14,9,15,13,11,16,0,1,13,14,0,0,0,1,0,0,15,15,1,0,0,1,0,0,12,16,8,10,10,0,0,4,0,0,0,0,16,15,0,0,2,0,0,0,13,9,0,1,12,16,0,0,13,9,0,0,0,12,13,14,16,0,1,5\n0,0,12,16,12,14,3,0,0,14,9,0,0,12,13,1,0,0,0,1,0,13,13,0,0,0,0,13,15,14,0,0,0,0,0,1,0,13,12,0,0,0,0,0,0,13,12,0,2,10,10,0,0,16,16,0,0,5,12,12,15,9,0,2,3\n0,0,0,14,15,0,1,0,0,2,12,14,11,0,0,0,4,16,0,11,13,0,0,0,0,0,0,12,12,0,0,0,0,0,0,15,10,0,0,0,0,0,0,9,13,0,0,0,0,0,5,14,10,4,0,2,0,14,16,11,16,16,16,0,1\n0,0,13,12,12,16,0,2,0,16,14,0,0,0,0,0,0,14,13,0,0,1,0,0,0,13,9,14,14,10,0,0,0,10,16,0,0,10,12,0,0,16,10,0,0,16,16,4,0,16,11,0,0,12,16,0,0,0,10,15,13,16,0,0,6\n"
+     }
+    },
+    {
+     "in": "0.1 8 6\n",
+     "out": "1 loss 1.985 accuracy 0.500\n2 loss 1.680 accuracy 0.654\n3 loss 1.451 accuracy 0.769\n4 loss 1.290 accuracy 0.808\n5 loss 1.144 accuracy 0.808\n6 loss 1.041 accuracy 0.769",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,16,15,10,13,3,0,0,11,14,0,0,14,14,0,0,16,0,0,0,0,11,0,0,8,0,1,0,0,13,2,0,15,0,0,0,0,11,0,0,11,0,3,0,0,11,0,0,16,14,2,0,8,16,0,0,0,10,8,14,12,0,0,0\n0,0,8,16,12,15,2,0,0,15,13,0,0,16,12,0,0,8,15,0,0,15,16,0,5,0,12,14,11,13,16,0,1,0,0,0,0,12,14,0,0,0,0,4,0,13,10,0,0,0,0,0,11,14,2,0,0,0,14,14,13,0,0,0,9\n0,0,0,13,13,0,0,0,0,0,12,14,8,0,0,0,5,15,0,14,16,0,0,0,0,0,0,10,12,0,0,0,0,0,0,16,8,0,0,0,0,0,0,11,14,0,0,0,0,0,1,10,12,5,0,4,0,13,16,10,14,15,14,0,1\n1,0,10,11,11,12,0,0,4,16,13,0,4,12,11,0,0,12,12,0,0,13,11,0,0,0,14,14,13,16,0,0,0,14,16,0,0,14,15,0,0,12,14,0,0,13,12,0,0,14,14,0,0,14,16,0,0,2,9,16,14,16,0,1,8\n0,10,16,9,16,14,12,0,0,12,14,6,0,0,0,0,0,9,13,0,0,0,0,0,0,14,12,15,11,13,0,0,0,0,0,0,0,12,14,2,0,5,0,0,0,14,16,0,0,11,11,0,3,12,9,0,0,0,15,11,15,10,0,5,5\n0,0,0,10,15,0,0,0,0,0,13,16,9,0,0,0,1,15,0,14,13,0,0,0,0,2,0,9,12,2,0,0,0,0,0,16,12,0,0,0,0,0,0,9,15,0,0,0,0,0,3,11,9,6,0,2,0,10,14,10,15,15,13,0,1\n2,0,0,0,15,16,0,0,0,7,0,11,13,10,0,0,0,0,13,0,16,14,0,0,0,12,5,0,15,14,2,0,0,13,16,10,10,10,14,0,0,5,0,0,9,14,0,0,0,0,0,0,15,10,0,0,0,2,0,0,15,11,0,0,4\n0,0,10,16,16,16,0,0,2,12,15,0,0,11,16,0,0,0,0,0,0,11,12,0,0,0,0,0,15,16,0,0,0,1,0,15,12,2,0,0,0,0,16,15,0,1,4,0,0,14,14,0,0,1,0,0,0,11,16,16,15,16,11,0,2\n0,16,12,16,13,12,13,0,1,0,0,0,0,10,13,0,0,1,0,0,15,13,0,0,0,0,0,0,12,11,0,0,0,0,0,13,8,0,0,0,0,0,0,14,13,0,0,0,0,0,16,16,0,0,0,0,0,0,9,9,0,0,0,0,7\n0,12,13,12,11,11,16,0,0,0,2,0,0,13,12,0,0,0,0,0,9,15,0,0,0,0,0,0,12,12,0,0,0,0,0,15,10,0,0,0,0,0,0,13,16,0,4,0,0,0,12,12,0,0,0,4,0,0,14,14,0,0,0,0,7\n0,15,16,9,10,13,16,0,0,0,1,0,0,13,10,0,0,0,0,0,10,15,0,0,0,0,0,0,13,15,0,0,0,0,0,14,14,0,0,2,0,0,0,10,15,0,5,0,0,0,14,10,0,0,0,3,0,0,13,14,0,0,2,0,7\n0,0,15,16,11,16,3,0,0,10,13,0,2,15,16,0,0,15,0,2,0,0,14,0,2,8,0,1,0,0,13,3,0,11,0,0,0,0,14,0,0,13,0,1,0,0,14,0,2,14,11,0,0,11,16,0,0,0,9,10,15,11,0,0,0\n0,4,8,16,10,14,0,0,0,9,13,0,2,12,13,0,0,9,0,1,0,0,11,1,0,9,0,0,0,0,13,1,0,11,0,0,0,0,12,0,0,13,0,0,0,0,16,0,0,12,16,0,0,11,14,0,0,0,12,12,10,13,0,0,0\n0,0,0,13,16,3,0,0,1,4,9,14,14,0,2,0,0,16,0,16,16,0,0,0,0,0,0,15,16,0,0,0,0,0,0,10,13,1,0,0,0,0,0,15,16,0,0,0,0,0,0,14,9,0,0,0,0,15,12,16,9,9,13,0,1\n0,0,13,11,10,16,0,0,0,16,14,0,0,0,0,0,0,16,11,0,0,0,0,0,0,14,11,12,15,13,0,0,0,8,14,0,0,8,15,0,0,15,12,0,0,16,16,5,1,15,13,0,0,12,12,0,0,0,14,16,11,14,0,1,6\n0,3,10,16,16,14,0,0,0,15,13,0,0,15,11,0,0,0,2,0,0,11,12,0,0,0,0,0,10,12,0,0,0,0,0,15,15,0,0,2,0,0,13,9,0,0,0,0,7,15,12,1,0,0,0,0,1,8,14,13,12,13,15,0,2\n0,0,11,16,11,11,1,0,0,12,12,0,1,11,10,0,0,0,0,0,0,10,14,0,0,0,0,13,16,14,0,1,0,0,0,0,2,16,8,0,0,2,0,0,0,13,12,0,0,11,10,0,0,16,15,1,0,5,11,11,16,12,0,0,3\n0,13,16,13,11,13,14,0,0,2,3,2,0,11,12,1,0,0,0,0,13,14,0,0,0,0,0,0,10,13,0,0,0,0,0,14,12,0,0,0,0,0,0,13,15,2,7,0,0,0,13,10,1,0,0,0,0,0,12,15,0,0,0,0,7\n0,5,16,16,11,14,0,0,0,16,14,0,0,11,16,0,0,13,16,0,0,15,14,0,0,0,12,16,15,14,0,0,0,16,13,0,0,11,11,0,0,14,15,0,0,14,14,0,0,8,12,0,0,10,16,0,0,0,14,14,14,15,0,0,8\n0,1,10,16,13,13,0,0,0,11,13,0,0,13,11,0,0,11,0,0,0,0,12,2,0,10,0,0,0,0,15,0,0,12,0,0,0,0,10,0,0,15,1,0,0,0,16,2,0,9,14,0,0,8,14,0,0,0,13,9,10,16,0,0,0\n0,0,12,8,10,15,0,0,0,15,12,0,2,0,0,0,1,15,13,0,0,0,0,0,0,13,9,16,15,10,0,0,0,9,16,0,0,10,11,0,0,14,10,0,0,16,16,1,0,16,12,0,0,9,16,0,0,0,10,14,13,16,0,0,6\n0,0,12,13,10,15,0,0,6,14,13,0,1,11,14,1,0,13,10,0,0,10,9,0,0,0,16,13,16,15,0,0,0,16,16,0,0,13,16,0,0,12,15,0,0,13,11,0,0,15,16,0,0,16,15,0,0,1,10,14,14,14,0,0,8\n0,0,0,14,15,0,0,0,0,0,13,15,8,0,0,0,1,16,0,14,14,0,0,0,0,0,0,11,12,0,0,0,0,0,0,16,12,1,0,0,0,1,0,11,14,0,0,0,0,0,4,11,9,4,0,2,0,12,13,8,16,14,12,0,1\n0,12,13,15,13,11,10,0,5,2,0,0,0,13,15,0,0,1,0,0,13,11,1,0,0,0,0,0,12,14,0,0,0,0,0,13,8,0,0,3,0,0,0,16,9,0,0,0,0,0,16,15,0,0,0,0,0,0,11,10,0,0,0,0,7\n0,1,8,15,16,16,0,0,0,16,15,0,0,16,12,0,0,0,0,0,0,12,15,0,0,0,0,0,12,12,0,0,0,0,0,12,16,0,0,1,0,0,14,9,0,0,0,0,6,16,12,0,0,0,0,2,0,12,15,14,14,14,16,0,2\n0,0,15,16,11,15,0,0,0,9,16,0,0,16,13,0,0,14,0,0,0,0,14,0,0,12,0,1,0,2,13,3,0,11,0,0,0,0,11,0,0,12,0,0,0,0,11,0,0,16,11,0,0,10,15,0,0,0,9,12,15,12,0,0,0\n"
+     }
+    },
+    {
+     "in": "0.1 8 6\n",
+     "out": "1 loss 1.907 accuracy 0.448\n2 loss 1.662 accuracy 0.724\n3 loss 1.464 accuracy 0.862\n4 loss 1.299 accuracy 0.862\n5 loss 1.162 accuracy 0.862\n6 loss 1.048 accuracy 0.862",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,2,2,0,12,12,0,0,0,0,0,12,11,14,0,0,0,0,12,0,16,16,0,0,0,16,0,0,14,14,0,0,0,15,12,14,14,15,15,0,0,0,0,0,12,16,0,0,0,0,0,0,13,8,0,0,1,0,3,3,11,13,4,0,4\n0,0,0,0,12,12,0,0,0,0,0,14,10,16,0,0,0,0,12,0,14,15,0,0,0,16,1,0,13,12,0,0,0,16,15,13,16,15,15,0,0,0,0,0,10,14,1,0,0,1,0,0,10,11,0,0,0,0,3,6,12,14,3,1,4\n0,12,12,16,12,10,10,0,1,0,0,0,0,12,15,1,1,3,0,0,16,10,0,0,0,0,0,0,10,14,0,0,0,0,0,10,10,0,0,0,0,0,0,16,12,0,0,0,0,0,16,14,0,0,1,0,0,0,10,11,1,0,0,0,7\n0,0,0,13,16,1,0,0,0,5,11,16,12,0,1,0,0,14,0,15,16,0,0,0,0,0,0,16,13,0,0,3,0,2,0,14,9,0,0,0,0,0,0,14,16,0,0,0,0,0,0,12,10,0,0,0,0,14,11,14,13,10,15,0,1\n0,0,9,16,13,14,0,0,2,15,16,0,0,16,10,0,0,12,12,0,0,15,16,0,2,0,14,14,9,15,16,0,0,0,0,0,0,8,14,0,0,0,0,3,3,11,13,0,1,0,1,2,10,10,0,0,0,0,14,15,14,0,0,0,9\n0,3,16,16,14,15,0,0,0,14,14,0,0,13,14,0,0,13,15,0,0,16,15,0,0,0,14,16,16,14,0,0,0,16,15,0,0,13,14,0,0,10,16,0,0,11,14,0,0,11,13,0,0,11,15,0,0,0,10,16,14,16,0,0,8\n0,2,9,16,10,12,0,0,0,10,13,0,0,9,13,0,0,12,0,0,0,0,13,3,2,11,0,0,0,0,13,0,0,13,0,0,0,0,9,0,0,13,0,0,0,0,15,0,0,9,15,0,0,12,16,0,0,0,15,10,10,12,0,0,0\n0,0,12,16,14,15,2,0,0,11,10,0,0,11,9,0,0,0,0,0,0,11,16,0,0,0,0,13,16,14,0,0,0,0,0,0,0,14,11,0,0,0,0,0,2,12,11,0,0,12,13,0,0,14,15,0,0,5,10,10,16,10,0,0,3\n0,1,12,14,12,11,0,0,0,8,14,0,0,9,12,0,0,9,0,0,0,1,9,4,1,11,0,0,0,0,16,0,0,12,0,0,0,0,11,0,0,12,0,0,0,0,14,0,0,8,14,0,0,8,16,0,0,0,13,8,11,15,0,0,0\n0,2,10,15,14,15,3,0,0,14,11,0,0,13,9,0,0,0,0,0,0,9,15,0,0,0,0,14,16,13,0,0,0,0,0,0,0,13,11,0,0,0,0,0,0,14,12,0,0,13,12,0,0,16,14,0,0,6,9,8,14,9,0,0,3\n0,2,11,10,14,16,0,0,0,15,15,0,0,14,14,0,0,0,0,0,0,10,10,0,0,5,0,11,16,15,0,0,0,0,0,0,0,10,16,0,0,0,0,0,0,10,16,0,0,10,16,0,3,13,13,2,0,0,16,16,16,16,0,1,3\n0,0,13,11,14,16,0,0,3,15,10,0,0,2,0,2,0,9,15,2,0,0,0,0,0,13,13,12,16,13,0,0,0,11,16,0,0,13,12,0,0,14,12,0,0,16,14,4,0,14,13,0,3,13,9,0,0,0,16,13,16,10,1,0,6\n0,14,10,16,11,11,10,0,3,0,0,0,0,12,16,0,0,4,1,3,16,10,0,0,0,0,0,0,10,15,0,0,0,0,2,11,12,0,0,3,0,2,0,15,11,0,0,0,0,0,15,15,0,0,0,0,0,0,10,11,2,0,0,0,7\n1,0,15,16,10,16,1,0,0,12,14,0,0,13,13,0,0,14,1,0,0,0,14,0,0,10,0,4,0,0,16,6,0,11,0,0,0,0,11,0,0,11,0,1,0,0,11,0,1,15,12,0,0,8,15,0,0,0,9,9,16,12,0,0,0\n0,5,9,16,16,14,0,0,0,16,16,0,0,16,13,0,0,0,0,0,0,12,12,0,1,0,0,0,13,10,0,0,0,0,0,14,16,0,0,0,0,0,15,9,0,0,0,0,5,16,13,0,0,0,0,0,0,11,16,10,14,13,13,0,2\n0,0,8,16,10,15,0,0,0,12,16,0,0,15,13,0,0,9,12,0,0,14,16,0,5,0,12,15,11,14,14,0,0,0,0,0,0,10,15,0,0,0,0,5,2,14,10,0,1,0,0,0,11,10,0,0,0,0,15,14,11,0,0,0,9\n0,0,14,9,15,16,0,0,0,15,15,0,0,11,15,0,0,0,0,0,0,11,9,0,0,3,0,10,15,12,0,0,0,0,0,0,0,13,16,0,0,0,0,0,0,10,16,0,0,10,15,0,2,14,9,2,0,0,16,16,15,16,0,3,3\n0,0,16,12,16,12,0,1,0,16,10,0,1,12,11,0,0,13,14,0,0,14,15,0,0,0,15,13,10,11,10,2,0,0,0,0,0,8,12,3,4,0,4,0,0,9,10,0,0,0,0,0,14,12,0,5,0,0,16,11,14,0,0,0,9\n0,0,12,16,13,14,1,0,0,15,12,0,2,11,9,0,0,0,0,0,0,9,16,0,0,0,0,12,16,13,0,0,0,0,0,0,0,15,8,2,0,0,1,0,1,13,11,0,0,12,10,0,1,16,14,0,0,5,12,10,13,11,0,0,3\n0,0,11,13,10,13,0,0,0,14,13,0,1,15,14,0,0,10,14,0,0,14,15,1,4,0,15,14,10,13,15,0,0,0,0,0,0,9,14,0,0,0,0,5,3,12,12,0,1,0,0,0,10,10,0,0,0,0,14,14,11,0,0,0,9\n0,0,12,14,12,16,0,0,6,16,9,0,0,0,0,0,0,10,16,5,0,0,0,0,0,16,11,16,13,11,0,0,0,12,16,0,0,11,15,0,0,16,13,0,0,16,15,6,0,14,16,0,1,13,11,0,0,0,14,15,15,12,0,0,6\n0,0,12,12,13,13,0,0,0,16,15,0,0,0,0,0,0,15,13,0,0,0,0,0,0,13,11,15,15,13,0,0,0,8,14,0,0,8,11,2,0,14,10,0,0,13,16,4,0,13,14,0,0,10,15,0,0,0,11,16,10,16,0,0,6\n0,0,0,0,12,11,0,0,0,0,0,11,10,15,0,0,0,0,13,0,15,13,0,2,0,14,0,0,12,10,0,0,0,16,16,14,14,16,16,0,0,0,0,0,13,16,0,0,0,0,0,0,10,11,0,0,0,0,2,2,14,16,3,0,4\n0,16,9,16,12,11,9,0,5,0,0,0,0,12,13,0,0,4,0,3,16,14,2,0,0,0,0,0,10,11,0,0,0,0,0,11,10,0,0,1,0,0,0,15,12,0,0,0,0,0,16,16,0,0,0,0,0,0,12,10,0,0,0,0,7\n0,0,11,9,10,16,0,0,0,16,14,0,0,0,0,0,0,16,14,0,0,0,0,0,0,15,13,16,14,14,0,0,0,12,15,0,0,12,12,0,0,15,13,0,0,13,16,3,0,13,14,0,0,11,12,0,0,0,11,16,14,16,0,0,6\n0,0,14,16,10,16,3,0,0,8,15,0,0,14,13,0,0,15,0,0,2,0,14,0,0,11,0,5,0,0,13,5,0,12,0,0,0,0,12,0,2,11,0,0,0,0,14,0,0,14,10,0,0,10,14,0,0,0,11,10,16,10,0,0,0\n0,0,13,11,11,15,0,0,0,14,13,0,0,10,11,0,0,0,0,0,0,14,12,0,0,4,0,14,13,11,0,0,0,0,0,0,0,12,16,0,1,0,0,0,0,12,15,0,0,12,13,0,4,12,9,0,0,0,14,14,15,14,0,0,3\n0,6,16,14,12,16,0,0,0,16,15,0,0,12,16,0,0,12,13,0,0,16,15,0,0,0,11,16,16,15,0,0,0,15,14,0,0,9,12,0,0,10,15,0,0,12,14,0,0,12,10,0,0,10,16,0,0,0,14,16,13,16,0,0,8\n0,0,13,15,10,14,0,0,3,16,12,0,0,0,0,0,0,9,16,4,0,0,0,0,0,16,10,15,16,10,0,0,0,10,16,0,0,10,14,0,0,16,12,0,0,15,14,6,0,13,16,0,4,11,11,0,0,0,14,16,16,9,0,0,6\n"
+     }
+    },
+    {
+     "in": "0.1 4 7\n",
+     "out": "1 loss 1.645 accuracy 0.500\n2 loss 1.300 accuracy 0.643\n3 loss 1.066 accuracy 0.750\n4 loss 0.895 accuracy 0.929\n5 loss 0.769 accuracy 0.964\n6 loss 0.669 accuracy 0.964\n7 loss 0.593 accuracy 0.964",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,3,12,15,9,13,0,0,0,10,15,0,0,11,13,0,0,13,0,0,0,0,13,1,0,12,0,0,0,0,12,0,0,10,0,0,0,0,12,0,0,13,0,0,0,0,16,0,0,12,14,0,0,12,16,0,0,0,12,11,9,12,0,0,0\n0,4,11,12,10,13,0,0,0,10,11,0,0,11,14,0,0,13,0,0,0,0,10,4,1,9,0,0,0,0,14,0,0,13,0,0,0,0,12,0,0,12,2,0,0,0,16,0,2,12,16,0,0,8,16,0,0,0,12,9,10,14,0,0,0\n0,4,15,14,12,15,0,0,1,14,16,0,0,14,14,0,0,12,14,0,0,16,16,0,0,0,13,14,16,16,0,0,0,16,12,0,0,9,11,0,0,13,16,0,0,13,12,0,0,11,12,0,0,10,14,0,0,0,10,16,13,15,0,0,8\n0,0,15,16,8,16,2,0,0,10,14,0,0,16,16,0,0,16,0,0,0,0,11,0,0,11,0,2,0,0,12,6,0,14,0,0,0,0,13,0,0,9,0,4,0,0,14,0,0,16,12,0,0,11,14,0,0,0,10,8,15,11,0,0,0\n0,5,10,13,9,12,0,0,0,12,15,0,0,12,11,0,0,11,0,0,0,0,10,1,0,10,1,0,1,0,13,0,0,13,0,0,0,0,11,0,0,15,0,0,0,0,14,0,0,9,16,0,1,8,16,0,0,0,16,8,8,16,0,0,0\n0,0,14,16,14,14,0,0,0,14,11,0,0,11,9,0,0,0,0,0,0,12,14,2,0,0,0,14,14,13,0,0,0,0,0,0,0,16,12,0,0,0,0,0,0,12,11,0,0,13,12,0,0,14,16,0,0,6,11,10,15,10,0,0,3\n0,0,11,11,10,15,0,0,0,16,12,0,0,0,0,0,0,14,12,0,0,0,0,0,0,12,13,13,15,14,0,0,0,10,14,0,0,10,14,0,1,16,13,0,0,14,16,1,0,16,12,0,0,13,15,0,0,0,13,16,12,16,0,0,6\n0,3,16,16,14,16,0,0,0,16,15,0,0,13,14,0,0,12,16,0,0,15,16,0,0,0,15,15,16,15,1,0,0,16,16,0,0,9,10,0,1,13,16,0,0,15,13,0,0,12,14,0,2,9,14,0,0,0,11,16,14,13,0,0,8\n0,16,11,16,10,10,12,0,5,0,0,0,0,14,16,0,0,2,0,0,16,11,0,0,0,0,0,0,9,11,0,0,0,0,0,12,11,0,0,3,0,0,0,15,12,2,0,0,0,0,16,16,0,0,0,2,0,0,9,12,0,0,0,0,7\n0,14,14,9,12,10,16,0,0,0,2,0,0,13,10,0,0,0,0,0,11,16,0,0,0,0,0,0,14,11,0,0,0,2,0,14,13,0,0,0,0,0,0,13,16,0,3,0,0,0,11,10,0,0,0,1,0,0,11,13,0,0,0,0,7\n0,0,0,11,16,0,0,0,0,4,12,16,12,0,3,0,0,15,0,16,16,2,0,0,0,0,0,16,15,0,0,2,0,0,0,14,11,0,0,0,1,0,0,13,14,0,0,1,0,0,0,12,10,0,0,0,0,16,8,12,13,10,15,0,1\n0,10,16,11,12,15,13,0,0,11,10,5,0,0,0,0,0,12,10,0,0,0,0,0,0,12,12,16,11,15,0,0,0,0,0,0,0,13,13,0,0,5,0,0,0,15,13,0,0,9,13,0,4,14,10,0,0,0,14,12,13,10,0,3,5\n2,15,15,11,11,12,16,0,0,0,1,0,0,9,9,3,0,0,0,0,11,15,0,1,0,0,0,0,11,15,0,0,0,0,0,14,10,0,0,0,0,0,0,11,16,1,3,0,0,0,13,13,0,0,0,3,0,0,13,12,0,0,0,0,7\n0,0,16,16,9,14,0,0,2,8,16,0,0,13,13,0,0,16,0,0,0,0,11,0,0,10,0,5,0,0,12,6,0,15,0,0,0,0,13,0,0,9,0,0,0,0,13,0,0,16,11,0,0,12,14,0,0,0,13,12,15,12,0,0,0\n0,0,12,14,10,16,1,0,5,16,11,0,0,0,0,0,0,8,15,3,0,0,0,0,1,15,14,16,16,13,0,0,0,9,14,0,0,10,13,0,0,15,14,0,0,16,16,6,2,12,16,0,1,11,8,0,1,0,16,16,13,10,0,0,6\n0,13,9,16,12,11,10,0,4,0,0,0,0,11,12,0,0,1,0,0,13,13,0,0,0,0,0,0,12,14,0,0,0,0,0,10,10,0,0,2,0,0,0,14,11,0,0,0,0,0,16,16,0,0,0,0,0,1,11,13,0,0,0,0,7\n0,0,16,16,10,13,3,0,0,9,15,0,0,13,15,0,0,16,0,0,0,0,14,0,0,11,0,3,0,1,13,6,0,11,0,0,0,0,13,0,0,9,0,2,0,0,13,0,0,15,10,2,0,8,14,0,0,0,9,11,15,11,0,0,0\n0,0,16,16,10,16,1,0,0,9,15,0,0,14,15,0,0,14,0,0,0,0,15,0,0,11,0,4,0,0,14,3,0,13,0,0,0,0,11,0,0,11,1,4,0,0,14,0,0,16,10,0,0,8,16,0,0,0,11,11,16,13,0,0,0\n0,16,16,13,10,13,14,0,0,0,2,0,0,13,9,0,0,0,0,0,9,16,0,0,0,0,0,0,14,15,0,0,0,0,0,16,14,0,1,0,0,0,0,10,16,0,4,0,0,0,12,9,0,0,0,2,1,0,10,15,0,0,0,0,7\n2,11,11,14,13,9,16,0,0,12,14,0,0,0,0,0,0,16,16,0,0,0,3,0,0,16,13,10,11,10,0,0,5,0,0,0,0,14,16,0,0,0,0,0,0,16,12,0,1,10,14,0,0,14,13,0,0,1,9,14,13,16,0,0,5\n0,2,8,14,16,16,0,0,0,16,14,0,0,15,9,0,0,0,0,0,0,12,14,0,0,0,0,0,10,10,0,0,0,0,0,14,16,0,0,0,0,2,13,12,0,0,0,0,4,16,9,0,0,0,0,0,0,8,16,13,15,16,13,0,2\n0,0,0,12,13,0,0,0,0,0,14,16,9,0,0,0,3,15,0,13,16,0,0,0,0,0,0,10,11,0,0,0,0,0,0,16,8,0,0,0,0,0,0,12,11,0,0,0,0,0,2,10,13,2,2,6,0,14,14,9,16,16,16,0,1\n0,11,14,11,14,16,11,0,0,9,11,6,0,0,0,0,0,9,13,0,0,1,0,0,0,11,10,12,8,16,0,0,0,0,0,0,0,12,14,0,0,4,0,0,0,15,15,0,0,9,13,0,7,12,11,0,2,0,12,10,13,13,0,4,5\n0,2,12,15,14,14,1,0,3,15,16,0,0,12,14,0,0,0,0,0,0,11,12,0,0,0,0,1,13,14,0,0,0,0,0,13,10,0,1,0,0,0,14,15,0,0,4,0,0,16,10,2,0,2,0,2,0,15,16,14,14,13,12,0,2\n0,9,16,13,15,14,13,0,0,8,12,4,0,0,0,0,0,10,10,0,0,0,0,0,0,14,12,13,10,16,0,0,0,0,0,0,0,13,14,0,0,6,0,0,0,15,15,0,0,13,13,0,5,16,12,0,0,2,14,12,12,11,0,3,5\n0,0,13,11,10,15,0,0,4,16,10,0,4,8,12,0,0,13,12,0,0,14,13,0,0,0,13,11,16,14,0,0,0,15,16,0,0,13,16,0,0,11,16,2,0,14,9,0,0,14,16,0,0,15,13,0,0,3,12,14,16,16,0,0,8\n0,0,13,11,10,16,0,0,6,15,11,0,0,0,0,0,0,11,15,5,0,0,0,0,0,16,10,16,13,12,0,0,0,10,16,0,0,9,12,0,0,16,10,0,0,13,15,3,0,12,16,0,4,11,11,0,0,0,16,14,16,10,0,0,6\n0,0,0,2,13,10,0,0,0,0,0,12,12,16,0,0,0,2,13,0,16,15,0,0,0,15,0,0,13,10,0,0,0,13,15,13,15,16,16,0,0,0,0,0,12,16,0,0,0,0,0,0,11,9,0,0,2,0,0,2,10,15,5,0,4\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Softmax regression from 6.1 with shuffled batches of 10 (rng seed 0) and lr 0.2; loss and accuracy on all rows after each epoch: 1 loss 1.823 accuracy 0.360; 2 loss 1.513 accuracy 0.680; 3 loss 1.290 accuracy 0.760; 4 loss 1.121 accuracy 0.840; 5 loss 0.993 accuracy 0.840; 6 ...."
+    },
+    {
+     "test": 1,
+     "why": "Softmax regression from 6.1 with shuffled batches of 4 (rng seed 0) and lr 0.3; loss and accuracy on all rows after each epoch: 1 loss 0.891 accuracy 0.848; 2 loss 0.657 accuracy 0.848; 3 loss 1.289 accuracy 0.545; 4 loss 0.213 accuracy 1.000; 5 loss 0.369 accuracy 0.848; 6 ...."
+    },
+    {
+     "test": 2,
+     "why": "Softmax regression from 6.1 with shuffled batches of 10 (rng seed 0) and lr 0.1; loss and accuracy on all rows after each epoch: 1 loss 2.080 accuracy 0.065; 2 loss 1.896 accuracy 0.258; 3 loss 1.727 accuracy 0.484; 4 loss 1.564 accuracy 0.387; 5 loss 1.468 accuracy 0.387."
+    }
+   ],
+   "hints": {
+    "idea": "Softmax plus cross-entropy gives the gradient P - Y (4.2); divide by the batch size for the mean.",
+    "approach": "Write probs(X) once; use it for the batch step and for the loss and accuracy after the epoch.",
+    "outline": "Read; one-hot; W, b zeros; rng; for epoch: permutation; for each batch: dZ, W, b; P on all rows; loss, accuracy; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read digits.csv, scale X by 16, one-hot the labels.",
+     "Write probs(X) with the row max subtracted.",
+     "Each epoch: order = rng.permutation(n), then loop over the batches.",
+     "For each batch: dZ = (probs(Xb) - Yb) / len(idx); update W and b.",
+     "After the epoch print the loss and accuracy on all rows, 3 decimals each."
+    ],
+    "why": "This is 6.1's digit classifier trained the way PyTorch would with a DataLoader: shuffled mini-batches, one softmax step each. Batch size and epochs decide how many updates the model gets. Time O(epochs * n * 640)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\ndigits = pd.read_csv(\"digits.csv\")\nX = digits[[f\"p{k}\" for k in range(64)]].to_numpy() / 16\nlabels = digits[\"digit\"].to_numpy()\nY = np.eye(10)[labels]\nlr, batch, epochs = input().split()\nlr, batch, epochs = float(lr), int(batch), int(epochs)\nn = len(X)\nW = np.zeros((64, 10))\nb = np.zeros(10)\nrng = np.random.default_rng(0)\n\n\ndef probs(X):\n    Z = X @ W + b\n    Z = Z - Z.max(axis=1, keepdims=True)\n    E = np.exp(Z)\n    return E / E.sum(axis=1, keepdims=True)\n\n\nfor epoch in range(1, epochs + 1):\n    order = rng.permutation(n)\n    for s in range(0, n, batch):\n        idx = order[s:s + batch]\n        dZ = (probs(X[idx]) - Y[idx]) / len(idx)\n        W = W - lr * X[idx].T @ dZ\n        b = b - lr * dZ.sum(axis=0)\n    P = probs(X)\n    loss = -np.mean(np.log(np.clip(P[np.arange(n), labels], 1e-12, 1)))\n    acc = np.mean(P.argmax(axis=1) == labels)\n    print(epoch, f\"loss {loss:.3f}\", f\"accuracy {acc:.3f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\ndigits = pd.read_csv(\"digits.csv\")\nX = digits[[f\"p{k}\" for k in range(64)]].to_numpy() / 16\nlabels = digits[\"digit\"].to_numpy()\nY = np.eye(10)[labels]\nlr, batch, epochs = input().split()\nlr, batch, epochs = float(lr), int(batch), int(epochs)\nW = np.zeros((64, 10))\nb = np.zeros(10)\nrng = np.random.default_rng(0)\n# each epoch: shuffle, one softmax step per batch (dZ = (P - Y) / batch size), then loss and accuracy on all rows\nfor epoch in range(1, epochs + 1):\n    print(epoch, f\"loss {np.log(10):.3f}\", f\"accuracy {0.1:.3f}\")\n"
+   },
+   "mistake": {
+    "text": "Dividing dZ by the whole n instead of the batch size.",
+    "why": "Each step's gradient is a mean over its own batch: divide by len(idx), the last batch included."
+   }
+  }
+ ]
+}

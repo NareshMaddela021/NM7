@@ -1,0 +1,933 @@
+{
+ "lesson": "dl-7-2",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Three paths down the same valley: tiny steps that never arrive, good steps that reach the bottom, and huge steps that jump out of the valley."
+  },
+  "example": "Kiran trains a model for a power company's demand forecast. With lr 0.5 the loss explodes, with 0.0001 it hardly moves; a quick range test picks 0.01, and a cosine schedule lets it settle at the end.",
+  "name": "Learning rate and schedules",
+  "definition": "The learning rate is the step size of training; a schedule changes it over the epochs: step decay, cosine and warm-up.",
+  "usedIn": "Every training run: crop-photo CNNs with step decay, Telugu language models with warm-up and cosine, demand forecasts tuned with a range test."
+ },
+ "questions": [
+  {
+   "id": "dl-7-2-q1",
+   "display": "7.2.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Settle or blow up?",
+   "prompt": "One line gives a, w, lr and k. The loss is (w - a) squared with gradient 2 * (w - a). Take k SGD steps from w. If the final loss is bigger than the starting loss, print diverges; else print loss <loss> with exactly 4 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.0001,
+   "tests": [
+    {
+     "in": "3 0 0.01 10\n",
+     "out": "loss 6.0085"
+    },
+    {
+     "in": "3 0 1.05 10\n",
+     "out": "diverges"
+    },
+    {
+     "in": "-3.4 0.8 0.1 5\n",
+     "out": "loss 1.8941"
+    },
+    {
+     "in": "1.7 3.9 0.1 8\n",
+     "out": "loss 0.1362"
+    },
+    {
+     "in": "1.6 -2.1 0.1 8\n",
+     "out": "loss 0.3853"
+    },
+    {
+     "in": "-0.4 2.2 0.05 7\n",
+     "out": "loss 1.5465"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "k steps of w = w - lr x 2 x (w - a) with lr 0.01: the loss falls from 9.0000 to 6.0085."
+    },
+    {
+     "test": 1,
+     "why": "k steps of w = w - lr x 2 x (w - a) with lr 1.05: each step jumps past a further than before, so the loss ends bigger than it started: diverges."
+    },
+    {
+     "test": 2,
+     "why": "k steps of w = w - lr x 2 x (w - a) with lr 0.1: the loss falls from 17.6400 to 1.8941."
+    }
+   ],
+   "hints": {
+    "idea": "Save the starting loss before the loop, then compare it with the loss after k steps.",
+    "approach": "Each step is w = w - lr * 2 * (w - a). A too big lr jumps past a further every time.",
+    "outline": "start = (w - a) ** 2; loop k steps; loss = (w - a) ** 2; print diverges if loss > start else the loss."
+   },
+   "tutorial": {
+    "steps": [
+     "Read a, w, lr (floats) and k (int).",
+     "start = (w - a) ** 2 before training.",
+     "k times: w = w - lr * 2 * (w - a).",
+     "If (w - a) ** 2 > start print diverges, else loss with 4 decimals."
+    ],
+    "why": "For this bowl each step multiplies the distance to a by (1 - 2 lr): below lr 1 the distance shrinks, above 1 it grows. Real networks have such an edge too, so a blow-up means: make lr smaller. Time O(k)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\na, w, lr, k = input().split()\na, w, lr, k = float(a), float(w), float(lr), int(k)\nstart = (w - a) ** 2\nfor step in range(k):\n    w = w - lr * 2 * (w - a)\nloss = (w - a) ** 2\nif loss > start:\n    print(\"diverges\")\nelse:\n    print(f\"loss {loss:.4f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\na, w, lr, k = input().split()\na, w, lr, k = float(a), float(w), float(lr), int(k)\nstart = (w - a) ** 2\n# k SGD steps on (w - a) squared, then compare the loss with start\nprint(f\"loss {start:.4f}\")\n"
+   },
+   "mistake": {
+    "text": "Checking the loss only against 0.",
+    "why": "A loss can fall a little and still be bad; diverging means it ends higher than it started, so compare with the start."
+   }
+  },
+  {
+   "id": "dl-7-2-q2",
+   "display": "7.2.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Step decay table",
+   "prompt": "One line gives lr0, gamma, step_size and epochs. With step decay the learning rate at an epoch (counting from 0) is lr0 * gamma ** (epoch // step_size). Print one line per epoch: the epoch and its lr with exactly 5 decimals, like 3 0.05000.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 1e-05,
+   "tests": [
+    {
+     "in": "0.1 0.5 3 9\n",
+     "out": "0 0.10000\n1 0.10000\n2 0.10000\n3 0.05000\n4 0.05000\n5 0.05000\n6 0.02500\n7 0.02500\n8 0.02500"
+    },
+    {
+     "in": "0.01 0.1 2 6\n",
+     "out": "0 0.01000\n1 0.01000\n2 0.00100\n3 0.00100\n4 0.00010\n5 0.00010"
+    },
+    {
+     "in": "0.1 0.3 3 9\n",
+     "out": "0 0.10000\n1 0.10000\n2 0.10000\n3 0.03000\n4 0.03000\n5 0.03000\n6 0.00900\n7 0.00900\n8 0.00900"
+    },
+    {
+     "in": "0.2 0.2 2 9\n",
+     "out": "0 0.20000\n1 0.20000\n2 0.04000\n3 0.04000\n4 0.00800\n5 0.00800\n6 0.00160\n7 0.00160\n8 0.00032"
+    },
+    {
+     "in": "0.01 0.3 4 6\n",
+     "out": "0 0.01000\n1 0.01000\n2 0.01000\n3 0.01000\n4 0.00300\n5 0.00300"
+    },
+    {
+     "in": "0.2 0.5 3 8\n",
+     "out": "0 0.20000\n1 0.20000\n2 0.20000\n3 0.10000\n4 0.10000\n5 0.10000\n6 0.05000\n7 0.05000"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "lr0 x gamma ** (epoch // 3): the lr stays the same for 3 epochs, then is multiplied by 0.5. 0 0.10000; 1 0.10000; 2 0.10000; 3 0.05000; 4 0.05000; 5 0.05000; 6 0.02500; 7 0.02500; 8 0.02500."
+    },
+    {
+     "test": 1,
+     "why": "lr0 x gamma ** (epoch // 2): the lr stays the same for 2 epochs, then is multiplied by 0.1. 0 0.01000; 1 0.01000; 2 0.00100; 3 0.00100; 4 0.00010; 5 0.00010."
+    },
+    {
+     "test": 2,
+     "why": "lr0 x gamma ** (epoch // 3): the lr stays the same for 3 epochs, then is multiplied by 0.3. 0 0.10000; 1 0.10000; 2 0.10000; 3 0.03000; 4 0.03000; 5 0.03000; 6 0.00900; 7 0.00900; 8 0.00900."
+    }
+   ],
+   "hints": {
+    "idea": "// is whole-number division: 0 // 3, 1 // 3 and 2 // 3 are all 0.",
+    "approach": "Loop over range(epochs) and use the formula; gamma ** 0 is 1.",
+    "outline": "for epoch in range(epochs): lr = lr0 * gamma ** (epoch // step_size); print(epoch, f\"{lr:.5f}\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Read lr0 and gamma as floats, step_size and epochs as ints.",
+     "Loop epoch over range(epochs).",
+     "lr = lr0 * gamma ** (epoch // step_size).",
+     "Print the epoch and lr with 5 decimals."
+    ],
+    "why": "Step decay keeps the lr fixed for step_size epochs and then cuts it, the classic schedule for image models (for example divide by 10 at epochs 30 and 60). Time O(epochs)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nlr0, gamma, step_size, epochs = input().split()\nlr0, gamma, step_size, epochs = float(lr0), float(gamma), int(step_size), int(epochs)\nfor epoch in range(epochs):\n    lr = lr0 * gamma ** (epoch // step_size)\n    print(epoch, f\"{lr:.5f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nlr0, gamma, step_size, epochs = input().split()\nlr0, gamma, step_size, epochs = float(lr0), float(gamma), int(step_size), int(epochs)\nfor epoch in range(epochs):\n    lr = lr0          # multiply by gamma once every step_size epochs\n    print(epoch, f\"{lr:.5f}\")\n"
+   },
+   "mistake": {
+    "text": "Using / instead of //.",
+    "why": "epoch / step_size has decimals, so the lr falls a little every epoch: no stairs."
+   }
+  },
+  {
+   "id": "dl-7-2-q3",
+   "display": "7.2.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Cosine schedule",
+   "prompt": "One line gives lr0, lr_min and T. The cosine schedule is lr = lr_min + 0.5 * (lr0 - lr_min) * (1 + cos(pi * t / T)). Print the lr for every t from 0 to T (T + 1 values) on one line, each with exactly 4 decimals, separated by spaces.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.0001,
+   "tests": [
+    {
+     "in": "0.1 0 10\n",
+     "out": "0.1000 0.0976 0.0905 0.0794 0.0655 0.0500 0.0345 0.0206 0.0095 0.0024 0.0000"
+    },
+    {
+     "in": "0.5 0.1 4\n",
+     "out": "0.5000 0.4414 0.3000 0.1586 0.1000"
+    },
+    {
+     "in": "0.1 0 4\n",
+     "out": "0.1000 0.0854 0.0500 0.0146 0.0000"
+    },
+    {
+     "in": "0.1 0 3\n",
+     "out": "0.1000 0.0750 0.0250 0.0000"
+    },
+    {
+     "in": "0.2 0.001 8\n",
+     "out": "0.2000 0.1924 0.1709 0.1386 0.1005 0.0624 0.0301 0.0086 0.0010"
+    },
+    {
+     "in": "0.05 0.001 5\n",
+     "out": "0.0500 0.0453 0.0331 0.0179 0.0057 0.0010"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "t = 0 gives lr0 (0.1000), t = T gives lr_min (0.0000), and the middle slides down along the cosine: 0.1000 0.0976 0.0905 0.0794 0.0655 0.0500 0.0345 0.0206 0.0095 0.0024 0.0000."
+    },
+    {
+     "test": 1,
+     "why": "t = 0 gives lr0 (0.5000), t = T gives lr_min (0.1000), and the middle slides down along the cosine: 0.5000 0.4414 0.3000 0.1586 0.1000."
+    },
+    {
+     "test": 2,
+     "why": "t = 0 gives lr0 (0.1000), t = T gives lr_min (0.0000), and the middle slides down along the cosine: 0.1000 0.0854 0.0500 0.0146 0.0000."
+    }
+   ],
+   "hints": {
+    "idea": "At t = 0 the cosine is 1 and lr = lr0; at t = T it is -1 and lr = lr_min.",
+    "approach": "Use np.cos and np.pi inside a list comprehension over range(T + 1).",
+    "outline": "lrs = [lr_min + 0.5 * (lr0 - lr_min) * (1 + np.cos(np.pi * t / T)) for t in range(T + 1)]; print joined."
+   },
+   "tutorial": {
+    "steps": [
+     "Read lr0 and lr_min as floats, T as an int.",
+     "Loop t from 0 to T inclusive: range(T + 1).",
+     "Use the formula with np.cos(np.pi * t / T).",
+     "Print all values on one line with 4 decimals."
+    ],
+    "why": "Cosine falls slowly at the start (long training at a high lr), fast in the middle and slowly again at the end, where small steps help the weights settle. Time O(T)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nlr0, lr_min, T = input().split()\nlr0, lr_min, T = float(lr0), float(lr_min), int(T)\nlrs = [lr_min + 0.5 * (lr0 - lr_min) * (1 + np.cos(np.pi * t / T)) for t in range(T + 1)]\nprint(\" \".join(f\"{lr:.4f}\" for lr in lrs))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nlr0, lr_min, T = input().split()\nlr0, lr_min, T = float(lr0), float(lr_min), int(T)\n# the cosine formula for every t from 0 to T\nlrs = [lr0 for t in range(T + 1)]\nprint(\" \".join(f\"{lr:.4f}\" for lr in lrs))\n"
+   },
+   "mistake": {
+    "text": "Looping range(T), so the last value lr_min is missing.",
+    "why": "t runs from 0 to T inclusive: range(T + 1) gives T + 1 values."
+   }
+  },
+  {
+   "id": "dl-7-2-q4",
+   "display": "7.2.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Linear warm-up",
+   "prompt": "One line gives lr0, warm and epochs. During the first warm epochs (epoch counts from 0) the lr is lr0 * (epoch + 1) / warm; after that it is lr0. Print the lr of every epoch on one line, each with exactly 4 decimals, separated by spaces.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.0001,
+   "tests": [
+    {
+     "in": "0.1 5 7\n",
+     "out": "0.0200 0.0400 0.0600 0.0800 0.1000 0.1000 0.1000"
+    },
+    {
+     "in": "0.01 4 6\n",
+     "out": "0.0025 0.0050 0.0075 0.0100 0.0100 0.0100"
+    },
+    {
+     "in": "0.3 5 10\n",
+     "out": "0.0600 0.1200 0.1800 0.2400 0.3000 0.3000 0.3000 0.3000 0.3000 0.3000"
+    },
+    {
+     "in": "0.3 5 8\n",
+     "out": "0.0600 0.1200 0.1800 0.2400 0.3000 0.3000 0.3000 0.3000"
+    },
+    {
+     "in": "0.05 6 9\n",
+     "out": "0.0083 0.0167 0.0250 0.0333 0.0417 0.0500 0.0500 0.0500 0.0500"
+    },
+    {
+     "in": "0.3 2 7\n",
+     "out": "0.1500 0.3000 0.3000 0.3000 0.3000 0.3000 0.3000"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Epoch e < 5 gets lr0 x (e + 1) / 5, then lr0 stays: 0.0200 0.0400 0.0600 0.0800 0.1000 0.1000 0.1000."
+    },
+    {
+     "test": 1,
+     "why": "Epoch e < 4 gets lr0 x (e + 1) / 4, then lr0 stays: 0.0025 0.0050 0.0075 0.0100 0.0100 0.0100."
+    },
+    {
+     "test": 2,
+     "why": "Epoch e < 5 gets lr0 x (e + 1) / 5, then lr0 stays: 0.0600 0.1200 0.1800 0.2400 0.3000 0.3000 0.3000 0.3000 0.3000 0.3000."
+    }
+   ],
+   "hints": {
+    "idea": "The lr climbs in equal steps of lr0 / warm and reaches lr0 at epoch warm - 1.",
+    "approach": "An if inside the loop: epoch < warm gives the climbing value, else lr0.",
+    "outline": "for epoch in range(epochs): lr = lr0 * (epoch + 1) / warm if epoch < warm else lr0; collect; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read lr0 as a float, warm and epochs as ints.",
+     "Loop over the epochs.",
+     "If epoch < warm use lr0 * (epoch + 1) / warm, else lr0.",
+     "Print all the lrs on one line with 4 decimals."
+    ],
+    "why": "Warm-up protects the first steps, when the random weights give big and unsteady gradients; transformers almost always use it. Time O(epochs)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nlr0, warm, epochs = input().split()\nlr0, warm, epochs = float(lr0), int(warm), int(epochs)\nlrs = []\nfor epoch in range(epochs):\n    if epoch < warm:\n        lrs.append(lr0 * (epoch + 1) / warm)\n    else:\n        lrs.append(lr0)\nprint(\" \".join(f\"{lr:.4f}\" for lr in lrs))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nlr0, warm, epochs = input().split()\nlr0, warm, epochs = float(lr0), int(warm), int(epochs)\n# climb to lr0 over the first warm epochs, then stay at lr0\nlrs = [lr0] * epochs\nprint(\" \".join(f\"{lr:.4f}\" for lr in lrs))\n"
+   },
+   "mistake": {
+    "text": "Using epoch / warm, so epoch 0 gets lr 0 and nothing moves.",
+    "why": "Use (epoch + 1) / warm so the first epoch already takes a small step."
+   }
+  },
+  {
+   "id": "dl-7-2-q5",
+   "display": "7.2.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "A learning-rate range test",
+   "prompt": "The first line gives a, c, w0 and k; the second line a list of learning rates. The loss is c * (w - a) squared with gradient 2 * c * (w - a). For each lr, start at w0 and take k SGD steps. If the final loss is bigger than the starting loss print <lr> diverged; else print <lr> <loss> with the loss to exactly 4 decimals. Print the lr as it was read (print(lr) of the float). Last print best <lr>: the lr with the lowest final loss among those that did not diverge.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.0001,
+   "tests": [
+    {
+     "in": "3 1 0 10\n0.001 0.01 0.1 0.4 1.1\n",
+     "out": "0.001 8.6468\n0.01 6.0085\n0.1 0.1038\n0.4 0.0000\n1.1 diverged\nbest 0.4"
+    },
+    {
+     "in": "1.2 5 2.9 11\n0.001 0.003 0.01 0.05 0.3\n",
+     "out": "0.001 11.5836\n0.003 7.3934\n0.01 1.4230\n0.05 0.0000\n0.3 diverged\nbest 0.05"
+    },
+    {
+     "in": "-0.5 2 0.5 5\n0.001 0.03 0.1 0.2 1\n",
+     "out": "0.001 1.9214\n0.03 0.5570\n0.1 0.0121\n0.2 0.0000\n1.0 diverged\nbest 0.2"
+    },
+    {
+     "in": "-2.5 2 -0.8 6\n0.001 0.003 0.05 0.3 1\n",
+     "out": "0.001 5.5086\n0.003 5.0005\n0.05 0.3972\n0.3 0.0000\n1.0 diverged\nbest 0.3"
+    },
+    {
+     "in": "2.9 2 -0.9 5\n0.001 0.003 0.03 0.05 1\n",
+     "out": "0.001 27.7454\n0.003 25.5957\n0.03 8.0431\n0.05 3.1010\n1.0 diverged\nbest 0.05"
+    },
+    {
+     "in": "-0.8 5 -1.2 5\n0.003 0.01 0.03 0.05 0.3\n",
+     "out": "0.003 0.5899\n0.01 0.2789\n0.03 0.0226\n0.05 0.0008\n0.3 diverged\nbest 0.05"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Every lr starts from the same w0 and takes the same 10 steps; a loss above the start is diverged. 0.001 8.6468; 0.01 6.0085; 0.1 0.1038; 0.4 0.0000; 1.1 diverged; best 0.4."
+    },
+    {
+     "test": 1,
+     "why": "Every lr starts from the same w0 and takes the same 11 steps; a loss above the start is diverged. 0.001 11.5836; 0.003 7.3934; 0.01 1.4230; 0.05 0.0000; 0.3 diverged; best 0.05."
+    },
+    {
+     "test": 2,
+     "why": "Every lr starts from the same w0 and takes the same 5 steps; a loss above the start is diverged. 0.001 1.9214; 0.03 0.5570; 0.1 0.0121; 0.2 0.0000; 1.0 diverged; best 0.2."
+    }
+   ],
+   "hints": {
+    "idea": "Each lr gets a fresh start at w0; keep the best lr and its loss as you go.",
+    "approach": "Work out start = c * (w0 - a) ** 2 once; after training compare the loss with it.",
+    "outline": "for lr in lrs: w = w0; k steps; loss; diverged or print; update best; finally print best."
+   },
+   "tutorial": {
+    "steps": [
+     "Read a, c, w0, k and the list of lrs.",
+     "start = c * (w0 - a) ** 2.",
+     "For each lr: w = w0, k steps of w = w - lr * 2 * c * (w - a).",
+     "Print diverged if the loss is above start, else the loss; keep the lowest.",
+     "Print best and that lr."
+    ],
+    "why": "This is the range test done before real training: a few steps with each lr tell you where the edge is. The steeper the loss (bigger c), the smaller the lr where it blows up. Time O(len(lrs) * k)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\na, c, w0, k = input().split()\na, c, w0, k = float(a), float(c), float(w0), int(k)\nlrs = [float(v) for v in input().split()]\nstart = c * (w0 - a) ** 2\nbest, best_loss = None, None\nfor lr in lrs:\n    w = w0\n    for step in range(k):\n        w = w - lr * 2 * c * (w - a)\n    loss = c * (w - a) ** 2\n    if loss > start:\n        print(lr, \"diverged\")\n        continue\n    print(lr, f\"{loss:.4f}\")\n    if best_loss is None or loss < best_loss:\n        best, best_loss = lr, loss\nprint(\"best\", best)\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\na, c, w0, k = input().split()\na, c, w0, k = float(a), float(c), float(w0), int(k)\nlrs = [float(v) for v in input().split()]\n# train k steps from w0 with every lr; print the loss or diverged; then the best lr\nfor lr in lrs:\n    print(lr, f\"{c * (w0 - a) ** 2:.4f}\")\nprint(\"best\", lrs[0])\n"
+   },
+   "mistake": {
+    "text": "Not resetting w to w0 for each lr.",
+    "why": "Then each lr starts where the last one ended and the comparison is unfair."
+   }
+  },
+  {
+   "id": "dl-7-2-q6",
+   "display": "7.2.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Warm-up then cosine",
+   "prompt": "One line gives lr0, warm and total. For epoch (from 0) < warm the lr is lr0 * (epoch + 1) / warm. After that the cosine schedule runs from lr0 down to 0 over T = total - warm epochs: t = epoch - warm and lr = 0.5 * lr0 * (1 + cos(pi * t / T)). Print one line per epoch: the epoch and its lr with exactly 4 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.0001,
+   "tests": [
+    {
+     "in": "0.1 3 10\n",
+     "out": "0 0.0333\n1 0.0667\n2 0.1000\n3 0.1000\n4 0.0950\n5 0.0812\n6 0.0611\n7 0.0389\n8 0.0188\n9 0.0050"
+    },
+    {
+     "in": "0.2 2 6\n",
+     "out": "0 0.1000\n1 0.2000\n2 0.2000\n3 0.1707\n4 0.1000\n5 0.0293"
+    },
+    {
+     "in": "0.2 3 10\n",
+     "out": "0 0.0667\n1 0.1333\n2 0.2000\n3 0.2000\n4 0.1901\n5 0.1623\n6 0.1223\n7 0.0777\n8 0.0377\n9 0.0099"
+    },
+    {
+     "in": "0.1 2 5\n",
+     "out": "0 0.0500\n1 0.1000\n2 0.1000\n3 0.0750\n4 0.0250"
+    },
+    {
+     "in": "0.2 3 8\n",
+     "out": "0 0.0667\n1 0.1333\n2 0.2000\n3 0.2000\n4 0.1809\n5 0.1309\n6 0.0691\n7 0.0191"
+    },
+    {
+     "in": "0.3 3 9\n",
+     "out": "0 0.1000\n1 0.2000\n2 0.3000\n3 0.3000\n4 0.2799\n5 0.2250\n6 0.1500\n7 0.0750\n8 0.0201"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The first 3 epochs climb to lr0, then the cosine starts at t = 0 (lr0) and slides towards 0 over the other 7 epochs: 0 0.0333; 1 0.0667; 2 0.1000; 3 0.1000; 4 0.0950; 5 0.0812; 6 0.0611; 7 0.0389; 8 0.0188; 9 0.0050."
+    },
+    {
+     "test": 1,
+     "why": "The first 2 epochs climb to lr0, then the cosine starts at t = 0 (lr0) and slides towards 0 over the other 4 epochs: 0 0.1000; 1 0.2000; 2 0.2000; 3 0.1707; 4 0.1000; 5 0.0293."
+    },
+    {
+     "test": 2,
+     "why": "The first 3 epochs climb to lr0, then the cosine starts at t = 0 (lr0) and slides towards 0 over the other 7 epochs: 0 0.0667; 1 0.1333; 2 0.2000; 3 0.2000; 4 0.1901; 5 0.1623; 6 0.1223; 7 0.0777; 8 0.0377; 9 0.0099."
+    }
+   ],
+   "hints": {
+    "idea": "Two parts: a straight climb, then a cosine that starts again from t = 0.",
+    "approach": "Shift the clock for the cosine: t = epoch - warm, T = total - warm.",
+    "outline": "for epoch in range(total): warm-up value if epoch < warm else 0.5 * lr0 * (1 + np.cos(np.pi * (epoch - warm) / T)); print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read lr0, warm and total; T = total - warm.",
+     "Loop epoch over range(total).",
+     "Warm-up part: lr0 * (epoch + 1) / warm.",
+     "Cosine part: t = epoch - warm; lr = 0.5 * lr0 * (1 + np.cos(np.pi * t / T)).",
+     "Print the epoch and lr with 4 decimals."
+    ],
+    "why": "Warm-up then cosine is the usual schedule for training transformers, including Telugu language models: gentle start, long high phase, slow landing. Time O(total)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nlr0, warm, total = input().split()\nlr0, warm, total = float(lr0), int(warm), int(total)\nT = total - warm\nfor epoch in range(total):\n    if epoch < warm:\n        lr = lr0 * (epoch + 1) / warm\n    else:\n        t = epoch - warm\n        lr = 0.5 * lr0 * (1 + np.cos(np.pi * t / T))\n    print(epoch, f\"{lr:.4f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nlr0, warm, total = input().split()\nlr0, warm, total = float(lr0), int(warm), int(total)\nfor epoch in range(total):\n    # warm-up for the first warm epochs, then cosine from lr0 down to 0\n    lr = lr0\n    print(epoch, f\"{lr:.4f}\")\n"
+   },
+   "mistake": {
+    "text": "Using the epoch itself as t in the cosine.",
+    "why": "The cosine starts after the warm-up, so its clock is epoch - warm; otherwise it begins below lr0."
+   }
+  },
+  {
+   "id": "dl-7-2-q7",
+   "display": "7.2.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Noisy training: constant or decay",
+   "prompt": "The first line gives a, w0, lr0, gamma, step_size and epochs; the second line one noise number per epoch. The loss is (w - a) squared; a mini-batch gives a noisy gradient: g = 2 * (w - a) + noise[epoch]. Train one step per epoch from w0 twice: first with a constant lr0, then with step decay lr0 * gamma ** (epoch // step_size). Print constant <loss> and decay <loss>, the final (w - a) squared with exactly 4 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.0001,
+   "tests": [
+    {
+     "in": "0.1 -1.4 0.4 0.3 4 10\n-1.2 2.8 -0.8 1.9 -0.3 -0.2 -0.7 -2.2 1.1 0.7\n",
+     "out": "constant 0.1092\ndecay 0.0011"
+    },
+    {
+     "in": "1.8 0.8 0.4 0.5 2 8\n-1.3 -1.9 -0.8 0.5 -2.4 1.3 -2.1 -0.5\n",
+     "out": "constant 0.1258\ndecay 0.1033"
+    },
+    {
+     "in": "1.6 -0.6 0.2 0.3 3 10\n-0.4 -2.2 -0.1 0.3 0.5 -3.1 1.2 3.2 0.2 -0.2\n",
+     "out": "constant 0.0404\ndecay 0.0021"
+    },
+    {
+     "in": "1 -2.7 0.3 0.5 2 9\n-0.7 -0.9 -0.8 1.5 -1.2 0.3 1.6 -0.8 -3.4\n",
+     "out": "constant 1.0788\ndecay 0.0048"
+    },
+    {
+     "in": "2.5 -0.4 0.3 0.3 4 8\n1.6 0.9 1.2 0.1 -0.9 -2.6 -0.9 -1.1\n",
+     "out": "constant 0.3270\ndecay 0.0492"
+    },
+    {
+     "in": "0.6 0 0.2 0.5 2 10\n-1.5 1.7 1.7 2.7 1.4 -1.5 2.1 -0.6 1.2 0.2\n",
+     "out": "constant 0.0652\ndecay 0.2395"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Both runs see the same noisy gradients; the decay run multiplies lr by 0.3 every 4 epochs, so the noise moves w less near the end. Final losses: constant 0.1092, decay 0.0011."
+    },
+    {
+     "test": 1,
+     "why": "Both runs see the same noisy gradients; the decay run multiplies lr by 0.5 every 2 epochs, so the noise moves w less near the end. Final losses: constant 0.1258, decay 0.1033."
+    },
+    {
+     "test": 2,
+     "why": "Both runs see the same noisy gradients; the decay run multiplies lr by 0.3 every 3 epochs, so the noise moves w less near the end. Final losses: constant 0.0404, decay 0.0021."
+    }
+   ],
+   "hints": {
+    "idea": "The same noise list goes into both runs, so only the lr rule differs.",
+    "approach": "Inside the loop pick lr by the run's rule, then g with noise[epoch], then the step.",
+    "outline": "for name in [constant, decay]: w = w0; for epoch: lr; g = 2 * (w - a) + noise[epoch]; w -= lr * g; print the loss."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the six numbers and the noise list.",
+     "Run 1: w = w0; every epoch lr = lr0.",
+     "Run 2: w = w0; every epoch lr = lr0 * gamma ** (epoch // step_size).",
+     "In both: g = 2 * (w - a) + noise[epoch]; w = w - lr * g.",
+     "Print each run's final loss with 4 decimals."
+    ],
+    "why": "With noisy gradients a constant lr keeps bouncing around the bottom; a falling lr makes the late noise move w less. That is why schedules help mini-batch training. Time O(epochs)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\na, w0, lr0, gamma, step_size, epochs = input().split()\na, w0, lr0, gamma = float(a), float(w0), float(lr0), float(gamma)\nstep_size, epochs = int(step_size), int(epochs)\nnoise = [float(v) for v in input().split()]\nfor name in [\"constant\", \"decay\"]:\n    w = w0\n    for epoch in range(epochs):\n        lr = lr0 if name == \"constant\" else lr0 * gamma ** (epoch // step_size)\n        g = 2 * (w - a) + noise[epoch]\n        w = w - lr * g\n    print(name, f\"{(w - a) ** 2:.4f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\na, w0, lr0, gamma, step_size, epochs = input().split()\na, w0, lr0, gamma = float(a), float(w0), float(lr0), float(gamma)\nstep_size, epochs = int(step_size), int(epochs)\nnoise = [float(v) for v in input().split()]\n# train twice: a constant lr0, then step decay; the gradient is 2 * (w - a) + noise[epoch]\nfor name in [\"constant\", \"decay\"]:\n    w = w0\n    print(name, f\"{(w - a) ** 2:.4f}\")\n"
+   },
+   "mistake": {
+    "text": "Starting the decay run from the w where the constant run stopped.",
+    "why": "Both runs must start at w0 for a fair comparison."
+   }
+  },
+  {
+   "id": "dl-7-2-q8",
+   "display": "7.2.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "When does the lr get small?",
+   "prompt": "One line gives lr0, gamma, step_size, T and target. Step decay: lr0 * gamma ** (epoch // step_size). Cosine to 0 over T epochs: 0.5 * lr0 * (1 + cos(pi * epoch / T)). For each schedule look at epochs 0 to T and find the first epoch whose lr is below target. Print step <epoch> and cosine <epoch>, or never in place of the epoch if no epoch up to T is below target.",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "0.1 0.5 3 10 0.03\n",
+     "out": "step 6\ncosine 7"
+    },
+    {
+     "in": "0.2 0.3 2 17 0.12\n",
+     "out": "step 2\ncosine 8"
+    },
+    {
+     "in": "0.1 0.3 2 17 0.04\n",
+     "out": "step 2\ncosine 10"
+    },
+    {
+     "in": "0.05 0.5 4 14 0.03\n",
+     "out": "step 4\ncosine 7"
+    },
+    {
+     "in": "0.05 0.5 5 20 0.01\n",
+     "out": "step 15\ncosine 15"
+    },
+    {
+     "in": "0.05 0.8 2 14 0.01\n",
+     "out": "step never\ncosine 10"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Walk the epochs 0 to T = 10 and stop at the first lr below 0.03: step 6, cosine 7."
+    },
+    {
+     "test": 1,
+     "why": "Walk the epochs 0 to T = 17 and stop at the first lr below 0.12: step 2, cosine 8."
+    },
+    {
+     "test": 2,
+     "why": "Walk the epochs 0 to T = 17 and stop at the first lr below 0.04: step 2, cosine 10."
+    }
+   ],
+   "hints": {
+    "idea": "Walk the epochs in order and stop at the first lr below target.",
+    "approach": "Write one function that takes the schedule's name and returns the epoch as text, or never.",
+    "outline": "def first_below(rule): for epoch in range(T + 1): lr by rule; if lr < target: return epoch; return never."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the five numbers (step_size and T as ints).",
+     "Write first_below(rule) looping epoch over range(T + 1).",
+     "Work out lr by the rule and return the epoch when lr < target.",
+     "Return never after the loop; print both results."
+    ],
+    "why": "Comparing schedules by when they reach a small lr shows their shapes: step decay drops in jumps, cosine stays high and then falls fast. Time O(T)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nlr0, gamma, step_size, T, target = input().split()\nlr0, gamma, target = float(lr0), float(gamma), float(target)\nstep_size, T = int(step_size), int(T)\n\n\ndef first_below(rule):\n    for epoch in range(T + 1):\n        if rule == \"step\":\n            lr = lr0 * gamma ** (epoch // step_size)\n        else:\n            lr = 0.5 * lr0 * (1 + np.cos(np.pi * epoch / T))\n        if lr < target:\n            return str(epoch)\n    return \"never\"\n\n\nprint(\"step\", first_below(\"step\"))\nprint(\"cosine\", first_below(\"cosine\"))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nlr0, gamma, step_size, T, target = input().split()\nlr0, gamma, target = float(lr0), float(gamma), float(target)\nstep_size, T = int(step_size), int(T)\n# for epochs 0 to T: the first epoch whose lr is below target, for each schedule\nprint(\"step\", \"never\")\nprint(\"cosine\", \"never\")\n"
+   },
+   "mistake": {
+    "text": "Looping only to T - 1, so cosine never reaches its 0 at T.",
+    "why": "Use range(T + 1): the cosine reaches 0 at epoch T."
+   }
+  },
+  {
+   "id": "dl-7-2-q9",
+   "display": "7.2.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Schedules on flat prices",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Use x = area_sqft / 1000, y = price_lakh / 100 and the model y = w * x + b (MSE loss, dw = 2 * mean(err * x), db = 2 * mean(err), err = w * x + b - y). The input line is lr0, gamma, step_size and epochs.\nTrain three times from w = b = 0, one full-batch step per epoch, with the lr rule constant (lr0), step (lr0 * gamma ** (epoch // step_size)) and cosine (0.5 * lr0 * (1 + cos(pi * epoch / epochs))). Print <rule> <r> for each in that order, r = sqrt(MSE) * 100 in lakh with exactly 2 decimals; then best <rule>, the lowest.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1350,3,3,Lake View,82.2\n800,2,15,Lake View,45.2\n880,1,18,Kaveri Nagar,50.1\n930,3,5,Kaveri Nagar,65.6\n1770,4,18,Mango Garden,104.0\n950,2,13,Lake View,57.0\n810,2,14,Mango Garden,49.4\n700,2,16,Mango Garden,35.5\n"
+   },
+   "tests": [
+    {
+     "in": "0.3 0.8 9 50\n",
+     "out": "constant 4.85\nstep 5.65\ncosine 6.17\nbest constant",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1350,3,3,Lake View,82.2\n800,2,15,Lake View,45.2\n880,1,18,Kaveri Nagar,50.1\n930,3,5,Kaveri Nagar,65.6\n1770,4,18,Mango Garden,104.0\n950,2,13,Lake View,57.0\n810,2,14,Mango Garden,49.4\n700,2,16,Mango Garden,35.5\n"
+     }
+    },
+    {
+     "in": "0.3 0.5 5 50\n",
+     "out": "constant 358.61\nstep 5.70\ncosine 4.29\nbest cosine",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1540,3,6,Station Road,90.3\n1880,4,16,Station Road,102.4\n1810,3,12,Kaveri Nagar,102.3\n1210,3,12,Lake View,67.5\n720,1,13,Lake View,37.6\n1640,4,19,Kaveri Nagar,95.0\n1830,3,17,Station Road,102.0\n1470,3,9,Station Road,80.4\n"
+     }
+    },
+    {
+     "in": "0.2 0.8 12 20\n",
+     "out": "constant 7.43\nstep 7.52\ncosine 8.10\nbest constant",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1560,3,17,Station Road,80.2\n1760,3,18,Station Road,97.0\n760,2,14,Lake View,46.8\n920,2,6,Mango Garden,64.0\n1710,4,16,Kaveri Nagar,106.9\n670,1,17,Station Road,32.8\n1500,3,6,Mango Garden,86.8\n1650,3,23,Kaveri Nagar,94.2\n1820,3,16,Station Road,101.5\n"
+     }
+    },
+    {
+     "in": "0.3 0.5 15 50\n",
+     "out": "constant 6.26\nstep 7.51\ncosine 7.63\nbest constant",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1430,3,21,Lake View,82.5\n740,2,5,Lake View,43.6\n1640,3,14,Lake View,91.1\n1250,3,18,Kaveri Nagar,78.6\n1210,3,4,Station Road,77.2\n820,1,17,Lake View,37.3\n780,1,17,Mango Garden,37.5\n"
+     }
+    },
+    {
+     "in": "0.2 0.5 11 50\n",
+     "out": "constant 5.65\nstep 5.87\ncosine 5.83\nbest constant",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1260,3,19,Lake View,66.6\n1340,2,2,Lake View,76.1\n830,2,9,Station Road,48.4\n1170,2,3,Kaveri Nagar,76.2\n1790,4,23,Mango Garden,96.8\n1250,2,9,Lake View,66.5\n1520,3,9,Mango Garden,88.2\n1140,2,8,Kaveri Nagar,75.6\n"
+     }
+    },
+    {
+     "in": "0.1 0.8 9 20\n",
+     "out": "constant 6.43\nstep 6.52\ncosine 6.78\nbest constant",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1550,4,20,Kaveri Nagar,85.5\n1010,3,22,Station Road,51.9\n870,2,7,Mango Garden,56.0\n1220,2,20,Mango Garden,63.0\n880,2,5,Lake View,52.8\n1870,3,0,Station Road,105.9\n1570,3,19,Lake View,82.5\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The same model trained 50 epochs three times from 0, only the lr rule changes. RMSE in lakh: constant 4.85, step 5.65, cosine 6.17, best constant."
+    },
+    {
+     "test": 1,
+     "why": "The same model trained 50 epochs three times from 0, only the lr rule changes. RMSE in lakh: constant 358.61, step 5.70, cosine 4.29, best cosine."
+    },
+    {
+     "test": 2,
+     "why": "The same model trained 20 epochs three times from 0, only the lr rule changes. RMSE in lakh: constant 7.43, step 7.52, cosine 8.10, best constant."
+    }
+   ],
+   "hints": {
+    "idea": "Write lr_at(rule, epoch) so the training loop is the same for all three.",
+    "approach": "Keep the results in a dict, rule to RMSE; min(results, key=results.get) gives the best.",
+    "outline": "Read the CSV and the line; def lr_at; for rule: w = b = 0; loop; RMSE; print; print best."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv and scale x and y.",
+     "Write lr_at(rule, epoch) with the three rules.",
+     "For each rule start from w = b = 0 and train epochs full-batch steps with lr_at.",
+     "Work out sqrt(MSE) * 100 and print it with 2 decimals.",
+     "Print best and the rule with the lowest RMSE."
+    ],
+    "why": "A schedule can help or hurt: when lr0 is too big, decay saves the run; when lr0 is small, decaying it slows learning. Measuring all three on the same data is the honest way to choose. Time O(epochs * n)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\nx = flats[\"area_sqft\"].to_numpy() / 1000\ny = flats[\"price_lakh\"].to_numpy() / 100\nlr0, gamma, step_size, epochs = input().split()\nlr0, gamma, step_size, epochs = float(lr0), float(gamma), int(step_size), int(epochs)\n\n\ndef lr_at(rule, epoch):\n    if rule == \"constant\":\n        return lr0\n    if rule == \"step\":\n        return lr0 * gamma ** (epoch // step_size)\n    return 0.5 * lr0 * (1 + np.cos(np.pi * epoch / epochs))\n\n\nresults = {}\nfor rule in [\"constant\", \"step\", \"cosine\"]:\n    w, b = 0.0, 0.0\n    for epoch in range(epochs):\n        err = w * x + b - y\n        dw, db = 2 * np.mean(err * x), 2 * np.mean(err)\n        lr = lr_at(rule, epoch)\n        w, b = w - lr * dw, b - lr * db\n    results[rule] = np.sqrt(np.mean((w * x + b - y) ** 2)) * 100\n    print(rule, f\"{results[rule]:.2f}\")\nprint(\"best\", min(results, key=results.get))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\nx = flats[\"area_sqft\"].to_numpy() / 1000\ny = flats[\"price_lakh\"].to_numpy() / 100\nlr0, gamma, step_size, epochs = input().split()\nlr0, gamma, step_size, epochs = float(lr0), float(gamma), int(step_size), int(epochs)\n# train price = w * x + b three times: constant lr, step decay, cosine; print the RMSE in lakh\nfor rule in [\"constant\", \"step\", \"cosine\"]:\n    print(rule, f\"{np.sqrt(np.mean(y ** 2)) * 100:.2f}\")\nprint(\"best\", \"constant\")\n"
+   },
+   "mistake": {
+    "text": "Using the same w and b for all three runs.",
+    "why": "Reset w = b = 0 before each rule, or the later rules start from a trained model."
+   }
+  },
+  {
+   "id": "dl-7-2-q10",
+   "display": "7.2.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "A range test on power demand",
+   "prompt": "power.csv has the columns time, demand_mw, temp_c and holiday. Use x = (temp_c - 30) / 5, y = demand_mw / 100 and the model y = w * x + b with the MSE loss. The first input line is steps; the second a list of learning rates.\nFor each lr train steps full-batch SGD steps from w = b = 0. If the final MSE is bigger than the MSE at the start (w = b = 0, which is mean(y ** 2)), print <lr> diverged; else print <lr> <r> with r = sqrt(MSE) * 100 in MW, exactly 2 decimals. Print the lr as read (print(lr) of the float). Last print best <lr>, the lr with the lowest MSE.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-02 18:00,62.7,32.2,0\n2025-06-02 19:00,54.4,30.1,0\n2025-06-02 20:00,49.7,28.9,0\n2025-06-02 21:00,48.3,27.8,0\n2025-06-02 22:00,42.8,24.3,0\n2025-06-02 23:00,32.7,22.5,0\n2025-06-03 00:00,30.6,21.6,0\n2025-06-03 01:00,27.2,21.0,0\n2025-06-03 02:00,27.4,19.8,0\n2025-06-03 03:00,28.7,20.1,0\n2025-06-03 04:00,32.3,19.6,0\n2025-06-03 05:00,34.2,21.2,0\n2025-06-03 06:00,39.2,21.5,0\n2025-06-03 07:00,39.8,23.1,0\n2025-06-03 08:00,47.8,25.0,0\n"
+   },
+   "tests": [
+    {
+     "in": "30\n0.1 0.3 0.5 1.5 3\n",
+     "out": "0.1 7.44\n0.3 3.19\n0.5 diverged\n1.5 diverged\n3.0 diverged\nbest 0.3",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-02 18:00,62.7,32.2,0\n2025-06-02 19:00,54.4,30.1,0\n2025-06-02 20:00,49.7,28.9,0\n2025-06-02 21:00,48.3,27.8,0\n2025-06-02 22:00,42.8,24.3,0\n2025-06-02 23:00,32.7,22.5,0\n2025-06-03 00:00,30.6,21.6,0\n2025-06-03 01:00,27.2,21.0,0\n2025-06-03 02:00,27.4,19.8,0\n2025-06-03 03:00,28.7,20.1,0\n2025-06-03 04:00,32.3,19.6,0\n2025-06-03 05:00,34.2,21.2,0\n2025-06-03 06:00,39.2,21.5,0\n2025-06-03 07:00,39.8,23.1,0\n2025-06-03 08:00,47.8,25.0,0\n"
+     }
+    },
+    {
+     "in": "20\n0.01 0.03 0.3 0.5 3\n",
+     "out": "0.01 32.23\n0.03 21.41\n0.3 2.50\n0.5 diverged\n3.0 diverged\nbest 0.3",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-02 01:00,26.6,21.0,0\n2025-06-02 02:00,29.3,21.0,0\n2025-06-02 03:00,25.4,19.2,0\n2025-06-02 04:00,28.2,19.3,0\n2025-06-02 05:00,32.5,21.1,0\n2025-06-02 06:00,37.8,21.8,0\n2025-06-02 07:00,39.9,23.3,0\n2025-06-02 08:00,44.4,24.7,0\n2025-06-02 09:00,50.0,27.3,0\n2025-06-02 10:00,54.8,28.9,0\n2025-06-02 11:00,59.8,30.7,0\n2025-06-02 12:00,61.1,32.0,0\n2025-06-02 13:00,64.5,33.1,0\n2025-06-02 14:00,62.7,34.0,0\n"
+     }
+    },
+    {
+     "in": "30\n0.001 0.03 0.3 0.5 1.5\n",
+     "out": "0.001 41.75\n0.03 17.56\n0.3 2.98\n0.5 diverged\n1.5 diverged\nbest 0.3",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-02 18:00,61.7,32.3,0\n2025-06-02 19:00,59.1,31.1,0\n2025-06-02 20:00,52.7,29.0,0\n2025-06-02 21:00,49.6,27.6,0\n2025-06-02 22:00,45.1,25.2,0\n2025-06-02 23:00,33.6,23.2,0\n2025-06-03 00:00,30.1,22.2,0\n2025-06-03 01:00,29.3,20.1,0\n2025-06-03 02:00,24.3,19.5,0\n2025-06-03 03:00,30.1,19.3,0\n2025-06-03 04:00,30.7,19.7,0\n2025-06-03 05:00,32.6,20.5,0\n2025-06-03 06:00,38.2,22.9,0\n2025-06-03 07:00,43.1,22.8,0\n2025-06-03 08:00,47.3,24.8,0\n2025-06-03 09:00,48.6,26.2,0\n2025-06-03 10:00,56.1,28.3,0\n2025-06-03 11:00,57.9,29.5,0\n2025-06-03 12:00,61.5,32.2,0\n"
+     }
+    },
+    {
+     "in": "10\n0.1 0.3 0.5 1 3\n",
+     "out": "0.1 11.21\n0.3 2.99\n0.5 10.41\n1.0 diverged\n3.0 diverged\nbest 0.3",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-02 12:00,62.5,32.7,0\n2025-06-02 13:00,61.8,33.8,0\n2025-06-02 14:00,65.3,34.2,0\n2025-06-02 15:00,61.6,34.0,0\n2025-06-02 16:00,56.5,33.1,0\n2025-06-02 17:00,56.8,32.8,0\n2025-06-02 18:00,58.9,32.6,0\n2025-06-02 19:00,57.4,31.3,0\n2025-06-02 20:00,53.4,29.3,0\n2025-06-02 21:00,46.2,26.9,0\n2025-06-02 22:00,44.2,24.6,0\n2025-06-02 23:00,33.9,24.4,0\n2025-06-03 00:00,28.5,21.1,0\n2025-06-03 01:00,30.2,21.3,0\n2025-06-03 02:00,29.0,19.7,0\n2025-06-03 03:00,27.0,20.4,0\n2025-06-03 04:00,30.6,20.6,0\n2025-06-03 05:00,33.8,21.2,0\n2025-06-03 06:00,39.9,22.8,0\n2025-06-03 07:00,44.5,23.9,0\n"
+     }
+    },
+    {
+     "in": "20\n0.03 0.3 0.5 1 1.5\n",
+     "out": "0.03 20.22\n0.3 3.67\n0.5 35.54\n1.0 diverged\n1.5 diverged\nbest 0.3",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-02 19:00,57.3,31.2,0\n2025-06-02 20:00,52.4,28.3,0\n2025-06-02 21:00,44.3,26.1,0\n2025-06-02 22:00,44.1,24.6,0\n2025-06-02 23:00,33.1,24.1,0\n2025-06-03 00:00,28.9,21.1,0\n2025-06-03 01:00,30.4,21.7,0\n2025-06-03 02:00,26.0,19.9,0\n2025-06-03 03:00,29.7,20.7,0\n2025-06-03 04:00,31.4,19.8,0\n2025-06-03 05:00,33.5,20.9,0\n2025-06-03 06:00,38.3,21.2,0\n2025-06-03 07:00,44.6,24.1,0\n2025-06-03 08:00,45.8,24.6,0\n2025-06-03 09:00,51.6,26.9,0\n2025-06-03 10:00,54.9,27.9,0\n2025-06-03 11:00,57.7,31.5,0\n2025-06-03 12:00,61.8,31.7,0\n2025-06-03 13:00,61.0,33.4,0\n2025-06-03 14:00,65.3,34.2,0\n2025-06-03 15:00,59.8,34.0,0\n2025-06-03 16:00,58.4,33.8,0\n"
+     }
+    },
+    {
+     "in": "10\n0.001 0.01 0.03 0.5 1\n",
+     "out": "0.001 44.72\n0.01 36.75\n0.03 27.15\n0.5 diverged\n1.0 diverged\nbest 0.03",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-02 15:00,61.4,33.7,0\n2025-06-02 16:00,59.5,32.9,0\n2025-06-02 17:00,59.2,33.7,0\n2025-06-02 18:00,62.4,32.4,0\n2025-06-02 19:00,53.9,30.7,0\n2025-06-02 20:00,53.3,28.7,0\n2025-06-02 21:00,48.1,27.1,0\n2025-06-02 22:00,43.8,24.7,0\n2025-06-02 23:00,30.0,23.2,0\n2025-06-03 00:00,28.4,21.5,0\n2025-06-03 01:00,27.5,21.0,0\n2025-06-03 02:00,29.3,20.1,0\n2025-06-03 03:00,27.5,19.4,0\n2025-06-03 04:00,32.1,19.9,0\n2025-06-03 05:00,35.2,20.3,0\n2025-06-03 06:00,36.5,23.0,0\n2025-06-03 07:00,44.7,24.5,0\n2025-06-03 08:00,47.1,24.9,0\n2025-06-03 09:00,50.8,27.1,0\n2025-06-03 10:00,53.3,28.6,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each lr trains 30 steps from 0; RMSE in MW = sqrt(MSE) x 100, or diverged if the loss ends above where it started: 0.1 7.44; 0.3 3.19; 0.5 diverged; 1.5 diverged; 3.0 diverged; best 0.3."
+    },
+    {
+     "test": 1,
+     "why": "Each lr trains 20 steps from 0; RMSE in MW = sqrt(MSE) x 100, or diverged if the loss ends above where it started: 0.01 32.23; 0.03 21.41; 0.3 2.50; 0.5 diverged; 3.0 diverged; best 0.3."
+    },
+    {
+     "test": 2,
+     "why": "Each lr trains 30 steps from 0; RMSE in MW = sqrt(MSE) x 100, or diverged if the loss ends above where it started: 0.001 41.75; 0.03 17.56; 0.3 2.98; 0.5 diverged; 1.5 diverged; best 0.3."
+    }
+   ],
+   "hints": {
+    "idea": "The start MSE with w = b = 0 is just mean(y ** 2).",
+    "approach": "Fresh w = b = 0 for each lr; compare its final MSE with the start.",
+    "outline": "start = np.mean(y ** 2); for lr: train; mse; diverged or print RMSE in MW; track the best; print best."
+   },
+   "tutorial": {
+    "steps": [
+     "Read power.csv; make x and y.",
+     "Read steps and the list of lrs; start = np.mean(y ** 2).",
+     "For each lr train from 0 for steps full-batch steps.",
+     "Print diverged if mse > start, else sqrt(mse) * 100 with 2 decimals; keep the best.",
+     "Print best and its lr."
+    ],
+    "why": "On real data the range test works the same way as on the bowl: a few steps per lr show which are too slow and where training blows up. A power company's forecast model would be tuned like this before long training. Time O(len(lrs) * steps * n)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\npower = pd.read_csv(\"power.csv\")\nx = (power[\"temp_c\"].to_numpy() - 30) / 5\ny = power[\"demand_mw\"].to_numpy() / 100\nsteps = int(input())\nlrs = [float(v) for v in input().split()]\nstart = np.mean(y ** 2)\nbest, best_mse = None, None\nfor lr in lrs:\n    w, b = 0.0, 0.0\n    for step in range(steps):\n        err = w * x + b - y\n        w, b = w - lr * 2 * np.mean(err * x), b - lr * 2 * np.mean(err)\n    mse = np.mean((w * x + b - y) ** 2)\n    if mse > start:\n        print(lr, \"diverged\")\n        continue\n    print(lr, f\"{np.sqrt(mse) * 100:.2f}\")\n    if best_mse is None or mse < best_mse:\n        best, best_mse = lr, mse\nprint(\"best\", best)\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\npower = pd.read_csv(\"power.csv\")\nx = (power[\"temp_c\"].to_numpy() - 30) / 5\ny = power[\"demand_mw\"].to_numpy() / 100\nsteps = int(input())\nlrs = [float(v) for v in input().split()]\n# for every lr: train from w = b = 0, then print the RMSE in MW or diverged; last the best lr\nfor lr in lrs:\n    print(lr, \"diverged\")\nprint(\"best\", lrs[0])\n"
+   },
+   "mistake": {
+    "text": "Comparing RMSE in MW with the start MSE.",
+    "why": "Compare like with like: the MSE after training with the MSE at the start."
+   }
+  },
+  {
+   "id": "dl-7-2-q11",
+   "display": "Assignment 7.2",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Warm-up and cosine for a small network",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. X = [area_sqft / 1000, bedrooms / 4, age_years / 25], y = price_lakh / 100 (one column). The input line is h, lr0, warm and epochs.\nTrain a 3 to h to 1 network (ReLU hidden layer, MSE, full-batch SGD with backprop as in 4.3, dout = 2 * (out - y) / n) twice, each time from rng = np.random.default_rng(0), W1 = rng.normal(0, 0.5, (3, h)), b1 = zeros, W2 = rng.normal(0, 0.5, (h, 1)), b2 = zeros: first with a constant lr0, then with warm-up (lr0 * (epoch + 1) / warm for epoch < warm) then cosine to 0 (0.5 * lr0 * (1 + cos(pi * (epoch - warm) / (epochs - warm)))). Print constant <r> and schedule <r>, r = sqrt(MSE) * 100 in lakh with exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1490,3,2,Station Road,88.7\n1100,3,23,Lake View,64.1\n650,1,8,Mango Garden,36.1\n1980,4,15,Lake View,119.2\n1250,3,5,Mango Garden,84.5\n1160,3,2,Mango Garden,80.8\n740,2,17,Kaveri Nagar,37.9\n820,2,19,Mango Garden,45.4\n1190,3,2,Mango Garden,82.9\n1680,4,3,Lake View,106.9\n"
+   },
+   "tests": [
+    {
+     "in": "8 0.3 3 200\n",
+     "out": "constant 4.41\nschedule 3.01",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1490,3,2,Station Road,88.7\n1100,3,23,Lake View,64.1\n650,1,8,Mango Garden,36.1\n1980,4,15,Lake View,119.2\n1250,3,5,Mango Garden,84.5\n1160,3,2,Mango Garden,80.8\n740,2,17,Kaveri Nagar,37.9\n820,2,19,Mango Garden,45.4\n1190,3,2,Mango Garden,82.9\n1680,4,3,Lake View,106.9\n"
+     }
+    },
+    {
+     "in": "6 0.05 2 300\n",
+     "out": "constant 4.33\nschedule 4.81",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1090,2,8,Mango Garden,66.9\n690,1,2,Mango Garden,49.6\n1820,4,11,Kaveri Nagar,107.5\n1790,4,7,Lake View,112.0\n1540,3,18,Lake View,90.0\n1100,2,20,Lake View,55.1\n1450,3,23,Mango Garden,83.8\n890,1,3,Station Road,54.2\n1250,2,22,Lake View,62.9\n1760,4,24,Lake View,99.0\n600,1,13,Lake View,30.3\n"
+     }
+    },
+    {
+     "in": "6 0.3 4 300\n",
+     "out": "constant 5.03\nschedule 3.30",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n600,2,24,Mango Garden,34.1\n1440,3,16,Mango Garden,82.1\n940,2,23,Station Road,46.5\n1540,3,4,Station Road,92.4\n1710,4,16,Kaveri Nagar,105.6\n1560,3,6,Station Road,88.9\n670,1,7,Kaveri Nagar,44.0\n620,2,9,Mango Garden,45.5\n1990,4,9,Lake View,114.6\n920,2,10,Lake View,55.6\n730,1,0,Lake View,45.9\n1460,3,13,Lake View,84.3\n1290,2,2,Kaveri Nagar,82.2\n"
+     }
+    },
+    {
+     "in": "8 0.2 5 100\n",
+     "out": "constant 6.98\nschedule 6.35",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1960,4,12,Mango Garden,118.1\n800,2,11,Station Road,47.4\n690,2,25,Lake View,35.9\n1870,3,3,Station Road,106.2\n720,1,10,Station Road,30.3\n1760,4,14,Mango Garden,109.4\n1450,3,4,Station Road,84.0\n1760,4,14,Station Road,97.6\n830,2,3,Lake View,57.4\n1910,4,24,Mango Garden,104.7\n800,2,15,Lake View,48.8\n1570,3,3,Kaveri Nagar,101.0\n960,2,10,Station Road,46.6\n1130,2,4,Station Road,63.4\n"
+     }
+    },
+    {
+     "in": "6 0.3 2 100\n",
+     "out": "constant 9.62\nschedule 6.35",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1680,4,15,Kaveri Nagar,95.5\n1820,4,1,Station Road,108.1\n1600,3,21,Kaveri Nagar,93.5\n1260,2,11,Lake View,70.2\n970,2,4,Kaveri Nagar,62.1\n1250,3,23,Kaveri Nagar,74.0\n890,2,21,Lake View,44.5\n1270,3,5,Station Road,69.6\n1090,3,0,Mango Garden,74.7\n1580,3,9,Kaveri Nagar,93.2\n1160,3,0,Kaveri Nagar,79.8\n1780,4,0,Mango Garden,115.7\n"
+     }
+    },
+    {
+     "in": "6 0.05 5 100\n",
+     "out": "constant 9.19\nschedule 10.54",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n790,1,22,Kaveri Nagar,40.9\n1680,3,22,Mango Garden,97.8\n720,2,9,Lake View,41.6\n800,2,13,Station Road,38.3\n700,1,22,Kaveri Nagar,36.2\n1200,3,20,Mango Garden,71.3\n850,2,14,Mango Garden,46.5\n1630,4,13,Kaveri Nagar,103.5\n1300,2,2,Kaveri Nagar,79.9\n1960,4,1,Mango Garden,118.0\n1140,3,7,Mango Garden,66.5\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Both runs start from the same seed-0 weights with 8 hidden units; the schedule warms up for 3 epochs and then follows the cosine to 0 by epoch 200. RMSE in lakh: constant 4.41, schedule 3.01."
+    },
+    {
+     "test": 1,
+     "why": "Both runs start from the same seed-0 weights with 6 hidden units; the schedule warms up for 2 epochs and then follows the cosine to 0 by epoch 300. RMSE in lakh: constant 4.33, schedule 4.81."
+    },
+    {
+     "test": 2,
+     "why": "Both runs start from the same seed-0 weights with 6 hidden units; the schedule warms up for 4 epochs and then follows the cosine to 0 by epoch 300. RMSE in lakh: constant 5.03, schedule 3.30."
+    }
+   ],
+   "hints": {
+    "idea": "Make the rng inside the loop over the two runs so both start from the same weights.",
+    "approach": "Write lr_at(epoch) for the schedule; the training step is the same for both runs.",
+    "outline": "for name in [constant, schedule]: rng; weights; for epoch: lr; forward; backward; update; print RMSE."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the CSV and the input line; build X and y.",
+     "Write lr_at(epoch): warm-up, then the cosine with t = epoch - warm.",
+     "For each run make rng = np.random.default_rng(0) and the four weight arrays.",
+     "Each epoch: forward, the four gradients, w = w - lr * grad for each array.",
+     "Print each run's RMSE in lakh."
+    ],
+    "why": "The schedule is one more line in the training loop, but it can change the result: a big lr0 that would bounce becomes safe with warm-up, and the cosine lets the weights settle. Time O(epochs * n * h)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nh, lr0, warm, epochs = input().split()\nh, lr0, warm, epochs = int(h), float(lr0), int(warm), int(epochs)\nflats = pd.read_csv(\"flats.csv\")\nX = np.column_stack([flats[\"area_sqft\"] / 1000, flats[\"bedrooms\"] / 4, flats[\"age_years\"] / 25])\ny = flats[\"price_lakh\"].to_numpy().reshape(-1, 1) / 100\nn = len(X)\n\n\ndef lr_at(epoch):\n    if epoch < warm:\n        return lr0 * (epoch + 1) / warm\n    return 0.5 * lr0 * (1 + np.cos(np.pi * (epoch - warm) / (epochs - warm)))\n\n\nfor name in [\"constant\", \"schedule\"]:\n    rng = np.random.default_rng(0)\n    W1, b1 = rng.normal(0, 0.5, (3, h)), np.zeros(h)\n    W2, b2 = rng.normal(0, 0.5, (h, 1)), np.zeros(1)\n    for epoch in range(epochs):\n        lr = lr0 if name == \"constant\" else lr_at(epoch)\n        Z1 = X @ W1 + b1\n        H = np.maximum(0, Z1)\n        out = H @ W2 + b2\n        dout = 2 * (out - y) / n\n        dW2, db2 = H.T @ dout, dout.sum(axis=0)\n        dZ1 = (dout @ W2.T) * (Z1 > 0)\n        dW1, db1 = X.T @ dZ1, dZ1.sum(axis=0)\n        W1, b1, W2, b2 = W1 - lr * dW1, b1 - lr * db1, W2 - lr * dW2, b2 - lr * db2\n    out = np.maximum(0, X @ W1 + b1) @ W2 + b2\n    print(name, f\"{np.sqrt(np.mean((out - y) ** 2)) * 100:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nh, lr0, warm, epochs = input().split()\nh, lr0, warm, epochs = int(h), float(lr0), int(warm), int(epochs)\nflats = pd.read_csv(\"flats.csv\")\nX = np.column_stack([flats[\"area_sqft\"] / 1000, flats[\"bedrooms\"] / 4, flats[\"age_years\"] / 25])\ny = flats[\"price_lakh\"].to_numpy().reshape(-1, 1) / 100\n# train the 3 to h to 1 ReLU network twice from the same start (rng seed 0):\n# once with a constant lr0, once with warm-up then cosine; print the RMSE in lakh of each\nfor name in [\"constant\", \"schedule\"]:\n    print(name, f\"{np.sqrt(np.mean(y ** 2)) * 100:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Making the rng once, before both runs.",
+    "why": "The second run would then get different starting weights, so the comparison mixes two changes."
+   }
+  }
+ ]
+}

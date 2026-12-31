@@ -1,0 +1,96 @@
+{
+ "lesson": "dl-5-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "requires_grad=True: record this tensor's maths. loss.backward(): fill .grad by the chain rule.",
+   "w.grad has w's shape. For MSE with pred = X @ w + b: dw = 2 / n X.T @ (pred - y), db = 2 mean(pred - y).",
+   "Gradient check: (f(w + h) - f(w - h)) / (2h) with h = 1e-5 matches the gradient to about 4 decimals.",
+   "with torch.no_grad(): for updates and predictions. backward() adds up: zero the grads every step."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\ndef g(a):\n    return a ** 3\n\nh = 1e-5\nprint(round((g(2 + h) - g(2 - h)) / (2 * h), 4))\n",
+    "note": "A two-sided tiny step: the slope of a cubed at a = 2 is 3 x 4 = 12."
+   },
+   {
+    "code": "acc = np.zeros(2)\nfor g in [np.array([1.0, -2.0]), np.array([0.5, 0.5])]:\n    acc += g\nprint(acc)\n",
+    "note": "What .grad does over two backward calls without zeroing: the gradients add up."
+   },
+   {
+    "code": "# PyTorch, to read (try it in Google Colab)\n# w = torch.tensor(1.0, requires_grad=True)\n# loss = (4 * w - 2) ** 2\n# loss.backward()          # w.grad is 2 * (4 - 2) * 4 = 16\n# with torch.no_grad():\n#     w -= 0.1 * w.grad\n# w.grad.zero_()\n",
+    "note": "One full autograd step: backward, update without recording, zero the gradient. PyTorch does not run in the browser practice."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Calling backward() in a loop without zeroing: .grad keeps growing and the steps get too big.",
+    "fix": "Zero the gradient before each backward: w.grad.zero_(), or optimizer.zero_grad() in a training loop."
+   },
+   {
+    "mistake": "Updating w with w -= lr * w.grad outside torch.no_grad(): PyTorch stops with a RuntimeError.",
+    "fix": "Put the update inside with torch.no_grad(): (an optimizer does this for you)."
+   },
+   {
+    "mistake": "Checking a gradient with a big step like h = 1, which is far off for curved losses.",
+    "fix": "Use a tiny h such as 1e-5 and the two-sided difference (f(w + h) - f(w - h)) / 2h."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "w = 2, b = 1, x = 3, t = 10 and loss = (w x + b - t) squared. What is w.grad after loss.backward()?",
+   "options": [
+    "-6",
+    "9",
+    "-18",
+    "18"
+   ],
+   "answer": 2,
+   "explain": "w x + b - t = -3, so the outside slope is 2 x (-3) = -6 and the inside slope with respect to w is x = 3: -6 x 3 = -18. -6 is b.grad."
+  },
+  {
+   "q": "You call loss.backward() twice on the same loss without zeroing. w.grad was -18 after the first call. What is it now?",
+   "options": [
+    "-18",
+    "-36",
+    "0",
+    "An error"
+   ],
+   "answer": 1,
+   "explain": "backward() adds the new gradient to .grad, so it becomes -18 + -18 = -36. Zero it first with w.grad.zero_() or optimizer.zero_grad()."
+  },
+  {
+   "q": "Why does the weight update go inside with torch.no_grad():?",
+   "options": [
+    "So that PyTorch does not record the update as part of the graph",
+    "So that it runs on the GPU",
+    "So that the gradients are zeroed",
+    "So that the loss is smaller"
+   ],
+   "answer": 0,
+   "explain": "The update is not part of the model's maths. Inside no_grad nothing is recorded; outside it PyTorch refuses to change a tensor that requires grad in place."
+  },
+  {
+   "q": "A weight vector w has shape (64, 10). What shape is w.grad after backward()?",
+   "options": [
+    "(10, 64)",
+    "(10,)",
+    "One number",
+    "(64, 10)"
+   ],
+   "answer": 3,
+   "explain": "Every weight gets its own slope, so .grad always has the same shape as the tensor."
+  },
+  {
+   "q": "f(w) = w squared. Which tiny-step formula checks the slope at w = 3 best?",
+   "options": [
+    "(f(3 + 1) - f(3)) / 1",
+    "(f(3 + h) - f(3 - h)) / (2h) with h = 1e-5",
+    "f(3) / 3",
+    "(f(3) - f(0)) / 3"
+   ],
+   "answer": 1,
+   "explain": "A tiny two-sided step gives 6.0000, the true slope 2 x 3. A step of 1 gives 7, and the others are not slopes at 3."
+  }
+ ]
+}

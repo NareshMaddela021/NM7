@@ -1,0 +1,101 @@
+{
+ "lesson": "dl-7-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "steps per epoch = math.ceil(n / batch); total updates = steps per epoch * epochs.",
+   "Batches in order: [rows[s:s + batch] for s in range(0, n, batch)].",
+   "Shuffled (as in 5.5): a fresh random order of the row numbers (rng.permutation) every epoch, then slice it.",
+   "Noise of a batch gradient falls like 1 / sqrt(batch).",
+   "Usual batch sizes: 32, 64, 128, 256 (powers of 2 suit the GPU)."
+  ],
+  "syntax": [
+   {
+    "code": "import math\n\nrows_total, per_batch = 1200, 64\nprint(math.ceil(rows_total / per_batch))\n",
+    "note": "Steps per epoch: 1200 / 64 = 18.75, rounded up to 19 (the last batch has 48 rows)."
+   },
+   {
+    "code": "import numpy as np\n\nrng = np.random.default_rng(0)\nperm = rng.permutation(12)\ngroups = [perm[s:s + 5] for s in range(0, 12, 5)]\n",
+    "note": "A shuffled epoch: 12 row numbers in a random order, cut into groups of 5, 5 and 2."
+   },
+   {
+    "code": "idx = perm[0:5]\nxb, yb = x[idx], y[idx]\ng = 2 * np.mean((w * xb - yb) * xb)\n",
+    "note": "One step uses only its batch: index the inputs and the targets with the same row numbers."
+   },
+   {
+    "code": "# PyTorch, to read (try it in Google Colab)\n# loader = DataLoader(ds, batch_size=64, shuffle=True)\n# for epoch in range(10):\n#     for xb, yb in loader:\n#         ...  # one step per batch\n",
+    "note": "The DataLoader shuffles and slices for you; len(loader) is the number of steps per epoch."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Looping range(n // batch): the leftover rows are never used.",
+    "fix": "Slice with range(0, n, batch), or drop the last batch on purpose (drop_last=True)."
+   },
+   {
+    "mistake": "Shuffling X but not y (or with two different orders), so rows and labels no longer match.",
+    "fix": "Make one order and index both: X[order], y[order]."
+   },
+   {
+    "mistake": "Comparing batch sizes by epochs alone and calling the small batch better.",
+    "fix": "Also count updates and time per epoch; a small batch takes many more steps."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "A dataset has 1,000 rows and the batch size is 100. How many steps are in one epoch?",
+   "options": [
+    "100",
+    "10",
+    "1",
+    "1000"
+   ],
+   "answer": 1,
+   "explain": "1000 / 100 = 10 batches, so 10 updates per epoch."
+  },
+  {
+   "q": "500 rows, batch size 64. How many rows are in the last batch?",
+   "options": [
+    "64",
+    "52",
+    "7",
+    "8"
+   ],
+   "answer": 1,
+   "explain": "7 full batches hold 448 rows; 500 - 448 = 52 rows are left for the 8th batch."
+  },
+  {
+   "q": "Which batch size gives the noisiest gradient?",
+   "options": [
+    "The full dataset",
+    "256",
+    "1",
+    "All the same"
+   ],
+   "answer": 2,
+   "explain": "With one row the gradient depends on that single row; the noise falls like 1 / sqrt(batch)."
+  },
+  {
+   "q": "Why shuffle the rows before every epoch?",
+   "options": [
+    "So the batches differ and the model does not learn the order",
+    "To make the data smaller",
+    "To change the labels",
+    "It makes each step faster"
+   ],
+   "answer": 0,
+   "explain": "As in 5.5: fixed batches in a fixed order can bias the updates (for example all of one class together); shuffling mixes them."
+  },
+  {
+   "q": "20 epochs on 2,000 rows with batch 50. How many updates in all?",
+   "options": [
+    "40",
+    "100",
+    "2000",
+    "800"
+   ],
+   "answer": 3,
+   "explain": "2000 / 50 = 40 steps per epoch, and 40 x 20 = 800 updates."
+  }
+ ]
+}

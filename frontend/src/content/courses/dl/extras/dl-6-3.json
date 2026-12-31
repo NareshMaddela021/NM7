@@ -1,0 +1,101 @@
+{
+ "lesson": "dl-6-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "The model's numbers live in a dict of named arrays: {\"W1\": ..., \"b1\": ..., \"W2\": ..., \"b2\": ...} (PyTorch: model.state_dict()).",
+   "np.savez(f, **params) writes them; np.load(f) reads them; dict(np.load(f)) gives a plain dict back.",
+   "JSON: {k: v.tolist()} with json.dumps, back with np.array(json.loads(text)[k]). Readable by any language, but bigger.",
+   "Shapes must match the model; save the scaling numbers and the epoch too (a checkpoint).",
+   "PyTorch: torch.save(model.state_dict(), \"model.pt\"); model.load_state_dict(torch.load(\"model.pt\")); model.eval()."
+  ],
+  "syntax": [
+   {
+    "code": "import io\nimport numpy as np\n\nfile = io.BytesIO()          # or a file name like \"model.npz\"\nnp.savez(file, A=np.ones((2, 3)), c=np.zeros(3))\nfile.seek(0)\nprint(np.load(file).files)   # ['A', 'c']\n",
+    "note": "np.savez keeps each array under the name you give it; seek(0) goes back to the start of an in-memory file before reading."
+   },
+   {
+    "code": "import json\n\nnums = {\"V\": np.eye(2).tolist()}\ntext = json.dumps(nums)\nprint(np.array(json.loads(text)[\"V\"]))\n",
+    "note": "JSON stores lists, not arrays: tolist() before saving, np.array after loading."
+   },
+   {
+    "code": "for key, arr in {\"A\": np.ones((2, 3))}.items():\n    print(key, arr.shape, arr.size)\n",
+    "note": "Listing names, shapes and sizes is the first check after loading."
+   },
+   {
+    "code": "# PyTorch, to read (try it in Google Colab)\n# torch.save(model.state_dict(), \"digits_model.pt\")\n# model2 = make_model()            # same sizes\n# model2.load_state_dict(torch.load(\"digits_model.pt\"))\n# model2.eval()\n",
+    "note": "Save the state_dict, not the whole model object; build the same network, load, then eval() before predicting. PyTorch does not run in the browser practice."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Saving the weights but not the mean and std used for scaling: new inputs are scaled differently and every prediction is wrong.",
+    "fix": "Save the scaling numbers in the same file as the weights."
+   },
+   {
+    "mistake": "Loading into a model with other layer sizes.",
+    "fix": "Build the model with the same sizes as the saved one; check each name's shape."
+   },
+   {
+    "mistake": "Reading from an in-memory file right after writing, without file.seek(0).",
+    "fix": "Go back to the start with seek(0) before np.load."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "What does a saved model file hold?",
+   "options": [
+    "The training data",
+    "The Python code of the network",
+    "The learned weights and biases, by name",
+    "Only the accuracy"
+   ],
+   "answer": 2,
+   "explain": "The code stays the same; what training changed is the numbers. The file holds them by name (the state_dict)."
+  },
+  {
+   "q": "A 64 to 16 to 10 network has 1210 numbers. How many bytes are they as float32?",
+   "options": [
+    "1210",
+    "4840",
+    "9680",
+    "2420"
+   ],
+   "answer": 1,
+   "explain": "float32 takes 4 bytes per number: 1210 x 4 = 4840 bytes (float64 would be 9680)."
+  },
+  {
+   "q": "A file saved from a network with 16 hidden neurons is loaded into one with 32. What happens in PyTorch?",
+   "options": [
+    "It loads the first 16",
+    "It loads and pads with zeros",
+    "It works but gives other answers",
+    "load_state_dict stops with a size mismatch error"
+   ],
+   "answer": 3,
+   "explain": "The shapes do not fit, so PyTorch refuses: build the model with the same sizes as the saved one."
+  },
+  {
+   "q": "A flats model was trained on standardised inputs. What must be saved with it?",
+   "options": [
+    "The mean and std used for scaling",
+    "The test rows",
+    "The learning rate only",
+    "Nothing else"
+   ],
+   "answer": 0,
+   "explain": "New flats must be scaled with the same mean and std, and the output turned back with the target's mean and std; without them every price is wrong."
+  },
+  {
+   "q": "Why call model.eval() after loading, before predicting?",
+   "options": [
+    "It trains the model once more",
+    "It switches layers like dropout to prediction behaviour",
+    "It saves the model",
+    "It makes the file smaller"
+   ],
+   "answer": 1,
+   "explain": "eval() puts the model in inference mode: layers such as dropout (8.2) and batch norm (7.5) then behave as they should for predictions."
+  }
+ ]
+}

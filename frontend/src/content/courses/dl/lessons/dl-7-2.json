@@ -1,0 +1,552 @@
+{
+ "id": "dl-7-2",
+ "course": "dl",
+ "chapter": 7,
+ "n": 2,
+ "title": "Learning rate and schedules",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student sees too small and too big learning rates, finds a good one with a range test, and works out step decay, cosine and warm-up schedules in numpy; reads lr_scheduler.",
+ "words": [
+  {
+   "te": "అభ్యాస రేటు",
+   "en": "learning rate",
+   "meaning": "How big each step is: w = w - lr x g. Too small crawls, too big overshoots and blows up."
+  },
+  {
+   "te": "lr పరిధి పరీక్ష",
+   "en": "learning-rate range test",
+   "meaning": "Trying several learning rates (often 10 times apart) for the same few steps and keeping the one with the lowest loss."
+  },
+  {
+   "te": "షెడ్యూల్",
+   "en": "schedule",
+   "meaning": "A rule that changes the learning rate as training goes on, epoch by epoch."
+  },
+  {
+   "te": "అంచెల తగ్గింపు",
+   "en": "step decay",
+   "meaning": "Multiply the learning rate by gamma every step_size epochs: lr0 x gamma ** (epoch // step_size)."
+  },
+  {
+   "te": "కొసైన్ షెడ్యూల్",
+   "en": "cosine schedule",
+   "meaning": "The learning rate slides from lr0 to lr_min along half a cosine wave over T epochs."
+  },
+  {
+   "te": "వేడెక్కించడం",
+   "en": "warm-up",
+   "meaning": "Starting with a small learning rate and raising it to lr0 over the first few epochs."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Too small, just right, too big",
+   "text": "అభ్యాస రేటు (learning rate, lr) అంటే ప్రతి అడుగు ఎంత పెద్దదో చెప్పే సంఖ్య; training లో అన్నింటికంటే ముఖ్యమైన సెట్టింగ్ ఇదే. నష్టం (w - 3) squared మీద w = 0 నుంచి 10 SGD అడుగులు, మూడు lr లతో. లైన్ వారీగా: బయటి loop lr ని మారుస్తుంది, లోపలి loop 4.1 లోని w = w - lr x g నియమం. lr 0.01: w 0.549 దగ్గరే ఆగిపోయింది, loss 6.008 (చాలా నెమ్మది). lr 0.3: w 3.0 కి చేరింది. lr 1.05: ప్రతి అడుగు అవతలి వైపుకి ఎక్కువగా దూకుతుంది, w -4.781, loss 60.547: పెరిగిపోతోంది (diverges).",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "for lr in [0.01, 0.3, 1.05]:",
+    "    w = 0.0",
+    "    for step in range(10):",
+    "        w = w - lr * 2 * (w - 3)       # SGD on (w - 3) squared",
+    "    print(\"lr\", lr, \"w\", round(w, 3), \"loss\", round((w - 3) ** 2, 3))"
+   ],
+   "newLine": 5,
+   "answer": [
+    "lr 0.01 w 0.549 loss 6.008",
+    "lr 0.3 w 3.0 loss 0.0",
+    "lr 1.05 w -4.781 loss 60.547"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "for lr in [0.01, 0.3, 1.05]:",
+        "    w = 0.0",
+        "    for step in range(10):",
+        "        w = w - lr * 2 * (w - 3)       # SGD on (w - 3) squared",
+        "    print(\"lr\", lr, \"w\", round(w, 3), \"loss\", round((w - 3) ** 2, 3))"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "lr 0.01 w 0.549 loss 6.008",
+        "lr 0.3 w 3.0 loss 0.0",
+        "lr 1.05 w -4.781 loss 60.547"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "A learning-rate range test",
+   "text": "మంచి lr ని ఊహించకుండా కొలుస్తాం: కొన్ని lr లు ప్రయత్నించి, ఒకే అడుగుల తర్వాత loss చూడటం, దీన్ని lr పరిధి పరీక్ష (learning-rate range test) అంటారు. 7.1 లోని లోయ loss = w1 squared + 10 x w2 squared మీద 20 అడుగులు. lr 0.001 దాదాపు కదలదు (27.5331), 0.01 నెమ్మది (11.1438), 0.09 ఉత్తమం (0.0103), కానీ 0.11 వద్ద loss 14697.7169 కి పేలిపోయింది. ఉత్తమ lr తరచుగా పేలిపోయే అంచుకి కొంచెం కిందే ఉంటుంది. అందుకే lr ని 10 రెట్ల దూరంలో (0.001, 0.01, 0.1) ప్రయత్నించి, తర్వాత దగ్గరగా చూస్తాం.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "c = np.array([1.0, 10.0])                  # loss = w1^2 + 10 * w2^2",
+    "for lr in [0.001, 0.01, 0.05, 0.09, 0.11]:",
+    "    w = np.array([5.0, 1.0])",
+    "    for step in range(20):",
+    "        w = w - lr * 2 * c * w",
+    "    loss = float((c * w ** 2).sum())",
+    "    print(\"lr\", lr, \"loss after 20 steps\", round(loss, 4))"
+   ],
+   "newLine": 3,
+   "answer": [
+    "lr 0.001 loss after 20 steps 27.5331",
+    "lr 0.01 loss after 20 steps 11.1438",
+    "lr 0.05 loss after 20 steps 0.3695",
+    "lr 0.09 loss after 20 steps 0.0103",
+    "lr 0.11 loss after 20 steps 14697.7169"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "c = np.array([1.0, 10.0])                  # loss = w1^2 + 10 * w2^2",
+        "for lr in [0.001, 0.01, 0.05, 0.09, 0.11]:",
+        "    w = np.array([5.0, 1.0])",
+        "    for step in range(20):",
+        "        w = w - lr * 2 * c * w",
+        "    loss = float((c * w ** 2).sum())",
+        "    print(\"lr\", lr, \"loss after 20 steps\", round(loss, 4))"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "lr 0.001 loss after 20 steps 27.5331",
+        "lr 0.01 loss after 20 steps 11.1438",
+        "lr 0.05 loss after 20 steps 0.3695",
+        "lr 0.09 loss after 20 steps 0.0103",
+        "lr 0.11 loss after 20 steps 14697.7169"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Step decay: halve the lr every few epochs",
+   "text": "మొదట పెద్ద అడుగులతో వేగంగా దిగి, తర్వాత చిన్న అడుగులతో జాగ్రత్తగా ఆగడం మంచిది: lr ని epochs తో మార్చే నియమమే షెడ్యూల్ (schedule). మొదటిది అంచెల తగ్గింపు (step decay): lr = lr0 x gamma ** (epoch // step_size). లైన్ వారీగా: lr0 = 0.1, gamma = 0.5 (సగం), step_size = 3; epoch // 3 అనేది పూర్ణ భాగహారం, కాబట్టి epochs 0, 1, 2 లో 0, తర్వాత 1, తర్వాత 2. lr 0.1, 0.1, 0.1, తర్వాత 0.05, తర్వాత 0.025: మెట్లు మెట్లుగా దిగుతుంది.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "lr0, gamma, step_size = 0.1, 0.5, 3",
+    "for epoch in range(9):",
+    "    lr = lr0 * gamma ** (epoch // step_size)   # halve every 3 epochs",
+    "    print(\"epoch\", epoch, \"lr\", round(lr, 4))"
+   ],
+   "newLine": 4,
+   "answer": [
+    "epoch 0 lr 0.1",
+    "epoch 1 lr 0.1",
+    "epoch 2 lr 0.1",
+    "epoch 3 lr 0.05",
+    "epoch 4 lr 0.05",
+    "epoch 5 lr 0.05",
+    "epoch 6 lr 0.025",
+    "epoch 7 lr 0.025",
+    "epoch 8 lr 0.025"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "lr0, gamma, step_size = 0.1, 0.5, 3",
+        "for epoch in range(9):",
+        "    lr = lr0 * gamma ** (epoch // step_size)   # halve every 3 epochs",
+        "    print(\"epoch\", epoch, \"lr\", round(lr, 4))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "epoch 0 lr 0.1",
+        "epoch 1 lr 0.1",
+        "epoch 2 lr 0.1",
+        "epoch 3 lr 0.05",
+        "epoch 4 lr 0.05",
+        "epoch 5 lr 0.05",
+        "epoch 6 lr 0.025",
+        "epoch 7 lr 0.025",
+        "epoch 8 lr 0.025"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Cosine: a smooth slide down",
+   "text": "మెట్లకు బదులు నునుపుగా జారే షెడ్యూల్ కొసైన్ (cosine schedule): lr = lr_min + 0.5 x (lr0 - lr_min) x (1 + cos(pi x t / T)). t = 0 వద్ద cos 1, కాబట్టి lr = lr0; t = T వద్ద cos -1, కాబట్టి lr = lr_min. మధ్యలో, t = T / 2 వద్ద, సరిగ్గా సగం: 0.05. లైన్ వారీగా: list లో t = 0 నుంచి 10 వరకు ప్రతి lr; np.cos, np.pi numpy నుంచే. మొదట్లో, చివర్లో నెమ్మదిగా, మధ్యలో వేగంగా తగ్గుతుంది: 0.1000, 0.0976, ..., 0.0024, 0.0000. పెద్ద image, language models చాలావరకు ఇదే వాడతాయి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "lr0, lr_min, T = 0.1, 0.0, 10",
+    "lrs = [lr_min + 0.5 * (lr0 - lr_min) * (1 + np.cos(np.pi * t / T)) for t in range(T + 1)]",
+    "print(\"cosine:\", \" \".join(f\"{lr:.4f}\" for lr in lrs))"
+   ],
+   "newLine": 3,
+   "answer": [
+    "cosine: 0.1000 0.0976 0.0905 0.0794 0.0655 0.0500 0.0345 0.0206 0.0095 0.0024 0.0000"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "lr0, lr_min, T = 0.1, 0.0, 10",
+        "lrs = [lr_min + 0.5 * (lr0 - lr_min) * (1 + np.cos(np.pi * t / T)) for t in range(T + 1)]",
+        "print(\"cosine:\", \" \".join(f\"{lr:.4f}\" for lr in lrs))"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "cosine: 0.1000 0.0976 0.0905 0.0794 0.0655 0.0500 0.0345 0.0206 0.0095 0.0024 0.0000"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Warm-up: start small",
+   "text": "ఇప్పుడు మీరు ఊహించండి. ప్రారంభంలో బరువులు యాదృచ్ఛికంగా ఉంటాయి, gradients పెద్దవిగా, అస్థిరంగా ఉంటాయి; అందుకే మొదటి కొన్ని epochs lr ని చిన్నగా మొదలుపెట్టి పెంచుతాం: వేడెక్కించడం (warm-up). నియమం: epoch < warm అయితే lr = lr0 x (epoch + 1) / warm, తర్వాత lr0. lr0 = 0.1, warm = 5. Epoch 2 (మూడో epoch) లో lr ఎంత? కోడ్ చదివి ఊహించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "lr0, warm = 0.1, 5",
+    "for epoch in range(7):",
+    "    lr = lr0 * (epoch + 1) / warm if epoch < warm else lr0",
+    "    print(\"epoch\", epoch, \"lr\", round(lr, 4))"
+   ],
+   "newLine": 4,
+   "answer": [
+    "epoch 0 lr 0.02",
+    "epoch 1 lr 0.04",
+    "epoch 2 lr 0.06",
+    "epoch 3 lr 0.08",
+    "epoch 4 lr 0.1",
+    "epoch 5 lr 0.1",
+    "epoch 6 lr 0.1"
+   ],
+   "guess": {
+    "question": "With lr0 = 0.1 and 5 warm-up epochs, what is the lr at epoch 2 (epochs count from 0)?",
+    "options": [
+     "0.02",
+     "0.04",
+     "0.06",
+     "0.1"
+    ],
+    "answer": 2,
+    "explain": "lr = 0.1 x (2 + 1) / 5 = 0.06. The lr climbs 0.02, 0.04, 0.06, 0.08, 0.1 and then stays at 0.1."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "lr0, warm = 0.1, 5",
+        "for epoch in range(7):",
+        "    lr = lr0 * (epoch + 1) / warm if epoch < warm else lr0",
+        "    print(\"epoch\", epoch, \"lr\", round(lr, 4))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "lr0, warm = 0.1, 5",
+        "for epoch in range(7):",
+        "    lr = lr0 * (epoch + 1) / warm if epoch < warm else lr0",
+        "    print(\"epoch\", epoch, \"lr\", round(lr, 4))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "epoch 0 lr 0.02",
+        "epoch 1 lr 0.04",
+        "epoch 2 lr 0.06",
+        "epoch 3 lr 0.08",
+        "epoch 4 lr 0.1",
+        "epoch 5 lr 0.1",
+        "epoch 6 lr 0.1"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: / in place of //",
+   "text": "చాలామంది చేసే తప్పు: step decay లో పూర్ణ భాగహారం // కి బదులు సాధారణ భాగహారం / వాడటం. Priya lr0 x gamma ** (epoch / step_size) అని రాసింది. అప్పుడు epoch / 3 దశాంశాలు ఇస్తుంది (0.33, 0.67), lr ప్రతి epoch కీ తగ్గుతుంది, మెట్లు ఉండవు: epoch 2 లో 0.1 కి బదులు 0.0630. ఏ error రాదు, కానీ ఇది మీరు అనుకున్న schedule కాదు. సరిదిద్దడం: epoch // step_size, మరియు lr list ని print చేసి చూడండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "lr0, gamma, step_size = 0.1, 0.5, 3",
+    "wrong = [lr0 * gamma ** (e / step_size) for e in range(7)]    # float division",
+    "right = [lr0 * gamma ** (e // step_size) for e in range(7)]   # whole steps",
+    "print(\"wrong:\", \" \".join(f\"{lr:.4f}\" for lr in wrong))",
+    "print(\"right:\", \" \".join(f\"{lr:.4f}\" for lr in right))"
+   ],
+   "newLine": 3,
+   "answer": [
+    "wrong: 0.1000 0.0794 0.0630 0.0500 0.0397 0.0315 0.0250",
+    "right: 0.1000 0.1000 0.1000 0.0500 0.0500 0.0500 0.0250"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "lr0, gamma, step_size = 0.1, 0.5, 3",
+        "wrong = [lr0 * gamma ** (e / step_size) for e in range(7)]    # float division",
+        "right = [lr0 * gamma ** (e // step_size) for e in range(7)]   # whole steps",
+        "print(\"wrong:\", \" \".join(f\"{lr:.4f}\" for lr in wrong))",
+        "print(\"right:\", \" \".join(f\"{lr:.4f}\" for lr in right))"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "wrong: 0.1000 0.0794 0.0630 0.0500 0.0397 0.0315 0.0250",
+        "right: 0.1000 0.1000 0.1000 0.0500 0.0500 0.0500 0.0250"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Learning-rate schedules: step, cosine, warm-up",
+   "text": "ఇవే అభ్యాస రేటు షెడ్యూళ్లు (learning-rate schedules). ఎందుకు ఉపయోగం? Mini-batch gradients లో శబ్దం (noise) ఉంటుంది: స్థిరమైన పెద్ద lr తో w అడుగున అటూ ఇటూ ఎగురుతూ ఉంటుంది, తగ్గే lr తో నెమ్మదిగా స్థిరపడుతుంది. క్రింద noisy gradient తో 200 trainings సగటు: constant lr 0.3 తుది loss 0.3711, cosine తో 0.0773. PyTorch లో torch.optim.lr_scheduler.StepLR, CosineAnnealingLR (warm-up కి LinearLR); ప్రతి epoch చివర sched.step(). ఆ lines comments: Google Colab లో ప్రయత్నించండి; అవి పై numpy సంఖ్యలే ఇస్తాయి. ఉదాహరణకు ఒక విద్యుత్ పంపిణీ సంస్థ demand model ని warm-up, cosine తో train చేయవచ్చు.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "rng = np.random.default_rng(0)",
+    "T, runs = 30, 200",
+    "final = {\"constant\": [], \"cosine\": []}",
+    "for run in range(runs):",
+    "    for name in final:",
+    "        w = 0.0",
+    "        for t in range(T):",
+    "            lr = 0.3 if name == \"constant\" else 0.15 * (1 + np.cos(np.pi * t / T))",
+    "            g = 2 * (w - 3) + rng.normal(0, 2)      # a noisy mini-batch gradient",
+    "            w = w - lr * g",
+    "        final[name].append((w - 3) ** 2)",
+    "for name, losses in final.items():",
+    "    print(name, \"average final loss\", round(float(np.mean(losses)), 4))",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import torch",
+    "# w = torch.zeros(1, requires_grad=True)",
+    "# opt = torch.optim.SGD([w], lr=0.1)",
+    "# sched = torch.optim.lr_scheduler.StepLR(opt, step_size=3, gamma=0.5)",
+    "# lrs = []",
+    "# for epoch in range(9):",
+    "#     lrs.append(round(opt.param_groups[0][\"lr\"], 4))",
+    "#     opt.step()          # (the epoch's training steps go here)",
+    "#     sched.step()        # once per epoch",
+    "# print(lrs)              # [0.1, 0.1, 0.1, 0.05, 0.05, 0.05, 0.025, 0.025, 0.025]",
+    "# opt = torch.optim.SGD([w], lr=0.1)",
+    "# sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=10)",
+    "# lrs = []",
+    "# for epoch in range(11):",
+    "#     lrs.append(round(opt.param_groups[0][\"lr\"], 4))",
+    "#     opt.step()",
+    "#     sched.step()",
+    "# print(lrs)              # [0.1, 0.0976, 0.0905, 0.0794, 0.0655, 0.05, 0.0345, 0.0206, 0.0095, 0.0024, 0.0]",
+    "# opt = torch.optim.SGD([w], lr=0.1)",
+    "# sched = torch.optim.lr_scheduler.LinearLR(opt, start_factor=0.2, total_iters=4)",
+    "# lrs = [round(opt.param_groups[0][\"lr\"], 4)]",
+    "# for epoch in range(5):",
+    "#     opt.step(); sched.step(); lrs.append(round(opt.param_groups[0][\"lr\"], 4))",
+    "# print(lrs)              # [0.02, 0.04, 0.06, 0.08, 0.1, 0.1]"
+   ],
+   "newLine": 9,
+   "answer": [
+    "constant average final loss 0.3711",
+    "cosine average final loss 0.0773"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "rng = np.random.default_rng(0)",
+        "T, runs = 30, 200",
+        "final = {\"constant\": [], \"cosine\": []}",
+        "for run in range(runs):",
+        "    for name in final:",
+        "        w = 0.0",
+        "        for t in range(T):",
+        "            lr = 0.3 if name == \"constant\" else 0.15 * (1 + np.cos(np.pi * t / T))",
+        "            g = 2 * (w - 3) + rng.normal(0, 2)      # a noisy mini-batch gradient",
+        "            w = w - lr * g",
+        "        final[name].append((w - 3) ** 2)",
+        "for name, losses in final.items():",
+        "    print(name, \"average final loss\", round(float(np.mean(losses)), 4))",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import torch",
+        "# w = torch.zeros(1, requires_grad=True)",
+        "# opt = torch.optim.SGD([w], lr=0.1)",
+        "# sched = torch.optim.lr_scheduler.StepLR(opt, step_size=3, gamma=0.5)",
+        "# lrs = []",
+        "# for epoch in range(9):",
+        "#     lrs.append(round(opt.param_groups[0][\"lr\"], 4))",
+        "#     opt.step()          # (the epoch's training steps go here)",
+        "#     sched.step()        # once per epoch",
+        "# print(lrs)              # [0.1, 0.1, 0.1, 0.05, 0.05, 0.05, 0.025, 0.025, 0.025]",
+        "# opt = torch.optim.SGD([w], lr=0.1)",
+        "# sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=10)",
+        "# lrs = []",
+        "# for epoch in range(11):",
+        "#     lrs.append(round(opt.param_groups[0][\"lr\"], 4))",
+        "#     opt.step()",
+        "#     sched.step()",
+        "# print(lrs)              # [0.1, 0.0976, 0.0905, 0.0794, 0.0655, 0.05, 0.0345, 0.0206, 0.0095, 0.0024, 0.0]",
+        "# opt = torch.optim.SGD([w], lr=0.1)",
+        "# sched = torch.optim.lr_scheduler.LinearLR(opt, start_factor=0.2, total_iters=4)",
+        "# lrs = [round(opt.param_groups[0][\"lr\"], 4)]",
+        "# for epoch in range(5):",
+        "#     opt.step(); sched.step(); lrs.append(round(opt.param_groups[0][\"lr\"], 4))",
+        "# print(lrs)              # [0.02, 0.04, 0.06, 0.08, 0.1, 0.1]"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "constant average final loss 0.3711",
+        "cosine average final loss 0.0773"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Too small a learning rate crawls; too big overshoots and the loss blows up. The best is often just below the blow-up edge.",
+  "Range test: try lrs 10 times apart (0.001, 0.01, 0.1, 1) for a few steps, then look closer around the best.",
+  "Step decay: lr = lr0 x gamma ** (epoch // step_size). Cosine: lr = lr_min + 0.5 x (lr0 - lr_min) x (1 + cos(pi x t / T)).",
+  "Warm-up: lr = lr0 x (epoch + 1) / warm for the first warm epochs, then the schedule.",
+  "A falling lr lets noisy mini-batch training settle at the bottom instead of bouncing around it."
+ ],
+ "recap": [
+  "The learning rate sets the step size; measure it with a range test instead of guessing.",
+  "Schedules change it over the epochs: step decay in stairs, cosine smoothly, warm-up climbing at the start.",
+  "In PyTorch a scheduler (StepLR, CosineAnnealingLR, LinearLR) wraps the optimiser and sched.step() runs once per epoch; try it in Google Colab."
+ ]
+}

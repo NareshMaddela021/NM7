@@ -1,0 +1,926 @@
+{
+ "lesson": "dl-5-3",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A box called TinyNet holding two smaller boxes, Linear(3, 4) and Linear(4, 1), with ReLU between them; data goes in on the left and one prediction comes out."
+  },
+  "example": "A flat price model is a class: its __init__ makes two Linear layers, and its forward sends [area, bedrooms, age] through Linear, ReLU and Linear to one price.",
+  "name": "Building a model with nn.Module",
+  "definition": "A PyTorch model is a class based on nn.Module: layers are made in __init__, the computation is written in forward, and parameters() lists every weight.",
+  "usedIn": "Every PyTorch project: digit and PIN code readers, crop leaf classifiers, Telugu review sorters and demand forecasters are all nn.Module classes."
+ },
+ "questions": [
+  {
+   "id": "dl-5-3-q1",
+   "display": "5.3.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Count a Linear layer",
+   "prompt": "One line: in out, the sizes of nn.Linear(in, out).\nPrint weights <count>, biases <count>, total <count>, and PyTorch weight shape <out> <in> (PyTorch stores the weight as out rows of in numbers).",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "64 32\n",
+     "out": "weights 2048\nbiases 32\ntotal 2080\nPyTorch weight shape 32 64"
+    },
+    {
+     "in": "10 4\n",
+     "out": "weights 40\nbiases 4\ntotal 44\nPyTorch weight shape 4 10"
+    },
+    {
+     "in": "3 1\n",
+     "out": "weights 3\nbiases 1\ntotal 4\nPyTorch weight shape 1 3"
+    },
+    {
+     "in": "784 128\n",
+     "out": "weights 100352\nbiases 128\ntotal 100480\nPyTorch weight shape 128 784"
+    },
+    {
+     "in": "512 2048\n",
+     "out": "weights 1048576\nbiases 2048\ntotal 1050624\nPyTorch weight shape 2048 512"
+    },
+    {
+     "in": "7 13\n",
+     "out": "weights 91\nbiases 13\ntotal 104\nPyTorch weight shape 13 7"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "nn.Linear(64, 32): 64 x 32 weights and 32 biases. total 2080; PyTorch weight shape 32 64."
+    },
+    {
+     "test": 1,
+     "why": "nn.Linear(10, 4): 10 x 4 weights and 4 biases. total 44; PyTorch weight shape 4 10."
+    },
+    {
+     "test": 2,
+     "why": "nn.Linear(3, 1): 3 x 1 weights and 1 biases. total 4; PyTorch weight shape 1 3."
+    }
+   ],
+   "hints": {
+    "idea": "Every output has one weight per input and one bias.",
+    "approach": "Make W = np.zeros((out, in)) and b = np.zeros(out) and read their size and shape, or multiply.",
+    "outline": "Read in and out; W; b; print W.size, b.size, the sum and W.shape."
+   },
+   "tutorial": {
+    "steps": [
+     "Read in and out.",
+     "The weights are in x out numbers; the biases out numbers.",
+     "Print the three counts.",
+     "Print the weight shape as out then in."
+    ],
+    "why": "Counting parameters tells you how big a model is and how much data it may need. nn.Linear's weight is (out, in) because it computes x @ weight.T + bias. Time O(in out) with np.zeros, O(1) by multiplying."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn_in, n_out = map(int, input().split())\nW = np.zeros((n_out, n_in))\nb = np.zeros(n_out)\nprint(\"weights\", W.size)\nprint(\"biases\", b.size)\nprint(\"total\", W.size + b.size)\nprint(\"PyTorch weight shape\", W.shape[0], W.shape[1])\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn_in, n_out = map(int, input().split())\n# one weight for every (input, output) pair, one bias per output; PyTorch keeps the weight as (out, in)\nprint(\"weights\", n_in + n_out)\n"
+   },
+   "mistake": {
+    "text": "Forgetting the biases: 64 x 32 = 2,048 instead of 2,080.",
+    "why": "Every output unit has its own bias, so add out to the weights."
+   }
+  },
+  {
+   "id": "dl-5-3-q2",
+   "display": "5.3.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "A Linear layer's forward",
+   "prompt": "The first line is n in out; then n lines of in numbers (the batch X); then in lines of out numbers (the weight W, numpy layout in x out); then one line of out numbers (the bias b).\nWrite a class Linear whose __init__ keeps W and b and whose forward(X) returns X @ W + b. Run the batch through it and print the output, one row per line, each number with exactly 2 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "1 2 3\n2 3\n1 0 1\n0 1 1\n0 0 -1\n",
+     "out": "2.00 3.00 4.00"
+    },
+    {
+     "in": "2 3 3\n3 4 1\n3 -4 -4\n-1 0.5 -1\n0 -2 -1\n-2 0.5 -0.5\n1.5 -0.5 -0.5\n",
+     "out": "-3.50 -6.50 -8.00\n6.50 7.00 2.50"
+    },
+    {
+     "in": "2 2 2\n4 6\n1 4\n1 -2\n0.5 0\n-1 -1.5\n",
+     "out": "6.00 -9.50\n2.00 -3.50"
+    },
+    {
+     "in": "4 3 2\n-1 6 -2\n-4 3 6\n3 -1 1\n5 -1 -2\n-1.5 -2\n-1.5 -2\n1.5 1\n2 0.5\n",
+     "out": "-8.50 -11.50\n12.50 8.50\n0.50 -2.50\n-7.00 -9.50"
+    },
+    {
+     "in": "3 2 1\n2 2\n-2 -2\n-1 4\n0.5\n0.5\n-0.5\n",
+     "out": "1.50\n-2.50\n1.00"
+    },
+    {
+     "in": "4 2 3\n3 1\n-2 3\n-1 5\n0 -3\n1 -1.5 1\n1 -1.5 0\n-1 1 -0.5\n",
+     "out": "3.00 -5.00 2.50\n0.00 -0.50 -2.50\n3.00 -5.00 -1.50\n-4.00 5.50 -0.50"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each output row is that example times W plus b: X @ W + b. 2.00 3.00 4.00."
+    },
+    {
+     "test": 1,
+     "why": "Each output row is that example times W plus b: X @ W + b. -3.50 -6.50 -8.00; 6.50 7.00 2.50."
+    },
+    {
+     "test": 2,
+     "why": "Each output row is that example times W plus b: X @ W + b. 6.00 -9.50; 2.00 -3.50."
+    }
+   ],
+   "hints": {
+    "idea": "A module keeps its weights in __init__ and does the maths in forward.",
+    "approach": "class Linear: def __init__(self, W, b): self.W, self.b = W, b; def forward(self, X): return X @ self.W + self.b.",
+    "outline": "Read X, W, b; layer = Linear(W, b); for row in layer.forward(X): print it."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n, in, out and the batch X.",
+     "Read W (in lines) and b.",
+     "Write the Linear class with __init__ and forward.",
+     "Print every row of layer.forward(X) with 2 decimals."
+    ],
+    "why": "This is nn.Linear without the training: the same object idea PyTorch uses, so a model can hold many layers and call them in order. Time O(n in out)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\n\nclass Linear:\n    def __init__(self, W, b):\n        self.W, self.b = W, b\n\n    def forward(self, X):\n        return X @ self.W + self.b\n\n\nn, n_in, n_out = map(int, input().split())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\nW = np.array([[float(v) for v in input().split()] for _ in range(n_in)])\nb = np.array([float(v) for v in input().split()])\nlayer = Linear(W, b)\nfor row in layer.forward(X):\n    print(\" \".join(f\"{v:.2f}\" for v in row))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\n\nclass Linear:\n    def __init__(self, W, b):\n        self.W, self.b = W, b\n\n    def forward(self, X):\n        # a linear layer: X @ W + b\n        return X\n\n\nn, n_in, n_out = map(int, input().split())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\nW = np.array([[float(v) for v in input().split()] for _ in range(n_in)])\nb = np.array([float(v) for v in input().split()])\nlayer = Linear(W, b)\nfor row in layer.forward(X):\n    print(\" \".join(f\"{v:.2f}\" for v in row))\n"
+   },
+   "mistake": {
+    "text": "Returning self.W @ X.",
+    "why": "The batch has one example per row, (n, in), so it goes first: X @ W gives (n, out)."
+   }
+  },
+  {
+   "id": "dl-5-3-q3",
+   "display": "5.3.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Count a whole Sequential model",
+   "prompt": "One line of layer sizes, like 64 32 10: the model nn.Sequential(nn.Linear(64, 32), nn.ReLU(), nn.Linear(32, 10)), with a ReLU between every two Linears.\nFor every Linear print layer <k>: Linear <in> <out> has <count> (k from 1), then total <count>. ReLU has no parameters.",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "64 32 10\n",
+     "out": "layer 1: Linear 64 32 has 2080\nlayer 2: Linear 32 10 has 330\ntotal 2410"
+    },
+    {
+     "in": "3 4 1\n",
+     "out": "layer 1: Linear 3 4 has 16\nlayer 2: Linear 4 1 has 5\ntotal 21"
+    },
+    {
+     "in": "784 256 128 10\n",
+     "out": "layer 1: Linear 784 256 has 200960\nlayer 2: Linear 256 128 has 32896\nlayer 3: Linear 128 10 has 1290\ntotal 235146"
+    },
+    {
+     "in": "5 8 8 3\n",
+     "out": "layer 1: Linear 5 8 has 48\nlayer 2: Linear 8 8 has 72\nlayer 3: Linear 8 3 has 27\ntotal 147"
+    },
+    {
+     "in": "64 10\n",
+     "out": "layer 1: Linear 64 10 has 650\ntotal 650"
+    },
+    {
+     "in": "12 6 6 6 2\n",
+     "out": "layer 1: Linear 12 6 has 78\nlayer 2: Linear 6 6 has 42\nlayer 3: Linear 6 6 has 42\nlayer 4: Linear 6 2 has 14\ntotal 176"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each Linear has in x out + out parameters; ReLUs between them add none. layer 1: Linear 64 32 has 2080; layer 2: Linear 32 10 has 330; total 2410."
+    },
+    {
+     "test": 1,
+     "why": "Each Linear has in x out + out parameters; ReLUs between them add none. layer 1: Linear 3 4 has 16; layer 2: Linear 4 1 has 5; total 21."
+    },
+    {
+     "test": 2,
+     "why": "Each Linear has in x out + out parameters; ReLUs between them add none. layer 1: Linear 784 256 has 200960; layer 2: Linear 256 128 has 32896; layer 3: Linear 128 10 has 1290; total 235146."
+    }
+   ],
+   "hints": {
+    "idea": "Each pair of neighbouring sizes is one Linear layer.",
+    "approach": "count = sizes[k] * sizes[k + 1] + sizes[k + 1] for k from 0 to len(sizes) - 2.",
+    "outline": "Read the sizes; loop over the pairs; print each count; add them; print the total."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the sizes into a list of ints.",
+     "Loop k over len(sizes) - 1 pairs.",
+     "count = in x out + out; add it to the total.",
+     "Print each layer's line and then the total."
+    ],
+    "why": "sum(p.numel() for p in model.parameters()) gives the same total in PyTorch. The first layer often holds most of the weights. Time O(number of layers)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nsizes = [int(v) for v in input().split()]\ntotal = 0\nfor k in range(len(sizes) - 1):\n    count = sizes[k] * sizes[k + 1] + sizes[k + 1]\n    total += count\n    print(f\"layer {k + 1}: Linear {sizes[k]} {sizes[k + 1]} has {count}\")\nprint(\"total\", total)\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nsizes = [int(v) for v in input().split()]\ntotal = 0\nfor k in range(len(sizes) - 1):\n    # in x out weights and out biases for the layer from sizes[k] to sizes[k + 1]\n    count = sizes[k] * sizes[k + 1]\n    total += count\n    print(f\"layer {k + 1}: Linear {sizes[k]} {sizes[k + 1]} has {count}\")\nprint(\"total\", total)\n"
+   },
+   "mistake": {
+    "text": "Counting a ReLU as a layer with weights.",
+    "why": "ReLU just applies max(0, x): it has nothing to learn."
+   }
+  },
+  {
+   "id": "dl-5-3-q4",
+   "display": "5.3.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "ReLU as a module",
+   "prompt": "The first line is n d; then n lines of d numbers.\nWrite a class ReLU with a forward(X) method that returns max(0, X) for every number. Run the table through it. Print the result, one row per line, each number with exactly 2 decimals, and then zeros <k>: how many numbers in the result are 0.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "2 3\n-1 2 0.5\n3 -0.5 -2\n",
+     "out": "0.00 2.00 0.50\n3.00 0.00 0.00\nzeros 3"
+    },
+    {
+     "in": "4 3\n0.5 -0.5 -1\n3.5 3.5 2.5\n-0.5 -1.5 -1\n1 -2 -1.5\n",
+     "out": "0.50 0.00 0.00\n3.50 3.50 2.50\n0.00 0.00 0.00\n1.00 0.00 0.00\nzeros 7"
+    },
+    {
+     "in": "3 5\n1 2.5 -2.5 -4 -0.5\n-3 2 1.5 0 -1\n0 3.5 1 -1.5 -1.5\n",
+     "out": "1.00 2.50 0.00 0.00 0.00\n0.00 2.00 1.50 0.00 0.00\n0.00 3.50 1.00 0.00 0.00\nzeros 9"
+    },
+    {
+     "in": "3 2\n-3.5 2\n2.5 -4\n2.5 3\n",
+     "out": "0.00 2.00\n2.50 0.00\n2.50 3.00\nzeros 2"
+    },
+    {
+     "in": "4 3\n2 -1 1.5\n-3.5 -0.5 0\n2.5 -4 4\n1 -4 1\n",
+     "out": "2.00 0.00 1.50\n0.00 0.00 0.00\n2.50 0.00 4.00\n1.00 0.00 1.00\nzeros 6"
+    },
+    {
+     "in": "3 2\n2 -3.5\n-3.5 -3.5\n4 2\n",
+     "out": "2.00 0.00\n0.00 0.00\n4.00 2.00\nzeros 3"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "np.maximum(0, X) keeps every positive number and makes the rest 0: 0.00 2.00 0.50; 3.00 0.00 0.00; zeros 3."
+    },
+    {
+     "test": 1,
+     "why": "np.maximum(0, X) keeps every positive number and makes the rest 0: 0.50 0.00 0.00; 3.50 3.50 2.50; 0.00 0.00 0.00; 1.00 0.00 0.00; zeros 7."
+    },
+    {
+     "test": 2,
+     "why": "np.maximum(0, X) keeps every positive number and makes the rest 0: 1.00 2.50 0.00 0.00 0.00; 0.00 2.00 1.50 0.00 0.00; 0.00 3.50 1.00 0.00 0.00; zeros 9."
+    }
+   ],
+   "hints": {
+    "idea": "nn.ReLU is a module too: no weights, only a forward.",
+    "approach": "np.maximum(0, X) works on the whole table; np.sum(out == 0) counts the zeros.",
+    "outline": "class ReLU with forward; read X; out = ReLU().forward(X); print rows; print the count of zeros."
+   },
+   "tutorial": {
+    "steps": [
+     "Write class ReLU with def forward(self, X): return np.maximum(0, X).",
+     "Read n, d and X.",
+     "out = ReLU().forward(X).",
+     "Print every row with 2 decimals, then the number of zeros."
+    ],
+    "why": "Writing even a layer without weights as a module lets a model treat all its layers the same way: call forward on each in turn. Time O(n d)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\n\nclass ReLU:\n    def forward(self, X):\n        return np.maximum(0, X)\n\n\nn, d = map(int, input().split())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\nout = ReLU().forward(X)\nfor row in out:\n    print(\" \".join(f\"{v:.2f}\" for v in row))\nprint(\"zeros\", int(np.sum(out == 0)))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\n\nclass ReLU:\n    def forward(self, X):\n        # keep positive numbers, turn the rest into 0\n        return X\n\n\nn, d = map(int, input().split())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\nout = ReLU().forward(X)\nfor row in out:\n    print(\" \".join(f\"{v:.2f}\" for v in row))\nprint(\"zeros\", int(np.sum(out == 0)))\n"
+   },
+   "mistake": {
+    "text": "Using max(0, X) (Python's max) on an array.",
+    "why": "Python's max does not work number by number on a numpy table. Use np.maximum(0, X)."
+   }
+  },
+  {
+   "id": "dl-5-3-q5",
+   "display": "5.3.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "PyTorch's weight is (out, in)",
+   "prompt": "The first line is in out; then out lines of in numbers: an nn.Linear(in, out) weight, exactly as PyTorch stores it; then one line of out biases; then n; then n lines of in numbers (the batch X).\nPyTorch computes X @ weight.T + bias. Print the output, one row per line, each number with exactly 2 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "2 2\n1 0\n2 1\n0 0\n1\n3 1\n",
+     "out": "3.00 7.00"
+    },
+    {
+     "in": "4 4\n-2 1.5 2 -1\n0.5 2 -1.5 1\n1 -2 -2 1\n2 1 -0.5 2\n1 -1 0.5 0\n3\n1 0 -1 5\n3 1 0 4\n-2 4 0 3\n",
+     "out": "-8.00 6.00 8.50 12.50\n-7.50 6.50 5.50 15.00\n8.00 9.00 -6.50 6.00"
+    },
+    {
+     "in": "2 4\n1 0\n-1 -0.5\n1 0\n1.5 0.5\n-0.5 0.5 0.5 -0.5\n3\n0 4\n-1 5\n-2 2\n",
+     "out": "-0.50 -1.50 0.50 1.50\n-1.50 -1.00 -0.50 0.50\n-2.50 1.50 -1.50 -2.50"
+    },
+    {
+     "in": "4 4\n-0.5 -1 -1 0\n0.5 -1.5 0.5 -1\n-1.5 0 1 1\n-1.5 -1.5 -2 -1.5\n1 0 -1 0\n2\n3 1 3 -1\n0 -2 -2 4\n",
+     "out": "-4.50 2.50 -3.50 -10.50\n5.00 -2.00 1.00 1.00"
+    },
+    {
+     "in": "3 4\n-1 0.5 0\n-1 -2 -1\n-1.5 -1.5 0.5\n0 0 2\n-1 -1 -0.5 0\n2\n1 -1 3\n4 4 3\n",
+     "out": "-2.50 -3.00 1.00 6.00\n-3.00 -16.00 -11.00 6.00"
+    },
+    {
+     "in": "4 4\n1.5 1 -1.5 0.5\n-2 -1.5 2 -0.5\n-0.5 1.5 0.5 -1\n-1.5 0.5 0.5 -1\n0.5 -0.5 0.5 0\n3\n3 -3 2 4\n3 0 2 0\n-1 -3 -2 3\n",
+     "out": "1.00 0.00 -8.50 -9.00\n2.00 -2.50 0.00 -3.50\n0.50 0.50 -7.50 -4.00"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "PyTorch stores the weight as (out, in), so the layer computes X @ weight.T + bias. 3.00 7.00."
+    },
+    {
+     "test": 1,
+     "why": "PyTorch stores the weight as (out, in), so the layer computes X @ weight.T + bias. -8.00 6.00 8.50 12.50; -7.50 6.50 5.50 15.00; 8.00 9.00 -6.50 6.00."
+    },
+    {
+     "test": 2,
+     "why": "PyTorch stores the weight as (out, in), so the layer computes X @ weight.T + bias. -0.50 -1.50 0.50 1.50; -1.50 -1.00 -0.50 0.50; -2.50 1.50 -1.50 -2.50."
+    }
+   ],
+   "hints": {
+    "idea": "PyTorch keeps one row of in weights for every output.",
+    "approach": "weight has shape (out, in); weight.T has shape (in, out), so X @ weight.T is (n, out).",
+    "outline": "Read the weight (out lines), the bias, n and X; out = X @ weight.T + bias; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read in and out, then out lines into weight.",
+     "Read the bias, n and the batch X.",
+     "out = X @ weight.T + bias.",
+     "Print every row with 2 decimals."
+    ],
+    "why": "Copying weights between numpy and PyTorch is where the (in, out) and (out, in) layouts meet; a square layer will not even raise an error when you forget the .T. Time O(n in out)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn_in, n_out = map(int, input().split())\nweight = np.array([[float(v) for v in input().split()] for _ in range(n_out)])\nbias = np.array([float(v) for v in input().split()])\nn = int(input())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\nout = X @ weight.T + bias\nfor row in out:\n    print(\" \".join(f\"{v:.2f}\" for v in row))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn_in, n_out = map(int, input().split())\nweight = np.array([[float(v) for v in input().split()] for _ in range(n_out)])\nbias = np.array([float(v) for v in input().split()])\nn = int(input())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\n# PyTorch's weight is (out, in): what must happen to it before X @ ... ?\nout = X[:, :n_out] + bias\nfor row in out:\n    print(\" \".join(f\"{v:.2f}\" for v in row))\n"
+   },
+   "mistake": {
+    "text": "Computing X @ weight.",
+    "why": "With in != out the shapes do not fit; with in == out they fit but every number is wrong. Transpose first."
+   }
+  },
+  {
+   "id": "dl-5-3-q6",
+   "display": "5.3.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Forward through Linear, ReLU, Linear",
+   "prompt": "The first line is a h c (inputs, hidden units, outputs). Then W1 (a lines of h numbers), b1 (h numbers), W2 (h lines of c numbers), b2 (c numbers), all in numpy layout (in x out). Then n and n lines of a numbers (the batch X).\nWrite a class Linear (__init__ keeps W and b, forward returns X @ W + b) and a model class whose forward does fc1, then ReLU, then fc2. Print the model's output for the batch, one row per line, each number with exactly 2 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "3 2 1\n0.5 -0.2\n0.1 0.3\n-0.2 0.4\n0.1 -0.1\n0.8\n0.5\n0.1\n2\n0.66 1 0.3\n1.53 3 1.2\n",
+     "out": "0.57\n1.33"
+    },
+    {
+     "in": "2 3 1\n2 -1 0.5\n-1.5 -1 0.5\n-1 0 0\n-2\n0\n-1.5\n-1\n2\n-2 0\n2 2\n",
+     "out": "-1.00\n-4.00"
+    },
+    {
+     "in": "2 3 2\n0.5 0 -1\n0.5 1.5 0\n1 0 -1\n-1 2\n-1 0\n2 -1\n-1 0.5\n4\n-1 1\n4 -3\n-1 2\n-1 -2\n",
+     "out": "-3.50 2.50\n-2.50 3.50\n-5.50 3.50\n-1.00 0.50"
+    },
+    {
+     "in": "3 2 1\n-1.5 -1\n2 -1.5\n1 1.5\n0.5 1\n1.5\n0.5\n0\n3\n0 -3 2\n3 -2 2\n-1 -1 -1\n",
+     "out": "4.25\n2.00\n1.00"
+    },
+    {
+     "in": "3 4 2\n1 0.5 1 -1.5\n1.5 0.5 -0.5 0.5\n-2 1 1 1\n0 -0.5 0 1\n1.5 2\n2 -1.5\n1.5 -1\n-1 2\n-0.5 0.5\n3\n-1 -2 4\n0 4 -2\n2 -3 1\n",
+     "out": "4.00 4.50\n13.50 22.50\n6.25 -4.00"
+    },
+    {
+     "in": "3 4 1\n0 -1.5 -2 0.5\n-2 -1 -1 -1.5\n2 0 -0.5 -1.5\n-0.5 0.5 1 -0.5\n1\n-2\n-1.5\n0.5\n-1\n2\n2 1 -2\n0 0 0\n",
+     "out": "0.00\n-3.50"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Linear, ReLU (negative hidden numbers become 0), Linear: one output row per example. 0.57; 1.33."
+    },
+    {
+     "test": 1,
+     "why": "Linear, ReLU (negative hidden numbers become 0), Linear: one output row per example. -1.00; -4.00."
+    },
+    {
+     "test": 2,
+     "why": "Linear, ReLU (negative hidden numbers become 0), Linear: one output row per example. -3.50 2.50; -2.50 3.50; -5.50 3.50; -1.00 0.50."
+    }
+   ],
+   "hints": {
+    "idea": "A model module holds layer modules and calls them in order in its forward.",
+    "approach": "class TwoLayer: __init__(self, fc1, fc2); forward(self, X): return self.fc2.forward(np.maximum(0, self.fc1.forward(X))).",
+    "outline": "Read the sizes; build fc1 and fc2 from the lines; read X; print TwoLayer(fc1, fc2).forward(X)."
+   },
+   "tutorial": {
+    "steps": [
+     "Write Linear and TwoLayer classes.",
+     "Read a, h, c, then W1 and b1, W2 and b2.",
+     "Read n and X.",
+     "Run the model's forward and print each output row with 2 decimals."
+    ],
+    "why": "This is the TinyNet of the lesson: exactly the structure of an nn.Module with two nn.Linear layers and nn.ReLU between them. Time O(n (a h + h c))."
+   },
+   "solution": {
+    "python": "import numpy as np\n\n\nclass Linear:\n    def __init__(self, W, b):\n        self.W, self.b = W, b\n\n    def forward(self, X):\n        return X @ self.W + self.b\n\n\nclass TwoLayer:\n    def __init__(self, fc1, fc2):\n        self.fc1, self.fc2 = fc1, fc2\n\n    def forward(self, X):\n        return self.fc2.forward(np.maximum(0, self.fc1.forward(X)))\n\n\ndef read_rows(k):\n    return np.array([[float(v) for v in input().split()] for _ in range(k)])\n\n\na, h, c = map(int, input().split())\nfc1 = Linear(read_rows(a), np.array([float(v) for v in input().split()]))\nfc2 = Linear(read_rows(h), np.array([float(v) for v in input().split()]))\nn = int(input())\nX = read_rows(n)\nfor row in TwoLayer(fc1, fc2).forward(X):\n    print(\" \".join(f\"{v:.2f}\" for v in row))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\n\nclass Linear:\n    def __init__(self, W, b):\n        self.W, self.b = W, b\n\n    def forward(self, X):\n        return X @ self.W + self.b\n\n\ndef read_rows(k):\n    return np.array([[float(v) for v in input().split()] for _ in range(k)])\n\n\na, h, c = map(int, input().split())\nfc1 = Linear(read_rows(a), np.array([float(v) for v in input().split()]))\nfc2 = Linear(read_rows(h), np.array([float(v) for v in input().split()]))\nn = int(input())\nX = read_rows(n)\n# write a model class whose forward does fc1, ReLU, fc2\nfor row in fc2.forward(fc1.forward(X)):\n    print(\" \".join(f\"{v:.2f}\" for v in row))\n"
+   },
+   "mistake": {
+    "text": "Leaving out the ReLU, so the two layers collapse into one linear layer.",
+    "why": "Apply np.maximum(0, ...) to the hidden numbers before the second layer."
+   }
+  },
+  {
+   "id": "dl-5-3-q7",
+   "display": "5.3.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "A summary like named_parameters",
+   "prompt": "One line of layer sizes, like 64 32 10, for nn.Sequential with a ReLU between every two Linears (Linear, ReLU, Linear, ReLU, ..., Linear).\nnn.Sequential numbers its modules from 0, so the Linears are 0, 2, 4, ... Print what model.named_parameters() lists, one line each: <idx>.weight <out> <in> and <idx>.bias <out> for every Linear. Then print total <count>.",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "64 32 10\n",
+     "out": "0.weight 32 64\n0.bias 32\n2.weight 10 32\n2.bias 10\ntotal 2410"
+    },
+    {
+     "in": "3 4 1\n",
+     "out": "0.weight 4 3\n0.bias 4\n2.weight 1 4\n2.bias 1\ntotal 21"
+    },
+    {
+     "in": "5 8 8 3\n",
+     "out": "0.weight 8 5\n0.bias 8\n2.weight 8 8\n2.bias 8\n4.weight 3 8\n4.bias 3\ntotal 147"
+    },
+    {
+     "in": "784 128 64 10\n",
+     "out": "0.weight 128 784\n0.bias 128\n2.weight 64 128\n2.bias 64\n4.weight 10 64\n4.bias 10\ntotal 109386"
+    },
+    {
+     "in": "10 4\n",
+     "out": "0.weight 4 10\n0.bias 4\ntotal 44"
+    },
+    {
+     "in": "2 3 3 3 1\n",
+     "out": "0.weight 3 2\n0.bias 3\n2.weight 3 3\n2.bias 3\n4.weight 3 3\n4.bias 3\n6.weight 1 3\n6.bias 1\ntotal 37"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "In nn.Sequential the Linears sit at places 0, 2, 4 (the ReLUs at 1, 3 have no parameters), and each weight is (out, in). 0.weight 32 64; 0.bias 32; 2.weight 10 32; 2.bias 10; total 2410."
+    },
+    {
+     "test": 1,
+     "why": "In nn.Sequential the Linears sit at places 0, 2, 4 (the ReLUs at 1, 3 have no parameters), and each weight is (out, in). 0.weight 4 3; 0.bias 4; 2.weight 1 4; 2.bias 1; total 21."
+    },
+    {
+     "test": 2,
+     "why": "In nn.Sequential the Linears sit at places 0, 2, 4 (the ReLUs at 1, 3 have no parameters), and each weight is (out, in). 0.weight 8 5; 0.bias 8; 2.weight 8 8; 2.bias 8; 4.weight 3 8; 4.bias 3; total 147."
+    }
+   ],
+   "hints": {
+    "idea": "The ReLUs take the odd places 1, 3, 5 and have no parameters, so Linear k is module 2k.",
+    "approach": "For pair k: print f\"{2 * k}.weight {out} {in}\" and f\"{2 * k}.bias {out}\".",
+    "outline": "Read the sizes; for each pair print two lines and add in x out + out; print the total."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the sizes.",
+     "For each pair of neighbours, the Linear's index is 2 * k.",
+     "Print the weight line with (out, in) and the bias line with out.",
+     "Print the total count."
+    ],
+    "why": "Reading a model's parameter names and shapes is the first thing to do with someone else's model, and it is how saved weights are matched up when loading (6.3). Time O(number of layers)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nsizes = [int(v) for v in input().split()]\ntotal = 0\nfor k in range(len(sizes) - 1):\n    idx = 2 * k\n    n_in, n_out = sizes[k], sizes[k + 1]\n    print(f\"{idx}.weight {n_out} {n_in}\")\n    print(f\"{idx}.bias {n_out}\")\n    total += n_in * n_out + n_out\nprint(\"total\", total)\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nsizes = [int(v) for v in input().split()]\n# nn.Sequential numbers every module: Linear, ReLU, Linear, ... ; only the Linears have weight and bias\nfor k in range(len(sizes) - 1):\n    print(f\"{k}.weight {sizes[k]} {sizes[k + 1]}\")\n"
+   },
+   "mistake": {
+    "text": "Numbering the Linears 0, 1, 2.",
+    "why": "The ReLUs are modules too and take places in nn.Sequential, so the Linears are 0, 2, 4."
+   }
+  },
+  {
+   "id": "dl-5-3-q8",
+   "display": "5.3.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Unpack parameters() and run",
+   "prompt": "The first line is the layer sizes (Linear, ReLU, Linear, ..., like 2 2 1). The second line is every parameter in the order model.parameters() gives them: layer 1's weight in PyTorch layout (out rows of in numbers, row after row), layer 1's bias, then layer 2's weight and bias, and so on. Then n and n lines of the batch X.\nCut the list into the layers, run X through Linear (X @ weight.T + bias), ReLU between Linears, no ReLU after the last. Print parameters <count> (how many numbers you used), then the outputs, one row per line, 2 decimals each.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "2 2 1\n1 0 0 1 0 -1 1 2 0\n2\n3 1\n1 4\n",
+     "out": "parameters 9\n3.00\n7.00"
+    },
+    {
+     "in": "3 3 2 1\n0.5 0.5 2 1.5 0.5 1 -1 -1.5 1.5 -1 -2 -1 -1.5 1.5 -2 0.5 -1.5 -0.5 0.5 -2 2 0 -0.5\n1\n2 -3 2\n",
+     "out": "parameters 23\n-0.50"
+    },
+    {
+     "in": "3 3 1\n0 -1 1.5 1 2 1 -2 0 -2 -0.5 1.5 1.5 -1.5 0 -0.5 -1.5\n2\n2 1 -3\n-3 2 1\n",
+     "out": "parameters 16\n-3.25\n-4.25"
+    },
+    {
+     "in": "2 2 2 2\n-0.5 -2 -1.5 -1 -2 1 0.5 -2 -0.5 1.5 1.5 -0.5 2 -1.5 -0.5 2 1.5 -1\n1\n-1 0\n",
+     "out": "parameters 18\n-3.38 5.50"
+    },
+    {
+     "in": "2 3 3 1\n-2 -1.5 1.5 -2 1.5 0.5 0.5 -0.5 0.5 0.5 2 -1.5 -2 2 2 1.5 1.5 1 -2 2 0 -1.5 0 -1 -2\n3\n0 2\n3 1\n-2 4\n",
+     "out": "parameters 25\n-3.50\n-10.50\n-2.00"
+    },
+    {
+     "in": "2 2 1\n-0.5 1 1 -0.5 -2 1 -1 -1 -1.5\n3\n1 2\n1 2\n0 1\n",
+     "out": "parameters 9\n-2.50\n-2.50\n-2.00"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "parameters() gives layer 1's weight (out x in numbers, row by row), its bias, then layer 2's. Cut the flat list in that order, run Linear, ReLU, Linear: parameters 9; 3.00; 7.00."
+    },
+    {
+     "test": 1,
+     "why": "parameters() gives layer 1's weight (out x in numbers, row by row), its bias, then layer 2's. Cut the flat list in that order, run Linear, ReLU, Linear: parameters 23; -0.50."
+    },
+    {
+     "test": 2,
+     "why": "parameters() gives layer 1's weight (out x in numbers, row by row), its bias, then layer 2's. Cut the flat list in that order, run Linear, ReLU, Linear: parameters 16; -3.25; -4.25."
+    }
+   ],
+   "hints": {
+    "idea": "Walk through the flat list with a position pos: out x in numbers for a weight, then out numbers for its bias.",
+    "approach": "weight = flat[pos:pos + out * in].reshape(out, in); then bias = flat[pos:pos + out].",
+    "outline": "Read sizes, flat, X; cut the layers; loop: X = X @ weight.T + bias, ReLU if not last; print pos and the rows."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the sizes, the flat list and the batch.",
+     "For each Linear take out x in numbers and reshape(out, in), then out numbers for the bias.",
+     "Run the batch: X @ weight.T + bias, with ReLU between layers.",
+     "Print the count and the output rows."
+    ],
+    "why": "Optimizers and saved files see a model as this list of tensors in parameters() order. Knowing the order and the (out, in) layout lets you move weights between tools. Time O(number of parameters + n times the work per layer)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nsizes = [int(v) for v in input().split()]\nflat = np.array([float(v) for v in input().split()])\nn = int(input())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\npos = 0\nlayers = []\nfor k in range(len(sizes) - 1):\n    n_in, n_out = sizes[k], sizes[k + 1]\n    weight = flat[pos:pos + n_out * n_in].reshape(n_out, n_in)\n    pos += n_out * n_in\n    bias = flat[pos:pos + n_out]\n    pos += n_out\n    layers.append((weight, bias))\nfor k, (weight, bias) in enumerate(layers):\n    X = X @ weight.T + bias\n    if k < len(layers) - 1:\n        X = np.maximum(0, X)\nprint(\"parameters\", pos)\nfor row in X:\n    print(\" \".join(f\"{v:.2f}\" for v in row))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nsizes = [int(v) for v in input().split()]\nflat = np.array([float(v) for v in input().split()])\nn = int(input())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\n# cut flat into weight (out, in) and bias (out,) for each Linear, in parameters() order, then run the model\nprint(\"parameters\", len(flat))\n"
+   },
+   "mistake": {
+    "text": "Reshaping a weight to (in, out).",
+    "why": "PyTorch writes each weight as out rows of in numbers; reshape(out, in) and use .T in the product."
+   }
+  },
+  {
+   "id": "dl-5-3-q9",
+   "display": "5.3.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "A digit model class",
+   "prompt": "digits.csv has 64 pixel columns p0 to p63 (0 to 16) and the digit. The input is h, the hidden size.\nWrite a class DigitNet(h) with Linear(64, h), ReLU, Linear(h, 10). In __init__ make rng = np.random.default_rng(0), then W1 = rng.normal(0, 0.1, size=(64, h)), b1 = zeros, then W2 = rng.normal(0, 0.1, size=(h, 10)), b2 = zeros (in that order). Scale the pixels by dividing by 16 and run forward. Print parameters <count>, logits <n> 10, then row <i>: predicts <p> true <t> for every row (p = argmax of the row's 10 scores), and correct <k> of <n>.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "files": {
+    "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,12,11,10,15,0,0,0,10,10,0,0,15,16,0,0,0,0,0,0,11,15,0,0,0,0,0,11,11,0,0,0,0,0,10,13,0,0,0,0,0,13,13,0,0,0,4,0,15,14,0,3,0,0,2,0,16,16,13,10,16,10,0,2\n0,0,10,11,10,13,0,0,0,11,16,0,0,11,13,3,0,0,0,0,0,10,12,0,0,0,0,0,12,11,0,0,0,0,0,16,11,0,0,0,0,0,11,14,0,0,0,0,0,16,11,0,0,0,0,0,4,13,14,15,12,11,16,0,2\n0,0,10,16,11,13,0,0,0,14,10,0,0,0,0,0,0,13,15,0,0,0,1,0,0,14,13,10,15,10,0,0,0,11,16,0,0,12,16,0,0,11,13,0,0,12,14,0,0,14,11,0,0,16,14,0,2,0,15,14,13,16,0,0,6\n0,10,10,16,10,11,14,0,0,13,13,0,0,0,0,0,0,16,13,0,0,0,0,0,3,14,15,12,13,16,0,0,0,0,2,0,0,12,13,0,0,0,0,0,0,10,12,0,0,14,10,0,0,13,16,0,0,0,13,16,13,11,0,0,5\n0,0,16,10,11,11,0,0,0,13,11,0,0,15,11,0,0,12,0,0,0,0,12,1,0,14,0,0,1,0,15,0,1,16,0,0,0,0,13,0,0,12,0,0,0,0,11,0,0,16,11,5,3,15,16,0,0,0,14,10,15,14,0,0,0\n0,0,0,0,14,12,0,0,0,0,0,11,16,12,1,0,0,0,11,0,13,12,0,0,0,15,0,0,15,14,0,0,0,10,16,16,16,13,16,0,2,0,0,0,12,16,0,0,0,0,0,5,16,15,0,0,0,0,0,0,12,11,0,2,4\n0,0,11,14,15,14,0,0,0,14,10,0,0,16,12,0,0,0,0,0,0,16,13,0,0,0,0,14,15,15,0,0,0,0,0,0,0,16,11,0,0,4,0,0,0,14,14,0,0,14,12,0,0,11,15,0,0,4,11,16,16,11,0,0,3\n0,14,11,16,15,16,11,0,0,0,0,5,0,15,16,3,0,0,3,0,14,12,0,0,0,0,0,0,12,14,0,2,0,0,0,10,12,0,0,0,2,0,0,14,15,0,0,0,0,0,14,15,1,0,0,0,0,2,15,14,0,0,0,5,7\n0,0,0,13,14,0,0,0,0,5,10,15,13,0,0,0,0,16,0,13,15,0,0,0,0,0,0,14,15,0,0,0,5,0,0,15,15,0,4,0,0,5,0,11,16,0,0,0,0,0,0,12,13,0,0,0,0,13,10,14,16,12,15,0,1\n0,16,16,14,10,13,15,0,0,12,10,0,0,0,0,0,0,10,10,0,0,4,0,0,0,14,14,11,16,16,0,0,0,0,0,0,0,10,12,0,0,0,0,0,0,14,10,0,0,13,16,0,0,13,11,0,0,0,11,12,13,13,0,0,5\n"
+   },
+   "tests": [
+    {
+     "in": "16\n",
+     "out": "parameters 1210\nlogits 10 10\nrow 0: predicts 4 true 2\nrow 1: predicts 4 true 2\nrow 2: predicts 4 true 6\nrow 3: predicts 1 true 5\nrow 4: predicts 4 true 0\nrow 5: predicts 1 true 4\nrow 6: predicts 4 true 3\nrow 7: predicts 4 true 7\nrow 8: predicts 4 true 1\nrow 9: predicts 1 true 5\ncorrect 0 of 10",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,12,11,10,15,0,0,0,10,10,0,0,15,16,0,0,0,0,0,0,11,15,0,0,0,0,0,11,11,0,0,0,0,0,10,13,0,0,0,0,0,13,13,0,0,0,4,0,15,14,0,3,0,0,2,0,16,16,13,10,16,10,0,2\n0,0,10,11,10,13,0,0,0,11,16,0,0,11,13,3,0,0,0,0,0,10,12,0,0,0,0,0,12,11,0,0,0,0,0,16,11,0,0,0,0,0,11,14,0,0,0,0,0,16,11,0,0,0,0,0,4,13,14,15,12,11,16,0,2\n0,0,10,16,11,13,0,0,0,14,10,0,0,0,0,0,0,13,15,0,0,0,1,0,0,14,13,10,15,10,0,0,0,11,16,0,0,12,16,0,0,11,13,0,0,12,14,0,0,14,11,0,0,16,14,0,2,0,15,14,13,16,0,0,6\n0,10,10,16,10,11,14,0,0,13,13,0,0,0,0,0,0,16,13,0,0,0,0,0,3,14,15,12,13,16,0,0,0,0,2,0,0,12,13,0,0,0,0,0,0,10,12,0,0,14,10,0,0,13,16,0,0,0,13,16,13,11,0,0,5\n0,0,16,10,11,11,0,0,0,13,11,0,0,15,11,0,0,12,0,0,0,0,12,1,0,14,0,0,1,0,15,0,1,16,0,0,0,0,13,0,0,12,0,0,0,0,11,0,0,16,11,5,3,15,16,0,0,0,14,10,15,14,0,0,0\n0,0,0,0,14,12,0,0,0,0,0,11,16,12,1,0,0,0,11,0,13,12,0,0,0,15,0,0,15,14,0,0,0,10,16,16,16,13,16,0,2,0,0,0,12,16,0,0,0,0,0,5,16,15,0,0,0,0,0,0,12,11,0,2,4\n0,0,11,14,15,14,0,0,0,14,10,0,0,16,12,0,0,0,0,0,0,16,13,0,0,0,0,14,15,15,0,0,0,0,0,0,0,16,11,0,0,4,0,0,0,14,14,0,0,14,12,0,0,11,15,0,0,4,11,16,16,11,0,0,3\n0,14,11,16,15,16,11,0,0,0,0,5,0,15,16,3,0,0,3,0,14,12,0,0,0,0,0,0,12,14,0,2,0,0,0,10,12,0,0,0,2,0,0,14,15,0,0,0,0,0,14,15,1,0,0,0,0,2,15,14,0,0,0,5,7\n0,0,0,13,14,0,0,0,0,5,10,15,13,0,0,0,0,16,0,13,15,0,0,0,0,0,0,14,15,0,0,0,5,0,0,15,15,0,4,0,0,5,0,11,16,0,0,0,0,0,0,12,13,0,0,0,0,13,10,14,16,12,15,0,1\n0,16,16,14,10,13,15,0,0,12,10,0,0,0,0,0,0,10,10,0,0,4,0,0,0,14,14,11,16,16,0,0,0,0,0,0,0,10,12,0,0,0,0,0,0,14,10,0,0,13,16,0,0,13,11,0,0,0,11,12,13,13,0,0,5\n"
+     }
+    },
+    {
+     "in": "8\n",
+     "out": "parameters 610\nlogits 10 10\nrow 0: predicts 4 true 6\nrow 1: predicts 4 true 4\nrow 2: predicts 4 true 7\nrow 3: predicts 4 true 9\nrow 4: predicts 4 true 8\nrow 5: predicts 4 true 0\nrow 6: predicts 4 true 5\nrow 7: predicts 4 true 4\nrow 8: predicts 4 true 3\nrow 9: predicts 4 true 0\ncorrect 2 of 10",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,15,15,15,10,0,0,0,10,11,0,0,0,0,0,0,12,10,0,0,0,0,0,0,14,12,12,10,16,0,0,0,15,14,0,0,15,12,0,0,11,15,0,0,16,10,0,0,15,10,0,0,14,13,0,0,0,10,16,12,13,0,0,6\n0,0,0,0,13,16,0,5,0,0,0,12,13,16,0,0,0,0,13,0,15,16,0,0,0,14,0,0,12,12,0,0,0,15,12,16,13,10,12,0,0,0,0,0,13,16,0,0,0,0,0,0,11,11,0,0,0,0,0,0,11,11,0,2,4\n0,15,10,16,16,13,16,0,0,0,0,0,2,11,14,0,0,0,0,0,13,16,0,0,0,0,0,0,14,11,0,3,0,0,0,15,11,0,0,1,0,0,2,15,11,0,0,0,0,0,13,13,0,0,0,1,0,0,15,12,2,0,0,0,7\n0,0,16,14,16,16,0,0,0,12,14,0,0,14,16,0,0,16,10,0,0,12,12,0,0,0,11,16,11,13,16,0,2,0,0,0,0,14,14,0,0,0,0,0,0,16,13,0,0,0,0,3,11,16,0,0,0,0,15,14,14,1,0,0,9\n0,1,15,12,15,11,0,0,0,16,16,0,0,12,11,0,0,16,13,0,0,15,10,0,0,0,14,14,14,14,0,4,1,10,14,0,0,15,16,0,2,10,12,0,0,14,12,0,0,14,12,0,4,10,14,0,0,0,10,14,12,10,0,0,8\n2,0,10,11,16,11,0,0,0,13,15,0,0,15,12,0,0,11,0,0,0,0,14,0,0,13,0,0,0,0,15,0,0,10,0,0,0,0,11,0,0,11,0,0,0,0,16,0,0,14,14,0,0,12,14,0,0,0,16,15,12,14,0,0,0\n0,12,11,14,12,13,13,0,0,14,12,0,0,0,0,0,0,14,16,0,0,0,0,0,0,13,16,10,10,13,0,0,0,0,0,0,0,16,15,0,0,0,0,0,0,10,11,0,0,15,11,0,0,16,11,0,0,0,16,11,15,15,0,4,5\n0,0,0,0,12,14,0,0,0,0,0,11,10,13,0,0,1,0,11,0,15,11,0,0,0,11,0,0,14,16,0,0,2,10,14,11,14,11,16,0,0,0,0,0,13,16,0,0,0,0,0,0,15,14,0,0,0,0,0,0,14,16,0,0,4\n0,0,12,16,16,12,0,0,0,13,15,0,0,12,14,0,0,0,0,0,0,13,10,0,0,0,0,14,14,16,0,0,0,2,0,0,0,13,10,0,0,0,0,0,0,16,10,0,0,12,13,0,0,11,11,0,0,0,10,10,14,16,0,0,3\n0,0,11,12,14,13,2,0,0,13,16,4,0,16,14,0,0,15,0,0,0,0,11,0,0,16,0,3,0,0,11,0,5,12,0,0,0,0,11,0,0,10,0,0,0,0,11,0,0,11,12,0,0,10,12,0,0,2,15,14,11,14,0,0,0\n"
+     }
+    },
+    {
+     "in": "32\n",
+     "out": "parameters 2410\nlogits 12 10\nrow 0: predicts 5 true 1\nrow 1: predicts 5 true 5\nrow 2: predicts 5 true 9\nrow 3: predicts 5 true 1\nrow 4: predicts 5 true 2\nrow 5: predicts 7 true 5\nrow 6: predicts 5 true 3\nrow 7: predicts 5 true 0\nrow 8: predicts 7 true 4\nrow 9: predicts 5 true 7\nrow 10: predicts 5 true 8\nrow 11: predicts 5 true 6\ncorrect 1 of 12",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,0,14,15,0,0,0,0,0,16,12,10,0,0,3,0,14,0,16,11,0,0,0,0,0,0,13,16,0,0,0,0,0,0,14,16,0,0,0,0,2,0,13,11,0,0,4,0,0,0,10,13,0,3,0,0,14,14,14,13,11,13,0,1\n0,11,14,10,11,14,12,5,0,12,10,0,0,0,0,1,0,16,14,0,0,0,0,0,0,13,13,10,14,11,0,0,0,0,0,0,0,13,15,0,0,0,0,0,0,14,13,0,0,10,16,0,0,15,16,0,0,0,15,15,11,10,0,0,5\n0,0,14,15,11,16,0,0,0,15,16,0,0,13,14,5,0,10,10,0,0,13,16,0,0,0,12,11,14,10,12,0,0,0,4,0,2,10,14,0,0,0,0,0,0,16,12,3,4,0,0,0,13,14,0,0,0,0,14,13,11,0,0,0,9\n0,0,0,16,16,0,0,0,0,0,14,10,16,0,0,0,0,15,0,15,15,1,0,0,0,0,0,11,10,0,0,0,2,0,0,15,13,0,0,0,0,1,0,10,12,0,0,0,0,0,0,13,14,0,0,0,0,16,16,10,10,13,12,0,1\n0,0,14,16,14,10,0,0,0,14,14,0,0,10,13,0,0,0,0,0,0,13,10,0,0,0,0,0,14,10,0,0,0,0,0,14,12,0,0,0,0,0,14,13,0,0,0,0,0,10,10,0,0,0,0,0,0,11,15,12,16,11,16,0,2\n0,16,10,15,15,10,11,0,0,15,14,0,0,0,0,0,0,11,12,0,4,0,0,0,1,12,11,10,14,13,0,0,0,0,0,0,0,12,10,0,0,0,0,0,0,12,16,0,0,10,12,0,0,11,13,4,0,0,16,11,12,11,0,3,5\n0,5,15,16,11,11,0,0,0,10,15,0,0,15,14,0,0,0,0,0,0,10,16,0,0,0,0,16,12,12,0,0,0,0,0,0,0,11,12,0,0,0,0,5,0,14,12,5,0,10,13,0,0,14,13,0,0,4,13,12,13,15,0,0,3\n0,0,16,14,12,12,0,5,0,15,16,4,0,11,11,0,0,12,0,0,0,0,15,0,0,13,2,1,0,0,16,0,0,11,0,0,0,0,10,0,0,12,0,0,0,0,14,0,0,11,13,0,0,16,10,0,0,0,11,16,11,11,0,0,0\n0,0,0,0,13,13,0,0,0,0,0,11,13,10,0,0,1,0,12,0,16,14,0,0,0,10,0,0,11,14,0,0,0,12,15,16,16,15,12,0,0,0,0,0,12,11,0,0,0,0,0,0,14,14,0,0,0,0,0,0,15,15,0,0,4\n0,16,12,10,10,11,10,0,0,0,0,0,5,15,15,0,0,0,0,0,13,12,0,2,0,0,0,0,13,16,0,0,0,0,5,12,13,0,0,0,0,0,0,11,15,0,0,0,0,0,12,12,0,0,0,0,0,0,13,10,0,0,0,0,7\n0,0,10,16,16,15,0,0,0,14,13,0,0,14,15,0,0,15,11,3,0,11,12,0,0,0,16,12,13,10,0,0,0,15,11,0,0,13,12,0,0,16,15,0,0,13,15,0,0,12,15,0,2,13,14,0,0,0,13,13,14,16,2,0,8\n0,0,11,10,11,10,0,0,0,16,16,0,0,3,0,0,0,16,10,1,0,0,0,0,0,16,14,13,12,14,0,0,0,12,13,0,0,10,13,0,0,10,14,0,1,16,13,0,0,13,12,0,0,16,10,0,0,0,14,15,13,12,0,0,6\n"
+     }
+    },
+    {
+     "in": "4\n",
+     "out": "parameters 310\nlogits 8 10\nrow 0: predicts 4 true 0\nrow 1: predicts 4 true 4\nrow 2: predicts 4 true 2\nrow 3: predicts 9 true 8\nrow 4: predicts 4 true 7\nrow 5: predicts 4 true 0\nrow 6: predicts 4 true 4\nrow 7: predicts 9 true 8\ncorrect 2 of 8",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n3,0,15,10,13,12,0,0,0,11,13,0,0,11,16,0,0,14,0,0,0,0,10,0,0,15,0,0,0,2,15,0,0,16,0,0,0,0,16,0,0,13,3,0,0,0,13,1,0,15,12,0,0,12,14,0,0,0,16,16,11,15,0,0,0\n0,0,0,2,15,16,4,0,0,0,0,16,11,11,0,0,4,0,10,0,11,14,1,0,0,10,0,0,12,14,0,0,0,10,16,10,16,15,16,5,0,0,0,0,14,12,0,0,0,0,0,0,11,14,0,0,0,0,0,0,10,13,0,0,4\n0,0,12,15,11,13,0,0,0,14,10,0,0,15,14,0,0,0,0,0,0,14,11,0,0,0,0,0,16,16,0,0,0,0,0,13,15,0,0,0,0,2,10,12,0,0,0,0,0,12,15,0,0,0,0,0,0,11,12,14,16,14,13,0,2\n0,0,15,10,16,10,0,0,0,15,16,0,0,13,11,0,0,14,14,0,0,14,14,0,0,4,12,16,11,15,0,0,0,15,15,0,0,13,13,0,0,10,15,0,0,14,11,0,0,15,10,0,1,14,16,0,0,0,10,14,14,16,0,0,8\n4,15,13,10,11,16,15,0,0,0,0,0,0,16,11,0,5,0,0,0,16,10,0,0,0,0,0,0,11,13,0,5,0,0,0,13,12,0,0,0,0,0,0,14,10,0,0,0,0,0,14,10,0,0,0,0,0,0,14,16,0,0,0,0,7\n0,0,14,16,16,16,0,0,0,12,16,0,0,10,14,0,0,12,0,0,0,0,13,0,0,11,0,0,0,0,10,0,0,16,0,3,0,0,13,0,0,16,0,0,0,0,15,2,0,15,10,0,0,15,12,0,0,0,15,12,16,14,0,0,0\n0,0,0,0,15,16,0,0,0,0,0,15,10,12,0,0,0,0,14,0,13,12,0,0,0,16,0,0,15,10,0,0,0,11,15,16,14,10,10,0,0,0,2,0,10,15,0,0,0,0,0,0,11,10,0,0,3,0,0,0,13,10,0,0,4\n0,0,14,16,10,10,0,0,0,13,15,0,0,10,10,0,0,10,14,0,0,11,13,0,0,0,14,11,11,10,0,0,0,12,13,0,0,16,16,0,0,16,11,0,0,10,11,0,0,11,14,0,0,15,12,0,0,0,16,14,16,11,0,4,8\n"
+     }
+    },
+    {
+     "in": "12\n",
+     "out": "parameters 910\nlogits 10 10\nrow 0: predicts 5 true 8\nrow 1: predicts 1 true 2\nrow 2: predicts 5 true 6\nrow 3: predicts 8 true 7\nrow 4: predicts 5 true 9\nrow 5: predicts 5 true 4\nrow 6: predicts 1 true 1\nrow 7: predicts 1 true 2\nrow 8: predicts 5 true 6\nrow 9: predicts 1 true 1\ncorrect 2 of 10",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,13,15,14,14,5,0,0,15,16,0,0,16,11,0,0,14,14,0,0,12,11,0,1,0,11,15,16,15,0,0,0,12,11,0,0,10,10,4,0,12,13,0,0,16,11,0,0,16,16,0,0,11,16,0,0,0,11,15,16,13,0,0,8\n0,0,12,11,15,11,0,0,0,11,16,0,0,11,14,5,0,0,0,0,0,11,13,0,0,0,2,0,10,16,0,0,0,0,0,14,11,0,0,0,1,0,13,11,0,0,0,0,0,12,12,0,0,0,0,0,0,14,11,14,14,12,15,0,2\n0,0,16,14,11,15,0,0,0,13,16,0,0,0,0,0,0,15,10,0,0,0,3,0,0,12,10,12,13,13,0,0,0,16,16,1,0,13,15,0,0,16,13,0,0,10,11,0,0,13,14,0,0,10,15,0,0,0,11,13,14,14,0,0,6\n0,11,16,11,12,13,16,0,0,0,0,0,0,14,16,0,5,0,3,0,13,14,0,0,0,0,0,0,13,12,0,1,0,0,0,10,14,0,0,0,0,0,0,13,11,0,0,0,3,0,15,14,0,0,2,0,0,0,15,16,0,0,0,0,7\n0,0,14,14,12,16,0,0,0,11,11,0,0,11,13,0,0,14,12,0,0,14,10,0,0,0,13,16,13,11,15,0,0,1,0,0,0,16,16,0,0,0,0,0,0,11,16,0,0,0,0,1,15,12,0,0,0,0,14,15,11,0,0,0,9\n0,0,0,0,12,16,0,0,0,0,0,15,11,16,0,0,0,5,13,0,14,15,0,0,0,12,1,0,13,16,0,0,0,12,10,12,15,15,14,0,0,0,0,0,14,16,0,3,0,0,0,0,14,10,0,0,0,0,0,0,14,14,0,0,4\n0,5,0,10,15,0,0,0,0,0,16,14,13,0,0,0,0,12,0,15,16,0,1,0,0,0,0,15,16,4,0,0,0,0,4,16,14,0,0,0,0,0,0,16,13,0,0,0,0,0,0,11,15,0,0,0,0,14,15,14,10,15,14,0,1\n0,0,16,15,13,14,0,0,0,11,11,0,0,14,16,0,0,0,0,3,0,16,12,0,0,0,0,0,16,16,0,0,1,0,0,12,12,0,0,0,0,0,10,12,0,0,0,0,0,14,13,0,0,0,0,0,0,11,13,10,11,10,16,0,2\n0,0,10,11,14,13,0,0,0,13,10,0,0,0,0,0,0,16,11,0,0,4,0,0,0,16,13,14,13,14,0,0,0,12,16,0,0,16,11,0,0,10,11,0,0,13,13,0,0,12,10,3,0,10,13,0,0,0,12,12,12,16,0,0,6\n0,0,0,12,10,0,0,0,0,0,13,10,13,0,0,0,0,16,0,10,14,0,0,0,3,0,0,13,13,0,0,0,0,0,0,15,12,0,0,0,0,0,0,16,10,4,0,0,0,0,0,16,12,0,2,0,0,13,11,12,10,13,13,0,1\n"
+     }
+    },
+    {
+     "in": "20\n",
+     "out": "parameters 1510\nlogits 9 10\nrow 0: predicts 2 true 5\nrow 1: predicts 7 true 9\nrow 2: predicts 2 true 4\nrow 3: predicts 2 true 2\nrow 4: predicts 2 true 8\nrow 5: predicts 2 true 2\nrow 6: predicts 2 true 3\nrow 7: predicts 2 true 1\nrow 8: predicts 7 true 9\ncorrect 2 of 9",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,14,16,12,14,13,11,0,0,10,14,0,0,0,0,0,0,15,11,0,0,0,0,0,2,10,10,11,14,16,0,0,0,0,0,0,0,15,10,0,0,0,0,0,0,12,12,0,0,10,11,0,0,11,16,0,3,0,16,13,14,12,0,5,5\n0,0,12,11,12,12,0,0,0,16,16,0,0,10,12,4,0,16,16,0,0,12,15,0,0,0,13,15,16,12,11,0,0,0,0,0,0,13,11,0,0,0,0,0,0,13,12,0,0,0,0,0,13,15,0,0,0,0,12,11,10,0,4,0,9\n0,0,0,0,14,11,0,0,2,0,0,11,16,15,0,0,0,1,16,0,16,16,0,4,0,14,0,0,15,12,0,0,0,11,16,16,10,10,10,0,0,0,0,0,16,14,0,0,0,5,0,0,11,16,0,0,0,0,0,0,11,14,0,0,4\n0,0,16,14,15,10,0,0,0,16,12,0,0,14,16,0,0,0,1,0,0,11,12,0,0,0,0,0,11,11,0,0,0,0,0,11,11,4,0,0,0,0,16,14,0,3,0,0,0,13,15,0,0,0,0,0,0,16,12,11,12,16,13,0,2\n1,0,10,15,16,16,0,0,0,15,15,0,0,10,15,0,0,13,11,0,0,10,12,0,0,0,13,15,11,10,0,0,0,14,16,0,0,15,11,0,0,12,11,0,0,13,15,0,0,12,10,0,0,12,11,0,0,0,13,14,10,13,0,0,8\n4,0,15,11,13,15,0,0,0,14,16,0,0,15,10,0,0,0,0,0,0,14,11,5,3,0,0,0,14,16,0,0,0,0,0,14,15,0,0,0,0,2,14,13,0,0,0,0,0,10,13,0,0,0,0,0,0,11,15,14,10,14,14,0,2\n0,0,12,14,14,16,0,0,0,12,15,0,0,10,10,0,0,5,0,0,0,13,15,0,0,0,0,13,16,13,0,0,2,0,0,0,0,15,11,0,0,0,0,0,0,16,11,0,0,15,13,0,0,12,12,0,0,0,16,15,12,10,0,0,3\n0,0,0,13,12,0,0,0,0,0,12,14,10,0,0,0,0,12,0,15,13,0,0,0,0,0,0,10,14,0,0,0,0,0,0,13,11,0,0,0,0,0,0,15,10,0,0,0,0,0,0,16,13,0,0,0,0,13,11,10,16,16,13,0,1\n0,0,12,16,12,16,1,0,0,15,12,0,0,14,10,0,0,15,15,0,4,10,10,3,3,0,10,13,16,12,11,0,0,0,0,0,0,11,16,0,0,0,0,3,0,13,16,0,0,0,0,0,12,12,0,0,0,0,10,10,13,0,0,0,9\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "With h = 16 the model has 64 x h + h + h x 10 + 10 = 1210 parameters. The weights are random, not trained, so the guesses are near chance: correct 0 of 10."
+    },
+    {
+     "test": 1,
+     "why": "With h = 8 the model has 64 x h + h + h x 10 + 10 = 610 parameters. The weights are random, not trained, so the guesses are near chance: correct 2 of 10."
+    },
+    {
+     "test": 2,
+     "why": "With h = 32 the model has 64 x h + h + h x 10 + 10 = 2410 parameters. The weights are random, not trained, so the guesses are near chance: correct 1 of 12."
+    }
+   ],
+   "hints": {
+    "idea": "The model is untrained: its random weights make guesses near chance, about 1 in 10.",
+    "approach": "Keep the order of the random draws exactly: W1 first, then W2. argmax(axis=1) gives each row's predicted digit.",
+    "outline": "Classes Linear and DigitNet; read h and the CSV; X = pixels / 16; logits = net.forward(X); pred; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Write Linear and DigitNet with the seeded weights.",
+     "Read h and digits.csv; X = the pixels / 16, y = the digit.",
+     "logits = net.forward(X) and pred = logits.argmax(axis=1).",
+     "Print the count, the shape, one line per row and the number right."
+    ],
+    "why": "A new nn.Module starts with random weights, so before training it is no better than guessing; Chapter 6 trains this very model on the digits. Seeding the generator makes the start the same every run. Time O(n 64 h)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\n\nclass Linear:\n    def __init__(self, W, b):\n        self.W, self.b = W, b\n\n    def forward(self, X):\n        return X @ self.W + self.b\n\n\nclass DigitNet:\n    def __init__(self, h):\n        rng = np.random.default_rng(0)\n        self.fc1 = Linear(rng.normal(0, 0.1, size=(64, h)), np.zeros(h))\n        self.fc2 = Linear(rng.normal(0, 0.1, size=(h, 10)), np.zeros(10))\n\n    def forward(self, X):\n        return self.fc2.forward(np.maximum(0, self.fc1.forward(X)))\n\n    def count(self):\n        return sum(l.W.size + l.b.size for l in [self.fc1, self.fc2])\n\n\nh = int(input())\ndf = pd.read_csv(\"digits.csv\")\nX = df.drop(columns=\"digit\").to_numpy() / 16\ny = df[\"digit\"].to_numpy()\nnet = DigitNet(h)\nlogits = net.forward(X)\npred = logits.argmax(axis=1)\nprint(\"parameters\", net.count())\nprint(\"logits\", logits.shape[0], logits.shape[1])\nfor i, (p, t) in enumerate(zip(pred, y)):\n    print(f\"row {i}: predicts {p} true {t}\")\nprint(\"correct\", int(np.sum(pred == y)), \"of\", len(y))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nh = int(input())\ndf = pd.read_csv(\"digits.csv\")\nX = df.drop(columns=\"digit\").to_numpy() / 16\ny = df[\"digit\"].to_numpy()\n# make the model's weights with rng = np.random.default_rng(0) in the order the task gives, then forward and argmax\nprint(\"parameters\", 64 * h + h * 10)\n"
+   },
+   "mistake": {
+    "text": "Drawing W2 before W1, or with a new generator.",
+    "why": "One rng = np.random.default_rng(0), and W1 is drawn first; otherwise the weights differ."
+   }
+  },
+  {
+   "id": "dl-5-3-q10",
+   "display": "5.3.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Leaves: a two-layer classifier class",
+   "prompt": "leaves.csv has crop, green_mean, yellow_share, spot_count, spot_size_mm, dry_edge and label. The input is W1 (5 lines of h numbers), b1 (h numbers), W2 (h lines of 3 numbers) and b2 (3 numbers): classes blight, healthy, leaf_spot in that order.\nWrite a class LeafNet with forward (Linear, ReLU, Linear) and a count of its parameters. Scale the five number columns (subtract the mean, divide by np.std), run forward, and softmax each row (row max subtracted). Print parameters <count>, then row <i>: <class> <p> (the biggest share, 2 decimals), then correct <k> of <n>. Only for learning: a real diagnosis comes from the local agriculture office.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\nchilli,122,0.2,7,4.8,1,blight\nchilli,186,0.03,0,0.6,0,healthy\npaddy,127,0.16,7,2.0,0,leaf_spot\nchilli,121,0.41,9,5.1,1,blight\npaddy,184,0.1,0,0.7,0,healthy\ntomato,93,0.38,7,5.2,1,blight\npaddy,121,0.13,17,1.3,0,leaf_spot\npaddy,193,0.08,1,0.3,0,healthy\nchilli,164,0.17,9,1.1,0,leaf_spot\ntomato,176,0.03,2,0.4,0,healthy\ntomato,103,0.38,5,5.8,1,blight\npaddy,164,0.1,12,2.0,0,leaf_spot\n"
+   },
+   "tests": [
+    {
+     "in": "-1 1 0\n1 -0.5 0\n0 -0.5 1\n1 -0.5 0\n0.5 0 0\n0.5 0.5 0.5\n2 -1 -1\n-1 2 -1\n-1 -1 2\n0 0 0\n",
+     "out": "parameters 30\nrow 0: blight 1.00\nrow 1: healthy 1.00\nrow 2: leaf_spot 0.63\nrow 3: blight 1.00\nrow 4: healthy 1.00\nrow 5: blight 1.00\nrow 6: leaf_spot 1.00\nrow 7: healthy 1.00\nrow 8: healthy 0.55\nrow 9: healthy 1.00\nrow 10: blight 1.00\nrow 11: leaf_spot 0.91\ncorrect 11 of 12",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\nchilli,122,0.2,7,4.8,1,blight\nchilli,186,0.03,0,0.6,0,healthy\npaddy,127,0.16,7,2.0,0,leaf_spot\nchilli,121,0.41,9,5.1,1,blight\npaddy,184,0.1,0,0.7,0,healthy\ntomato,93,0.38,7,5.2,1,blight\npaddy,121,0.13,17,1.3,0,leaf_spot\npaddy,193,0.08,1,0.3,0,healthy\nchilli,164,0.17,9,1.1,0,leaf_spot\ntomato,176,0.03,2,0.4,0,healthy\ntomato,103,0.38,5,5.8,1,blight\npaddy,164,0.1,12,2.0,0,leaf_spot\n"
+     }
+    },
+    {
+     "in": "-1.5 1.5 0.5\n1.5 -0.5 0\n0.5 -0.5 0.5\n1 -0.5 0\n1 0.5 0\n1 0 0\n2.5 -0.5 -0.5\n-0.5 2 -0.5\n-0.5 -1.5 1.5\n0.5 -0.5 0.5\n",
+     "out": "parameters 30\nrow 0: blight 1.00\nrow 1: blight 1.00\nrow 2: healthy 0.87\nrow 3: blight 1.00\nrow 4: healthy 0.99\nrow 5: healthy 1.00\nrow 6: blight 0.99\nrow 7: leaf_spot 0.65\nrow 8: leaf_spot 0.60\ncorrect 8 of 9",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\npaddy,124,0.38,4,5.4,1,blight\npaddy,117,0.38,2,6.3,1,blight\nchilli,152,0.1,1,0.5,0,healthy\ntomato,84,0.24,9,7.7,1,blight\npaddy,177,0.07,1,0.1,0,healthy\nchilli,193,0.04,0,0.7,0,healthy\ntomato,141,0.17,9,3.2,1,leaf_spot\ntomato,141,0.19,19,1.5,0,leaf_spot\npaddy,122,0.12,17,1.1,0,leaf_spot\n"
+     }
+    },
+    {
+     "in": "-1 1.5 -0.5\n0.5 -1 -0.5\n-0.5 -1 1\n1 -0.5 -0.5\n0.5 0 0\n0 1 0\n2 -1.5 -1\n-0.5 1.5 -0.5\n-1 -1 2\n-0.5 0 -0.5\n",
+     "out": "parameters 30\nrow 0: healthy 1.00\nrow 1: healthy 1.00\nrow 2: leaf_spot 0.97\nrow 3: blight 1.00\nrow 4: blight 1.00\nrow 5: healthy 1.00\nrow 6: leaf_spot 1.00\nrow 7: blight 0.83\ncorrect 7 of 8",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\nchilli,191,0.09,1,0.6,0,healthy\npaddy,184,0.07,2,0.3,0,healthy\npaddy,121,0.18,11,1.2,0,leaf_spot\nchilli,124,0.36,4,6.6,0,blight\npaddy,99,0.25,4,6.9,1,blight\nchilli,191,0.02,1,0.6,0,healthy\npaddy,125,0.19,16,2.5,0,leaf_spot\nchilli,127,0.19,10,3.3,1,leaf_spot\n"
+     }
+    },
+    {
+     "in": "-1 1.5 0\n0.5 -1 -0.5\n0.5 -1 1\n1 -0.5 -0.5\n0 0.5 0.5\n0.5 0 0.5\n2.5 -1.5 -0.5\n-1.5 1.5 -0.5\n-1.5 -0.5 2.5\n0.5 0.5 0.5\n",
+     "out": "parameters 30\nrow 0: leaf_spot 0.99\nrow 1: blight 1.00\nrow 2: leaf_spot 0.91\nrow 3: leaf_spot 1.00\nrow 4: healthy 1.00\nrow 5: healthy 1.00\nrow 6: blight 1.00\nrow 7: healthy 0.98\ncorrect 8 of 8",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\ntomato,168,0.11,18,1.8,0,leaf_spot\npaddy,110,0.32,2,6.8,1,blight\nchilli,155,0.18,18,2.0,0,leaf_spot\ntomato,133,0.1,22,1.2,1,leaf_spot\nchilli,199,0.03,2,0.9,0,healthy\npaddy,194,0.03,2,0.7,0,healthy\npaddy,105,0.37,7,8.8,1,blight\nchilli,161,0.05,2,0.5,0,healthy\n"
+     }
+    },
+    {
+     "in": "-0.5 1 -0.5\n0.5 -0.5 0\n0 0 1\n1 -0.5 0\n1 0 -0.5\n0 0.5 0\n2.5 -1 -0.5\n-1.5 2 -0.5\n-1.5 -1.5 1.5\n0.5 0 0.5\n",
+     "out": "parameters 30\nrow 0: healthy 1.00\nrow 1: leaf_spot 1.00\nrow 2: blight 1.00\nrow 3: leaf_spot 0.90\nrow 4: blight 1.00\nrow 5: healthy 1.00\nrow 6: healthy 0.99\nrow 7: leaf_spot 0.64\ncorrect 8 of 8",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\npaddy,171,0.02,1,0.8,0,healthy\ntomato,137,0.09,21,3.4,0,leaf_spot\ntomato,104,0.23,9,8.0,0,blight\npaddy,145,0.08,15,3.2,0,leaf_spot\npaddy,116,0.26,5,5.6,1,blight\nchilli,178,0.09,2,0.9,0,healthy\ntomato,165,0.05,0,0.9,0,healthy\nchilli,139,0.11,9,2.7,0,leaf_spot\n"
+     }
+    },
+    {
+     "in": "-1 1 0\n0.5 -0.5 0.5\n0 -0.5 1.5\n1.5 -0.5 0.5\n1 0.5 -0.5\n0.5 1 0.5\n2.5 -0.5 -1\n-1.5 2.5 -0.5\n-1 -1.5 2\n-0.5 0 0.5\n",
+     "out": "parameters 30\nrow 0: blight 1.00\nrow 1: healthy 1.00\nrow 2: leaf_spot 1.00\nrow 3: healthy 1.00\nrow 4: healthy 1.00\nrow 5: blight 1.00\nrow 6: leaf_spot 0.95\nrow 7: healthy 0.98\nrow 8: blight 1.00\ncorrect 8 of 9",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\nchilli,116,0.26,3,5.9,0,blight\nchilli,164,0.08,0,0.0,0,healthy\ntomato,165,0.17,18,1.5,0,leaf_spot\nchilli,193,0.02,2,0.3,0,healthy\npaddy,170,0.02,1,0.8,0,healthy\nchilli,113,0.45,9,6.6,1,blight\nchilli,164,0.12,11,1.3,0,leaf_spot\npaddy,145,0.08,8,1.8,1,leaf_spot\ntomato,125,0.28,5,7.6,1,blight\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "5 x 3 + 3 + 3 x 3 + 3 = 30 parameters. Each scaled leaf goes Linear, ReLU, Linear, then softmax: row 0: blight 1.00; correct 11 of 12."
+    },
+    {
+     "test": 1,
+     "why": "5 x 3 + 3 + 3 x 3 + 3 = 30 parameters. Each scaled leaf goes Linear, ReLU, Linear, then softmax: row 0: blight 1.00; correct 8 of 9."
+    },
+    {
+     "test": 2,
+     "why": "5 x 3 + 3 + 3 x 3 + 3 = 30 parameters. Each scaled leaf goes Linear, ReLU, Linear, then softmax: row 0: healthy 1.00; correct 7 of 8."
+    }
+   ],
+   "hints": {
+    "idea": "The class keeps the four arrays; forward is np.maximum(0, X @ W1 + b1) @ W2 + b2.",
+    "approach": "h is the length of b1, so read b1 before W2. Softmax with keepdims=True turns each row into shares.",
+    "outline": "Read the weights; class; scale X; Z = net.forward(X); P; print the count, each row's class and share, and the number right."
+   },
+   "tutorial": {
+    "steps": [
+     "Read W1, b1, then W2 (len(b1) lines) and b2.",
+     "Write LeafNet with forward and count.",
+     "Read leaves.csv and scale the five columns.",
+     "Forward, row softmax, argmax; print each row.",
+     "Count the rows whose class equals label."
+    ],
+    "why": "A two-layer nn.Module on real columns: the class keeps the weights together and forward is the whole computation. The model only sorts photos for learning; for a real diagnosis and treatment the farmer takes the leaf to the local agriculture office. Time O(n h)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\n\nclass LeafNet:\n    def __init__(self, W1, b1, W2, b2):\n        self.W1, self.b1, self.W2, self.b2 = W1, b1, W2, b2\n\n    def forward(self, X):\n        return np.maximum(0, X @ self.W1 + self.b1) @ self.W2 + self.b2\n\n    def count(self):\n        return self.W1.size + self.b1.size + self.W2.size + self.b2.size\n\n\ndef row():\n    return np.array([float(v) for v in input().split()])\n\n\nW1 = np.array([row() for _ in range(5)])\nb1 = row()\nW2 = np.array([row() for _ in range(len(b1))])\nb2 = row()\nnames = [\"blight\", \"healthy\", \"leaf_spot\"]\ndf = pd.read_csv(\"leaves.csv\")\nX = df[[\"green_mean\", \"yellow_share\", \"spot_count\", \"spot_size_mm\", \"dry_edge\"]].to_numpy()\nX = (X - X.mean(axis=0)) / X.std(axis=0)\nnet = LeafNet(W1, b1, W2, b2)\nZ = net.forward(X)\nZ = Z - Z.max(axis=1, keepdims=True)\nP = np.exp(Z) / np.exp(Z).sum(axis=1, keepdims=True)\nprint(\"parameters\", net.count())\nright = 0\nfor i, (p, label) in enumerate(zip(P, df[\"label\"])):\n    k = int(np.argmax(p))\n    print(f\"row {i}: {names[k]} {p[k]:.2f}\")\n    right += int(names[k] == label)\nprint(\"correct\", right, \"of\", len(df))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\n\ndef row():\n    return np.array([float(v) for v in input().split()])\n\n\nW1 = np.array([row() for _ in range(5)])\nb1 = row()\nW2 = np.array([row() for _ in range(len(b1))])\nb2 = row()\nnames = [\"blight\", \"healthy\", \"leaf_spot\"]\ndf = pd.read_csv(\"leaves.csv\")\n# write a LeafNet class (Linear, ReLU, Linear), scale the five columns, softmax each row, predict and count\nprint(\"parameters\", W1.size + W2.size)\n"
+   },
+   "mistake": {
+    "text": "Reading W2 as 3 lines.",
+    "why": "W2 has one line per hidden unit, h lines of 3 numbers; h comes from b1."
+   }
+  },
+  {
+   "id": "dl-5-3-q11",
+   "display": "Assignment 5.3",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Build a model from a description",
+   "prompt": "flats.csv has area_sqft, bedrooms, age_years, locality and price_lakh. The input describes a model, one layer per line, until a line end: either ReLU, or Linear in out followed by in lines of out numbers (W, numpy layout) and one line of out numbers (b).\nBuild the layers as objects (classes Linear and ReLU, each with forward and a count of its parameters). Feed every flat as [area_sqft / 1000, bedrooms, age_years / 10] through the layers in order; the last output times 100 is the predicted price in lakh. Print layers followed by the layer class names, parameters <count>, flat <i>: predicted <p> actual <a> for each flat, and mean error <e> (the mean of the absolute differences). Numbers with exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n2110,4,25,Mango Garden,107.9\n1650,3,24,Mango Garden,85.9\n1610,3,15,Kaveri Nagar,95.4\n1860,4,10,Station Road,103.2\n1180,2,9,Kaveri Nagar,78.1\n1680,3,14,Station Road,88.5\n2080,4,18,Lake View,118.6\n"
+   },
+   "tests": [
+    {
+     "in": "Linear 3 2\n0.5 -0.2\n0.1 0.3\n-0.2 0.4\n0.1 -0.1\nReLU\nLinear 2 1\n0.8\n0.5\n0.1\nend\n",
+     "out": "layers Linear ReLU Linear\nparameters 11\nflat 0: predicted 178.30 actual 107.90\nflat 1: predicted 141.10 actual 85.90\nflat 2: predicted 136.30 actual 95.40\nflat 3: predicted 164.80 actual 103.20\nflat 4: predicted 98.00 actual 78.10\nflat 5: predicted 138.00 actual 88.50\nflat 6: predicted 174.60 actual 118.60\nmean error 50.50",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n2110,4,25,Mango Garden,107.9\n1650,3,24,Mango Garden,85.9\n1610,3,15,Kaveri Nagar,95.4\n1860,4,10,Station Road,103.2\n1180,2,9,Kaveri Nagar,78.1\n1680,3,14,Station Road,88.5\n2080,4,18,Lake View,118.6\n"
+     }
+    },
+    {
+     "in": "Linear 3 3\n0.3 0 0.1\n-0.1 0.3 0\n-0.3 0.1 -0.1\n0.1 0.1 0.1\nReLU\nLinear 3 2\n0.2 0\n0.3 0.2\n0.6 -0.2\n0 0\nReLU\nLinear 2 1\n1\n0.2\n0\nend\n",
+     "out": "layers Linear ReLU Linear ReLU Linear\nparameters 23\nflat 0: predicted 21.60 actual 47.80\nflat 1: predicted 41.78 actual 76.40\nflat 2: predicted 35.44 actual 76.40\nflat 3: predicted 51.83 actual 94.00\nflat 4: predicted 64.90 actual 124.00\nflat 5: predicted 30.22 actual 66.80\nflat 6: predicted 64.43 actual 122.30\nmean error 42.50",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n860,1,11,Mango Garden,47.8\n1240,2,0,Lake View,76.4\n1400,2,10,Mango Garden,76.4\n1470,3,1,Mango Garden,94.0\n1890,4,1,Kaveri Nagar,124.0\n950,1,0,Kaveri Nagar,66.8\n1920,4,2,Mango Garden,122.3\n"
+     }
+    },
+    {
+     "in": "Linear 3 2\n0.4 0.1\n0.1 0.1\n-0.1 -0.2\n0.2 0.1\nReLU\nLinear 2 1\n0.5\n0.2\n0\nend\n",
+     "out": "layers Linear ReLU Linear\nparameters 11\nflat 0: predicted 75.82 actual 134.10\nflat 1: predicted 34.30 actual 56.20\nflat 2: predicted 54.60 actual 85.50\nflat 3: predicted 29.50 actual 45.60\nflat 4: predicted 29.60 actual 43.80\nflat 5: predicted 32.62 actual 38.20\nflat 6: predicted 62.68 actual 98.50\nflat 7: predicted 24.66 actual 42.00\nmean error 25.01",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n2160,4,13,Kaveri Nagar,134.1\n900,1,5,Lake View,56.2\n1300,2,0,Kaveri Nagar,85.5\n1050,2,23,Mango Garden,45.6\n850,1,9,Mango Garden,43.8\n660,1,1,Lake View,38.2\n1390,3,1,Kaveri Nagar,98.5\n830,1,14,Lake View,42.0\n"
+     }
+    },
+    {
+     "in": "Linear 3 4\n0.3 -0.2 0.1 0\n0 0 0.2 0\n0.1 -0.3 -0.3 -0.2\n0.1 0.1 0.1 0.1\nReLU\nLinear 4 2\n0.7 -0.2\n0.5 -0.1\n0.3 -0.1\n0.6 0.1\n0 0\nReLU\nLinear 2 1\n1\n0.2\n0\nend\n",
+     "out": "layers Linear ReLU Linear ReLU Linear\nparameters 29\nflat 0: predicted 37.59 actual 22.90\nflat 1: predicted 72.00 actual 95.80\nflat 2: predicted 74.20 actual 103.90\nflat 3: predicted 38.99 actual 35.80\nflat 4: predicted 54.80 actual 87.10\nflat 5: predicted 52.60 actual 80.40\nflat 6: predicted 43.36 actual 49.60\nflat 7: predicted 35.49 actual 58.10\nflat 8: predicted 44.52 actual 53.70\nmean error 18.83",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n690,1,23,Station Road,22.9\n1700,3,2,Station Road,95.8\n1850,4,21,Lake View,103.9\n790,1,22,Lake View,35.8\n1350,2,4,Kaveri Nagar,87.1\n1350,2,9,Lake View,80.4\n890,1,0,Mango Garden,49.6\n890,1,14,Kaveri Nagar,58.1\n1020,1,23,Kaveri Nagar,53.7\n"
+     }
+    },
+    {
+     "in": "Linear 3 4\n0.3 0.3 0.3 0\n0 0.2 0.2 0.2\n0 0.1 0 -0.2\n0.2 0 0 0\nReLU\nLinear 4 1\n0.6\n0.8\n0.8\n0.8\n0\nend\n",
+     "out": "layers Linear ReLU Linear\nparameters 21\nflat 0: predicted 99.52 actual 43.40\nflat 1: predicted 98.38 actual 30.20\nflat 2: predicted 123.60 actual 41.70\nflat 3: predicted 334.64 actual 124.50\nflat 4: predicted 122.04 actual 74.20\nflat 5: predicted 173.74 actual 56.60\nflat 6: predicted 231.60 actual 78.10\nmean error 104.97",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n720,1,10,Mango Garden,43.4\n630,1,16,Mango Garden,30.2\n1000,1,17,Station Road,41.7\n2040,4,5,Station Road,124.5\n940,1,0,Kaveri Nagar,74.2\n1190,2,24,Mango Garden,56.6\n1400,3,21,Mango Garden,78.1\n"
+     }
+    },
+    {
+     "in": "Linear 3 3\n0.3 -0.1 -0.1\n0 -0.1 0.3\n0.1 -0.1 0.1\n0.1 0.1 0.1\nReLU\nLinear 3 2\n0.4 0.1\n0.2 0\n0.4 -0.2\n0 0\nReLU\nLinear 2 1\n1\n0.2\n0\nend\n",
+     "out": "layers Linear ReLU Linear ReLU Linear\nparameters 23\nflat 0: predicted 41.60 actual 48.80\nflat 1: predicted 74.88 actual 92.30\nflat 2: predicted 70.24 actual 95.20\nflat 3: predicted 86.88 actual 97.30\nflat 4: predicted 60.16 actual 60.80\nflat 5: predicted 88.16 actual 96.10\nflat 6: predicted 60.00 actual 99.80\nflat 7: predicted 88.72 actual 101.30\nflat 8: predicted 36.80 actual 29.10\nmean error 14.30",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1000,1,17,Mango Garden,48.8\n1760,3,21,Mango Garden,92.3\n1680,3,16,Station Road,95.2\n1960,4,19,Station Road,97.3\n1220,2,23,Lake View,60.8\n1820,4,22,Mango Garden,96.1\n1500,3,5,Kaveri Nagar,99.8\n1790,4,23,Lake View,101.3\n700,1,14,Station Road,29.1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The model is built from the lines: layers Linear ReLU Linear, parameters 11. Every flat goes through the layers in order and the output x 100 is the price in lakh: flat 0: predicted 178.30 actual 107.90; mean error 50.50."
+    },
+    {
+     "test": 1,
+     "why": "The model is built from the lines: layers Linear ReLU Linear ReLU Linear, parameters 23. Every flat goes through the layers in order and the output x 100 is the price in lakh: flat 0: predicted 21.60 actual 47.80; mean error 42.50."
+    },
+    {
+     "test": 2,
+     "why": "The model is built from the lines: layers Linear ReLU Linear, parameters 11. Every flat goes through the layers in order and the output x 100 is the price in lakh: flat 0: predicted 75.82 actual 134.10; mean error 25.01."
+    }
+   ],
+   "hints": {
+    "idea": "This is nn.Sequential by hand: a list of objects, each with forward, run in order.",
+    "approach": "Read lines in a loop; for Linear read in more lines for W and one for b. type(layer).__name__ gives Linear or ReLU.",
+    "outline": "Classes; read the layers until end; X; loop forward; pred = X[:, 0] * 100; print names, count, each flat and the mean error."
+   },
+   "tutorial": {
+    "steps": [
+     "Write Linear and ReLU classes with forward and count.",
+     "Read layer lines until end, reading W and b after each Linear line.",
+     "Build X from flats.csv as the task says.",
+     "Run X through every layer in order and multiply by 100.",
+     "Print the names, the parameter count, each flat and the mean absolute error."
+    ],
+    "why": "Any stack of layers can be written as a list of modules, which is all nn.Sequential is. The weights here are made up, so the errors are big; training them is Chapter 6. Time O(n times the work of the layers)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\n\nclass Linear:\n    def __init__(self, W, b):\n        self.W, self.b = W, b\n\n    def forward(self, X):\n        return X @ self.W + self.b\n\n    def count(self):\n        return self.W.size + self.b.size\n\n\nclass ReLU:\n    def forward(self, X):\n        return np.maximum(0, X)\n\n    def count(self):\n        return 0\n\n\nlayers = []\nwhile True:\n    parts = input().split()\n    if parts[0] == \"end\":\n        break\n    if parts[0] == \"ReLU\":\n        layers.append(ReLU())\n    else:\n        n_in, n_out = int(parts[1]), int(parts[2])\n        W = np.array([[float(v) for v in input().split()] for _ in range(n_in)])\n        b = np.array([float(v) for v in input().split()])\n        layers.append(Linear(W, b))\ndf = pd.read_csv(\"flats.csv\")\nX = np.column_stack([df[\"area_sqft\"] / 1000, df[\"bedrooms\"], df[\"age_years\"] / 10])\nfor layer in layers:\n    X = layer.forward(X)\npred = X[:, 0] * 100\nprint(\"layers\", \" \".join(type(l).__name__ for l in layers))\nprint(\"parameters\", sum(l.count() for l in layers))\nfor i, (p, a) in enumerate(zip(pred, df[\"price_lakh\"])):\n    print(f\"flat {i}: predicted {p:.2f} actual {a:.2f}\")\nprint(f\"mean error {np.mean(np.abs(pred - df['price_lakh'].to_numpy())):.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nlines = []\nwhile True:\n    parts = input().split()\n    if parts[0] == \"end\":\n        break\n    lines.append(parts)\n# read each layer (a Linear's W and b come on the lines after it), build layer objects, run the flats through them\ndf = pd.read_csv(\"flats.csv\")\nprint(\"layers\", \" \".join(p[0] for p in lines))\n"
+   },
+   "mistake": {
+    "text": "Forgetting to scale the inputs the way the model expects.",
+    "why": "The weights were made for [area / 1000, bedrooms, age / 10]; raw square feet give huge wrong prices."
+   }
+  }
+ ]
+}

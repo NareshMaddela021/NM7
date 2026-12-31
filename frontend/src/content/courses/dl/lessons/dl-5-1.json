@@ -1,0 +1,545 @@
+{
+ "id": "dl-5-1",
+ "course": "dl",
+ "chapter": 5,
+ "n": 1,
+ "title": "Tensors",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student builds tensors as numpy arrays (shape, ndim, reshape, dtype float32, broadcasting) and reads torch.tensor, torch.from_numpy, .numpy() and the device in PyTorch.",
+ "words": [
+  {
+   "te": "టెన్సర్",
+   "en": "tensor",
+   "meaning": "PyTorch's array: numbers with a shape and a dtype, that can live on a GPU and remember gradients."
+  },
+  {
+   "te": "ఆకారం",
+   "en": "shape",
+   "meaning": "How many numbers along each axis, like (32, 1, 8, 8) for 32 digit pictures."
+  },
+  {
+   "te": "కొలతల సంఖ్య",
+   "en": "ndim",
+   "meaning": "How many axes a tensor has: 0 for one number, 1 for a vector, 2 for a table."
+  },
+  {
+   "te": "డేటా రకం",
+   "en": "dtype",
+   "meaning": "The kind of number stored: int64 for whole numbers, float32 for the decimals PyTorch layers use."
+  },
+  {
+   "te": "విస్తరణ",
+   "en": "broadcasting",
+   "meaning": "A smaller shape is repeated to fit a bigger one, compared from the right; an axis of size 1 stretches."
+  },
+  {
+   "te": "పరికరం",
+   "en": "device",
+   "meaning": "Where a tensor lives and is computed: cpu or cuda (a GPU, as in a Colab GPU runtime)."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A tensor is numbers with a shape",
+   "text": "టెన్సర్ (tensor) అంటే ఒక ఆకారం (shape) ఉన్న సంఖ్యల పెట్టె: numpy array లాంటిదే. ఒక్క సంఖ్య 0-D (scalar), ఒక వరుస 1-D (vector), ఒక పట్టిక 2-D (matrix). లైన్ వారీగా: temp ఒక్క ఉష్ణోగ్రత, కాబట్టి ndim 0, shape (). తర్వాత day లో 3 గంటల విద్యుత్ demand: shape (3,). ఇక flats లో ప్రతి flat ఒక వరుస (example), ప్రతి feature ఒక నిలువు వరుస: shape (2, 3). కొలతల సంఖ్య (ndim) అంటే shape లో ఎన్ని సంఖ్యలు ఉన్నాయో అది. ఒక రైతు ఫోన్‌లో తీసిన ఆకు ఫోటో 3-D tensor (colour, height, width); వంద ఫోటోలు కలిపి 4-D.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "temp = np.array(31.5)                       # one number: 0-D",
+    "day = np.array([47.0, 40.9, 36.4])          # demand in 3 hours: 1-D",
+    "flats = np.array([[660.0, 1.0, 3.0],        # area, bedrooms, age",
+    "                  [650.0, 1.0, 7.0]])       # 2-D: one row per flat",
+    "for name, a in [(\"temp\", temp), (\"day\", day), (\"flats\", flats)]:",
+    "    print(name, \"ndim\", a.ndim, \"shape\", a.shape)"
+   ],
+   "newLine": 7,
+   "answer": [
+    "temp ndim 0 shape ()",
+    "day ndim 1 shape (3,)",
+    "flats ndim 2 shape (2, 3)"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "temp = np.array(31.5)                       # one number: 0-D",
+        "day = np.array([47.0, 40.9, 36.4])          # demand in 3 hours: 1-D",
+        "flats = np.array([[660.0, 1.0, 3.0],        # area, bedrooms, age",
+        "                  [650.0, 1.0, 7.0]])       # 2-D: one row per flat",
+        "for name, a in [(\"temp\", temp), (\"day\", day), (\"flats\", flats)]:",
+        "    print(name, \"ndim\", a.ndim, \"shape\", a.shape)"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "temp ndim 0 shape ()",
+        "day ndim 1 shape (3,)",
+        "flats ndim 2 shape (2, 3)"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "A batch of pictures: reshape",
+   "text": "ఫైల్ digits.csv లో ప్రతి వరుస ఒక బొమ్మ: 64 pixels ఒకే వరుసలో. పునఃఆకారం (reshape) అవే సంఖ్యలను కొత్త ఆకారంలో చూపిస్తుంది; ఏ సంఖ్యా మారదు. లైన్ వారీగా: rows లో 2 బొమ్మలు, ఒక్కోదానిలో 64 సంఖ్యలు, shape (2, 64). తర్వాత rows.reshape(2, 8, 8) ఇచ్చేది (batch, height, width). ఇక reshape(-1, 1, 8, 8) ఒక channel అక్షాన్ని (axis) కలుపుతుంది; -1 అంటే ఈ సంఖ్యను numpy నే లెక్కించాలి (ఇక్కడ 2). అధ్యాయం 9 లోని CNNs కి సరిగ్గా ఈ (batch, channels, height, width) ఆకారం కావాలి. చివరి లైన్ ఒకే pixel ను మూడు రకాలుగా చదువుతుంది: మూడుసార్లూ అదే సంఖ్య 67.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "rows = np.arange(2 * 64).reshape(2, 64)   # 2 pictures, 64 made-up pixel numbers each",
+    "pics = rows.reshape(2, 8, 8)              # batch, height, width",
+    "batch = rows.reshape(-1, 1, 8, 8)         # batch, channel, height, width",
+    "print(rows.shape, pics.shape, batch.shape)",
+    "print(\"picture 1, row 0:\", pics[1, 0])",
+    "print(\"same pixel:\", rows[1, 3], pics[1, 0, 3], batch[1, 0, 0, 3])"
+   ],
+   "newLine": 4,
+   "answer": [
+    "(2, 64) (2, 8, 8) (2, 1, 8, 8)",
+    "picture 1, row 0: [64 65 66 67 68 69 70 71]",
+    "same pixel: 67 67 67"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "rows = np.arange(2 * 64).reshape(2, 64)   # 2 pictures, 64 made-up pixel numbers each",
+        "pics = rows.reshape(2, 8, 8)              # batch, height, width",
+        "batch = rows.reshape(-1, 1, 8, 8)         # batch, channel, height, width",
+        "print(rows.shape, pics.shape, batch.shape)",
+        "print(\"picture 1, row 0:\", pics[1, 0])",
+        "print(\"same pixel:\", rows[1, 3], pics[1, 0, 3], batch[1, 0, 0, 3])"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "(2, 64) (2, 8, 8) (2, 1, 8, 8)",
+        "picture 1, row 0: [64 65 66 67 68 69 70 71]",
+        "same pixel: 67 67 67"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "dtype: PyTorch layers want float32",
+   "text": "ప్రతి tensor కి ఒక డేటా రకం (dtype) ఉంటుంది: పూర్ణ సంఖ్యలు (int64) లేదా దశాంశాలు (float32, float64). లైన్ వారీగా: 0 నుంచి 16 వరకు ఉన్న pixels పూర్ణ సంఖ్యలు, int64, ఒక్కోటి 8 bytes. వాటిని 16 తో భాగిస్తే float64 వస్తుంది, అదీ 8 bytes. ఇక astype(np.float32) సుమారు 7 అంకెలను 4 bytes లో దాస్తుంది: సగం memory, PyTorch layers వాడేది కూడా ఇదే. కింది comment లైన్లు అదే పని PyTorch లో చూపిస్తాయి: పూర్ణ సంఖ్యల నుంచి torch.tensor int64 ఇస్తుంది, దశాంశాల నుంచి float32 (numpy అయితే float64). PyTorch ఈ browser లో నడవదు, కాబట్టి వాటిని Google Colab లో ప్రయత్నించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "X = np.array([[0, 8, 16], [4, 12, 0]], dtype=np.int64)   # pixels",
+    "Xs = X / 16                                  # dividing gives float64",
+    "X32 = Xs.astype(np.float32)                  # what PyTorch layers use",
+    "print(X.dtype, Xs.dtype, X32.dtype)",
+    "print(\"bytes:\", X.nbytes, Xs.nbytes, X32.nbytes)",
+    "print(X32.tolist())",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import torch",
+    "# t = torch.tensor([[1, 2, 3], [4, 5, 6]])",
+    "# print(t.shape)                          # torch.Size([2, 3])",
+    "# print(t.dtype)                          # torch.int64",
+    "# print(torch.tensor([0.5, 1.0]).dtype)   # torch.float32"
+   ],
+   "newLine": 4,
+   "answer": [
+    "int64 float64 float32",
+    "bytes: 48 48 24",
+    "[[0.0, 0.5, 1.0], [0.25, 0.75, 0.0]]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "X = np.array([[0, 8, 16], [4, 12, 0]], dtype=np.int64)   # pixels",
+        "Xs = X / 16                                  # dividing gives float64",
+        "X32 = Xs.astype(np.float32)                  # what PyTorch layers use",
+        "print(X.dtype, Xs.dtype, X32.dtype)",
+        "print(\"bytes:\", X.nbytes, Xs.nbytes, X32.nbytes)",
+        "print(X32.tolist())",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import torch",
+        "# t = torch.tensor([[1, 2, 3], [4, 5, 6]])",
+        "# print(t.shape)                          # torch.Size([2, 3])",
+        "# print(t.dtype)                          # torch.int64",
+        "# print(torch.tensor([0.5, 1.0]).dtype)   # torch.float32"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "int64 float64 float32",
+        "bytes: 48 48 24",
+        "[[0.0, 0.5, 1.0], [0.25, 0.75, 0.0]]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Same maths, same broadcasting",
+   "text": "టెన్సర్ లెక్కలు numpy లెక్కల లాగే ఉంటాయి: + - * / ఒక్కో సంఖ్యకు (element-wise), @ మాతృక గుణకారం. విస్తరణ (broadcasting) లో చిన్న ఆకారం పెద్ద ఆకారానికి సరిపోయేలా తనను తాను పునరావృతం చేసుకుంటుంది. లైన్ వారీగా: b లో ప్రతి column కి ఒక సంఖ్య, కాబట్టి X + b ప్రతి వరుసలో column 0 కి 10, column 1 కి 20 కలుపుతుంది, ఒక layer bias లాగా. ఇక col ఆకారం (2, 1), ప్రతి వరుసకు ఒక సంఖ్య, కాబట్టి X * col వరుస 0 ని 100 తో, వరుస 1 ని 200 తో గుణిస్తుంది. ఆకారాలను కుడి నుంచి పోలుస్తాం; 1 ఉన్న చోట అది సాగుతుంది. PyTorch కూడా సరిగ్గా ఇవే నియమాలు పాటిస్తుంది (comment లైన్లు).",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "X = np.array([[1.0, 2.0], [3.0, 4.0]])",
+    "b = np.array([10.0, 20.0])            # one number per column, shape (2,)",
+    "col = np.array([[100.0], [200.0]])    # one number per row, shape (2, 1)",
+    "print(\"X + b:\", (X + b).tolist())",
+    "print(\"X * col:\", (X * col).tolist())",
+    "print(\"X @ X:\", (X @ X).tolist())",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import torch",
+    "# X = torch.tensor([[1., 2.], [3., 4.]])",
+    "# b = torch.tensor([10., 20.])",
+    "# print((X + b).tolist())      # [[11.0, 22.0], [13.0, 24.0]]",
+    "# print((X @ X).tolist())      # [[7.0, 10.0], [15.0, 22.0]]"
+   ],
+   "newLine": 5,
+   "answer": [
+    "X + b: [[11.0, 22.0], [13.0, 24.0]]",
+    "X * col: [[100.0, 200.0], [600.0, 800.0]]",
+    "X @ X: [[7.0, 10.0], [15.0, 22.0]]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "X = np.array([[1.0, 2.0], [3.0, 4.0]])",
+        "b = np.array([10.0, 20.0])            # one number per column, shape (2,)",
+        "col = np.array([[100.0], [200.0]])    # one number per row, shape (2, 1)",
+        "print(\"X + b:\", (X + b).tolist())",
+        "print(\"X * col:\", (X * col).tolist())",
+        "print(\"X @ X:\", (X @ X).tolist())",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import torch",
+        "# X = torch.tensor([[1., 2.], [3., 4.]])",
+        "# b = torch.tensor([10., 20.])",
+        "# print((X + b).tolist())      # [[11.0, 22.0], [13.0, 24.0]]",
+        "# print((X @ X).tolist())      # [[7.0, 10.0], [15.0, 22.0]]"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "X + b: [[11.0, 22.0], [13.0, 24.0]]",
+        "X * col: [[100.0, 200.0], [600.0, 800.0]]",
+        "X @ X: [[7.0, 10.0], [15.0, 22.0]]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Which shape comes out?",
+   "text": "ఇప్పుడు మీరు ఊహించండి. ఇక్కడ (3, 1) ఆకారం ఉన్న ఒక column కి (4,) ఆకారం ఉన్న ఒక row ను కలుపుతున్నాం. ఆకారాలను కుడి నుంచి పోల్చి, జవాబు చూసే ముందు ఊహించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "col = np.array([[1.0], [2.0], [3.0]])   # shape (3, 1)",
+    "row = np.array([10.0, 20.0, 30.0, 40.0]) # shape (4,)",
+    "out = col + row",
+    "print(out.shape)",
+    "print(out[2].tolist())"
+   ],
+   "newLine": 4,
+   "answer": [
+    "(3, 4)",
+    "[13.0, 23.0, 33.0, 43.0]"
+   ],
+   "guess": {
+    "question": "What is the shape of col + row?",
+    "options": [
+     "(3, 1)",
+     "(3, 4)",
+     "(4,)",
+     "An error: the shapes differ"
+    ],
+    "answer": 1,
+    "explain": "From the right: 1 and 4, the 1 stretches to 4; then 3 and nothing, so 3. The result is (3, 4): every row number added to every column number. Row 2 is 3 + [10, 20, 30, 40] = [13, 23, 33, 43]."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "col = np.array([[1.0], [2.0], [3.0]])   # shape (3, 1)",
+        "row = np.array([10.0, 20.0, 30.0, 40.0]) # shape (4,)",
+        "out = col + row",
+        "print(out.shape)",
+        "print(out[2].tolist())"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "col = np.array([[1.0], [2.0], [3.0]])   # shape (3, 1)",
+        "row = np.array([10.0, 20.0, 30.0, 40.0]) # shape (4,)",
+        "out = col + row",
+        "print(out.shape)",
+        "print(out[2].tolist())"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "(3, 4)",
+        "[13.0, 23.0, 33.0, 43.0]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: float64 into a float32 model",
+   "text": "చాలామంది చేసే తప్పు: numpy నుంచి వచ్చిన float64 డేటాను నేరుగా PyTorch model కి ఇవ్వడం. Sneha తన pixels ను numpy లో 16 తో భాగిస్తుంది, కాబట్టి X float64. అప్పుడు torch.from_numpy అదే dtype ఉంచుతుంది, కానీ nn.Linear బరువులు float32. ఆ layer ను పిలిస్తే RuntimeError: mat1 and mat2 must have the same dtype, but got Double and Float అని ఆగిపోతుంది. సరిదిద్దడం: torch.from_numpy కి ముందు X.astype(np.float32) (లేదా tensor మీద .float()). మీ data dtype, model బరువుల dtype రెండూ ఎప్పుడూ print చేసి చూడండి; అవి సరిపోవాలి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "X = np.array([[0, 8, 16], [4, 12, 0]]) / 16",
+    "W = np.zeros((3, 2), dtype=np.float32)     # a float32 layer, like nn.Linear",
+    "print(\"data:\", X.dtype, \"weights:\", W.dtype)",
+    "X32 = X.astype(np.float32)                 # the fix",
+    "print(\"fixed data:\", X32.dtype, \"output:\", (X32 @ W).dtype)",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import torch",
+    "# import numpy as np",
+    "# X = np.array([[0, 8, 16], [4, 12, 0]]) / 16",
+    "# print(torch.from_numpy(X).dtype)            # torch.float64",
+    "# layer = torch.nn.Linear(3, 2)",
+    "# print(layer.weight.dtype)                   # torch.float32",
+    "# x = torch.from_numpy(X.astype(np.float32))  # layer(torch.from_numpy(X)) would stop with a RuntimeError",
+    "# print(layer(x).shape)                       # torch.Size([2, 2])"
+   ],
+   "newLine": 5,
+   "answer": [
+    "data: float64 weights: float32",
+    "fixed data: float32 output: float32"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "X = np.array([[0, 8, 16], [4, 12, 0]]) / 16",
+        "W = np.zeros((3, 2), dtype=np.float32)     # a float32 layer, like nn.Linear",
+        "print(\"data:\", X.dtype, \"weights:\", W.dtype)",
+        "X32 = X.astype(np.float32)                 # the fix",
+        "print(\"fixed data:\", X32.dtype, \"output:\", (X32 @ W).dtype)",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import torch",
+        "# import numpy as np",
+        "# X = np.array([[0, 8, 16], [4, 12, 0]]) / 16",
+        "# print(torch.from_numpy(X).dtype)            # torch.float64",
+        "# layer = torch.nn.Linear(3, 2)",
+        "# print(layer.weight.dtype)                   # torch.float32",
+        "# x = torch.from_numpy(X.astype(np.float32))  # layer(torch.from_numpy(X)) would stop with a RuntimeError",
+        "# print(layer(x).shape)                       # torch.Size([2, 2])"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "data: float64 weights: float32",
+        "fixed data: float32 output: float32"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Tensor: shape, dtype and device",
+   "text": "ఇదే టెన్సర్ (tensor): ఆకారం (shape), డేటా రకం (dtype), ఇంకా అది ఉండే పరికరం (device), CPU లేదా GPU. numpy, PyTorch సులభంగా మాట్లాడుకుంటాయి: torch.from_numpy(X) X memory నే పంచుకునే tensor ఇస్తుంది, t.numpy() తిరిగి numpy కి తెస్తుంది. GPU ఉంటే device దాన్ని ఎంచుకుంటుంది: Google Colab లో Runtime, Change runtime type, GPU ఎంచుకుంటే cuda అని ముద్రిస్తుంది; మేము నడిపిన machine లో GPU లేదు, కాబట్టి cpu. తర్వాత t.to(device) data ను (తర్వాత model ను) అక్కడికి జరుపుతుంది. Browser అభ్యాసంలో ఇవే ఆకారాలు, dtypes ఉన్న numpy arrays వాడతాం.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "X = np.array([[660, 1, 3], [650, 1, 7], [1530, 3, 12]], dtype=np.float32)",
+    "y = np.array([36.2, 49.1, 97.5], dtype=np.float32).reshape(-1, 1)",
+    "print(\"X\", X.shape, X.dtype, \"y\", y.shape, y.dtype)",
+    "print(\"first flat:\", X[0].tolist(), \"price\", round(float(y[0, 0]), 1))",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import torch",
+    "# import numpy as np",
+    "# X = np.array([[660, 1, 3], [650, 1, 7], [1530, 3, 12]], dtype=np.float32)",
+    "# Xt = torch.from_numpy(X)                  # numpy to tensor (shares memory)",
+    "# print(Xt.shape, Xt.dtype)                 # torch.Size([3, 3]) torch.float32",
+    "# print(Xt.numpy()[0].tolist())             # [660.0, 1.0, 3.0]",
+    "# device = \"cuda\" if torch.cuda.is_available() else \"cpu\"",
+    "# print(device)                             # cpu",
+    "# Xt = Xt.to(device)                        # on a Colab GPU runtime this moves X to the GPU"
+   ],
+   "newLine": 3,
+   "answer": [
+    "X (3, 3) float32 y (3, 1) float32",
+    "first flat: [660.0, 1.0, 3.0] price 36.2"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "X = np.array([[660, 1, 3], [650, 1, 7], [1530, 3, 12]], dtype=np.float32)",
+        "y = np.array([36.2, 49.1, 97.5], dtype=np.float32).reshape(-1, 1)",
+        "print(\"X\", X.shape, X.dtype, \"y\", y.shape, y.dtype)",
+        "print(\"first flat:\", X[0].tolist(), \"price\", round(float(y[0, 0]), 1))",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import torch",
+        "# import numpy as np",
+        "# X = np.array([[660, 1, 3], [650, 1, 7], [1530, 3, 12]], dtype=np.float32)",
+        "# Xt = torch.from_numpy(X)                  # numpy to tensor (shares memory)",
+        "# print(Xt.shape, Xt.dtype)                 # torch.Size([3, 3]) torch.float32",
+        "# print(Xt.numpy()[0].tolist())             # [660.0, 1.0, 3.0]",
+        "# device = \"cuda\" if torch.cuda.is_available() else \"cpu\"",
+        "# print(device)                             # cpu",
+        "# Xt = Xt.to(device)                        # on a Colab GPU runtime this moves X to the GPU"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "X (3, 3) float32 y (3, 1) float32",
+        "first flat: [660.0, 1.0, 3.0] price 36.2"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A tensor is PyTorch's array: numbers with a shape, a dtype and a device. A numpy array has the same shape and dtype ideas.",
+  "Rows are examples: a batch of n examples with d features is (n, d); n digit pictures for a CNN are (n, 1, 8, 8).",
+  "reshape changes the shape, not the numbers; -1 lets numpy or PyTorch work one size out.",
+  "PyTorch layers use float32; data divided in numpy is float64, so convert with astype(np.float32) or .float().",
+  "Element-wise maths and broadcasting follow the same rules in numpy and PyTorch: compare shapes from the right, a 1 stretches."
+ ],
+ "recap": [
+  "Check three things of every tensor: shape, dtype and device.",
+  "torch.tensor, torch.from_numpy(X) and t.numpy() move data between numpy and PyTorch; t.to(device) moves it to the GPU in Colab.",
+  "In the browser practice you work with numpy arrays: the same shapes, the same broadcasting, the same dtypes."
+ ]
+}

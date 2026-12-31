@@ -1,0 +1,101 @@
+{
+ "lesson": "dl-6-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "Regression network: hidden layers with ReLU, then one output neuron with no activation.",
+   "Standardise with the training rows: mean = X_train.mean(axis=0), std = X_train.std(axis=0); use the same numbers for test and new flats.",
+   "Scale the target too; turn predictions back with prediction * y_std + y_mean.",
+   "Loss MSE = ((p - t) ** 2).mean(); its gradient is 2 * (p - t) / n. Report RMSE in lakh.",
+   "Put linear regression next to the network: if it is as good, the simple model wins."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\nrooms = np.array([[900.0, 2], [1500.0, 3], [600.0, 1]])\nmu, sd = rooms.mean(axis=0), rooms.std(axis=0)\nz = (rooms - mu) / sd\nprint(z.mean(axis=0).round(6), z.std(axis=0))\n",
+    "note": "Each column gets mean 0 and std 1. Keep mu and sd: new rows are scaled with the same numbers."
+   },
+   {
+    "code": "est = np.array([0.5, -0.25])\nm, s = 80.0, 20.0\nprint(est * s + m)   # [90. 75.]\n",
+    "note": "Undoing the target scaling: scaled outputs back to lakh."
+   },
+   {
+    "code": "err = np.array([3.0, -4.0])\nprint(np.sqrt((err ** 2).mean()))   # about 3.54\n",
+    "note": "RMSE: the square root of the mean squared error, in the same unit as the price."
+   },
+   {
+    "code": "# PyTorch, to read (try it in Google Colab)\n# model = nn.Sequential(nn.Linear(3, 16), nn.ReLU(), nn.Linear(16, 1))\n# loss = nn.MSELoss()(model(Xs), ys)   # ys has shape (n, 1)\n",
+    "note": "The same network in PyTorch; the target needs shape (n, 1) like the output. PyTorch does not run in the browser practice."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Reading the network's output as lakh: a price of 0.35 lakh.",
+    "fix": "Multiply by the target's std and add its mean."
+   },
+   {
+    "mistake": "Scaling the test rows with their own mean and std.",
+    "fix": "Use the training rows' mean and std for every row you predict."
+   },
+   {
+    "mistake": "Skipping the scaling: area in the thousands swamps bedrooms and the gradients blow up.",
+    "fix": "Standardise every input column before training."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Areas 800, 1000 and 1200 sqft have mean 1000 and std about 163.3. What is 1200 after standardising?",
+   "options": [
+    "1.22",
+    "0.2",
+    "1200",
+    "-1.22"
+   ],
+   "answer": 0,
+   "explain": "(1200 - 1000) / 163.3 = 1.22: it is 1.22 standard deviations above the mean."
+  },
+  {
+   "q": "What sits at the end of a network that predicts a flat's price?",
+   "options": [
+    "A softmax over 10 classes",
+    "A sigmoid",
+    "One neuron with no activation",
+    "A ReLU, so prices are never negative"
+   ],
+   "answer": 2,
+   "explain": "Regression gives one number, so the last layer is a single neuron with no activation; the loss is MSE."
+  },
+  {
+   "q": "The target was scaled with mean 80 and std 20. The network says 0.5. What is the price?",
+   "options": [
+    "0.5 lakh",
+    "80.5 lakh",
+    "40 lakh",
+    "90 lakh"
+   ],
+   "answer": 3,
+   "explain": "Undo the scaling: 0.5 x 20 + 80 = 90 lakh."
+  },
+  {
+   "q": "Which mean and std do you use to scale the test flats?",
+   "options": [
+    "The training rows'",
+    "The test rows' own",
+    "All rows together",
+    "None: test rows are not scaled"
+   ],
+   "answer": 0,
+   "explain": "The model learned on numbers scaled with the training mean and std; new flats must be scaled the same way, and the test rows must not leak into training."
+  },
+  {
+   "q": "On the made-up flats, linear regression has a test RMSE a little lower than the network. What do you report?",
+   "options": [
+    "The network, because it is deep learning",
+    "Linear regression is a little better here; the simple model is enough",
+    "Only the training error",
+    "Nothing until the network wins"
+   ],
+   "answer": 1,
+   "explain": "Report honestly. These prices follow a straight-line rule, so a straight line is enough; networks shine on pictures, sound and text."
+  }
+ ]
+}

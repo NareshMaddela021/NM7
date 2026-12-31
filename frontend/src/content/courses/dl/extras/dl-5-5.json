@@ -1,0 +1,100 @@
+{
+ "lesson": "dl-5-5",
+ "cheatSheet": {
+  "keyPoints": [
+   "Dataset: __len__ and __getitem__(i) returning (x, y).",
+   "DataLoader(ds, batch_size=32, shuffle=True): batches, a new order every epoch.",
+   "Batches start at 0, bs, 2 bs, ...; the last may be shorter unless drop_last=True.",
+   "One order for features and labels: X[order], y[order]."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\nclass Pairs:\n    def __init__(self, a, b):\n        self.a, self.b = a, b\n    def __len__(self):\n        return len(self.a)\n    def __getitem__(self, i):\n        return self.a[i], self.b[i]\n\nprint(len(Pairs([1, 2, 3], [4, 5, 6])))\n",
+    "note": "The two methods a Dataset needs, in plain Python."
+   },
+   {
+    "code": "gen = np.random.default_rng(7)\nprint(gen.permutation(5))\n",
+    "note": "A seeded generator gives the same new order every run."
+   },
+   {
+    "code": "data = np.arange(7)\nprint([data[s:s + 3].tolist() for s in range(0, 7, 3)])\n",
+    "note": "Slicing into batches of 3: [0, 1, 2], [3, 4, 5], [6]."
+   },
+   {
+    "code": "# PyTorch, to read (try it in Google Colab)\n# from torch.utils.data import TensorDataset, DataLoader\n# loader = DataLoader(TensorDataset(X, y), batch_size=32, shuffle=True)\n# for xb, yb in loader:\n#     ...   # one training step per batch\n",
+    "note": "The usual PyTorch pattern. PyTorch does not run in the browser practice."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Shuffling X and y with two different orders: the labels no longer belong to their rows.",
+    "fix": "Draw one order = rng.permutation(n) and index both with it."
+   },
+   {
+    "mistake": "Using rows n - bs to n only when n is not a multiple of bs, or a loop that drops the last rows.",
+    "fix": "Loop over range(0, n, bs) and slice; the last short batch comes out by itself."
+   },
+   {
+    "mistake": "Never shuffling a file sorted by class: every batch has one class and training swings.",
+    "fix": "Use shuffle=True (or a new rng.permutation each epoch) for training data."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Which two methods must a PyTorch Dataset class have?",
+   "options": [
+    "forward and backward",
+    "__len__ and __getitem__",
+    "fit and predict",
+    "step and zero_grad"
+   ],
+   "answer": 1,
+   "explain": "__len__ says how many examples there are and __getitem__(i) gives example i. The DataLoader uses only these."
+  },
+  {
+   "q": "1,000 digit pictures, batch_size=64, drop_last=False. How many batches in one epoch?",
+   "options": [
+    "15",
+    "64",
+    "16",
+    "1,000"
+   ],
+   "answer": 2,
+   "explain": "15 full batches hold 960 pictures and the remaining 40 make a 16th, shorter batch."
+  },
+  {
+   "q": "Why set shuffle=True for the training DataLoader?",
+   "options": [
+    "So that each batch mixes the classes and the order changes every epoch",
+    "So that the model has more parameters",
+    "So that the batches get bigger",
+    "So that the test data is used"
+   ],
+   "answer": 0,
+   "explain": "A file sorted by label would give batches of one class; shuffling mixes them and changes the order each epoch."
+  },
+  {
+   "q": "What does one training step use when you train with a DataLoader?",
+   "options": [
+    "All the rows",
+    "One row",
+    "The test rows",
+    "One batch"
+   ],
+   "answer": 3,
+   "explain": "The loop runs forward, loss, backward and step once per batch, so an epoch has as many steps as batches."
+  },
+  {
+   "q": "Kiran shuffles with X = X[rng.permutation(n)] and then y = y[rng.permutation(n)]. What goes wrong?",
+   "options": [
+    "Nothing, both are shuffled",
+    "The rows lose their labels: two different orders",
+    "The batches get smaller",
+    "numpy raises an error"
+   ],
+   "answer": 1,
+   "explain": "Each call gives a different order, so features and labels no longer match. Use one order for both."
+  }
+ ]
+}

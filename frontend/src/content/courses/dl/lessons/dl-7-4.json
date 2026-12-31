@@ -1,0 +1,536 @@
+{
+ "id": "dl-7-4",
+ "course": "dl",
+ "chapter": 7,
+ "n": 4,
+ "title": "Weight initialisation",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student sees why all-zero or equal weights fail (symmetry), why the scale makes signals explode or vanish, and sets Xavier and He weights with a seeded rng in numpy; reads nn.init.",
+ "words": [
+  {
+   "te": "బరువుల ప్రారంభం",
+   "en": "weight initialisation",
+   "meaning": "The first values given to the weights before training starts."
+  },
+  {
+   "te": "సమరూపత",
+   "en": "symmetry",
+   "meaning": "When units start with the same weights they get the same gradients and stay the same forever."
+  },
+  {
+   "te": "జేవియర్ ప్రారంభం",
+   "en": "Xavier initialisation",
+   "meaning": "Random weights with std sqrt(1 / n_in), for tanh and sigmoid layers."
+  },
+  {
+   "te": "హీ ప్రారంభం",
+   "en": "He initialisation",
+   "meaning": "Random weights with std sqrt(2 / n_in), for ReLU layers (ReLU zeroes half the values)."
+  },
+  {
+   "te": "లోపలికి వచ్చేవి",
+   "en": "fan-in (n_in)",
+   "meaning": "How many inputs feed one unit of a layer: the rows of its weight matrix."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "All the same start, all the same unit",
+   "text": "బరువుల ప్రారంభం (weight initialisation) అంటే training మొదలయ్యే ముందు బరువులకు ఇచ్చే మొదటి విలువలు. అన్నీ 0 ఇస్తే ఏమవుతుంది? ఇక్కడ 2 inputs, 3 hidden units (tanh), 200 SGD అడుగులు. లైన్ వారీగా: np.full అన్ని బరువులకూ ఒకే విలువ ఇస్తుంది; np.unique(..., axis=1) వేర్వేరు columns (units) లెక్కిస్తుంది. అన్నీ 0: బరువులు 0 దగ్గరే, ఏమీ నేర్చుకోలేదు. అన్నీ 0.5: మూడు units ఒకే gradient పొంది ఒకేలా మారాయి, 3 units ఉన్నా 1 unit లాగే. ఇదే సమరూపత (symmetry) సమస్య. యాదృచ్ఛిక (random) ప్రారంభం మాత్రమే 3 వేర్వేరు units ఇస్తుంది.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "X = np.array([[0.2, 0.9], [0.8, 0.1], [0.5, 0.5], [0.9, 0.7]])",
+    "y = np.array([[1.0], [0.0], [0.5], [0.8]])",
+    "rng = np.random.default_rng(0)",
+    "for name in [\"zeros\", \"all 0.5\", \"random\"]:",
+    "    if name == \"random\":",
+    "        W1, W2 = rng.normal(0, 0.5, (2, 3)), rng.normal(0, 0.5, (3, 1))",
+    "    else:",
+    "        v = 0.0 if name == \"zeros\" else 0.5",
+    "        W1, W2 = np.full((2, 3), v), np.full((3, 1), v)",
+    "    b1, b2 = np.zeros(3), np.zeros(1)",
+    "    for step in range(200):",
+    "        H = np.tanh(X @ W1 + b1)",
+    "        out = H @ W2 + b2",
+    "        dout = 2 * (out - y) / len(X)",
+    "        dW2, db2 = H.T @ dout, dout.sum(axis=0)",
+    "        dZ = (dout @ W2.T) * (1 - H ** 2)",
+    "        W1, b1 = W1 - 0.5 * X.T @ dZ, b1 - 0.5 * dZ.sum(axis=0)",
+    "        W2, b2 = W2 - 0.5 * dW2, b2 - 0.5 * db2",
+    "    units = len(np.unique(np.round(W1, 6), axis=1).T)",
+    "    print(name, \"W1 row 0:\", \" \".join(f\"{v:.3f}\" for v in W1[0]), \"different units:\", units)"
+   ],
+   "newLine": 10,
+   "answer": [
+    "zeros W1 row 0: 0.000 0.000 0.000 different units: 1",
+    "all 0.5 W1 row 0: 0.041 0.041 0.041 different units: 1",
+    "random W1 row 0: -0.037 -0.085 0.286 different units: 3"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "X = np.array([[0.2, 0.9], [0.8, 0.1], [0.5, 0.5], [0.9, 0.7]])",
+        "y = np.array([[1.0], [0.0], [0.5], [0.8]])",
+        "rng = np.random.default_rng(0)",
+        "for name in [\"zeros\", \"all 0.5\", \"random\"]:",
+        "    if name == \"random\":",
+        "        W1, W2 = rng.normal(0, 0.5, (2, 3)), rng.normal(0, 0.5, (3, 1))",
+        "    else:",
+        "        v = 0.0 if name == \"zeros\" else 0.5",
+        "        W1, W2 = np.full((2, 3), v), np.full((3, 1), v)",
+        "    b1, b2 = np.zeros(3), np.zeros(1)",
+        "    for step in range(200):",
+        "        H = np.tanh(X @ W1 + b1)",
+        "        out = H @ W2 + b2",
+        "        dout = 2 * (out - y) / len(X)",
+        "        dW2, db2 = H.T @ dout, dout.sum(axis=0)",
+        "        dZ = (dout @ W2.T) * (1 - H ** 2)",
+        "        W1, b1 = W1 - 0.5 * X.T @ dZ, b1 - 0.5 * dZ.sum(axis=0)",
+        "        W2, b2 = W2 - 0.5 * dW2, b2 - 0.5 * db2",
+        "    units = len(np.unique(np.round(W1, 6), axis=1).T)",
+        "    print(name, \"W1 row 0:\", \" \".join(f\"{v:.3f}\" for v in W1[0]), \"different units:\", units)"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "zeros W1 row 0: 0.000 0.000 0.000 different units: 1",
+        "all 0.5 W1 row 0: 0.041 0.041 0.041 different units: 1",
+        "random W1 row 0: -0.037 -0.085 0.286 different units: 3"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Too big or too small: the signal explodes or vanishes",
+   "text": "యాదృచ్ఛికం సరిపోదు, దాని పరిమాణం (scale) కూడా ముఖ్యం. ఇక్కడ 10 ReLU layers, ప్రతిదానిలో 100 units, input 200 వరుసలు. లైన్ వారీగా: ప్రతి layer కి కొత్త W = rng.normal(0, std, (100, 100)); a.std() activations ఎంత విస్తరించాయో చెబుతుంది. std 1.0 తో ప్రతి layer signal ని పెంచుతుంది: layer 10 లో 2.24e+08 (పేలిపోయింది, explode). std 0.01 తో ప్రతి layer తగ్గిస్తుంది: 3.13e-12 (మాయమైంది, vanish). He scale sqrt(2 / 100) తో 0.824, 1.07, 0.875: స్థిరంగా ఉంది. 4.4 లో gradients కి జరిగిందే ఇక్కడ forward pass లో జరుగుతోంది.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "rng = np.random.default_rng(0)",
+    "x = rng.normal(0, 1, (200, 100))            # 200 rows, 100 features",
+    "for name, std in [(\"1.0\", 1.0), (\"0.01\", 0.01), (\"He\", np.sqrt(2 / 100))]:",
+    "    a = x",
+    "    stds = []",
+    "    for layer in range(10):",
+    "        W = rng.normal(0, std, (100, 100))",
+    "        a = np.maximum(0, a @ W)              # a ReLU layer",
+    "        stds.append(a.std())",
+    "    print(name, \"layer 1:\", f\"{stds[0]:.3g}\", \"layer 5:\", f\"{stds[4]:.3g}\", \"layer 10:\", f\"{stds[9]:.3g}\")"
+   ],
+   "newLine": 8,
+   "answer": [
+    "1.0 layer 1: 5.8 layer 5: 1.45e+04 layer 10: 2.24e+08",
+    "0.01 layer 1: 0.0578 layer 5: 1.8e-06 layer 10: 3.13e-12",
+    "He layer 1: 0.824 layer 5: 1.07 layer 10: 0.875"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "rng = np.random.default_rng(0)",
+        "x = rng.normal(0, 1, (200, 100))            # 200 rows, 100 features",
+        "for name, std in [(\"1.0\", 1.0), (\"0.01\", 0.01), (\"He\", np.sqrt(2 / 100))]:",
+        "    a = x",
+        "    stds = []",
+        "    for layer in range(10):",
+        "        W = rng.normal(0, std, (100, 100))",
+        "        a = np.maximum(0, a @ W)              # a ReLU layer",
+        "        stds.append(a.std())",
+        "    print(name, \"layer 1:\", f\"{stds[0]:.3g}\", \"layer 5:\", f\"{stds[4]:.3g}\", \"layer 10:\", f\"{stds[9]:.3g}\")"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "1.0 layer 1: 5.8 layer 5: 1.45e+04 layer 10: 2.24e+08",
+        "0.01 layer 1: 0.0578 layer 5: 1.8e-06 layer 10: 3.13e-12",
+        "He layer 1: 0.824 layer 5: 1.07 layer 10: 0.875"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Xavier and He scales",
+   "text": "సరైన scale ఒక layer లోకి వచ్చే inputs సంఖ్య n_in మీద ఆధారపడుతుంది: ఎక్కువ inputs కలిపితే మొత్తం పెద్దదవుతుంది, కాబట్టి ప్రతి బరువు చిన్నదిగా ఉండాలి. జేవియర్ ప్రారంభం (Xavier): std = sqrt(1 / n_in), tanh మరియు sigmoid కోసం. హీ ప్రారంభం (He): std = sqrt(2 / n_in), ReLU కోసం; ReLU సగం విలువలను 0 చేస్తుంది కాబట్టి 2 రెట్లు variance. లైన్ వారీగా: digits network 64, 32, 10 లోని రెండు layers కి scales; zip(sizes, sizes[1:]) ప్రతి layer (n_in, n_out) జంటను ఇస్తుంది.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "sizes = [64, 32, 10]                        # the digits network of 6.1, one hidden layer",
+    "for n_in, n_out in zip(sizes, sizes[1:]):",
+    "    xavier = np.sqrt(1 / n_in)",
+    "    he = np.sqrt(2 / n_in)",
+    "    print(f\"layer {n_in} to {n_out}: Xavier {xavier:.4f} He {he:.4f}\")"
+   ],
+   "newLine": 4,
+   "answer": [
+    "layer 64 to 32: Xavier 0.1250 He 0.1768",
+    "layer 32 to 10: Xavier 0.1768 He 0.2500"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "sizes = [64, 32, 10]                        # the digits network of 6.1, one hidden layer",
+        "for n_in, n_out in zip(sizes, sizes[1:]):",
+        "    xavier = np.sqrt(1 / n_in)",
+        "    he = np.sqrt(2 / n_in)",
+        "    print(f\"layer {n_in} to {n_out}: Xavier {xavier:.4f} He {he:.4f}\")"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "layer 64 to 32: Xavier 0.1250 He 0.1768",
+        "layer 32 to 10: Xavier 0.1768 He 0.2500"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Match the scale to the activation",
+   "text": "తప్పు జత ఎంచుకుంటే ఏమవుతుంది? ReLU layers మీద Xavier వాడితే, ప్రతి layer variance సగమవుతుంది: 10 layers తర్వాత std 0.022, మెల్లగా మాయమవుతుంది. He తో 0.716, స్థిరం. లైన్ వారీగా: ఒకే rng, ఒకే input; scale మాత్రమే మారుతుంది; seed ఉన్నందున ఎవరు నడిపినా అవే సంఖ్యలు. నియమం: ReLU కి He, tanh లేదా sigmoid కి Xavier, bias ఎప్పుడూ 0 తో మొదలు. Crop photo CNN లు, Telugu speech models లాంటి లోతైన networks మంచి ప్రారంభం లేకుండా అసలు నేర్చుకోవు.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "for name, scale in [(\"Xavier\", np.sqrt(1 / 100)), (\"He\", np.sqrt(2 / 100))]:",
+    "    rng = np.random.default_rng(0)",
+    "    a = rng.normal(0, 1, (200, 100))",
+    "    for layer in range(10):",
+    "        a = np.maximum(0, a @ rng.normal(0, scale, (100, 100)))",
+    "    print(name, \"on ReLU, std after 10 layers:\", round(float(a.std()), 3))"
+   ],
+   "newLine": 6,
+   "answer": [
+    "Xavier on ReLU, std after 10 layers: 0.022",
+    "He on ReLU, std after 10 layers: 0.716"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "for name, scale in [(\"Xavier\", np.sqrt(1 / 100)), (\"He\", np.sqrt(2 / 100))]:",
+        "    rng = np.random.default_rng(0)",
+        "    a = rng.normal(0, 1, (200, 100))",
+        "    for layer in range(10):",
+        "        a = np.maximum(0, a @ rng.normal(0, scale, (100, 100)))",
+        "    print(name, \"on ReLU, std after 10 layers:\", round(float(a.std()), 3))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Xavier on ReLU, std after 10 layers: 0.022",
+        "He on ReLU, std after 10 layers: 0.716"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "He scale for 50 inputs",
+   "text": "ఇప్పుడు మీరు ఊహించండి. ఒక ReLU layer కి 50 inputs వస్తున్నాయి (n_in = 50). He ప్రారంభంలో బరువుల std ఎంత? కోడ్ చదివి ఊహించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "n_in = 50",
+    "std = np.sqrt(2 / n_in)",
+    "print(\"He std for 50 inputs:\", round(float(std), 4))"
+   ],
+   "newLine": 3,
+   "answer": [
+    "He std for 50 inputs: 0.2"
+   ],
+   "guess": {
+    "question": "What is the He standard deviation for a ReLU layer with 50 inputs?",
+    "options": [
+     "0.04",
+     "0.02",
+     "0.2",
+     "1"
+    ],
+    "answer": 2,
+    "explain": "sqrt(2 / 50) = sqrt(0.04) = 0.2. 0.04 is the variance; the std is its square root."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "n_in = 50",
+        "std = np.sqrt(2 / n_in)",
+        "print(\"He std for 50 inputs:\", round(float(std), 4))"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "n_in = 50",
+        "std = np.sqrt(2 / n_in)",
+        "print(\"He std for 50 inputs:\", round(float(std), 4))"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "He std for 50 inputs: 0.2"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: variance in place of std",
+   "text": "చాలామంది చేసే తప్పు: rng.normal రెండో సంఖ్యగా variance ఇవ్వడం. rng.normal(0, s, shape) లో s అనేది std (వ్యాప్తి), variance కాదు. Arjun rng.normal(0, 2 / n_in, ...) అని రాశాడు: n_in = 100 కి std 0.02, సరైనది 0.1414, అంటే 7 రెట్లు చిన్నది. 10 ReLU layers తర్వాత signal 2.29e-09, సరైనదానితో 0.716. ఏ error రాదు, network మాత్రం నేర్చుకోదు. సరిదిద్దడం: np.sqrt(2 / n_in), మరియు మొదటి forward pass లో ప్రతి layer std print చేసి చూడండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "n_in = 100",
+    "for name, s in [(\"wrong\", 2 / n_in), (\"right\", np.sqrt(2 / n_in))]:",
+    "    rng = np.random.default_rng(0)",
+    "    a = rng.normal(0, 1, (200, n_in))",
+    "    for layer in range(10):",
+    "        a = np.maximum(0, a @ rng.normal(0, s, (n_in, n_in)))",
+    "    print(name, \"std\", round(float(s), 4), \"signal after 10 layers\", f\"{a.std():.3g}\")"
+   ],
+   "newLine": 3,
+   "answer": [
+    "wrong std 0.02 signal after 10 layers 2.29e-09",
+    "right std 0.1414 signal after 10 layers 0.716"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "n_in = 100",
+        "for name, s in [(\"wrong\", 2 / n_in), (\"right\", np.sqrt(2 / n_in))]:",
+        "    rng = np.random.default_rng(0)",
+        "    a = rng.normal(0, 1, (200, n_in))",
+        "    for layer in range(10):",
+        "        a = np.maximum(0, a @ rng.normal(0, s, (n_in, n_in)))",
+        "    print(name, \"std\", round(float(s), 4), \"signal after 10 layers\", f\"{a.std():.3g}\")"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "wrong std 0.02 signal after 10 layers 2.29e-09",
+        "right std 0.1414 signal after 10 layers 0.716"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Weight initialisation: Xavier and He",
+   "text": "ఇదే బరువుల ప్రారంభం (weight initialisation): యాదృచ్ఛికంగా (symmetry విరగడానికి), సరైన scale తో (signal స్థిరంగా ఉండటానికి), seed తో (మళ్లీ అవే ఫలితాలు). క్రింది numpy function ఒక పూర్తి network ని He తో తయారు చేస్తుంది. PyTorch లో nn.Linear తనంతట తాను ఒక ప్రారంభం ఇస్తుంది (std దాదాపు 1 / sqrt(3 x n_in), ఇక్కడ 0.057); nn.init.kaiming_normal_ అంటే He (0.145, sqrt(2 / 100) = 0.141 కి దగ్గర); nn.init.xavier_normal_ n_in మరియు n_out రెండూ వాడుతుంది: sqrt(2 / (100 + 50)) = 0.115 (ఇక్కడ నమూనా 0.117). PyTorch లో weight ఆకారం (out, in). ఆ lines comments: Google Colab లో ప్రయత్నించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def init_network(sizes, rng):",
+    "    layers = []",
+    "    for n_in, n_out in zip(sizes, sizes[1:]):",
+    "        W = rng.normal(0, np.sqrt(2 / n_in), (n_in, n_out))   # He, for ReLU",
+    "        b = np.zeros(n_out)                                  # biases start at 0",
+    "        layers.append((W, b))",
+    "    return layers",
+    "",
+    "layers = init_network([64, 32, 10], np.random.default_rng(0))",
+    "for W, b in layers:",
+    "    print(\"W\", W.shape, \"std\", round(float(W.std()), 3), \"b\", b.shape)",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import torch",
+    "# import torch.nn as nn",
+    "# torch.manual_seed(0)",
+    "# layer = nn.Linear(100, 50)",
+    "# print(layer.weight.shape)                     # torch.Size([50, 100])",
+    "# print(round(layer.weight.std().item(), 3))    # 0.057",
+    "# nn.init.kaiming_normal_(layer.weight, nonlinearity=\"relu\")",
+    "# print(round(layer.weight.std().item(), 3))    # 0.145",
+    "# nn.init.xavier_normal_(layer.weight)",
+    "# print(round(layer.weight.std().item(), 3))    # 0.117",
+    "# nn.init.zeros_(layer.bias)"
+   ],
+   "newLine": 5,
+   "answer": [
+    "W (64, 32) std 0.177 b (32,)",
+    "W (32, 10) std 0.248 b (10,)"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def init_network(sizes, rng):",
+        "    layers = []",
+        "    for n_in, n_out in zip(sizes, sizes[1:]):",
+        "        W = rng.normal(0, np.sqrt(2 / n_in), (n_in, n_out))   # He, for ReLU",
+        "        b = np.zeros(n_out)                                  # biases start at 0",
+        "        layers.append((W, b))",
+        "    return layers",
+        "",
+        "layers = init_network([64, 32, 10], np.random.default_rng(0))",
+        "for W, b in layers:",
+        "    print(\"W\", W.shape, \"std\", round(float(W.std()), 3), \"b\", b.shape)",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import torch",
+        "# import torch.nn as nn",
+        "# torch.manual_seed(0)",
+        "# layer = nn.Linear(100, 50)",
+        "# print(layer.weight.shape)                     # torch.Size([50, 100])",
+        "# print(round(layer.weight.std().item(), 3))    # 0.057",
+        "# nn.init.kaiming_normal_(layer.weight, nonlinearity=\"relu\")",
+        "# print(round(layer.weight.std().item(), 3))    # 0.145",
+        "# nn.init.xavier_normal_(layer.weight)",
+        "# print(round(layer.weight.std().item(), 3))    # 0.117",
+        "# nn.init.zeros_(layer.bias)"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "W (64, 32) std 0.177 b (32,)",
+        "W (32, 10) std 0.248 b (10,)"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "All-zero or all-equal weights fail: every unit gets the same gradient and stays the same (symmetry). Start weights at random, biases at 0.",
+  "Too big a scale makes the signal explode through the layers; too small makes it vanish.",
+  "Xavier: std = sqrt(1 / n_in) for tanh and sigmoid. He: std = sqrt(2 / n_in) for ReLU.",
+  "rng.normal(0, std, (n_in, n_out)) takes the std, not the variance; use a seeded rng = np.random.default_rng(0).",
+  "PyTorch: nn.Linear has its own default; nn.init.kaiming_normal_ (He) and nn.init.xavier_normal_ (which uses n_in and n_out)."
+ ],
+ "recap": [
+  "Random starts break the symmetry; the right scale keeps the signal steady from layer to layer.",
+  "Use He for ReLU, Xavier for tanh and sigmoid, zeros for biases, and check each layer's std on the first forward pass.",
+  "In PyTorch the defaults are usually fine; nn.init lets you choose. Try it in Google Colab."
+ ]
+}

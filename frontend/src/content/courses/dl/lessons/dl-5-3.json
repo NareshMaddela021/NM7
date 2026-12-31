@@ -1,0 +1,583 @@
+{
+ "id": "dl-5-3",
+ "course": "dl",
+ "chapter": 5,
+ "n": 3,
+ "title": "Building a model with nn.Module",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student writes models as classes with __init__ and forward (Linear, ReLU, a stack like nn.Sequential), counts their parameters and reads nn.Module code in PyTorch.",
+ "words": [
+  {
+   "te": "మాడ్యూల్",
+   "en": "nn.Module",
+   "meaning": "PyTorch's base class for every layer and model: it keeps the weights and has a forward method."
+  },
+  {
+   "te": "రేఖీయ పొర",
+   "en": "nn.Linear",
+   "meaning": "A fully connected layer: x @ weight.T + bias, with weight stored as (out, in)."
+  },
+  {
+   "te": "ముందుకు పంపే పద్ధతి",
+   "en": "forward",
+   "meaning": "The method that says what a module does with its input; model(x) calls it."
+  },
+  {
+   "te": "వరుస కూర్పు",
+   "en": "nn.Sequential",
+   "meaning": "A module that runs a list of layers one after the other."
+  },
+  {
+   "te": "పరామితులు",
+   "en": "parameters",
+   "meaning": "All the numbers a model learns: every weight and bias; model.parameters() lists them."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A layer is an object with weights and forward",
+   "text": "PyTorch లో ప్రతి పొర, ప్రతి model ఒక మాడ్యూల్ (nn.Module): బరువులను తనలో దాచుకునే ఒక class. దానికి రెండు భాగాలు: __init__ పొరలను, బరువులను తయారు చేస్తుంది; forward(x) వాటితో లెక్క చేస్తుంది. లైన్ వారీగా: మన numpy class Linear లో W (ఆకారం in x out), b ఉంటాయి; దాని forward చేసేది X @ W + b, అంటే 3.1 లోని పొర. ఇక్కడ in = 2, out = 3 తో ఒక example [2, 3] మూడు outputs [2, 3, 4] ఇస్తుంది. PyTorch లోని nn.Linear(2, 3) ఇదే రేఖీయ పొర (linear layer); బరువులను అదే తయారు చేసి మొదలుపెడుతుంది.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "class Linear:",
+    "    def __init__(self, W, b):",
+    "        self.W, self.b = W, b            # the layer keeps its weights",
+    "    def forward(self, X):",
+    "        return X @ self.W + self.b       # (n, in) @ (in, out) + (out,)",
+    "",
+    "layer = Linear(np.array([[1.0, 0.0, 1.0], [0.0, 1.0, 1.0]]), np.array([0.0, 0.0, -1.0]))",
+    "X = np.array([[2.0, 3.0]])",
+    "out = layer.forward(X)",
+    "print(\"out:\", out.tolist(), \"shape\", out.shape)"
+   ],
+   "newLine": 6,
+   "answer": [
+    "out: [[2.0, 3.0, 4.0]] shape (1, 3)"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "class Linear:",
+        "    def __init__(self, W, b):",
+        "        self.W, self.b = W, b            # the layer keeps its weights",
+        "    def forward(self, X):",
+        "        return X @ self.W + self.b       # (n, in) @ (in, out) + (out,)",
+        "",
+        "layer = Linear(np.array([[1.0, 0.0, 1.0], [0.0, 1.0, 1.0]]), np.array([0.0, 0.0, -1.0]))",
+        "X = np.array([[2.0, 3.0]])",
+        "out = layer.forward(X)",
+        "print(\"out:\", out.tolist(), \"shape\", out.shape)"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "out: [[2.0, 3.0, 4.0]] shape (1, 3)"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "A model: layers inside layers",
+   "text": "ఒక model అంటే పొరలను కలిపిన మరో class: దాని forward ఒక పొర output ను తర్వాతి పొరకు ఇస్తుంది. లైన్ వారీగా: TinyNet తన __init__ లో రెండు Linear పొరలు చేస్తుంది: 3 inputs నుంచి 2 hidden units, తర్వాత 2 నుంచి 1 output. దాని forward మొదటి పొర, ReLU (np.maximum(0, z)), రెండో పొర చేస్తుంది: 3.2 లోని forward pass. ఇక్కడ X లో రెండు flats, [area వేలల్లో, bedrooms, age పదుల్లో]. తయారు చేసిన (made-up) బరువులు ఒక్కో flat కి ఒక సంఖ్య ఇస్తాయి; నిజమైన బరువులను అధ్యాయం 6 లో శిక్షణ కనుగొంటుంది. PyTorch లో model(X) అని పిలవడం forward ను పిలవడమే.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "class Linear:",
+    "    def __init__(self, W, b):",
+    "        self.W, self.b = W, b",
+    "    def forward(self, X):",
+    "        return X @ self.W + self.b",
+    "",
+    "class TinyNet:",
+    "    def __init__(self):",
+    "        self.fc1 = Linear(np.array([[0.5, -0.2], [0.1, 0.3], [-0.2, 0.4]]), np.array([0.1, -0.1]))",
+    "        self.fc2 = Linear(np.array([[0.8], [0.5]]), np.array([0.1]))",
+    "    def forward(self, X):",
+    "        h = np.maximum(0, self.fc1.forward(X))   # Linear, then ReLU",
+    "        return self.fc2.forward(h)",
+    "",
+    "X = np.array([[0.66, 1.0, 0.3], [1.53, 3.0, 1.2]])",
+    "out = TinyNet().forward(X)",
+    "print(\"outputs:\", np.round(out[:, 0], 3).tolist(), \"shape\", out.shape)"
+   ],
+   "newLine": 13,
+   "answer": [
+    "outputs: [0.57, 1.327] shape (2, 1)"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "class Linear:",
+        "    def __init__(self, W, b):",
+        "        self.W, self.b = W, b",
+        "    def forward(self, X):",
+        "        return X @ self.W + self.b",
+        "",
+        "class TinyNet:",
+        "    def __init__(self):",
+        "        self.fc1 = Linear(np.array([[0.5, -0.2], [0.1, 0.3], [-0.2, 0.4]]), np.array([0.1, -0.1]))",
+        "        self.fc2 = Linear(np.array([[0.8], [0.5]]), np.array([0.1]))",
+        "    def forward(self, X):",
+        "        h = np.maximum(0, self.fc1.forward(X))   # Linear, then ReLU",
+        "        return self.fc2.forward(h)",
+        "",
+        "X = np.array([[0.66, 1.0, 0.3], [1.53, 3.0, 1.2]])",
+        "out = TinyNet().forward(X)",
+        "print(\"outputs:\", np.round(out[:, 0], 3).tolist(), \"shape\", out.shape)"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "outputs: [0.57, 1.327] shape (2, 1)"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Counting the parameters",
+   "text": "బరువులు, biases కలిపి పరామితులు (parameters): నేర్చుకునే ప్రతి సంఖ్య. ఒక Linear(in, out) లో in x out బరువులు, out biases; ReLU లో ఏవీ లేవు. లైన్ వారీగా: digits model 64, 32, 10 లో మొదటి పొరకు 64 x 32 + 32 = 2,080, రెండో పొరకు 32 x 10 + 10 = 330: మొత్తం 2,410. PyTorch లో (comments) nn.Sequential పొరలను వరుసగా పేర్చుతుంది, model.parameters() ప్రతి బరువు tensor ను ఇస్తుంది, p.numel() దానిలోని సంఖ్యలు లెక్కిస్తుంది. ఆకారం గమనించండి: nn.Linear(64, 32) బరువును PyTorch (32, 64), అంటే out x in, గా దాస్తుంది.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "sizes = [64, 32, 10]",
+    "total = 0",
+    "for k in range(len(sizes) - 1):",
+    "    n_in, n_out = sizes[k], sizes[k + 1]",
+    "    count = n_in * n_out + n_out           # weights + biases",
+    "    total += count",
+    "    print(\"Linear\", n_in, n_out, \"has\", count)",
+    "print(\"total\", total)",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import torch",
+    "# from torch import nn",
+    "# model = nn.Sequential(nn.Linear(64, 32), nn.ReLU(), nn.Linear(32, 10))",
+    "# print(sum(p.numel() for p in model.parameters()))    # 2410",
+    "# print(model[0].weight.shape)                         # torch.Size([32, 64])",
+    "# print([name for name, p in model.named_parameters()])   # ['0.weight', '0.bias', '2.weight', '2.bias']"
+   ],
+   "newLine": 6,
+   "answer": [
+    "Linear 64 32 has 2080",
+    "Linear 32 10 has 330",
+    "total 2410"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "sizes = [64, 32, 10]",
+        "total = 0",
+        "for k in range(len(sizes) - 1):",
+        "    n_in, n_out = sizes[k], sizes[k + 1]",
+        "    count = n_in * n_out + n_out           # weights + biases",
+        "    total += count",
+        "    print(\"Linear\", n_in, n_out, \"has\", count)",
+        "print(\"total\", total)",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import torch",
+        "# from torch import nn",
+        "# model = nn.Sequential(nn.Linear(64, 32), nn.ReLU(), nn.Linear(32, 10))",
+        "# print(sum(p.numel() for p in model.parameters()))    # 2410",
+        "# print(model[0].weight.shape)                         # torch.Size([32, 64])",
+        "# print([name for name, p in model.named_parameters()])   # ['0.weight', '0.bias', '2.weight', '2.bias']"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Linear 64 32 has 2080",
+        "Linear 32 10 has 330",
+        "total 2410"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "The same model as an nn.Module",
+   "text": "PyTorch లో మన class nn.Module నుంచి వారసత్వం (inherit) పొందుతుంది. మూడు నియమాలు: ముందు super().__init__() పిలవాలి, __init__ లో పొరలను attributes గా చేయాలి (self.fc1 = nn.Linear(3, 4)), forward(self, x) రాయాలి. అప్పుడు net(x) forward ను నడుపుతుంది, net.parameters() ప్రతి పొర బరువులను తనే కనుగొంటుంది, కాబట్టి 5.4 లోని optimizer వాటిని train చేయగలదు. కోడ్ లోని numpy లైన్లు ఈ 3, 4, 1 model ఆకారాలను, లెక్కను తనిఖీ చేస్తాయి: 3 x 4 + 4 + 4 x 1 + 1 = 21 parameters; 5 flats లోపలికి వెళ్తే 5 outputs, ఆకారం (5, 1).",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "X = np.zeros((5, 3))                      # 5 flats, 3 features",
+    "W1, b1 = np.zeros((3, 4)), np.zeros(4)",
+    "W2, b2 = np.zeros((4, 1)), np.zeros(1)",
+    "out = np.maximum(0, X @ W1 + b1) @ W2 + b2",
+    "print(\"out shape\", out.shape, \"parameters\", W1.size + b1.size + W2.size + b2.size)",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import torch",
+    "# from torch import nn",
+    "# class TinyNet(nn.Module):",
+    "#     def __init__(self):",
+    "#         super().__init__()",
+    "#         self.fc1 = nn.Linear(3, 4)",
+    "#         self.act = nn.ReLU()",
+    "#         self.fc2 = nn.Linear(4, 1)",
+    "#     def forward(self, x):",
+    "#         return self.fc2(self.act(self.fc1(x)))",
+    "# net = TinyNet()",
+    "# print(net(torch.zeros(5, 3)).shape)                  # torch.Size([5, 1])",
+    "# print(sum(p.numel() for p in net.parameters()))      # 21"
+   ],
+   "newLine": 5,
+   "answer": [
+    "out shape (5, 1) parameters 21"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "X = np.zeros((5, 3))                      # 5 flats, 3 features",
+        "W1, b1 = np.zeros((3, 4)), np.zeros(4)",
+        "W2, b2 = np.zeros((4, 1)), np.zeros(1)",
+        "out = np.maximum(0, X @ W1 + b1) @ W2 + b2",
+        "print(\"out shape\", out.shape, \"parameters\", W1.size + b1.size + W2.size + b2.size)",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import torch",
+        "# from torch import nn",
+        "# class TinyNet(nn.Module):",
+        "#     def __init__(self):",
+        "#         super().__init__()",
+        "#         self.fc1 = nn.Linear(3, 4)",
+        "#         self.act = nn.ReLU()",
+        "#         self.fc2 = nn.Linear(4, 1)",
+        "#     def forward(self, x):",
+        "#         return self.fc2(self.act(self.fc1(x)))",
+        "# net = TinyNet()",
+        "# print(net(torch.zeros(5, 3)).shape)                  # torch.Size([5, 1])",
+        "# print(sum(p.numel() for p in net.parameters()))      # 21"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "out shape (5, 1) parameters 21"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "How many parameters?",
+   "text": "ఇప్పుడు మీరు ఊహించండి. ఒకే పొర, nn.Linear(10, 4): 10 inputs, 4 outputs. కోడ్ నడిపే ముందు బరువులు, biases లెక్కించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "n_in, n_out = 10, 4",
+    "W = np.zeros((n_in, n_out))",
+    "b = np.zeros(n_out)",
+    "print(\"weights\", W.size, \"biases\", b.size, \"total\", W.size + b.size)"
+   ],
+   "newLine": 5,
+   "answer": [
+    "weights 40 biases 4 total 44"
+   ],
+   "guess": {
+    "question": "How many parameters does nn.Linear(10, 4) have?",
+    "options": [
+     "40",
+     "44",
+     "14",
+     "50"
+    ],
+    "answer": 1,
+    "explain": "Every one of the 4 outputs has 10 weights (40) and one bias (4): 44. 40 forgets the biases; 14 adds the sizes instead of multiplying."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "n_in, n_out = 10, 4",
+        "W = np.zeros((n_in, n_out))",
+        "b = np.zeros(n_out)",
+        "print(\"weights\", W.size, \"biases\", b.size, \"total\", W.size + b.size)"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "n_in, n_out = 10, 4",
+        "W = np.zeros((n_in, n_out))",
+        "b = np.zeros(n_out)",
+        "print(\"weights\", W.size, \"biases\", b.size, \"total\", W.size + b.size)"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "weights 40 biases 4 total 44"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: PyTorch's weight is (out, in)",
+   "text": "చాలామంది చేసే తప్పు: numpy లో (in, out) గా రాసిన బరువులను PyTorch లోకి అలాగే కాపీ చేయడం. ఎందుకంటే nn.Linear తన weight ను (out, in) ఆకారంలో దాచి, x @ weight.T + bias లెక్కిస్తుంది. Priya తన numpy W ని .T లేకుండా 2 x 2 పొరలోకి కాపీ చేస్తుంది: ఆకారాలు సరిపోతాయి కాబట్టి error రాదు, కానీ ప్రతి output తప్పు ([3, 7] కి బదులు [5, 1]). చతురస్రం కాని పొర అయితే కనీసం shape error వచ్చేది. సరిదిద్దడం: weight లోకి W.T కాపీ చేయండి, ఒక output ను ఎప్పుడూ చేత్తో తనిఖీ చేయండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "W = np.array([[1.0, 2.0], [0.0, 1.0]])     # numpy layout: (in, out)",
+    "x = np.array([[3.0, 1.0]])",
+    "print(\"right, x @ W:\", (x @ W).tolist())",
+    "print(\"wrong, x @ W.T:\", (x @ W.T).tolist())",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import torch",
+    "# from torch import nn",
+    "# W = torch.tensor([[1.0, 2.0], [0.0, 1.0]])",
+    "# lin = nn.Linear(2, 2, bias=False)",
+    "# with torch.no_grad():",
+    "#     lin.weight.copy_(W.T)                  # PyTorch wants (out, in)",
+    "# print(lin(torch.tensor([[3.0, 1.0]])).tolist())   # [[3.0, 7.0]]"
+   ],
+   "newLine": 5,
+   "answer": [
+    "right, x @ W: [[3.0, 7.0]]",
+    "wrong, x @ W.T: [[5.0, 1.0]]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "W = np.array([[1.0, 2.0], [0.0, 1.0]])     # numpy layout: (in, out)",
+        "x = np.array([[3.0, 1.0]])",
+        "print(\"right, x @ W:\", (x @ W).tolist())",
+        "print(\"wrong, x @ W.T:\", (x @ W.T).tolist())",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import torch",
+        "# from torch import nn",
+        "# W = torch.tensor([[1.0, 2.0], [0.0, 1.0]])",
+        "# lin = nn.Linear(2, 2, bias=False)",
+        "# with torch.no_grad():",
+        "#     lin.weight.copy_(W.T)                  # PyTorch wants (out, in)",
+        "# print(lin(torch.tensor([[3.0, 1.0]])).tolist())   # [[3.0, 7.0]]"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "right, x @ W: [[3.0, 7.0]]",
+        "wrong, x @ W.T: [[5.0, 1.0]]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "nn.Module, nn.Linear, nn.ReLU, nn.Sequential",
+   "text": "ఇదే nn.Module తో model కట్టడం: పొరలు (nn.Linear, nn.ReLU) __init__ లో, లెక్క forward లో. సాదా వరుస పొరలకు class అక్కర్లేదు: nn.Sequential(nn.Linear(64, 32), nn.ReLU(), nn.Linear(32, 10)) తన పొరలను వరుసగా నడుపుతుంది, కింది list లాగే. అక్కడ model.parameters() ప్రతి బరువును optimizer కి (5.4) అందిస్తుంది; వాటిని లెక్కిస్తే model పరిమాణం తెలుస్తుంది. మన numpy లో అదే ఆలోచన: forward ఉన్న పొర objects ల list. PyTorch ఈ browser లో నడవదు, కాబట్టి comment లైన్లను Google Colab లో ప్రయత్నించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "class Linear:",
+    "    def __init__(self, n_in, n_out):",
+    "        self.W, self.b = np.full((n_in, n_out), 0.1), np.zeros(n_out)",
+    "    def forward(self, X):",
+    "        return X @ self.W + self.b",
+    "",
+    "class ReLU:",
+    "    def forward(self, X):",
+    "        return np.maximum(0, X)",
+    "",
+    "layers = [Linear(64, 32), ReLU(), Linear(32, 10)]     # like nn.Sequential",
+    "X = np.ones((4, 64))",
+    "for layer in layers:",
+    "    X = layer.forward(X)",
+    "count = sum(l.W.size + l.b.size for l in layers if isinstance(l, Linear))",
+    "print(\"output\", X.shape, \"parameters\", count)",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import torch",
+    "# from torch import nn",
+    "# model = nn.Sequential(nn.Linear(64, 32), nn.ReLU(), nn.Linear(32, 10))",
+    "# print(model(torch.ones(4, 64)).shape)              # torch.Size([4, 10])",
+    "# print(sum(p.numel() for p in model.parameters()))  # 2410"
+   ],
+   "newLine": 14,
+   "answer": [
+    "output (4, 10) parameters 2410"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "class Linear:",
+        "    def __init__(self, n_in, n_out):",
+        "        self.W, self.b = np.full((n_in, n_out), 0.1), np.zeros(n_out)",
+        "    def forward(self, X):",
+        "        return X @ self.W + self.b",
+        "",
+        "class ReLU:",
+        "    def forward(self, X):",
+        "        return np.maximum(0, X)",
+        "",
+        "layers = [Linear(64, 32), ReLU(), Linear(32, 10)]     # like nn.Sequential",
+        "X = np.ones((4, 64))",
+        "for layer in layers:",
+        "    X = layer.forward(X)",
+        "count = sum(l.W.size + l.b.size for l in layers if isinstance(l, Linear))",
+        "print(\"output\", X.shape, \"parameters\", count)",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import torch",
+        "# from torch import nn",
+        "# model = nn.Sequential(nn.Linear(64, 32), nn.ReLU(), nn.Linear(32, 10))",
+        "# print(model(torch.ones(4, 64)).shape)              # torch.Size([4, 10])",
+        "# print(sum(p.numel() for p in model.parameters()))  # 2410"
+       ],
+       "cur": 14
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "output (4, 10) parameters 2410"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A model is a class: __init__ makes the layers and their weights, forward(x) says what to compute; model(x) calls forward.",
+  "nn.Linear(in, out) computes x @ weight.T + bias with weight of shape (out, in); it has in x out + out parameters.",
+  "nn.ReLU has no parameters; nn.Sequential runs layers in order without writing a class.",
+  "model.parameters() gives every weight tensor; sum(p.numel() for p in model.parameters()) counts them (2,410 for 64, 32, 10).",
+  "In an nn.Module call super().__init__() first and keep layers as attributes so PyTorch can find their weights."
+ ],
+ "recap": [
+  "Layers in __init__, maths in forward: that is every PyTorch model, from TinyNet to a transformer.",
+  "Count parameters layer by layer: in x out + out for each Linear, nothing for ReLU.",
+  "PyTorch stores Linear weights as (out, in); our numpy practice keeps (in, out), so copy W.T across."
+ ]
+}

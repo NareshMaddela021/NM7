@@ -1,0 +1,101 @@
+{
+ "lesson": "dl-8-4",
+ "cheatSheet": {
+  "keyPoints": [
+   "Track best (start at infinity), the best epoch and a wait counter.",
+   "New best: save the loss, the epoch and a copy of the weights; wait = 0. Else wait += 1.",
+   "Stop when wait == patience; then restore the saved weights.",
+   "min_delta: improvement only if loss < best - min_delta.",
+   "For accuracy (higher is better) flip the test: acc > best + min_delta."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\nlowest, count = np.inf, 0\nfor ep, v in enumerate([0.8, 0.6, 0.65], start=1):\n    if v < lowest:\n        lowest, count = v, 0\n    else:\n        count += 1\n",
+    "note": "The wait counter: back to 0 on a new best, up by 1 otherwise."
+   },
+   {
+    "code": "theta = np.array([0.5, 1.5])\nsaved = theta.copy()\n",
+    "note": "Save a snapshot with .copy(); without it the saved array changes with every in-place update."
+   },
+   {
+    "code": "if count == 4:\n    theta = saved\n",
+    "note": "At the patience limit, stop and put the best weights back."
+   },
+   {
+    "code": "# PyTorch, to read (try it in Google Colab)\n# import copy\n# best_state = copy.deepcopy(model.state_dict())\n# model.load_state_dict(best_state)\n",
+    "note": "state_dict (6.3) holds the weights; deepcopy makes a real snapshot."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "best_w = w without .copy(): the saved weights change with w.",
+    "fix": "best_w = w.copy() in numpy; copy.deepcopy(model.state_dict()) in PyTorch."
+   },
+   {
+    "mistake": "Keeping the weights from the epoch where training stopped.",
+    "fix": "Those are patience epochs past the best; restore the saved best weights."
+   },
+   {
+    "mistake": "Patience 1 on a noisy curve: training stops on the first bump.",
+    "fix": "Use a patience of several epochs (and min_delta for tiny changes)."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Validation losses 0.9, 0.7, 0.75, 0.72, 0.8 with patience 3. When does training stop?",
+   "options": [
+    "Epoch 3",
+    "Epoch 4",
+    "Epoch 5",
+    "It never stops"
+   ],
+   "answer": 2,
+   "explain": "The best is 0.7 at epoch 2. Epochs 3, 4 and 5 do not beat it, so wait reaches 3 at epoch 5."
+  },
+  {
+   "q": "Training stopped at epoch 30 with patience 8. Which epoch's weights should the model keep?",
+   "options": [
+    "Epoch 30",
+    "Epoch 22, the best epoch",
+    "Epoch 8",
+    "Epoch 1"
+   ],
+   "answer": 1,
+   "explain": "Stopping at 30 with patience 8 means the last best was epoch 22; restore the weights saved then."
+  },
+  {
+   "q": "best = 0.500 and min_delta = 0.01. Which new loss counts as an improvement?",
+   "options": [
+    "0.495",
+    "0.492",
+    "0.505",
+    "0.489"
+   ],
+   "answer": 3,
+   "explain": "It must be below best - min_delta = 0.490. Only 0.489 is."
+  },
+  {
+   "q": "Why is best_w = w (without .copy()) a bug in numpy?",
+   "options": [
+    "It is slower",
+    "best_w is the same array as w, so in-place updates change it too",
+    "It makes w a list",
+    "It rounds the weights"
+   ],
+   "answer": 1,
+   "explain": "Plain assignment makes another name for the same array; w -= ... then changes best_w as well."
+  },
+  {
+   "q": "Which tells early stopping when to stop?",
+   "options": [
+    "The training loss",
+    "The validation loss",
+    "The test loss",
+    "The learning rate"
+   ],
+   "answer": 1,
+   "explain": "Early stopping watches the validation loss; the test rows stay untouched until the end."
+  }
+ ]
+}

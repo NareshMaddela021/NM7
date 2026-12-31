@@ -1,0 +1,931 @@
+{
+ "lesson": "dl-7-1",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Three balls roll down the same loss valley: SGD zigzags, momentum builds speed along the valley, Adam takes even steps in every direction."
+  },
+  "example": "Asha's crop-photo model trains slowly with plain SGD. She changes one line to Adam and the loss falls in a fraction of the epochs, with the same network and the same data.",
+  "name": "Optimisers: SGD, momentum, Adam",
+  "definition": "The rule that turns gradients into weight changes: SGD steps by lr x g, momentum adds a velocity, Adam gives each weight its own step from its gradient history.",
+  "usedIn": "Training every network: UPI fraud scores, crop disease photos, Telugu voice typing and review sorting models all train with SGD with momentum or Adam."
+ },
+ "questions": [
+  {
+   "id": "dl-7-1-q1",
+   "display": "7.1.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "One SGD step",
+   "prompt": "The first line has the weights, the second line their gradients (the same count), the third line the learning rate lr. Take one SGD step: w = w - lr * g for every weight. Print the new weights on one line, each with exactly 3 decimals, separated by spaces.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "0.5 -1.2 2\n0.2 -0.4 1.5\n0.1\n",
+     "out": "0.480 -1.160 1.850"
+    },
+    {
+     "in": "1 1\n0.4 -0.6\n0.5\n",
+     "out": "0.800 1.300"
+    },
+    {
+     "in": "0.1 1.8 -1.4 -2.1\n1.03 -1.2 -1.65 0.05\n0.5\n",
+     "out": "-0.415 2.400 -0.575 -2.125"
+    },
+    {
+     "in": "0 1.9 0.2\n1.72 -0.17 -1.48\n0.05\n",
+     "out": "-0.086 1.908 0.274"
+    },
+    {
+     "in": "-0.9 -2.8\n0.59 -1.24\n0.05\n",
+     "out": "-0.929 -2.738"
+    },
+    {
+     "in": "2.3 -0.4 2.7 2.9\n0.66 -1 -1.41 -1.01\n0.5\n",
+     "out": "1.970 0.100 3.405 3.405"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each weight minus lr x its gradient, lr = 0.1: 0.480 -1.160 1.850."
+    },
+    {
+     "test": 1,
+     "why": "Each weight minus lr x its gradient, lr = 0.5: 0.800 1.300."
+    },
+    {
+     "test": 2,
+     "why": "Each weight minus lr x its gradient, lr = 0.5: -0.415 2.400 -0.575 -2.125."
+    }
+   ],
+   "hints": {
+    "idea": "SGD moves every weight against its own gradient by lr times that gradient.",
+    "approach": "Read the two lines into numpy arrays; w - lr * g does all weights at once.",
+    "outline": "w = np.array(...); g = np.array(...); lr = float(input()); w = w - lr * g; print with :.3f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the weights into a numpy array.",
+     "Read the gradients the same way and lr as a float.",
+     "w = w - lr * g: one step for every weight.",
+     "Print the weights joined with spaces, 3 decimals each."
+    ],
+    "why": "This is the step every optimiser builds on. A positive gradient means the loss goes up when the weight goes up, so the weight goes down. Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nw = np.array([float(v) for v in input().split()])\ng = np.array([float(v) for v in input().split()])\nlr = float(input())\nw = w - lr * g\nprint(\" \".join(f\"{v:.3f}\" for v in w))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nw = np.array([float(v) for v in input().split()])\ng = np.array([float(v) for v in input().split()])\nlr = float(input())\n# one SGD step: move every weight against its gradient\nprint(\" \".join(f\"{v:.3f}\" for v in w))\n"
+   },
+   "mistake": {
+    "text": "Adding lr * g instead of subtracting it.",
+    "why": "The gradient points uphill; we want the loss to fall, so we step against it: w - lr * g."
+   }
+  },
+  {
+   "id": "dl-7-1-q2",
+   "display": "7.1.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "SGD down a bowl",
+   "prompt": "One line gives a, w, lr and k. The loss is (w - a) squared, so the gradient is 2 * (w - a). Starting from w, take k SGD steps with learning rate lr. After every step print the step number and w with exactly 3 decimals, like 1 0.600.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "3 0 0.1 5\n",
+     "out": "1 0.600\n2 1.080\n3 1.464\n4 1.771\n5 2.017"
+    },
+    {
+     "in": "-2 4 0.25 4\n",
+     "out": "1 1.000\n2 -0.500\n3 -1.250\n4 -1.625"
+    },
+    {
+     "in": "-3.3 3.7 0.1 3\n",
+     "out": "1 2.300\n2 1.180\n3 0.284"
+    },
+    {
+     "in": "-0.5 3 0.05 5\n",
+     "out": "1 2.650\n2 2.335\n3 2.051\n4 1.796\n5 1.567"
+    },
+    {
+     "in": "-2.8 -4.3 0.05 3\n",
+     "out": "1 -4.150\n2 -4.015\n3 -3.893"
+    },
+    {
+     "in": "-4.2 -3.9 0.2 6\n",
+     "out": "1 -4.020\n2 -4.092\n3 -4.135\n4 -4.161\n5 -4.177\n6 -4.186"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "g = 2 x (w - a), then w - lr x g, again and again: 1 0.600; 2 1.080; 3 1.464; 4 1.771; 5 2.017. Each step is smaller because the gradient shrinks near a."
+    },
+    {
+     "test": 1,
+     "why": "g = 2 x (w - a), then w - lr x g, again and again: 1 1.000; 2 -0.500; 3 -1.250; 4 -1.625. Each step is smaller because the gradient shrinks near a."
+    },
+    {
+     "test": 2,
+     "why": "g = 2 x (w - a), then w - lr x g, again and again: 1 2.300; 2 1.180; 3 0.284. Each step is smaller because the gradient shrinks near a."
+    }
+   ],
+   "hints": {
+    "idea": "The bottom of the bowl is at w = a. Each step moves w towards a by lr times the slope.",
+    "approach": "Loop k times: g = 2 * (w - a); w = w - lr * g; print.",
+    "outline": "a, w, lr, k from one line; for step in 1..k: g, w, print(step, f\"{w:.3f}\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Split the line; a, w and lr are floats, k is an int.",
+     "In a loop of k steps work out g = 2 * (w - a).",
+     "Update w = w - lr * g.",
+     "Print the step number and w with 3 decimals."
+    ],
+    "why": "Watching w step by step shows why the steps shrink: the gradient gets smaller near the bottom. Too big an lr (above 1 here) would jump past a and grow. Time O(k)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\na, w, lr, k = input().split()\na, w, lr, k = float(a), float(w), float(lr), int(k)\nfor step in range(1, k + 1):\n    g = 2 * (w - a)\n    w = w - lr * g\n    print(step, f\"{w:.3f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\na, w, lr, k = input().split()\na, w, lr, k = float(a), float(w), float(lr), int(k)\nfor step in range(1, k + 1):\n    # the gradient of (w - a) squared, then one SGD step\n    print(step, f\"{w:.3f}\")\n"
+   },
+   "mistake": {
+    "text": "Working out the gradient once before the loop.",
+    "why": "The gradient depends on the current w, so work it out again in every step."
+   }
+  },
+  {
+   "id": "dl-7-1-q3",
+   "display": "7.1.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Momentum's velocity",
+   "prompt": "The first line is beta; the second line is a list of gradients of one weight, one per step. The velocity starts at 0 and after every gradient becomes v = beta * v + g. Print all the velocities on one line, each with exactly 3 decimals, separated by spaces.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "0.9\n2 2 2 2\n",
+     "out": "2.000 3.800 5.420 6.878"
+    },
+    {
+     "in": "0.5\n1 -1 1 -1 1\n",
+     "out": "1.000 -0.500 0.750 -0.625 0.688"
+    },
+    {
+     "in": "0.95\n-1 1.1 1.3 -1.3 -1.9 2.1\n",
+     "out": "-1.000 0.150 1.443 0.070 -1.833 0.359"
+    },
+    {
+     "in": "0.95\n2.3 -1.5 -2.8 -0.8\n",
+     "out": "2.300 0.685 -2.149 -2.842"
+    },
+    {
+     "in": "0.9\n2.4 0.2 0.4\n",
+     "out": "2.400 2.360 2.524"
+    },
+    {
+     "in": "0.9\n-0.6 0.1 0 -0.2\n",
+     "out": "-0.600 -0.440 -0.396 -0.556"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "v starts at 0; each new v = beta x old v + g with beta = 0.9: 2.000 3.800 5.420 6.878. Steady gradients make v grow."
+    },
+    {
+     "test": 1,
+     "why": "v starts at 0; each new v = beta x old v + g with beta = 0.5: 1.000 -0.500 0.750 -0.625 0.688."
+    },
+    {
+     "test": 2,
+     "why": "v starts at 0; each new v = beta x old v + g with beta = 0.95: -1.000 0.150 1.443 0.070 -1.833 0.359."
+    }
+   ],
+   "hints": {
+    "idea": "The velocity is a running mix: most of the old velocity plus the new gradient.",
+    "approach": "Keep v in a variable outside the loop and append it after each update.",
+    "outline": "v = 0.0; for g in grads: v = beta * v + g; out.append(v); print out with :.3f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read beta and the list of gradients.",
+     "Start v at 0 before the loop.",
+     "For each gradient: v = beta * v + g, and keep v.",
+     "Print the kept velocities on one line, 3 decimals each."
+    ],
+    "why": "Gradients that keep the same sign add up, so the velocity grows (up to g / (1 - beta)); gradients that flip sign cancel. That is how momentum speeds up steady slopes and calms zigzags. Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nbeta = float(input())\ngrads = [float(v) for v in input().split()]\nv = 0.0\nout = []\nfor g in grads:\n    v = beta * v + g\n    out.append(v)\nprint(\" \".join(f\"{x:.3f}\" for x in out))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nbeta = float(input())\ngrads = [float(v) for v in input().split()]\nv = 0.0\nout = []\nfor g in grads:\n    # keep beta of the old velocity and add the new gradient\n    out.append(g)\nprint(\" \".join(f\"{x:.3f}\" for x in out))\n"
+   },
+   "mistake": {
+    "text": "Setting v = 0 inside the loop.",
+    "why": "Then v is only the new gradient and momentum does nothing. Start v once, before the loop."
+   }
+  },
+  {
+   "id": "dl-7-1-q4",
+   "display": "7.1.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Adam's first step",
+   "prompt": "The first line is lr; the second line has the weights; the third line their gradients. Take Adam's first step (t = 1) with b1 = 0.9, b2 = 0.999 and eps = 1e-8: m and v start at 0, m = b1 * m + (1 - b1) * g, v = b2 * v + (1 - b2) * g ** 2, m_hat = m / (1 - b1), v_hat = v / (1 - b2), w = w - lr * m_hat / (sqrt(v_hat) + eps). Print the new weights on one line, each with exactly 4 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.0001,
+   "tests": [
+    {
+     "in": "0.01\n1 1\n0.001 100\n",
+     "out": "0.9900 0.9900"
+    },
+    {
+     "in": "0.1\n2 -1 0.5\n50 -0.2 3\n",
+     "out": "1.9000 -0.9000 0.4000"
+    },
+    {
+     "in": "0.01\n-1.9 2.6 1.7\n-40 -40 2\n",
+     "out": "-1.8900 2.6100 1.6900"
+    },
+    {
+     "in": "0.1\n1 0.8 2.4 0.1\n-120 0.05 -120 -0.05\n",
+     "out": "1.1000 0.7000 2.5000 0.2000"
+    },
+    {
+     "in": "0.1\n-0.8 1.6 1.5\n0.3 40 40\n",
+     "out": "-0.9000 1.5000 1.4000"
+    },
+    {
+     "in": "0.01\n-2 -0.5\n-0.05 0.05\n",
+     "out": "-1.9900 -0.5100"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "On the first step m_hat = g and v_hat = g squared, so every weight moves by lr = 0.01 against the sign of its gradient: 0.9900 0.9900."
+    },
+    {
+     "test": 1,
+     "why": "On the first step m_hat = g and v_hat = g squared, so every weight moves by lr = 0.1 against the sign of its gradient: 1.9000 -0.9000 0.4000."
+    },
+    {
+     "test": 2,
+     "why": "On the first step m_hat = g and v_hat = g squared, so every weight moves by lr = 0.01 against the sign of its gradient: -1.8900 2.6100 1.6900."
+    }
+   ],
+   "hints": {
+    "idea": "All the formulas work on whole numpy arrays, one entry per weight.",
+    "approach": "With t = 1 the corrections divide by 1 - b1 and 1 - b2. Use np.sqrt.",
+    "outline": "m, v from g; m_hat, v_hat; w = w - lr * m_hat / (np.sqrt(v_hat) + eps); print :.4f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read lr, the weights and the gradients into arrays.",
+     "m = (1 - b1) * g and v = (1 - b2) * g ** 2 (they start at 0).",
+     "Correct them: m_hat = m / (1 - b1), v_hat = v / (1 - b2).",
+     "w = w - lr * m_hat / (np.sqrt(v_hat) + eps); print with 4 decimals."
+    ],
+    "why": "After the correction m_hat = g and sqrt(v_hat) = |g|, so every weight moves by about lr, a tiny gradient and a huge one alike. This is why Adam trains weights whose gradients are very different in size. Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nlr = float(input())\nw = np.array([float(v) for v in input().split()])\ng = np.array([float(v) for v in input().split()])\nb1, b2, eps = 0.9, 0.999, 1e-8\nm = (1 - b1) * g\nv = (1 - b2) * g ** 2\nm_hat = m / (1 - b1)\nv_hat = v / (1 - b2)\nw = w - lr * m_hat / (np.sqrt(v_hat) + eps)\nprint(\" \".join(f\"{x:.4f}\" for x in w))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nlr = float(input())\nw = np.array([float(v) for v in input().split()])\ng = np.array([float(v) for v in input().split()])\nb1, b2, eps = 0.9, 0.999, 1e-8\n# m and v start at 0: update them, correct the bias (t = 1), then step\nw = w - lr * g\nprint(\" \".join(f\"{x:.4f}\" for x in w))\n"
+   },
+   "mistake": {
+    "text": "Skipping the bias correction on the first step.",
+    "why": "Without it m / sqrt(v) = 0.1 / 0.0316 = 3.16, so every weight moves about 3 times too far."
+   }
+  },
+  {
+   "id": "dl-7-1-q5",
+   "display": "7.1.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Momentum down a bowl",
+   "prompt": "One line gives a, w, lr, beta and k. The loss is (w - a) squared with gradient 2 * (w - a). Train with momentum for k steps: v starts at 0; each step g = 2 * (w - a), v = beta * v + g, w = w - lr * v. Print two lines: w <w> and loss <loss>, each number with exactly 4 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.0001,
+   "tests": [
+    {
+     "in": "3 0 0.05 0.9 4\n",
+     "out": "w 2.3196\nloss 0.4629"
+    },
+    {
+     "in": "-1 2 0.1 0.5 3\n",
+     "out": "w -0.0940\nloss 0.8208"
+    },
+    {
+     "in": "-1.8 -1.6 0.05 0.5 6\n",
+     "out": "w -1.7459\nloss 0.0029"
+    },
+    {
+     "in": "3.2 0.4 0.02 0.9 5\n",
+     "out": "w 1.7378\nloss 2.1381"
+    },
+    {
+     "in": "-1.8 -1 0.05 0.9 3\n",
+     "out": "w -1.4112\nloss 0.1512"
+    },
+    {
+     "in": "0.9 1.5 0.02 0.5 4\n",
+     "out": "w 1.3622\nloss 0.2136"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "g = 2 x (w - a); v = beta x v + g; w = w - lr x v, for every step. After the steps: w 2.3196, loss 0.4629."
+    },
+    {
+     "test": 1,
+     "why": "g = 2 x (w - a); v = beta x v + g; w = w - lr x v, for every step. After the steps: w -0.0940, loss 0.8208."
+    },
+    {
+     "test": 2,
+     "why": "g = 2 x (w - a); v = beta x v + g; w = w - lr x v, for every step. After the steps: w -1.7459, loss 0.0029."
+    }
+   ],
+   "hints": {
+    "idea": "Momentum is SGD with a velocity: the step is lr times v, not lr times g.",
+    "approach": "Keep w and v as two numbers and update both inside one loop.",
+    "outline": "v = 0; loop k: g; v = beta * v + g; w = w - lr * v; print w and (w - a) ** 2."
+   },
+   "tutorial": {
+    "steps": [
+     "Split the line into a, w, lr, beta (floats) and k (int).",
+     "Set v = 0 before the loop.",
+     "In each step: g = 2 * (w - a); v = beta * v + g; w = w - lr * v.",
+     "After the loop print w and (w - a) squared, 4 decimals each."
+    ],
+    "why": "With a good beta the ball gets to the bottom in fewer steps; with too much beta it overshoots and swings back. Printing the loss lets you compare it with plain SGD (beta = 0). Time O(k)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\na, w, lr, beta, k = input().split()\na, w, lr, beta, k = float(a), float(w), float(lr), float(beta), int(k)\nv = 0.0\nfor step in range(k):\n    g = 2 * (w - a)\n    v = beta * v + g\n    w = w - lr * v\nprint(f\"w {w:.4f}\")\nprint(f\"loss {(w - a) ** 2:.4f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\na, w, lr, beta, k = input().split()\na, w, lr, beta, k = float(a), float(w), float(lr), float(beta), int(k)\nv = 0.0\nfor step in range(k):\n    g = 2 * (w - a)\n    w = w - lr * g          # add the velocity\nprint(f\"w {w:.4f}\")\nprint(f\"loss {(w - a) ** 2:.4f}\")\n"
+   },
+   "mistake": {
+    "text": "Writing w = w - lr * g and adding v separately, so the step uses the gradient twice or not at all.",
+    "why": "The momentum step is w = w - lr * v, where v already holds the new gradient."
+   }
+  },
+  {
+   "id": "dl-7-1-q6",
+   "display": "7.1.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Adam down a bowl",
+   "prompt": "One line gives a, w, lr and k. The loss is (w - a) squared with gradient 2 * (w - a). Train with Adam for k steps (b1 = 0.9, b2 = 0.999, eps = 1e-8, m and v start at 0, t counts from 1, bias correction m / (1 - b1 ** t) and v / (1 - b2 ** t)). After every step print t and w with exactly 4 decimals, like 1 0.1000.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.0001,
+   "tests": [
+    {
+     "in": "3 0 0.1 3\n",
+     "out": "1 0.1000\n2 0.1999\n3 0.2996"
+    },
+    {
+     "in": "-1 2 0.5 4\n",
+     "out": "1 1.5000\n2 1.0044\n3 0.5177\n4 0.0459"
+    },
+    {
+     "in": "0.3 -2.2 0.05 5\n",
+     "out": "1 -2.1500\n2 -2.1000\n3 -2.0501\n4 -2.0003\n5 -1.9505"
+    },
+    {
+     "in": "-0.6 -2.1 0.2 6\n",
+     "out": "1 -1.9000\n2 -1.7013\n3 -1.5049\n4 -1.3125\n5 -1.1257\n6 -0.9470"
+    },
+    {
+     "in": "0.3 -1.7 0.2 6\n",
+     "out": "1 -1.5000\n2 -1.3008\n3 -1.1032\n4 -0.9079\n5 -0.7159\n6 -0.5285"
+    },
+    {
+     "in": "0 3.6 0.3 6\n",
+     "out": "1 3.3000\n2 3.0010\n3 2.7037\n4 2.4090\n5 2.1180\n6 1.8319"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Adam with b1 0.9 and b2 0.999, t from 1: 1 0.1000; 2 0.1999; 3 0.2996. The early steps are close to lr each, whatever the size of the gradient."
+    },
+    {
+     "test": 1,
+     "why": "Adam with b1 0.9 and b2 0.999, t from 1: 1 1.5000; 2 1.0044; 3 0.5177; 4 0.0459. The early steps are close to lr each, whatever the size of the gradient."
+    },
+    {
+     "test": 2,
+     "why": "Adam with b1 0.9 and b2 0.999, t from 1: 1 -2.1500; 2 -2.1000; 3 -2.0501; 4 -2.0003; 5 -1.9505. The early steps are close to lr each, whatever the size of the gradient."
+    }
+   ],
+   "hints": {
+    "idea": "Adam keeps two running averages, of g and of g squared, and corrects both for starting at 0.",
+    "approach": "In a loop with t from 1 to k update m and v, then m_hat and v_hat with b1 ** t and b2 ** t.",
+    "outline": "m = v = 0; for t in 1..k: g; m; v; m_hat; v_hat; w -= lr * m_hat / (np.sqrt(v_hat) + eps); print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read a, w, lr and k; set b1, b2, eps and m = v = 0.",
+     "Loop t from 1 to k and work out g = 2 * (w - a).",
+     "m = b1 * m + (1 - b1) * g and v = b2 * v + (1 - b2) * g ** 2.",
+     "m_hat = m / (1 - b1 ** t), v_hat = v / (1 - b2 ** t).",
+     "w = w - lr * m_hat / (np.sqrt(v_hat) + eps); print t and w."
+    ],
+    "why": "Adam's steps stay close to lr while the gradient keeps its sign, even when the gradient is huge or tiny; near the bottom the average of g shrinks and the steps get smaller. Time O(k)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\na, w, lr, k = input().split()\na, w, lr, k = float(a), float(w), float(lr), int(k)\nb1, b2, eps = 0.9, 0.999, 1e-8\nm, v = 0.0, 0.0\nfor t in range(1, k + 1):\n    g = 2 * (w - a)\n    m = b1 * m + (1 - b1) * g\n    v = b2 * v + (1 - b2) * g ** 2\n    m_hat = m / (1 - b1 ** t)\n    v_hat = v / (1 - b2 ** t)\n    w = w - lr * m_hat / (np.sqrt(v_hat) + eps)\n    print(t, f\"{w:.4f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\na, w, lr, k = input().split()\na, w, lr, k = float(a), float(w), float(lr), int(k)\nb1, b2, eps = 0.9, 0.999, 1e-8\nm, v = 0.0, 0.0\nfor t in range(1, k + 1):\n    g = 2 * (w - a)\n    # update m and v, correct the bias with t, then the Adam step\n    print(t, f\"{w:.4f}\")\n"
+   },
+   "mistake": {
+    "text": "Starting t at 0.",
+    "why": "Then 1 - b1 ** 0 = 0 and the correction divides by zero. Count t from 1."
+   }
+  },
+  {
+   "id": "dl-7-1-q7",
+   "display": "7.1.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "SGD or momentum on a ravine",
+   "prompt": "The loss is c1 * w1 squared + c2 * w2 squared (a ravine when c2 is much bigger than c1), so the gradient is [2 * c1 * w1, 2 * c2 * w2]. The first line is c1 c2; the second the start w1 w2; the third lr, beta and k.\nRun plain SGD for k steps from the start, then momentum (v starts at 0, v = beta * v + g, w = w - lr * v) for k steps from the same start. Print sgd <loss> and momentum <loss> (4 decimals each), then momentum wins if its loss is lower, else sgd wins.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.0001,
+   "tests": [
+    {
+     "in": "1 10\n5 1\n0.02 0.8 30\n",
+     "out": "sgd 2.1588\nmomentum 0.0019\nmomentum wins"
+    },
+    {
+     "in": "2 5\n3.8 -1\n0.01 0.95 36\n",
+     "out": "sgd 1.5305\nmomentum 1.8713\nsgd wins"
+    },
+    {
+     "in": "1 20\n3.5 -1.3\n0.01 0.8 13\n",
+     "out": "sgd 7.2447\nmomentum 2.5055\nmomentum wins"
+    },
+    {
+     "in": "1 5\n4.5 -1.1\n0.04 0.8 5\n",
+     "out": "sgd 8.8329\nmomentum 2.9034\nmomentum wins"
+    },
+    {
+     "in": "1 5\n5.1 1.2\n0.01 0.5 34\n",
+     "out": "sgd 6.5899\nmomentum 1.5695\nmomentum wins"
+    },
+    {
+     "in": "1 20\n4.8 0.4\n0.01 0.8 21\n",
+     "out": "sgd 9.8623\nmomentum 0.0318\nmomentum wins"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Both start at the same point with the same lr; momentum adds beta x velocity. Losses after the steps: sgd 2.1588, momentum 0.0019, momentum wins."
+    },
+    {
+     "test": 1,
+     "why": "Both start at the same point with the same lr; momentum adds beta x velocity. Losses after the steps: sgd 1.5305, momentum 1.8713, sgd wins. Momentum is not always better: too much velocity can overshoot."
+    },
+    {
+     "test": 2,
+     "why": "Both start at the same point with the same lr; momentum adds beta x velocity. Losses after the steps: sgd 7.2447, momentum 2.5055, momentum wins."
+    }
+   ],
+   "hints": {
+    "idea": "Use numpy arrays for c and w so one line works out both parts of the gradient: 2 * c * w.",
+    "approach": "Copy the start before each run so the second run does not begin where the first ended.",
+    "outline": "w = start.copy(); SGD loop; loss; w = start.copy(); v = zeros; momentum loop; loss; print and compare."
+   },
+   "tutorial": {
+    "steps": [
+     "Read c, the start and lr, beta, k.",
+     "SGD: w = start.copy(); k times w = w - lr * 2 * c * w; loss = (c * w ** 2).sum().",
+     "Momentum: w = start.copy(), v = np.zeros_like(w); k times v = beta * v + 2 * c * w; w = w - lr * v.",
+     "Print both losses with 4 decimals and the winner."
+    ],
+    "why": "Comparing two optimisers fairly means the same start, the same lr and the same number of steps. Momentum usually wins in a ravine, but with too big a beta or lr it overshoots, so always compare the numbers. Time O(k)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nc = np.array([float(v) for v in input().split()])\nstart = np.array([float(v) for v in input().split()])\nlr, beta, k = input().split()\nlr, beta, k = float(lr), float(beta), int(k)\nw = start.copy()\nfor step in range(k):\n    w = w - lr * 2 * c * w\nsgd = float((c * w ** 2).sum())\nw = start.copy()\nv = np.zeros_like(w)\nfor step in range(k):\n    v = beta * v + 2 * c * w\n    w = w - lr * v\nmom = float((c * w ** 2).sum())\nprint(f\"sgd {sgd:.4f}\")\nprint(f\"momentum {mom:.4f}\")\nprint(\"momentum wins\" if mom < sgd else \"sgd wins\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nc = np.array([float(v) for v in input().split()])\nstart = np.array([float(v) for v in input().split()])\nlr, beta, k = input().split()\nlr, beta, k = float(lr), float(beta), int(k)\n# run SGD and momentum from the same start, then compare the losses\nsgd = float((c * start ** 2).sum())\nmom = sgd\nprint(f\"sgd {sgd:.4f}\")\nprint(f\"momentum {mom:.4f}\")\nprint(\"momentum wins\" if mom < sgd else \"sgd wins\")\n"
+   },
+   "mistake": {
+    "text": "Running momentum from where SGD stopped.",
+    "why": "Both runs must begin at the same start; use start.copy() before each run."
+   }
+  },
+  {
+   "id": "dl-7-1-q8",
+   "display": "7.1.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Adam's bias correction",
+   "prompt": "The first line is b1; the second line is the gradients of one weight, one per step. m starts at 0 and after each gradient becomes m = b1 * m + (1 - b1) * g; the corrected value is m_hat = m / (1 - b1 ** t), with t = 1 for the first gradient. Print one line per step: t, m and m_hat, the two numbers with exactly 4 decimals, like 1 0.2000 2.0000.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.0001,
+   "tests": [
+    {
+     "in": "0.9\n2 2 2 2\n",
+     "out": "1 0.2000 2.0000\n2 0.3800 2.0000\n3 0.5420 2.0000\n4 0.6878 2.0000"
+    },
+    {
+     "in": "0.5\n4 0 -2\n",
+     "out": "1 2.0000 4.0000\n2 1.0000 1.3333\n3 -0.5000 -0.5714"
+    },
+    {
+     "in": "0.95\n2.6 0.8 -2.8 -3.6 -2.2 -4.7\n",
+     "out": "1 0.1300 2.6000\n2 0.1635 1.6769\n3 0.0153 0.1074\n4 -0.1654 -0.8919\n5 -0.2672 -1.1810\n6 -0.4888 -1.8452"
+    },
+    {
+     "in": "0.8\n-0.8 2.7 -1.7 -3 0.1\n",
+     "out": "1 -0.1600 -0.8000\n2 0.4120 1.1444\n3 -0.0104 -0.0213\n4 -0.6083 -1.0304\n5 -0.4667 -0.6941"
+    },
+    {
+     "in": "0.5\n-2.8 -3.4 -2.6 4.2\n",
+     "out": "1 -1.4000 -2.8000\n2 -2.4000 -3.2000\n3 -2.5000 -2.8571\n4 0.8500 0.9067"
+    },
+    {
+     "in": "0.95\n-4.8 4.7 -2.7 -3.9 -0.9\n",
+     "out": "1 -0.2400 -4.8000\n2 0.0070 0.0718\n3 -0.1284 -0.8999\n4 -0.3169 -1.7086\n5 -0.3461 -1.5299"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "m starts at 0, so it is too small at first; dividing by 1 - b1 ** t fixes that: 1 0.2000 2.0000; 2 0.3800 2.0000; 3 0.5420 2.0000; 4 0.6878 2.0000. With equal gradients of 2, m_hat is exactly 2 at every step."
+    },
+    {
+     "test": 1,
+     "why": "m starts at 0, so it is too small at first; dividing by 1 - b1 ** t fixes that: 1 2.0000 4.0000; 2 1.0000 1.3333; 3 -0.5000 -0.5714."
+    },
+    {
+     "test": 2,
+     "why": "m starts at 0, so it is too small at first; dividing by 1 - b1 ** t fixes that: 1 0.1300 2.6000; 2 0.1635 1.6769; 3 0.0153 0.1074; 4 -0.1654 -0.8919; 5 -0.2672 -1.1810; 6 -0.4888 -1.8452."
+    }
+   ],
+   "hints": {
+    "idea": "m starts at 0, so early on it is pulled towards 0. Dividing by 1 - b1 ** t undoes that pull.",
+    "approach": "enumerate(grads, start=1) gives t from 1 together with each gradient.",
+    "outline": "m = 0; for t, g in enumerate(grads, start=1): m = ...; m_hat = m / (1 - b1 ** t); print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read b1 and the gradients.",
+     "Set m = 0 before the loop.",
+     "For each t and g: m = b1 * m + (1 - b1) * g.",
+     "m_hat = m / (1 - b1 ** t); print t, m and m_hat with 4 decimals."
+    ],
+    "why": "Without the correction Adam's first steps use an m that is only 10 percent of the gradient. The correction matters most at the start; after many steps 1 - b1 ** t is almost 1 and m_hat is close to m. Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nb1 = float(input())\ngrads = [float(v) for v in input().split()]\nm = 0.0\nfor t, g in enumerate(grads, start=1):\n    m = b1 * m + (1 - b1) * g\n    m_hat = m / (1 - b1 ** t)\n    print(t, f\"{m:.4f}\", f\"{m_hat:.4f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nb1 = float(input())\ngrads = [float(v) for v in input().split()]\nm = 0.0\nfor t, g in enumerate(grads, start=1):\n    m = b1 * m + (1 - b1) * g\n    m_hat = m          # correct the bias with t\n    print(t, f\"{m:.4f}\", f\"{m_hat:.4f}\")\n"
+   },
+   "mistake": {
+    "text": "Dividing by 1 - b1 instead of 1 - b1 ** t at every step.",
+    "why": "The correction changes with t: it is 1 - b1 ** t, which grows towards 1."
+   }
+  },
+  {
+   "id": "dl-7-1-q9",
+   "display": "7.1.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Adam vs SGD on flat prices",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Use x = area_sqft / 1000 and y = price_lakh / 100. The model is y = w * x + b with w = b = 0 at the start; the loss is the MSE, with gradients dw = 2 * mean((w * x + b - y) * x) and db = 2 * mean(w * x + b - y).\nThe input line is lr_sgd, lr_adam and epochs. Train epochs full-batch steps with SGD (lr_sgd), then again from 0 with Adam (lr_adam, b1 0.9, b2 0.999, eps 1e-8, t from 1). Print sgd <r> and adam <r>, where r is the RMSE in lakh, sqrt(MSE) * 100, with exactly 2 decimals; then adam is lower or sgd is lower.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1280,2,3,Lake View,73.1\n1560,4,0,Station Road,98.8\n1980,4,11,Kaveri Nagar,121.9\n1270,3,2,Mango Garden,77.2\n1590,3,16,Kaveri Nagar,90.8\n1160,3,11,Lake View,64.8\n760,2,1,Lake View,47.8\n1270,3,7,Mango Garden,73.8\n790,2,17,Mango Garden,40.6\n1730,3,17,Kaveri Nagar,105.2\n"
+   },
+   "tests": [
+    {
+     "in": "0.3 0.05 50\n",
+     "out": "sgd 4.09\nadam 9.31\nsgd is lower",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1280,2,3,Lake View,73.1\n1560,4,0,Station Road,98.8\n1980,4,11,Kaveri Nagar,121.9\n1270,3,2,Mango Garden,77.2\n1590,3,16,Kaveri Nagar,90.8\n1160,3,11,Lake View,64.8\n760,2,1,Lake View,47.8\n1270,3,7,Mango Garden,73.8\n790,2,17,Mango Garden,40.6\n1730,3,17,Kaveri Nagar,105.2\n"
+     }
+    },
+    {
+     "in": "0.1 0.1 50\n",
+     "out": "sgd 7.44\nadam 6.95\nadam is lower",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n830,1,18,Mango Garden,39.1\n1830,3,6,Station Road,110.5\n1400,3,8,Mango Garden,87.7\n600,1,1,Lake View,37.3\n1530,3,25,Kaveri Nagar,86.3\n1380,3,13,Station Road,75.3\n1520,3,24,Kaveri Nagar,82.7\n1130,3,17,Station Road,61.1\n"
+     }
+    },
+    {
+     "in": "0.05 0.1 50\n",
+     "out": "sgd 10.06\nadam 8.16\nadam is lower",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n640,2,11,Lake View,34.5\n1980,4,23,Mango Garden,112.7\n920,2,21,Mango Garden,52.7\n1680,3,17,Lake View,90.3\n900,1,21,Station Road,34.5\n1500,3,3,Mango Garden,92.6\n1180,2,1,Mango Garden,73.8\n1930,4,16,Mango Garden,108.9\n"
+     }
+    },
+    {
+     "in": "0.3 0.01 20\n",
+     "out": "sgd 68.08\nadam 39.12\nadam is lower",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1610,3,17,Mango Garden,92.6\n1890,4,13,Station Road,109.2\n820,2,6,Station Road,42.3\n1560,3,25,Kaveri Nagar,81.8\n1880,3,19,Lake View,98.8\n1160,2,0,Kaveri Nagar,76.9\n"
+     }
+    },
+    {
+     "in": "0.3 0.02 10\n",
+     "out": "sgd 111.64\nadam 43.56\nadam is lower",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1490,3,3,Lake View,92.2\n1800,4,2,Lake View,112.4\n1710,3,5,Station Road,96.6\n700,1,12,Lake View,42.4\n1830,4,16,Kaveri Nagar,103.8\n1570,4,23,Station Road,83.6\n1520,3,2,Mango Garden,101.3\n1480,3,16,Lake View,88.5\n"
+     }
+    },
+    {
+     "in": "0.3 0.05 20\n",
+     "out": "sgd 50.55\nadam 18.01\nadam is lower",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1630,3,25,Lake View,90.5\n1730,4,14,Mango Garden,98.5\n1780,3,7,Lake View,107.1\n1930,4,15,Kaveri Nagar,111.1\n790,2,17,Kaveri Nagar,49.4\n950,1,12,Kaveri Nagar,51.1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Both start at w = b = 0 and take 50 full-batch steps (lr 0.3 for SGD, 0.05 for Adam). The RMSE in lakh after training: sgd 4.09, adam 9.31, sgd is lower."
+    },
+    {
+     "test": 1,
+     "why": "Both start at w = b = 0 and take 50 full-batch steps (lr 0.1 for SGD, 0.1 for Adam). The RMSE in lakh after training: sgd 7.44, adam 6.95, adam is lower."
+    },
+    {
+     "test": 2,
+     "why": "Both start at w = b = 0 and take 50 full-batch steps (lr 0.05 for SGD, 0.1 for Adam). The RMSE in lakh after training: sgd 10.06, adam 8.16, adam is lower."
+    }
+   ],
+   "hints": {
+    "idea": "Keep w and b in one numpy array p so one function returns both gradients and the Adam lines work on both.",
+    "approach": "Write grads(p) and rmse_lakh(p) once and use them for both runs.",
+    "outline": "Read the CSV; scale x and y; SGD loop; rmse; reset p, m, v; Adam loop with t; rmse; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv and make x and y with the scaling.",
+     "grads(p) returns [dw, db] for p = [w, b].",
+     "SGD: p = zeros; epochs times p = p - lr_sgd * grads(p).",
+     "Adam: p, m, v = zeros; for t from 1: the Adam update with bias correction.",
+     "Print each RMSE in lakh with 2 decimals and which is lower."
+    ],
+    "why": "Same model, same data, same number of steps: only the optimiser changes, as in PyTorch where only the torch.optim line changes. Which one wins depends on the learning rates and the steps, so we measure. Time O(epochs * n)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\nx = flats[\"area_sqft\"].to_numpy() / 1000\ny = flats[\"price_lakh\"].to_numpy() / 100\nlr_sgd, lr_adam, epochs = input().split()\nlr_sgd, lr_adam, epochs = float(lr_sgd), float(lr_adam), int(epochs)\n\n\ndef grads(p):\n    err = p[0] * x + p[1] - y\n    return np.array([2 * np.mean(err * x), 2 * np.mean(err)])\n\n\ndef rmse_lakh(p):\n    return np.sqrt(np.mean((p[0] * x + p[1] - y) ** 2)) * 100\n\n\np = np.zeros(2)\nfor epoch in range(epochs):\n    p = p - lr_sgd * grads(p)\nsgd = rmse_lakh(p)\n\np, m, v = np.zeros(2), np.zeros(2), np.zeros(2)\nfor t in range(1, epochs + 1):\n    g = grads(p)\n    m = 0.9 * m + 0.1 * g\n    v = 0.999 * v + 0.001 * g ** 2\n    p = p - lr_adam * (m / (1 - 0.9 ** t)) / (np.sqrt(v / (1 - 0.999 ** t)) + 1e-8)\nadam = rmse_lakh(p)\nprint(f\"sgd {sgd:.2f}\")\nprint(f\"adam {adam:.2f}\")\nprint(\"adam is lower\" if adam < sgd else \"sgd is lower\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\nx = flats[\"area_sqft\"].to_numpy() / 1000\ny = flats[\"price_lakh\"].to_numpy() / 100\nlr_sgd, lr_adam, epochs = input().split()\nlr_sgd, lr_adam, epochs = float(lr_sgd), float(lr_adam), int(epochs)\n# train price = w * x + b from w = b = 0 with SGD, then again with Adam\nsgd = np.sqrt(np.mean(y ** 2)) * 100\nadam = sgd\nprint(f\"sgd {sgd:.2f}\")\nprint(f\"adam {adam:.2f}\")\nprint(\"adam is lower\" if adam < sgd else \"sgd is lower\")\n"
+   },
+   "mistake": {
+    "text": "Forgetting to undo the scaling, so the RMSE is in hundreds of lakh.",
+    "why": "y was divided by 100, so multiply sqrt(MSE) by 100 to report lakh."
+   }
+  },
+  {
+   "id": "dl-7-1-q10",
+   "display": "7.1.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Steps to reach a target loss",
+   "prompt": "power.csv has the columns time, demand_mw, temp_c and holiday (one row per hour). Use x = (temp_c - 30) / 5 and y = demand_mw / 100, the model y = w * x + b from w = b = 0 and the MSE loss (dw = 2 * mean(err * x), db = 2 * mean(err), err = w * x + b - y).\nThe input line is lr, beta, target and max_steps. For each rule in the order sgd, momentum (v = beta * v + g, w = w - lr * v), adam (b1 0.9, b2 0.999, eps 1e-8, t from 1), all with the same lr: train from 0 and count the full-batch steps until the MSE after a step is below target. Print <rule> <steps>, or <rule> never if it is not below target within max_steps.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "files": {
+    "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-02 12:00,62.6,31.2,0\n2025-06-02 13:00,61.5,32.2,0\n2025-06-02 14:00,61.1,34.6,0\n2025-06-02 15:00,63.5,33.8,0\n2025-06-02 16:00,60.9,33.3,0\n2025-06-02 17:00,57.3,33.4,0\n2025-06-02 18:00,59.2,32.2,0\n2025-06-02 19:00,55.8,30.3,0\n2025-06-02 20:00,54.3,29.6,0\n2025-06-02 21:00,48.3,28.0,0\n2025-06-02 22:00,44.3,25.0,0\n2025-06-02 23:00,32.0,24.5,0\n"
+   },
+   "tests": [
+    {
+     "in": "0.01 0.9 0.005 100\n",
+     "out": "sgd never\nmomentum 13\nadam 66",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-02 12:00,62.6,31.2,0\n2025-06-02 13:00,61.5,32.2,0\n2025-06-02 14:00,61.1,34.6,0\n2025-06-02 15:00,63.5,33.8,0\n2025-06-02 16:00,60.9,33.3,0\n2025-06-02 17:00,57.3,33.4,0\n2025-06-02 18:00,59.2,32.2,0\n2025-06-02 19:00,55.8,30.3,0\n2025-06-02 20:00,54.3,29.6,0\n2025-06-02 21:00,48.3,28.0,0\n2025-06-02 22:00,44.3,25.0,0\n2025-06-02 23:00,32.0,24.5,0\n"
+     }
+    },
+    {
+     "in": "0.02 0.8 0.005 150\n",
+     "out": "sgd 87\nmomentum 17\nadam 31",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-02 14:00,62.4,33.8,0\n2025-06-02 15:00,59.1,33.6,0\n2025-06-02 16:00,61.1,34.4,0\n2025-06-02 17:00,57.0,32.1,0\n2025-06-02 18:00,62.5,32.4,0\n2025-06-02 19:00,58.4,30.8,0\n2025-06-02 20:00,48.4,28.1,0\n2025-06-02 21:00,48.1,26.5,0\n2025-06-02 22:00,40.7,25.3,0\n2025-06-02 23:00,30.9,23.7,0\n2025-06-03 00:00,29.2,21.4,0\n2025-06-03 01:00,26.8,21.2,0\n2025-06-03 02:00,28.3,20.9,0\n2025-06-03 03:00,29.4,20.6,0\n2025-06-03 04:00,27.5,19.5,0\n2025-06-03 05:00,35.2,20.6,0\n2025-06-03 06:00,40.4,23.0,0\n2025-06-03 07:00,42.1,22.9,0\n2025-06-03 08:00,45.0,24.8,0\n2025-06-03 09:00,51.6,27.2,0\n2025-06-03 10:00,54.4,28.1,0\n2025-06-03 11:00,59.4,30.8,0\n2025-06-03 12:00,62.6,32.8,0\n"
+     }
+    },
+    {
+     "in": "0.05 0.9 0.005 100\n",
+     "out": "sgd 34\nmomentum 31\nadam 12",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-02 18:00,60.3,31.1,0\n2025-06-02 19:00,57.8,30.3,0\n2025-06-02 20:00,49.8,28.2,0\n2025-06-02 21:00,46.8,26.5,0\n2025-06-02 22:00,40.9,24.9,0\n2025-06-02 23:00,30.7,24.3,0\n2025-06-03 00:00,30.0,21.5,0\n2025-06-03 01:00,27.1,21.9,0\n2025-06-03 02:00,29.0,19.5,0\n2025-06-03 03:00,29.1,19.6,0\n2025-06-03 04:00,30.8,19.5,0\n2025-06-03 05:00,31.2,20.8,0\n2025-06-03 06:00,38.0,22.4,0\n2025-06-03 07:00,40.0,24.0,0\n2025-06-03 08:00,45.5,24.2,0\n2025-06-03 09:00,49.8,27.2,0\n2025-06-03 10:00,54.2,28.6,0\n2025-06-03 11:00,59.2,31.3,0\n2025-06-03 12:00,60.5,32.1,0\n2025-06-03 13:00,63.5,33.5,0\n2025-06-03 14:00,62.7,34.7,0\n2025-06-03 15:00,60.4,34.7,0\n2025-06-03 16:00,59.9,33.1,0\n"
+     }
+    },
+    {
+     "in": "0.02 0.8 0.005 60\n",
+     "out": "sgd never\nmomentum 18\nadam 31",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-02 16:00,58.7,32.8,0\n2025-06-02 17:00,55.5,33.6,0\n2025-06-02 18:00,61.9,32.1,0\n2025-06-02 19:00,57.7,29.7,0\n2025-06-02 20:00,50.1,28.3,0\n2025-06-02 21:00,46.2,27.0,0\n2025-06-02 22:00,41.5,25.0,0\n2025-06-02 23:00,32.4,23.1,0\n2025-06-03 00:00,26.3,21.4,0\n2025-06-03 01:00,27.8,21.5,0\n2025-06-03 02:00,26.2,19.6,0\n2025-06-03 03:00,29.0,20.7,0\n2025-06-03 04:00,31.1,20.8,0\n"
+     }
+    },
+    {
+     "in": "0.05 0.9 0.003 100\n",
+     "out": "sgd 36\nmomentum 31\nadam 12",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-02 09:00,49.4,27.5,0\n2025-06-02 10:00,57.2,28.5,0\n2025-06-02 11:00,56.2,30.2,0\n2025-06-02 12:00,62.9,32.5,0\n2025-06-02 13:00,61.5,32.6,0\n2025-06-02 14:00,64.7,34.4,0\n2025-06-02 15:00,59.0,33.6,0\n2025-06-02 16:00,58.9,34.6,0\n2025-06-02 17:00,56.0,33.0,0\n2025-06-02 18:00,60.2,32.9,0\n2025-06-02 19:00,54.6,30.0,0\n2025-06-02 20:00,52.8,28.9,0\n2025-06-02 21:00,46.2,27.1,0\n2025-06-02 22:00,41.7,24.9,0\n2025-06-02 23:00,32.3,24.2,0\n2025-06-03 00:00,26.4,21.7,0\n2025-06-03 01:00,29.7,20.6,0\n2025-06-03 02:00,24.1,19.3,0\n2025-06-03 03:00,27.9,19.4,0\n2025-06-03 04:00,31.8,19.7,0\n2025-06-03 05:00,35.5,21.3,0\n2025-06-03 06:00,38.3,21.4,0\n"
+     }
+    },
+    {
+     "in": "0.1 0.8 0.01 150\n",
+     "out": "sgd 9\nmomentum 3\nadam 5",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-02 06:00,35.1,21.4,0\n2025-06-02 07:00,39.3,22.6,0\n2025-06-02 08:00,46.6,26.0,0\n2025-06-02 09:00,52.0,27.9,0\n2025-06-02 10:00,54.3,29.4,0\n2025-06-02 11:00,56.6,30.2,0\n2025-06-02 12:00,59.6,32.8,0\n2025-06-02 13:00,60.3,32.5,0\n2025-06-02 14:00,64.2,33.5,0\n2025-06-02 15:00,59.7,33.6,0\n2025-06-02 16:00,59.9,34.7,0\n2025-06-02 17:00,55.7,32.9,0\n2025-06-02 18:00,58.8,31.3,0\n2025-06-02 19:00,55.3,29.8,0\n2025-06-02 20:00,50.2,29.0,0\n2025-06-02 21:00,48.3,27.2,0\n2025-06-02 22:00,45.5,25.7,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "x = (temp_c - 30) / 5 and y = demand_mw / 100; each rule starts at w = b = 0 and counts full-batch steps until the MSE is below 0.005: sgd never, momentum 13, adam 66."
+    },
+    {
+     "test": 1,
+     "why": "x = (temp_c - 30) / 5 and y = demand_mw / 100; each rule starts at w = b = 0 and counts full-batch steps until the MSE is below 0.005: sgd 87, momentum 17, adam 31."
+    },
+    {
+     "test": 2,
+     "why": "x = (temp_c - 30) / 5 and y = demand_mw / 100; each rule starts at w = b = 0 and counts full-batch steps until the MSE is below 0.005: sgd 34, momentum 31, adam 12."
+    }
+   ],
+   "hints": {
+    "idea": "Write one function that trains with a given rule and returns the step count or never.",
+    "approach": "Check the MSE after every update and return as soon as it is below target.",
+    "outline": "def steps_needed(rule): p, v, m, s = zeros; for t in 1..max_steps: g; update by rule; if mse(p) < target: return t; return never."
+   },
+   "tutorial": {
+    "steps": [
+     "Read power.csv and make x and y.",
+     "Write grads(p) and mse(p).",
+     "steps_needed(rule): fresh zeros for p, v, m and s, then the loop with the rule's update.",
+     "After each update check mse(p) < target and return the step number.",
+     "Print each rule with its count or never."
+    ],
+    "why": "Steps to a target loss is how teams compare optimisers in practice: the faster one saves training time and money on a GPU. The answer depends on lr, so the same three rules can finish in a different order with another lr. Time O(max_steps * n)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\npower = pd.read_csv(\"power.csv\")\nx = (power[\"temp_c\"].to_numpy() - 30) / 5\ny = power[\"demand_mw\"].to_numpy() / 100\nlr, beta, target, max_steps = input().split()\nlr, beta, target, max_steps = float(lr), float(beta), float(target), int(max_steps)\n\n\ndef grads(p):\n    err = p[0] * x + p[1] - y\n    return np.array([2 * np.mean(err * x), 2 * np.mean(err)])\n\n\ndef mse(p):\n    return np.mean((p[0] * x + p[1] - y) ** 2)\n\n\ndef steps_needed(rule):\n    p, v, m, s = np.zeros(2), np.zeros(2), np.zeros(2), np.zeros(2)\n    for t in range(1, max_steps + 1):\n        g = grads(p)\n        if rule == \"sgd\":\n            p = p - lr * g\n        elif rule == \"momentum\":\n            v = beta * v + g\n            p = p - lr * v\n        else:\n            m = 0.9 * m + 0.1 * g\n            s = 0.999 * s + 0.001 * g ** 2\n            p = p - lr * (m / (1 - 0.9 ** t)) / (np.sqrt(s / (1 - 0.999 ** t)) + 1e-8)\n        if mse(p) < target:\n            return str(t)\n    return \"never\"\n\n\nfor rule in [\"sgd\", \"momentum\", \"adam\"]:\n    print(rule, steps_needed(rule))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\npower = pd.read_csv(\"power.csv\")\nx = (power[\"temp_c\"].to_numpy() - 30) / 5\ny = power[\"demand_mw\"].to_numpy() / 100\nlr, beta, target, max_steps = input().split()\nlr, beta, target, max_steps = float(lr), float(beta), float(target), int(max_steps)\n# for each rule: train from w = b = 0, count the steps until the MSE is below target\nfor rule in [\"sgd\", \"momentum\", \"adam\"]:\n    print(rule, \"never\")\n"
+   },
+   "mistake": {
+    "text": "Sharing p (or the velocity) between the three rules.",
+    "why": "Each rule must start fresh from zeros, or it gets a head start from the rule before it."
+   }
+  },
+  {
+   "id": "dl-7-1-q11",
+   "display": "Assignment 7.1",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "A small network trained with Adam",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Inputs X = [area_sqft / 1000, bedrooms / 4, age_years / 25], target y = price_lakh / 100 (one column). The input line is h, lr and epochs.\nBuild a network 3 to h to 1 with ReLU in the hidden layer: rng = np.random.default_rng(0), W1 = rng.normal(0, 0.5, (3, h)), b1 = zeros(h), W2 = rng.normal(0, 0.5, (h, 1)), b2 = zeros(1), made in that order. Loss: MSE. Train epochs full-batch steps with backprop (4.3; dout = 2 * (out - y) / n) and an Adam step for each of W1, b1, W2, b2 (b1 0.9, b2 0.999, eps 1e-8, t from 1). Print start rmse <r> before training and end rmse <r> after, r = sqrt(MSE) * 100 in lakh with exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1840,4,13,Mango Garden,106.1\n1230,2,8,Station Road,69.5\n980,2,1,Station Road,52.3\n1700,4,4,Lake View,105.6\n1080,2,11,Kaveri Nagar,68.6\n1720,4,5,Station Road,100.2\n1330,3,14,Lake View,73.0\n940,2,9,Mango Garden,62.1\n630,2,16,Station Road,27.6\n1150,3,13,Kaveri Nagar,68.3\n"
+   },
+   "tests": [
+    {
+     "in": "6 0.05 300\n",
+     "out": "start rmse 58.62\nend rmse 4.75",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1840,4,13,Mango Garden,106.1\n1230,2,8,Station Road,69.5\n980,2,1,Station Road,52.3\n1700,4,4,Lake View,105.6\n1080,2,11,Kaveri Nagar,68.6\n1720,4,5,Station Road,100.2\n1330,3,14,Lake View,73.0\n940,2,9,Mango Garden,62.1\n630,2,16,Station Road,27.6\n1150,3,13,Kaveri Nagar,68.3\n"
+     }
+    },
+    {
+     "in": "6 0.02 100\n",
+     "out": "start rmse 63.89\nend rmse 4.11",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n700,1,12,Mango Garden,37.6\n1770,3,19,Station Road,94.5\n1090,3,15,Mango Garden,67.4\n1860,4,7,Mango Garden,110.6\n1010,2,0,Kaveri Nagar,71.1\n710,2,14,Mango Garden,46.5\n1740,4,23,Lake View,95.8\n1520,4,19,Mango Garden,87.8\n"
+     }
+    },
+    {
+     "in": "8 0.01 200\n",
+     "out": "start rmse 139.82\nend rmse 5.91",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1850,4,0,Kaveri Nagar,117.0\n1830,4,2,Station Road,113.6\n1600,4,6,Mango Garden,105.6\n920,2,18,Station Road,48.8\n1970,4,3,Lake View,122.0\n600,1,2,Mango Garden,43.1\n1530,3,7,Station Road,84.2\n1760,4,0,Mango Garden,111.0\n"
+     }
+    },
+    {
+     "in": "4 0.05 300\n",
+     "out": "start rmse 149.53\nend rmse 23.45",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n700,2,15,Kaveri Nagar,39.3\n1360,3,5,Station Road,74.1\n1040,2,24,Kaveri Nagar,50.1\n1870,4,15,Mango Garden,108.6\n1810,4,21,Kaveri Nagar,108.2\n1370,3,8,Kaveri Nagar,81.6\n1490,3,3,Mango Garden,93.8\n1270,3,3,Mango Garden,76.0\n"
+     }
+    },
+    {
+     "in": "5 0.01 200\n",
+     "out": "start rmse 97.98\nend rmse 11.30",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n600,1,15,Kaveri Nagar,32.1\n1950,4,4,Station Road,111.3\n1970,4,24,Station Road,98.6\n1790,4,17,Kaveri Nagar,103.6\n730,2,19,Station Road,38.1\n1300,2,14,Kaveri Nagar,79.6\n1500,4,3,Station Road,89.6\n1080,2,23,Lake View,53.0\n1240,2,14,Kaveri Nagar,73.8\n1560,3,13,Station Road,80.8\n1880,4,12,Mango Garden,112.8\n790,2,4,Lake View,48.0\n950,2,24,Mango Garden,49.2\n"
+     }
+    },
+    {
+     "in": "6 0.02 200\n",
+     "out": "start rmse 48.53\nend rmse 2.92",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1060,2,19,Lake View,53.4\n980,2,2,Mango Garden,68.0\n910,2,23,Kaveri Nagar,48.3\n1290,3,10,Station Road,73.0\n700,1,20,Lake View,33.4\n610,2,3,Mango Garden,44.2\n1020,2,0,Mango Garden,71.5\n1240,2,6,Kaveri Nagar,78.0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The rng with seed 0 gives the start weights for 6 hidden ReLU units; Adam with lr 0.05 for 300 epochs. RMSE in lakh before and after: start rmse 58.62, end rmse 4.75."
+    },
+    {
+     "test": 1,
+     "why": "The rng with seed 0 gives the start weights for 6 hidden ReLU units; Adam with lr 0.02 for 100 epochs. RMSE in lakh before and after: start rmse 63.89, end rmse 4.11."
+    },
+    {
+     "test": 2,
+     "why": "The rng with seed 0 gives the start weights for 8 hidden ReLU units; Adam with lr 0.01 for 200 epochs. RMSE in lakh before and after: start rmse 139.82, end rmse 5.91."
+    }
+   ],
+   "hints": {
+    "idea": "Each weight array has its own m and v of the same shape; one loop over the four arrays applies the Adam rule.",
+    "approach": "Backprop: dW2 = H.T @ dout, db2 = dout.sum(axis=0), dZ1 = (dout @ W2.T) * (Z1 > 0), dW1 = X.T @ dZ1, db1 = dZ1.sum(axis=0).",
+    "outline": "params = [W1, b1, W2, b2]; ms, vs = zeros_like; print start; for t: forward, backward, Adam for each k; print end."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the CSV, build X with np.column_stack and y as a column.",
+     "Make the rng and the four weight arrays in the order given.",
+     "Write a forward function that returns Z1, H and the output.",
+     "Each epoch: forward, the four gradients, then the Adam update for each array with its own m and v.",
+     "Print the RMSE in lakh before and after training."
+    ],
+    "why": "This is the training loop of 5.4 written by hand: forward, loss, backward, optimiser step. In PyTorch torch.optim.Adam(model.parameters()) keeps the m and v of every weight array for you. Time O(epochs * n * h)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nh, lr, epochs = input().split()\nh, lr, epochs = int(h), float(lr), int(epochs)\nflats = pd.read_csv(\"flats.csv\")\nX = np.column_stack([flats[\"area_sqft\"] / 1000, flats[\"bedrooms\"] / 4, flats[\"age_years\"] / 25])\ny = flats[\"price_lakh\"].to_numpy().reshape(-1, 1) / 100\nn = len(X)\n\nrng = np.random.default_rng(0)\nparams = [rng.normal(0, 0.5, (3, h)), np.zeros(h), rng.normal(0, 0.5, (h, 1)), np.zeros(1)]\nms = [np.zeros_like(p) for p in params]\nvs = [np.zeros_like(p) for p in params]\n\n\ndef forward(params):\n    W1, b1, W2, b2 = params\n    Z1 = X @ W1 + b1\n    H = np.maximum(0, Z1)\n    return Z1, H, H @ W2 + b2\n\n\ndef rmse_lakh(params):\n    return np.sqrt(np.mean((forward(params)[2] - y) ** 2)) * 100\n\n\nprint(f\"start rmse {rmse_lakh(params):.2f}\")\nfor t in range(1, epochs + 1):\n    W1, b1, W2, b2 = params\n    Z1, H, out = forward(params)\n    dout = 2 * (out - y) / n\n    dW2 = H.T @ dout\n    db2 = dout.sum(axis=0)\n    dZ1 = (dout @ W2.T) * (Z1 > 0)\n    dW1 = X.T @ dZ1\n    db1 = dZ1.sum(axis=0)\n    for k, g in enumerate([dW1, db1, dW2, db2]):\n        ms[k] = 0.9 * ms[k] + 0.1 * g\n        vs[k] = 0.999 * vs[k] + 0.001 * g ** 2\n        m_hat = ms[k] / (1 - 0.9 ** t)\n        v_hat = vs[k] / (1 - 0.999 ** t)\n        params[k] = params[k] - lr * m_hat / (np.sqrt(v_hat) + 1e-8)\nprint(f\"end rmse {rmse_lakh(params):.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nh, lr, epochs = input().split()\nh, lr, epochs = int(h), float(lr), int(epochs)\nflats = pd.read_csv(\"flats.csv\")\nX = np.column_stack([flats[\"area_sqft\"] / 1000, flats[\"bedrooms\"] / 4, flats[\"age_years\"] / 25])\ny = flats[\"price_lakh\"].to_numpy().reshape(-1, 1) / 100\nrng = np.random.default_rng(0)\nW1 = rng.normal(0, 0.5, (3, h))\nb1 = np.zeros(h)\nW2 = rng.normal(0, 0.5, (h, 1))\nb2 = np.zeros(1)\n# forward pass, backprop (4.3) and an Adam step for every weight, epochs times\nout = np.maximum(0, X @ W1 + b1) @ W2 + b2\nr = np.sqrt(np.mean((out - y) ** 2)) * 100\nprint(f\"start rmse {r:.2f}\")\nprint(f\"end rmse {r:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Using one m and one v for all four arrays.",
+    "why": "Every weight array needs its own m and v of its own shape; the shapes would not even match."
+   }
+  }
+ ]
+}

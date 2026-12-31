@@ -1,0 +1,933 @@
+{
+ "lesson": "dl-7-4",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Three stacks of 10 layers: with big starting weights the signal grows to a flood, with tiny ones it fades to nothing, with He weights it stays the same size at every layer."
+  },
+  "example": "Priya's 8-layer crop-photo network does not learn at all: every layer started with std 1, and by layer 8 the numbers are in the millions. With He weights it trains from the first epoch.",
+  "name": "Weight initialisation",
+  "definition": "Starting weights at random with a scale set by the number of inputs: Xavier sqrt(1 / n_in) for tanh, He sqrt(2 / n_in) for ReLU; biases at 0.",
+  "usedIn": "Every network before training: deep crop-photo CNNs, Telugu speech and text models, UPI fraud networks. PyTorch's layers set a sensible start by default."
+ },
+ "questions": [
+  {
+   "id": "dl-7-4-q1",
+   "display": "7.4.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Xavier and He scales",
+   "prompt": "One line gives the n_in of several layers (the number of inputs of each). For each print one line: n_in, then xavier <s> with s = sqrt(1 / n_in) and he <s> with s = sqrt(2 / n_in), each with exactly 4 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.0001,
+   "tests": [
+    {
+     "in": "64 32 100\n",
+     "out": "64 xavier 0.1250 he 0.1768\n32 xavier 0.1768 he 0.2500\n100 xavier 0.1000 he 0.1414"
+    },
+    {
+     "in": "50 784\n",
+     "out": "50 xavier 0.1414 he 0.2000\n784 xavier 0.0357 he 0.0505"
+    },
+    {
+     "in": "64 8 25 256\n",
+     "out": "64 xavier 0.1250 he 0.1768\n8 xavier 0.3536 he 0.5000\n25 xavier 0.2000 he 0.2828\n256 xavier 0.0625 he 0.0884"
+    },
+    {
+     "in": "10 16 25\n",
+     "out": "10 xavier 0.3162 he 0.4472\n16 xavier 0.2500 he 0.3536\n25 xavier 0.2000 he 0.2828"
+    },
+    {
+     "in": "48 512\n",
+     "out": "48 xavier 0.1443 he 0.2041\n512 xavier 0.0442 he 0.0625"
+    },
+    {
+     "in": "20 48 10 25\n",
+     "out": "20 xavier 0.2236 he 0.3162\n48 xavier 0.1443 he 0.2041\n10 xavier 0.3162 he 0.4472\n25 xavier 0.2000 he 0.2828"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "For each n_in: sqrt(1 / n_in) and sqrt(2 / n_in). 64 xavier 0.1250 he 0.1768; 32 xavier 0.1768 he 0.2500; 100 xavier 0.1000 he 0.1414."
+    },
+    {
+     "test": 1,
+     "why": "For each n_in: sqrt(1 / n_in) and sqrt(2 / n_in). 50 xavier 0.1414 he 0.2000; 784 xavier 0.0357 he 0.0505."
+    },
+    {
+     "test": 2,
+     "why": "For each n_in: sqrt(1 / n_in) and sqrt(2 / n_in). 64 xavier 0.1250 he 0.1768; 8 xavier 0.3536 he 0.5000; 25 xavier 0.2000 he 0.2828; 256 xavier 0.0625 he 0.0884."
+    }
+   ],
+   "hints": {
+    "idea": "Both are square roots: Xavier of 1 / n_in, He of 2 / n_in.",
+    "approach": "np.sqrt(1 / n_in) and np.sqrt(2 / n_in) in a loop.",
+    "outline": "for n_in in sizes: print(n_in, f\"xavier {np.sqrt(1 / n_in):.4f}\", f\"he {np.sqrt(2 / n_in):.4f}\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the sizes as ints.",
+     "For each n_in work out np.sqrt(1 / n_in) and np.sqrt(2 / n_in).",
+     "Print n_in and both values with 4 decimals."
+    ],
+    "why": "More inputs means a bigger sum in each unit, so each weight must be smaller: the scale falls like 1 / sqrt(n_in). He is sqrt(2) times Xavier because ReLU drops half the signal. Time O(k)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nsizes = [int(v) for v in input().split()]\nfor n_in in sizes:\n    print(n_in, f\"xavier {np.sqrt(1 / n_in):.4f}\", f\"he {np.sqrt(2 / n_in):.4f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nsizes = [int(v) for v in input().split()]\nfor n_in in sizes:\n    # Xavier: square root of 1 / n_in; He: square root of 2 / n_in\n    print(n_in, f\"xavier {1 / n_in:.4f}\", f\"he {2 / n_in:.4f}\")\n"
+   },
+   "mistake": {
+    "text": "Forgetting the square root.",
+    "why": "1 / n_in is the variance; the std that rng.normal takes is its square root."
+   }
+  },
+  {
+   "id": "dl-7-4-q2",
+   "display": "7.4.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "How many different units?",
+   "prompt": "The first line gives n_in and n_out; then n_in lines with the weight matrix W (n_in rows, n_out columns). Each column is one unit's weights. Print units <n_out> different <k>, where k is the number of different columns (two columns are the same when every number matches).",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "4 6\n0.38 -0.71 -0.51 0.81 -0.96 0.47\n-0.23 -0.41 -0.43 0.48 0.27 -0.61\n-0.04 0.04 -0.69 -0.4 -0.31 0.21\n0.21 -0.08 -0.6 -0.46 -0.62 -0.64\n",
+     "out": "units 6 different 6"
+    },
+    {
+     "in": "2 6\n-0.17 -0.69 -0.17 -0.17 -0.69 -0.17\n0.31 -0.66 0.31 0.31 -0.66 0.31\n",
+     "out": "units 6 different 2"
+    },
+    {
+     "in": "3 5\n0.08 -0.63 -0.46 0.38 0.45\n0.7 0.67 -0.29 0.51 -0.12\n-0.11 0.64 -0.62 0.2 0.88\n",
+     "out": "units 5 different 5"
+    },
+    {
+     "in": "4 5\n-0.97 -0.47 0.24 0.43 0.43\n-0.84 -0.91 -0.1 0.78 0.78\n-0.2 -0.81 0.12 0.43 0.43\n-0.04 -0.69 -0.97 -0.81 -0.81\n",
+     "out": "units 5 different 4"
+    },
+    {
+     "in": "4 4\n-0.57 -0.57 -0.57 -0.57\n-0.59 -0.59 -0.59 -0.59\n-0.36 -0.36 -0.36 -0.36\n-0.99 -0.99 -0.99 -0.99\n",
+     "out": "units 4 different 1"
+    },
+    {
+     "in": "4 6\n-0.88 -0.01 0.81 0.81 0.54 0.58\n-0.57 0.47 -0.48 -0.48 -0.62 0.51\n0.78 -0.24 -0.77 -0.77 -0.53 0.99\n0.66 -0.38 -0.79 -0.79 -0.2 0.98\n",
+     "out": "units 6 different 5"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each column of W is one unit's weights; columns that are equal are the same unit. units 6 different 6."
+    },
+    {
+     "test": 1,
+     "why": "Each column of W is one unit's weights; columns that are equal are the same unit. units 6 different 2."
+    },
+    {
+     "test": 2,
+     "why": "Each column of W is one unit's weights; columns that are equal are the same unit. units 5 different 5."
+    }
+   ],
+   "hints": {
+    "idea": "np.unique with axis=1 keeps one copy of each different column.",
+    "approach": "np.unique(np.round(W, 6), axis=1).shape[1] counts them (rounding guards against tiny float differences).",
+    "outline": "Read W; k = np.unique(np.round(W, 6), axis=1).shape[1]; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n_in, n_out and the n_in rows into W.",
+     "Round W to 6 decimals.",
+     "np.unique(..., axis=1) keeps the different columns.",
+     "Print n_out and the number of different columns."
+    ],
+    "why": "Counting different units after training shows whether symmetry was broken: if all columns are equal, a layer of 100 units works like one unit. Time O(n_in * n_out log n_out)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn_in, n_out = map(int, input().split())\nW = np.array([[float(v) for v in input().split()] for _ in range(n_in)])\nunits = np.unique(np.round(W, 6), axis=1).shape[1]\nprint(\"units\", n_out, \"different\", units)\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn_in, n_out = map(int, input().split())\nW = np.array([[float(v) for v in input().split()] for _ in range(n_in)])\n# a unit is a column of W; count the different columns\nprint(\"units\", n_out, \"different\", n_out)\n"
+   },
+   "mistake": {
+    "text": "Using np.unique without axis, which counts different numbers, not columns.",
+    "why": "Pass axis=1 so whole columns are compared."
+   }
+  },
+  {
+   "id": "dl-7-4-q3",
+   "display": "7.4.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Seeded He weights",
+   "prompt": "One line gives n_in and n_out. Make rng = np.random.default_rng(0) and W = rng.normal(0, sqrt(2 / n_in), (n_in, n_out)) (He). Print three lines: shape <n_in> <n_out>; std <s>, the sample std of all of W (W.std()) with 4 decimals; and the first row of W, each number with 4 decimals, separated by spaces.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.0001,
+   "tests": [
+    {
+     "in": "100 4\n",
+     "out": "shape 100 4\nstd 0.1407\n0.0178 -0.0187 0.0906 0.0148"
+    },
+    {
+     "in": "64 5\n",
+     "out": "shape 64 5\nstd 0.1806\n0.0222 -0.0234 0.1132 0.0185 -0.0947"
+    },
+    {
+     "in": "163 2\n",
+     "out": "shape 163 2\nstd 0.1125\n0.0139 -0.0146"
+    },
+    {
+     "in": "101 3\n",
+     "out": "shape 101 3\nstd 0.1430\n0.0177 -0.0186 0.0901"
+    },
+    {
+     "in": "75 8\n",
+     "out": "shape 75 8\nstd 0.1628\n0.0205 -0.0216 0.1046 0.0171 -0.0875 0.0590 0.2129 0.1547"
+    },
+    {
+     "in": "132 2\n",
+     "out": "shape 132 2\nstd 0.1246\n0.0155 -0.0163"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "He std is sqrt(2 / 100) = 0.1414; the sample std of the drawn weights is close to it: std 0.1407. First row: 0.0178 -0.0187 0.0906 0.0148."
+    },
+    {
+     "test": 1,
+     "why": "He std is sqrt(2 / 64) = 0.1768; the sample std of the drawn weights is close to it: std 0.1806. First row: 0.0222 -0.0234 0.1132 0.0185 -0.0947."
+    },
+    {
+     "test": 2,
+     "why": "He std is sqrt(2 / 163) = 0.1108; the sample std of the drawn weights is close to it: std 0.1125. First row: 0.0139 -0.0146."
+    }
+   ],
+   "hints": {
+    "idea": "rng.normal(mean, std, shape) draws a whole matrix at once.",
+    "approach": "The second argument is np.sqrt(2 / n_in); the seed makes the numbers the same every run.",
+    "outline": "rng; W = rng.normal(0, np.sqrt(2 / n_in), (n_in, n_out)); print shape, W.std(), W[0]."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n_in and n_out.",
+     "rng = np.random.default_rng(0).",
+     "W = rng.normal(0, np.sqrt(2 / n_in), (n_in, n_out)).",
+     "Print the shape, W.std() and the first row with 4 decimals."
+    ],
+    "why": "A seed makes the random start repeatable, so you and a teammate get the same network and the same results. The sample std is close to the target, closer for bigger matrices. Time O(n_in * n_out)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn_in, n_out = map(int, input().split())\nrng = np.random.default_rng(0)\nW = rng.normal(0, np.sqrt(2 / n_in), (n_in, n_out))\nprint(\"shape\", W.shape[0], W.shape[1])\nprint(f\"std {W.std():.4f}\")\nprint(\" \".join(f\"{v:.4f}\" for v in W[0]))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn_in, n_out = map(int, input().split())\nrng = np.random.default_rng(0)\nW = np.zeros((n_in, n_out))       # He: normal with std sqrt(2 / n_in)\nprint(\"shape\", W.shape[0], W.shape[1])\nprint(f\"std {W.std():.4f}\")\nprint(\" \".join(f\"{v:.4f}\" for v in W[0]))\n"
+   },
+   "mistake": {
+    "text": "Making the weights with shape (n_out, n_in).",
+    "why": "In this course a layer is X @ W, so W is (n_in, n_out). PyTorch stores the other way round, but that is only how it keeps it."
+   }
+  },
+  {
+   "id": "dl-7-4-q4",
+   "display": "7.4.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Spread after one layer",
+   "prompt": "The first line gives n and d; then n rows of X (d numbers each); then h (units); then a list of rules (xavier, he or one). For each rule make a new rng = np.random.default_rng(0), W = rng.normal(0, std, (d, h)) with std sqrt(1 / d) for xavier, sqrt(2 / d) for he and 1 for one, and the ReLU output A = max(0, X @ W). Print <rule> <s>, the std of all of A with exactly 3 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "7 3\n-1.6 -0.4 0.8\n-1.3 1 0.9\n-0.1 0.2 -0.2\n0.9 0.4 0.9\n0.2 0.3 -0.5\n1.8 -1.9 -1.5\n0.3 -1.7 -1.3\n8\nhe one\n",
+     "out": "he 1.010\none 1.236"
+    },
+    {
+     "in": "5 5\n1.2 1.6 -1.4 -0.9 0.3\n1.2 2 1.2 0.8 0\n-0.2 -1.2 0.4 1 -0.1\n1.4 0.7 0.2 -1 1.6\n-1.6 1.7 1.2 -0.8 -1.5\n8\none xavier he\n",
+     "out": "one 0.929\nxavier 0.415\nhe 0.588"
+    },
+    {
+     "in": "5 4\n-0.2 -1.2 -1.6 0.9\n-0.4 1.2 -0.3 1.6\n-0.2 0 0.4 -0.3\n0 1.6 0.2 1.3\n-1.3 -0.8 -1.4 2\n8\nxavier he\n",
+     "out": "xavier 0.424\nhe 0.600"
+    },
+    {
+     "in": "6 6\n-1 1.7 -0.2 -0.8 -0.6 0.1\n0.8 0.5 0.4 -1.5 1.3 1.4\n-1.3 -1 -1.4 0.2 0.2 0.7\n0.8 1.7 -0.3 -0.7 1.1 -1.4\n0.3 -0.7 0.4 -1 -1.3 -0.4\n-0.9 0.8 1.2 -0.9 -1.5 -0.3\n8\none he xavier\n",
+     "out": "one 1.355\nhe 0.783\nxavier 0.553"
+    },
+    {
+     "in": "7 4\n-1.6 -1.9 -0.1 1\n0 -0.9 -1.9 -1.7\n-1.9 -1 -1.6 -1.8\n-1.4 -1.8 -1.1 -0.4\n1.7 1.2 1.1 -0.5\n0.8 0.4 0.4 1.1\n1.7 -0.5 -1 0.5\n3\nhe xavier\n",
+     "out": "he 0.433\nxavier 0.306"
+    },
+    {
+     "in": "5 4\n1.1 0 0 -0.6\n0.7 0.7 -1.5 -1.1\n-1 0.9 -1 1.2\n-0.6 -1.5 -0.7 -1.4\n0.5 -0.8 0 0.1\n5\nhe xavier one\n",
+     "out": "he 0.776\nxavier 0.549\none 1.097"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each rule draws W from a fresh seed-0 rng with its own std, then one ReLU layer: he 1.010; one 1.236. A bigger std gives a wider spread of outputs."
+    },
+    {
+     "test": 1,
+     "why": "Each rule draws W from a fresh seed-0 rng with its own std, then one ReLU layer: one 0.929; xavier 0.415; he 0.588. A bigger std gives a wider spread of outputs."
+    },
+    {
+     "test": 2,
+     "why": "Each rule draws W from a fresh seed-0 rng with its own std, then one ReLU layer: xavier 0.424; he 0.600. A bigger std gives a wider spread of outputs."
+    }
+   ],
+   "hints": {
+    "idea": "The std of the weights sets how widely the outputs spread.",
+    "approach": "A dict maps each rule to its std; a fresh rng per rule draws the same numbers scaled differently.",
+    "outline": "for rule in rules: rng; std; W; A = np.maximum(0, X @ W); print(rule, A.std())."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n, d, the rows of X, h and the rules.",
+     "For each rule make rng = np.random.default_rng(0) and pick the std.",
+     "W = rng.normal(0, std, (d, h)); A = np.maximum(0, X @ W).",
+     "Print the rule and A.std() with 3 decimals."
+    ],
+    "why": "With the same seed the three rules draw the same pattern scaled by their std, so the output spread is in proportion to it. Through many layers those factors multiply. Time O(n * d * h)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn, d = map(int, input().split())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\nh = int(input())\nrules = input().split()\nfor rule in rules:\n    rng = np.random.default_rng(0)\n    std = {\"xavier\": np.sqrt(1 / d), \"he\": np.sqrt(2 / d), \"one\": 1.0}[rule]\n    W = rng.normal(0, std, (d, h))\n    A = np.maximum(0, X @ W)\n    print(rule, f\"{A.std():.3f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn, d = map(int, input().split())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\nh = int(input())\nrules = input().split()\nfor rule in rules:\n    rng = np.random.default_rng(0)\n    # pick the std by the rule, draw W (d, h), one ReLU layer, print the std of its output\n    print(rule, f\"{X.std():.3f}\")\n"
+   },
+   "mistake": {
+    "text": "Making one rng for all the rules.",
+    "why": "Then each rule draws different numbers and you compare two changes at once; make a fresh seed-0 rng per rule."
+   }
+  },
+  {
+   "id": "dl-7-4-q5",
+   "display": "7.4.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Equal starts stay equal",
+   "prompt": "The first line has the rows of X separated by ; (each row d numbers); the second line y (one per row); the third h, start, lr and steps.\nMake a d to h to 1 network with tanh in the hidden layer and every weight equal to start: W1 = full((d, h), start), W2 = full((h, 1), start), b1, b2 zeros. Train steps full-batch SGD steps on the MSE (dout = 2 * (out - y) / n, dZ = (dout @ W2.T) * (1 - H ** 2)). Print W1 row by row (4 decimals, spaces), then different units <k>, the number of different columns of W1.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.0001,
+   "tests": [
+    {
+     "in": "0 0.54 0.34 ; 0.69 0.86 0.18 ; 0.94 0.31 0.14\n0.04 0.04 0.2\n2 0.3 0.5 7\n",
+     "out": "0.3007 0.3007\n0.2623 0.2623\n0.2946 0.2946\ndifferent units 1"
+    },
+    {
+     "in": "0.09 0.75 ; 0.8 0.09 ; 0.13 0.83 ; 0.71 0.06 ; 0.82 0.22\n0.16 0.57 0.08 0.4 0.21\n2 0.1 0.1 18\n",
+     "out": "0.1315 0.1315\n0.0900 0.0900\ndifferent units 1"
+    },
+    {
+     "in": "0.82 0.64 ; 0.45 0.32 ; 0.66 0.29 ; 0.23 0.69 ; 0.68 0.18\n0.16 0.93 0.37 0.53 0.08\n4 -0.2 0.5 22\n",
+     "out": "-0.0877 -0.0877 -0.0877 -0.0877\n-0.2215 -0.2215 -0.2215 -0.2215\ndifferent units 1"
+    },
+    {
+     "in": "0.39 0.92 ; 0.76 0.12 ; 0.58 0.46 ; 0.48 0.95 ; 0.66 0.2\n0.98 0.72 0.08 0.76 0.14\n4 0.1 0.1 10\n",
+     "out": "0.1213 0.1213 0.1213 0.1213\n0.1416 0.1416 0.1416 0.1416\ndifferent units 1"
+    },
+    {
+     "in": "0.01 0.05 0.79 ; 0.29 0.98 0.4 ; 0.93 0.96 0.16 ; 0.97 0.57 0.53\n0.6 0.95 0.8 0.18\n4 0.1 0.5 16\n",
+     "out": "-0.0220 -0.0220 -0.0220 -0.0220\n0.2186 0.2186 0.2186 0.2186\n0.0685 0.0685 0.0685 0.0685\ndifferent units 1"
+    },
+    {
+     "in": "0.84 0.83 0.91 ; 0.09 0.21 0.56 ; 0.11 0.92 0.8 ; 0.46 0.45 0.94\n0.25 0.65 0.52 0.92\n2 -0.2 0.1 10\n",
+     "out": "-0.2075 -0.2075\n-0.2180 -0.2180\n-0.2527 -0.2527\ndifferent units 1"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Every hidden unit starts at 0.3, so they all get the same gradient: each row of W1 holds one number repeated. different units 1."
+    },
+    {
+     "test": 1,
+     "why": "Every hidden unit starts at 0.1, so they all get the same gradient: each row of W1 holds one number repeated. different units 1."
+    },
+    {
+     "test": 2,
+     "why": "Every hidden unit starts at -0.2, so they all get the same gradient: each row of W1 holds one number repeated. different units 1."
+    }
+   ],
+   "hints": {
+    "idea": "Equal columns give equal outputs, equal gradients and so equal updates: they never split.",
+    "approach": "Write the training step of 4.3 with tanh; its slope is 1 - H ** 2.",
+    "outline": "W1, W2 full; b zeros; loop: H, out, dout, dW2, dZ, updates; print rows; np.unique(np.round(W1, 6), axis=1).shape[1]."
+   },
+   "tutorial": {
+    "steps": [
+     "Read X (split on ;), y as a column and h, start, lr, steps.",
+     "Make W1, W2 with np.full and b1, b2 with np.zeros.",
+     "Each step: forward with tanh, the gradients, the four updates.",
+     "Print each row of W1 with 4 decimals.",
+     "Print the number of different columns of W1."
+    ],
+    "why": "This is the symmetry problem by hand: however long you train, the units stay copies, so the layer acts like one unit. A random start is the only cure. Time O(steps * n * d * h)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nX = np.array([[float(v) for v in r.split()] for r in input().split(\";\")])\ny = np.array([float(v) for v in input().split()]).reshape(-1, 1)\nh, start, lr, steps = input().split()\nh, start, lr, steps = int(h), float(start), float(lr), int(steps)\nW1, b1 = np.full((X.shape[1], h), start), np.zeros(h)\nW2, b2 = np.full((h, 1), start), np.zeros(1)\nfor step in range(steps):\n    H = np.tanh(X @ W1 + b1)\n    out = H @ W2 + b2\n    dout = 2 * (out - y) / len(X)\n    dW2, db2 = H.T @ dout, dout.sum(axis=0)\n    dZ = (dout @ W2.T) * (1 - H ** 2)\n    W1, b1 = W1 - lr * X.T @ dZ, b1 - lr * dZ.sum(axis=0)\n    W2, b2 = W2 - lr * dW2, b2 - lr * db2\nfor row in W1:\n    print(\" \".join(f\"{v:.4f}\" for v in row))\nprint(\"different units\", np.unique(np.round(W1, 6), axis=1).shape[1])\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nX = np.array([[float(v) for v in r.split()] for r in input().split(\";\")])\ny = np.array([float(v) for v in input().split()]).reshape(-1, 1)\nh, start, lr, steps = input().split()\nh, start, lr, steps = int(h), float(start), float(lr), int(steps)\nW1, b1 = np.full((X.shape[1], h), start), np.zeros(h)\nW2, b2 = np.full((h, 1), start), np.zeros(1)\n# train steps full-batch SGD steps (tanh hidden layer, MSE), then print W1 and the different units\nfor row in W1:\n    print(\" \".join(f\"{v:.4f}\" for v in row))\nprint(\"different units\", h)\n"
+   },
+   "mistake": {
+    "text": "Expecting a few steps to split the units.",
+    "why": "Equal units get exactly equal gradients, so no number of steps can make them differ."
+   }
+  },
+  {
+   "id": "dl-7-4-q6",
+   "display": "7.4.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Signal through deep layers",
+   "prompt": "One line gives width, depth and rows; the next a list of rules: small (std 0.1 / sqrt(width)), xavier (sqrt(1 / width)) or he (sqrt(2 / width)). For each rule make rng = np.random.default_rng(0), the input a = rng.normal(0, 1, (rows, width)), then depth ReLU layers, each a = max(0, a @ W) with a new W = rng.normal(0, std, (width, width)). Print <rule> and the std of a after each layer, each with exactly 4 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.0001,
+   "tests": [
+    {
+     "in": "100 4 200\nsmall xavier he\n",
+     "out": "small 0.0580 0.0042 0.0003 0.0000\nxavier 0.5800 0.4218 0.3205 0.2164\nhe 0.8203 0.8435 0.9065 0.8658"
+    },
+    {
+     "in": "50 3 100\nhe small\n",
+     "out": "he 0.8263 0.8553 0.8727\nsmall 0.0584 0.0043 0.0003"
+    },
+    {
+     "in": "50 3 100\nsmall he\n",
+     "out": "small 0.0584 0.0043 0.0003\nhe 0.8263 0.8553 0.8727"
+    },
+    {
+     "in": "64 4 100\nsmall xavier he\n",
+     "out": "small 0.0578 0.0040 0.0003 0.0000\nxavier 0.5777 0.4028 0.2989 0.2049\nhe 0.8170 0.8055 0.8454 0.8198"
+    },
+    {
+     "in": "20 6 100\nxavier small he\n",
+     "out": "xavier 0.6213 0.3499 0.2076 0.1395 0.1160 0.0736\nsmall 0.0621 0.0035 0.0002 0.0000 0.0000 0.0000\nhe 0.8787 0.6998 0.5871 0.5581 0.6563 0.5891"
+    },
+    {
+     "in": "64 3 150\nxavier small\n",
+     "out": "xavier 0.5840 0.4285 0.3272\nsmall 0.0584 0.0043 0.0003"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each rule starts from the same seed-0 input; the std after every ReLU layer: small 0.0580 0.0042 0.0003 0.0000; xavier 0.5800 0.4218 0.3205 0.2164; he 0.8203 0.8435 0.9065 0.8658. He stays steady, Xavier shrinks, small vanishes."
+    },
+    {
+     "test": 1,
+     "why": "Each rule starts from the same seed-0 input; the std after every ReLU layer: he 0.8263 0.8553 0.8727; small 0.0584 0.0043 0.0003. He stays steady, Xavier shrinks, small vanishes."
+    },
+    {
+     "test": 2,
+     "why": "Each rule starts from the same seed-0 input; the std after every ReLU layer: small 0.0584 0.0043 0.0003; he 0.8263 0.8553 0.8727. He stays steady, Xavier shrinks, small vanishes."
+    }
+   ],
+   "hints": {
+    "idea": "Each layer multiplies the spread by about std x sqrt(width / 2) for ReLU.",
+    "approach": "Draw the input first and then each W from the same rng, in order.",
+    "outline": "for rule: rng; a; std; for layer: a = np.maximum(0, a @ rng.normal(...)); keep a.std(); print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read width, depth, rows and the rules.",
+     "For each rule make rng and the input a.",
+     "Pick the std from the rule.",
+     "depth times: a = np.maximum(0, a @ rng.normal(0, std, (width, width))); keep a.std().",
+     "Print the rule and the stds with 4 decimals."
+    ],
+    "why": "Watching the std layer by layer is the quickest check of an initialisation: He keeps it steady on ReLU, Xavier halves the variance each layer and small kills the signal. Time O(depth * rows * width * width)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nwidth, depth, rows = map(int, input().split())\nrules = input().split()\nfor rule in rules:\n    rng = np.random.default_rng(0)\n    a = rng.normal(0, 1, (rows, width))\n    std = {\"small\": 0.1 / np.sqrt(width), \"xavier\": np.sqrt(1 / width), \"he\": np.sqrt(2 / width)}[rule]\n    stds = []\n    for layer in range(depth):\n        a = np.maximum(0, a @ rng.normal(0, std, (width, width)))\n        stds.append(a.std())\n    print(rule, \" \".join(f\"{s:.4f}\" for s in stds))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nwidth, depth, rows = map(int, input().split())\nrules = input().split()\nfor rule in rules:\n    rng = np.random.default_rng(0)\n    a = rng.normal(0, 1, (rows, width))\n    # depth ReLU layers with weights of the rule's std; the std of a after each layer\n    print(rule, \" \".join(f\"{1:.4f}\" for _ in range(depth)))\n"
+   },
+   "mistake": {
+    "text": "Reusing one W for every layer.",
+    "why": "Each layer has its own weights: draw a new W inside the loop."
+   }
+  },
+  {
+   "id": "dl-7-4-q7",
+   "display": "7.4.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Choose the init for each layer",
+   "prompt": "The first line is k; then k lines, each n_in, n_out and the layer's activation (relu, tanh or sigmoid). For each layer print layer <i> <name> <std> (i from 1): he with sqrt(2 / n_in) for relu, else xavier with sqrt(1 / n_in), the std with exactly 4 decimals. Last print weights <t>: the total number of weights and biases, n_in * n_out + n_out summed over the layers.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.0001,
+   "tests": [
+    {
+     "in": "3\n64 32 relu\n32 16 relu\n16 10 sigmoid\n",
+     "out": "layer 1 he 0.1768\nlayer 2 he 0.2500\nlayer 3 xavier 0.2500\nweights 2778"
+    },
+    {
+     "in": "3\n50 10 tanh\n10 4 relu\n4 16 relu\n",
+     "out": "layer 1 xavier 0.1414\nlayer 2 he 0.4472\nlayer 3 he 0.7071\nweights 634"
+    },
+    {
+     "in": "4\n8 32 sigmoid\n32 16 relu\n16 8 sigmoid\n8 32 relu\n",
+     "out": "layer 1 xavier 0.3536\nlayer 2 he 0.2500\nlayer 3 xavier 0.2500\nlayer 4 he 0.5000\nweights 1240"
+    },
+    {
+     "in": "3\n64 8 tanh\n8 10 relu\n10 16 relu\n",
+     "out": "layer 1 xavier 0.1250\nlayer 2 he 0.5000\nlayer 3 he 0.4472\nweights 786"
+    },
+    {
+     "in": "3\n50 16 sigmoid\n16 10 relu\n10 32 relu\n",
+     "out": "layer 1 xavier 0.1414\nlayer 2 he 0.3536\nlayer 3 he 0.4472\nweights 1338"
+    },
+    {
+     "in": "3\n16 4 tanh\n4 4 sigmoid\n4 32 tanh\n",
+     "out": "layer 1 xavier 0.2500\nlayer 2 xavier 0.5000\nlayer 3 xavier 0.5000\nweights 248"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "He sqrt(2 / n_in) for relu, Xavier sqrt(1 / n_in) otherwise; weights + biases = n_in x n_out + n_out per layer: layer 1 he 0.1768; layer 2 he 0.2500; layer 3 xavier 0.2500; weights 2778."
+    },
+    {
+     "test": 1,
+     "why": "He sqrt(2 / n_in) for relu, Xavier sqrt(1 / n_in) otherwise; weights + biases = n_in x n_out + n_out per layer: layer 1 xavier 0.1414; layer 2 he 0.4472; layer 3 he 0.7071; weights 634."
+    },
+    {
+     "test": 2,
+     "why": "He sqrt(2 / n_in) for relu, Xavier sqrt(1 / n_in) otherwise; weights + biases = n_in x n_out + n_out per layer: layer 1 xavier 0.3536; layer 2 he 0.2500; layer 3 xavier 0.2500; layer 4 he 0.5000; weights 1240."
+    }
+   ],
+   "hints": {
+    "idea": "The activation decides the rule; n_in decides the size.",
+    "approach": "A layer has n_in x n_out weights and n_out biases.",
+    "outline": "for i in 1..k: read; if relu: he else xavier; total += n_in * n_out + n_out; print; print total."
+   },
+   "tutorial": {
+    "steps": [
+     "Read k.",
+     "For each layer read n_in, n_out and the activation.",
+     "relu gives he and np.sqrt(2 / n_in), others xavier and np.sqrt(1 / n_in).",
+     "Add n_in * n_out + n_out to the total; print the layer line.",
+     "Print weights and the total."
+    ],
+    "why": "Real networks mix activations: ReLU in the hidden layers, sigmoid or softmax at the end. Each layer gets the start that suits its activation. Time O(k)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nk = int(input())\ntotal = 0\nfor i in range(1, k + 1):\n    n_in, n_out, act = input().split()\n    n_in, n_out = int(n_in), int(n_out)\n    if act == \"relu\":\n        name, std = \"he\", np.sqrt(2 / n_in)\n    else:\n        name, std = \"xavier\", np.sqrt(1 / n_in)\n    total += n_in * n_out + n_out\n    print(\"layer\", i, name, f\"{std:.4f}\")\nprint(\"weights\", total)\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nk = int(input())\ntotal = 0\nfor i in range(1, k + 1):\n    n_in, n_out, act = input().split()\n    n_in, n_out = int(n_in), int(n_out)\n    # he for relu, xavier for tanh and sigmoid; add the layer's weights and biases to total\n    print(\"layer\", i, \"he\", f\"{np.sqrt(2 / n_in):.4f}\")\nprint(\"weights\", total)\n"
+   },
+   "mistake": {
+    "text": "Choosing He for every layer, the sigmoid output too.",
+    "why": "Sigmoid and tanh suit Xavier; He is for ReLU."
+   }
+  },
+  {
+   "id": "dl-7-4-q8",
+   "display": "7.4.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Initialise a whole network",
+   "prompt": "One line gives the layer sizes, like 64 32 10. Make one rng = np.random.default_rng(0) and, layer by layer in order, W = rng.normal(0, sqrt(2 / n_in), (n_in, n_out)) (He) and b = zeros(n_out). For each layer print W <n_in> x <n_out> std <s> target <t>: the sample std of W and sqrt(2 / n_in), both with exactly 3 decimals. Last print parameters <p>, all weights and biases.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "64 32 10\n",
+     "out": "W 64 x 32 std 0.177 target 0.177\nW 32 x 10 std 0.248 target 0.250\nparameters 2410"
+    },
+    {
+     "in": "50 10 32 4 16\n",
+     "out": "W 50 x 10 std 0.203 target 0.200\nW 10 x 32 std 0.430 target 0.447\nW 32 x 4 std 0.204 target 0.250\nW 4 x 16 std 0.675 target 0.707\nparameters 1074"
+    },
+    {
+     "in": "8 10 10 32\n",
+     "out": "W 8 x 10 std 0.482 target 0.500\nW 10 x 10 std 0.431 target 0.447\nW 10 x 32 std 0.464 target 0.447\nparameters 552"
+    },
+    {
+     "in": "16 4 10 10 32\n",
+     "out": "W 16 x 4 std 0.322 target 0.354\nW 4 x 10 std 0.722 target 0.707\nW 10 x 10 std 0.430 target 0.447\nW 10 x 32 std 0.466 target 0.447\nparameters 580"
+    },
+    {
+     "in": "32 32 4\n",
+     "out": "W 32 x 32 std 0.243 target 0.250\nW 32 x 4 std 0.255 target 0.250\nparameters 1188"
+    },
+    {
+     "in": "16 8 4 10 10\n",
+     "out": "W 16 x 8 std 0.336 target 0.354\nW 8 x 4 std 0.499 target 0.500\nW 4 x 10 std 0.669 target 0.707\nW 10 x 10 std 0.499 target 0.447\nparameters 332"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "One rng (seed 0) draws the layers in order; each W's sample std is near its target sqrt(2 / n_in): W 64 x 32 std 0.177 target 0.177; W 32 x 10 std 0.248 target 0.250; parameters 2410."
+    },
+    {
+     "test": 1,
+     "why": "One rng (seed 0) draws the layers in order; each W's sample std is near its target sqrt(2 / n_in): W 50 x 10 std 0.203 target 0.200; W 10 x 32 std 0.430 target 0.447; W 32 x 4 std 0.204 target 0.250; W 4 x 16 std 0.675 target 0.707; parameters 1074."
+    },
+    {
+     "test": 2,
+     "why": "One rng (seed 0) draws the layers in order; each W's sample std is near its target sqrt(2 / n_in): W 8 x 10 std 0.482 target 0.500; W 10 x 10 std 0.431 target 0.447; W 10 x 32 std 0.464 target 0.447; parameters 552."
+    }
+   ],
+   "hints": {
+    "idea": "zip(sizes, sizes[1:]) gives the (n_in, n_out) pairs.",
+    "approach": "One rng for the whole network, used layer by layer; W.size + b.size counts a layer's parameters.",
+    "outline": "rng; for n_in, n_out in zip(...): W; b; total += W.size + b.size; print; print total."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the sizes.",
+     "Make the rng once.",
+     "For each pair draw W and make b.",
+     "Print the shape, W.std() and the target, 3 decimals each.",
+     "Print the total parameters."
+    ],
+    "why": "This is what a framework does when it builds a model: every layer gets random weights of the right scale and zero biases. Small layers show a sample std a little off the target; big ones match it closely. Time O(total parameters)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nsizes = [int(v) for v in input().split()]\nrng = np.random.default_rng(0)\ntotal = 0\nfor n_in, n_out in zip(sizes, sizes[1:]):\n    W = rng.normal(0, np.sqrt(2 / n_in), (n_in, n_out))\n    b = np.zeros(n_out)\n    total += W.size + b.size\n    print(f\"W {n_in} x {n_out} std {W.std():.3f} target {np.sqrt(2 / n_in):.3f}\")\nprint(\"parameters\", total)\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nsizes = [int(v) for v in input().split()]\nrng = np.random.default_rng(0)\ntotal = 0\nfor n_in, n_out in zip(sizes, sizes[1:]):\n    # He weights from the one rng (in layer order), zero biases; count them\n    print(f\"W {n_in} x {n_out} std {0:.3f} target {np.sqrt(2 / n_in):.3f}\")\nprint(\"parameters\", total)\n"
+   },
+   "mistake": {
+    "text": "Making a new seed-0 rng for each layer.",
+    "why": "Then every layer starts from the same random numbers; use one rng for the whole network."
+   }
+  },
+  {
+   "id": "dl-7-4-q9",
+   "display": "7.4.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Digits at the start of training",
+   "prompt": "digits.csv has the pixel columns p0 to p63 (0 to 16) and digit. Use X = pixels / 16. The input line is h and a rule: small (std 0.01), xavier (sqrt(1 / n_in)) or he (sqrt(2 / n_in)).\nBuild an untrained network 64 to h to h to 10 (biases 0): one rng = np.random.default_rng(0), W drawn layer by layer in order. Run the forward pass: ReLU on the two hidden layers; after each print layer <i> std <s> (std of that layer's ReLU output, 4 decimals). The last layer gives z; softmax (row max subtracted) and print loss <L>, the mean cross-entropy against digit (natural log, clip 1e-12 to 1), with exactly 3 decimals.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.001,
+   "files": {
+    "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,12,14,14,14,1,0,0,13,12,0,0,12,11,0,2,0,0,0,0,9,13,0,0,0,0,12,15,12,2,0,0,0,0,0,0,13,11,0,0,1,0,0,0,12,14,0,0,14,12,1,0,15,13,0,0,6,9,10,16,10,0,0,3\n0,10,16,12,12,15,12,0,0,10,14,7,0,0,0,0,0,11,10,0,0,0,0,0,0,15,14,16,11,14,0,2,0,0,0,0,0,13,16,0,0,2,0,0,0,12,14,0,0,9,12,0,6,13,9,0,0,0,13,12,13,12,0,1,5\n0,0,2,0,9,12,0,0,0,0,0,13,12,14,0,0,0,0,13,0,14,12,0,0,0,16,0,0,13,10,0,0,0,16,12,15,14,15,14,0,0,0,0,0,11,16,0,0,0,0,0,0,14,9,0,0,0,0,0,3,10,14,3,0,4\n0,4,11,13,12,14,0,0,2,12,11,0,0,10,14,0,0,11,0,0,0,0,9,4,0,11,0,0,0,0,12,0,0,13,0,0,0,0,12,0,0,11,0,0,0,0,16,0,0,11,15,1,0,11,15,0,0,0,15,11,8,16,0,0,0\n0,0,12,9,15,15,0,0,0,16,13,0,0,12,14,0,0,0,0,0,0,11,9,0,0,2,0,14,16,13,0,0,0,0,0,0,0,12,14,0,0,0,0,0,0,13,16,0,0,8,14,0,3,14,10,0,2,0,14,16,16,14,0,1,3\n0,0,12,12,14,16,0,0,4,16,9,0,0,0,0,0,0,11,15,2,0,0,0,0,0,16,12,13,16,12,0,0,0,9,13,0,0,10,13,0,0,16,11,0,0,16,16,4,0,14,15,0,4,11,9,0,2,0,14,16,13,13,0,0,6\n0,5,8,16,10,10,0,0,0,9,15,0,0,9,11,0,0,11,0,0,0,0,12,1,0,11,0,0,0,0,16,0,0,10,0,0,0,0,9,0,0,15,0,0,0,0,14,1,0,12,15,0,0,10,16,0,0,0,15,8,11,12,0,0,0\n0,0,10,13,11,13,0,0,3,16,13,0,1,11,14,3,0,13,13,0,0,11,12,0,0,0,15,14,15,16,0,0,0,15,16,0,0,16,14,0,0,10,15,0,0,13,11,0,1,12,16,0,0,12,14,0,0,0,8,13,16,16,0,0,8\n0,0,0,13,11,0,0,0,0,0,13,16,9,0,0,0,5,16,0,14,16,0,0,0,0,0,0,11,14,0,0,0,0,0,0,15,9,0,0,0,0,0,0,10,14,0,0,0,0,0,1,13,12,2,1,5,1,11,15,12,16,15,12,1,1\n0,0,13,15,13,14,0,0,5,15,12,2,0,0,0,0,0,12,15,1,0,0,0,0,0,16,12,14,16,11,0,0,0,8,14,0,0,11,11,0,0,16,11,0,0,14,16,5,0,11,16,0,2,13,11,0,0,0,16,13,13,11,0,0,6\n0,16,15,12,9,13,16,0,0,0,0,0,0,10,11,0,0,2,0,0,11,16,0,0,2,0,0,0,10,13,0,0,0,0,0,16,10,0,0,0,0,0,0,12,16,0,5,0,0,0,11,10,0,0,0,3,0,0,10,14,0,1,0,0,7\n0,14,10,14,12,12,11,0,4,0,0,0,0,13,12,0,0,2,0,0,15,12,0,0,2,0,0,0,10,12,0,0,0,0,0,12,11,0,0,0,0,0,0,14,12,0,0,0,0,0,16,14,0,0,0,0,0,0,10,12,0,0,0,0,7\n0,0,12,12,10,16,0,0,0,15,13,0,0,0,0,0,0,16,13,0,0,0,0,1,0,16,11,12,14,12,0,0,0,11,15,0,0,11,12,0,0,16,10,0,0,16,14,1,0,15,12,0,0,11,15,1,0,0,11,14,11,15,0,0,6\n0,0,14,12,11,16,0,0,0,16,13,0,0,0,0,0,0,16,13,0,0,0,0,0,0,12,12,12,15,13,1,0,0,11,14,0,0,11,14,0,0,16,10,0,0,14,14,2,0,16,10,0,0,12,16,0,0,0,14,16,14,14,0,0,6\n1,0,0,0,16,13,0,0,0,5,0,11,12,8,0,0,0,0,11,0,13,14,0,0,0,9,3,0,15,15,0,0,0,10,16,8,8,11,16,0,0,4,0,0,9,11,0,0,0,0,0,0,15,8,0,0,0,0,0,0,14,10,0,1,4\n0,0,0,10,15,0,0,0,0,3,12,15,8,0,0,0,3,16,0,12,16,0,0,1,0,0,0,13,10,0,0,0,0,0,0,15,10,0,0,0,0,0,0,9,11,0,0,0,0,0,1,12,11,3,0,6,0,14,14,11,14,15,16,0,1\n0,0,14,14,11,15,1,0,0,15,11,0,0,13,12,0,0,0,0,0,0,9,14,0,0,0,0,12,16,15,0,0,0,0,0,0,0,16,8,0,0,0,0,0,0,14,11,0,0,14,9,0,0,16,16,0,0,6,11,10,16,11,0,0,3\n0,12,9,16,12,10,10,0,4,0,0,0,0,12,14,0,0,1,0,3,13,14,0,0,0,0,1,0,12,14,0,0,0,0,0,13,10,0,0,0,0,0,0,14,11,0,0,0,0,0,14,14,2,0,0,0,0,0,11,10,0,0,0,0,7\n0,0,10,14,11,12,3,0,0,12,9,0,0,12,12,0,0,0,0,0,0,13,14,0,0,0,0,10,16,13,0,0,0,0,0,0,1,16,8,0,0,0,0,0,0,15,14,0,0,12,10,0,0,16,16,0,0,4,11,8,16,10,0,0,3\n0,14,16,12,12,10,15,0,0,0,0,0,0,10,12,0,0,0,0,0,12,16,0,0,2,0,0,0,10,14,0,0,0,0,0,16,14,0,0,0,2,0,0,11,15,0,6,0,0,0,14,13,0,0,0,0,0,0,13,13,0,0,0,0,7\n0,0,13,9,12,16,0,0,0,15,14,0,0,10,11,0,0,0,0,0,0,11,10,0,0,5,0,10,15,15,0,0,0,0,0,0,0,10,16,1,0,0,0,0,0,9,16,0,0,8,13,0,4,14,13,3,0,0,15,14,14,14,0,0,3\n0,0,15,15,10,16,0,0,0,10,16,0,0,14,16,0,0,14,0,0,0,0,13,0,0,12,0,4,0,0,13,4,0,12,0,1,0,0,14,0,0,9,0,4,0,0,14,0,0,16,14,0,0,11,16,0,0,0,12,12,15,13,0,0,0\n0,9,14,13,12,12,14,0,0,11,14,4,0,0,0,0,0,8,12,0,0,0,0,0,0,14,14,12,12,13,0,0,0,0,0,0,0,9,16,0,0,2,0,0,0,14,16,0,0,10,12,0,3,15,10,0,0,0,13,11,15,9,0,5,5\n0,4,10,15,10,12,2,0,0,12,13,0,0,12,11,0,0,13,0,0,2,0,13,3,0,13,0,0,0,0,16,0,0,11,0,0,0,0,8,0,0,11,0,0,0,0,16,0,0,11,15,0,0,8,15,0,0,0,12,12,12,12,0,0,0\n0,0,10,8,12,13,0,0,0,16,11,2,0,0,0,0,0,16,12,0,0,0,0,0,0,12,9,15,14,11,0,1,0,12,16,1,0,9,11,0,0,15,12,1,0,16,14,1,0,13,11,0,0,13,15,0,0,0,13,15,11,16,0,0,6\n0,0,9,15,16,15,0,0,2,11,13,0,0,10,15,0,2,0,0,0,0,12,12,0,0,0,0,0,16,16,0,0,0,0,0,16,11,0,3,0,0,0,16,13,0,0,2,0,0,14,10,2,0,0,0,0,0,14,14,16,14,15,12,0,2\n0,0,15,16,9,16,0,0,0,8,15,0,0,13,15,0,0,14,1,0,0,0,11,0,0,12,0,2,0,0,13,6,0,11,0,0,0,0,15,0,0,11,0,4,0,0,14,0,0,16,13,0,0,11,15,0,0,0,10,9,15,11,0,0,0\n0,0,8,12,16,14,0,0,1,13,15,0,0,9,16,0,0,0,0,0,0,11,12,0,0,0,0,0,16,16,0,0,0,0,0,14,12,0,1,0,0,0,16,13,0,0,2,0,0,15,10,0,0,0,0,0,0,13,13,16,14,16,12,0,2\n2,14,13,16,10,11,9,0,2,0,0,0,0,10,16,0,0,3,0,3,13,11,0,0,0,0,0,0,10,11,0,0,0,0,0,11,12,0,0,0,0,0,0,14,13,2,0,0,0,0,14,16,0,1,0,0,0,0,10,9,0,0,0,0,7\n"
+   },
+   "tests": [
+    {
+     "in": "40 he\n",
+     "out": "layer 1 std 0.3622\nlayer 2 std 0.3494\nloss 2.618",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,12,14,14,14,1,0,0,13,12,0,0,12,11,0,2,0,0,0,0,9,13,0,0,0,0,12,15,12,2,0,0,0,0,0,0,13,11,0,0,1,0,0,0,12,14,0,0,14,12,1,0,15,13,0,0,6,9,10,16,10,0,0,3\n0,10,16,12,12,15,12,0,0,10,14,7,0,0,0,0,0,11,10,0,0,0,0,0,0,15,14,16,11,14,0,2,0,0,0,0,0,13,16,0,0,2,0,0,0,12,14,0,0,9,12,0,6,13,9,0,0,0,13,12,13,12,0,1,5\n0,0,2,0,9,12,0,0,0,0,0,13,12,14,0,0,0,0,13,0,14,12,0,0,0,16,0,0,13,10,0,0,0,16,12,15,14,15,14,0,0,0,0,0,11,16,0,0,0,0,0,0,14,9,0,0,0,0,0,3,10,14,3,0,4\n0,4,11,13,12,14,0,0,2,12,11,0,0,10,14,0,0,11,0,0,0,0,9,4,0,11,0,0,0,0,12,0,0,13,0,0,0,0,12,0,0,11,0,0,0,0,16,0,0,11,15,1,0,11,15,0,0,0,15,11,8,16,0,0,0\n0,0,12,9,15,15,0,0,0,16,13,0,0,12,14,0,0,0,0,0,0,11,9,0,0,2,0,14,16,13,0,0,0,0,0,0,0,12,14,0,0,0,0,0,0,13,16,0,0,8,14,0,3,14,10,0,2,0,14,16,16,14,0,1,3\n0,0,12,12,14,16,0,0,4,16,9,0,0,0,0,0,0,11,15,2,0,0,0,0,0,16,12,13,16,12,0,0,0,9,13,0,0,10,13,0,0,16,11,0,0,16,16,4,0,14,15,0,4,11,9,0,2,0,14,16,13,13,0,0,6\n0,5,8,16,10,10,0,0,0,9,15,0,0,9,11,0,0,11,0,0,0,0,12,1,0,11,0,0,0,0,16,0,0,10,0,0,0,0,9,0,0,15,0,0,0,0,14,1,0,12,15,0,0,10,16,0,0,0,15,8,11,12,0,0,0\n0,0,10,13,11,13,0,0,3,16,13,0,1,11,14,3,0,13,13,0,0,11,12,0,0,0,15,14,15,16,0,0,0,15,16,0,0,16,14,0,0,10,15,0,0,13,11,0,1,12,16,0,0,12,14,0,0,0,8,13,16,16,0,0,8\n0,0,0,13,11,0,0,0,0,0,13,16,9,0,0,0,5,16,0,14,16,0,0,0,0,0,0,11,14,0,0,0,0,0,0,15,9,0,0,0,0,0,0,10,14,0,0,0,0,0,1,13,12,2,1,5,1,11,15,12,16,15,12,1,1\n0,0,13,15,13,14,0,0,5,15,12,2,0,0,0,0,0,12,15,1,0,0,0,0,0,16,12,14,16,11,0,0,0,8,14,0,0,11,11,0,0,16,11,0,0,14,16,5,0,11,16,0,2,13,11,0,0,0,16,13,13,11,0,0,6\n0,16,15,12,9,13,16,0,0,0,0,0,0,10,11,0,0,2,0,0,11,16,0,0,2,0,0,0,10,13,0,0,0,0,0,16,10,0,0,0,0,0,0,12,16,0,5,0,0,0,11,10,0,0,0,3,0,0,10,14,0,1,0,0,7\n0,14,10,14,12,12,11,0,4,0,0,0,0,13,12,0,0,2,0,0,15,12,0,0,2,0,0,0,10,12,0,0,0,0,0,12,11,0,0,0,0,0,0,14,12,0,0,0,0,0,16,14,0,0,0,0,0,0,10,12,0,0,0,0,7\n0,0,12,12,10,16,0,0,0,15,13,0,0,0,0,0,0,16,13,0,0,0,0,1,0,16,11,12,14,12,0,0,0,11,15,0,0,11,12,0,0,16,10,0,0,16,14,1,0,15,12,0,0,11,15,1,0,0,11,14,11,15,0,0,6\n0,0,14,12,11,16,0,0,0,16,13,0,0,0,0,0,0,16,13,0,0,0,0,0,0,12,12,12,15,13,1,0,0,11,14,0,0,11,14,0,0,16,10,0,0,14,14,2,0,16,10,0,0,12,16,0,0,0,14,16,14,14,0,0,6\n1,0,0,0,16,13,0,0,0,5,0,11,12,8,0,0,0,0,11,0,13,14,0,0,0,9,3,0,15,15,0,0,0,10,16,8,8,11,16,0,0,4,0,0,9,11,0,0,0,0,0,0,15,8,0,0,0,0,0,0,14,10,0,1,4\n0,0,0,10,15,0,0,0,0,3,12,15,8,0,0,0,3,16,0,12,16,0,0,1,0,0,0,13,10,0,0,0,0,0,0,15,10,0,0,0,0,0,0,9,11,0,0,0,0,0,1,12,11,3,0,6,0,14,14,11,14,15,16,0,1\n0,0,14,14,11,15,1,0,0,15,11,0,0,13,12,0,0,0,0,0,0,9,14,0,0,0,0,12,16,15,0,0,0,0,0,0,0,16,8,0,0,0,0,0,0,14,11,0,0,14,9,0,0,16,16,0,0,6,11,10,16,11,0,0,3\n0,12,9,16,12,10,10,0,4,0,0,0,0,12,14,0,0,1,0,3,13,14,0,0,0,0,1,0,12,14,0,0,0,0,0,13,10,0,0,0,0,0,0,14,11,0,0,0,0,0,14,14,2,0,0,0,0,0,11,10,0,0,0,0,7\n0,0,10,14,11,12,3,0,0,12,9,0,0,12,12,0,0,0,0,0,0,13,14,0,0,0,0,10,16,13,0,0,0,0,0,0,1,16,8,0,0,0,0,0,0,15,14,0,0,12,10,0,0,16,16,0,0,4,11,8,16,10,0,0,3\n0,14,16,12,12,10,15,0,0,0,0,0,0,10,12,0,0,0,0,0,12,16,0,0,2,0,0,0,10,14,0,0,0,0,0,16,14,0,0,0,2,0,0,11,15,0,6,0,0,0,14,13,0,0,0,0,0,0,13,13,0,0,0,0,7\n0,0,13,9,12,16,0,0,0,15,14,0,0,10,11,0,0,0,0,0,0,11,10,0,0,5,0,10,15,15,0,0,0,0,0,0,0,10,16,1,0,0,0,0,0,9,16,0,0,8,13,0,4,14,13,3,0,0,15,14,14,14,0,0,3\n0,0,15,15,10,16,0,0,0,10,16,0,0,14,16,0,0,14,0,0,0,0,13,0,0,12,0,4,0,0,13,4,0,12,0,1,0,0,14,0,0,9,0,4,0,0,14,0,0,16,14,0,0,11,16,0,0,0,12,12,15,13,0,0,0\n0,9,14,13,12,12,14,0,0,11,14,4,0,0,0,0,0,8,12,0,0,0,0,0,0,14,14,12,12,13,0,0,0,0,0,0,0,9,16,0,0,2,0,0,0,14,16,0,0,10,12,0,3,15,10,0,0,0,13,11,15,9,0,5,5\n0,4,10,15,10,12,2,0,0,12,13,0,0,12,11,0,0,13,0,0,2,0,13,3,0,13,0,0,0,0,16,0,0,11,0,0,0,0,8,0,0,11,0,0,0,0,16,0,0,11,15,0,0,8,15,0,0,0,12,12,12,12,0,0,0\n0,0,10,8,12,13,0,0,0,16,11,2,0,0,0,0,0,16,12,0,0,0,0,0,0,12,9,15,14,11,0,1,0,12,16,1,0,9,11,0,0,15,12,1,0,16,14,1,0,13,11,0,0,13,15,0,0,0,13,15,11,16,0,0,6\n0,0,9,15,16,15,0,0,2,11,13,0,0,10,15,0,2,0,0,0,0,12,12,0,0,0,0,0,16,16,0,0,0,0,0,16,11,0,3,0,0,0,16,13,0,0,2,0,0,14,10,2,0,0,0,0,0,14,14,16,14,15,12,0,2\n0,0,15,16,9,16,0,0,0,8,15,0,0,13,15,0,0,14,1,0,0,0,11,0,0,12,0,2,0,0,13,6,0,11,0,0,0,0,15,0,0,11,0,4,0,0,14,0,0,16,13,0,0,11,15,0,0,0,10,9,15,11,0,0,0\n0,0,8,12,16,14,0,0,1,13,15,0,0,9,16,0,0,0,0,0,0,11,12,0,0,0,0,0,16,16,0,0,0,0,0,14,12,0,1,0,0,0,16,13,0,0,2,0,0,15,10,0,0,0,0,0,0,13,13,16,14,16,12,0,2\n2,14,13,16,10,11,9,0,2,0,0,0,0,10,16,0,0,3,0,3,13,11,0,0,0,0,0,0,10,11,0,0,0,0,0,11,12,0,0,0,0,0,0,14,13,2,0,0,0,0,14,16,0,1,0,0,0,0,10,9,0,0,0,0,7\n"
+     }
+    },
+    {
+     "in": "40 small\n",
+     "out": "layer 1 std 0.0220\nlayer 2 std 0.0009\nloss 2.303",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,9,14,14,14,0,0,3,15,16,0,0,11,16,0,0,0,2,0,0,11,12,0,0,0,0,2,14,14,0,0,0,0,0,14,13,0,2,0,0,0,14,14,0,0,2,0,0,16,13,0,0,2,0,0,0,12,13,16,16,14,11,0,2\n0,0,9,13,16,16,0,0,4,11,16,0,0,12,16,0,0,0,0,0,0,13,15,0,0,0,0,1,15,14,0,0,0,0,0,15,10,0,2,0,0,0,16,11,0,0,4,0,0,16,11,0,0,0,0,0,0,13,13,16,14,16,11,0,2\n0,0,0,0,12,11,0,0,0,0,0,14,13,16,0,0,0,0,15,0,16,15,0,0,0,16,0,0,15,12,0,0,0,16,13,14,16,16,16,0,0,0,0,0,11,14,1,0,0,0,0,0,11,11,0,0,0,0,3,2,12,16,6,0,4\n0,0,15,11,16,12,0,0,0,16,12,0,0,12,11,1,0,11,12,0,0,11,12,0,0,0,14,14,11,11,10,0,0,0,0,0,0,11,13,3,5,0,4,0,0,9,13,0,0,0,0,0,14,16,0,3,0,0,16,12,14,0,0,0,9\n2,0,0,0,16,16,0,0,0,3,0,11,15,9,2,0,0,0,15,0,16,16,0,0,0,11,4,0,14,16,0,0,0,14,14,10,10,10,13,0,0,4,0,0,12,12,0,0,0,0,0,0,15,9,0,0,0,0,0,0,16,9,0,0,4\n0,0,0,0,9,9,0,0,0,0,0,11,10,14,0,0,0,0,11,0,16,15,0,0,0,16,0,0,14,13,0,0,0,16,12,12,16,15,16,0,1,0,0,0,11,14,0,0,0,0,0,0,13,9,0,0,0,0,2,3,12,16,6,0,4\n0,0,12,11,13,14,0,0,3,14,12,0,1,9,10,3,0,11,12,0,0,11,9,0,0,0,14,13,15,16,0,0,0,16,16,0,0,15,16,0,0,10,14,0,0,14,12,0,0,14,15,0,0,12,15,0,0,0,10,16,15,14,0,0,8\n0,0,0,9,15,3,0,0,1,3,8,14,14,0,3,0,0,14,0,15,16,0,0,0,0,0,0,14,14,0,0,2,0,0,0,14,10,2,0,0,0,0,0,16,16,0,0,0,0,0,0,11,11,0,0,0,0,16,8,15,13,8,16,1,1\n0,0,16,16,8,16,3,0,0,8,16,0,0,15,15,0,0,16,0,0,0,0,15,0,0,8,0,2,0,0,15,4,0,13,0,0,0,0,12,0,0,11,0,2,0,1,12,0,0,15,12,0,0,8,15,1,0,0,12,9,13,10,0,0,0\n0,12,15,13,14,15,13,0,0,8,14,5,0,0,0,0,0,12,12,0,0,0,0,0,0,11,14,16,12,14,0,0,0,0,0,0,0,13,16,0,0,5,0,0,0,14,16,0,0,13,10,0,4,15,8,0,0,0,14,11,14,12,0,4,5\n0,0,16,14,9,15,0,0,0,11,15,0,0,12,14,0,0,15,0,0,0,0,11,0,0,10,0,5,0,0,12,6,2,14,0,0,0,0,14,0,0,13,0,1,0,0,13,0,0,16,14,0,0,10,16,0,0,0,9,8,13,12,0,0,0\n0,0,0,0,9,12,0,0,0,0,2,13,14,14,0,0,0,0,14,0,14,15,0,0,0,16,0,0,15,12,0,0,0,14,12,16,16,16,14,0,0,0,0,0,10,15,0,0,0,0,0,0,14,9,0,0,0,0,0,6,11,15,4,1,4\n0,0,16,14,14,11,0,0,0,16,11,0,1,12,14,2,0,11,11,0,0,10,13,0,0,0,16,16,11,11,13,0,0,0,0,0,0,12,14,4,4,0,3,0,0,12,13,0,0,0,0,0,16,15,0,6,0,0,14,9,12,0,0,0,9\n0,5,9,14,13,14,0,0,0,15,16,0,0,16,13,0,0,0,0,0,0,12,12,0,0,0,0,0,10,11,0,0,0,0,0,12,16,0,0,0,0,0,16,8,0,0,0,0,6,13,12,0,0,0,0,0,0,12,14,11,14,13,16,0,2\n0,0,0,11,15,0,0,0,0,2,11,14,12,0,5,0,0,16,0,16,16,0,0,0,0,0,0,14,13,0,0,0,0,0,0,13,11,0,0,0,0,0,1,15,16,0,0,0,0,0,2,14,10,0,0,0,0,14,12,12,13,12,14,0,1\n0,1,16,14,16,15,2,0,0,16,12,0,0,14,13,0,0,13,14,0,0,13,15,0,0,0,16,14,11,13,11,0,0,0,0,0,0,10,13,6,7,0,4,0,0,13,11,0,0,0,0,0,13,14,0,4,0,0,15,11,11,0,0,0,9\n0,0,0,12,15,0,0,0,0,5,11,16,11,0,5,0,0,15,0,16,16,0,0,0,0,0,0,13,13,0,0,0,0,0,0,14,9,1,0,0,0,0,0,13,15,0,0,1,0,0,0,12,9,0,0,0,0,16,8,12,12,9,16,0,1\n0,3,9,14,10,13,0,0,0,9,11,0,0,12,14,0,0,9,0,0,0,0,13,0,0,11,0,0,0,0,15,0,0,11,0,0,1,0,11,0,0,11,0,0,0,0,16,0,0,12,14,0,0,10,16,0,0,0,14,8,8,14,0,0,0\n0,0,13,13,11,14,0,0,6,16,14,0,2,11,10,0,0,11,9,0,0,12,9,0,0,0,12,12,15,16,0,0,0,15,14,0,0,16,16,0,0,10,16,0,0,14,11,0,0,16,16,0,0,14,13,0,0,1,10,14,15,15,0,0,8\n0,0,10,11,14,15,0,0,0,16,15,0,0,0,0,0,0,16,14,0,0,0,0,0,0,16,12,14,16,12,0,0,0,9,15,0,0,12,15,0,0,16,9,0,0,14,14,5,0,16,14,0,0,13,13,0,0,0,12,16,13,14,0,0,6\n0,14,16,13,9,13,16,0,0,0,3,0,0,11,10,0,0,0,0,0,10,15,0,0,1,0,0,0,11,15,0,0,0,0,0,15,13,0,0,0,0,0,0,13,16,0,5,0,0,0,15,9,0,0,0,0,0,0,10,12,0,0,0,0,7\n0,11,9,13,15,10,16,0,0,12,15,0,0,0,0,0,0,15,16,0,0,0,4,0,0,16,14,11,11,12,0,0,5,0,0,0,0,16,15,0,0,0,0,0,0,16,11,0,0,14,12,0,0,12,13,0,0,0,10,13,13,14,0,0,5\n"
+     }
+    },
+    {
+     "in": "32 xavier\n",
+     "out": "layer 1 std 0.2285\nlayer 2 std 0.1291\nloss 2.362",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,12,16,12,10,11,14,0,0,0,0,0,0,9,11,1,0,0,0,1,10,16,0,0,0,0,0,0,10,12,0,0,0,0,2,16,10,0,0,0,0,0,0,13,16,0,7,0,0,0,15,11,0,2,0,3,0,0,12,14,0,0,0,0,7\n0,13,9,13,15,13,16,0,0,12,15,0,0,0,0,0,0,16,16,2,0,0,4,0,0,14,14,9,12,8,0,0,6,0,0,0,0,12,16,0,0,0,0,0,0,15,13,0,0,10,15,0,0,15,9,0,0,0,13,14,13,16,0,0,5\n0,9,16,11,15,16,10,0,0,10,10,5,0,1,0,0,0,12,12,0,0,0,0,0,0,13,11,13,11,13,0,0,0,0,0,0,0,13,16,0,0,6,0,0,0,15,16,0,0,11,13,0,7,13,10,0,1,0,11,11,12,12,0,3,5\n0,0,12,9,10,15,0,0,0,15,15,0,0,0,0,1,0,16,12,0,0,0,0,0,0,16,9,12,14,12,0,0,0,12,16,0,0,9,14,0,0,16,9,0,0,16,16,5,0,15,10,0,0,12,16,0,0,0,10,16,14,16,0,0,6\n0,13,10,13,13,12,16,0,0,13,16,0,0,0,0,0,0,16,16,3,0,0,0,0,0,13,15,10,10,10,0,0,3,0,0,0,0,16,13,0,0,0,0,0,0,16,10,0,0,12,13,0,0,15,12,0,0,0,13,14,13,16,2,0,5\n0,0,13,15,13,14,0,0,7,16,11,0,0,0,0,0,0,8,15,3,0,0,0,0,0,13,14,16,13,11,0,0,0,10,14,0,0,9,11,0,0,16,11,0,1,13,14,4,0,11,14,0,1,12,12,0,0,0,16,16,15,11,0,0,6\n0,8,16,13,15,16,11,0,0,8,14,6,0,0,0,0,0,12,10,0,0,0,2,0,0,12,14,13,10,16,0,0,0,0,0,0,0,13,15,0,0,3,0,0,0,13,13,0,0,11,10,0,5,15,10,1,0,0,14,10,13,9,0,5,5\n0,0,10,12,14,16,0,0,0,14,12,2,0,0,0,0,0,14,11,0,0,0,0,0,0,12,9,12,16,10,0,0,0,10,16,0,1,10,11,0,0,16,10,0,0,15,16,4,0,16,13,1,0,9,16,0,0,0,12,14,12,16,2,0,6\n0,0,14,10,13,15,0,0,0,14,13,0,0,14,11,0,2,0,0,0,0,11,8,0,0,4,0,11,16,14,0,0,0,0,0,0,0,10,14,0,0,0,0,0,0,13,15,0,0,11,16,0,5,12,11,1,0,0,16,14,15,16,0,1,3\n0,0,0,0,14,15,0,0,0,4,0,12,12,10,0,0,0,0,15,0,14,15,1,0,0,8,4,0,16,16,0,0,0,13,16,9,9,10,12,1,0,3,0,0,13,14,0,0,0,0,0,0,15,10,0,0,0,0,0,0,16,10,0,0,4\n0,3,11,13,12,11,0,0,0,9,11,0,0,11,13,0,0,11,0,0,0,0,10,4,0,12,0,0,0,0,12,0,0,12,0,0,0,0,10,0,0,15,0,0,0,0,16,0,0,10,14,0,0,9,16,0,0,0,16,10,8,16,0,0,0\n0,0,15,15,12,14,3,0,2,12,15,0,0,12,16,0,0,14,0,0,0,0,13,0,0,11,0,4,0,0,15,2,0,14,0,0,0,0,11,0,0,11,0,4,0,1,13,0,0,15,14,0,0,10,16,0,0,0,9,8,14,11,0,0,0\n0,0,12,16,14,14,1,0,5,11,15,0,0,13,14,0,0,0,0,0,0,10,15,0,0,0,0,0,15,14,0,2,0,0,1,15,10,0,3,0,0,0,16,11,0,0,2,0,0,14,14,0,0,0,0,0,0,11,13,14,15,14,11,0,2\n0,0,16,14,13,14,1,0,5,14,11,0,0,0,0,0,0,10,14,3,0,0,0,0,0,15,13,14,15,13,0,0,0,9,16,0,0,9,15,0,0,16,11,0,0,12,16,5,0,13,12,0,0,12,9,0,0,0,16,16,16,11,0,0,6\n0,0,11,13,15,15,0,0,0,15,14,0,0,11,11,0,0,0,0,0,0,13,8,0,0,2,0,11,16,15,0,0,0,0,0,1,0,11,16,0,0,0,1,0,0,11,16,0,0,11,16,0,4,15,13,3,0,0,16,16,15,16,0,4,3\n0,3,11,12,10,10,0,0,0,11,14,0,0,12,14,0,0,12,0,0,0,0,10,2,2,11,0,0,0,0,12,0,0,10,0,0,0,0,11,0,0,12,0,0,0,1,16,0,0,10,16,0,0,9,14,0,0,0,15,12,9,13,0,0,0\n2,16,11,16,10,12,11,0,4,2,0,1,0,10,14,0,0,3,0,1,13,13,0,0,0,0,0,0,11,13,0,0,0,0,0,13,9,1,0,0,0,0,0,16,12,0,0,0,1,0,15,15,0,0,0,0,0,0,12,13,0,0,0,0,7\n1,0,0,0,15,16,0,0,0,4,0,12,13,8,0,0,0,0,14,0,16,15,0,0,0,8,3,0,15,16,0,0,0,11,15,8,12,9,12,2,0,2,0,0,12,13,0,0,0,0,0,0,14,10,0,0,0,0,0,0,16,10,0,0,4\n0,2,0,0,16,13,0,0,0,7,0,11,15,9,0,0,0,0,12,0,16,15,0,0,0,8,5,0,15,15,0,0,0,12,16,12,12,11,16,0,0,5,0,0,9,12,0,0,0,0,0,0,11,8,1,0,0,0,0,0,13,11,0,0,4\n0,0,0,0,12,11,0,0,0,0,0,12,11,14,0,0,0,0,15,0,16,14,0,0,0,13,1,0,16,10,0,0,0,15,13,12,16,16,13,0,0,0,0,0,12,15,0,0,0,0,0,0,13,10,0,0,0,0,1,6,12,15,6,0,4\n0,16,10,16,11,11,9,0,5,0,0,0,0,13,16,2,0,2,0,0,16,10,0,0,0,0,0,0,9,13,0,0,0,0,0,14,9,2,0,3,0,0,0,16,12,0,0,0,0,0,16,14,1,0,0,0,0,0,12,12,0,0,0,0,7\n0,0,11,12,12,16,0,0,0,15,15,2,0,12,14,0,0,0,0,0,0,12,12,0,0,4,1,14,15,15,0,0,0,0,0,0,0,9,14,0,0,0,0,0,0,9,16,0,0,10,15,0,5,12,13,1,0,0,16,14,14,16,0,3,3\n0,0,12,16,12,15,0,0,0,12,12,0,0,14,12,0,0,0,0,0,0,11,13,0,0,0,0,13,16,13,0,0,0,0,0,0,0,14,10,0,0,0,0,0,0,16,12,0,0,10,13,0,1,14,16,0,0,2,12,9,15,13,0,0,3\n0,0,15,11,15,12,0,0,0,14,12,0,2,14,10,0,0,12,12,0,0,13,14,0,0,0,16,16,14,12,11,0,0,0,0,0,0,9,16,3,7,0,2,0,0,10,12,0,0,0,0,0,13,14,0,3,0,0,16,9,13,0,0,0,9\n"
+     }
+    },
+    {
+     "in": "16 he\n",
+     "out": "layer 1 std 0.2921\nlayer 2 std 0.2268\nloss 2.286",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,0,13,14,2,0,0,0,5,10,16,12,0,4,0,0,14,0,16,16,0,0,0,0,0,2,13,14,0,0,1,0,0,0,10,9,3,0,0,0,0,0,16,14,0,0,0,0,0,0,14,10,0,0,0,2,16,9,15,12,10,16,1,1\n0,12,16,11,15,14,14,0,0,9,12,7,0,0,0,0,0,10,14,0,0,0,0,0,0,14,11,12,8,13,0,0,0,0,0,0,0,13,16,0,0,5,0,0,0,14,13,0,0,10,13,0,4,16,10,0,0,0,12,9,13,10,0,3,5\n0,2,10,10,15,14,0,0,0,13,14,0,0,14,14,0,0,0,0,0,0,11,11,0,0,5,0,14,16,12,0,0,0,0,0,0,0,13,15,0,0,0,2,0,0,11,14,0,0,11,16,0,5,16,12,2,0,0,16,16,13,14,0,1,3\n0,0,15,15,16,15,0,0,0,13,9,0,2,11,12,0,0,15,11,0,0,11,16,0,0,0,16,15,10,13,12,0,0,0,0,0,0,9,12,3,3,0,6,0,0,13,11,0,0,0,0,0,16,15,0,7,0,0,16,12,12,1,0,0,9\n0,10,13,12,13,9,15,0,0,13,15,1,0,0,1,0,0,13,16,3,0,0,4,0,0,16,16,12,14,8,0,0,5,0,0,0,0,14,14,0,0,0,0,0,0,15,11,0,0,10,16,0,0,15,9,0,0,0,10,13,16,16,0,0,5\n0,11,16,10,12,15,10,0,0,9,14,3,0,0,0,0,0,12,12,0,0,0,0,0,0,13,14,15,9,15,1,0,0,0,0,0,0,12,14,0,0,4,1,0,0,12,16,0,0,9,12,0,3,13,11,0,0,0,15,8,13,11,0,4,5\n0,0,10,15,16,15,0,0,4,15,16,0,0,13,16,0,0,0,0,0,0,10,12,0,0,0,0,0,13,16,0,0,0,0,0,13,14,0,0,0,0,0,16,11,0,0,6,0,0,15,13,0,0,0,0,0,0,15,14,16,14,16,12,0,2\n0,14,10,14,11,12,13,2,5,0,0,0,0,13,16,0,0,4,0,3,15,13,0,0,0,0,0,0,12,11,0,0,0,0,0,14,12,0,0,3,0,0,0,15,13,0,0,0,0,0,13,14,0,0,0,0,0,0,10,9,0,0,0,0,7\n0,0,11,12,14,16,0,0,0,12,15,0,0,12,11,0,0,0,0,2,0,14,8,0,0,4,0,11,16,13,0,0,1,0,0,0,0,11,15,0,0,0,0,0,0,13,14,0,0,8,16,0,2,14,10,0,0,0,16,14,13,15,0,2,3\n0,14,16,9,10,13,16,0,0,0,0,0,0,10,9,2,0,0,0,0,11,16,0,0,0,0,0,0,14,12,0,0,0,0,0,16,12,1,0,0,0,0,0,9,16,0,6,0,0,0,13,10,0,0,0,0,1,0,12,12,0,0,0,0,7\n0,0,12,11,13,16,0,0,7,14,9,0,0,0,0,0,0,11,13,4,0,0,0,0,0,16,11,14,13,9,0,0,1,8,16,0,0,11,12,0,0,16,11,0,0,13,16,4,0,14,13,0,2,12,11,0,0,0,14,14,16,11,0,0,6\n0,0,0,9,14,1,0,0,0,5,10,15,11,0,5,0,0,16,0,16,16,0,0,0,0,0,0,13,16,0,2,2,0,0,0,14,9,3,0,0,0,0,0,16,14,0,0,0,0,0,0,10,8,0,0,0,0,16,12,14,10,10,16,0,1\n0,0,0,14,11,0,0,0,0,1,11,16,8,0,0,0,2,15,0,11,14,0,0,0,1,0,0,13,10,0,0,0,0,0,0,15,12,0,0,0,0,0,0,10,14,0,0,0,0,0,4,12,10,5,0,2,0,10,15,8,16,15,13,0,1\n1,5,10,16,16,14,0,0,0,16,14,0,0,15,12,0,0,1,0,0,0,11,14,0,0,0,1,0,9,9,0,0,0,0,0,11,15,0,0,2,0,0,13,11,0,0,0,0,3,16,10,0,0,0,0,0,0,9,16,14,16,15,13,0,2\n0,15,16,10,12,13,16,2,0,0,2,0,0,13,13,1,0,0,0,0,13,16,0,0,0,2,0,0,13,12,0,0,0,1,0,15,10,0,0,0,0,0,0,13,16,0,6,0,0,0,12,9,1,2,0,1,0,0,12,14,0,0,0,0,7\n0,0,14,15,12,13,2,0,0,11,11,0,0,13,10,0,0,0,0,0,0,10,14,0,0,0,0,13,16,12,0,2,0,0,0,0,0,15,10,0,0,0,0,0,2,13,12,0,0,14,11,0,0,16,14,0,0,4,12,10,15,12,0,0,3\n0,0,13,9,11,15,0,0,2,16,11,0,2,11,13,3,0,10,10,0,0,10,11,0,1,0,13,12,15,16,0,0,0,16,14,0,1,14,16,0,0,9,16,0,0,14,13,0,0,14,16,0,0,16,13,0,0,0,10,14,16,14,0,0,8\n0,2,14,12,14,15,0,0,5,16,12,0,1,0,0,0,0,10,15,4,0,0,1,0,0,16,11,14,16,13,0,0,0,12,13,0,0,10,13,0,0,14,10,0,0,15,16,4,0,13,14,0,3,12,9,0,0,0,16,13,16,13,0,0,6\n0,5,14,15,14,15,0,0,0,14,16,0,0,10,14,0,0,12,16,0,0,16,16,0,0,2,15,16,16,15,0,0,0,16,16,0,0,11,10,0,0,12,16,0,0,12,14,0,0,10,12,0,1,9,16,0,0,0,13,15,15,16,0,0,8\n0,1,8,14,13,16,0,0,0,14,13,0,0,16,11,0,0,0,0,0,0,13,13,0,0,0,0,0,13,11,0,0,0,0,0,11,14,0,2,1,0,0,14,11,0,0,0,0,6,16,13,0,0,0,0,0,0,10,14,11,12,16,16,0,2\n0,0,14,15,12,15,0,0,6,16,9,0,0,0,0,0,0,8,15,2,1,0,0,0,0,15,13,13,13,12,0,0,2,11,15,0,0,11,15,0,0,16,14,0,0,15,15,4,2,11,15,0,2,13,8,0,0,0,15,15,15,10,0,0,6\n0,0,12,14,11,11,3,0,0,12,12,0,0,13,12,0,0,0,0,0,1,11,16,0,0,0,0,14,15,14,0,0,0,0,0,0,0,13,10,0,0,0,0,0,0,13,13,0,0,10,9,0,0,16,15,0,0,4,9,8,13,12,0,0,3\n0,5,9,12,11,13,0,0,0,8,14,1,1,11,11,0,0,12,0,0,0,0,12,2,0,9,0,1,0,1,14,0,0,11,0,0,0,0,10,0,0,15,0,0,0,0,16,0,0,9,16,0,0,11,16,0,0,0,12,10,8,12,0,0,0\n0,13,11,15,15,10,16,0,0,14,16,1,0,0,0,0,0,13,15,0,0,0,2,0,1,15,15,12,14,11,0,0,5,0,0,0,0,15,13,0,0,0,0,0,0,13,13,0,1,12,12,0,0,14,10,0,0,0,11,11,14,15,2,0,5\n"
+     }
+    },
+    {
+     "in": "40 small\n",
+     "out": "layer 1 std 0.0212\nlayer 2 std 0.0009\nloss 2.303",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,8,13,16,15,0,0,4,11,16,0,0,11,16,0,0,0,0,0,0,10,13,0,0,0,0,0,16,14,0,0,0,0,0,16,14,0,0,0,0,0,14,14,0,0,3,0,0,16,10,0,2,0,0,0,0,13,13,14,16,15,13,0,2\n0,4,8,15,10,12,0,0,0,11,12,1,0,13,10,0,0,13,0,1,0,0,12,4,0,11,0,0,0,0,12,0,0,9,0,0,0,0,11,0,0,11,0,0,0,0,16,0,0,11,15,0,0,11,16,0,0,0,12,10,11,15,0,0,0\n0,0,15,15,8,15,0,0,0,12,16,0,0,15,13,0,0,16,0,0,0,0,15,0,0,12,0,4,0,0,12,4,0,11,0,0,0,0,11,0,0,12,0,0,0,0,14,0,0,13,13,0,0,9,16,0,0,0,11,12,16,12,0,0,0\n0,0,0,14,15,0,0,0,0,1,12,16,12,0,0,0,3,14,0,14,16,0,0,0,0,0,0,10,11,0,0,0,0,0,0,14,12,0,0,0,0,0,0,9,15,0,0,0,0,0,1,10,10,3,0,6,0,11,16,8,15,13,16,0,1\n0,0,14,15,9,15,2,0,0,11,13,0,0,15,16,0,0,16,0,0,0,0,15,0,0,12,0,4,0,0,16,3,0,11,1,0,0,0,13,0,0,10,0,2,0,0,13,0,0,16,14,0,0,10,16,0,0,0,13,9,16,13,0,0,0\n0,10,16,11,13,13,14,0,0,8,10,7,0,2,0,0,0,10,11,2,0,0,0,2,0,11,13,15,10,15,0,0,0,0,0,0,0,9,16,0,2,3,0,0,0,14,14,0,0,9,12,0,4,15,8,0,0,0,12,8,15,13,0,3,5\n0,2,8,16,12,14,0,0,0,11,11,0,0,13,12,0,0,9,0,0,0,0,9,0,0,9,0,0,0,0,16,0,0,11,0,0,0,0,9,0,0,15,0,0,0,0,14,0,0,8,15,0,0,12,14,0,0,0,15,12,11,14,0,0,0\n0,0,10,11,13,15,0,0,0,16,11,0,0,0,0,0,0,15,15,0,0,0,0,0,0,13,9,16,14,11,0,0,0,10,16,0,0,11,14,0,0,16,11,2,0,15,14,2,0,16,13,0,0,11,15,0,0,0,13,16,14,16,0,0,6\n0,2,15,15,8,16,0,0,0,11,16,0,0,13,13,0,0,16,0,0,0,0,11,0,0,10,0,4,0,0,12,3,0,11,0,0,0,0,12,0,0,9,2,2,0,0,13,0,0,16,13,0,0,10,14,0,0,0,10,8,13,12,2,0,0\n0,5,9,16,13,16,0,0,0,15,13,0,0,15,10,0,0,0,0,0,1,11,13,0,0,0,0,0,13,9,0,0,0,0,0,15,16,0,0,1,0,0,13,8,0,0,0,0,4,14,12,2,0,0,0,0,0,11,14,10,12,16,15,0,2\n0,0,11,10,13,16,2,2,0,14,11,0,0,12,13,0,0,0,2,0,0,12,12,0,0,3,0,13,16,11,0,0,0,0,0,0,0,9,15,0,0,0,0,0,0,10,16,0,0,12,16,0,3,16,9,0,0,0,16,16,13,16,0,1,3\n0,0,0,11,12,0,0,0,0,1,12,15,11,0,0,0,4,14,0,10,15,0,0,0,0,0,0,10,11,0,0,0,0,0,0,16,12,0,0,0,0,0,0,9,12,0,0,0,0,0,4,13,11,3,0,3,0,14,14,10,16,13,15,0,1\n0,0,12,13,15,15,0,0,2,15,14,0,0,9,16,0,0,0,0,0,0,12,11,0,0,0,0,0,13,16,0,0,0,0,0,14,11,0,2,0,0,0,14,12,0,0,2,0,0,15,14,0,0,0,0,0,0,13,16,15,16,16,15,0,2\n0,0,0,13,14,3,0,0,0,5,10,15,13,0,5,0,0,14,0,14,15,0,0,0,0,0,0,13,16,0,0,4,0,0,0,11,13,3,0,0,0,0,0,16,15,0,0,0,0,0,0,11,12,0,0,0,0,16,12,16,9,8,16,0,1\n0,5,9,16,10,13,0,0,0,12,11,0,0,12,13,0,2,12,0,0,0,0,13,1,0,12,0,0,0,0,13,0,0,12,0,0,0,0,8,0,0,11,0,0,0,0,16,0,0,9,16,0,0,8,16,0,0,0,15,11,8,13,0,0,0\n0,0,0,13,14,0,0,0,0,4,10,15,12,0,3,0,0,14,0,15,14,0,0,0,0,0,0,16,16,0,0,2,0,0,0,11,13,3,2,0,0,0,0,14,14,0,0,0,0,0,0,10,12,0,0,0,0,16,11,14,11,8,16,0,1\n0,0,13,15,12,14,0,0,6,16,8,0,0,0,0,0,0,11,16,3,0,0,0,0,0,14,14,12,16,9,0,0,0,11,13,0,0,9,13,0,0,16,12,0,0,15,16,4,0,14,15,0,1,13,11,0,0,0,14,16,14,13,0,0,6\n0,0,14,11,13,14,0,0,2,14,10,0,4,8,12,3,0,13,11,0,0,13,12,0,0,0,13,13,14,15,0,0,0,13,16,0,0,15,14,2,0,10,14,0,0,12,13,0,0,15,14,0,0,16,14,0,0,0,8,13,16,16,2,0,8\n0,0,0,0,16,16,0,0,0,7,0,11,16,11,0,0,0,0,11,2,13,15,0,0,0,12,4,0,15,15,0,0,0,14,16,12,8,12,13,0,0,5,0,0,11,14,0,0,0,0,0,0,13,11,0,0,0,0,0,0,15,11,0,0,4\n"
+     }
+    },
+    {
+     "in": "16 xavier\n",
+     "out": "layer 1 std 0.2151\nlayer 2 std 0.0976\nloss 2.241",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,13,9,12,15,0,0,0,12,12,0,0,14,12,0,0,0,0,0,0,11,12,0,0,6,0,14,15,14,0,0,0,0,0,1,0,11,14,0,0,0,0,0,0,13,15,0,0,8,13,0,4,12,10,3,0,0,15,16,15,14,0,4,3\n0,0,10,14,11,13,2,1,0,13,12,0,0,14,13,0,0,0,1,0,0,12,14,0,0,0,0,10,16,13,0,0,0,0,0,0,0,16,12,0,0,0,0,0,0,14,11,0,0,13,9,0,0,15,16,0,2,6,13,9,14,11,0,0,3\n0,0,0,13,15,0,0,0,0,2,12,14,9,0,0,0,4,15,0,12,15,0,0,0,0,0,0,13,10,0,0,0,0,0,0,16,10,0,0,0,0,0,0,10,13,0,0,0,0,0,5,12,12,4,0,3,1,12,14,9,16,16,15,0,1\n0,0,0,12,14,0,0,0,0,1,12,14,12,0,0,0,2,13,0,10,16,0,2,0,0,0,0,11,14,0,2,2,0,0,0,16,12,0,0,0,0,0,0,8,12,0,0,0,0,0,2,14,11,6,0,2,0,13,13,9,16,14,14,0,1\n0,5,16,16,13,16,0,0,0,14,13,0,0,14,14,0,0,14,16,0,0,15,14,0,0,0,14,14,14,16,0,0,0,16,14,0,0,10,14,0,0,11,16,0,0,14,14,0,0,10,13,0,0,8,14,0,0,0,12,16,16,16,0,0,8\n0,0,0,0,10,8,2,0,0,0,0,11,14,16,0,0,0,0,14,0,16,13,1,0,0,14,0,0,12,12,0,0,0,16,13,14,15,16,13,0,0,0,0,0,9,15,0,0,0,0,0,0,12,10,0,0,0,0,1,3,10,13,4,2,4\n0,13,10,14,14,8,10,0,2,0,0,0,0,13,12,0,0,2,0,0,16,12,0,0,0,0,0,0,9,15,0,0,0,0,0,12,10,0,0,2,0,0,0,16,10,0,0,0,0,0,15,16,0,0,0,0,0,0,9,13,0,0,0,0,7\n0,0,0,9,14,3,0,0,0,2,12,16,13,0,4,0,0,16,0,16,16,1,0,0,0,0,0,13,13,0,0,1,0,0,0,13,10,0,0,0,0,0,0,16,14,0,0,0,0,0,0,13,11,0,0,0,0,15,10,16,9,10,15,0,1\n0,6,16,16,12,16,0,0,0,13,15,0,2,13,16,0,0,12,16,0,0,14,16,0,0,0,15,15,16,16,0,0,0,15,14,0,0,12,10,0,0,13,16,0,0,11,15,0,0,10,13,0,0,9,16,0,0,0,13,16,16,16,0,0,8\n0,8,15,13,13,14,10,0,0,11,13,7,0,0,0,0,0,8,11,0,1,0,0,0,0,14,14,13,8,15,0,0,0,0,0,0,0,13,16,0,0,6,0,0,0,13,13,0,0,12,10,0,6,13,8,0,0,0,15,10,15,10,0,3,5\n0,0,14,12,13,14,0,0,0,13,12,0,0,12,15,0,0,0,0,0,0,10,10,0,0,2,0,13,13,14,0,0,0,0,0,0,0,12,16,0,0,0,0,0,0,12,16,0,0,11,13,0,1,16,9,0,0,0,16,15,16,15,0,2,3\n0,0,9,16,13,13,0,0,0,14,14,0,0,16,11,0,0,11,12,0,0,14,15,0,1,0,13,12,8,12,14,0,0,0,0,0,0,12,14,0,0,0,0,4,2,11,13,0,2,1,0,0,13,11,0,0,0,0,15,16,14,0,0,0,9\n0,0,10,15,13,14,0,0,0,13,8,0,0,12,9,0,0,0,0,0,0,13,15,0,0,0,0,11,16,14,0,0,2,0,0,0,0,13,9,0,0,0,0,0,0,15,11,2,0,11,10,0,0,14,16,0,0,3,10,8,16,9,0,0,3\n0,0,14,14,16,11,0,0,0,13,10,0,3,11,14,0,0,14,13,0,2,10,15,0,0,0,16,14,10,13,13,0,0,1,0,0,0,10,13,3,6,0,6,0,0,10,14,0,0,0,0,0,14,16,0,3,0,0,16,12,13,0,0,0,9\n0,15,12,16,12,8,12,1,1,0,0,0,1,14,16,0,0,0,0,3,13,11,0,0,0,0,0,0,13,15,0,0,0,0,0,14,11,0,0,3,0,0,0,14,10,0,0,0,1,0,16,16,0,0,0,0,0,0,13,12,0,0,0,0,7\n0,0,0,0,9,9,0,0,0,0,0,13,11,16,0,0,1,0,15,0,16,13,0,0,0,14,0,0,16,14,0,0,0,16,12,13,16,15,15,0,0,0,0,0,10,16,0,0,0,0,0,1,10,11,0,0,0,0,1,5,12,16,4,0,4\n0,0,12,10,15,15,0,0,0,15,15,0,2,10,12,0,0,0,0,0,0,14,11,0,0,5,0,10,15,13,0,0,0,2,0,0,0,13,15,0,0,0,0,0,0,12,16,0,0,12,16,0,4,12,13,2,1,0,16,16,16,16,0,0,3\n0,0,12,10,12,16,0,0,0,13,14,0,0,14,13,0,0,0,0,0,0,10,9,0,0,4,0,14,13,13,0,0,0,0,0,0,0,9,16,0,0,0,0,0,0,13,16,0,0,12,16,0,2,13,13,0,0,0,14,16,14,16,0,3,3\n0,0,13,14,12,12,1,0,0,15,9,0,0,12,10,0,0,0,0,0,0,12,14,0,0,2,0,11,14,15,0,0,0,0,0,0,0,13,10,0,0,0,0,0,0,16,15,0,0,14,9,0,1,14,15,0,0,3,13,11,16,10,0,2,3\n0,0,10,9,13,13,0,0,4,15,11,0,0,9,13,1,0,10,13,0,0,13,12,0,0,0,12,14,16,14,0,0,0,13,16,0,0,14,13,0,0,8,16,2,0,14,10,0,1,12,16,0,0,15,14,0,0,0,12,13,15,14,0,0,8\n0,0,0,12,15,2,0,0,0,5,10,16,11,0,1,2,0,16,0,16,16,0,0,0,1,0,0,16,14,0,0,4,0,0,2,10,9,0,0,0,0,0,0,16,15,0,0,0,0,0,0,11,11,0,0,0,0,16,9,15,10,8,16,0,1\n0,0,0,0,10,12,0,0,0,0,0,13,12,15,0,0,0,0,12,0,16,12,0,0,0,14,0,0,14,11,0,0,0,15,15,15,14,15,15,0,1,0,0,0,10,16,0,0,0,0,0,0,13,11,0,0,0,0,1,6,12,16,2,0,4\n0,0,12,12,10,14,0,0,5,16,8,1,0,0,0,0,0,12,13,2,1,0,0,1,0,14,14,16,15,10,0,0,0,12,15,0,0,12,12,0,0,14,10,0,2,13,16,6,0,13,15,0,1,9,8,0,0,0,16,14,14,12,0,0,6\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Rule he: the spread of each hidden layer at the start, then the cross-entropy of the untrained network: layer 1 std 0.3622; layer 2 std 0.3494; loss 2.618."
+    },
+    {
+     "test": 1,
+     "why": "Rule small: the spread of each hidden layer at the start, then the cross-entropy of the untrained network: layer 1 std 0.0220; layer 2 std 0.0009; loss 2.303. Tiny weights give outputs near 0, so softmax is near 0.1 each and the loss near ln 10 = 2.303."
+    },
+    {
+     "test": 2,
+     "why": "Rule xavier: the spread of each hidden layer at the start, then the cross-entropy of the untrained network: layer 1 std 0.2285; layer 2 std 0.1291; loss 2.362."
+    }
+   ],
+   "hints": {
+    "idea": "Before training the loss shows whether the outputs are sensible: about ln 10 = 2.303 means a fair guess among 10 digits.",
+    "approach": "Loop over zip(sizes, sizes[1:]) with enumerate(start=1); apply ReLU and print except on the last layer.",
+    "outline": "Read; rng; a = X; for each layer: std by rule; W; z = a @ W; ReLU and print for hidden layers; softmax; loss; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read digits.csv; X = pixels / 16; labels from digit.",
+     "Read h and the rule; sizes = [64, h, h, 10]; make the rng.",
+     "For each layer draw W with the rule's std and work out z = a @ W.",
+     "For the hidden layers a = ReLU(z) and print its std; for the last keep z.",
+     "Softmax of z, cross-entropy with the labels, print the loss."
+    ],
+    "why": "Checking the first forward pass before training catches a bad start early: tiny weights give an output layer near 0 (loss near 2.303, nothing learned yet but safe), while He keeps the hidden signals at a healthy size. Time O(n * 64 * h)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\ndigits = pd.read_csv(\"digits.csv\")\nX = digits[[f\"p{k}\" for k in range(64)]].to_numpy() / 16\nlabels = digits[\"digit\"].to_numpy()\nh, rule = input().split()\nh = int(h)\nsizes = [64, h, h, 10]\nrng = np.random.default_rng(0)\na = X\nfor i, (n_in, n_out) in enumerate(zip(sizes, sizes[1:]), start=1):\n    std = {\"small\": 0.01, \"xavier\": np.sqrt(1 / n_in), \"he\": np.sqrt(2 / n_in)}[rule]\n    W = rng.normal(0, std, (n_in, n_out))\n    z = a @ W\n    if i < len(sizes) - 1:\n        a = np.maximum(0, z)\n        print(f\"layer {i} std {a.std():.4f}\")\nz = z - z.max(axis=1, keepdims=True)\np = np.exp(z) / np.exp(z).sum(axis=1, keepdims=True)\nloss = -np.mean(np.log(np.clip(p[np.arange(len(X)), labels], 1e-12, 1)))\nprint(f\"loss {loss:.3f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\ndigits = pd.read_csv(\"digits.csv\")\nX = digits[[f\"p{k}\" for k in range(64)]].to_numpy() / 16\nlabels = digits[\"digit\"].to_numpy()\nh, rule = input().split()\nh = int(h)\nrng = np.random.default_rng(0)\n# 64 to h to h to 10, biases 0, weights by the rule; ReLU on the two hidden layers; softmax and loss at the end\nprint(f\"layer 1 std {0:.4f}\")\nprint(f\"layer 2 std {0:.4f}\")\nprint(f\"loss {np.log(10):.3f}\")\n"
+   },
+   "mistake": {
+    "text": "Applying ReLU to the last layer before softmax.",
+    "why": "The output layer gives raw scores (logits); softmax takes them as they are, negatives included."
+   }
+  },
+  {
+   "id": "dl-7-4-q10",
+   "display": "7.4.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Does the start change training?",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. X = [area_sqft / 1000, bedrooms / 4, age_years / 25], y = price_lakh / 100 (one column). The input line is h, lr and epochs.\nTrain a 3 to h to 1 ReLU network (MSE, full-batch SGD, backprop as in 4.3, dout = 2 * (out - y) / n) three times, each from rng = np.random.default_rng(0) and zero biases: zeros (W1, W2 all 0), small (W1 then W2 drawn with std 0.01) and he (W1 with std sqrt(2 / 3), then W2 with std sqrt(2 / h)). Print <rule> <r> for each, r = sqrt(MSE) * 100 in lakh with exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1740,3,16,Kaveri Nagar,99.3\n650,1,3,Mango Garden,43.9\n800,1,0,Kaveri Nagar,50.0\n1020,2,17,Station Road,48.7\n1990,4,15,Kaveri Nagar,113.2\n740,2,2,Station Road,43.7\n1480,3,9,Station Road,83.9\n1730,4,19,Lake View,94.5\n1300,3,3,Kaveri Nagar,87.6\n1750,4,14,Station Road,102.0\n710,2,3,Station Road,45.7\n"
+   },
+   "tests": [
+    {
+     "in": "8 0.2 100\n",
+     "out": "zeros 26.12\nsmall 9.52\nhe 10.25",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1740,3,16,Kaveri Nagar,99.3\n650,1,3,Mango Garden,43.9\n800,1,0,Kaveri Nagar,50.0\n1020,2,17,Station Road,48.7\n1990,4,15,Kaveri Nagar,113.2\n740,2,2,Station Road,43.7\n1480,3,9,Station Road,83.9\n1730,4,19,Lake View,94.5\n1300,3,3,Kaveri Nagar,87.6\n1750,4,14,Station Road,102.0\n710,2,3,Station Road,45.7\n"
+     }
+    },
+    {
+     "in": "6 0.05 100\n",
+     "out": "zeros 14.50\nsmall 14.45\nhe 6.19",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1170,3,18,Lake View,70.5\n1540,3,25,Mango Garden,79.9\n1810,4,25,Lake View,99.3\n1100,3,18,Station Road,59.6\n1510,4,18,Mango Garden,92.5\n1300,3,9,Mango Garden,81.8\n1080,3,20,Station Road,60.6\n1320,3,4,Kaveri Nagar,89.8\n700,1,5,Kaveri Nagar,51.6\n1370,3,8,Kaveri Nagar,83.5\n1660,4,25,Station Road,86.3\n"
+     }
+    },
+    {
+     "in": "10 0.2 100\n",
+     "out": "zeros 29.49\nsmall 5.98\nhe 4.84",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n770,1,13,Station Road,42.5\n1980,4,24,Mango Garden,114.3\n1640,3,20,Station Road,83.5\n1860,4,24,Mango Garden,107.0\n1330,2,2,Mango Garden,81.3\n1820,4,8,Kaveri Nagar,114.8\n1960,4,17,Mango Garden,115.3\n750,1,25,Lake View,31.3\n760,1,12,Kaveri Nagar,50.7\n1850,4,23,Mango Garden,104.1\n650,1,9,Lake View,41.6\n1110,2,10,Mango Garden,70.3\n1430,2,3,Mango Garden,92.3\n"
+     }
+    },
+    {
+     "in": "8 0.2 300\n",
+     "out": "zeros 21.32\nsmall 4.72\nhe 4.00",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1850,4,22,Lake View,101.2\n1350,3,11,Station Road,73.9\n1830,4,13,Kaveri Nagar,115.5\n810,2,13,Mango Garden,45.4\n1710,4,1,Station Road,106.4\n1830,4,9,Station Road,107.2\n1050,2,6,Mango Garden,68.6\n1230,3,0,Kaveri Nagar,83.7\n1440,3,6,Kaveri Nagar,94.8\n"
+     }
+    },
+    {
+     "in": "10 0.2 100\n",
+     "out": "zeros 20.55\nsmall 17.93\nhe 4.77",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1020,2,14,Mango Garden,58.4\n1070,2,6,Station Road,60.9\n650,1,2,Kaveri Nagar,49.5\n1500,3,24,Station Road,70.9\n1640,3,24,Lake View,87.1\n1620,3,8,Station Road,95.9\n1530,3,8,Mango Garden,97.8\n740,2,13,Lake View,41.3\n1850,3,24,Kaveri Nagar,103.4\n1420,3,23,Lake View,81.2\n"
+     }
+    },
+    {
+     "in": "8 0.05 200\n",
+     "out": "zeros 29.05\nsmall 28.02\nhe 5.45",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1790,4,2,Mango Garden,117.9\n1340,3,10,Lake View,81.7\n1650,3,15,Station Road,93.0\n1170,2,23,Station Road,61.2\n610,1,23,Station Road,20\n610,1,21,Lake View,32.8\n1670,3,8,Kaveri Nagar,96.6\n1970,4,9,Mango Garden,118.1\n910,2,10,Mango Garden,55.3\n1100,3,3,Kaveri Nagar,76.1\n1330,2,12,Lake View,80.3\n1000,2,1,Station Road,61.4\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Same network (8 hidden units), same lr and epochs; only the start changes. Zeros never leave 0 (only b2 learns, so it predicts the mean). RMSE in lakh: zeros 26.12, small 9.52, he 10.25."
+    },
+    {
+     "test": 1,
+     "why": "Same network (6 hidden units), same lr and epochs; only the start changes. Zeros never leave 0 (only b2 learns, so it predicts the mean). RMSE in lakh: zeros 14.50, small 14.45, he 6.19."
+    },
+    {
+     "test": 2,
+     "why": "Same network (10 hidden units), same lr and epochs; only the start changes. Zeros never leave 0 (only b2 learns, so it predicts the mean). RMSE in lakh: zeros 29.49, small 5.98, he 4.84."
+    }
+   ],
+   "hints": {
+    "idea": "Zeros give H = 0 and zero gradients for W1 and W2: only b2 moves.",
+    "approach": "Make the rng at the start of each rule's run; draw W1 before W2.",
+    "outline": "for rule: rng; W1, W2 by rule; b zeros; epochs of forward, backward, update; RMSE; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the CSV and the line; build X and y.",
+     "For each rule make rng = np.random.default_rng(0).",
+     "Set W1 and W2 by the rule (zeros, std 0.01, or He), biases 0.",
+     "Train epochs full-batch steps with backprop.",
+     "Print the rule and the RMSE in lakh."
+    ],
+    "why": "The same network and data give very different results from different starts: zeros can only learn the average price, tiny weights start slowly, He starts in a healthy range. Time O(3 * epochs * n * h)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\nX = np.column_stack([flats[\"area_sqft\"] / 1000, flats[\"bedrooms\"] / 4, flats[\"age_years\"] / 25])\ny = flats[\"price_lakh\"].to_numpy().reshape(-1, 1) / 100\nn = len(X)\nh, lr, epochs = input().split()\nh, lr, epochs = int(h), float(lr), int(epochs)\nfor rule in [\"zeros\", \"small\", \"he\"]:\n    rng = np.random.default_rng(0)\n    if rule == \"zeros\":\n        W1, W2 = np.zeros((3, h)), np.zeros((h, 1))\n    else:\n        s1, s2 = (0.01, 0.01) if rule == \"small\" else (np.sqrt(2 / 3), np.sqrt(2 / h))\n        W1 = rng.normal(0, s1, (3, h))\n        W2 = rng.normal(0, s2, (h, 1))\n    b1, b2 = np.zeros(h), np.zeros(1)\n    for epoch in range(epochs):\n        Z1 = X @ W1 + b1\n        H = np.maximum(0, Z1)\n        out = H @ W2 + b2\n        dout = 2 * (out - y) / n\n        dW2, db2 = H.T @ dout, dout.sum(axis=0)\n        dZ1 = (dout @ W2.T) * (Z1 > 0)\n        W1, b1 = W1 - lr * X.T @ dZ1, b1 - lr * dZ1.sum(axis=0)\n        W2, b2 = W2 - lr * dW2, b2 - lr * db2\n    out = np.maximum(0, X @ W1 + b1) @ W2 + b2\n    print(rule, f\"{np.sqrt(np.mean((out - y) ** 2)) * 100:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\nX = np.column_stack([flats[\"area_sqft\"] / 1000, flats[\"bedrooms\"] / 4, flats[\"age_years\"] / 25])\ny = flats[\"price_lakh\"].to_numpy().reshape(-1, 1) / 100\nh, lr, epochs = input().split()\nh, lr, epochs = int(h), float(lr), int(epochs)\n# for each rule: start the weights (zeros, small 0.01, He), train, print the RMSE in lakh\nfor rule in [\"zeros\", \"small\", \"he\"]:\n    print(rule, f\"{np.sqrt(np.mean(y ** 2)) * 100:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Drawing W2 before W1 from the rng.",
+    "why": "The order of draws changes the numbers; draw W1 first, then W2, as the task says."
+   }
+  },
+  {
+   "id": "dl-7-4-q11",
+   "display": "Assignment 7.4",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Which start trains a deep network?",
+   "prompt": "digits.csv has p0 to p63 and digit; X = pixels / 16, Y = one-hot of digit. The input line is h, depth, lr and epochs.\nThe network is 64, then depth hidden ReLU layers of h units, then 10 with softmax. For each rule small (std 0.01), xavier (sqrt(1 / n_in)), he (sqrt(2 / n_in)): rng = np.random.default_rng(0), W drawn layer by layer, biases 0; train epochs full-batch SGD steps with backprop through every layer (dz = (P - Y) / n at the output; dW = a_prev.T @ dz; db = dz.sum(axis=0); dz_prev = (dz @ W.T) * (z_prev > 0)). Print <rule> loss <L> accuracy <a> on all rows after training (mean cross-entropy, natural log, clip 1e-12 to 1; share correct), both with exactly 3 decimals.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.001,
+   "files": {
+    "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,9,14,11,14,16,14,0,0,10,11,7,0,0,0,0,0,10,11,0,0,0,0,0,0,15,14,12,11,15,0,0,0,0,0,0,0,13,16,0,0,2,0,1,0,11,15,0,0,9,11,0,7,14,11,0,0,0,13,8,14,9,0,1,5\n0,0,0,10,16,3,0,0,0,6,11,15,14,0,5,0,0,16,0,15,14,0,0,0,0,0,0,13,14,0,0,3,0,0,0,11,11,2,0,0,0,0,0,16,14,0,0,0,0,0,0,12,11,0,0,0,0,16,12,14,13,10,14,2,1\n0,15,13,16,14,9,11,0,2,0,0,0,0,13,14,0,2,3,0,0,16,11,0,0,0,0,0,0,11,11,0,0,0,0,0,11,12,0,0,0,0,0,0,14,13,2,0,0,0,0,16,14,0,0,0,0,0,0,12,10,0,0,0,0,7\n2,0,13,11,12,16,0,0,0,13,13,0,0,10,13,0,0,0,0,0,0,11,11,0,0,4,0,11,16,15,0,0,1,0,0,0,0,9,16,0,0,0,0,0,0,13,15,0,0,9,16,0,5,14,9,0,1,0,16,14,13,14,0,1,3\n0,0,14,15,14,12,0,0,0,13,10,0,0,14,10,0,0,0,0,0,0,13,13,0,0,0,0,12,14,12,0,0,0,0,0,0,0,13,11,0,0,0,0,0,0,14,14,0,0,13,11,0,0,15,16,0,0,2,12,8,16,11,0,0,3\n0,12,16,10,16,15,13,0,0,8,12,4,0,0,0,0,0,8,11,0,0,0,0,0,0,15,14,15,12,13,0,0,0,0,0,0,0,11,16,0,0,5,0,0,0,11,13,0,0,10,14,0,5,13,12,0,0,0,12,8,15,9,0,2,5\n0,0,0,11,16,2,0,0,0,3,9,15,12,0,1,0,0,14,0,14,14,0,0,0,0,0,0,16,13,0,0,1,0,0,0,11,13,0,0,0,0,0,0,13,15,0,0,0,0,0,0,11,8,0,0,0,0,16,9,12,9,8,14,0,1\n1,2,9,16,14,15,0,0,5,11,15,0,0,11,16,0,0,0,0,0,0,10,11,0,0,0,0,0,13,16,0,0,0,2,0,12,11,0,1,0,0,0,15,14,0,0,3,0,0,16,10,0,0,0,0,0,0,12,12,16,14,14,12,0,2\n0,15,11,14,12,10,11,0,4,1,0,0,1,14,13,0,0,0,0,1,16,11,0,0,0,0,0,0,9,11,0,0,0,0,0,11,9,0,0,3,0,0,0,15,13,0,0,0,0,0,14,16,0,0,0,0,0,0,13,12,0,0,0,0,7\n0,14,13,11,10,14,15,0,1,0,3,0,0,13,10,3,0,0,0,0,9,16,0,0,1,0,1,0,12,14,0,0,0,0,0,16,13,0,0,0,0,0,0,10,16,0,5,0,0,0,11,12,0,0,0,3,0,0,11,16,0,0,0,0,7\n0,0,0,11,15,0,0,0,0,3,15,16,8,0,0,0,1,14,0,12,16,0,0,0,0,0,0,10,10,0,0,0,0,0,0,16,8,0,0,0,0,0,1,10,14,0,0,0,0,0,4,13,11,6,0,5,0,14,15,12,16,15,15,0,1\n0,0,13,12,14,15,0,0,6,16,11,0,0,8,10,2,0,13,9,0,0,11,10,0,0,0,14,11,16,15,0,0,0,16,16,0,0,13,15,0,0,11,15,0,0,14,10,0,0,14,16,0,0,14,12,0,0,3,10,16,16,16,0,0,8\n0,0,13,9,11,13,1,0,6,14,13,0,2,10,14,3,0,9,12,0,0,12,12,0,0,0,12,14,15,16,0,0,0,13,16,0,2,13,15,0,0,12,14,2,0,15,11,0,0,14,16,0,0,13,13,0,0,2,9,16,16,16,0,0,8\n0,3,10,15,10,10,0,0,1,11,12,0,0,12,11,0,0,11,0,0,0,0,13,1,0,9,0,0,0,0,15,0,0,9,0,0,0,0,12,0,0,12,0,0,0,0,16,0,0,9,16,0,0,10,16,0,0,0,14,8,10,13,0,0,0\n0,0,11,15,11,14,0,0,0,13,14,0,0,14,14,0,0,10,12,0,0,16,14,0,4,0,12,11,9,16,16,0,0,0,0,0,0,8,15,0,0,0,0,5,1,12,14,0,2,0,0,0,12,11,0,0,0,1,15,13,13,0,0,0,9\n0,2,16,14,12,16,0,0,0,16,13,0,0,14,16,0,0,15,16,0,0,16,16,0,0,0,11,15,15,16,0,0,0,16,14,0,0,11,13,0,0,14,16,0,0,13,13,0,0,11,10,0,1,9,15,0,0,0,11,16,16,13,0,0,8\n0,13,16,13,9,14,15,0,0,0,0,0,0,13,12,0,0,0,0,0,11,15,0,0,0,0,0,0,11,13,0,0,0,0,0,16,14,0,0,0,0,0,0,11,14,0,4,0,0,0,11,12,0,0,0,1,0,0,12,16,0,0,0,0,7\n0,0,16,14,13,16,0,0,5,16,10,0,0,0,0,0,0,10,16,5,0,0,0,0,0,15,11,16,14,13,0,0,0,10,14,0,0,13,15,0,0,16,14,0,0,14,16,5,0,13,14,0,1,10,11,0,0,0,16,13,13,11,0,0,6\n0,0,0,0,12,8,0,0,0,0,0,10,11,14,0,0,0,1,11,0,16,16,0,0,1,16,0,0,16,11,0,0,0,14,13,13,15,16,14,0,0,0,0,2,9,16,0,0,2,0,0,0,13,11,0,0,0,0,0,2,14,16,6,0,4\n0,2,12,14,15,16,0,0,0,16,15,0,0,14,13,0,0,0,0,0,0,11,15,0,0,0,0,0,13,10,1,0,0,0,0,15,16,0,0,2,0,0,15,10,0,0,0,0,4,15,11,0,0,0,1,0,0,12,16,14,14,16,16,0,2\n"
+   },
+   "tests": [
+    {
+     "in": "20 3 0.2 50\n",
+     "out": "small loss 2.197 accuracy 0.200\nxavier loss 0.847 accuracy 0.750\nhe loss 0.082 accuracy 1.000",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,9,14,11,14,16,14,0,0,10,11,7,0,0,0,0,0,10,11,0,0,0,0,0,0,15,14,12,11,15,0,0,0,0,0,0,0,13,16,0,0,2,0,1,0,11,15,0,0,9,11,0,7,14,11,0,0,0,13,8,14,9,0,1,5\n0,0,0,10,16,3,0,0,0,6,11,15,14,0,5,0,0,16,0,15,14,0,0,0,0,0,0,13,14,0,0,3,0,0,0,11,11,2,0,0,0,0,0,16,14,0,0,0,0,0,0,12,11,0,0,0,0,16,12,14,13,10,14,2,1\n0,15,13,16,14,9,11,0,2,0,0,0,0,13,14,0,2,3,0,0,16,11,0,0,0,0,0,0,11,11,0,0,0,0,0,11,12,0,0,0,0,0,0,14,13,2,0,0,0,0,16,14,0,0,0,0,0,0,12,10,0,0,0,0,7\n2,0,13,11,12,16,0,0,0,13,13,0,0,10,13,0,0,0,0,0,0,11,11,0,0,4,0,11,16,15,0,0,1,0,0,0,0,9,16,0,0,0,0,0,0,13,15,0,0,9,16,0,5,14,9,0,1,0,16,14,13,14,0,1,3\n0,0,14,15,14,12,0,0,0,13,10,0,0,14,10,0,0,0,0,0,0,13,13,0,0,0,0,12,14,12,0,0,0,0,0,0,0,13,11,0,0,0,0,0,0,14,14,0,0,13,11,0,0,15,16,0,0,2,12,8,16,11,0,0,3\n0,12,16,10,16,15,13,0,0,8,12,4,0,0,0,0,0,8,11,0,0,0,0,0,0,15,14,15,12,13,0,0,0,0,0,0,0,11,16,0,0,5,0,0,0,11,13,0,0,10,14,0,5,13,12,0,0,0,12,8,15,9,0,2,5\n0,0,0,11,16,2,0,0,0,3,9,15,12,0,1,0,0,14,0,14,14,0,0,0,0,0,0,16,13,0,0,1,0,0,0,11,13,0,0,0,0,0,0,13,15,0,0,0,0,0,0,11,8,0,0,0,0,16,9,12,9,8,14,0,1\n1,2,9,16,14,15,0,0,5,11,15,0,0,11,16,0,0,0,0,0,0,10,11,0,0,0,0,0,13,16,0,0,0,2,0,12,11,0,1,0,0,0,15,14,0,0,3,0,0,16,10,0,0,0,0,0,0,12,12,16,14,14,12,0,2\n0,15,11,14,12,10,11,0,4,1,0,0,1,14,13,0,0,0,0,1,16,11,0,0,0,0,0,0,9,11,0,0,0,0,0,11,9,0,0,3,0,0,0,15,13,0,0,0,0,0,14,16,0,0,0,0,0,0,13,12,0,0,0,0,7\n0,14,13,11,10,14,15,0,1,0,3,0,0,13,10,3,0,0,0,0,9,16,0,0,1,0,1,0,12,14,0,0,0,0,0,16,13,0,0,0,0,0,0,10,16,0,5,0,0,0,11,12,0,0,0,3,0,0,11,16,0,0,0,0,7\n0,0,0,11,15,0,0,0,0,3,15,16,8,0,0,0,1,14,0,12,16,0,0,0,0,0,0,10,10,0,0,0,0,0,0,16,8,0,0,0,0,0,1,10,14,0,0,0,0,0,4,13,11,6,0,5,0,14,15,12,16,15,15,0,1\n0,0,13,12,14,15,0,0,6,16,11,0,0,8,10,2,0,13,9,0,0,11,10,0,0,0,14,11,16,15,0,0,0,16,16,0,0,13,15,0,0,11,15,0,0,14,10,0,0,14,16,0,0,14,12,0,0,3,10,16,16,16,0,0,8\n0,0,13,9,11,13,1,0,6,14,13,0,2,10,14,3,0,9,12,0,0,12,12,0,0,0,12,14,15,16,0,0,0,13,16,0,2,13,15,0,0,12,14,2,0,15,11,0,0,14,16,0,0,13,13,0,0,2,9,16,16,16,0,0,8\n0,3,10,15,10,10,0,0,1,11,12,0,0,12,11,0,0,11,0,0,0,0,13,1,0,9,0,0,0,0,15,0,0,9,0,0,0,0,12,0,0,12,0,0,0,0,16,0,0,9,16,0,0,10,16,0,0,0,14,8,10,13,0,0,0\n0,0,11,15,11,14,0,0,0,13,14,0,0,14,14,0,0,10,12,0,0,16,14,0,4,0,12,11,9,16,16,0,0,0,0,0,0,8,15,0,0,0,0,5,1,12,14,0,2,0,0,0,12,11,0,0,0,1,15,13,13,0,0,0,9\n0,2,16,14,12,16,0,0,0,16,13,0,0,14,16,0,0,15,16,0,0,16,16,0,0,0,11,15,15,16,0,0,0,16,14,0,0,11,13,0,0,14,16,0,0,13,13,0,0,11,10,0,1,9,15,0,0,0,11,16,16,13,0,0,8\n0,13,16,13,9,14,15,0,0,0,0,0,0,13,12,0,0,0,0,0,11,15,0,0,0,0,0,0,11,13,0,0,0,0,0,16,14,0,0,0,0,0,0,11,14,0,4,0,0,0,11,12,0,0,0,1,0,0,12,16,0,0,0,0,7\n0,0,16,14,13,16,0,0,5,16,10,0,0,0,0,0,0,10,16,5,0,0,0,0,0,15,11,16,14,13,0,0,0,10,14,0,0,13,15,0,0,16,14,0,0,14,16,5,0,13,14,0,1,10,11,0,0,0,16,13,13,11,0,0,6\n0,0,0,0,12,8,0,0,0,0,0,10,11,14,0,0,0,1,11,0,16,16,0,0,1,16,0,0,16,11,0,0,0,14,13,13,15,16,14,0,0,0,0,2,9,16,0,0,2,0,0,0,13,11,0,0,0,0,0,2,14,16,6,0,4\n0,2,12,14,15,16,0,0,0,16,15,0,0,14,13,0,0,0,0,0,0,11,15,0,0,0,0,0,13,10,1,0,0,0,0,15,16,0,0,2,0,0,15,10,0,0,0,0,4,15,11,0,0,0,1,0,0,12,16,14,14,16,16,0,2\n"
+     }
+    },
+    {
+     "in": "20 3 0.3 50\n",
+     "out": "small loss 2.084 accuracy 0.238\nxavier loss 0.200 accuracy 0.952\nhe loss 0.028 accuracy 1.000",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,11,16,12,15,0,0,0,13,13,0,0,16,14,1,0,12,13,0,0,16,14,0,1,0,12,15,9,12,16,0,0,0,0,0,0,11,15,0,0,0,0,3,1,11,12,0,0,0,0,0,11,11,0,0,0,0,16,16,11,0,0,0,9\n0,0,0,0,16,16,0,0,0,6,0,12,13,8,0,0,0,0,12,0,16,13,1,0,0,12,6,0,16,16,0,0,0,12,16,10,8,12,16,0,0,4,0,0,12,10,0,0,0,0,0,0,15,10,0,0,0,0,0,0,14,8,0,0,4\n0,0,11,12,14,15,0,0,0,14,13,0,0,0,0,0,1,15,12,0,0,0,0,0,0,13,11,14,16,14,0,0,0,11,15,0,0,8,13,2,0,14,9,0,0,14,14,5,0,14,11,0,0,10,13,0,0,0,13,16,11,16,0,0,6\n2,0,0,0,16,16,0,0,0,4,0,13,13,11,0,0,0,0,13,0,16,13,0,0,0,12,5,0,16,15,0,0,0,11,16,10,10,11,12,0,0,2,0,0,13,11,1,0,0,0,0,0,12,9,0,0,2,0,0,0,16,10,0,0,4\n0,10,16,12,13,16,13,0,0,9,11,4,0,0,0,0,0,8,10,0,0,0,0,0,0,12,14,13,12,16,0,0,0,0,0,0,0,12,14,0,0,4,0,0,0,13,16,0,0,9,13,0,7,16,9,0,1,0,13,10,13,9,0,4,5\n0,0,11,16,11,14,1,0,0,12,14,0,0,16,13,0,0,8,12,0,0,14,13,0,4,0,12,15,11,16,15,0,0,0,0,0,0,11,12,0,0,0,0,6,2,14,10,0,1,0,0,0,12,12,0,0,0,0,14,15,15,0,0,0,9\n0,2,10,13,13,16,0,0,0,15,15,0,0,14,10,0,0,0,0,0,0,12,12,0,0,0,0,0,12,11,0,0,0,0,0,15,16,0,0,3,0,0,15,10,0,0,0,0,6,13,12,0,0,0,0,0,0,9,16,13,14,16,15,0,2\n0,14,14,11,10,13,16,0,0,0,2,0,0,9,12,2,0,0,0,0,11,14,0,0,0,0,0,0,13,11,0,0,0,0,0,14,14,0,0,0,0,0,0,10,16,0,5,0,0,0,14,11,0,0,0,1,0,0,13,14,0,0,0,0,7\n0,0,0,0,10,10,0,0,0,0,0,11,13,16,0,0,0,0,13,0,16,14,0,2,0,16,0,0,15,12,0,0,0,16,14,16,16,16,13,0,0,0,0,0,13,16,0,0,0,0,0,0,13,12,0,0,0,0,2,2,10,16,5,0,4\n0,16,12,16,10,9,11,0,1,0,0,0,0,11,15,0,0,4,0,0,16,13,0,0,0,0,0,0,13,11,0,0,2,0,0,11,8,0,0,2,0,0,0,15,11,0,0,0,0,0,14,14,2,0,0,1,0,0,13,9,0,0,0,0,7\n0,3,16,15,13,16,0,0,0,13,15,0,0,14,14,0,1,11,14,0,0,14,16,0,0,0,12,16,16,15,0,0,0,16,14,0,0,10,10,0,0,10,16,0,0,12,12,0,0,8,11,0,0,10,15,0,0,0,10,16,14,15,0,0,8\n0,0,10,16,10,12,0,2,0,13,12,0,0,13,12,0,0,0,0,0,0,10,15,0,0,0,0,10,15,15,2,0,0,0,0,0,0,16,8,0,0,1,0,0,0,15,14,0,0,10,12,0,0,15,16,0,0,6,12,10,14,13,0,0,3\n0,2,11,16,14,16,0,0,0,14,16,0,0,16,9,0,0,0,0,0,0,12,13,0,0,0,0,0,10,9,1,0,0,0,0,12,16,0,0,2,0,0,14,11,1,0,0,0,5,16,9,0,0,0,0,0,0,8,16,13,16,14,14,0,2\n1,0,0,0,16,13,0,0,0,3,0,12,12,10,0,0,0,0,13,0,16,16,0,0,0,9,2,0,13,16,0,0,0,14,16,9,8,11,16,0,0,2,0,0,10,10,1,0,0,0,0,0,14,11,0,0,0,0,0,0,16,10,0,0,4\n2,0,12,14,15,15,0,0,0,15,10,0,0,12,10,0,0,13,12,0,0,10,15,0,0,0,16,16,10,10,12,0,0,0,0,0,0,11,14,6,6,0,5,0,0,12,10,0,0,0,0,0,14,12,0,5,0,0,16,12,13,0,0,0,9\n0,0,11,13,16,16,0,0,1,15,15,0,0,9,14,0,0,0,0,0,0,13,14,0,0,0,0,0,13,14,0,0,0,2,0,13,14,1,2,0,0,0,16,11,0,0,4,0,0,14,14,0,0,0,0,0,0,13,16,16,15,14,12,0,2\n0,0,0,9,16,4,0,0,0,3,11,14,13,0,1,0,0,16,0,15,16,0,1,0,0,0,0,15,16,0,0,4,0,0,0,11,10,0,0,0,0,0,0,15,15,0,0,0,0,0,0,12,11,1,0,2,0,16,11,13,13,12,15,0,1\n0,0,13,13,10,15,0,0,4,15,10,0,0,0,0,0,0,10,16,3,0,0,1,0,0,14,11,16,16,13,0,0,0,9,14,0,0,12,13,0,0,16,10,0,0,14,16,6,0,13,13,0,3,13,12,0,0,0,14,16,16,13,0,0,6\n0,0,0,10,14,0,0,0,0,1,15,16,12,0,0,0,4,15,0,10,15,0,0,0,0,0,0,13,12,0,0,0,0,0,1,16,9,0,0,0,0,0,0,8,13,0,0,0,0,0,3,12,12,3,0,4,0,13,16,8,16,14,14,0,1\n0,0,10,16,11,13,0,0,0,12,15,0,0,16,12,0,0,11,11,0,0,14,16,0,4,0,15,13,10,16,15,0,0,0,0,0,0,10,13,0,0,0,0,3,0,12,14,0,0,1,0,0,11,12,0,0,0,0,14,13,14,0,0,0,9\n0,0,13,13,14,15,0,0,0,16,12,0,2,11,11,0,0,15,12,0,0,10,15,0,0,1,15,15,12,11,13,0,0,0,0,0,0,8,13,3,4,0,4,0,0,10,13,0,0,0,0,0,13,15,0,5,0,0,16,11,12,1,0,0,9\n"
+     }
+    },
+    {
+     "in": "20 4 0.2 80\n",
+     "out": "small loss 2.178 accuracy 0.200\nxavier loss 1.657 accuracy 0.480\nhe loss 0.184 accuracy 0.920",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,3,8,13,13,16,0,0,0,15,16,0,0,16,12,0,0,0,0,0,0,10,12,0,0,0,0,0,11,11,0,0,0,0,0,14,15,0,0,0,0,0,16,12,0,0,0,0,4,15,10,0,0,0,0,0,0,11,16,11,14,15,13,0,2\n0,12,9,15,11,9,14,0,0,16,12,3,0,0,0,0,0,16,16,1,0,0,2,0,1,16,16,8,14,9,0,0,4,0,0,0,0,16,14,0,0,0,0,0,0,14,11,0,0,10,12,0,0,15,13,0,0,0,9,14,15,16,0,0,5\n0,0,8,15,16,14,0,0,1,15,13,0,0,12,16,0,0,0,0,0,0,14,13,0,0,0,0,0,16,16,0,0,0,0,0,16,11,0,2,0,0,0,16,12,0,1,4,0,0,16,12,0,0,0,0,0,0,15,13,14,14,13,14,0,2\n0,0,9,12,16,15,0,0,2,14,14,0,0,11,16,0,0,0,0,0,0,11,12,0,0,0,0,0,15,14,0,0,0,0,0,12,10,0,2,0,0,0,16,12,0,0,3,0,0,16,13,0,0,0,0,0,0,12,12,14,16,13,15,0,2\n0,0,10,12,13,15,0,0,0,16,14,0,0,0,0,0,0,16,14,0,0,0,0,0,0,14,9,16,15,11,0,0,0,8,15,0,0,10,13,0,0,15,10,0,0,14,14,5,0,15,10,0,0,12,12,0,0,0,14,15,14,14,0,0,6\n0,0,8,16,9,11,0,0,0,12,12,0,0,14,14,0,0,12,13,0,2,12,13,0,2,0,12,11,11,14,15,0,0,0,0,0,0,11,16,0,0,0,0,3,0,10,10,0,2,0,0,0,10,11,0,0,0,0,16,15,14,0,0,0,9\n0,5,16,16,15,16,0,0,0,15,16,0,0,10,16,0,0,14,16,0,0,14,14,0,0,0,12,15,15,15,0,0,0,14,12,1,0,12,11,0,0,13,16,0,0,15,13,0,0,8,10,0,0,10,16,2,0,0,14,16,13,16,0,0,8\n0,0,10,12,11,14,0,0,3,16,13,0,0,10,12,0,0,12,10,0,0,11,13,0,0,0,13,14,16,16,1,0,0,15,14,0,0,16,14,0,0,12,15,0,0,16,12,0,0,15,15,0,0,14,12,0,0,2,12,15,16,14,0,0,8\n0,0,14,14,8,14,2,0,0,10,13,0,0,16,13,0,2,16,0,0,0,0,15,0,0,8,0,5,0,0,14,6,0,12,0,2,0,0,12,0,0,13,0,1,0,0,10,0,0,13,10,0,0,11,15,0,2,0,10,11,13,12,0,0,0\n0,5,16,14,11,15,0,0,0,13,13,0,0,11,16,0,0,12,14,0,2,16,16,0,0,0,14,16,16,14,0,0,0,16,16,0,0,10,12,0,0,12,16,0,0,13,15,0,2,9,11,0,0,10,16,0,0,0,14,16,16,14,0,0,8\n0,0,9,15,16,16,0,0,2,14,16,0,0,11,16,0,0,0,0,0,0,12,11,0,0,0,0,0,14,16,0,0,0,0,2,15,11,0,3,0,0,0,16,15,0,0,4,0,0,16,12,0,0,0,0,0,0,14,14,16,16,16,12,0,2\n0,1,12,15,9,10,0,0,0,10,15,0,1,9,13,0,1,13,0,0,0,0,12,2,0,13,0,0,0,0,14,0,0,13,0,0,0,0,8,0,0,11,0,0,0,0,16,0,0,10,16,0,0,9,15,0,0,0,16,10,12,16,0,0,0\n0,0,0,11,14,0,0,0,0,3,15,16,9,0,0,2,3,15,0,11,13,0,0,0,0,0,0,11,14,0,0,2,0,0,0,15,12,0,0,0,0,0,0,12,15,0,0,0,0,0,1,14,10,5,0,2,0,11,13,11,16,14,15,0,1\n0,0,0,10,15,0,0,0,0,0,14,16,12,0,0,0,5,14,0,13,13,0,2,1,0,0,0,10,14,0,0,0,0,0,0,16,8,0,0,0,0,0,0,9,13,0,0,0,0,0,3,12,13,4,0,5,0,10,13,11,16,16,16,0,1\n0,0,13,10,12,15,0,0,0,15,12,0,0,11,11,0,0,0,0,0,0,12,10,0,0,4,0,10,16,13,0,0,0,0,0,0,0,11,15,0,0,0,0,0,0,9,16,0,0,12,14,0,1,14,12,1,0,0,14,16,16,15,0,0,3\n0,15,10,16,12,10,11,0,5,0,0,0,0,11,12,0,0,0,0,1,14,12,0,2,0,0,0,0,11,15,0,0,0,0,0,13,10,0,0,0,0,0,0,14,9,0,0,0,0,0,14,16,0,0,0,0,0,0,13,9,2,0,0,0,7\n0,14,9,11,13,9,16,0,0,16,15,0,0,2,0,0,0,16,14,0,0,0,3,0,0,15,14,12,14,8,0,0,3,0,2,0,0,12,15,2,1,0,0,0,0,16,9,0,0,12,15,0,0,12,9,0,0,0,11,15,13,16,0,0,5\n0,0,10,12,11,16,0,0,0,14,15,0,0,0,0,0,0,16,12,0,0,0,0,0,0,13,12,16,15,13,0,0,0,12,16,0,0,9,12,0,0,14,12,0,0,16,15,4,0,14,13,0,0,13,12,0,0,0,10,16,10,16,0,0,6\n0,0,0,10,15,0,0,0,0,1,11,16,10,0,0,0,4,16,0,14,13,0,0,0,0,0,0,12,11,0,0,0,0,2,0,16,11,0,0,0,0,0,0,8,12,0,0,0,0,0,3,14,13,5,0,6,0,12,15,8,16,16,12,0,1\n0,0,0,9,15,1,0,0,0,6,11,16,11,0,5,0,0,16,0,14,16,0,0,0,0,0,0,14,14,0,0,2,0,0,0,13,9,0,0,0,0,0,0,16,13,0,0,0,2,0,0,11,10,0,0,0,0,16,10,15,9,11,16,0,1\n0,0,10,12,11,15,0,0,0,16,15,0,0,11,13,0,0,0,0,0,0,12,10,0,0,2,0,11,14,15,0,0,0,0,0,0,0,13,16,0,0,0,0,0,0,13,14,0,0,9,13,0,1,13,11,0,0,0,16,15,16,16,0,4,3\n0,11,16,10,15,13,13,0,0,10,12,7,0,0,0,0,0,10,12,0,0,2,0,0,0,14,10,12,12,16,1,0,0,1,0,0,0,12,13,0,0,6,0,0,0,13,15,0,0,11,10,0,3,16,8,0,0,0,13,10,12,12,0,4,5\n0,2,11,16,12,13,0,0,0,11,13,0,0,13,14,1,0,10,0,0,0,0,11,3,0,11,0,0,0,0,12,0,0,11,0,0,0,0,10,0,0,12,0,0,2,1,16,0,0,10,16,0,0,12,15,0,0,0,12,11,8,16,0,0,0\n0,0,0,0,16,16,0,0,0,7,0,12,14,11,0,0,2,0,11,0,14,16,0,0,0,12,4,0,15,16,0,0,0,12,16,10,11,10,15,0,0,5,0,0,12,14,0,0,0,0,0,0,15,8,0,0,0,0,0,0,15,8,0,0,4\n0,0,0,14,14,0,0,0,2,1,15,16,11,0,0,0,4,14,2,14,14,0,0,0,0,0,0,12,12,0,1,0,0,0,0,16,9,0,0,0,0,0,0,11,11,2,0,0,0,0,2,11,13,6,0,4,0,11,13,11,16,14,15,0,1\n"
+     }
+    },
+    {
+     "in": "16 4 0.1 50\n",
+     "out": "small loss 2.214 accuracy 0.182\nxavier loss 1.752 accuracy 0.545\nhe loss 0.285 accuracy 0.909",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,8,15,9,12,14,13,1,0,11,11,6,0,0,0,0,0,12,10,0,0,0,0,0,1,14,14,12,10,16,0,0,0,0,0,0,0,9,16,0,0,2,0,0,0,14,13,0,0,9,13,0,5,12,9,0,0,0,12,10,15,11,0,5,5\n0,4,10,15,15,16,0,0,0,15,15,0,0,14,9,0,0,0,0,0,0,11,15,0,0,0,0,0,13,11,0,0,0,0,0,11,15,0,0,1,0,0,14,12,0,0,0,0,3,16,13,0,0,0,0,0,0,9,16,10,12,15,15,0,2\n0,0,0,10,16,2,0,0,0,6,8,14,12,0,1,1,0,15,0,15,16,0,0,0,0,0,0,16,15,0,0,2,0,0,0,10,11,0,0,0,0,0,0,16,16,0,0,0,0,0,0,13,11,0,0,0,0,16,9,15,12,12,16,0,1\n0,0,9,16,16,15,0,0,5,13,14,0,0,13,16,0,0,0,0,0,0,12,13,0,0,0,0,0,16,16,0,0,1,0,0,13,12,0,1,0,0,0,15,15,0,0,5,0,0,15,13,0,0,0,0,0,0,14,13,15,16,16,14,0,2\n0,0,0,0,9,8,0,0,0,0,0,14,10,16,0,0,0,0,13,0,16,14,0,0,0,16,0,0,14,10,0,0,0,13,13,15,16,16,15,0,0,0,0,0,11,14,0,0,0,0,0,0,11,11,0,0,0,0,0,6,13,15,6,0,4\n0,0,0,10,13,0,0,0,0,0,11,14,9,0,0,0,5,15,0,10,16,0,0,0,0,0,0,13,10,0,0,0,0,0,0,16,12,0,0,0,0,0,0,12,13,0,0,0,0,0,4,13,12,6,0,6,0,10,15,9,16,16,15,0,1\n0,0,15,15,16,13,0,0,0,15,9,0,0,15,14,0,0,12,14,0,2,11,13,0,0,0,15,14,10,14,12,0,0,0,0,0,0,12,13,4,3,0,2,0,0,13,13,0,0,0,0,0,16,13,0,3,0,0,15,13,13,0,0,0,9\n0,0,14,15,10,12,0,0,0,14,8,0,0,13,12,0,0,0,0,0,0,13,13,0,0,0,0,12,14,13,0,0,0,0,0,0,0,14,12,0,0,0,0,0,0,12,11,0,0,10,10,0,0,16,16,0,0,2,9,10,13,11,0,0,3\n0,0,12,12,10,15,0,0,0,16,15,0,0,0,0,0,0,16,14,0,0,0,0,0,2,16,10,15,13,12,0,0,0,11,14,0,0,8,11,0,0,16,9,0,0,14,15,2,0,16,10,0,0,11,15,0,0,0,12,16,12,16,0,0,6\n0,0,0,10,15,0,0,0,0,0,12,16,10,0,0,0,4,16,0,13,15,0,0,0,0,0,0,13,12,0,0,0,0,0,0,15,12,0,0,0,0,0,0,12,15,0,0,0,0,0,2,14,9,4,0,4,0,10,14,8,14,16,13,0,1\n0,0,8,15,16,16,0,0,3,15,16,0,0,10,14,0,0,0,0,0,0,10,11,2,0,0,0,0,16,14,0,0,0,0,0,15,12,0,2,0,0,0,15,15,0,0,3,0,0,15,12,0,0,0,0,0,0,12,12,16,14,16,14,0,2\n0,0,13,12,16,11,0,0,0,16,9,0,0,15,13,0,0,11,15,0,0,13,12,0,0,0,14,13,12,14,12,0,0,0,0,0,0,11,14,7,5,0,2,0,0,12,12,0,0,0,0,0,16,12,0,5,0,0,16,13,15,0,0,0,9\n0,0,16,13,16,15,0,0,0,16,12,0,2,11,14,0,0,14,15,0,0,12,15,0,0,0,15,16,10,12,14,0,0,0,0,0,0,8,16,3,5,0,4,0,0,11,10,0,0,2,0,0,16,12,0,7,0,0,14,10,12,0,0,0,9\n0,2,15,16,12,14,0,0,0,16,16,0,0,12,14,0,0,11,16,0,0,16,15,0,0,0,12,14,15,16,0,0,2,14,12,0,0,9,13,0,0,13,16,0,2,14,11,0,0,9,10,0,0,8,14,2,0,0,12,16,15,16,0,0,8\n0,0,13,12,14,16,0,0,0,16,12,0,0,0,0,0,0,16,13,0,0,0,0,0,0,16,12,12,15,11,0,0,0,10,15,0,0,11,12,0,0,16,9,0,0,15,15,2,0,16,11,0,0,10,12,0,0,0,13,16,11,14,0,0,6\n0,1,13,16,11,16,1,1,0,12,16,0,0,13,16,0,0,15,0,0,0,0,11,0,0,9,0,2,0,0,12,4,0,15,0,0,0,0,11,0,0,9,0,2,0,0,14,0,0,15,10,0,0,8,16,0,0,0,10,10,14,12,0,2,0\n0,0,0,12,15,0,0,0,0,4,11,16,13,0,1,0,0,14,0,16,16,0,0,0,0,0,0,16,16,0,0,3,0,0,0,11,13,0,1,0,0,1,0,14,13,0,0,0,0,0,0,12,8,0,0,0,0,16,10,13,10,9,13,0,1\n0,0,0,0,16,14,0,0,0,7,0,12,13,12,0,0,1,0,13,0,15,13,0,0,0,9,4,0,13,14,0,0,0,14,16,9,8,9,15,0,0,5,1,0,10,14,0,0,0,0,0,0,15,10,0,0,0,1,0,0,13,12,0,0,4\n0,0,15,11,10,15,0,0,7,16,9,2,0,0,0,0,0,12,12,5,0,0,0,0,1,13,11,14,15,9,0,0,0,9,13,0,0,12,12,0,0,14,10,0,0,13,14,4,0,13,12,0,0,12,12,0,0,0,16,16,16,12,0,0,6\n0,0,10,11,13,11,0,0,5,16,10,0,3,10,10,2,0,13,12,0,0,14,13,0,0,0,12,15,14,16,0,0,2,14,15,0,0,14,16,0,0,10,16,0,0,14,10,0,0,13,15,0,0,14,12,0,0,3,11,15,14,15,0,0,8\n0,0,16,13,14,13,0,0,0,13,10,0,3,12,10,0,0,12,15,0,0,13,15,0,0,0,16,15,11,11,13,0,0,0,0,0,0,9,12,6,6,0,6,0,0,11,14,0,0,0,0,0,13,16,0,6,0,0,15,11,12,2,0,0,9\n0,12,13,16,10,9,13,0,2,0,0,0,0,14,16,0,0,0,0,3,16,10,0,0,0,0,0,0,10,14,0,0,0,0,0,14,8,0,0,0,0,0,0,15,13,0,0,0,0,0,13,15,0,0,0,0,0,0,9,12,0,0,0,0,7\n"
+     }
+    },
+    {
+     "in": "20 4 0.1 80\n",
+     "out": "small loss 2.238 accuracy 0.185\nxavier loss 0.692 accuracy 0.778\nhe loss 0.062 accuracy 1.000",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,10,13,16,16,0,0,2,15,16,0,0,12,15,0,0,0,0,0,0,14,12,0,0,0,0,0,13,16,0,0,0,0,0,16,14,0,3,0,0,0,16,15,0,0,6,0,0,15,13,0,0,0,0,0,0,12,15,15,16,13,12,0,2\n0,0,0,0,15,15,0,0,0,6,0,10,16,12,0,0,0,0,11,0,14,14,0,0,0,8,6,0,13,15,0,0,0,11,15,9,11,9,13,0,0,3,0,0,13,11,0,0,0,0,0,0,13,11,0,0,0,2,0,0,14,8,0,0,4\n0,0,14,15,16,13,0,0,0,14,12,0,0,14,10,0,0,12,12,0,0,10,13,0,0,0,16,16,12,12,11,0,0,0,0,0,0,12,13,3,3,0,6,0,0,9,11,0,0,0,0,0,13,12,0,3,0,0,14,10,15,0,1,0,9\n0,0,0,0,13,10,0,0,0,0,0,10,10,16,0,0,0,0,12,0,16,13,0,0,0,16,0,0,12,11,0,0,0,13,14,16,16,14,14,0,0,0,0,0,13,14,0,0,0,0,0,0,12,9,0,0,2,0,3,6,13,16,6,0,4\n0,0,0,13,16,4,0,0,0,6,10,16,14,0,5,0,0,15,0,15,16,0,0,0,0,0,0,13,16,0,0,3,0,0,0,12,12,2,0,0,0,0,0,16,16,0,0,0,0,0,0,14,9,0,0,0,0,16,11,14,10,9,13,0,1\n0,4,12,15,9,13,0,0,0,11,13,0,0,9,11,0,0,9,0,0,0,0,11,2,0,9,0,2,0,0,15,0,0,10,0,0,0,0,12,0,0,11,0,2,0,0,15,0,0,10,14,0,0,10,16,0,0,0,16,9,10,13,0,0,0\n0,0,0,9,14,0,0,0,0,2,9,14,14,0,1,0,0,15,0,16,14,0,0,0,0,0,0,16,15,0,0,4,0,0,1,12,11,3,0,0,0,0,0,15,15,0,0,0,0,0,0,12,10,0,0,0,0,16,10,15,10,8,16,0,1\n0,0,10,11,11,16,0,0,0,14,14,0,0,13,12,0,0,0,0,0,0,11,10,1,0,3,0,12,13,13,0,0,0,0,0,0,0,11,15,0,0,0,0,0,0,9,14,0,0,8,16,0,2,15,13,0,0,0,15,16,15,16,0,1,3\n0,0,13,14,12,15,0,0,4,14,11,0,0,0,0,0,0,11,13,5,0,0,0,0,0,15,10,16,14,9,0,0,1,12,16,0,0,13,11,0,0,16,12,0,0,13,15,4,0,12,16,0,3,12,8,0,0,0,16,15,14,9,0,0,6\n0,12,15,13,12,13,13,0,0,10,11,7,0,0,0,0,0,11,14,0,0,0,0,0,0,15,13,13,10,14,0,0,0,0,2,1,0,13,15,0,0,4,0,0,0,12,16,0,0,13,10,0,6,12,8,0,0,0,12,10,11,13,0,4,5\n0,14,10,16,10,10,9,0,4,0,0,0,0,14,15,0,0,0,0,3,16,12,0,0,0,0,0,0,12,13,0,2,0,0,0,12,11,0,0,3,0,0,0,14,13,0,0,0,0,0,15,15,0,0,0,0,0,0,10,13,0,0,0,0,7\n0,0,0,0,16,16,0,0,0,3,0,13,14,9,0,0,0,1,11,0,14,14,0,0,0,11,6,0,15,16,0,0,0,11,16,9,9,12,16,0,0,1,0,0,13,13,0,0,0,0,0,0,14,9,0,0,0,0,0,0,14,12,2,0,4\n0,3,10,12,13,12,0,0,0,10,13,0,0,9,10,0,0,11,0,0,0,0,11,4,0,13,0,0,0,0,13,0,0,9,0,0,0,0,12,0,0,13,0,0,2,0,16,0,0,8,14,0,0,11,16,0,0,0,14,12,8,15,0,0,0\n0,15,16,13,11,14,14,0,0,0,2,0,2,10,10,1,0,0,0,0,13,16,0,0,0,0,0,0,12,12,0,0,0,0,0,16,10,0,0,0,0,0,0,13,15,0,7,0,0,0,14,12,0,0,0,1,0,0,13,16,0,0,0,0,7\n0,3,12,13,13,10,0,0,0,9,13,0,0,11,12,0,0,11,0,0,0,0,10,4,0,10,0,0,2,0,15,0,0,12,0,2,0,0,9,0,0,11,0,0,0,0,16,0,0,12,16,0,0,8,16,0,0,0,12,11,12,12,0,0,0\n0,4,16,16,15,14,0,0,0,16,13,0,0,12,16,0,0,14,16,1,0,14,15,0,0,0,14,16,16,16,0,0,0,14,14,0,0,10,12,0,0,14,16,0,0,14,13,0,0,8,11,0,0,12,16,0,0,0,12,16,13,13,0,0,8\n0,4,14,16,13,16,0,0,0,16,16,0,0,11,15,0,0,14,14,0,0,15,16,0,0,0,13,15,16,16,0,0,0,15,16,0,0,9,14,0,0,10,15,0,0,11,15,0,2,8,14,1,0,11,15,0,0,0,11,14,14,16,0,2,8\n0,0,0,0,16,14,2,0,0,4,0,12,12,10,0,0,0,0,14,0,14,16,0,0,0,9,6,0,16,15,0,0,0,13,15,11,12,11,14,0,0,5,0,0,12,11,0,0,0,0,0,0,14,10,0,0,0,0,0,0,16,9,0,0,4\n0,0,16,13,15,14,0,0,0,13,9,0,2,11,12,0,0,12,15,0,0,10,14,0,0,0,16,16,14,11,13,0,0,0,0,0,0,9,12,3,6,0,4,0,0,12,11,0,2,0,0,0,15,14,0,4,0,0,16,13,13,0,1,0,9\n0,0,12,12,14,16,0,0,0,15,11,0,0,11,11,0,2,0,0,0,0,12,12,0,0,3,0,13,13,11,0,0,0,0,0,0,0,10,14,0,2,0,0,0,0,11,16,0,0,9,15,0,3,14,10,3,0,0,15,16,13,15,0,0,3\n0,2,9,13,16,16,0,0,0,15,16,0,0,15,11,0,0,0,0,1,0,9,12,0,0,0,0,1,11,8,0,0,0,0,0,15,16,2,0,0,1,0,14,11,0,0,0,0,7,16,13,0,0,0,0,0,2,12,14,12,14,13,13,0,2\n1,0,0,0,16,13,0,0,0,5,0,12,16,8,0,2,0,0,11,0,16,14,0,0,0,11,6,0,13,16,0,1,0,12,16,9,11,8,14,0,0,5,0,0,12,13,0,0,0,2,0,0,13,9,0,0,0,0,0,0,15,12,0,0,4\n0,0,16,16,11,13,3,1,0,9,13,0,0,15,14,0,0,16,0,0,0,0,12,0,0,11,0,3,0,0,16,3,0,15,0,0,0,0,13,0,0,10,1,4,0,0,13,0,0,16,14,0,0,8,15,0,0,0,11,8,13,12,0,0,0\n0,12,14,10,14,16,14,0,0,8,13,5,0,0,0,0,0,11,13,0,0,0,0,0,0,13,13,14,8,16,0,0,0,0,0,0,0,12,13,0,0,5,0,0,0,12,16,0,0,11,14,0,4,15,8,0,0,0,15,9,15,11,0,4,5\n0,14,9,11,14,13,16,2,0,16,14,3,0,0,0,0,0,15,15,0,0,0,1,0,0,13,14,10,14,12,1,0,6,0,0,0,0,16,14,0,0,0,0,0,0,16,10,0,0,13,15,0,0,15,12,0,0,0,9,15,12,16,0,0,5\n0,0,0,11,13,0,0,0,0,2,15,16,9,0,0,0,1,15,0,13,14,0,0,2,0,0,0,12,10,0,0,0,0,0,0,14,11,0,0,0,0,0,0,12,15,0,0,2,0,0,5,14,12,6,2,5,0,10,13,8,15,16,15,0,1\n0,5,10,14,13,14,0,0,0,14,15,0,0,16,9,0,0,0,0,0,0,13,14,0,0,0,0,0,13,12,0,0,0,0,1,12,16,0,0,0,0,0,13,12,0,0,0,0,3,16,13,0,0,0,0,0,0,10,16,13,15,16,14,0,2\n"
+     }
+    },
+    {
+     "in": "20 3 0.3 50\n",
+     "out": "small loss 2.209 accuracy 0.172\nxavier loss 0.789 accuracy 0.828\nhe loss 0.337 accuracy 0.931",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,1,10,12,16,16,0,0,4,14,16,0,0,10,16,0,0,0,0,0,0,10,14,0,0,0,0,0,15,16,0,0,0,0,0,15,12,0,0,0,0,0,14,11,0,0,3,0,0,16,12,0,0,0,1,2,0,12,16,14,16,13,14,0,2\n0,0,10,10,11,14,0,0,0,16,14,0,0,13,12,0,0,0,0,0,0,12,10,0,0,6,0,10,14,14,0,0,0,0,0,0,0,13,16,0,0,2,0,0,0,11,15,0,0,10,13,0,1,14,12,1,0,0,16,14,13,16,0,2,3\n0,0,0,1,13,10,0,0,0,0,0,13,10,16,0,0,0,0,13,0,16,13,0,0,0,15,0,0,15,12,0,0,0,13,13,14,16,16,13,0,0,0,0,0,13,14,0,0,0,0,0,0,11,11,0,0,0,0,3,2,14,14,4,0,4\n0,0,0,9,16,1,0,0,0,2,12,16,10,0,3,0,0,16,0,14,16,0,0,0,0,0,0,16,13,0,0,3,0,0,0,14,11,3,0,0,0,0,0,15,15,0,0,0,0,0,0,11,8,0,0,0,2,16,9,16,10,9,13,0,1\n0,1,0,13,16,1,0,0,2,6,12,14,14,0,2,0,0,14,0,16,16,0,0,0,0,0,0,16,16,0,0,3,0,0,0,12,11,0,0,0,0,0,0,13,15,0,0,0,0,0,2,11,12,0,0,0,0,15,9,15,13,10,16,0,1\n1,0,0,0,16,16,0,0,0,5,0,13,16,11,0,0,0,0,12,0,14,13,0,0,0,10,6,0,13,16,0,0,0,10,16,10,9,8,14,0,0,5,0,0,12,14,0,0,0,0,0,0,14,8,2,0,0,0,0,0,13,8,0,0,4\n0,0,0,0,10,8,0,0,0,0,0,10,12,15,0,0,0,0,11,0,14,16,0,0,0,14,0,0,13,13,0,0,0,14,16,16,16,16,15,0,0,0,0,0,11,15,0,0,0,0,0,0,14,8,0,0,0,0,0,3,10,16,3,0,4\n0,16,15,11,9,14,15,0,0,0,2,0,0,12,13,1,0,0,0,0,10,16,0,0,0,0,0,0,10,14,0,0,0,1,0,15,14,0,0,0,0,0,0,10,16,0,5,0,0,0,14,12,0,0,0,2,0,0,11,15,0,0,0,0,7\n0,8,16,11,15,16,12,0,0,10,13,6,0,0,0,0,0,12,11,0,0,0,0,0,0,13,13,13,9,13,0,0,0,0,2,0,0,10,15,0,0,5,0,0,0,14,16,0,0,12,13,0,7,16,8,0,0,0,13,9,11,12,0,3,5\n0,10,16,12,12,16,10,0,0,9,12,4,0,0,0,0,0,11,10,0,0,0,0,0,0,14,13,12,12,16,0,0,0,0,0,0,0,11,16,0,0,3,0,0,0,13,16,2,0,10,12,0,6,16,12,0,0,0,13,10,13,13,0,5,5\n0,0,13,12,13,16,0,0,6,16,8,0,0,0,0,0,0,8,15,3,0,0,0,0,0,15,12,16,14,13,0,2,0,8,16,0,0,11,13,2,0,14,11,0,0,16,15,4,1,15,14,0,1,11,11,0,0,0,16,14,15,13,0,2,6\n0,2,11,16,12,13,0,0,0,11,13,0,0,13,14,0,0,11,0,0,0,0,11,2,0,11,0,0,0,0,12,0,0,13,0,0,0,0,11,0,0,11,0,0,0,0,16,0,0,8,16,2,0,8,15,0,0,0,15,9,8,13,0,0,0\n0,0,10,10,12,12,0,0,5,16,11,0,2,11,12,2,0,12,10,0,0,12,13,0,0,0,16,14,16,14,0,0,0,16,14,0,1,14,16,0,0,11,15,0,0,15,11,0,0,16,14,0,0,14,14,1,0,1,10,13,14,14,0,0,8\n0,0,10,10,12,16,0,0,0,12,11,0,0,11,13,0,0,0,0,0,0,12,8,0,0,6,0,12,16,11,0,0,0,0,0,0,0,9,15,2,0,0,0,0,0,12,15,0,0,10,16,0,2,16,12,0,2,0,16,16,14,16,0,1,3\n0,11,15,9,16,13,14,0,0,9,11,4,0,0,0,0,0,11,11,0,0,0,0,0,0,15,12,16,10,13,0,0,0,0,0,0,0,11,14,0,0,6,0,0,0,12,13,0,0,13,12,0,7,12,10,0,0,0,15,10,13,12,0,4,5\n0,0,12,14,14,16,0,0,6,16,12,0,0,0,0,0,0,9,15,5,0,0,0,1,0,14,12,15,15,13,0,0,0,10,15,0,0,11,12,0,0,14,10,0,0,13,16,4,0,11,16,0,2,13,10,0,0,0,16,16,13,12,0,0,6\n0,0,10,16,12,11,0,0,0,14,13,0,0,14,12,0,0,9,12,0,0,16,15,2,2,0,12,15,10,13,16,0,0,0,0,0,0,8,13,0,0,0,0,6,2,11,10,0,3,0,0,0,9,10,0,0,0,0,16,16,15,0,0,0,9\n0,12,10,15,14,10,14,0,0,15,15,1,0,0,0,0,0,16,16,3,0,0,3,0,0,16,16,12,12,10,0,0,4,0,0,0,2,16,15,0,0,0,0,0,0,13,13,0,1,11,12,0,0,11,11,0,0,0,13,13,13,16,0,0,5\n0,0,14,12,12,16,0,0,2,15,14,0,0,13,12,0,0,0,0,0,0,14,8,0,0,5,0,12,16,14,0,0,0,2,0,0,0,9,14,0,0,0,0,0,0,13,16,0,2,11,14,0,1,16,12,0,0,0,14,16,16,16,0,4,3\n0,0,13,11,12,14,0,0,0,16,14,0,0,0,0,0,0,16,13,0,0,0,0,0,0,16,12,13,16,10,0,0,0,10,16,0,2,8,14,0,0,16,12,0,0,15,16,3,0,16,11,0,0,10,16,0,0,0,11,15,13,16,0,0,6\n0,0,14,12,15,13,0,0,0,15,13,0,1,14,11,0,0,14,11,0,0,11,15,0,0,0,15,14,10,12,10,0,0,0,0,0,0,8,13,7,6,0,4,0,0,10,13,0,0,0,0,0,13,13,0,4,0,0,16,12,14,0,0,0,9\n0,0,0,13,11,0,0,0,0,0,14,16,11,0,0,0,1,16,0,10,13,0,0,0,0,0,0,9,13,0,0,0,0,0,0,15,9,0,0,0,0,0,1,8,11,0,0,0,0,0,5,10,13,4,0,2,0,11,14,11,14,15,16,0,1\n0,0,13,11,13,15,0,0,5,15,11,0,3,12,11,0,0,11,11,0,0,12,13,0,0,0,12,13,14,15,0,0,0,14,16,0,0,13,15,0,0,12,16,0,0,14,10,0,0,16,14,2,0,14,13,0,0,0,10,16,16,14,0,0,8\n0,0,10,10,10,16,0,0,0,16,11,1,0,0,0,0,0,16,13,0,0,0,0,0,0,13,11,14,16,12,0,0,0,9,16,0,0,10,15,0,0,16,9,0,0,14,14,2,0,15,12,0,0,9,14,0,0,0,10,15,10,16,0,0,6\n0,0,0,14,15,0,0,0,0,2,13,16,10,0,0,0,3,16,0,12,13,0,0,0,0,0,0,12,12,0,1,0,0,0,0,16,11,0,0,0,0,2,0,9,14,0,0,0,0,0,2,13,13,5,0,4,0,13,16,9,14,14,14,0,1\n0,0,16,12,12,16,0,0,4,16,9,0,0,0,0,0,0,10,16,5,0,0,0,0,0,16,14,14,15,12,0,0,0,9,13,0,0,9,13,0,0,16,10,0,0,13,16,2,0,11,14,0,2,12,9,0,0,0,16,16,15,12,0,0,6\n0,13,12,16,14,8,13,0,4,0,0,0,0,14,16,1,0,1,0,3,15,13,0,0,0,0,0,0,13,14,0,0,0,0,0,13,11,0,0,0,0,0,0,16,12,0,0,0,0,0,14,16,0,0,0,0,0,0,13,12,0,0,0,0,7\n0,3,10,16,9,13,0,0,0,10,15,0,0,12,12,0,0,11,0,0,0,0,12,3,0,13,0,0,0,0,16,0,0,11,0,0,0,0,10,0,0,15,0,0,0,0,14,0,0,8,15,0,0,9,16,0,0,0,16,10,10,16,0,0,0\n0,9,16,9,12,14,10,0,0,9,11,3,0,0,0,0,0,9,14,0,0,0,0,0,0,12,13,15,8,16,0,0,0,0,0,0,0,10,13,2,0,3,0,0,0,13,16,0,0,9,11,0,5,15,8,0,1,0,14,8,15,10,0,3,5\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "3 hidden ReLU layers of 20 units, the same seed and training for each start; only the scale differs: small loss 2.197 accuracy 0.200; xavier loss 0.847 accuracy 0.750; he loss 0.082 accuracy 1.000."
+    },
+    {
+     "test": 1,
+     "why": "3 hidden ReLU layers of 20 units, the same seed and training for each start; only the scale differs: small loss 2.084 accuracy 0.238; xavier loss 0.200 accuracy 0.952; he loss 0.028 accuracy 1.000."
+    },
+    {
+     "test": 2,
+     "why": "4 hidden ReLU layers of 20 units, the same seed and training for each start; only the scale differs: small loss 2.178 accuracy 0.200; xavier loss 1.657 accuracy 0.480; he loss 0.184 accuracy 0.920."
+    }
+   ],
+   "hints": {
+    "idea": "Keep lists of weights, biases, pre-activations z and activations so the backward loop can walk them in reverse.",
+    "approach": "Work out dz for the layer below before you update this layer's W (it uses the old W).",
+    "outline": "for rule: init lists; for epoch: forward storing zs and acts; backward from the last layer; final forward; loss; accuracy; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the CSV, scale X, one-hot Y, read the line; sizes = [64] + [h] * depth + [10].",
+     "For each rule make the rng and the weight and bias lists.",
+     "Forward: keep every z and activation (ReLU on hidden layers, softmax at the end).",
+     "Backward from the output: dW, db, then dz for the layer below with the ReLU mask, then update.",
+     "After training print the rule, loss and accuracy."
+    ],
+    "why": "With depth the start matters more: small weights make the signal and the gradients vanish through the layers, so the deep network barely moves from ln 10. Xavier and He give it something to learn from; for ReLU, He is the safe choice. Time O(3 * epochs * n * h * h * depth)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\ndigits = pd.read_csv(\"digits.csv\")\nX = digits[[f\"p{k}\" for k in range(64)]].to_numpy() / 16\nlabels = digits[\"digit\"].to_numpy()\nY = np.eye(10)[labels]\nn = len(X)\nh, depth, lr, epochs = input().split()\nh, depth, lr, epochs = int(h), int(depth), float(lr), int(epochs)\nsizes = [64] + [h] * depth + [10]\n\n\ndef softmax(z):\n    z = z - z.max(axis=1, keepdims=True)\n    return np.exp(z) / np.exp(z).sum(axis=1, keepdims=True)\n\n\nfor rule in [\"small\", \"xavier\", \"he\"]:\n    rng = np.random.default_rng(0)\n    Ws, bs = [], []\n    for n_in, n_out in zip(sizes, sizes[1:]):\n        std = {\"small\": 0.01, \"xavier\": np.sqrt(1 / n_in), \"he\": np.sqrt(2 / n_in)}[rule]\n        Ws.append(rng.normal(0, std, (n_in, n_out)))\n        bs.append(np.zeros(n_out))\n    for epoch in range(epochs):\n        acts, zs = [X], []\n        for k in range(len(Ws)):\n            z = acts[-1] @ Ws[k] + bs[k]\n            zs.append(z)\n            acts.append(np.maximum(0, z) if k < len(Ws) - 1 else softmax(z))\n        dz = (acts[-1] - Y) / n\n        for k in range(len(Ws) - 1, -1, -1):\n            dW, db = acts[k].T @ dz, dz.sum(axis=0)\n            if k > 0:\n                dz = (dz @ Ws[k].T) * (zs[k - 1] > 0)\n            Ws[k], bs[k] = Ws[k] - lr * dW, bs[k] - lr * db\n    a = X\n    for k in range(len(Ws)):\n        z = a @ Ws[k] + bs[k]\n        a = np.maximum(0, z) if k < len(Ws) - 1 else softmax(z)\n    loss = -np.mean(np.log(np.clip(a[np.arange(n), labels], 1e-12, 1)))\n    acc = np.mean(a.argmax(axis=1) == labels)\n    print(rule, f\"loss {loss:.3f}\", f\"accuracy {acc:.3f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\ndigits = pd.read_csv(\"digits.csv\")\nX = digits[[f\"p{k}\" for k in range(64)]].to_numpy() / 16\nlabels = digits[\"digit\"].to_numpy()\nY = np.eye(10)[labels]\nh, depth, lr, epochs = input().split()\nh, depth, lr, epochs = int(h), int(depth), float(lr), int(epochs)\nsizes = [64] + [h] * depth + [10]\n# for each rule (small, xavier, he): seed-0 rng, weights layer by layer, full-batch SGD with backprop through\n# every layer, then the loss and accuracy on all rows\nfor rule in [\"small\", \"xavier\", \"he\"]:\n    print(rule, f\"loss {np.log(10):.3f}\", f\"accuracy {0.1:.3f}\")\n"
+   },
+   "mistake": {
+    "text": "Updating W before working out dz for the layer below.",
+    "why": "dz_prev must use the W that made the forward pass; compute it first, then update."
+   }
+  }
+ ]
+}

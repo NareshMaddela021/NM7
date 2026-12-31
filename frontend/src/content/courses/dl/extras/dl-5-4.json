@@ -1,0 +1,96 @@
+{
+ "lesson": "dl-5-4",
+ "cheatSheet": {
+  "keyPoints": [
+   "Loop: opt.zero_grad(); loss = loss_fn(model(X), y); loss.backward(); opt.step().",
+   "opt = torch.optim.SGD(model.parameters(), lr=0.05) changes every parameter by -lr x its grad.",
+   "Regression: nn.MSELoss(). Classes: nn.CrossEntropyLoss() on logits with class numbers 0 to k - 1.",
+   "In numpy: cross-entropy's dZ = (P - Y) / n, then dW = X.T @ dZ and db = dZ.sum(axis=0)."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\nscores = np.array([[1.0, 3.0], [2.0, 0.0]])\nwho = np.array([1, 0])\nprint(scores[np.arange(2), who])\n",
+    "note": "Picking each row's entry at its true class: row 0 takes column 1, row 1 takes column 0."
+   },
+   {
+    "code": "hist = []\nfor ep in range(3):\n    hist.append(round(10 / (ep + 1), 2))\nprint(hist)\n",
+    "note": "Keep each epoch's loss in a list to see that it goes down."
+   },
+   {
+    "code": "# PyTorch, to read (try it in Google Colab)\n# opt = torch.optim.SGD(model.parameters(), lr=0.1)\n# loss_fn = nn.CrossEntropyLoss()\n# for epoch in range(20):\n#     opt.zero_grad()\n#     loss = loss_fn(model(xb), yb)\n#     loss.backward()\n#     opt.step()\n",
+    "note": "The training loop every PyTorch project uses. PyTorch does not run in the browser practice."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Putting softmax at the end of the model and then using nn.CrossEntropyLoss.",
+    "fix": "Return raw logits from the model; CrossEntropyLoss does the softmax itself."
+   },
+   {
+    "mistake": "Forgetting opt.zero_grad(): each step uses the sum of all gradients so far.",
+    "fix": "Call opt.zero_grad() before loss.backward() in every step."
+   },
+   {
+    "mistake": "Calling opt.step() before loss.backward(): the step uses old or empty gradients.",
+    "fix": "Keep the order: zero_grad, forward and loss, backward, step."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Which order is right inside a PyTorch training loop?",
+   "options": [
+    "backward, zero_grad, step, loss",
+    "step, backward, zero_grad, loss",
+    "zero_grad, loss, backward, step",
+    "loss, step, backward, zero_grad"
+   ],
+   "answer": 2,
+   "explain": "Clear the old gradients, work out the loss with a forward pass, fill the gradients with backward, then let the optimizer step."
+  },
+  {
+   "q": "What should a classifier give nn.CrossEntropyLoss?",
+   "options": [
+    "Raw logits and the class numbers",
+    "Softmax shares and the class numbers",
+    "Logits and one-hot rows of 0 and 1 only",
+    "The predicted class numbers"
+   ],
+   "answer": 0,
+   "explain": "CrossEntropyLoss does the softmax and the -log itself, so it wants the raw scores (logits) and each example's class number."
+  },
+  {
+   "q": "Data has 500 rows and the loop uses all of them in every step for 20 epochs. How many optimizer steps happen?",
+   "options": [
+    "500",
+    "10,000",
+    "1",
+    "20"
+   ],
+   "answer": 3,
+   "explain": "With the whole data in each step there is one step per epoch, so 20 steps. Mini-batches (5.5) give more steps per epoch."
+  },
+  {
+   "q": "Logits [2, 1, 0] and the true class is 0. What is the cross-entropy loss, to 2 decimals?",
+   "options": [
+    "0.00",
+    "0.41",
+    "1.41",
+    "2.00"
+   ],
+   "answer": 1,
+   "explain": "Softmax gives class 0 a share of 0.665, and -log(0.665) = 0.41. The loss is 0 only when the share is 1."
+  },
+  {
+   "q": "Your loss goes 2.30, 2.29, 2.31, 2.30 for many epochs. Which is a likely cause?",
+   "options": [
+    "The data was scaled",
+    "There are too many epochs",
+    "The model's last layer applies softmax before nn.CrossEntropyLoss",
+    "opt.zero_grad() is called every step"
+   ],
+   "answer": 2,
+   "explain": "A second softmax squeezes the scores, the gradients become tiny and the loss hardly moves. Zeroing the gradients every step is right."
+  }
+ ]
+}

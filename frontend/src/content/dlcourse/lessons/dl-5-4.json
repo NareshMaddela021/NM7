@@ -1,0 +1,933 @@
+{
+ "lesson": "dl-5-4",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A circle of five boxes: forward, loss, zero_grad, backward, step, with the loss curve going down beside it, epoch after epoch."
+  },
+  "example": "To fit four points on y = 2x + 1, the loop repeats forward, loss, backward and step 200 times; w and b walk from 0 to about 2.005 and 0.986.",
+  "name": "The training loop",
+  "definition": "The repeated cycle that trains a model: forward pass, loss, zero the gradients, backward, optimizer step, over many epochs.",
+  "usedIn": "Training every model in the course: crop leaf classifiers, the digit reader for handwritten PIN codes, review sentiment and power demand forecasts."
+ },
+ "questions": [
+  {
+   "id": "dl-5-4-q1",
+   "display": "5.4.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "One training step",
+   "prompt": "The first line is n; then n lines x y; then one line w b lr.\nThe model is pred = w x + b with the mean squared error. Do one training step: forward, loss, backward (dw = 2 times the mean of error times x, db = 2 times the mean error), and the step w = w - lr dw, b = b - lr db. Print loss before <L>, then w <w> b <b> after the step, then loss after <L>. Every number with exactly 4 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "4\n1 3\n2 5\n3 7\n4 9\n0 0 0.05\n",
+     "out": "loss before 41.0000\nw 1.7500 b 0.6000\nloss after 1.1288"
+    },
+    {
+     "in": "4\n4 5\n4 11\n3 3\n4 6\n1 -0.5 0.05\n",
+     "out": "loss before 16.2500\nw 2.1875 b -0.2000\nloss after 9.1035"
+    },
+    {
+     "in": "3\n4 10\n-2 6\n5 5\n1 0 0.05\n",
+     "out": "loss before 33.3333\nw 1.2667 b 0.4667\nloss after 29.4207"
+    },
+    {
+     "in": "3\n1 4\n4 -3\n3 -4\n0.5 0 0.01\n",
+     "out": "loss before 22.5000\nw 0.2800 b -0.0467\nloss after 17.9186"
+    },
+    {
+     "in": "4\n-3 1\n-1 8\n0 -4\n0 10\n1 1 0.05\n",
+     "out": "loss before 44.7500\nw 0.5750 b 1.3750\nloss after 39.2359"
+    },
+    {
+     "in": "6\n0 3\n-3 11\n5 3\n2 8\n3 9\n3 7\n2 -1 0.1\n",
+     "out": "loss before 70.1667\nw 0.1333 b -0.1000\nloss after 54.9537"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Forward, loss, backward (dw = 2 mean(err x), db = 2 mean(err)), step: loss before 41.0000; w 1.7500 b 0.6000; loss after 1.1288."
+    },
+    {
+     "test": 1,
+     "why": "Forward, loss, backward (dw = 2 mean(err x), db = 2 mean(err)), step: loss before 16.2500; w 2.1875 b -0.2000; loss after 9.1035."
+    },
+    {
+     "test": 2,
+     "why": "Forward, loss, backward (dw = 2 mean(err x), db = 2 mean(err)), step: loss before 33.3333; w 1.2667 b 0.4667; loss after 29.4207."
+    }
+   ],
+   "hints": {
+    "idea": "The five moves of the loop, done once: forward, loss, gradients, step, and look at the loss again.",
+    "approach": "err = w * x + b - y; dw = 2 * np.mean(err * x); db = 2 * np.mean(err).",
+    "outline": "Read the rows and w, b, lr; pred; loss; dw; db; update both; print the three lines."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n, the rows (x and y) and w, b, lr.",
+     "pred = w * x + b and loss = np.mean((pred - y) ** 2).",
+     "dw and db from the error.",
+     "Update w and b together; print them and the new loss."
+    ],
+    "why": "One step is the unit everything else repeats. If the loss after the step is not smaller, the learning rate is too big or the gradient is wrong. Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn = int(input())\nrows = np.array([[float(v) for v in input().split()] for _ in range(n)])\nx, y = rows[:, 0], rows[:, 1]\nw, b, lr = map(float, input().split())\npred = w * x + b\nloss = np.mean((pred - y) ** 2)\ndw = 2 * np.mean((pred - y) * x)\ndb = 2 * np.mean(pred - y)\nw, b = w - lr * dw, b - lr * db\nprint(f\"loss before {loss:.4f}\")\nprint(f\"w {w:.4f} b {b:.4f}\")\nprint(f\"loss after {np.mean((w * x + b - y) ** 2):.4f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn = int(input())\nrows = np.array([[float(v) for v in input().split()] for _ in range(n)])\nx, y = rows[:, 0], rows[:, 1]\nw, b, lr = map(float, input().split())\npred = w * x + b\nloss = np.mean((pred - y) ** 2)\n# backward (dw, db) and one step, then the loss again\nprint(f\"loss before {loss:.4f}\")\nprint(f\"w {w:.4f} b {b:.4f}\")\nprint(f\"loss after {loss:.4f}\")\n"
+   },
+   "mistake": {
+    "text": "Updating w first and then working out db with the new w.",
+    "why": "Both gradients come from the same forward pass; compute both before changing anything."
+   }
+  },
+  {
+   "id": "dl-5-4-q2",
+   "display": "5.4.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Cross-entropy from logits",
+   "prompt": "The first line has one example's logits (k raw scores); the second line its true class (0 to k - 1).\nWork out what nn.CrossEntropyLoss gives for this one example: subtract the biggest logit, softmax, and take minus the natural log of the true class's share. Print loss <L> with exactly 4 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "2 1 0\n0\n",
+     "out": "loss 0.4076"
+    },
+    {
+     "in": "0.5 2.5 0\n1\n",
+     "out": "loss 0.1967"
+    },
+    {
+     "in": "800 801 799\n0\n",
+     "out": "loss 1.4076"
+    },
+    {
+     "in": "0.5 -1 1.5 3.5 0.5\n0\n",
+     "out": "loss 3.2200"
+    },
+    {
+     "in": "4 3\n0\n",
+     "out": "loss 0.3133"
+    },
+    {
+     "in": "-1.5 3.5 1.5 4 0.5\n2\n",
+     "out": "loss 3.0440"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Subtract the biggest logit, softmax, and take -log of the share of class 0: loss 0.4076."
+    },
+    {
+     "test": 1,
+     "why": "Subtract the biggest logit, softmax, and take -log of the share of class 1: loss 0.1967."
+    },
+    {
+     "test": 2,
+     "why": "Subtract the biggest logit, softmax, and take -log of the share of class 0: loss 1.4076. Without subtracting the max, np.exp(800) would overflow."
+    }
+   ],
+   "hints": {
+    "idea": "CrossEntropyLoss = softmax, then -log of the true class's share (3.3).",
+    "approach": "z = z - z.max(); p = np.exp(z) / np.exp(z).sum(); loss = -np.log(p[y]).",
+    "outline": "Read z and y; subtract the max; softmax; print -np.log(p[y])."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the logits into a numpy array and the class as an int.",
+     "Subtract the biggest logit.",
+     "p = np.exp(z) / np.exp(z).sum().",
+     "Print -np.log(p[y]) with 4 decimals."
+    ],
+    "why": "nn.CrossEntropyLoss takes raw logits for exactly this reason: it can subtract the max and stay safe with big numbers like 800. Time O(k)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nz = np.array([float(v) for v in input().split()])\ny = int(input())\nz = z - z.max()\np = np.exp(z) / np.exp(z).sum()\nprint(f\"loss {-np.log(p[y]):.4f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nz = np.array([float(v) for v in input().split()])\ny = int(input())\n# softmax (subtract the max first), then minus the log of the true class's share\nprint(f\"loss {z[y]:.4f}\")\n"
+   },
+   "mistake": {
+    "text": "Skipping the max subtraction.",
+    "why": "np.exp(800) is inf, and inf / inf is nan. Subtracting the max changes nothing else."
+   }
+  },
+  {
+   "id": "dl-5-4-q3",
+   "display": "5.4.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Accuracy from logits",
+   "prompt": "The first line is n k; then n lines of k logits (one example each); then a line with the n true classes.\nThe predicted class of an example is the position of its biggest logit (no ties in the tests). Print predicted followed by the n predicted classes, then correct <c> of <n>, then accuracy <a> percent with exactly 2 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "6 3\n-1 2.5 3\n-2 3 1\n1 2.5 -1\n2.5 -1 -2.5\n0.5 3 -2.5\n-1.5 1.5 -2.5\n0 0 2 0 2 1\n",
+     "out": "predicted 2 1 1 0 1 1\ncorrect 2 of 6\naccuracy 33.33 percent"
+    },
+    {
+     "in": "3 4\n0 0.5 -2 -1.5\n-2.5 0 0.5 3\n1.5 -3 0 2\n1 2 2\n",
+     "out": "predicted 1 3 3\ncorrect 1 of 3\naccuracy 33.33 percent"
+    },
+    {
+     "in": "3 4\n2 -1.5 0 -3\n0 -2 0 1\n0 -3 -2.5 -2\n1 3 2\n",
+     "out": "predicted 0 3 0\ncorrect 1 of 3\naccuracy 33.33 percent"
+    },
+    {
+     "in": "3 2\n-2 3\n-1 -2.5\n0.5 2\n1 0 1\n",
+     "out": "predicted 1 0 1\ncorrect 3 of 3\naccuracy 100.00 percent"
+    },
+    {
+     "in": "4 4\n-2.5 3 1.5 2\n3 -1.5 0.5 -3\n1.5 -1 -0.5 0.5\n-3 2 2.5 0\n1 2 3 2\n",
+     "out": "predicted 1 0 0 2\ncorrect 2 of 4\naccuracy 50.00 percent"
+    },
+    {
+     "in": "4 4\n2.5 1 0 0\n-1.5 1.5 -1 -2.5\n0 -3 3 0.5\n0 -1 -2 -1.5\n2 3 0 3\n",
+     "out": "predicted 0 1 2 0\ncorrect 0 of 4\naccuracy 0.00 percent"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each row's predicted class is the column of its biggest logit; compare with the labels: predicted 2 1 1 0 1 1; correct 2 of 6; accuracy 33.33 percent."
+    },
+    {
+     "test": 1,
+     "why": "Each row's predicted class is the column of its biggest logit; compare with the labels: predicted 1 3 3; correct 1 of 3; accuracy 33.33 percent."
+    },
+    {
+     "test": 2,
+     "why": "Each row's predicted class is the column of its biggest logit; compare with the labels: predicted 0 3 0; correct 1 of 3; accuracy 33.33 percent."
+    }
+   ],
+   "hints": {
+    "idea": "argmax picks the biggest logit's position; softmax is not needed for that.",
+    "approach": "pred = Z.argmax(axis=1); right = np.sum(pred == y).",
+    "outline": "Read Z and y; pred; count; print the three lines."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n, k, the logits table and the labels.",
+     "pred = Z.argmax(axis=1).",
+     "right = int(np.sum(pred == y)).",
+     "Print the predictions, the count and 100 * right / n."
+    ],
+    "why": "After training we look at accuracy, not only the loss. Softmax keeps the order of the logits, so the biggest logit is also the biggest share. Time O(n k)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn, k = map(int, input().split())\nZ = np.array([[float(v) for v in input().split()] for _ in range(n)])\ny = np.array([int(v) for v in input().split()])\npred = Z.argmax(axis=1)\nright = int(np.sum(pred == y))\nprint(\"predicted\", \" \".join(str(int(p)) for p in pred))\nprint(\"correct\", right, \"of\", n)\nprint(f\"accuracy {100 * right / n:.2f} percent\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn, k = map(int, input().split())\nZ = np.array([[float(v) for v in input().split()] for _ in range(n)])\ny = np.array([int(v) for v in input().split()])\n# the predicted class of a row is the position of its biggest logit\nprint(\"predicted\", \" \".join(str(int(v)) for v in y))\n"
+   },
+   "mistake": {
+    "text": "Using argmax without axis=1.",
+    "why": "Without an axis numpy finds the biggest number in the whole table. axis=1 gives one answer per row."
+   }
+  },
+  {
+   "id": "dl-5-4-q4",
+   "display": "5.4.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Loss after every epoch",
+   "prompt": "The first line is n; then n lines x y; then a line lr epochs.\nTrain the model pred = w x (no bias) from w = 0 with the mean squared error, using all rows in every step (one step per epoch): dw = 2 times the mean of (w x - y) times x. For every epoch print epoch <e> loss <L> w <w>: the loss of that epoch's forward pass and w after its step, both with exactly 4 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "3\n1 2\n2 4\n3 6\n0.05 4\n",
+     "out": "epoch 1 loss 18.6667 w 0.9333\nepoch 2 loss 5.3096 w 1.4311\nepoch 3 loss 1.5103 w 1.6966\nepoch 4 loss 0.4296 w 1.8382"
+    },
+    {
+     "in": "5\n2 6\n-3 -9\n-1 -3\n4 12\n1 3\n0.05 5\n",
+     "out": "epoch 1 loss 55.8000 w 1.8600\nepoch 2 loss 8.0575 w 2.5668\nepoch 3 loss 1.1635 w 2.8354\nepoch 4 loss 0.1680 w 2.9374\nepoch 5 loss 0.0243 w 2.9762"
+    },
+    {
+     "in": "5\n3 5.5\n-2 -4\n-1 -2.5\n2 4\n4 8.5\n0.03 3\n",
+     "out": "epoch 1 loss 28.1500 w 0.8280\nepoch 2 loss 9.9592 w 1.3182\nepoch 3 loss 3.5839 w 1.6084"
+    },
+    {
+     "in": "4\n-1 -1\n-3 -4.5\n3 5\n2 2.5\n0.02 4\n",
+     "out": "epoch 1 loss 13.1250 w 0.3450\nepoch 2 loss 7.8581 w 0.6107\nepoch 3 loss 4.7354 w 0.8152\nepoch 4 loss 2.8840 w 0.9727"
+    },
+    {
+     "in": "5\n3 6.5\n1 1.5\n-1 -2.5\n-3 -6\n2 3.5\n0.05 3\n",
+     "out": "epoch 1 loss 19.8000 w 0.9700\nepoch 2 loss 5.4983 w 1.4744\nepoch 3 loss 1.6311 w 1.7367"
+    },
+    {
+     "in": "5\n-3 -1.5\n-2 -1\n3 2\n0 -0.5\n4 2\n0.05 3\n",
+     "out": "epoch 1 loss 2.3000 w 0.4100\nepoch 2 loss 0.2156 w 0.5084\nepoch 3 loss 0.0955 w 0.5320"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each epoch prints the loss of its forward pass and w after its step; the loss falls as w moves towards the slope of the data: epoch 1 loss 18.6667 w 0.9333; epoch 2 loss 5.3096 w 1.4311; epoch 3 loss 1.5103 w 1.6966; epoch 4 loss 0.4296 w 1.8382."
+    },
+    {
+     "test": 1,
+     "why": "Each epoch prints the loss of its forward pass and w after its step; the loss falls as w moves towards the slope of the data: epoch 1 loss 55.8000 w 1.8600; epoch 2 loss 8.0575 w 2.5668; epoch 3 loss 1.1635 w 2.8354; epoch 4 loss 0.1680 w 2.9374; epoch 5 loss 0.0243 w 2.9762."
+    },
+    {
+     "test": 2,
+     "why": "Each epoch prints the loss of its forward pass and w after its step; the loss falls as w moves towards the slope of the data: epoch 1 loss 28.1500 w 0.8280; epoch 2 loss 9.9592 w 1.3182; epoch 3 loss 3.5839 w 1.6084."
+    }
+   ],
+   "hints": {
+    "idea": "The loop runs the same step epochs times; print inside the loop.",
+    "approach": "loss before the update, then w = w - lr * dw, then print.",
+    "outline": "Read data, lr, epochs; w = 0; for epoch: loss; dw; w; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n rows into x and y, then lr and epochs.",
+     "Start with w = 0.",
+     "In each epoch work out the loss and dw, then update w.",
+     "Print the epoch number, the loss and the new w."
+    ],
+    "why": "Watching the loss epoch by epoch is how you know training works: it should fall, fast at first, then slower. PyTorch programs print loss.item() the same way. Time O(epochs n)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn = int(input())\nrows = np.array([[float(v) for v in input().split()] for _ in range(n)])\nx, y = rows[:, 0], rows[:, 1]\nlr, epochs = input().split()\nlr, epochs = float(lr), int(epochs)\nw = 0.0\nfor epoch in range(1, epochs + 1):\n    loss = np.mean((w * x - y) ** 2)\n    dw = 2 * np.mean((w * x - y) * x)\n    w = w - lr * dw\n    print(f\"epoch {epoch} loss {loss:.4f} w {w:.4f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn = int(input())\nrows = np.array([[float(v) for v in input().split()] for _ in range(n)])\nx, y = rows[:, 0], rows[:, 1]\nlr, epochs = input().split()\nlr, epochs = float(lr), int(epochs)\nw = 0.0\nfor epoch in range(1, epochs + 1):\n    loss = np.mean((w * x - y) ** 2)\n    # backward and step\n    print(f\"epoch {epoch} loss {loss:.4f} w {w:.4f}\")\n"
+   },
+   "mistake": {
+    "text": "Printing the loss after the update but calling it this epoch's loss.",
+    "why": "The task asks for the loss of the forward pass, before the step, like loss.item() in a PyTorch loop."
+   }
+  },
+  {
+   "id": "dl-5-4-q5",
+   "display": "5.4.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "A regression training loop",
+   "prompt": "The first line is n d; then n lines of d features; then a line of n targets; then a line lr epochs.\nTrain pred = X @ w + b from zeros with the mean squared error, all rows in every step: dw = 2 / n X.T @ (pred - y), db = 2 times the mean of (pred - y). Print epoch 1 loss <L> and epoch <epochs> loss <L> (each the loss of that epoch's forward pass), then w followed by the weights and b <b>. Every number with exactly 4 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "4 1\n1\n2\n3\n4\n3 5 7 9\n0.05 200\n",
+     "out": "epoch 1 loss 41.0000\nepoch 200 loss 0.0000\nw 2.0048\nb 0.9860"
+    },
+    {
+     "in": "6 1\n-2\n0\n2\n-2\n3\n-2\n5.5 2.5 -3.5 4.5 -8 8\n0.05 100\n",
+     "out": "epoch 1 loss 32.8333\nepoch 100 loss 1.7897\nw -2.6376\nb 1.0604"
+    },
+    {
+     "in": "7 1\n-2\n-2\n3\n0\n0\n0\n3\n-1.5 0.5 2.5 -2 -0.5 -2 5.5\n0.05 100\n",
+     "out": "epoch 1 loss 6.7500\nepoch 100 loss 3.0305\nw 0.9944\nb 0.0730"
+    },
+    {
+     "in": "6 1\n2\n3\n-1\n-2\n3\n0\n-7.5 -8 2 5.5 -8 -0.5\n0.02 150\n",
+     "out": "epoch 1 loss 36.4583\nepoch 150 loss 0.6107\nw -2.7261\nb -0.4790"
+    },
+    {
+     "in": "7 2\n-3 -3\n-2 3\n-3 0\n-3 2\n3 -3\n-1 -2\n2 1\n5 10.5 9 15 -16.5 0.5 -2\n0.05 50\n",
+     "out": "epoch 1 loss 102.5357\nepoch 50 loss 2.0554\nw -3.1985 1.8956\nb 0.4145"
+    },
+    {
+     "in": "6 3\n1 -2 -2\n2 1 2\n3 2 1\n-2 3 3\n-2 -1 -3\n2 -2 2\n11.5 -3.5 -3 -13 7 4.5\n0.02 50\n",
+     "out": "epoch 1 loss 65.2917\nepoch 50 loss 0.2188\nw 0.8927 -2.5367 -1.7687\nb 1.1023"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Start at zeros; each epoch is forward, MSE, dw = 2 / n X.T @ err, db = 2 mean(err), step: epoch 1 loss 41.0000; epoch 200 loss 0.0000; w 2.0048; b 0.9860."
+    },
+    {
+     "test": 1,
+     "why": "Start at zeros; each epoch is forward, MSE, dw = 2 / n X.T @ err, db = 2 mean(err), step: epoch 1 loss 32.8333; epoch 100 loss 1.7897; w -2.6376; b 1.0604."
+    },
+    {
+     "test": 2,
+     "why": "Start at zeros; each epoch is forward, MSE, dw = 2 / n X.T @ err, db = 2 mean(err), step: epoch 1 loss 6.7500; epoch 100 loss 3.0305; w 0.9944; b 0.0730."
+    }
+   ],
+   "hints": {
+    "idea": "This is the lesson's loop with a weight per feature.",
+    "approach": "Keep w = np.zeros(d) and b = 0.0; X @ w + b is the forward pass.",
+    "outline": "Read; zeros; for epoch: pred, loss, dw, db, step, print at the first and last epoch; print w and b."
+   },
+   "tutorial": {
+    "steps": [
+     "Read X, y, lr and epochs.",
+     "w = np.zeros(d), b = 0.0.",
+     "Loop: forward, loss, gradients, step.",
+     "Print the loss at epoch 1 and at the last epoch.",
+     "Print the final weights and bias."
+    ],
+    "why": "nn.Linear(d, 1) with nn.MSELoss and torch.optim.SGD does exactly this; the lesson's points on y = 2x + 1 end at w 2.005 and b 0.986 after 200 epochs. Time O(epochs n d)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn, d = map(int, input().split())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\ny = np.array([float(v) for v in input().split()])\nlr, epochs = input().split()\nlr, epochs = float(lr), int(epochs)\nw, b = np.zeros(d), 0.0\nfor epoch in range(1, epochs + 1):\n    pred = X @ w + b\n    loss = np.mean((pred - y) ** 2)\n    dw = 2 / n * X.T @ (pred - y)\n    db = 2 * np.mean(pred - y)\n    w, b = w - lr * dw, b - lr * db\n    if epoch == 1 or epoch == epochs:\n        print(f\"epoch {epoch} loss {loss:.4f}\")\nprint(\"w\", \" \".join(f\"{v:.4f}\" for v in w))\nprint(f\"b {b:.4f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn, d = map(int, input().split())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\ny = np.array([float(v) for v in input().split()])\nlr, epochs = input().split()\nlr, epochs = float(lr), int(epochs)\nw, b = np.zeros(d), 0.0\n# the loop: forward, loss, backward, step; print the loss at epoch 1 and the last epoch\nprint(\"w\", \" \".join(f\"{v:.4f}\" for v in w))\nprint(f\"b {b:.4f}\")\n"
+   },
+   "mistake": {
+    "text": "Using X @ (pred - y) for dw.",
+    "why": "X is (n, d) and the errors are (n,). X.T @ (pred - y) gives one number per weight."
+   }
+  },
+  {
+   "id": "dl-5-4-q6",
+   "display": "5.4.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "One step of a softmax classifier",
+   "prompt": "The first line is n d k; then n lines of d features; a line of n classes (0 to k - 1); then W (d lines of k numbers), b (k numbers) and lr.\nDo one step of the classification loop: logits X @ W + b, row softmax (max subtracted), cross-entropy (the mean of minus log of each row's true-class share), dZ = (P - Y) / n (P with 1 taken off at each row's true class, divided by n), dW = X.T @ dZ, db = column sums of dZ, then the step. Print loss before <L>, loss after <L> and b followed by the new biases, all with exactly 4 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "6 2 3\n2 0.5\n1.8 0.2\n0.2 2\n0.4 1.6\n-1.5 -1\n-1.2 -1.6\n0 0 1 1 2 2\n0 0 0\n0 0 0\n0 0 0\n0.5\n",
+     "out": "loss before 1.0986\nloss after 0.6449\nb 0.0000 0.0000 0.0000"
+    },
+    {
+     "in": "7 2 2\n-2 2\n0.5 -2\n1.5 2\n0 0\n2 2\n-2 0.5\n1.5 -1.5\n1 1 1 1 1 0 0\n1 -1\n-0.5 0.5\n0.5 0\n0.5\n",
+     "out": "loss before 1.8304\nloss after 1.1746\nb 0.3321 0.1679"
+    },
+    {
+     "in": "4 2 3\n0 -2\n-1 0.5\n1.5 -0.5\n0.5 0\n2 2 1 0\n1 1 -0.5\n0.5 -0.5 0\n0 -1 -0.5\n0.2\n",
+     "out": "loss before 0.7909\nloss after 0.7362\nb -0.0341 -1.0077 -0.4581"
+    },
+    {
+     "in": "7 2 3\n0.5 1\n0 2\n1.5 0.5\n0.5 1\n2 0\n-2 1.5\n-1.5 -2\n0 2 2 2 1 0 1\n0 0 0\n0.5 0 -0.5\n0 0.5 0\n0.1\n",
+     "out": "loss before 1.3405\nloss after 1.2620\nb -0.0088 0.4882 0.0206"
+    },
+    {
+     "in": "7 2 2\n0 1\n0.5 1.5\n-1 -1.5\n-0.5 0\n1.5 1.5\n0 -1\n-0.5 0.5\n0 0 1 0 1 0 1\n1 -0.5\n0 -1\n1 -0.5\n0.2\n",
+     "out": "loss before 1.1317\nloss after 1.0834\nb 0.9669 -0.4669"
+    },
+    {
+     "in": "4 3 3\n0.5 -2 -1.5\n1 -1 0\n1.5 -1 0\n1.5 -1.5 2\n1 0 1 2\n1 0 1\n-1 0.5 -1\n-1 0 0\n0 0 0\n0.1\n",
+     "out": "loss before 2.4514\nloss after 2.2817\nb -0.0225 0.0478 -0.0253"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Softmax of X @ W + b, cross-entropy, dZ = (P - Y) / n, dW = X.T @ dZ, db = column sums of dZ, one step: loss before 1.0986; loss after 0.6449; b 0.0000 0.0000 0.0000."
+    },
+    {
+     "test": 1,
+     "why": "Softmax of X @ W + b, cross-entropy, dZ = (P - Y) / n, dW = X.T @ dZ, db = column sums of dZ, one step: loss before 1.8304; loss after 1.1746; b 0.3321 0.1679."
+    },
+    {
+     "test": 2,
+     "why": "Softmax of X @ W + b, cross-entropy, dZ = (P - Y) / n, dW = X.T @ dZ, db = column sums of dZ, one step: loss before 0.7909; loss after 0.7362; b -0.0341 -1.0077 -0.4581."
+    }
+   ],
+   "hints": {
+    "idea": "For softmax with cross-entropy the backward is simply P minus the true classes (4.2).",
+    "approach": "dZ = P.copy(); dZ[np.arange(n), y] -= 1; dZ /= n.",
+    "outline": "Read; forward(W, b) function; loss; dZ; dW, db; update; forward again; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read X, y, W, b and lr.",
+     "Write forward(W, b) that returns the row softmax.",
+     "loss before = -np.mean(np.log(P[np.arange(n), y])).",
+     "dZ, then W -= lr * X.T @ dZ and b -= lr * dZ.sum(axis=0).",
+     "Print both losses and the new b."
+    ],
+    "why": "This is what nn.CrossEntropyLoss, loss.backward() and opt.step() do for an nn.Linear classifier. The loss after the step should be lower. Time O(n d k)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn, d, k = map(int, input().split())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\ny = np.array([int(v) for v in input().split()])\nW = np.array([[float(v) for v in input().split()] for _ in range(d)])\nb = np.array([float(v) for v in input().split()])\nlr = float(input())\n\n\ndef forward(W, b):\n    Z = X @ W + b\n    Z = Z - Z.max(axis=1, keepdims=True)\n    return np.exp(Z) / np.exp(Z).sum(axis=1, keepdims=True)\n\n\nP = forward(W, b)\nloss = -np.mean(np.log(P[np.arange(n), y]))\ndZ = P.copy()\ndZ[np.arange(n), y] -= 1\ndZ /= n\nW, b = W - lr * X.T @ dZ, b - lr * dZ.sum(axis=0)\nP2 = forward(W, b)\nprint(f\"loss before {loss:.4f}\")\nprint(f\"loss after {-np.mean(np.log(P2[np.arange(n), y])):.4f}\")\nprint(\"b\", \" \".join(f\"{v:.4f}\" for v in b))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn, d, k = map(int, input().split())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\ny = np.array([int(v) for v in input().split()])\nW = np.array([[float(v) for v in input().split()] for _ in range(d)])\nb = np.array([float(v) for v in input().split()])\nlr = float(input())\n# forward (logits, softmax), cross-entropy, backward (P - Y) / n, step; then the loss again\nprint(f\"loss before {0:.4f}\")\n"
+   },
+   "mistake": {
+    "text": "Taking 1 off every entry of P, not only the true class.",
+    "why": "Only each row's true class gets the -1; the other shares stay as they are."
+   }
+  },
+  {
+   "id": "dl-5-4-q7",
+   "display": "5.4.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Train a softmax classifier",
+   "prompt": "The first line is n d k; then n lines of d features; then a line of n classes (0 to k - 1); then a line lr epochs.\nTrain the classifier logits = X @ W + b from zeros with cross-entropy, all rows in every step (dZ = (P - Y) / n as in the lesson). Print epoch 1 loss <L> and epoch <epochs> loss <L> (exactly 4 decimals), then correct <c> of <n> after training (argmax of the logits).",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "6 2 3\n2 0.5\n1.8 0.2\n0.2 2\n0.4 1.6\n-1.5 -1\n-1.2 -1.6\n0 0 1 1 2 2\n0.5 100\n",
+     "out": "epoch 1 loss 1.0986\nepoch 100 loss 0.0136\ncorrect 6 of 6"
+    },
+    {
+     "in": "7 2 3\n3 0\n0.5 1.5\n-1.5 -0.5\n3 0.5\n-0.5 3\n-1.5 -1\n1 -1\n0 1 2 0 1 2 0\n0.1 50\n",
+     "out": "epoch 1 loss 1.0986\nepoch 50 loss 0.1239\ncorrect 7 of 7"
+    },
+    {
+     "in": "7 2 3\n3 1\n0.5 3\n-1 -0.5\n2 1\n0 2.5\n-2 -0.5\n3 -1\n0 1 2 0 1 2 0\n0.1 50\n",
+     "out": "epoch 1 loss 1.0986\nepoch 50 loss 0.1117\ncorrect 7 of 7"
+    },
+    {
+     "in": "6 2 2\n3 -1\n0 1.5\n2 -1\n-0.5 1.5\n2 -1\n-0.5 2\n0 1 0 1 0 1\n0.3 80\n",
+     "out": "epoch 1 loss 0.6931\nepoch 80 loss 0.0078\ncorrect 6 of 6"
+    },
+    {
+     "in": "9 2 2\n3 1\n0 3\n3 0\n-0.5 3\n3 -1\n0 3\n1.5 0\n-1 1.5\n2 -0.5\n0 1 0 1 0 1 0 1 0\n0.5 80\n",
+     "out": "epoch 1 loss 0.6931\nepoch 80 loss 0.0049\ncorrect 9 of 9"
+    },
+    {
+     "in": "6 2 2\n2.5 0.5\n-0.5 2\n1.5 0.5\n1 1\n2 0.5\n-1 1\n0 1 0 1 0 1\n0.1 50\n",
+     "out": "epoch 1 loss 0.6931\nepoch 50 loss 0.2012\ncorrect 6 of 6"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "From zero weights every class has the same share, so epoch 1's loss is log(k). Training pushes the right logits up: epoch 1 loss 1.0986; epoch 100 loss 0.0136; correct 6 of 6."
+    },
+    {
+     "test": 1,
+     "why": "From zero weights every class has the same share, so epoch 1's loss is log(k). Training pushes the right logits up: epoch 1 loss 1.0986; epoch 50 loss 0.1239; correct 7 of 7."
+    },
+    {
+     "test": 2,
+     "why": "From zero weights every class has the same share, so epoch 1's loss is log(k). Training pushes the right logits up: epoch 1 loss 1.0986; epoch 50 loss 0.1117; correct 7 of 7."
+    }
+   ],
+   "hints": {
+    "idea": "From all-zero weights every class gets the same share, 1 / k.",
+    "approach": "Write one epoch exactly as the lesson's loop: forward, loss, dZ, dW, db, step.",
+    "outline": "Read; zeros; for epoch: the five moves, print at the first and last; then predictions and the count."
+   },
+   "tutorial": {
+    "steps": [
+     "Read X, y, lr and epochs; W = np.zeros((d, k)), b = np.zeros(k).",
+     "Each epoch: logits, softmax, loss, dZ, dW, db, step.",
+     "Print the loss at epoch 1 and at the last epoch.",
+     "Predict with argmax and print how many are right."
+    ],
+    "why": "The same loop as for regression, only the loss changes. Epoch 1's loss is always log k from zeros: a quick check that the loss is right. Time O(epochs n d k)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn, d, k = map(int, input().split())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\ny = np.array([int(v) for v in input().split()])\nlr, epochs = input().split()\nlr, epochs = float(lr), int(epochs)\nW, b = np.zeros((d, k)), np.zeros(k)\nfor epoch in range(1, epochs + 1):\n    Z = X @ W + b\n    Z = Z - Z.max(axis=1, keepdims=True)\n    P = np.exp(Z) / np.exp(Z).sum(axis=1, keepdims=True)\n    loss = -np.mean(np.log(P[np.arange(n), y]))\n    dZ = P.copy()\n    dZ[np.arange(n), y] -= 1\n    dZ /= n\n    W, b = W - lr * X.T @ dZ, b - lr * dZ.sum(axis=0)\n    if epoch == 1 or epoch == epochs:\n        print(f\"epoch {epoch} loss {loss:.4f}\")\npred = (X @ W + b).argmax(axis=1)\nprint(\"correct\", int(np.sum(pred == y)), \"of\", n)\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn, d, k = map(int, input().split())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\ny = np.array([int(v) for v in input().split()])\nlr, epochs = input().split()\nlr, epochs = float(lr), int(epochs)\nW, b = np.zeros((d, k)), np.zeros(k)\n# train with the loop; print the loss at epoch 1 and the last epoch, then how many rows are right\nprint(\"correct\", 0, \"of\", n)\n"
+   },
+   "mistake": {
+    "text": "Forgetting to divide dZ by n, so the steps are n times too big.",
+    "why": "The loss is a mean over rows, so its gradient has 1 / n in it."
+   }
+  },
+  {
+   "id": "dl-5-4-q8",
+   "display": "5.4.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "What a missing zero_grad does",
+   "prompt": "The first line is n; then n lines x y; then a line lr epochs.\nTrain pred = w x from w = 0 with the mean squared error twice, one step per epoch. With zero_grad: each step uses a fresh gradient g = 2 mean((w x - y) x). Without zero_grad: the gradient is added to the one before, like .grad that is never zeroed, and the step uses that sum. Print with zero_grad: w <w> loss <L> and without zero_grad: w <w> loss <L> after the last epoch, numbers with exactly 4 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "3\n1 2\n2 4\n3 6\n0.02 5\n",
+     "out": "with zero_grad: w 1.2882 loss 2.3646\nwithout zero_grad: w 3.5037 loss 10.5523"
+    },
+    {
+     "in": "5\n4 2.5\n-3 -1\n0 -0.5\n3 1.5\n1 1\n0.01 7\n",
+     "out": "with zero_grad: w 0.3447 loss 0.4310\nwithout zero_grad: w 1.0395 loss 2.0219"
+    },
+    {
+     "in": "5\n1 1.5\n2 2.5\n-1 -1.5\n3 4.5\n-2 -3\n0.01 6\n",
+     "out": "with zero_grad: w 0.5466 loss 3.1227\nwithout zero_grad: w 1.7760 loss 0.4500"
+    },
+    {
+     "in": "3\n1 -0.5\n3 -3\n-3 2.5\n0.02 6\n",
+     "out": "with zero_grad: w -0.7397 loss 0.2487\nwithout zero_grad: w -1.8066 loss 5.3625"
+    },
+    {
+     "in": "3\n3 4.5\n4 6\n-2 -3.5\n0.02 8\n",
+     "out": "with zero_grad: w 1.5038 loss 0.0810\nwithout zero_grad: w 0.5418 loss 9.5979"
+    },
+    {
+     "in": "4\n-2 -3.5\n3 5\n-3 -4.5\n4 5.5\n0.02 4\n",
+     "out": "with zero_grad: w 1.2896 loss 0.6608\nwithout zero_grad: w 3.0222 loss 21.8181"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Without zero_grad each step uses the sum of all gradients so far, so w overshoots and the loss ends higher: with zero_grad: w 1.2882 loss 2.3646; without zero_grad: w 3.5037 loss 10.5523."
+    },
+    {
+     "test": 1,
+     "why": "Without zero_grad each step uses the sum of all gradients so far, so w overshoots and the loss ends higher: with zero_grad: w 0.3447 loss 0.4310; without zero_grad: w 1.0395 loss 2.0219."
+    },
+    {
+     "test": 2,
+     "why": "Without zero_grad each step uses the sum of all gradients so far, so w overshoots and the loss ends higher: with zero_grad: w 0.5466 loss 3.1227; without zero_grad: w 1.7760 loss 0.4500."
+    }
+   ],
+   "hints": {
+    "idea": "Keep a variable grad. With zero_grad it is replaced every step; without, the new gradient is added to it.",
+    "approach": "Write one function train(zero_grad) and call it twice.",
+    "outline": "def train(flag): w = 0, grad = 0; loop: g; grad = g or grad + g; w -= lr * grad; return w and the loss."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the rows, lr and epochs.",
+     "Write train(zero_grad) with w = 0 and grad = 0.",
+     "Each step: g from the current w; grad = g if zero_grad else grad + g; w = w - lr * grad.",
+     "Return w and the final loss; print both runs."
+    ],
+    "why": "The bug gives no error message, only worse training: the steps keep growing, overshoot and swing. Forgetting opt.zero_grad() in PyTorch does exactly this. Time O(epochs n)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn = int(input())\nrows = np.array([[float(v) for v in input().split()] for _ in range(n)])\nx, y = rows[:, 0], rows[:, 1]\nlr, epochs = input().split()\nlr, epochs = float(lr), int(epochs)\n\n\ndef train(zero_grad):\n    w, grad = 0.0, 0.0\n    for _ in range(epochs):\n        g = 2 * np.mean((w * x - y) * x)\n        grad = g if zero_grad else grad + g\n        w = w - lr * grad\n    return w, np.mean((w * x - y) ** 2)\n\n\nfor name, flag in [(\"with zero_grad\", True), (\"without zero_grad\", False)]:\n    w, loss = train(flag)\n    print(f\"{name}: w {w:.4f} loss {loss:.4f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn = int(input())\nrows = np.array([[float(v) for v in input().split()] for _ in range(n)])\nx, y = rows[:, 0], rows[:, 1]\nlr, epochs = input().split()\nlr, epochs = float(lr), int(epochs)\n# train y = w x from w = 0 twice: once with a fresh gradient each step, once adding every gradient to the last\nprint(f\"with zero_grad: w {0:.4f} loss {0:.4f}\")\n"
+   },
+   "mistake": {
+    "text": "Zeroing the gradient after backward and before step.",
+    "why": "Then the step uses zero. The order is zero_grad, backward, step."
+   }
+  },
+  {
+   "id": "dl-5-4-q9",
+   "display": "5.4.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Train a flat price model",
+   "prompt": "flats.csv has area_sqft, bedrooms, age_years, locality and price_lakh. The input is one line lr epochs.\nScale the three number columns (subtract the mean, divide by np.std) and use y = price_lakh / 100. Train pred = X @ w + b from zeros with the mean squared error, all rows in every step. Print epoch 1 loss <L> and epoch <epochs> loss <L>, then w <three weights> b <b>, then mean error <e> lakh: the mean of the absolute differences between pred x 100 and the prices. Numbers with exactly 4 decimals.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.001,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n830,1,8,Station Road,44.8\n1600,3,15,Kaveri Nagar,95.9\n1570,3,6,Station Road,90.7\n1960,4,16,Mango Garden,106.3\n1530,3,5,Lake View,91.1\n1530,3,14,Kaveri Nagar,99.1\n1220,2,8,Kaveri Nagar,77.6\n710,1,15,Kaveri Nagar,40.8\n840,1,7,Lake View,49.9\n2120,4,9,Station Road,122.0\n1810,4,4,Mango Garden,111.3\n1790,4,24,Station Road,95.1\n1660,3,22,Lake View,88.1\n"
+   },
+   "tests": [
+    {
+     "in": "0.1 100\n",
+     "out": "epoch 1 loss 0.7931\nepoch 100 loss 0.0021\nw 0.1503 0.0974 -0.0355 b 0.8559\nmean error 3.6286 lakh",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n830,1,8,Station Road,44.8\n1600,3,15,Kaveri Nagar,95.9\n1570,3,6,Station Road,90.7\n1960,4,16,Mango Garden,106.3\n1530,3,5,Lake View,91.1\n1530,3,14,Kaveri Nagar,99.1\n1220,2,8,Kaveri Nagar,77.6\n710,1,15,Kaveri Nagar,40.8\n840,1,7,Lake View,49.9\n2120,4,9,Station Road,122.0\n1810,4,4,Mango Garden,111.3\n1790,4,24,Station Road,95.1\n1660,3,22,Lake View,88.1\n"
+     }
+    },
+    {
+     "in": "0.05 200\n",
+     "out": "epoch 1 loss 0.8076\nepoch 200 loss 0.0014\nw 0.2231 0.0143 -0.0455 b 0.8702\nmean error 2.8440 lakh",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1910,4,20,Mango Garden,104.4\n1820,4,20,Station Road,97.0\n1400,3,3,Station Road,80.2\n2040,4,17,Lake View,117.2\n1460,3,12,Station Road,83.8\n1850,4,24,Station Road,98.1\n1170,2,25,Mango Garden,57.6\n1010,1,2,Kaveri Nagar,62.0\n1000,1,4,Mango Garden,60.4\n1210,2,18,Kaveri Nagar,70.0\n2060,4,14,Lake View,126.5\n"
+     }
+    },
+    {
+     "in": "0.2 50\n",
+     "out": "epoch 1 loss 0.6813\nepoch 50 loss 0.0031\nw 0.1331 0.1243 -0.0690 b 0.7715\nmean error 4.7993 lakh",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1760,3,1,Lake View,110.8\n1080,2,18,Station Road,48.1\n1340,2,6,Kaveri Nagar,85.2\n1020,1,6,Mango Garden,60.1\n1870,4,16,Lake View,109.9\n1030,1,9,Station Road,46.5\n790,1,12,Lake View,43.9\n1490,3,2,Lake View,95.5\n740,1,13,Kaveri Nagar,49.2\n1990,4,1,Lake View,122.3\n"
+     }
+    },
+    {
+     "in": "0.1 30\n",
+     "out": "epoch 1 loss 0.6148\nepoch 30 loss 0.0011\nw 0.1083 0.0971 -0.0467 b 0.7517\nmean error 3.0794 lakh",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1170,2,13,Mango Garden,61.6\n1000,1,3,Station Road,56.6\n1170,2,15,Mango Garden,58.9\n1380,2,25,Station Road,60.5\n1870,4,16,Mango Garden,106.8\n900,1,20,Kaveri Nagar,46.3\n1760,3,3,Station Road,102.2\n1780,4,13,Lake View,101.2\n890,1,15,Kaveri Nagar,51.8\n1610,3,9,Mango Garden,93.6\n1540,3,7,Mango Garden,88.4\n"
+     }
+    },
+    {
+     "in": "0.3 80\n",
+     "out": "epoch 1 loss 0.9491\nepoch 80 loss 0.0015\nw 0.1505 0.1057 -0.0205 b 0.9389\nmean error 3.2381 lakh",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1970,4,0,Mango Garden,118.8\n1850,4,2,Lake View,119.8\n1650,3,8,Station Road,90.2\n1740,3,16,Lake View,96.6\n2090,4,9,Lake View,123.7\n820,1,7,Lake View,52.9\n1090,2,5,Station Road,60.8\n1980,4,15,Lake View,117.4\n1720,3,3,Lake View,100.7\n1590,3,13,Station Road,86.5\n960,1,10,Mango Garden,47.5\n1800,4,2,Station Road,111.8\n"
+     }
+    },
+    {
+     "in": "0.05 60\n",
+     "out": "epoch 1 loss 0.5836\nepoch 60 loss 0.0014\nw 0.0902 0.0858 -0.0155 b 0.7428\nmean error 3.1304 lakh",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1500,3,8,Station Road,83.0\n1410,3,19,Lake View,77.8\n1880,4,13,Lake View,107.6\n1290,2,11,Mango Garden,63.7\n1460,3,18,Lake View,79.6\n1820,4,24,Lake View,101.3\n1000,1,4,Lake View,58.3\n1290,2,17,Mango Garden,62.8\n870,1,17,Kaveri Nagar,47.0\n1040,2,2,Station Road,64.9\n1260,2,21,Kaveri Nagar,72.5\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "With scaled columns and y in hundreds of lakh, the loop brings the loss down quickly; the mean error is back in lakh: epoch 1 loss 0.7931; epoch 100 loss 0.0021; w 0.1503 0.0974 -0.0355 b 0.8559; mean error 3.6286 lakh."
+    },
+    {
+     "test": 1,
+     "why": "With scaled columns and y in hundreds of lakh, the loop brings the loss down quickly; the mean error is back in lakh: epoch 1 loss 0.8076; epoch 200 loss 0.0014; w 0.2231 0.0143 -0.0455 b 0.8702; mean error 2.8440 lakh."
+    },
+    {
+     "test": 2,
+     "why": "With scaled columns and y in hundreds of lakh, the loop brings the loss down quickly; the mean error is back in lakh: epoch 1 loss 0.6813; epoch 50 loss 0.0031; w 0.1331 0.1243 -0.0690 b 0.7715; mean error 4.7993 lakh."
+    }
+   ],
+   "hints": {
+    "idea": "Scaling the inputs and the target keeps the numbers near 1, so lr 0.1 works.",
+    "approach": "After training, multiply the predictions by 100 to get back to lakh before measuring the error.",
+    "outline": "Read lr, epochs; df; X scaled; y / 100; loop; print the losses, w, b and the mean absolute error."
+   },
+   "tutorial": {
+    "steps": [
+     "Read lr and epochs, then flats.csv.",
+     "Scale the three columns; y = price_lakh / 100.",
+     "Train from zeros, printing the loss at epoch 1 and the last epoch.",
+     "Print w and b.",
+     "Print the mean absolute error in lakh."
+    ],
+    "why": "This is the flats model of Chapter 6 written as a numpy loop: scale, train, undo the scaling to read the error in lakh. Without scaling the area column would need a far smaller learning rate. Time O(epochs n)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nlr, epochs = input().split()\nlr, epochs = float(lr), int(epochs)\ndf = pd.read_csv(\"flats.csv\")\nX = df[[\"area_sqft\", \"bedrooms\", \"age_years\"]].to_numpy()\nX = (X - X.mean(axis=0)) / X.std(axis=0)\ny = df[\"price_lakh\"].to_numpy() / 100\nn = len(y)\nw, b = np.zeros(3), 0.0\nfor epoch in range(1, epochs + 1):\n    pred = X @ w + b\n    loss = np.mean((pred - y) ** 2)\n    dw = 2 / n * X.T @ (pred - y)\n    db = 2 * np.mean(pred - y)\n    w, b = w - lr * dw, b - lr * db\n    if epoch == 1 or epoch == epochs:\n        print(f\"epoch {epoch} loss {loss:.4f}\")\nprint(\"w\", \" \".join(f\"{v:.4f}\" for v in w), f\"b {b:.4f}\")\nprint(f\"mean error {np.mean(np.abs((X @ w + b) * 100 - y * 100)):.4f} lakh\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nlr, epochs = input().split()\nlr, epochs = float(lr), int(epochs)\ndf = pd.read_csv(\"flats.csv\")\n# scale the three number columns, y = price / 100, train a linear model from zeros, then the mean error in lakh\nprint(f\"epoch 1 loss {0:.4f}\")\n"
+   },
+   "mistake": {
+    "text": "Measuring the error on the scaled y (hundreds of lakh).",
+    "why": "Multiply both the predictions and y by 100 so the error is in lakh."
+   }
+  },
+  {
+   "id": "dl-5-4-q10",
+   "display": "5.4.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Train a leaf classifier",
+   "prompt": "leaves.csv has crop, green_mean, yellow_share, spot_count, spot_size_mm, dry_edge and label. The input is one line lr epochs.\nScale the five number columns, number the classes blight 0, healthy 1, leaf_spot 2, and train logits = X @ W + b from zeros with cross-entropy, all rows in every step. Print epoch 1 loss <L> and epoch <epochs> loss <L> (4 decimals), then for each class <name> right <r> of <m> (rows of that class predicted right), then train accuracy <a> percent with exactly 1 decimal. Only for learning: a real diagnosis comes from the local agriculture office.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.001,
+   "files": {
+    "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\ntomato,151,0.12,14,2.9,0,leaf_spot\nchilli,126,0.16,24,3.5,1,leaf_spot\nchilli,116,0.42,5,8.4,1,blight\npaddy,195,0.05,0,0.4,0,healthy\ntomato,125,0.27,4,7.8,1,blight\nchilli,177,0.09,1,0.6,0,healthy\nchilli,104,0.22,2,8.1,0,blight\npaddy,154,0.07,2,0.4,0,healthy\npaddy,134,0.14,18,3.2,0,leaf_spot\n"
+   },
+   "tests": [
+    {
+     "in": "0.5 100\n",
+     "out": "epoch 1 loss 1.0986\nepoch 100 loss 0.0164\nblight right 3 of 3\nhealthy right 3 of 3\nleaf_spot right 3 of 3\ntrain accuracy 100.0 percent",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\ntomato,151,0.12,14,2.9,0,leaf_spot\nchilli,126,0.16,24,3.5,1,leaf_spot\nchilli,116,0.42,5,8.4,1,blight\npaddy,195,0.05,0,0.4,0,healthy\ntomato,125,0.27,4,7.8,1,blight\nchilli,177,0.09,1,0.6,0,healthy\nchilli,104,0.22,2,8.1,0,blight\npaddy,154,0.07,2,0.4,0,healthy\npaddy,134,0.14,18,3.2,0,leaf_spot\n"
+     }
+    },
+    {
+     "in": "0.3 50\n",
+     "out": "epoch 1 loss 1.0986\nepoch 50 loss 0.0778\nblight right 4 of 4\nhealthy right 5 of 5\nleaf_spot right 5 of 5\ntrain accuracy 100.0 percent",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\nchilli,168,0.15,14,2.5,0,leaf_spot\ntomato,180,0.05,0,0.8,0,healthy\npaddy,135,0.11,18,2.3,0,leaf_spot\npaddy,115,0.4,7,5.4,1,blight\nchilli,160,0.18,6,1.8,0,leaf_spot\nchilli,145,0.15,9,2.3,0,leaf_spot\npaddy,93,0.2,4,8.4,0,blight\npaddy,178,0.06,0,0.2,0,healthy\ntomato,153,0.09,18,3.4,0,leaf_spot\nchilli,189,0.06,1,0.9,0,healthy\ntomato,197,0.04,1,0.1,0,healthy\npaddy,167,0.05,0,0.7,0,healthy\ntomato,92,0.25,3,6.6,1,blight\ntomato,114,0.38,7,6.0,1,blight\n"
+     }
+    },
+    {
+     "in": "0.1 20\n",
+     "out": "epoch 1 loss 1.0986\nepoch 20 loss 0.3506\nblight right 3 of 3\nhealthy right 4 of 4\nleaf_spot right 2 of 3\ntrain accuracy 90.0 percent",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\ntomato,142,0.16,10,1.8,0,leaf_spot\nchilli,98,0.38,2,8.2,1,blight\nchilli,186,0.07,1,0.2,0,healthy\ntomato,166,0.04,1,0.1,0,healthy\npaddy,158,0.03,1,0.9,0,healthy\ntomato,193,0.04,0,0.3,0,healthy\nchilli,169,0.15,8,1.8,0,leaf_spot\ntomato,97,0.32,9,5.7,1,blight\npaddy,148,0.1,24,3.4,0,leaf_spot\nchilli,93,0.4,2,7.7,0,blight\n"
+     }
+    },
+    {
+     "in": "0.5 200\n",
+     "out": "epoch 1 loss 1.0986\nepoch 200 loss 0.0151\nblight right 3 of 3\nhealthy right 4 of 4\nleaf_spot right 3 of 3\ntrain accuracy 100.0 percent",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\nchilli,157,0.17,6,1.8,0,leaf_spot\ntomato,150,0.09,2,0.9,0,healthy\npaddy,84,0.23,4,4.6,1,blight\nchilli,184,0.02,0,0.2,0,healthy\ntomato,121,0.18,20,2.6,0,leaf_spot\ntomato,87,0.24,6,6.0,1,blight\ntomato,166,0.07,2,0.3,0,healthy\nchilli,112,0.28,6,6.4,1,blight\npaddy,120,0.16,8,1.6,0,leaf_spot\nchilli,176,0.07,1,0.8,0,healthy\n"
+     }
+    },
+    {
+     "in": "0.2 10\n",
+     "out": "epoch 1 loss 1.0986\nepoch 10 loss 0.3146\nblight right 4 of 4\nhealthy right 5 of 5\nleaf_spot right 5 of 5\ntrain accuracy 100.0 percent",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\npaddy,84,0.35,4,7.7,1,blight\npaddy,116,0.28,5,4.5,1,blight\ntomato,160,0.14,23,3.1,1,leaf_spot\nchilli,156,0.15,11,2.3,1,leaf_spot\nchilli,183,0.03,2,0.5,0,healthy\nchilli,193,0.06,2,0.4,0,healthy\npaddy,192,0.04,1,0.6,0,healthy\npaddy,181,0.04,1,0.4,0,healthy\npaddy,152,0.18,15,1.3,0,leaf_spot\ntomato,80,0.32,6,7.7,1,blight\npaddy,121,0.15,20,1.9,1,leaf_spot\nchilli,181,0.08,2,0.6,0,healthy\nchilli,137,0.18,20,3.2,0,leaf_spot\nchilli,99,0.23,9,5.2,1,blight\n"
+     }
+    },
+    {
+     "in": "1 40\n",
+     "out": "epoch 1 loss 1.0986\nepoch 40 loss 0.0236\nblight right 5 of 5\nhealthy right 5 of 5\nleaf_spot right 5 of 5\ntrain accuracy 100.0 percent",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\npaddy,147,0.12,17,1.4,0,leaf_spot\nchilli,152,0.08,2,0.3,0,healthy\ntomato,154,0.09,1,0.5,0,healthy\ntomato,167,0.09,0,0.3,0,healthy\nchilli,102,0.4,7,5.4,1,blight\ntomato,189,0.08,1,0.4,0,healthy\npaddy,131,0.08,16,2.8,1,leaf_spot\ntomato,142,0.14,20,3.1,0,leaf_spot\npaddy,105,0.44,4,7.0,0,blight\nchilli,150,0.12,17,2.9,1,leaf_spot\npaddy,112,0.42,8,6.8,1,blight\ntomato,114,0.43,3,7.9,0,blight\nchilli,135,0.13,11,1.3,0,leaf_spot\npaddy,117,0.26,4,4.1,0,blight\npaddy,169,0.05,1,0.6,0,healthy\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "From zeros every class starts at a third, so epoch 1's loss is log 3 = 1.0986; the loop lowers it and then each class is counted: epoch 1 loss 1.0986; epoch 100 loss 0.0164; blight right 3 of 3; healthy right 3 of 3; leaf_spot right 3 of 3; train accuracy 100.0 percent."
+    },
+    {
+     "test": 1,
+     "why": "From zeros every class starts at a third, so epoch 1's loss is log 3 = 1.0986; the loop lowers it and then each class is counted: epoch 1 loss 1.0986; epoch 50 loss 0.0778; blight right 4 of 4; healthy right 5 of 5; leaf_spot right 5 of 5; train accuracy 100.0 percent."
+    },
+    {
+     "test": 2,
+     "why": "From zeros every class starts at a third, so epoch 1's loss is log 3 = 1.0986; the loop lowers it and then each class is counted: epoch 1 loss 1.0986; epoch 20 loss 0.3506; blight right 3 of 3; healthy right 4 of 4; leaf_spot right 2 of 3; train accuracy 90.0 percent."
+    }
+   ],
+   "hints": {
+    "idea": "names.index(label) turns the label column into class numbers.",
+    "approach": "The loop is the lesson's; afterwards a mask y == c picks each class's rows.",
+    "outline": "Read; scale; y; loop with prints; pred; per class count; accuracy."
+   },
+   "tutorial": {
+    "steps": [
+     "Read lr, epochs and leaves.csv; scale the five columns.",
+     "y = [names.index(v) for v in label].",
+     "Train from zeros, printing the loss at epoch 1 and the last epoch.",
+     "Predict with argmax; for each class count the right rows.",
+     "Print the accuracy with 1 decimal."
+    ],
+    "why": "Per-class counts show which kind of leaf the model mixes up, which the overall accuracy hides. The model only sorts photos for learning; for a real diagnosis and treatment the farmer takes the leaf to the local agriculture office. Time O(epochs n)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nlr, epochs = input().split()\nlr, epochs = float(lr), int(epochs)\nnames = [\"blight\", \"healthy\", \"leaf_spot\"]\ndf = pd.read_csv(\"leaves.csv\")\nX = df[[\"green_mean\", \"yellow_share\", \"spot_count\", \"spot_size_mm\", \"dry_edge\"]].to_numpy()\nX = (X - X.mean(axis=0)) / X.std(axis=0)\ny = np.array([names.index(v) for v in df[\"label\"]])\nn = len(y)\nW, b = np.zeros((5, 3)), np.zeros(3)\nfor epoch in range(1, epochs + 1):\n    Z = X @ W + b\n    Z = Z - Z.max(axis=1, keepdims=True)\n    P = np.exp(Z) / np.exp(Z).sum(axis=1, keepdims=True)\n    loss = -np.mean(np.log(P[np.arange(n), y]))\n    dZ = P.copy()\n    dZ[np.arange(n), y] -= 1\n    dZ /= n\n    W, b = W - lr * X.T @ dZ, b - lr * dZ.sum(axis=0)\n    if epoch == 1 or epoch == epochs:\n        print(f\"epoch {epoch} loss {loss:.4f}\")\npred = (X @ W + b).argmax(axis=1)\nfor c, name in enumerate(names):\n    mine = y == c\n    print(f\"{name} right {int(np.sum(pred[mine] == c))} of {int(np.sum(mine))}\")\nprint(f\"train accuracy {100 * np.mean(pred == y):.1f} percent\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nlr, epochs = input().split()\nlr, epochs = float(lr), int(epochs)\nnames = [\"blight\", \"healthy\", \"leaf_spot\"]\ndf = pd.read_csv(\"leaves.csv\")\n# scale the five columns, classes 0, 1, 2 in the order of names, train a softmax model from zeros, count per class\nprint(f\"epoch 1 loss {np.log(3):.4f}\")\n"
+   },
+   "mistake": {
+    "text": "Numbering the classes in file order, so the names do not match the columns.",
+    "why": "Use the fixed order blight, healthy, leaf_spot for the class numbers and for printing."
+   }
+  },
+  {
+   "id": "dl-5-4-q11",
+   "display": "Assignment 5.4",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Train a two-layer digit network",
+   "prompt": "digits.csv has 64 pixel columns (0 to 16) and the digit. The input is one line h lr epochs.\nBuild X = pixels / 16. Make rng = np.random.default_rng(0), then W1 = rng.normal(0, 0.1, size=(64, h)), b1 = zeros, then W2 = rng.normal(0, 0.1, size=(h, 10)), b2 = zeros. Train Linear, ReLU, Linear with cross-entropy, all rows in every step, backward by hand (4.3): dZ = (P - Y) / n, dW2 = H.T @ dZ, db2 = sums of dZ, dH = dZ @ W2.T where Z1 > 0, dW1 = X.T @ dH, db1 = sums of dH, then update all four. Print epoch <e> loss <L> (4 decimals) at epoch 1, every 50th epoch and the last epoch (once each), then train correct <c> of <n>.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.001,
+   "files": {
+    "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,16,12,11,15,0,0,0,11,14,0,0,11,16,0,0,12,16,0,0,14,10,0,0,0,16,13,12,14,1,0,0,12,13,0,0,15,16,0,0,13,12,0,4,16,15,0,3,13,12,0,0,11,10,0,0,0,11,11,14,11,0,0,8\n0,0,0,0,16,11,2,0,0,2,0,11,11,10,0,0,0,0,15,0,10,16,0,0,0,12,0,0,10,10,0,0,0,11,16,14,12,15,16,0,0,0,0,0,11,14,0,0,0,0,0,0,13,14,0,0,0,0,0,0,11,14,0,0,4\n1,16,14,13,10,15,10,0,0,11,13,2,0,0,0,2,0,13,12,1,0,0,0,0,0,12,15,15,13,15,1,0,0,0,0,0,0,10,13,0,0,0,0,0,0,15,14,0,0,15,16,0,0,12,12,0,0,0,15,15,13,10,0,0,5\n5,2,11,10,14,16,0,5,0,12,14,0,0,13,16,2,0,14,16,0,0,14,11,0,0,0,15,10,15,13,10,0,0,0,1,0,0,15,12,0,0,0,0,0,3,15,13,3,0,4,0,0,13,16,0,0,0,0,12,12,14,0,0,0,9\n5,0,12,15,12,11,0,0,0,11,14,0,5,16,13,0,0,13,14,0,0,14,11,0,0,0,13,13,13,12,0,0,0,15,15,0,0,12,10,0,0,16,15,0,0,12,14,0,0,10,16,0,0,16,13,0,0,0,15,16,10,16,0,0,8\n0,0,13,11,16,16,0,0,0,12,15,3,2,13,11,0,0,0,0,0,5,12,13,5,0,0,0,0,14,15,0,0,0,0,4,12,15,0,0,0,3,0,11,16,0,0,2,0,0,13,14,0,0,0,0,5,0,11,14,15,14,10,10,0,2\n0,11,16,13,14,10,16,0,0,12,11,0,0,0,0,0,0,14,16,0,0,0,0,0,0,12,11,16,16,12,0,0,0,0,0,0,3,14,11,0,0,0,0,0,0,16,16,0,0,15,16,0,0,16,11,0,0,0,15,14,13,12,0,0,5\n0,0,15,13,14,15,0,0,0,10,10,0,0,11,13,0,0,13,0,0,0,0,11,0,0,10,0,0,0,0,13,0,0,12,0,0,0,0,10,0,0,12,0,2,0,0,10,0,0,11,15,5,0,16,12,0,0,0,13,11,12,11,2,0,0\n2,0,10,11,10,13,0,0,0,11,16,0,0,10,13,0,0,0,0,0,0,14,11,0,0,0,0,0,13,15,0,0,0,0,0,10,13,2,5,4,0,0,11,11,0,0,0,0,0,14,15,0,0,0,0,0,0,13,13,10,10,11,10,0,2\n0,0,12,12,13,14,0,0,0,12,11,0,0,0,0,0,0,10,10,0,0,0,0,0,0,13,15,13,11,12,0,0,0,12,11,0,0,13,14,0,0,12,14,0,3,16,15,0,4,16,15,0,0,11,16,0,0,0,15,16,16,16,0,0,6\n0,0,10,12,15,16,0,0,0,13,13,0,0,0,0,0,0,10,11,0,3,0,0,0,0,16,14,10,13,11,0,0,0,15,11,0,0,14,13,0,0,13,16,0,0,10,13,0,0,16,16,0,0,12,13,0,0,0,15,16,11,14,0,0,6\n0,0,0,12,16,0,0,0,0,0,10,16,14,0,0,0,0,10,0,12,14,0,0,4,1,0,0,16,14,0,0,2,0,0,0,15,15,0,0,0,0,0,0,14,13,0,0,0,0,0,0,10,13,1,0,0,0,15,10,13,13,10,16,0,1\n0,12,13,12,16,13,13,0,0,0,0,0,0,16,10,0,0,0,0,0,16,16,0,0,0,0,0,0,12,13,0,0,0,0,0,15,12,0,0,0,0,0,0,14,16,3,0,0,0,0,16,10,0,0,0,1,3,0,10,10,0,0,0,0,7\n0,0,2,15,14,0,0,0,0,0,14,13,13,0,0,0,3,15,0,11,15,0,0,0,0,0,0,15,13,4,0,0,0,0,0,12,10,0,0,0,1,0,0,16,13,0,0,0,0,0,0,10,11,0,0,0,0,14,14,11,12,11,15,0,1\n0,13,16,14,16,12,13,0,0,0,0,0,0,11,14,0,0,0,0,0,12,10,0,0,0,3,0,0,15,11,0,0,0,0,0,10,15,0,2,0,0,0,0,11,10,0,0,0,0,0,14,11,0,0,0,4,0,0,16,11,0,0,0,0,7\n0,0,13,10,12,13,0,0,0,12,13,0,0,16,16,0,0,0,0,0,0,14,11,0,2,0,0,12,15,16,0,0,0,0,0,0,0,10,15,0,0,0,0,0,0,16,12,0,2,13,13,0,0,10,15,0,0,0,15,13,16,12,0,0,3\n0,0,0,0,11,12,1,0,0,0,0,16,14,12,0,0,1,0,12,4,12,14,0,0,0,12,0,0,16,12,0,0,0,11,14,16,13,15,15,0,0,0,0,0,15,11,0,0,4,3,0,0,15,13,0,0,0,0,2,0,16,14,0,0,4\n0,0,11,12,11,12,0,0,0,16,16,0,0,12,13,5,0,0,2,0,0,14,15,0,1,0,0,10,11,14,0,0,0,0,0,0,0,14,10,0,0,0,0,0,0,13,10,0,0,16,13,0,0,12,15,3,5,0,11,10,12,10,0,0,3\n"
+   },
+   "tests": [
+    {
+     "in": "16 0.5 150\n",
+     "out": "epoch 1 loss 2.3034\nepoch 50 loss 0.0679\nepoch 100 loss 0.0156\nepoch 150 loss 0.0080\ntrain correct 18 of 18",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,16,12,11,15,0,0,0,11,14,0,0,11,16,0,0,12,16,0,0,14,10,0,0,0,16,13,12,14,1,0,0,12,13,0,0,15,16,0,0,13,12,0,4,16,15,0,3,13,12,0,0,11,10,0,0,0,11,11,14,11,0,0,8\n0,0,0,0,16,11,2,0,0,2,0,11,11,10,0,0,0,0,15,0,10,16,0,0,0,12,0,0,10,10,0,0,0,11,16,14,12,15,16,0,0,0,0,0,11,14,0,0,0,0,0,0,13,14,0,0,0,0,0,0,11,14,0,0,4\n1,16,14,13,10,15,10,0,0,11,13,2,0,0,0,2,0,13,12,1,0,0,0,0,0,12,15,15,13,15,1,0,0,0,0,0,0,10,13,0,0,0,0,0,0,15,14,0,0,15,16,0,0,12,12,0,0,0,15,15,13,10,0,0,5\n5,2,11,10,14,16,0,5,0,12,14,0,0,13,16,2,0,14,16,0,0,14,11,0,0,0,15,10,15,13,10,0,0,0,1,0,0,15,12,0,0,0,0,0,3,15,13,3,0,4,0,0,13,16,0,0,0,0,12,12,14,0,0,0,9\n5,0,12,15,12,11,0,0,0,11,14,0,5,16,13,0,0,13,14,0,0,14,11,0,0,0,13,13,13,12,0,0,0,15,15,0,0,12,10,0,0,16,15,0,0,12,14,0,0,10,16,0,0,16,13,0,0,0,15,16,10,16,0,0,8\n0,0,13,11,16,16,0,0,0,12,15,3,2,13,11,0,0,0,0,0,5,12,13,5,0,0,0,0,14,15,0,0,0,0,4,12,15,0,0,0,3,0,11,16,0,0,2,0,0,13,14,0,0,0,0,5,0,11,14,15,14,10,10,0,2\n0,11,16,13,14,10,16,0,0,12,11,0,0,0,0,0,0,14,16,0,0,0,0,0,0,12,11,16,16,12,0,0,0,0,0,0,3,14,11,0,0,0,0,0,0,16,16,0,0,15,16,0,0,16,11,0,0,0,15,14,13,12,0,0,5\n0,0,15,13,14,15,0,0,0,10,10,0,0,11,13,0,0,13,0,0,0,0,11,0,0,10,0,0,0,0,13,0,0,12,0,0,0,0,10,0,0,12,0,2,0,0,10,0,0,11,15,5,0,16,12,0,0,0,13,11,12,11,2,0,0\n2,0,10,11,10,13,0,0,0,11,16,0,0,10,13,0,0,0,0,0,0,14,11,0,0,0,0,0,13,15,0,0,0,0,0,10,13,2,5,4,0,0,11,11,0,0,0,0,0,14,15,0,0,0,0,0,0,13,13,10,10,11,10,0,2\n0,0,12,12,13,14,0,0,0,12,11,0,0,0,0,0,0,10,10,0,0,0,0,0,0,13,15,13,11,12,0,0,0,12,11,0,0,13,14,0,0,12,14,0,3,16,15,0,4,16,15,0,0,11,16,0,0,0,15,16,16,16,0,0,6\n0,0,10,12,15,16,0,0,0,13,13,0,0,0,0,0,0,10,11,0,3,0,0,0,0,16,14,10,13,11,0,0,0,15,11,0,0,14,13,0,0,13,16,0,0,10,13,0,0,16,16,0,0,12,13,0,0,0,15,16,11,14,0,0,6\n0,0,0,12,16,0,0,0,0,0,10,16,14,0,0,0,0,10,0,12,14,0,0,4,1,0,0,16,14,0,0,2,0,0,0,15,15,0,0,0,0,0,0,14,13,0,0,0,0,0,0,10,13,1,0,0,0,15,10,13,13,10,16,0,1\n0,12,13,12,16,13,13,0,0,0,0,0,0,16,10,0,0,0,0,0,16,16,0,0,0,0,0,0,12,13,0,0,0,0,0,15,12,0,0,0,0,0,0,14,16,3,0,0,0,0,16,10,0,0,0,1,3,0,10,10,0,0,0,0,7\n0,0,2,15,14,0,0,0,0,0,14,13,13,0,0,0,3,15,0,11,15,0,0,0,0,0,0,15,13,4,0,0,0,0,0,12,10,0,0,0,1,0,0,16,13,0,0,0,0,0,0,10,11,0,0,0,0,14,14,11,12,11,15,0,1\n0,13,16,14,16,12,13,0,0,0,0,0,0,11,14,0,0,0,0,0,12,10,0,0,0,3,0,0,15,11,0,0,0,0,0,10,15,0,2,0,0,0,0,11,10,0,0,0,0,0,14,11,0,0,0,4,0,0,16,11,0,0,0,0,7\n0,0,13,10,12,13,0,0,0,12,13,0,0,16,16,0,0,0,0,0,0,14,11,0,2,0,0,12,15,16,0,0,0,0,0,0,0,10,15,0,0,0,0,0,0,16,12,0,2,13,13,0,0,10,15,0,0,0,15,13,16,12,0,0,3\n0,0,0,0,11,12,1,0,0,0,0,16,14,12,0,0,1,0,12,4,12,14,0,0,0,12,0,0,16,12,0,0,0,11,14,16,13,15,15,0,0,0,0,0,15,11,0,0,4,3,0,0,15,13,0,0,0,0,2,0,16,14,0,0,4\n0,0,11,12,11,12,0,0,0,16,16,0,0,12,13,5,0,0,2,0,0,14,15,0,1,0,0,10,11,14,0,0,0,0,0,0,0,14,10,0,0,0,0,0,0,13,10,0,0,16,13,0,0,12,15,3,5,0,11,10,12,10,0,0,3\n"
+     }
+    },
+    {
+     "in": "8 0.5 100\n",
+     "out": "epoch 1 loss 2.3129\nepoch 50 loss 0.1813\nepoch 100 loss 0.0268\ntrain correct 20 of 20",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,0,10,13,5,0,0,0,0,15,12,15,0,0,0,0,13,0,12,15,0,2,0,0,0,0,14,12,0,0,0,0,0,0,15,12,0,0,0,0,0,0,13,10,0,0,0,0,0,0,16,13,0,0,0,0,14,10,13,12,14,13,0,1\n0,4,0,0,14,16,0,3,0,0,0,12,13,10,0,0,0,0,13,0,10,13,0,0,4,16,0,0,10,13,0,0,0,11,10,10,16,10,16,0,5,0,0,0,11,16,0,0,0,0,0,0,16,12,0,0,0,0,0,0,12,12,0,0,4\n0,0,0,0,16,16,0,0,0,0,1,13,12,11,0,0,0,0,13,0,16,16,0,0,0,16,0,0,16,15,0,0,0,16,10,13,14,11,13,0,0,0,0,0,12,16,0,0,0,0,0,0,14,16,0,0,0,0,0,0,10,13,4,0,4\n0,12,15,14,15,14,14,0,0,16,13,0,0,0,0,0,2,15,13,0,0,0,0,0,0,11,16,16,10,10,0,0,0,0,0,0,0,15,16,0,0,0,0,0,1,14,13,0,0,10,12,0,4,14,10,0,0,0,11,12,16,11,0,0,5\n0,0,12,14,15,10,0,0,0,10,11,0,0,0,0,0,2,15,16,0,0,0,0,0,0,10,13,15,13,13,0,0,0,16,16,0,0,10,13,0,0,16,15,0,0,16,11,0,0,11,15,0,0,10,11,0,0,0,11,15,12,10,0,0,6\n0,0,16,12,15,14,0,0,0,13,16,0,0,16,10,0,0,15,10,0,0,12,11,0,0,0,13,14,11,14,13,0,0,0,0,0,0,15,14,0,0,0,0,0,0,16,16,0,0,3,0,0,15,16,0,0,0,0,15,11,12,0,0,0,9\n0,0,13,10,11,13,0,0,0,13,15,0,0,0,0,0,0,12,15,0,0,0,0,0,0,13,12,11,10,16,0,0,0,12,16,0,0,15,15,0,0,16,14,0,0,10,16,0,0,11,13,0,0,14,11,0,0,0,10,11,13,12,0,0,6\n0,0,10,11,14,11,5,0,0,16,15,0,0,14,16,0,0,15,0,5,0,0,12,0,0,16,0,0,0,0,16,0,0,14,0,0,0,0,16,2,0,16,0,0,0,0,14,0,0,12,11,0,0,14,10,0,0,0,16,16,11,13,0,0,0\n0,0,15,10,11,16,0,0,0,16,12,0,0,13,15,4,0,10,0,0,0,0,10,0,0,10,0,0,0,0,12,1,0,11,0,0,0,0,14,1,0,10,0,0,0,0,13,0,0,12,11,0,0,14,12,0,0,0,11,16,16,16,0,0,0\n0,16,11,12,13,11,16,0,0,0,0,2,4,16,16,0,0,0,0,0,12,10,0,0,0,0,0,0,12,12,2,0,0,0,0,12,16,0,0,0,0,0,0,15,12,0,0,0,0,0,14,10,0,0,0,0,0,0,13,16,0,0,0,0,7\n3,0,12,14,16,11,0,0,0,15,16,5,0,10,14,0,0,10,11,0,0,16,15,0,0,0,13,11,11,13,10,0,0,0,0,0,0,10,11,0,0,0,0,1,0,16,16,0,4,0,0,0,13,13,0,0,1,0,16,10,12,0,0,0,9\n0,0,0,15,16,0,0,0,0,0,12,14,16,0,0,5,0,10,0,11,16,0,0,0,0,0,0,14,16,0,0,0,4,0,0,15,12,0,0,0,0,0,0,14,14,0,0,0,0,0,0,12,16,0,0,0,0,14,10,10,10,12,14,0,1\n0,16,12,12,11,12,14,0,0,11,13,0,0,0,0,0,0,12,14,0,0,0,5,0,0,10,15,14,14,15,0,0,0,0,0,0,0,16,15,0,0,0,0,0,0,14,12,3,0,12,10,0,0,16,16,0,0,0,15,12,15,14,0,0,5\n0,0,10,14,12,11,0,0,0,16,13,0,0,16,16,0,0,14,15,0,0,12,16,0,0,5,11,14,10,10,0,0,0,15,10,0,0,11,14,0,0,12,16,0,0,12,13,0,0,15,10,0,0,15,14,0,0,0,16,12,15,15,0,0,8\n0,0,10,13,15,11,0,0,0,13,14,0,0,11,12,0,0,15,16,0,0,15,11,0,0,0,11,16,11,12,0,0,0,13,15,2,0,16,16,0,0,16,13,0,0,14,15,0,0,11,12,0,0,16,15,0,0,0,12,11,16,12,0,0,8\n0,0,13,11,16,16,0,0,0,13,14,0,0,15,10,0,0,0,0,0,0,13,14,0,0,0,5,14,11,12,0,0,0,0,0,0,0,10,10,0,0,0,0,0,0,10,16,0,0,16,11,0,0,12,12,0,0,0,13,16,13,12,1,0,3\n0,0,12,13,14,15,0,0,0,11,14,0,0,12,12,0,0,0,0,0,0,12,14,0,0,0,0,0,16,12,0,0,0,0,0,14,14,0,0,0,0,0,13,15,0,5,0,0,0,10,14,4,0,0,0,0,0,14,10,13,13,13,14,0,2\n0,10,12,11,11,14,11,0,0,0,0,0,0,12,15,0,0,0,0,0,10,16,2,0,0,0,0,0,11,14,0,0,0,0,0,16,11,0,0,0,0,0,0,12,12,0,0,0,0,0,16,11,0,5,0,0,0,0,13,12,5,0,0,0,7\n4,0,16,15,12,16,0,0,0,16,13,0,3,12,10,0,0,0,0,0,0,14,11,0,0,0,0,0,12,11,0,5,0,0,0,10,16,0,0,0,0,0,11,16,0,0,0,0,0,10,12,0,0,0,0,0,0,15,14,13,13,12,13,4,2\n0,0,16,15,14,12,0,2,0,12,16,0,0,15,16,0,0,0,0,0,0,12,13,3,0,0,0,14,11,16,0,0,0,0,0,0,0,10,11,0,0,0,0,0,0,13,16,0,0,14,10,0,0,12,16,1,1,0,14,10,11,13,3,0,3\n"
+     }
+    },
+    {
+     "in": "12 1 120\n",
+     "out": "epoch 1 loss 2.3160\nepoch 50 loss 0.0137\nepoch 100 loss 0.0048\nepoch 120 loss 0.0038\ntrain correct 19 of 19",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,15,12,14,13,14,11,0,0,0,0,0,0,14,15,0,0,0,0,0,11,15,0,0,0,0,5,0,11,15,0,0,0,0,0,14,16,0,0,0,0,0,0,13,16,0,0,0,0,0,13,14,0,0,1,2,0,0,15,14,0,0,0,0,7\n0,0,0,10,12,0,0,0,0,0,15,15,10,0,0,0,0,12,0,12,12,0,0,0,5,0,0,11,10,0,0,0,0,0,0,11,14,0,0,0,0,0,0,14,13,4,0,0,0,0,0,15,15,0,0,0,1,16,16,11,14,10,14,0,1\n0,0,14,12,13,12,0,0,4,13,10,0,0,0,0,3,0,15,16,0,0,0,0,2,0,13,11,15,12,14,0,0,0,11,15,0,0,11,16,0,0,15,12,0,0,11,10,3,0,10,10,0,0,12,15,0,0,0,12,10,16,11,0,0,6\n0,0,0,0,15,12,0,0,0,0,0,11,10,11,0,0,0,1,16,0,10,16,0,0,0,10,0,0,11,12,0,0,0,15,14,13,12,15,10,0,0,0,0,0,10,16,0,0,0,0,0,0,11,10,0,0,2,0,0,0,12,10,5,0,4\n2,0,10,10,16,13,0,2,0,11,15,0,0,14,13,0,0,0,0,1,0,13,11,0,0,0,0,16,13,11,0,0,0,0,0,2,0,10,16,0,0,0,0,0,0,16,16,0,0,14,15,0,0,16,13,0,0,0,13,12,15,13,0,0,3\n0,4,12,13,15,15,0,0,0,14,13,0,0,16,14,0,2,12,5,0,0,0,14,0,0,16,0,0,0,0,16,0,0,16,0,0,4,0,10,0,0,12,0,0,0,0,10,0,0,16,13,0,0,15,13,0,0,0,12,15,13,11,0,0,0\n0,5,11,14,15,15,0,0,0,11,13,0,0,15,15,0,0,1,0,0,0,14,14,0,0,0,1,14,13,15,0,0,0,0,0,0,0,13,14,0,0,0,0,0,0,16,10,0,0,10,16,0,0,13,12,0,0,0,15,16,13,15,0,0,3\n0,0,14,12,12,10,0,0,0,13,14,0,0,11,10,0,0,12,0,0,0,0,10,0,0,16,0,2,0,0,14,0,0,10,0,0,0,0,15,0,0,12,0,0,5,0,16,0,0,12,12,3,0,12,13,0,0,0,11,14,16,15,0,0,0\n0,0,0,0,16,13,0,0,0,3,0,12,10,10,0,0,0,0,11,0,14,16,0,0,0,15,0,0,12,12,0,0,0,11,14,11,16,16,14,1,0,0,0,4,10,16,0,0,0,0,0,0,10,10,0,0,0,0,0,0,10,10,0,0,4\n0,0,11,11,16,15,0,0,0,14,13,0,0,0,0,0,0,13,14,0,0,0,0,0,0,11,15,12,14,11,0,0,0,14,13,0,0,11,10,0,0,14,15,0,0,15,16,0,0,11,11,5,0,12,16,0,0,0,10,12,12,13,0,0,6\n0,16,12,16,10,10,13,0,0,15,16,0,0,0,0,0,0,11,14,0,0,0,0,0,0,13,15,15,14,14,0,0,0,0,0,0,0,15,15,0,0,0,0,0,0,10,13,0,0,10,12,0,0,12,14,0,0,0,16,13,13,12,0,0,5\n0,0,14,16,12,11,0,0,0,11,13,0,0,15,15,0,0,15,14,0,0,15,14,2,0,0,16,15,13,14,0,0,0,13,14,0,5,12,16,4,0,12,15,0,0,14,11,0,0,16,12,0,0,14,14,5,0,0,12,12,14,12,0,0,8\n0,0,14,16,12,11,0,0,0,13,10,0,0,16,16,0,0,13,15,0,0,11,15,0,0,0,16,16,10,14,13,0,0,0,0,0,0,11,12,5,0,0,0,0,0,16,12,0,4,0,0,1,13,10,0,0,0,0,13,16,13,0,0,0,9\n0,0,11,16,12,14,5,3,0,14,13,0,0,16,14,0,0,15,16,0,0,11,14,0,0,0,10,13,13,12,0,0,0,12,13,0,0,13,15,0,0,14,11,0,0,14,12,0,1,14,16,0,0,13,14,0,0,3,13,10,11,11,0,0,8\n0,0,15,12,12,15,0,0,0,10,16,0,3,12,12,0,0,16,14,2,4,10,14,0,0,0,14,12,14,13,14,0,0,0,0,0,0,11,12,0,0,0,0,0,0,11,11,0,0,0,0,0,14,15,0,1,0,0,11,12,12,0,0,0,9\n0,0,14,12,16,10,0,0,0,14,10,0,0,14,11,0,0,0,0,0,0,11,13,0,0,0,0,0,13,15,0,0,0,0,0,16,11,0,0,0,0,0,14,16,0,0,0,2,0,13,10,0,0,0,2,2,0,14,12,11,13,11,10,1,2\n0,10,10,11,13,11,14,0,0,14,13,0,0,0,0,3,3,10,16,0,5,0,0,5,0,16,10,13,11,10,0,0,0,0,0,0,0,15,13,0,0,0,0,0,0,16,10,5,4,15,14,0,0,13,14,0,4,0,16,10,16,16,0,0,5\n0,0,0,13,11,0,0,0,4,0,12,10,14,0,0,0,2,15,0,15,14,0,0,0,0,0,1,14,16,0,0,0,0,0,0,11,16,0,5,3,0,0,0,16,16,0,0,0,0,0,0,11,13,0,0,0,4,14,13,11,10,14,11,0,1\n0,14,10,11,12,12,15,0,0,0,0,0,0,14,10,0,0,0,0,0,11,10,0,0,0,0,0,0,16,12,0,0,0,0,0,16,13,0,0,0,0,0,1,10,15,0,0,0,0,0,15,12,0,0,0,0,0,0,15,12,0,2,0,0,7\n"
+     }
+    },
+    {
+     "in": "16 0.3 200\n",
+     "out": "epoch 1 loss 2.3019\nepoch 50 loss 0.2319\nepoch 100 loss 0.0394\nepoch 150 loss 0.0182\nepoch 200 loss 0.0113\ntrain correct 20 of 20",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,11,10,16,10,0,4,0,15,11,0,0,16,10,0,0,10,14,0,0,12,16,0,0,0,12,14,15,16,0,0,0,10,10,0,0,13,11,2,0,15,13,0,0,13,13,0,0,13,14,0,0,16,11,0,0,0,12,14,11,16,0,0,8\n0,0,11,12,10,15,0,0,0,10,11,0,0,16,16,0,0,10,0,0,0,0,15,0,0,10,0,0,0,0,10,0,0,13,0,0,0,0,13,0,0,15,0,0,0,0,11,0,0,13,10,5,0,15,16,0,0,0,13,11,12,16,2,0,0\n0,0,0,0,15,14,0,0,0,0,0,12,13,10,0,0,0,0,11,0,10,11,0,0,0,16,0,0,11,13,0,0,0,16,16,12,16,14,16,0,0,0,0,0,16,12,0,0,0,0,4,0,11,13,0,0,1,0,0,0,16,16,4,2,4\n0,16,16,12,11,15,16,0,0,0,0,0,0,12,11,0,0,0,0,0,13,10,0,0,0,0,0,0,12,13,0,0,0,0,0,13,12,0,0,0,0,5,0,16,16,0,0,0,0,3,10,13,0,0,0,0,0,0,15,14,0,0,0,0,7\n0,0,10,13,14,12,0,0,0,13,12,0,0,0,0,0,0,16,12,3,0,0,0,0,0,10,13,12,14,12,0,0,0,10,14,0,0,13,15,0,0,10,12,0,0,16,16,0,0,10,16,0,0,16,16,0,0,0,16,15,12,15,0,0,6\n5,0,12,16,14,16,0,0,0,16,12,0,0,15,14,0,0,16,16,0,0,11,10,0,0,0,14,15,15,15,0,0,0,16,15,4,0,10,16,0,0,11,11,0,0,10,11,0,0,11,12,0,0,10,12,0,0,0,16,11,16,10,0,0,8\n0,0,13,13,16,15,0,0,0,14,14,0,0,16,11,0,0,0,0,0,0,14,11,5,0,0,0,0,12,11,0,0,0,0,0,13,15,0,0,0,0,0,11,10,0,0,0,0,0,16,15,0,0,0,0,0,0,12,11,16,14,14,14,0,2\n0,15,12,10,14,12,15,0,0,12,15,0,0,0,0,0,0,14,15,0,0,0,0,0,0,14,16,11,13,15,0,0,0,0,0,0,0,16,11,0,0,0,0,0,0,15,15,0,0,15,13,0,0,10,10,0,3,0,14,10,16,15,0,0,5\n0,1,12,13,14,10,0,0,0,10,16,0,0,16,12,0,0,0,0,0,0,12,11,0,0,0,0,0,12,16,0,0,4,0,0,16,15,0,0,0,0,0,10,10,0,0,0,0,0,12,12,0,0,0,0,0,0,13,11,13,11,14,16,0,2\n0,5,12,16,11,10,0,0,0,11,11,0,0,0,0,0,0,10,11,0,0,0,0,0,0,13,10,16,12,16,0,0,0,12,16,2,0,11,11,0,0,13,10,0,0,11,13,0,0,10,15,0,0,11,16,0,0,0,13,14,10,12,0,0,6\n0,16,13,16,10,16,10,0,5,0,0,0,0,11,12,0,0,0,0,0,13,16,0,0,0,0,0,0,10,12,0,0,0,0,0,12,13,0,0,0,2,0,0,15,13,0,0,0,3,0,15,10,0,0,0,1,0,0,15,11,0,0,0,0,7\n0,5,10,11,14,15,0,0,0,10,15,0,0,11,14,0,0,16,11,0,0,11,10,0,0,0,16,11,13,11,16,0,0,0,0,0,0,11,14,0,0,0,0,0,0,14,12,0,0,0,0,0,16,11,0,0,0,0,12,11,12,0,0,0,9\n0,0,15,16,14,16,2,0,4,16,10,0,4,12,12,0,0,0,0,0,0,12,10,1,0,0,0,16,13,13,0,0,0,0,0,0,0,13,13,5,0,0,0,0,0,16,15,0,0,15,16,0,3,16,15,0,4,0,16,16,14,15,0,0,3\n0,0,12,14,14,16,2,0,0,12,15,0,0,13,11,0,0,10,0,0,0,0,11,0,0,11,0,0,0,0,11,0,0,12,0,0,0,0,14,0,0,13,0,0,0,0,13,0,0,16,16,0,0,14,13,0,0,0,10,10,16,16,0,0,0\n0,1,0,13,10,0,0,0,0,0,13,11,16,0,0,4,0,14,0,11,10,0,0,5,0,0,0,14,14,0,0,0,0,0,0,14,13,0,0,0,0,0,0,16,11,3,0,0,0,0,0,16,14,0,5,0,0,13,12,14,14,16,10,0,1\n0,12,16,10,16,15,10,0,0,11,16,0,0,0,0,0,0,16,11,0,0,0,0,0,0,13,10,13,14,12,0,0,0,0,0,0,0,16,11,0,0,0,0,0,0,12,14,0,0,12,13,0,0,16,16,0,0,0,16,16,15,12,0,0,5\n0,0,0,16,16,0,0,0,0,0,13,12,15,0,0,0,0,15,0,11,11,0,0,5,0,0,0,14,13,0,0,0,0,4,0,13,14,0,0,0,0,0,0,12,15,0,0,1,0,0,0,15,14,0,0,0,0,11,15,16,15,16,14,0,1\n0,0,0,0,11,15,0,0,0,0,0,15,13,11,0,0,0,0,12,0,13,11,0,0,0,13,0,0,11,10,5,1,0,13,12,12,16,12,15,0,0,0,0,0,10,13,0,0,1,0,0,0,12,11,0,0,0,0,0,0,13,11,0,0,4\n0,4,16,16,10,10,0,0,0,10,16,0,1,11,16,0,0,16,16,0,0,15,15,0,0,0,14,10,14,11,12,0,0,0,0,4,0,10,16,1,0,0,0,0,0,12,13,0,0,0,0,0,15,12,0,0,0,0,13,13,10,0,0,0,9\n0,0,12,13,10,14,0,0,0,11,13,0,0,10,13,0,0,0,0,0,4,13,13,0,0,0,0,13,10,13,0,0,0,0,0,0,0,16,16,0,0,0,0,0,1,11,11,3,0,10,16,0,2,15,12,4,0,0,10,14,15,10,0,0,3\n"
+     }
+    },
+    {
+     "in": "10 0.8 60\n",
+     "out": "epoch 1 loss 2.3245\nepoch 50 loss 0.0300\nepoch 60 loss 0.0207\ntrain correct 19 of 19",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,0,0,11,12,0,0,0,0,0,16,10,16,0,4,0,0,16,0,15,12,0,0,0,12,0,0,16,10,0,0,0,14,14,12,12,16,12,0,0,0,0,0,11,13,0,0,0,0,0,0,11,11,0,0,4,0,0,0,11,14,0,0,4\n0,0,13,10,11,14,2,0,0,15,10,0,0,11,11,0,0,0,0,0,0,14,11,0,0,0,0,16,14,13,0,0,0,0,0,0,0,16,13,0,5,0,0,0,0,10,12,0,0,13,15,0,0,11,13,0,2,0,12,11,16,11,0,0,3\n0,0,0,16,11,0,0,0,0,0,12,10,15,0,0,0,0,14,0,16,10,0,0,0,0,0,0,11,12,0,0,0,0,0,0,14,10,0,0,0,0,0,0,12,10,0,0,0,0,0,0,10,16,0,0,0,0,13,16,10,10,10,15,0,1\n0,15,11,12,16,12,10,0,0,0,0,0,0,16,12,0,0,0,0,0,12,16,0,0,0,0,0,0,10,13,0,1,0,0,3,14,15,0,0,0,4,0,0,15,13,0,0,0,0,0,11,12,0,0,0,0,0,0,12,16,0,0,0,0,7\n0,0,15,16,10,15,0,0,0,11,10,0,0,13,14,0,0,0,0,0,4,13,14,0,0,0,0,0,13,11,0,0,0,0,0,14,16,0,0,0,2,0,10,14,0,0,0,0,0,15,16,0,0,0,0,5,0,16,13,12,12,10,16,0,2\n2,0,13,16,16,13,0,0,0,16,12,0,0,16,12,3,0,14,16,5,0,15,10,0,0,0,16,16,15,10,0,0,0,14,13,0,0,13,12,0,0,10,10,0,0,11,10,0,0,11,10,0,0,10,14,0,0,0,16,10,13,15,0,0,8\n0,16,11,15,14,11,16,0,0,0,0,0,0,16,16,0,0,0,0,2,15,14,0,0,0,0,0,0,12,15,0,0,0,0,0,12,11,0,0,4,0,0,0,16,10,0,0,0,0,0,10,11,0,0,0,0,0,0,11,11,0,0,2,0,7\n0,0,13,16,16,10,0,4,0,10,15,0,0,0,0,0,0,14,10,0,0,0,0,4,0,16,15,14,14,11,0,0,0,16,14,0,0,12,16,2,0,14,10,3,0,13,16,0,2,15,11,0,0,10,16,0,0,0,13,16,12,10,0,0,6\n0,0,15,11,15,12,0,0,1,12,16,1,0,12,16,0,0,0,0,0,0,15,10,0,0,0,0,0,11,14,0,0,0,0,0,14,16,0,0,0,0,0,12,12,0,5,0,0,0,11,15,0,0,0,0,0,0,12,10,13,13,15,15,0,2\n1,0,14,14,16,15,0,0,0,11,15,0,0,0,0,0,0,10,11,0,0,0,0,0,0,12,12,10,15,14,4,0,0,12,13,0,0,16,10,0,0,10,13,0,0,16,16,0,0,14,16,0,0,13,13,0,0,0,16,13,14,16,0,0,6\n0,0,10,15,15,10,0,0,0,11,13,0,0,12,15,0,0,16,0,0,0,0,13,0,0,11,0,0,3,0,16,0,0,16,0,0,0,0,11,0,0,16,0,0,0,0,11,3,0,15,10,4,0,16,12,0,0,0,11,12,15,12,0,0,0\n0,0,13,10,16,16,0,0,0,16,14,0,0,11,15,2,0,10,11,0,0,13,12,0,0,0,12,15,11,11,0,4,0,13,11,0,0,11,12,0,3,14,13,0,0,16,14,0,0,10,14,0,0,11,15,0,0,0,11,12,16,12,3,0,8\n0,0,0,0,11,15,0,0,0,0,0,16,12,13,0,0,5,0,10,0,15,16,0,0,0,16,0,0,11,14,0,0,0,13,14,12,10,14,14,0,0,4,0,0,10,10,4,0,0,0,0,0,13,15,3,0,0,0,0,0,11,14,0,0,4\n0,0,0,10,10,0,0,0,0,0,13,10,10,0,0,0,0,12,0,10,13,0,2,0,0,0,0,14,10,0,0,0,0,0,0,16,11,0,0,2,0,0,0,11,13,0,0,0,0,0,0,12,14,2,0,0,0,14,16,14,15,10,15,0,1\n0,0,13,16,11,12,0,0,0,16,16,0,0,14,13,0,0,12,12,0,0,13,10,0,0,5,12,16,15,15,15,4,0,0,0,0,0,14,14,0,0,0,0,0,2,11,10,0,0,0,0,0,15,12,0,5,0,0,10,16,15,0,0,0,9\n0,12,15,15,12,13,16,5,0,10,16,0,0,0,0,0,0,10,10,5,0,0,1,0,0,13,15,12,12,12,0,0,0,0,0,0,0,16,15,0,0,0,0,0,0,14,11,0,0,11,11,0,4,16,14,0,0,0,13,14,15,14,0,0,5\n0,11,15,14,13,13,14,0,0,13,10,0,3,0,0,0,0,11,11,0,0,0,0,0,0,12,13,11,16,16,0,0,0,0,0,0,0,11,11,0,0,0,0,0,0,13,10,0,0,16,10,0,0,14,14,0,4,0,16,14,12,16,0,0,5\n0,0,13,12,13,13,0,0,0,11,15,0,0,13,11,0,0,13,15,0,0,14,10,0,0,0,11,11,14,13,16,0,0,5,0,0,0,12,15,2,0,0,0,0,0,16,15,0,0,0,0,0,14,15,0,0,0,0,12,10,14,0,0,0,9\n0,0,10,11,16,14,0,3,0,15,16,0,0,16,14,0,0,13,0,0,0,0,14,0,0,10,0,0,0,2,10,0,0,14,0,2,0,0,12,0,0,11,2,0,0,0,16,0,0,15,14,0,1,11,10,0,0,0,16,16,13,16,0,0,0\n"
+     }
+    },
+    {
+     "in": "20 0.5 50\n",
+     "out": "epoch 1 loss 2.2967\nepoch 50 loss 0.0478\ntrain correct 15 of 15",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,10,13,13,16,0,0,0,14,12,0,0,15,14,0,3,14,12,3,0,11,16,0,0,0,16,13,16,15,0,0,0,13,14,4,0,12,13,0,0,11,16,0,0,13,12,0,0,13,14,0,0,16,13,0,0,0,14,14,16,15,0,0,8\n0,13,16,11,15,14,14,0,0,10,15,0,0,0,0,0,0,10,16,0,0,0,0,0,0,13,11,16,16,11,0,0,0,0,0,0,0,12,15,0,0,0,0,0,0,10,10,0,0,14,13,0,3,10,10,0,0,0,16,11,10,10,0,0,5\n0,0,10,16,10,11,0,0,0,16,14,0,0,16,13,0,0,16,1,0,0,0,13,0,0,10,0,0,0,0,13,0,0,10,0,0,0,0,16,0,0,13,0,0,0,0,16,0,0,13,11,0,0,14,13,0,0,0,16,16,16,12,0,0,0\n2,0,13,10,11,16,0,0,0,10,14,0,0,16,15,3,0,13,15,0,0,14,16,0,0,0,10,15,10,13,0,0,0,16,11,0,0,12,15,0,0,10,16,0,0,11,11,3,0,13,12,0,0,16,11,0,0,0,12,13,14,14,0,0,8\n0,0,14,16,14,14,0,0,0,14,10,0,0,14,11,0,0,0,5,0,0,11,12,0,0,0,0,0,12,15,0,0,0,0,0,14,12,0,0,0,0,2,10,16,0,0,0,0,0,11,13,0,0,0,0,0,0,10,16,16,15,14,11,0,2\n0,0,10,12,13,12,0,0,0,13,13,0,0,15,12,0,0,11,13,0,0,12,11,0,0,0,15,14,13,16,15,0,0,0,0,0,0,13,10,0,0,0,0,0,0,16,12,0,0,0,0,0,13,16,0,0,4,0,10,15,14,0,0,0,9\n0,10,10,14,15,15,14,0,0,11,14,0,0,0,0,0,0,14,11,0,0,0,0,0,0,11,16,12,16,14,0,0,0,0,0,0,2,10,12,0,0,0,0,0,0,11,12,0,0,16,11,0,0,10,14,0,0,0,14,12,10,11,0,0,5\n0,0,10,11,11,11,0,0,0,15,15,3,0,12,11,0,0,0,0,0,0,11,11,0,5,0,0,16,12,10,0,3,0,0,0,0,0,15,16,0,0,2,0,0,0,11,15,0,0,12,12,0,0,15,13,0,0,0,14,14,16,10,0,0,3\n0,0,0,0,15,12,0,0,0,0,0,16,15,11,0,0,0,0,15,0,15,16,0,0,0,15,0,0,11,15,0,0,0,14,10,10,14,10,16,0,0,0,0,0,16,11,0,0,0,0,0,0,13,13,0,0,0,0,0,0,16,14,0,0,4\n0,14,14,14,15,15,10,0,0,0,0,0,0,15,11,4,0,4,0,0,11,12,0,0,0,0,0,0,11,16,0,0,0,0,0,12,16,0,0,0,0,0,0,10,11,0,0,3,3,0,15,12,0,0,0,0,0,0,14,12,0,0,0,0,7\n0,0,10,11,11,16,0,0,0,16,16,0,0,12,14,0,0,12,14,4,0,10,12,0,0,0,10,16,16,12,14,0,4,0,0,0,0,16,13,0,0,0,3,0,0,12,10,0,0,0,0,0,16,13,0,0,0,0,16,11,15,0,0,0,9\n3,0,0,14,13,0,0,0,2,0,14,11,11,0,0,0,4,10,0,10,11,0,0,0,0,0,5,12,15,2,0,0,0,0,0,14,14,0,0,0,0,0,0,14,16,0,0,0,0,5,0,16,12,3,0,0,0,16,16,13,10,15,13,0,1\n0,0,13,14,10,16,0,0,0,10,10,0,0,0,0,0,1,13,13,0,0,0,0,0,1,16,16,13,15,11,0,0,0,11,11,0,0,16,14,0,1,14,11,0,0,16,15,0,5,15,10,0,0,10,16,0,0,0,16,12,12,12,0,0,6\n0,0,10,14,12,13,0,0,0,16,16,0,0,15,13,0,0,0,0,0,0,16,13,0,0,0,0,0,14,13,0,0,2,0,0,13,12,0,0,5,0,0,15,14,0,0,0,0,5,14,16,0,0,0,1,0,5,12,16,15,16,14,16,0,2\n0,0,0,10,14,0,0,0,5,0,15,13,14,0,0,0,0,10,0,10,15,0,5,0,0,0,0,14,12,0,0,0,0,0,0,16,15,0,0,0,3,5,0,15,15,0,0,0,0,0,0,16,10,0,0,3,0,14,14,16,15,16,11,0,1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Random start, then forward (Linear, ReLU, Linear), cross-entropy, backward (4.3) and a step every epoch; the loss falls from about log 10 = 2.30: epoch 1 loss 2.3034; epoch 50 loss 0.0679; epoch 100 loss 0.0156; epoch 150 loss 0.0080; train correct 18 of 18."
+    },
+    {
+     "test": 1,
+     "why": "Random start, then forward (Linear, ReLU, Linear), cross-entropy, backward (4.3) and a step every epoch; the loss falls from about log 10 = 2.30: epoch 1 loss 2.3129; epoch 50 loss 0.1813; epoch 100 loss 0.0268; train correct 20 of 20."
+    },
+    {
+     "test": 2,
+     "why": "Random start, then forward (Linear, ReLU, Linear), cross-entropy, backward (4.3) and a step every epoch; the loss falls from about log 10 = 2.30: epoch 1 loss 2.3160; epoch 50 loss 0.0137; epoch 100 loss 0.0048; epoch 120 loss 0.0038; train correct 19 of 19."
+    }
+   ],
+   "hints": {
+    "idea": "This is the PyTorch loop for nn.Sequential(nn.Linear(64, h), nn.ReLU(), nn.Linear(h, 10)) with the backward written out.",
+    "approach": "Work out dH with the old W2, before you update W2.",
+    "outline": "Read; X, y; seeded weights; loop: forward, loss, backward, update, print; then predictions and the count."
+   },
+   "tutorial": {
+    "steps": [
+     "Read h, lr, epochs and digits.csv; X = pixels / 16.",
+     "Draw W1 then W2 from one seeded rng; biases are zeros.",
+     "Each epoch: forward (Z1, H, logits, P), loss, backward (dZ, dW2, db2, dH, dW1, db1), update.",
+     "Print at epoch 1, every 50th and the last epoch.",
+     "Count the training rows predicted right."
+    ],
+    "why": "Here you are the autograd and the optimizer: everything opt.zero_grad(), loss.backward() and opt.step() do for a two-layer network. Chapter 6 trains the same network on the digits in PyTorch. Time O(epochs n 64 h)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nh, lr, epochs = input().split()\nh, lr, epochs = int(h), float(lr), int(epochs)\ndf = pd.read_csv(\"digits.csv\")\nX = df.drop(columns=\"digit\").to_numpy() / 16\ny = df[\"digit\"].to_numpy()\nn = len(y)\nrng = np.random.default_rng(0)\nW1, b1 = rng.normal(0, 0.1, size=(64, h)), np.zeros(h)\nW2, b2 = rng.normal(0, 0.1, size=(h, 10)), np.zeros(10)\nfor epoch in range(1, epochs + 1):\n    Z1 = X @ W1 + b1\n    H = np.maximum(0, Z1)\n    Z = H @ W2 + b2\n    Z = Z - Z.max(axis=1, keepdims=True)\n    P = np.exp(Z) / np.exp(Z).sum(axis=1, keepdims=True)\n    loss = -np.mean(np.log(P[np.arange(n), y]))\n    dZ = P.copy()\n    dZ[np.arange(n), y] -= 1\n    dZ /= n\n    dW2, db2 = H.T @ dZ, dZ.sum(axis=0)\n    dH = dZ @ W2.T * (Z1 > 0)\n    dW1, db1 = X.T @ dH, dH.sum(axis=0)\n    W1, b1 = W1 - lr * dW1, b1 - lr * db1\n    W2, b2 = W2 - lr * dW2, b2 - lr * db2\n    if epoch == 1 or epoch % 50 == 0 or epoch == epochs:\n        print(f\"epoch {epoch} loss {loss:.4f}\")\npred = (np.maximum(0, X @ W1 + b1) @ W2 + b2).argmax(axis=1)\nprint(\"train correct\", int(np.sum(pred == y)), \"of\", n)\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nh, lr, epochs = input().split()\nh, lr, epochs = int(h), float(lr), int(epochs)\ndf = pd.read_csv(\"digits.csv\")\nX = df.drop(columns=\"digit\").to_numpy() / 16\ny = df[\"digit\"].to_numpy()\nrng = np.random.default_rng(0)\n# W1, b1, W2, b2 as the task says; then the loop with the backward pass of 4.3\nprint(\"train correct\", 0, \"of\", len(y))\n"
+   },
+   "mistake": {
+    "text": "Updating W2 before working out dH, which then uses the new W2.",
+    "why": "Compute every gradient from the same forward pass first, then update all the weights."
+   }
+  }
+ ]
+}

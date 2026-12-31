@@ -1,0 +1,105 @@
+{
+ "lesson": "dl-6-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "Inputs: 64 pixel columns p0 to p63, divided by 16 so they are 0 to 1. Target: the digit column.",
+   "One-hot: np.eye(10)[labels] gives one row of ten per picture.",
+   "Network: H = ReLU(X @ W1 + b1), Z = H @ W2 + b2, softmax per row, cross-entropy loss.",
+   "Gradients: dZ = (P - Y) / n, dW2 = H.T @ dZ, dH = dZ @ W2.T * (H > 0), dW1 = X.T @ dH.",
+   "Prediction: Z.argmax(axis=1). Accuracy: (pred == y).mean(). Confusion count: C[t, p] += 1 for every picture."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\nlabels = np.array([7, 1, 7])\nonehot = np.eye(10)[labels]\nprint(onehot.shape)   # (3, 10)\n",
+    "note": "np.eye(10) is the 10 x 10 identity; indexing it with the labels picks one row per picture."
+   },
+   {
+    "code": "import pandas as pd\n\ndf = pd.read_csv(\"digits.csv\")\npixels = df.drop(columns=\"digit\").to_numpy() / 16\n",
+    "note": "All 64 pixel columns as a matrix, scaled to 0 to 1; the digit column is the target."
+   },
+   {
+    "code": "scores = np.array([[0.1, 2.0, 0.3], [1.5, 0.2, 0.4]])\nguess = scores.argmax(axis=1)\nprint(guess)   # [1 0]\n",
+    "note": "The predicted class is the position of the biggest score in each row."
+   },
+   {
+    "code": "table = np.zeros((10, 10), dtype=int)\nfor t, p in zip([3, 3, 8], [3, 8, 8]):\n    table[t, p] += 1\nprint(table[3, 8])   # 1\n",
+    "note": "A confusion count: rows are the true digits, columns the predictions; the diagonal is right."
+   },
+   {
+    "code": "# PyTorch, to read (try it in Google Colab)\n# model = nn.Sequential(nn.Linear(64, 16), nn.ReLU(), nn.Linear(16, 10))\n# loss = nn.CrossEntropyLoss()(model(X), y)   # y: digits, not one-hot\n",
+    "note": "nn.CrossEntropyLoss takes the raw scores (logits) and the digit numbers; it does the softmax itself. PyTorch does not run in the browser practice."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Feeding raw pixels 0 to 16: the scores and gradients get 16 times bigger and training with the usual learning rate goes wrong.",
+    "fix": "Divide the pixels by 16 for training and for test pictures."
+   },
+   {
+    "mistake": "Judging the network on the pictures it trained on.",
+    "fix": "Keep some pictures aside as a test set and report accuracy on them."
+   },
+   {
+    "mistake": "Putting a softmax layer before nn.CrossEntropyLoss in PyTorch, or giving it one-hot rows.",
+    "fix": "Give nn.CrossEntropyLoss the raw scores and the digit numbers; it does the softmax inside."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "A digits.csv pixel is 12. What does the network get after scaling?",
+   "options": [
+    "12",
+    "0.75",
+    "1.2",
+    "0.12"
+   ],
+   "answer": 1,
+   "explain": "Pixels go from 0 to 16, so scaling divides by 16: 12 / 16 = 0.75."
+  },
+  {
+   "q": "How many weights and biases does a 64 to 16 to 10 network have?",
+   "options": [
+    "1040",
+    "1024",
+    "90",
+    "1210"
+   ],
+   "answer": 3,
+   "explain": "64 x 16 + 16 = 1040 for the first layer and 16 x 10 + 10 = 170 for the second: 1210."
+  },
+  {
+   "q": "What is np.eye(10)[4]?",
+   "options": [
+    "Ten zeros with a 1 in place 4",
+    "The number 4 ten times",
+    "A 4 x 10 matrix",
+    "The numbers 0 to 4"
+   ],
+   "answer": 0,
+   "explain": "Row 4 of the 10 x 10 identity matrix: the one-hot row for digit 4."
+  },
+  {
+   "q": "An untrained 10-class network gives about the same score to every digit. What is its cross-entropy loss, roughly?",
+   "options": [
+    "0",
+    "1",
+    "2.3",
+    "10"
+   ],
+   "answer": 2,
+   "explain": "Each digit gets about 1/10, and -ln(1/10) = ln 10 = 2.303."
+  },
+  {
+   "q": "In a confusion count C, what does C[3, 8] = 5 mean?",
+   "options": [
+    "Five pictures of 8 were called 3",
+    "Five pictures of 3 were called 8",
+    "Digit 3 is right 5 times out of 8",
+    "The network is 58 percent right"
+   ],
+   "answer": 1,
+   "explain": "Rows are the true digits and columns the predictions: 5 pictures of a 3 were read as 8."
+  }
+ ]
+}

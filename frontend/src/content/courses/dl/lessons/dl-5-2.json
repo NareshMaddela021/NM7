@@ -1,0 +1,593 @@
+{
+ "id": "dl-5-2",
+ "course": "dl",
+ "chapter": 5,
+ "n": 2,
+ "title": "Autograd",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student uses autograd's idea (requires_grad, backward, .grad, no_grad, zeroing) and checks every gradient by hand in numpy with a two-sided tiny step.",
+ "words": [
+  {
+   "te": "స్వయంచాలక గ్రేడియంట్",
+   "en": "autograd",
+   "meaning": "PyTorch records the forward maths and works out every gradient backwards by the chain rule when you call loss.backward()."
+  },
+  {
+   "te": "గణన గ్రాఫ్",
+   "en": "computation graph",
+   "meaning": "The record of every operation from the weights to the loss; backward() walks it in reverse."
+  },
+  {
+   "te": "గ్రేడియంట్ కావాలి",
+   "en": "requires_grad",
+   "meaning": "A flag on a tensor: True means PyTorch records what is done with it and fills its .grad."
+  },
+  {
+   "te": "గ్రేడియంట్ నిల్వ",
+   "en": ".grad",
+   "meaning": "Where backward() puts a tensor's gradient: the same shape as the tensor."
+  },
+  {
+   "te": "రెండు వైపుల చిన్న అడుగు",
+   "en": "central difference",
+   "meaning": "(f(w + h) - f(w - h)) / 2h with a tiny h: a slope by numbers, used to check a gradient."
+  },
+  {
+   "te": "గ్రేడియంట్ పేరుకుపోవడం",
+   "en": "gradient accumulation",
+   "meaning": "backward() adds to .grad instead of replacing it, so gradients must be zeroed before each backward."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "PyTorch remembers, then works backwards",
+   "text": "స్వయంచాలక గ్రేడియంట్ (autograd) అంటే: మనం forward లెక్క రాస్తే, PyTorch ప్రతి అడుగునూ గుర్తుపెట్టుకుని backward గ్రేడియంట్లు తనే లెక్కిస్తుంది. అధ్యాయం 4 లో మనం ఇవి చేత్తో రాశాం. ఇక్కడ ఒక్క neuron: y = w x + b, loss = (y - t) వర్గం, w = 2, b = 1, x = 3, t = 10. లైన్ వారీగా: y 7, loss 9. గొలుసు నియమం (1.4) ప్రకారం dloss/dy = 2 (y - t) = -6, కాబట్టి dw = -6 x 3 = -18, db = -6. PyTorch లో (comments) requires_grad=True రికార్డ్ చేయమని చెబుతుంది, loss.backward() గొలుసు నియమాన్ని నడుపుతుంది, w.grad లో -18 ఉంటుంది.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "w, b, x, t = 2.0, 1.0, 3.0, 10.0",
+    "y = w * x + b                 # forward: 7",
+    "loss = (y - t) ** 2           # 9",
+    "dy = 2 * (y - t)              # slope of the loss at y",
+    "dw, db = dy * x, dy * 1       # chain rule, by hand",
+    "print(\"y\", y, \"loss\", loss)",
+    "print(\"dw\", dw, \"db\", db)",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import torch",
+    "# w = torch.tensor(2.0, requires_grad=True)",
+    "# b = torch.tensor(1.0, requires_grad=True)",
+    "# loss = (w * 3.0 + b - 10.0) ** 2",
+    "# loss.backward()                  # fills w.grad and b.grad",
+    "# print(w.grad, b.grad)            # tensor(-18.) tensor(-6.)"
+   ],
+   "newLine": 6,
+   "answer": [
+    "y 7.0 loss 9.0",
+    "dw -18.0 db -6.0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "w, b, x, t = 2.0, 1.0, 3.0, 10.0",
+        "y = w * x + b                 # forward: 7",
+        "loss = (y - t) ** 2           # 9",
+        "dy = 2 * (y - t)              # slope of the loss at y",
+        "dw, db = dy * x, dy * 1       # chain rule, by hand",
+        "print(\"y\", y, \"loss\", loss)",
+        "print(\"dw\", dw, \"db\", db)",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import torch",
+        "# w = torch.tensor(2.0, requires_grad=True)",
+        "# b = torch.tensor(1.0, requires_grad=True)",
+        "# loss = (w * 3.0 + b - 10.0) ** 2",
+        "# loss.backward()                  # fills w.grad and b.grad",
+        "# print(w.grad, b.grad)            # tensor(-18.) tensor(-6.)"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "y 7.0 loss 9.0",
+        "dw -18.0 db -6.0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Check it with a tiny step",
+   "text": "స్వయంచాలక గ్రేడియంట్ ఇచ్చే సంఖ్య సరైనదో కాదో చిన్న అడుగుతో (tiny step) మనమే తనిఖీ చేయవచ్చు. పాఠం 1.3 లో f(w + h) - f(w) ఒక వైపే చూశాం; ఇక్కడ రెండు వైపుల చిన్న అడుగు (central difference): (f(w + h) - f(w - h)) / 2h, ఇది ఇంకా ఖచ్చితం. లైన్ వారీగా: f అనేది w, b ల function గా loss. w ని కొంచెం పైకి, కిందికి జరిపి 2h తో భాగిస్తే వాలు -18.0000 వస్తుంది; b కి అలాగే -6.0000. ఇవి గొలుసు నియమం సంఖ్యలతో సరిపోతాయి, కాబట్టి backward pass సరైనదే. అభ్యాసంలో (practice) మీరు చేత్తో రాసే ప్రతి gradient ను ఇలాగే తనిఖీ చేస్తాం.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def f(w, b):",
+    "    return (w * 3.0 + b - 10.0) ** 2",
+    "",
+    "h = 1e-5",
+    "num_dw = (f(2.0 + h, 1.0) - f(2.0 - h, 1.0)) / (2 * h)",
+    "num_db = (f(2.0, 1.0 + h) - f(2.0, 1.0 - h)) / (2 * h)",
+    "print(\"tiny step dw\", f\"{num_dw:.4f}\", \"db\", f\"{num_db:.4f}\")",
+    "print(\"chain rule dw\", -18.0, \"db\", -6.0)"
+   ],
+   "newLine": 6,
+   "answer": [
+    "tiny step dw -18.0000 db -6.0000",
+    "chain rule dw -18.0 db -6.0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def f(w, b):",
+        "    return (w * 3.0 + b - 10.0) ** 2",
+        "",
+        "h = 1e-5",
+        "num_dw = (f(2.0 + h, 1.0) - f(2.0 - h, 1.0)) / (2 * h)",
+        "num_db = (f(2.0, 1.0 + h) - f(2.0, 1.0 - h)) / (2 * h)",
+        "print(\"tiny step dw\", f\"{num_dw:.4f}\", \"db\", f\"{num_db:.4f}\")",
+        "print(\"chain rule dw\", -18.0, \"db\", -6.0)"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "tiny step dw -18.0000 db -6.0000",
+        "chain rule dw -18.0 db -6.0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Many weights and a batch",
+   "text": "నిజమైన model లో చాలా బరువులు, చాలా వరుసలు ఉంటాయి; autograd అన్నింటికీ ఒకేసారి .grad నింపుతుంది. లైన్ వారీగా: X లో 3 వరుసలు, 2 features; w లో 2 బరువులు. ముందు pred = X @ w + b, తర్వాత loss సగటు వర్గ దోషం (MSE). దాని gradient dw = 2 / n x X.T @ (pred - y) (ప్రతి బరువుకు ఒక సంఖ్య), db = 2 x (pred - y) సగటు. కింది comment లైన్లు అదే పని PyTorch లో చేస్తాయి: w.grad కి w ఆకారమే, అవే సంఖ్యలు -8.6667, -13.6667; b.grad -6.0.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "X = np.array([[1.0, 2.0], [3.0, 1.0], [0.0, 4.0]])",
+    "y = np.array([5.0, 6.0, 7.0])",
+    "w, b = np.array([0.5, 1.0]), 0.0",
+    "pred = X @ w + b",
+    "loss = np.mean((pred - y) ** 2)",
+    "dw = 2 / len(y) * X.T @ (pred - y)",
+    "db = 2 * np.mean(pred - y)",
+    "print(\"loss\", round(float(loss), 4), \"dw\", np.round(dw, 4).tolist(), \"db\", round(float(db), 4))",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import torch",
+    "# X = torch.tensor([[1., 2.], [3., 1.], [0., 4.]])",
+    "# y = torch.tensor([5., 6., 7.])",
+    "# w = torch.tensor([0.5, 1.0], requires_grad=True)",
+    "# b = torch.tensor(0.0, requires_grad=True)",
+    "# loss = ((X @ w + b - y) ** 2).mean()",
+    "# loss.backward()",
+    "# print(round(loss.item(), 4), [round(v, 4) for v in w.grad.tolist()], b.grad.item())   # 9.1667 [-8.6667, -13.6667] -6.0"
+   ],
+   "newLine": 7,
+   "answer": [
+    "loss 9.1667 dw [-8.6667, -13.6667] db -6.0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "X = np.array([[1.0, 2.0], [3.0, 1.0], [0.0, 4.0]])",
+        "y = np.array([5.0, 6.0, 7.0])",
+        "w, b = np.array([0.5, 1.0]), 0.0",
+        "pred = X @ w + b",
+        "loss = np.mean((pred - y) ** 2)",
+        "dw = 2 / len(y) * X.T @ (pred - y)",
+        "db = 2 * np.mean(pred - y)",
+        "print(\"loss\", round(float(loss), 4), \"dw\", np.round(dw, 4).tolist(), \"db\", round(float(db), 4))",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import torch",
+        "# X = torch.tensor([[1., 2.], [3., 1.], [0., 4.]])",
+        "# y = torch.tensor([5., 6., 7.])",
+        "# w = torch.tensor([0.5, 1.0], requires_grad=True)",
+        "# b = torch.tensor(0.0, requires_grad=True)",
+        "# loss = ((X @ w + b - y) ** 2).mean()",
+        "# loss.backward()",
+        "# print(round(loss.item(), 4), [round(v, 4) for v in w.grad.tolist()], b.grad.item())   # 9.1667 [-8.6667, -13.6667] -6.0"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "loss 9.1667 dw [-8.6667, -13.6667] db -6.0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Update without recording: torch.no_grad()",
+   "text": "బరువును మార్చే అడుగు (update) నేర్చుకోవడంలో భాగం కాదు, కాబట్టి దాన్ని PyTorch గుర్తుపెట్టుకోకూడదు. లైన్ వారీగా: lr = 0.01 తో ఒక gradient అడుగు w = w - lr x dw, w ని 2 నుంచి 2.18 కి జరుపుతుంది, loss 9 నుంచి సుమారు 6.05 కి పడుతుంది. PyTorch లో ఈ update ను with torch.no_grad(): లోపల రాస్తాం (comments). అది లేకపోతే PyTorch RuntimeError తో ఆగిపోతుంది, ఎందుకంటే gradient కావలసిన w ని అక్కడికక్కడే (in place) మారుస్తున్నాం. శిక్షణ తర్వాత అంచనాలు కూడా no_grad లోపలే: ఏదీ రికార్డ్ కాదు, memory ఆదా. బయట p.requires_grad True, లోపల False.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def loss_of(w):",
+    "    return (w * 3.0 + 1.0 - 10.0) ** 2",
+    "",
+    "w, lr, dw = 2.0, 0.01, -18.0",
+    "w_new = w - lr * dw",
+    "print(\"w\", w, \"to\", round(w_new, 4))",
+    "print(\"loss\", loss_of(w), \"to\", round(loss_of(w_new), 4))",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import torch",
+    "# w = torch.tensor(2.0, requires_grad=True)",
+    "# loss = (w * 3.0 + 1.0 - 10.0) ** 2",
+    "# loss.backward()",
+    "# with torch.no_grad():",
+    "#     w -= 0.01 * w.grad             # the update is not recorded",
+    "# print(w)                           # tensor(2.1800, requires_grad=True)",
+    "# print((w * 3.0).requires_grad)    # True",
+    "# with torch.no_grad():",
+    "#     p = w * 3.0",
+    "# print(p.requires_grad)             # False"
+   ],
+   "newLine": 6,
+   "answer": [
+    "w 2.0 to 2.18",
+    "loss 9.0 to 6.0516"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def loss_of(w):",
+        "    return (w * 3.0 + 1.0 - 10.0) ** 2",
+        "",
+        "w, lr, dw = 2.0, 0.01, -18.0",
+        "w_new = w - lr * dw",
+        "print(\"w\", w, \"to\", round(w_new, 4))",
+        "print(\"loss\", loss_of(w), \"to\", round(loss_of(w_new), 4))",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import torch",
+        "# w = torch.tensor(2.0, requires_grad=True)",
+        "# loss = (w * 3.0 + 1.0 - 10.0) ** 2",
+        "# loss.backward()",
+        "# with torch.no_grad():",
+        "#     w -= 0.01 * w.grad             # the update is not recorded",
+        "# print(w)                           # tensor(2.1800, requires_grad=True)",
+        "# print((w * 3.0).requires_grad)    # True",
+        "# with torch.no_grad():",
+        "#     p = w * 3.0",
+        "# print(p.requires_grad)             # False"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "w 2.0 to 2.18",
+        "loss 9.0 to 6.0516"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "What will w.grad be?",
+   "text": "ఇప్పుడు మీరు ఊహించండి. ఇక్కడ loss = (w x) వర్గం, w = 3, x = 2. గొలుసు నియమం వాడండి: బయటి వాలు గుణించి లోపలి వాలు. రెండు తనిఖీలు చూసే ముందు gradient ఊహించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "w, x, h = 3.0, 2.0, 1e-5",
+    "exact = 2 * (w * x) * x                     # outside slope 2(wx), inside slope x",
+    "tiny = (((w + h) * x) ** 2 - ((w - h) * x) ** 2) / (2 * h)",
+    "print(\"chain rule:\", exact)",
+    "print(\"tiny step:\", f\"{tiny:.4f}\")"
+   ],
+   "newLine": 3,
+   "answer": [
+    "chain rule: 24.0",
+    "tiny step: 24.0000"
+   ],
+   "guess": {
+    "question": "With loss = (w x) squared, w = 3 and x = 2, what does loss.backward() put in w.grad?",
+    "options": [
+     "12",
+     "24",
+     "36",
+     "6"
+    ],
+    "answer": 1,
+    "explain": "The outside slope is 2 (w x) = 12 and the inside slope of w x with respect to w is x = 2, so 12 x 2 = 24. The tiny step agrees: 24.0000. 36 is the loss itself."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "w, x, h = 3.0, 2.0, 1e-5",
+        "exact = 2 * (w * x) * x                     # outside slope 2(wx), inside slope x",
+        "tiny = (((w + h) * x) ** 2 - ((w - h) * x) ** 2) / (2 * h)",
+        "print(\"chain rule:\", exact)",
+        "print(\"tiny step:\", f\"{tiny:.4f}\")"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "w, x, h = 3.0, 2.0, 1e-5",
+        "exact = 2 * (w * x) * x                     # outside slope 2(wx), inside slope x",
+        "tiny = (((w + h) * x) ** 2 - ((w - h) * x) ** 2) / (2 * h)",
+        "print(\"chain rule:\", exact)",
+        "print(\"tiny step:\", f\"{tiny:.4f}\")"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "chain rule: 24.0",
+        "tiny step: 24.0000"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: gradients add up",
+   "text": "చాలామంది చేసే తప్పు: backward() ని మళ్లీ పిలిచేముందు పాత గ్రేడియంట్‌ను సున్నా చేయకపోవడం. ఎందుకంటే PyTorch .grad లో కొత్త గ్రేడియంట్‌ను పాతదానికి కలుపుతుంది (gradient accumulation); మార్చదు. Arjun ఒకే loss మీద backward రెండుసార్లు పిలుస్తాడు: మొదటి call తర్వాత w.grad -18, రెండో దాని తర్వాత -36. అలా అతని అడుగులు రెండు రెట్లు, తర్వాత మూడు రెట్లు పెద్దవవుతాయి, ఏ error లేకుండానే శిక్షణ తప్పుదారి పడుతుంది. కోడ్ లోని numpy లైన్లు PyTorch చేసేదాన్నే చూపిస్తాయి. సరిదిద్దడం: ప్రతి backward ముందు gradient ను సున్నా చేయండి: ఇక్కడ w.grad.zero_(), 5.4 training loop లో optimizer.zero_grad().",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "grad = 0.0                        # like w.grad before any backward",
+    "for call in [1, 2]:",
+    "    grad += -18.0                 # backward() adds, it does not replace",
+    "    print(\"after backward\", call, \"grad\", grad)",
+    "grad = 0.0                        # w.grad.zero_()",
+    "grad += -18.0",
+    "print(\"zeroed, then backward: grad\", grad)",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import torch",
+    "# w = torch.tensor(2.0, requires_grad=True)",
+    "# ((w * 3.0 + 1.0 - 10.0) ** 2).backward()",
+    "# print(w.grad)            # tensor(-18.)",
+    "# ((w * 3.0 + 1.0 - 10.0) ** 2).backward()",
+    "# print(w.grad)            # tensor(-36.)",
+    "# w.grad.zero_()",
+    "# print(w.grad)            # tensor(0.)"
+   ],
+   "newLine": 4,
+   "answer": [
+    "after backward 1 grad -18.0",
+    "after backward 2 grad -36.0",
+    "zeroed, then backward: grad -18.0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "grad = 0.0                        # like w.grad before any backward",
+        "for call in [1, 2]:",
+        "    grad += -18.0                 # backward() adds, it does not replace",
+        "    print(\"after backward\", call, \"grad\", grad)",
+        "grad = 0.0                        # w.grad.zero_()",
+        "grad += -18.0",
+        "print(\"zeroed, then backward: grad\", grad)",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import torch",
+        "# w = torch.tensor(2.0, requires_grad=True)",
+        "# ((w * 3.0 + 1.0 - 10.0) ** 2).backward()",
+        "# print(w.grad)            # tensor(-18.)",
+        "# ((w * 3.0 + 1.0 - 10.0) ** 2).backward()",
+        "# print(w.grad)            # tensor(-36.)",
+        "# w.grad.zero_()",
+        "# print(w.grad)            # tensor(0.)"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "after backward 1 grad -18.0",
+        "after backward 2 grad -36.0",
+        "zeroed, then backward: grad -18.0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Autograd: requires_grad, backward(), .grad",
+   "text": "ఇదే స్వయంచాలక గ్రేడియంట్ (autograd): requires_grad=True ఉన్న tensors మీద జరిగే ప్రతి లెక్కను PyTorch ఒక గణన గ్రాఫ్‌లో (computation graph) రాసుకుంటుంది; loss.backward() దాన్ని వెనక్కి నడిపి ప్రతి .grad నింపుతుంది. ఒక పూర్తి అడుగు: forward, loss, backward, no_grad లోపల update, grad సున్నా. కింద numpy లో, PyTorch లో అలాంటి మూడు అడుగులు ఒకే w, సుమారు 2.4486, ఇస్తాయి; loss తగ్గుతూనే ఉంటుంది. PyTorch ఈ browser లో నడవదు: comment లైన్లను Google Colab లో ప్రయత్నించండి. అభ్యాసంలో backward ను మీరే చేత్తో రాసి, చిన్న అడుగుతో తనిఖీ చేస్తారు.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "w = 2.0",
+    "for step in range(3):",
+    "    loss = (w * 3.0 + 1.0 - 10.0) ** 2           # forward and loss",
+    "    grad = 2 * (w * 3.0 + 1.0 - 10.0) * 3.0       # backward, by hand",
+    "    w = w - 0.01 * grad                           # update",
+    "    print(\"step\", step + 1, \"loss\", round(loss, 4), \"w\", round(w, 4))",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import torch",
+    "# w = torch.tensor(2.0, requires_grad=True)",
+    "# for step in range(3):",
+    "#     loss = (w * 3.0 + 1.0 - 10.0) ** 2",
+    "#     loss.backward()",
+    "#     with torch.no_grad():",
+    "#         w -= 0.01 * w.grad",
+    "#     w.grad.zero_()",
+    "# print(round(w.item(), 4))      # 2.4486"
+   ],
+   "newLine": 5,
+   "answer": [
+    "step 1 loss 9.0 w 2.18",
+    "step 2 loss 6.0516 w 2.3276",
+    "step 3 loss 4.0691 w 2.4486"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "w = 2.0",
+        "for step in range(3):",
+        "    loss = (w * 3.0 + 1.0 - 10.0) ** 2           # forward and loss",
+        "    grad = 2 * (w * 3.0 + 1.0 - 10.0) * 3.0       # backward, by hand",
+        "    w = w - 0.01 * grad                           # update",
+        "    print(\"step\", step + 1, \"loss\", round(loss, 4), \"w\", round(w, 4))",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import torch",
+        "# w = torch.tensor(2.0, requires_grad=True)",
+        "# for step in range(3):",
+        "#     loss = (w * 3.0 + 1.0 - 10.0) ** 2",
+        "#     loss.backward()",
+        "#     with torch.no_grad():",
+        "#         w -= 0.01 * w.grad",
+        "#     w.grad.zero_()",
+        "# print(round(w.item(), 4))      # 2.4486"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "step 1 loss 9.0 w 2.18",
+        "step 2 loss 6.0516 w 2.3276",
+        "step 3 loss 4.0691 w 2.4486"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Autograd: tensors with requires_grad=True are recorded; loss.backward() applies the chain rule backwards and fills each .grad.",
+  "A .grad has the same shape as its tensor: one number per weight, the slope of the loss with respect to it.",
+  "Check a gradient with a tiny step on both sides: (f(w + h) - f(w - h)) / 2h must match it.",
+  "Update weights and make predictions inside torch.no_grad(): nothing is recorded.",
+  "backward() adds to .grad: zero it before every backward (w.grad.zero_(), or optimizer.zero_grad() in 5.4)."
+ ],
+ "recap": [
+  "Forward, loss, backward, update inside no_grad, zero the gradient: that is one step, by hand or with autograd.",
+  "The video's one neuron: w = 2, b = 1, x = 3, t = 10 gives loss 9 and gradients -18 and -6.",
+  "PyTorch code runs in Google Colab; in the browser practice you write the gradients in numpy and check them with a tiny step."
+ ]
+}

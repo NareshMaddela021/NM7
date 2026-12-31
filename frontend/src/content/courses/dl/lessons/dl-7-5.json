@@ -1,0 +1,553 @@
+{
+ "id": "dl-7-5",
+ "course": "dl",
+ "chapter": 7,
+ "n": 5,
+ "title": "Batch normalisation",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student normalises each feature over a batch by hand in numpy, adds gamma and beta, keeps running mean and variance for eval mode, and reads nn.BatchNorm1d.",
+ "words": [
+  {
+   "te": "బ్యాచ్ సాధారణీకరణ",
+   "en": "batch normalisation",
+   "meaning": "Normalising each feature over the rows of a batch to mean 0 and spread 1, then scaling by gamma and shifting by beta."
+  },
+  {
+   "te": "పరిమాణం గామా",
+   "en": "gamma (scale)",
+   "meaning": "A learned number per feature that sets the spread after batch norm; starts at 1."
+  },
+  {
+   "te": "జరుపు బీటా",
+   "en": "beta (shift)",
+   "meaning": "A learned number per feature that sets the mean after batch norm; starts at 0."
+  },
+  {
+   "te": "నడుస్తున్న సగటు",
+   "en": "running mean",
+   "meaning": "An average of the batch means kept during training (momentum 0.1) and used in eval mode."
+  },
+  {
+   "te": "eval విధానం",
+   "en": "eval mode",
+   "meaning": "Prediction time: batch norm uses the running mean and variance instead of the batch's own."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Each feature to mean 0 and spread 1",
+   "text": "బ్యాచ్ సాధారణీకరణ (batch normalisation) అంటే ఒక batch లోని ప్రతి feature (column) ని దాని సొంత సగటు, వ్యాప్తితో సరిచేయడం: x_hat = (x - mean) / sqrt(var + eps). ఇక్కడ 4 flats, 3 features: area (వందల్లో), bedrooms, age. లైన్ వారీగా: X.mean(axis=0) ప్రతి column సగటు (వరుసల మీదుగా); X.var(axis=0) వ్యాప్తి వర్గం; eps = 1e-5 సున్నాతో భాగించకుండా. తర్వాత ప్రతి column సగటు 0, std 1: area 1200 లాంటి పెద్ద సంఖ్యలూ, bedrooms 2 లాంటి చిన్నవీ ఒకే పరిమాణంలోకి వచ్చాయి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "X = np.array([[1200.0, 2.0, 10.0],     # area, bedrooms, age",
+    "              [800.0, 1.0, 3.0],",
+    "              [1500.0, 3.0, 20.0],",
+    "              [1000.0, 2.0, 7.0]])",
+    "eps = 1e-5",
+    "mean = X.mean(axis=0)                     # one mean per feature",
+    "var = X.var(axis=0)                       # one variance per feature",
+    "X_hat = (X - mean) / np.sqrt(var + eps)",
+    "print(\"means before:\", \" \".join(f\"{v:.2f}\" for v in mean))",
+    "print(\"means after: \", \" \".join(f\"{abs(v):.2f}\" for v in X_hat.mean(axis=0)))",
+    "print(\"stds after:  \", \" \".join(f\"{v:.2f}\" for v in X_hat.std(axis=0)))",
+    "print(\"area column: \", \" \".join(f\"{v:.4f}\" for v in X_hat[:, 0]))"
+   ],
+   "newLine": 9,
+   "answer": [
+    "means before: 1125.00 2.00 10.00",
+    "means after:  0.00 0.00 0.00",
+    "stds after:   1.00 1.00 1.00",
+    "area column:  0.2900 -1.2568 1.4501 -0.4834"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "X = np.array([[1200.0, 2.0, 10.0],     # area, bedrooms, age",
+        "              [800.0, 1.0, 3.0],",
+        "              [1500.0, 3.0, 20.0],",
+        "              [1000.0, 2.0, 7.0]])",
+        "eps = 1e-5",
+        "mean = X.mean(axis=0)                     # one mean per feature",
+        "var = X.var(axis=0)                       # one variance per feature",
+        "X_hat = (X - mean) / np.sqrt(var + eps)",
+        "print(\"means before:\", \" \".join(f\"{v:.2f}\" for v in mean))",
+        "print(\"means after: \", \" \".join(f\"{abs(v):.2f}\" for v in X_hat.mean(axis=0)))",
+        "print(\"stds after:  \", \" \".join(f\"{v:.2f}\" for v in X_hat.std(axis=0)))",
+        "print(\"area column: \", \" \".join(f\"{v:.4f}\" for v in X_hat[:, 0]))"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "means before: 1125.00 2.00 10.00",
+        "means after:  0.00 0.00 0.00",
+        "stds after:   1.00 1.00 1.00",
+        "area column:  0.2900 -1.2568 1.4501 -0.4834"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Why: steady inputs for every layer",
+   "text": "లోతైన network లో ప్రతి layer ముందు layer outputs ని input గా తీసుకుంటుంది; training లో ముందు బరువులు మారితే ఈ inputs పరిమాణం కూడా మారిపోతుంది, తర్వాతి layer ప్రతిసారీ కొత్త పరిమాణానికి అలవాటు పడాలి. Batch norm దీన్ని ఆపుతుంది: ఇక్కడ ఒక hidden layer Z = X @ W; W ని 10 రెట్లు చేస్తే Z std 0.810 నుంచి 8.098 కి పెరిగింది, కానీ batch norm తర్వాత outputs తేడా 0.0001 మాత్రమే. లైన్ వారీగా: bn() ఒక function, రెండు W లకూ ఒకటే. అందుకే batch norm తో పెద్ద lr వాడవచ్చు, training వేగంగా, స్థిరంగా జరుగుతుంది; crop photo CNN లు, ResNet (10.1) లాంటి లోతైన models లో ఇది సాధారణం.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def bn(Z, eps=1e-5):",
+    "    return (Z - Z.mean(axis=0)) / np.sqrt(Z.var(axis=0) + eps)",
+    "",
+    "X = np.array([[0.2, 0.9], [0.8, 0.1], [0.5, 0.5], [0.9, 0.7], [0.3, 0.4]])",
+    "W = np.array([[1.0, -2.0, 0.5], [0.5, 1.0, -1.5]])",
+    "for scale in [1, 10]:",
+    "    Z = X @ (scale * W)                   # the earlier layer's weights grow",
+    "    print(\"W x\", scale, \"Z std:\", f\"{Z.std():.3f}\", \"after batch norm std:\", f\"{bn(Z).std():.3f}\")",
+    "diff = np.abs(bn(X @ W) - bn(X @ (10 * W))).max()",
+    "print(\"largest difference after batch norm:\", f\"{diff:.4f}\")"
+   ],
+   "newLine": 8,
+   "answer": [
+    "W x 1 Z std: 0.810 after batch norm std: 1.000",
+    "W x 10 Z std: 8.098 after batch norm std: 1.000",
+    "largest difference after batch norm: 0.0001"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def bn(Z, eps=1e-5):",
+        "    return (Z - Z.mean(axis=0)) / np.sqrt(Z.var(axis=0) + eps)",
+        "",
+        "X = np.array([[0.2, 0.9], [0.8, 0.1], [0.5, 0.5], [0.9, 0.7], [0.3, 0.4]])",
+        "W = np.array([[1.0, -2.0, 0.5], [0.5, 1.0, -1.5]])",
+        "for scale in [1, 10]:",
+        "    Z = X @ (scale * W)                   # the earlier layer's weights grow",
+        "    print(\"W x\", scale, \"Z std:\", f\"{Z.std():.3f}\", \"after batch norm std:\", f\"{bn(Z).std():.3f}\")",
+        "diff = np.abs(bn(X @ W) - bn(X @ (10 * W))).max()",
+        "print(\"largest difference after batch norm:\", f\"{diff:.4f}\")"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "W x 1 Z std: 0.810 after batch norm std: 1.000",
+        "W x 10 Z std: 8.098 after batch norm std: 1.000",
+        "largest difference after batch norm: 0.0001"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Gamma and beta: the network chooses the scale",
+   "text": "ప్రతి feature ని ఎప్పుడూ సగటు 0, std 1 కి బలవంతం చేస్తే network కి కొన్నిసార్లు నష్టం. అందుకే రెండు నేర్చుకునే సంఖ్యలు: పరిమాణం గామా (gamma) మరియు జరుపు బీటా (beta), ఒక్కో feature కి ఒకటి: y = gamma x x_hat + beta. లైన్ వారీగా: gamma = [2, 1, 0.5], beta = [1, 0, -1]; ప్రతి column కొత్త సగటు beta, కొత్త std gamma. Gamma, beta మొదట 1 మరియు 0, backprop తో మిగతా బరువుల్లాగే నేర్చుకుంటాయి. Gamma = sqrt(var + eps), beta = mean అయితే network normalisation ని పూర్తిగా వెనక్కి తిప్పగలదు: మొదటి వరుస మళ్లీ 1200, 2, 10.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "X = np.array([[1200.0, 2.0, 10.0], [800.0, 1.0, 3.0], [1500.0, 3.0, 20.0], [1000.0, 2.0, 7.0]])",
+    "eps = 1e-5",
+    "mean, var = X.mean(axis=0), X.var(axis=0)",
+    "X_hat = (X - mean) / np.sqrt(var + eps)",
+    "gamma = np.array([2.0, 1.0, 0.5])         # learned scale, one per feature",
+    "beta = np.array([1.0, 0.0, -1.0])         # learned shift, one per feature",
+    "Y = gamma * X_hat + beta",
+    "print(\"new means:\", \" \".join(f\"{v:.2f}\" for v in Y.mean(axis=0)))",
+    "print(\"new stds: \", \" \".join(f\"{v:.2f}\" for v in Y.std(axis=0)))",
+    "undo = np.sqrt(var + eps) * X_hat + mean",
+    "print(\"undo, first row:\", \" \".join(f\"{v:.1f}\" for v in undo[0]))"
+   ],
+   "newLine": 8,
+   "answer": [
+    "new means: 1.00 0.00 -1.00",
+    "new stds:  2.00 1.00 0.50",
+    "undo, first row: 1200.0 2.0 10.0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "X = np.array([[1200.0, 2.0, 10.0], [800.0, 1.0, 3.0], [1500.0, 3.0, 20.0], [1000.0, 2.0, 7.0]])",
+        "eps = 1e-5",
+        "mean, var = X.mean(axis=0), X.var(axis=0)",
+        "X_hat = (X - mean) / np.sqrt(var + eps)",
+        "gamma = np.array([2.0, 1.0, 0.5])         # learned scale, one per feature",
+        "beta = np.array([1.0, 0.0, -1.0])         # learned shift, one per feature",
+        "Y = gamma * X_hat + beta",
+        "print(\"new means:\", \" \".join(f\"{v:.2f}\" for v in Y.mean(axis=0)))",
+        "print(\"new stds: \", \" \".join(f\"{v:.2f}\" for v in Y.std(axis=0)))",
+        "undo = np.sqrt(var + eps) * X_hat + mean",
+        "print(\"undo, first row:\", \" \".join(f\"{v:.1f}\" for v in undo[0]))"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "new means: 1.00 0.00 -1.00",
+        "new stds:  2.00 1.00 0.50",
+        "undo, first row: 1200.0 2.0 10.0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Training mode and eval mode",
+   "text": "అంచనా (prediction) సమయంలో ఒక్క వరుస (ఒక flat, ఒక photo) మాత్రమే వస్తుంది; ఒక్క వరుస batch సగటు, వ్యాప్తి అర్థం లేనివి. అందుకే training లో నడుస్తున్న సగటు (running mean) మరియు running var ఉంచుకుంటాం: running = 0.9 x running + 0.1 x batch విలువ (momentum 0.1). PyTorch running var కోసం n - 1 తో భాగించిన variance (ddof=1) వాడుతుంది. Eval mode లో (16.1 లో మరింత) batch గణాంకాలు కాకుండా ఈ running విలువలు వాడతాం. లైన్ వారీగా: mean 0, var 1 తో మొదలు; ఒక batch తర్వాత running mean 112.50, 0.20, 1.00, running var 8917.57, 0.97, 6.17. ఒక్క batch చాలదు: కొత్త flat (area 1100) కి area output 10.4572 వచ్చింది, -2 నుంచి 2 మధ్య కాదు. చాలా batches తర్వాత running విలువలు నిజమైన data గణాంకాలకు దగ్గరవుతాయి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "X = np.array([[1200.0, 2.0, 10.0], [800.0, 1.0, 3.0], [1500.0, 3.0, 20.0], [1000.0, 2.0, 7.0]])",
+    "eps, momentum = 1e-5, 0.1",
+    "running_mean, running_var = np.zeros(3), np.ones(3)",
+    "running_mean = (1 - momentum) * running_mean + momentum * X.mean(axis=0)",
+    "running_var = (1 - momentum) * running_var + momentum * X.var(axis=0, ddof=1)",
+    "print(\"running mean:\", \" \".join(f\"{v:.2f}\" for v in running_mean))",
+    "print(\"running var: \", \" \".join(f\"{v:.2f}\" for v in running_var))",
+    "new_flat = np.array([1100.0, 2.0, 5.0])          # one row at prediction time",
+    "out = (new_flat - running_mean) / np.sqrt(running_var + eps)",
+    "print(\"eval output:\", \" \".join(f\"{v:.4f}\" for v in out))"
+   ],
+   "newLine": 5,
+   "answer": [
+    "running mean: 112.50 0.20 1.00",
+    "running var:  8917.57 0.97 6.17",
+    "eval output: 10.4572 1.8308 1.6108"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "X = np.array([[1200.0, 2.0, 10.0], [800.0, 1.0, 3.0], [1500.0, 3.0, 20.0], [1000.0, 2.0, 7.0]])",
+        "eps, momentum = 1e-5, 0.1",
+        "running_mean, running_var = np.zeros(3), np.ones(3)",
+        "running_mean = (1 - momentum) * running_mean + momentum * X.mean(axis=0)",
+        "running_var = (1 - momentum) * running_var + momentum * X.var(axis=0, ddof=1)",
+        "print(\"running mean:\", \" \".join(f\"{v:.2f}\" for v in running_mean))",
+        "print(\"running var: \", \" \".join(f\"{v:.2f}\" for v in running_var))",
+        "new_flat = np.array([1100.0, 2.0, 5.0])          # one row at prediction time",
+        "out = (new_flat - running_mean) / np.sqrt(running_var + eps)",
+        "print(\"eval output:\", \" \".join(f\"{v:.4f}\" for v in out))"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "running mean: 112.50 0.20 1.00",
+        "running var:  8917.57 0.97 6.17",
+        "eval output: 10.4572 1.8308 1.6108"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Normalise four numbers",
+   "text": "ఇప్పుడు మీరు ఊహించండి. ఒక feature కి batch లో విలువలు 2, 4, 6, 8. సగటు 5, variance (సగటు నుంచి దూరాల వర్గాల సగటు) 5. Batch norm తర్వాత 8 ఎంత అవుతుంది? కోడ్ చదివి ఊహించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "x = np.array([2.0, 4.0, 6.0, 8.0])",
+    "x_hat = (x - x.mean()) / np.sqrt(x.var() + 1e-5)",
+    "print(\"mean\", x.mean(), \"var\", x.var())",
+    "print(\"8 becomes\", round(float(x_hat[3]), 3))"
+   ],
+   "newLine": 3,
+   "answer": [
+    "mean 5.0 var 5.0",
+    "8 becomes 1.342"
+   ],
+   "guess": {
+    "question": "The batch is 2, 4, 6, 8 (mean 5, variance 5). What does 8 become after batch norm?",
+    "options": [
+     "1.0",
+     "3",
+     "1.342",
+     "0.75"
+    ],
+    "answer": 2,
+    "explain": "(8 - 5) / sqrt(5) = 3 / 2.236 = 1.342. The variance is the mean of the squared distances (9, 1, 1, 9), which is 5."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "x = np.array([2.0, 4.0, 6.0, 8.0])",
+        "x_hat = (x - x.mean()) / np.sqrt(x.var() + 1e-5)",
+        "print(\"mean\", x.mean(), \"var\", x.var())",
+        "print(\"8 becomes\", round(float(x_hat[3]), 3))"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "x = np.array([2.0, 4.0, 6.0, 8.0])",
+        "x_hat = (x - x.mean()) / np.sqrt(x.var() + 1e-5)",
+        "print(\"mean\", x.mean(), \"var\", x.var())",
+        "print(\"8 becomes\", round(float(x_hat[3]), 3))"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "mean 5.0 var 5.0",
+        "8 becomes 1.342"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: the wrong axis",
+   "text": "చాలామంది చేసే తప్పు: axis=1 వాడటం, అంటే ప్రతి వరుస (ఒక flat) లోపలి area, bedrooms, age ని కలిపి సాధారణీకరించడం. Meena X.mean(axis=1) అని రాసింది: అప్పుడు area 1200, bedrooms 2 ఒకే సగటులో కలుస్తాయి, అర్థం లేదు, మరియు column సగటులు 0 కావు (ఇక్కడ 1.414, -0.714, -0.700). ఏ error రాదు, ఎందుకంటే keepdims తో shapes సరిపోతాయి. సరిదిద్దడం: batch norm ఒక్కో feature కి, batch లోని వరుసల మీదుగా: axis=0. (వరుస లోపల సాధారణీకరించడం layer norm అనే వేరే పద్ధతి, 13.4 లో.)",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "X = np.array([[1200.0, 2.0, 10.0], [800.0, 1.0, 3.0], [1500.0, 3.0, 20.0], [1000.0, 2.0, 7.0]])",
+    "wrong = (X - X.mean(axis=1, keepdims=True)) / np.sqrt(X.var(axis=1, keepdims=True) + 1e-5)",
+    "right = (X - X.mean(axis=0)) / np.sqrt(X.var(axis=0) + 1e-5)",
+    "print(\"wrong column means:\", \" \".join(f\"{v:.3f}\" for v in wrong.mean(axis=0)))",
+    "print(\"right column means:\", \" \".join(f\"{abs(v):.3f}\" for v in right.mean(axis=0)))"
+   ],
+   "newLine": 3,
+   "answer": [
+    "wrong column means: 1.414 -0.714 -0.700",
+    "right column means: 0.000 0.000 0.000"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "X = np.array([[1200.0, 2.0, 10.0], [800.0, 1.0, 3.0], [1500.0, 3.0, 20.0], [1000.0, 2.0, 7.0]])",
+        "wrong = (X - X.mean(axis=1, keepdims=True)) / np.sqrt(X.var(axis=1, keepdims=True) + 1e-5)",
+        "right = (X - X.mean(axis=0)) / np.sqrt(X.var(axis=0) + 1e-5)",
+        "print(\"wrong column means:\", \" \".join(f\"{v:.3f}\" for v in wrong.mean(axis=0)))",
+        "print(\"right column means:\", \" \".join(f\"{abs(v):.3f}\" for v in right.mean(axis=0)))"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "wrong column means: 1.414 -0.714 -0.700",
+        "right column means: 0.000 0.000 0.000"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Batch normalisation and nn.BatchNorm1d",
+   "text": "ఇదే బ్యాచ్ సాధారణీకరణ (batch normalisation): training లో batch సగటు, వ్యాప్తితో సాధారణీకరించి gamma, beta తో మార్చడం, running విలువలు ఉంచుకోవడం; eval లో running విలువలు వాడటం. క్రింది numpy function రెండు modes చేస్తుంది. PyTorch లో nn.BatchNorm1d(3) ఇదే: 6 నేర్చుకునే సంఖ్యలు (3 gamma, 3 beta), model.train() మరియు model.eval() modes మారుస్తాయి. దాని సంఖ్యలు పై numpy వాటితో సరిపోతాయి (area column 0.29, -1.2568, 1.4501, -0.4834; running mean 112.5, 0.2, 1.0). ఆ lines comments: Google Colab లో ప్రయత్నించండి. సాధారణంగా Linear, తర్వాత BatchNorm1d, తర్వాత ReLU.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def batch_norm(X, gamma, beta, state, training, momentum=0.1, eps=1e-5):",
+    "    if training:",
+    "        mean, var = X.mean(axis=0), X.var(axis=0)",
+    "        state[\"mean\"] = (1 - momentum) * state[\"mean\"] + momentum * mean",
+    "        state[\"var\"] = (1 - momentum) * state[\"var\"] + momentum * X.var(axis=0, ddof=1)",
+    "    else:",
+    "        mean, var = state[\"mean\"], state[\"var\"]",
+    "    return gamma * (X - mean) / np.sqrt(var + eps) + beta",
+    "",
+    "X = np.array([[1200.0, 2.0, 10.0], [800.0, 1.0, 3.0], [1500.0, 3.0, 20.0], [1000.0, 2.0, 7.0]])",
+    "state = {\"mean\": np.zeros(3), \"var\": np.ones(3)}",
+    "out = batch_norm(X, np.ones(3), np.zeros(3), state, training=True)",
+    "print(\"train, area:\", \" \".join(f\"{v:.4f}\" for v in out[:, 0]))",
+    "print(\"running mean:\", \" \".join(f\"{v:.2f}\" for v in state[\"mean\"]))",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import torch",
+    "# import torch.nn as nn",
+    "# x = torch.tensor([[1200., 2., 10.], [800., 1., 3.], [1500., 3., 20.], [1000., 2., 7.]])",
+    "# bn = nn.BatchNorm1d(3)                              # gamma = 1, beta = 0 at the start",
+    "# bn.train()",
+    "# out = bn(x)",
+    "# print([round(v, 4) for v in out[:, 0].tolist()])   # [0.29, -1.2568, 1.4501, -0.4834]",
+    "# print([round(v, 2) for v in bn.running_mean.tolist()])   # [112.5, 0.2, 1.0]",
+    "# print(sum(p.numel() for p in bn.parameters()))     # 6",
+    "# bn.eval()                                          # now it uses the running values",
+    "# model = nn.Sequential(nn.Linear(3, 16), nn.BatchNorm1d(16), nn.ReLU(), nn.Linear(16, 1))"
+   ],
+   "newLine": 5,
+   "answer": [
+    "train, area: 0.2900 -1.2568 1.4501 -0.4834",
+    "running mean: 112.50 0.20 1.00"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def batch_norm(X, gamma, beta, state, training, momentum=0.1, eps=1e-5):",
+        "    if training:",
+        "        mean, var = X.mean(axis=0), X.var(axis=0)",
+        "        state[\"mean\"] = (1 - momentum) * state[\"mean\"] + momentum * mean",
+        "        state[\"var\"] = (1 - momentum) * state[\"var\"] + momentum * X.var(axis=0, ddof=1)",
+        "    else:",
+        "        mean, var = state[\"mean\"], state[\"var\"]",
+        "    return gamma * (X - mean) / np.sqrt(var + eps) + beta",
+        "",
+        "X = np.array([[1200.0, 2.0, 10.0], [800.0, 1.0, 3.0], [1500.0, 3.0, 20.0], [1000.0, 2.0, 7.0]])",
+        "state = {\"mean\": np.zeros(3), \"var\": np.ones(3)}",
+        "out = batch_norm(X, np.ones(3), np.zeros(3), state, training=True)",
+        "print(\"train, area:\", \" \".join(f\"{v:.4f}\" for v in out[:, 0]))",
+        "print(\"running mean:\", \" \".join(f\"{v:.2f}\" for v in state[\"mean\"]))",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import torch",
+        "# import torch.nn as nn",
+        "# x = torch.tensor([[1200., 2., 10.], [800., 1., 3.], [1500., 3., 20.], [1000., 2., 7.]])",
+        "# bn = nn.BatchNorm1d(3)                              # gamma = 1, beta = 0 at the start",
+        "# bn.train()",
+        "# out = bn(x)",
+        "# print([round(v, 4) for v in out[:, 0].tolist()])   # [0.29, -1.2568, 1.4501, -0.4834]",
+        "# print([round(v, 2) for v in bn.running_mean.tolist()])   # [112.5, 0.2, 1.0]",
+        "# print(sum(p.numel() for p in bn.parameters()))     # 6",
+        "# bn.eval()                                          # now it uses the running values",
+        "# model = nn.Sequential(nn.Linear(3, 16), nn.BatchNorm1d(16), nn.ReLU(), nn.Linear(16, 1))"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "train, area: 0.2900 -1.2568 1.4501 -0.4834",
+        "running mean: 112.50 0.20 1.00"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Batch norm works per feature over the batch (axis=0): x_hat = (x - mean) / sqrt(var + eps), then y = gamma x x_hat + beta.",
+  "Gamma (start 1) and beta (start 0) are learned, one per feature, so the network can choose the scale and shift (even undo the normalisation).",
+  "It keeps every layer's inputs at a steady size, so training is faster and a bigger learning rate is safe.",
+  "Training mode uses the batch's mean and variance and updates running values: running = 0.9 x running + 0.1 x batch value (PyTorch uses the n - 1 variance there).",
+  "Eval mode uses the running mean and variance, so one row at prediction time works."
+ ],
+ "recap": [
+  "Batch norm makes each feature of a batch mean 0 and spread 1, then gamma and beta set the scale and shift the network wants.",
+  "Keep running mean and variance during training and use them in eval mode; switch modes with model.train() and model.eval().",
+  "In PyTorch: nn.BatchNorm1d(features), usually between a Linear layer and its ReLU; try it in Google Colab."
+ ]
+}

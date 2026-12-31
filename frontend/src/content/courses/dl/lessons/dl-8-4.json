@@ -1,0 +1,563 @@
+{
+ "id": "dl-8-4",
+ "course": "dl",
+ "chapter": 8,
+ "n": 4,
+ "title": "Early stopping",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student stops training by hand in numpy when the validation loss has not improved for patience epochs, with min_delta, keeps and restores a copy of the best weights, and reads the PyTorch loop.",
+ "words": [
+  {
+   "te": "ముందస్తు ఆపడం",
+   "en": "early stopping",
+   "meaning": "Stop training when the validation loss has not improved for a set number of epochs, and keep the best weights."
+  },
+  {
+   "te": "ఓపిక",
+   "en": "patience",
+   "meaning": "How many epochs in a row without a new best validation loss are allowed before training stops."
+  },
+  {
+   "te": "ఉత్తమ బరువులు",
+   "en": "best weights",
+   "meaning": "A copy of the weights from the epoch with the lowest validation loss, put back at the end."
+  },
+  {
+   "te": "కనీస మెరుగుదల",
+   "en": "min_delta",
+   "meaning": "The smallest drop in validation loss that counts as an improvement; tinier changes count as no improvement."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Stop when validation stops improving",
+   "text": "ధృవీకరణ నష్టం మెరుగుపడటం ఆగిపోయాక శిక్షణను ఆపేయడమే ముందస్తు ఆపడం (early stopping). కానీ ఒక చెడ్డ epoch కేవలం శబ్దం కావచ్చు, అందుకే కొంత ఆగుతాం: కొత్త best లేకుండా వరుసగా ఎన్ని epochs భరిస్తామో అదే ఓపిక (patience). లైన్ వారీగా: best అనంతం (infinity) తో మొదలవుతుంది కాబట్టి epoch 1 ఎప్పుడూ మెరుగే; wait చివరి best నుంచి ఎన్ని epochs అయ్యాయో లెక్కిస్తుంది, కొత్త best వస్తే 0 అవుతుంది; wait, patience = 3 కి చేరితే break. ఈ losses ఒక ఉదాహరణ. ఇక్కడ epoch 6 ఉత్తమం (0.47); epochs 7, 8, 9 దాన్ని దాటవు, కాబట్టి శిక్షణ epoch 9 వద్ద ఆగుతుంది, epochs 10 నుంచి 12 నడవవు.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "val = [1.27, 0.90, 0.71, 0.60, 0.53, 0.47, 0.55, 0.49, 0.66, 0.70, 0.75, 0.81]",
+    "patience = 3",
+    "best, best_epoch, wait = np.inf, 0, 0",
+    "for e, loss in enumerate(val, start=1):",
+    "    if loss < best:",
+    "        best, best_epoch, wait = loss, e, 0",
+    "    else:",
+    "        wait += 1",
+    "    print(\"epoch\", e, \"loss\", loss, \"wait\", wait)",
+    "    if wait == patience:",
+    "        break",
+    "print(\"stopped at epoch\", e, \"best epoch\", best_epoch, \"loss\", best)"
+   ],
+   "newLine": 11,
+   "answer": [
+    "epoch 1 loss 1.27 wait 0",
+    "epoch 2 loss 0.9 wait 0",
+    "epoch 3 loss 0.71 wait 0",
+    "epoch 4 loss 0.6 wait 0",
+    "epoch 5 loss 0.53 wait 0",
+    "epoch 6 loss 0.47 wait 0",
+    "epoch 7 loss 0.55 wait 1",
+    "epoch 8 loss 0.49 wait 2",
+    "epoch 9 loss 0.66 wait 3",
+    "stopped at epoch 9 best epoch 6 loss 0.47"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "val = [1.27, 0.90, 0.71, 0.60, 0.53, 0.47, 0.55, 0.49, 0.66, 0.70, 0.75, 0.81]",
+        "patience = 3",
+        "best, best_epoch, wait = np.inf, 0, 0",
+        "for e, loss in enumerate(val, start=1):",
+        "    if loss < best:",
+        "        best, best_epoch, wait = loss, e, 0",
+        "    else:",
+        "        wait += 1",
+        "    print(\"epoch\", e, \"loss\", loss, \"wait\", wait)",
+        "    if wait == patience:",
+        "        break",
+        "print(\"stopped at epoch\", e, \"best epoch\", best_epoch, \"loss\", best)"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "epoch 1 loss 1.27 wait 0",
+        "epoch 2 loss 0.9 wait 0",
+        "epoch 3 loss 0.71 wait 0",
+        "epoch 4 loss 0.6 wait 0",
+        "epoch 5 loss 0.53 wait 0",
+        "epoch 6 loss 0.47 wait 0",
+        "epoch 7 loss 0.55 wait 1",
+        "epoch 8 loss 0.49 wait 2",
+        "epoch 9 loss 0.66 wait 3",
+        "stopped at epoch 9 best epoch 6 loss 0.47"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Keep the best weights, then put them back",
+   "text": "ఆపిన epoch లోని బరువులు కాదు, ఉత్తమ epoch లోని బరువులు కావాలి; అందుకే ఉత్తమ బరువులు (best weights) దాచుకుంటాం. ఇది 8.1 లోని model, 10 features, 12 rows. లైన్ వారీగా: ప్రతి epoch ఒక gradient అడుగు వేసి validation MSE కొలుస్తుంది; కొత్త best వస్తే best_w = w.copy() దాచుకుంటాం; లేకపోతే wait పెరుగుతుంది; patience = 10 వద్ద ఆపి w = best_w పెడతాం. శిక్షణ 120 epochs కి బదులు epoch 26 వద్ద ఆగుతుంది; తిరిగి పెట్టిన బరువులు validation మీద 1.891 ఇస్తాయి, ఆగిన చోటి బరువులు 1.946.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "rng = np.random.default_rng(0)",
+    "X = rng.normal(size=(24, 10))",
+    "y = 2 * X[:, 0] - X[:, 1] + rng.normal(0, 1.0, 24)",
+    "Xtr, ytr, Xva, yva = X[:12], y[:12], X[12:], y[12:]",
+    "w = np.zeros(10)",
+    "best, best_w, wait, patience = np.inf, None, 0, 10",
+    "for epoch in range(1, 121):",
+    "    w -= 0.02 * 2 * Xtr.T @ (Xtr @ w - ytr) / 12",
+    "    val = np.mean((Xva @ w - yva) ** 2)",
+    "    if val < best:",
+    "        best, best_w, best_epoch, wait = val, w.copy(), epoch, 0",
+    "    else:",
+    "        wait += 1",
+    "        if wait == patience:",
+    "            break",
+    "print(\"stopped at epoch\", epoch, \"best epoch\", best_epoch)",
+    "print(f\"val with the weights at the stop {np.mean((Xva @ w - yva) ** 2):.3f}\")",
+    "w = best_w",
+    "print(f\"val with the best weights {np.mean((Xva @ w - yva) ** 2):.3f}\")"
+   ],
+   "newLine": 13,
+   "answer": [
+    "stopped at epoch 26 best epoch 16",
+    "val with the weights at the stop 1.946",
+    "val with the best weights 1.891"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "rng = np.random.default_rng(0)",
+        "X = rng.normal(size=(24, 10))",
+        "y = 2 * X[:, 0] - X[:, 1] + rng.normal(0, 1.0, 24)",
+        "Xtr, ytr, Xva, yva = X[:12], y[:12], X[12:], y[12:]",
+        "w = np.zeros(10)",
+        "best, best_w, wait, patience = np.inf, None, 0, 10",
+        "for epoch in range(1, 121):",
+        "    w -= 0.02 * 2 * Xtr.T @ (Xtr @ w - ytr) / 12",
+        "    val = np.mean((Xva @ w - yva) ** 2)",
+        "    if val < best:",
+        "        best, best_w, best_epoch, wait = val, w.copy(), epoch, 0",
+        "    else:",
+        "        wait += 1",
+        "        if wait == patience:",
+        "            break",
+        "print(\"stopped at epoch\", epoch, \"best epoch\", best_epoch)",
+        "print(f\"val with the weights at the stop {np.mean((Xva @ w - yva) ** 2):.3f}\")",
+        "w = best_w",
+        "print(f\"val with the best weights {np.mean((Xva @ w - yva) ** 2):.3f}\")"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "stopped at epoch 26 best epoch 16",
+        "val with the weights at the stop 1.946",
+        "val with the best weights 1.891"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "A tiny improvement does not count: min_delta",
+   "text": "చిన్న మార్పులను మెరుగుదలగా లెక్కించకూడదు: అందుకే కనీస మెరుగుదల (min_delta) వాడతాం. కొత్త loss, best - min_delta కంటే తక్కువైతేనే అది మెరుగు. లైన్ వారీగా: మొదటి అడుగు లాంటి loop, min_delta = 0.01 తో; శబ్దం ఉన్న వక్రరేఖ చిన్న చిన్న కొత్త bests ఇస్తూనే ఉంటుంది (0.497, 0.495, 0.494), min_delta లేకపోతే అవి wait ను మళ్లీ 0 చేస్తాయి (epoch 12 వరకు). min_delta తో అవి లెక్కలోకి రావు, కాబట్టి శిక్షణ ముందే ఆగుతుంది (epoch 7). భారతదేశంలో: రోజూ రాత్రి demand model ను మళ్లీ train చేసే విద్యుత్ సంస్థ patience, min_delta వాడుతుంది, కాబట్టి job తనంతట తానే ఆగి GPU గంటలు వృథా కావు.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def stop_epoch(val, patience, min_delta):",
+    "    best, wait = np.inf, 0",
+    "    for e, loss in enumerate(val, start=1):",
+    "        if loss < best - min_delta:",
+    "            best, wait = loss, 0",
+    "        else:",
+    "            wait += 1",
+    "            if wait == patience:",
+    "                return e",
+    "    return len(val)",
+    "",
+    "val = [0.90, 0.70, 0.56, 0.50, 0.505, 0.497, 0.502, 0.495, 0.498, 0.494, 0.51, 0.52]",
+    "print(\"min_delta 0:   stop at epoch\", stop_epoch(val, 3, 0.0))",
+    "print(\"min_delta 0.01: stop at epoch\", stop_epoch(val, 3, 0.01))"
+   ],
+   "newLine": 5,
+   "answer": [
+    "min_delta 0:   stop at epoch 12",
+    "min_delta 0.01: stop at epoch 7"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def stop_epoch(val, patience, min_delta):",
+        "    best, wait = np.inf, 0",
+        "    for e, loss in enumerate(val, start=1):",
+        "        if loss < best - min_delta:",
+        "            best, wait = loss, 0",
+        "        else:",
+        "            wait += 1",
+        "            if wait == patience:",
+        "                return e",
+        "    return len(val)",
+        "",
+        "val = [0.90, 0.70, 0.56, 0.50, 0.505, 0.497, 0.502, 0.495, 0.498, 0.494, 0.51, 0.52]",
+        "print(\"min_delta 0:   stop at epoch\", stop_epoch(val, 3, 0.0))",
+        "print(\"min_delta 0.01: stop at epoch\", stop_epoch(val, 3, 0.01))"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "min_delta 0:   stop at epoch 12",
+        "min_delta 0.01: stop at epoch 7"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Patience 2 or patience 5?",
+   "text": "ఇప్పుడు మీరు ఊహించండి. శబ్దం ఉన్న validation వక్రరేఖ: epoch 4 వద్ద దిగుతుంది, రెండు epochs చెడిపోతుంది, తర్వాత epoch 7 వద్ద ఇంకా కిందికి దిగుతుంది. ఏ patience తక్కువ loss కనుగొంటుంది? ఫలితం (output) చూసే ముందు ఊహించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "val = [0.9, 0.7, 0.6, 0.55, 0.58, 0.57, 0.48, 0.5, 0.52, 0.56, 0.6]",
+    "for patience in [2, 5]:",
+    "    best, best_e, wait = np.inf, 0, 0",
+    "    for e, loss in enumerate(val, start=1):",
+    "        if loss < best:",
+    "            best, best_e, wait = loss, e, 0",
+    "        else:",
+    "            wait += 1",
+    "            if wait == patience:",
+    "                break",
+    "    print(\"patience\", patience, \"stop\", e, \"best epoch\", best_e, \"loss\", best)"
+   ],
+   "newLine": 3,
+   "answer": [
+    "patience 2 stop 6 best epoch 4 loss 0.55",
+    "patience 5 stop 11 best epoch 7 loss 0.48"
+   ],
+   "guess": {
+    "question": "Which patience reaches the loss 0.48?",
+    "options": [
+     "Patience 2",
+     "Patience 5",
+     "Both",
+     "Neither"
+    ],
+    "answer": 1,
+    "explain": "With patience 2, epochs 5 and 6 do not beat 0.55, so it stops at epoch 6 and never sees 0.48. Patience 5 waits, finds 0.48 at epoch 7 and stops at epoch 11. Too little patience stops on a noisy bump."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "val = [0.9, 0.7, 0.6, 0.55, 0.58, 0.57, 0.48, 0.5, 0.52, 0.56, 0.6]",
+        "for patience in [2, 5]:",
+        "    best, best_e, wait = np.inf, 0, 0",
+        "    for e, loss in enumerate(val, start=1):",
+        "        if loss < best:",
+        "            best, best_e, wait = loss, e, 0",
+        "        else:",
+        "            wait += 1",
+        "            if wait == patience:",
+        "                break",
+        "    print(\"patience\", patience, \"stop\", e, \"best epoch\", best_e, \"loss\", best)"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "val = [0.9, 0.7, 0.6, 0.55, 0.58, 0.57, 0.48, 0.5, 0.52, 0.56, 0.6]",
+        "for patience in [2, 5]:",
+        "    best, best_e, wait = np.inf, 0, 0",
+        "    for e, loss in enumerate(val, start=1):",
+        "        if loss < best:",
+        "            best, best_e, wait = loss, e, 0",
+        "        else:",
+        "            wait += 1",
+        "            if wait == patience:",
+        "                break",
+        "    print(\"patience\", patience, \"stop\", e, \"best epoch\", best_e, \"loss\", best)"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "patience 2 stop 6 best epoch 4 loss 0.55",
+        "patience 5 stop 11 best epoch 7 loss 0.48"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: saving the weights without .copy()",
+   "text": "చాలామంది చేసే తప్పు: best_w = w అని రాసి ఉత్తమ బరువులను దాచామనుకోవడం. ఎందుకంటే numpy లో అది కాపీ కాదు: best_w, w రెండూ ఒకే array, w -= ... దాన్ని అక్కడికక్కడే (in place) మారుస్తుంది. కాబట్టి best_w నిశ్శబ్దంగా w వెంటే వెళ్తుంది, తిరిగి పెడితే చివరి బరువులే వస్తాయి. లైన్ వారీగా: wrong ను copy లేకుండా, right ను .copy() తో దాచాం; ఇంకా రెండు in-place updates తర్వాత wrong w తో పాటు కదిలింది, right కదలలేదు. సరిదిద్దడం: best_w = w.copy() (PyTorch లో copy.deepcopy(model.state_dict())).",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "w = np.array([1.0, 2.0])",
+    "wrong = w            # the same array, not a copy",
+    "right = w.copy()     # a real snapshot",
+    "for _ in range(2):",
+    "    w -= 0.5         # in-place update, like w -= lr * grad",
+    "print(\"w now:\", w)",
+    "print(\"saved without copy:\", wrong)",
+    "print(\"saved with copy:\", right)"
+   ],
+   "newLine": 4,
+   "answer": [
+    "w now: [0. 1.]",
+    "saved without copy: [0. 1.]",
+    "saved with copy: [1. 2.]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "w = np.array([1.0, 2.0])",
+        "wrong = w            # the same array, not a copy",
+        "right = w.copy()     # a real snapshot",
+        "for _ in range(2):",
+        "    w -= 0.5         # in-place update, like w -= lr * grad",
+        "print(\"w now:\", w)",
+        "print(\"saved without copy:\", wrong)",
+        "print(\"saved with copy:\", right)"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "w now: [0. 1.]",
+        "saved without copy: [0. 1.]",
+        "saved with copy: [1. 2.]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Early stopping: patience and the best weights",
+   "text": "ఇదే ముందస్తు ఆపడం (early stopping): ప్రతి epoch తర్వాత validation loss చూడండి, కొత్త best వస్తే బరువులు కాపీ చేయండి, patience epochs వరకు మెరుగుదల లేకపోతే ఆపి ఉత్తమ బరువులు తిరిగి పెట్టండి. ఇది సమయం ఆదా చేస్తుంది, overfitting తో పోరాడుతుంది, ఎన్ని epochs అనేది అదే ఎంచుకుంటుంది. PyTorch లో దీనికి ఒక్క call లేదు: అదే loop ను copy.deepcopy(model.state_dict()), model.load_state_dict(best_state) తో రాస్తారు. కింది లైన్లు comments: PyTorch ఈ browser లో నడవదు, కాబట్టి Google Colab లో ప్రయత్నించండి. పాఠం 8.1 లోని PyTorch run మీద (ఉత్తమ epoch 35) patience 10 తో అది epoch 45 వద్ద ఆగుతుంది.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def early_stop(val, patience):",
+    "    best, best_e, wait = np.inf, 0, 0",
+    "    for e, loss in enumerate(val, start=1):",
+    "        if loss < best:",
+    "            best, best_e, wait = loss, e, 0",
+    "        else:",
+    "            wait += 1",
+    "            if wait == patience:",
+    "                return e, best_e",
+    "    return len(val), best_e",
+    "",
+    "print(early_stop([1.27, 0.9, 0.71, 0.6, 0.53, 0.47, 0.55, 0.49, 0.66], 3))",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import copy",
+    "# import torch",
+    "# from torch import nn",
+    "# torch.manual_seed(0)",
+    "# X = torch.randn(24, 10)",
+    "# y = 2 * X[:, :1] - X[:, 1:2] + torch.randn(24, 1)",
+    "# model = nn.Linear(10, 1)",
+    "# opt = torch.optim.SGD(model.parameters(), lr=0.05)",
+    "# best, best_state, wait, patience = float('inf'), None, 0, 10",
+    "# for epoch in range(200):",
+    "#     loss = nn.functional.mse_loss(model(X[:12]), y[:12])",
+    "#     opt.zero_grad(); loss.backward(); opt.step()",
+    "#     with torch.no_grad():",
+    "#         val = nn.functional.mse_loss(model(X[12:]), y[12:]).item()",
+    "#     if val < best:",
+    "#         best, best_state, wait = val, copy.deepcopy(model.state_dict()), 0",
+    "#     else:",
+    "#         wait += 1",
+    "#         if wait == patience:",
+    "#             break",
+    "# model.load_state_dict(best_state)",
+    "# print('stopped at epoch', epoch + 1, 'best val', round(best, 3))   # stopped at epoch 45 best val 0.638"
+   ],
+   "newLine": 9,
+   "answer": [
+    "(9, 6)"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def early_stop(val, patience):",
+        "    best, best_e, wait = np.inf, 0, 0",
+        "    for e, loss in enumerate(val, start=1):",
+        "        if loss < best:",
+        "            best, best_e, wait = loss, e, 0",
+        "        else:",
+        "            wait += 1",
+        "            if wait == patience:",
+        "                return e, best_e",
+        "    return len(val), best_e",
+        "",
+        "print(early_stop([1.27, 0.9, 0.71, 0.6, 0.53, 0.47, 0.55, 0.49, 0.66], 3))",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import copy",
+        "# import torch",
+        "# from torch import nn",
+        "# torch.manual_seed(0)",
+        "# X = torch.randn(24, 10)",
+        "# y = 2 * X[:, :1] - X[:, 1:2] + torch.randn(24, 1)",
+        "# model = nn.Linear(10, 1)",
+        "# opt = torch.optim.SGD(model.parameters(), lr=0.05)",
+        "# best, best_state, wait, patience = float('inf'), None, 0, 10",
+        "# for epoch in range(200):",
+        "#     loss = nn.functional.mse_loss(model(X[:12]), y[:12])",
+        "#     opt.zero_grad(); loss.backward(); opt.step()",
+        "#     with torch.no_grad():",
+        "#         val = nn.functional.mse_loss(model(X[12:]), y[12:]).item()",
+        "#     if val < best:",
+        "#         best, best_state, wait = val, copy.deepcopy(model.state_dict()), 0",
+        "#     else:",
+        "#         wait += 1",
+        "#         if wait == patience:",
+        "#             break",
+        "# model.load_state_dict(best_state)",
+        "# print('stopped at epoch', epoch + 1, 'best val', round(best, 3))   # stopped at epoch 45 best val 0.638"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "(9, 6)"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Early stopping watches the validation loss after every epoch and stops when it has not improved for patience epochs in a row.",
+  "A new best resets the wait counter to 0; best starts at infinity so the first epoch is always a best.",
+  "Save a copy of the weights at every new best (w.copy(), or copy.deepcopy(model.state_dict())) and put it back at the end.",
+  "min_delta: only a drop bigger than min_delta counts as an improvement. Too little patience stops on a noisy bump.",
+  "It saves training time and fights overfitting; there is no single PyTorch call, you write the loop."
+ ],
+ "recap": [
+  "Early stopping: count epochs without a new best validation loss; stop at patience; restore the best weights.",
+  "Copy the weights when you save them; in numpy best_w = w is not a copy.",
+  "In PyTorch use copy.deepcopy(model.state_dict()) and model.load_state_dict(...); try it in Google Colab."
+ ]
+}
