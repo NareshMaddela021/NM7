@@ -1,0 +1,933 @@
+{
+ "lesson": "dl-5-2",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A chain from w and b to the loss, with arrows drawn backwards: loss.backward() walks the chain in reverse and writes -18 into w.grad and -6 into b.grad."
+  },
+  "example": "You write only the forward maths of one neuron, loss = (2 x 3 + 1 - 10) squared = 9; PyTorch works out the slopes -18 for w and -6 for b by itself.",
+  "name": "Autograd",
+  "definition": "PyTorch records the maths done with tensors that have requires_grad=True and fills each .grad with the loss's slope when loss.backward() is called.",
+  "usedIn": "Training every PyTorch model: UPI fraud scores, crop photo classifiers, Telugu voice assistants and power demand forecasts all learn through backward()."
+ },
+ "questions": [
+  {
+   "id": "dl-5-2-q1",
+   "display": "5.2.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "The gradients of one neuron",
+   "prompt": "One line: x t w b (an input, its target, a weight and a bias).\nThe neuron predicts y = w x + b and the loss is (y - t) squared. Work out the gradients that loss.backward() would put in w.grad and b.grad, by the chain rule. Print loss <L>, dw <g> and db <g> on three lines, each number with exactly 2 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "3 10 2 1\n",
+     "out": "loss 9.00\ndw -18.00\ndb -6.00"
+    },
+    {
+     "in": "0 -4 2.5 2\n",
+     "out": "loss 36.00\ndw 0.00\ndb 12.00"
+    },
+    {
+     "in": "3 6 0 -2\n",
+     "out": "loss 64.00\ndw -48.00\ndb -16.00"
+    },
+    {
+     "in": "-2 0 3 1\n",
+     "out": "loss 25.00\ndw 20.00\ndb -10.00"
+    },
+    {
+     "in": "-2 6 0.5 -2\n",
+     "out": "loss 81.00\ndw 36.00\ndb -18.00"
+    },
+    {
+     "in": "-4 12 0 1.5\n",
+     "out": "loss 110.25\ndw 84.00\ndb -21.00"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "y = 2 x 3 + 1 = 7, so the loss is (7 - 10) squared and the outside slope is 2 x (-3) = -6. Times x for w, times 1 for b: loss 9.00; dw -18.00; db -6.00."
+    },
+    {
+     "test": 1,
+     "why": "y = 2.5 x 0 + 2 = 2, so the loss is (2 - -4) squared and the outside slope is 2 x (6) = 12. Times x for w, times 1 for b: loss 36.00; dw 0.00; db 12.00."
+    },
+    {
+     "test": 2,
+     "why": "y = 0 x 3 + -2 = -2, so the loss is (-2 - 6) squared and the outside slope is 2 x (-8) = -16. Times x for w, times 1 for b: loss 64.00; dw -48.00; db -16.00."
+    }
+   ],
+   "hints": {
+    "idea": "The outside slope is 2 (y - t); the inside slope of y is x for w and 1 for b (1.4).",
+    "approach": "dy = 2 * (y - t); dw = dy * x; db = dy.",
+    "outline": "Read the four numbers; y; loss; dy; print loss, dy * x and dy with :.2f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read x, t, w and b.",
+     "y = w * x + b and loss = (y - t) ** 2.",
+     "dy = 2 * (y - t) is the slope of the loss at y.",
+     "dw = dy * x and db = dy; print the three numbers."
+    ],
+    "why": "This is exactly what autograd does for one neuron: it multiplies the local slopes backwards from the loss. With the video's numbers (x 3, t 10, w 2, b 1) you get loss 9, dw -18 and db -6. Time O(1)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nx, t, w, b = map(float, input().split())\ny = w * x + b\nloss = (y - t) ** 2\ndy = 2 * (y - t)\nprint(f\"loss {loss:.2f}\")\nprint(f\"dw {dy * x:.2f}\")\nprint(f\"db {dy:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nx, t, w, b = map(float, input().split())\ny = w * x + b\nloss = (y - t) ** 2\n# the chain rule: the slope of the loss at y, times the slope of y with respect to w (and to b)\nprint(f\"loss {loss:.2f}\")\nprint(f\"dw {0:.2f}\")\nprint(f\"db {0:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Forgetting the factor 2 from the square.",
+    "why": "The slope of u squared is 2 u. Without it every gradient is half the size autograd gives."
+   }
+  },
+  {
+   "id": "dl-5-2-q2",
+   "display": "5.2.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "A two-sided tiny step",
+   "prompt": "The first line is a b c; the second line is x. The function is f(v) = a v squared + b v + c.\nPrint exact <s>, the slope 2 a x + b, and tiny step <s>, the slope by numbers (f(x + h) - f(x - h)) / (2 h) with h = 0.0001. Both with exactly 4 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "1 -2 3\n4\n",
+     "out": "exact 6.0000\ntiny step 6.0000"
+    },
+    {
+     "in": "-3 -2 -7\n-1.75\n",
+     "out": "exact 8.5000\ntiny step 8.5000"
+    },
+    {
+     "in": "-2 2 -2\n2\n",
+     "out": "exact -6.0000\ntiny step -6.0000"
+    },
+    {
+     "in": "-1 2 6\n0.25\n",
+     "out": "exact 1.5000\ntiny step 1.5000"
+    },
+    {
+     "in": "-2.5 -5 3\n-2.5\n",
+     "out": "exact 7.5000\ntiny step 7.5000"
+    },
+    {
+     "in": "1.5 1 2\n1.25\n",
+     "out": "exact 4.7500\ntiny step 4.7500"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The exact slope is 2 x 1 x 4 + -2 = 6. The two-sided tiny step around x gives the same number: exact 6.0000; tiny step 6.0000."
+    },
+    {
+     "test": 1,
+     "why": "The exact slope is 2 x -3 x -1.75 + -2 = 8.5. The two-sided tiny step around x gives the same number: exact 8.5000; tiny step 8.5000."
+    },
+    {
+     "test": 2,
+     "why": "The exact slope is 2 x -2 x 2 + 2 = -6. The two-sided tiny step around x gives the same number: exact -6.0000; tiny step -6.0000."
+    }
+   ],
+   "hints": {
+    "idea": "The two-sided tiny step looks a little left and a little right of x, so it is much closer to the true slope than a one-sided step.",
+    "approach": "Write f as a function; h = 1e-4; (f(x + h) - f(x - h)) / (2 * h).",
+    "outline": "Read a, b, c and x; def f(v); print 2 * a * x + b; print the tiny step."
+   },
+   "tutorial": {
+    "steps": [
+     "Read a, b, c and then x.",
+     "Write def f(v): return a * v ** 2 + b * v + c.",
+     "Print the exact slope 2 a x + b with 4 decimals.",
+     "Print (f(x + h) - f(x - h)) / (2 * h) with h = 1e-4."
+    ],
+    "why": "A gradient check compares an exact gradient with this tiny-step number. If they agree to about 4 decimals, the backward pass is right. Time O(1)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\na, b, c = map(float, input().split())\nx = float(input())\n\n\ndef f(v):\n    return a * v ** 2 + b * v + c\n\n\nh = 1e-4\nprint(f\"exact {2 * a * x + b:.4f}\")\nprint(f\"tiny step {(f(x + h) - f(x - h)) / (2 * h):.4f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\na, b, c = map(float, input().split())\nx = float(input())\n\n\ndef f(v):\n    return a * v ** 2 + b * v + c\n\n\nh = 1e-4\n# the exact slope of a x squared + b x + c is 2 a x + b; the tiny step is (f(x + h) - f(x - h)) / (2 h)\nprint(f\"exact {0:.4f}\")\nprint(f\"tiny step {(f(x + h) - f(x)) / h:.4f}\")\n"
+   },
+   "mistake": {
+    "text": "Using the one-sided step (f(x + h) - f(x)) / h.",
+    "why": "It is off by about a h, and for big h it is clearly wrong. The two-sided step cancels that error."
+   }
+  },
+  {
+   "id": "dl-5-2-q3",
+   "display": "5.2.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "One update under no_grad",
+   "prompt": "The first line has the weights w; the second line their gradients (what .grad holds after backward); the third line the learning rate lr.\nDo one gradient descent update, w = w - lr x grad, the step a PyTorch program does inside with torch.no_grad():. Print the new weights on one line, each with exactly 4 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "2 1\n-18 -6\n0.01\n",
+     "out": "2.1800 1.0600"
+    },
+    {
+     "in": "-1.1 0.5 1.3\n6.75 -4.5 -1.25\n0.1\n",
+     "out": "-1.7750 0.9500 1.4250"
+    },
+    {
+     "in": "-0.9 0.7 1.6 0.7\n9 -9.25 -3.75 -10\n0.05\n",
+     "out": "-1.3500 1.1625 1.7875 1.2000"
+    },
+    {
+     "in": "0.9 -1.2 -1 -1.3 -0.9\n-7.25 -6 10 9 -3.25\n0.01\n",
+     "out": "0.9725 -1.1400 -1.1000 -1.3900 -0.8675"
+    },
+    {
+     "in": "1.5 1.6 0.7\n-7.75 7.5 -4.75\n0.05\n",
+     "out": "1.8875 1.2250 0.9375"
+    },
+    {
+     "in": "1.2 -0.6 1.6\n4.25 9 -5.25\n0.05\n",
+     "out": "0.9875 -1.0500 1.8625"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each weight moves by minus lr times its gradient: w - 0.01 x [-18 -6] gives 2.1800 1.0600."
+    },
+    {
+     "test": 1,
+     "why": "Each weight moves by minus lr times its gradient: w - 0.1 x [6.75 -4.5 -1.25] gives -1.7750 0.9500 1.4250."
+    },
+    {
+     "test": 2,
+     "why": "Each weight moves by minus lr times its gradient: w - 0.05 x [9 -9.25 -3.75 -10] gives -1.3500 1.1625 1.7875 1.2000."
+    }
+   ],
+   "hints": {
+    "idea": "Gradient descent moves each weight against its gradient (4.1).",
+    "approach": "With numpy arrays the whole update is one line: w - lr * grad.",
+    "outline": "Read w, grad and lr; w = w - lr * grad; print w with :.4f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read w and grad as numpy arrays.",
+     "Read lr.",
+     "w = w - lr * grad.",
+     "Print the new weights with 4 decimals."
+    ],
+    "why": "In PyTorch the update must not be recorded in the graph, so it goes inside torch.no_grad(); the maths is the same as in Chapter 4. Time O(d)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nw = np.array([float(v) for v in input().split()])\ngrad = np.array([float(v) for v in input().split()])\nlr = float(input())\nw = w - lr * grad\nprint(\" \".join(f\"{v:.4f}\" for v in w))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nw = np.array([float(v) for v in input().split()])\ngrad = np.array([float(v) for v in input().split()])\nlr = float(input())\n# one gradient step: move every weight against its gradient\nprint(\" \".join(f\"{v:.4f}\" for v in w + lr * grad))\n"
+   },
+   "mistake": {
+    "text": "Adding lr * grad instead of subtracting.",
+    "why": "The gradient points uphill; to lower the loss the weight moves the other way: minus."
+   }
+  },
+  {
+   "id": "dl-5-2-q4",
+   "display": "5.2.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Gradients add up",
+   "prompt": "The first line is k; then k lines, each the gradient one backward() call works out for the same weights (one number per weight).\nPyTorch adds every new gradient to .grad. Print after backward <i>: followed by what .grad holds after call i (the sum so far), for every call. Then print after zero_grad: followed by zeros. Every number with exactly 2 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "2\n-18 -6\n-18 -6\n",
+     "out": "after backward 1: -18.00 -6.00\nafter backward 2: -36.00 -12.00\nafter zero_grad: 0.00 0.00"
+    },
+    {
+     "in": "4\n5.5 6 3.25\n4.5 7.25 6.75\n-1.5 0.75 7\n3 -4.5 -6.5\n",
+     "out": "after backward 1: 5.50 6.00 3.25\nafter backward 2: 10.00 13.25 10.00\nafter backward 3: 8.50 14.00 17.00\nafter backward 4: 11.50 9.50 10.50\nafter zero_grad: 0.00 0.00 0.00"
+    },
+    {
+     "in": "4\n5.5 -5.25 -7\n4 2.25 6.75\n-7.5 -1.75 -3.5\n-6.5 -1.25 -7\n",
+     "out": "after backward 1: 5.50 -5.25 -7.00\nafter backward 2: 9.50 -3.00 -0.25\nafter backward 3: 2.00 -4.75 -3.75\nafter backward 4: -4.50 -6.00 -10.75\nafter zero_grad: 0.00 0.00 0.00"
+    },
+    {
+     "in": "2\n7.25 -5.25 -6\n4.25 4.25 2.25\n",
+     "out": "after backward 1: 7.25 -5.25 -6.00\nafter backward 2: 11.50 -1.00 -3.75\nafter zero_grad: 0.00 0.00 0.00"
+    },
+    {
+     "in": "3\n6 3 -7.5\n-5.25 -2.75 -0.25\n-7 -4.75 1.25\n",
+     "out": "after backward 1: 6.00 3.00 -7.50\nafter backward 2: 0.75 0.25 -7.75\nafter backward 3: -6.25 -4.50 -6.50\nafter zero_grad: 0.00 0.00 0.00"
+    },
+    {
+     "in": "2\n-5.25\n-6.25\n",
+     "out": "after backward 1: -5.25\nafter backward 2: -11.50\nafter zero_grad: 0.00"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each backward adds its gradient to what .grad already holds: after backward 1: -18.00 -6.00; after backward 2: -36.00 -12.00. zero_grad sets it back to zeros."
+    },
+    {
+     "test": 1,
+     "why": "Each backward adds its gradient to what .grad already holds: after backward 1: 5.50 6.00 3.25; after backward 2: 10.00 13.25 10.00; after backward 3: 8.50 14.00 17.00; after backward 4: 11.50 9.50 10.50. zero_grad sets it back to zeros."
+    },
+    {
+     "test": 2,
+     "why": "Each backward adds its gradient to what .grad already holds: after backward 1: 5.50 -5.25 -7.00; after backward 2: 9.50 -3.00 -0.25; after backward 3: 2.00 -4.75 -3.75; after backward 4: -4.50 -6.00 -10.75. zero_grad sets it back to zeros."
+    }
+   ],
+   "hints": {
+    "idea": "Nothing replaces .grad: the k-th value is the sum of the first k gradients.",
+    "approach": "Keep a running total acc; acc = acc + g after each line.",
+    "outline": "Read k; for each call: read g, add it to acc, print; at the end print zeros of the same shape."
+   },
+   "tutorial": {
+    "steps": [
+     "Read k.",
+     "For each of the k lines, read the gradient as a numpy array.",
+     "Add it to a running total and print the total with the call number.",
+     "Print zeros of the same length after zero_grad."
+    ],
+    "why": "This is why every training loop zeroes the gradients before backward: otherwise step k uses the sum of k gradients and the steps keep growing. Time O(k d)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nk = int(input())\nacc = None\nfor call in range(1, k + 1):\n    g = np.array([float(v) for v in input().split()])\n    acc = g if acc is None else acc + g\n    print(f\"after backward {call}:\", \" \".join(f\"{v:.2f}\" for v in acc))\nprint(\"after zero_grad:\", \" \".join(f\"{v:.2f}\" for v in np.zeros_like(acc)))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nk = int(input())\nfor call in range(1, k + 1):\n    g = np.array([float(v) for v in input().split()])\n    # .grad keeps the sum of every backward so far\n    print(f\"after backward {call}:\", \" \".join(f\"{v:.2f}\" for v in g))\n"
+   },
+   "mistake": {
+    "text": "Printing each call's own gradient.",
+    "why": "PyTorch keeps the sum. The second call's .grad is the first gradient plus the second."
+   }
+  },
+  {
+   "id": "dl-5-2-q5",
+   "display": "5.2.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "The gradient of MSE for a batch",
+   "prompt": "The first line is n d; then n lines of d features (X); then a line of n targets y; a line of d weights w; and a line with the bias b.\nThe model is pred = X @ w + b and the loss is the mean squared error. Print loss <L>, then dw followed by the d gradients of the weights, then db <g>: what w.grad and b.grad would hold. Every number with exactly 4 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "3 2\n1 2\n3 1\n0 4\n5 6 7\n0.5 1\n0\n",
+     "out": "loss 9.1667\ndw -8.6667 -13.6667\ndb -6.0000"
+    },
+    {
+     "in": "4 2\n0 2\n1 0\n-1 -2\n1 -3\n7 -4 9 5\n-0.5 -0.5\n2\n",
+     "out": "loss 25.1250\ndw 4.5000 2.5000\ndb -4.0000"
+    },
+    {
+     "in": "5 2\n2 2\n1 -3\n-1 3\n1 -2\n4 0\n8 6 -5 0 6\n-1 0\n0\n",
+     "out": "loss 57.2000\ndw -29.6000 8.4000\ndb -8.8000"
+    },
+    {
+     "in": "5 2\n4 -3\n4 1\n-2 -3\n-2 4\n4 0\n9 -4 6 6 -1\n-2 0\n0\n",
+     "out": "loss 72.4000\ndw -41.6000 18.0000\ndb -12.8000"
+    },
+    {
+     "in": "4 1\n2\n0\n0\n-2\n5 0 2 -4\n-0.5\n0.5\n",
+     "out": "loss 15.7500\ndw -11.0000\ndb -0.5000"
+    },
+    {
+     "in": "4 1\n-2\n-1\n0\n1\n7 3 6 5\n0\n2\n",
+     "out": "loss 12.7500\ndw 4.0000\ndb -6.5000"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "pred = X @ w + b, the loss is the mean of the squared errors, dw = 2 / n X.T @ (pred - y) and db = 2 mean(pred - y): loss 9.1667; dw -8.6667 -13.6667; db -6.0000."
+    },
+    {
+     "test": 1,
+     "why": "pred = X @ w + b, the loss is the mean of the squared errors, dw = 2 / n X.T @ (pred - y) and db = 2 mean(pred - y): loss 25.1250; dw 4.5000 2.5000; db -4.0000."
+    },
+    {
+     "test": 2,
+     "why": "pred = X @ w + b, the loss is the mean of the squared errors, dw = 2 / n X.T @ (pred - y) and db = 2 mean(pred - y): loss 57.2000; dw -29.6000 8.4000; db -8.8000."
+    }
+   ],
+   "hints": {
+    "idea": "For the mean of (pred - y) squared, each row's error is multiplied by 2 / n and then by that row's features.",
+    "approach": "dw = 2 / n * X.T @ (pred - y) has shape (d,); db = 2 * np.mean(pred - y).",
+    "outline": "Read everything; pred; loss = np.mean((pred - y) ** 2); dw; db; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n, d, X, y, w and b.",
+     "pred = X @ w + b and loss = np.mean((pred - y) ** 2).",
+     "dw = 2 / n * X.T @ (pred - y).",
+     "db = 2 * np.mean(pred - y); print all with 4 decimals."
+    ],
+    "why": "X.T @ (pred - y) adds up error times feature over all rows for every weight at once; that is what autograd does through the matrix product. With the lesson's batch: loss 9.1667, dw -8.6667 -13.6667, db -6.0. Time O(n d)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn, d = map(int, input().split())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\ny = np.array([float(v) for v in input().split()])\nw = np.array([float(v) for v in input().split()])\nb = float(input())\npred = X @ w + b\nloss = np.mean((pred - y) ** 2)\ndw = 2 / n * X.T @ (pred - y)\ndb = 2 * np.mean(pred - y)\nprint(f\"loss {loss:.4f}\")\nprint(\"dw\", \" \".join(f\"{v:.4f}\" for v in dw))\nprint(f\"db {db:.4f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn, d = map(int, input().split())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\ny = np.array([float(v) for v in input().split()])\nw = np.array([float(v) for v in input().split()])\nb = float(input())\npred = X @ w + b\nloss = np.mean((pred - y) ** 2)\n# dw has one number per weight: 2 / n times X.T @ (pred - y); db is 2 times the mean of (pred - y)\nprint(f\"loss {loss:.4f}\")\nprint(\"dw\", \" \".join(f\"{v:.4f}\" for v in w))\nprint(f\"db {0:.4f}\")\n"
+   },
+   "mistake": {
+    "text": "Writing X @ (pred - y) instead of X.T @ (pred - y).",
+    "why": "X is (n, d) and the errors are (n,): only X.T (d, n) times them gives one number per weight."
+   }
+  },
+  {
+   "id": "dl-5-2-q6",
+   "display": "5.2.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Check someone's gradient",
+   "prompt": "The input is as in the batch MSE problem: n d; n lines of X; a line of n targets y; a line of d weights w; a line with b. Then one more line: the d gradients someone's backward code claims for the weights.\nThe loss is the mean of (X @ w + b - y) squared. For each weight i, move only that weight by h = 0.00001 up and down: tiny = (loss(w + h) - loss(w - h)) / (2 h). Print w<i> tiny step <t> claimed <c> <ok or wrong>, ok when they differ by at most 0.001; numbers with exactly 4 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "3 2\n1 2\n3 1\n0 4\n5 6 7\n0.5 1\n0\n-8.6667 -6.8333\n",
+     "out": "w0 tiny step -8.6667 claimed -8.6667 ok\nw1 tiny step -13.6667 claimed -6.8333 wrong"
+    },
+    {
+     "in": "4 3\n-2 4 -1\n-3 2 0\n1 2 0\n0 -3 -1\n-4 5 6 2\n1 -1 -1\n1\n10.5000 -19.5000 -1.5000\n",
+     "out": "w0 tiny step 10.5000 claimed 10.5000 ok\nw1 tiny step -19.5000 claimed -19.5000 ok\nw2 tiny step -1.5000 claimed -1.5000 ok"
+    },
+    {
+     "in": "3 2\n3 3\n4 4\n-2 4\n8 9 9\n1.5 1\n-0.5\n12.1667 -23.3333\n",
+     "out": "w0 tiny step 10.6667 claimed 12.1667 wrong\nw1 tiny step -23.3333 claimed -23.3333 ok"
+    },
+    {
+     "in": "4 2\n1 1\n-2 2\n3 3\n1 -1\n5 3 3 9\n0 -2\n1.5\n11.2500 16.7500\n",
+     "out": "w0 tiny step -11.2500 claimed 11.2500 wrong\nw1 tiny step -16.7500 claimed 16.7500 wrong"
+    },
+    {
+     "in": "4 3\n-1 2 0\n3 4 1\n4 -2 -2\n2 3 3\n-5 4 -2 1\n0 -1 1.5\n-1\n12.7500 13.7500 4.5000\n",
+     "out": "w0 tiny step -12.7500 claimed 12.7500 wrong\nw1 tiny step -13.7500 claimed 13.7500 wrong\nw2 tiny step -4.5000 claimed 4.5000 wrong"
+    },
+    {
+     "in": "5 2\n1 3\n-3 4\n-2 -2\n0 1\n3 0\n3 -5 0 8 -2\n-0.5 -1.5\n-1.5\n-2.9000 -9.7000\n",
+     "out": "w0 tiny step -5.8000 claimed -2.9000 wrong\nw1 tiny step -19.4000 claimed -9.7000 wrong"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Move one weight up and down by 1e-5 and divide the loss change by 2e-5; a claimed slope more than 0.001 away is wrong: w0 tiny step -8.6667 claimed -8.6667 ok; w1 tiny step -13.6667 claimed -6.8333 wrong."
+    },
+    {
+     "test": 1,
+     "why": "Move one weight up and down by 1e-5 and divide the loss change by 2e-5; a claimed slope more than 0.001 away is wrong: w0 tiny step 10.5000 claimed 10.5000 ok; w1 tiny step -19.5000 claimed -19.5000 ok; w2 tiny step -1.5000 claimed -1.5000 ok."
+    },
+    {
+     "test": 2,
+     "why": "Move one weight up and down by 1e-5 and divide the loss change by 2e-5; a claimed slope more than 0.001 away is wrong: w0 tiny step 10.6667 claimed 12.1667 wrong; w1 tiny step -23.3333 claimed -23.3333 ok."
+    }
+   ],
+   "hints": {
+    "idea": "A gradient check moves one weight at a time and keeps the others fixed.",
+    "approach": "e = np.zeros(d); e[i] = h; then loss(w + e) and loss(w - e).",
+    "outline": "def loss(wv); for i in range(d): e; tiny; compare with claimed[i]; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the batch, w, b and the claimed gradients.",
+     "Write def loss(wv): return np.mean((X @ wv + b - y) ** 2).",
+     "For each weight make e with h at position i.",
+     "tiny = (loss(w + e) - loss(w - e)) / (2 * h).",
+     "Print the line with ok if abs(tiny - claimed[i]) <= 0.001, else wrong."
+    ],
+    "why": "Before trusting a hand-written backward pass (or a custom PyTorch layer), compare it with tiny steps. torch.autograd.gradcheck does the same thing. Time O(n d * d)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn, d = map(int, input().split())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\ny = np.array([float(v) for v in input().split()])\nw = np.array([float(v) for v in input().split()])\nb = float(input())\nclaimed = np.array([float(v) for v in input().split()])\n\n\ndef loss(wv):\n    return np.mean((X @ wv + b - y) ** 2)\n\n\nh = 1e-5\nfor i in range(d):\n    e = np.zeros(d)\n    e[i] = h\n    num = (loss(w + e) - loss(w - e)) / (2 * h)\n    verdict = \"ok\" if abs(num - claimed[i]) <= 1e-3 else \"wrong\"\n    print(f\"w{i} tiny step {num:.4f} claimed {claimed[i]:.4f} {verdict}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn, d = map(int, input().split())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\ny = np.array([float(v) for v in input().split()])\nw = np.array([float(v) for v in input().split()])\nb = float(input())\nclaimed = np.array([float(v) for v in input().split()])\n\n\ndef loss(wv):\n    return np.mean((X @ wv + b - y) ** 2)\n\n\nh = 1e-5\nfor i in range(d):\n    # move only weight i up and down by h, and compare the slope with claimed[i]\n    print(f\"w{i} tiny step {0:.4f} claimed {claimed[i]:.4f} ok\")\n"
+   },
+   "mistake": {
+    "text": "Moving all the weights by h at once.",
+    "why": "That measures the slope along one diagonal direction, not the slope of each weight. Move one weight at a time."
+   }
+  },
+  {
+   "id": "dl-5-2-q7",
+   "display": "5.2.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Through a sigmoid",
+   "prompt": "The input lines are: the features x (d numbers); the weights w (d numbers); the bias b; the label y (0 or 1).\nOne neuron: z = w @ x + b, p = sigmoid(z) = 1 / (1 + exp(-z)), and the binary cross-entropy loss is -(y log p + (1 - y) log(1 - p)). Its slope at z is p - y. Print p <p>, loss <L>, dw followed by the d weight gradients, and db <g>. Every number with exactly 4 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "1 2\n0.5 -0.25\n0\n1\n",
+     "out": "p 0.5000\nloss 0.6931\ndw -0.5000 -1.0000\ndb -0.5000"
+    },
+    {
+     "in": "1 1\n1 0.5\n-0.5\n0\n",
+     "out": "p 0.7311\nloss 1.3133\ndw 0.7311 0.7311\ndb 0.7311"
+    },
+    {
+     "in": "1 0 2 0\n-0.75 0.25 0.25 0.5\n-1\n0\n",
+     "out": "p 0.2227\nloss 0.2519\ndw 0.2227 0.0000 0.4454 0.0000\ndb 0.2227"
+    },
+    {
+     "in": "2 2 -2\n-1 0.25 1\n1\n0\n",
+     "out": "p 0.0759\nloss 0.0789\ndw 0.1517 0.1517 -0.1517\ndb 0.0759"
+    },
+    {
+     "in": "2 0 0 1\n0.25 0.5 -1 1\n-1\n0\n",
+     "out": "p 0.6225\nloss 0.9741\ndw 1.2449 0.0000 0.0000 0.6225\ndb 0.6225"
+    },
+    {
+     "in": "0.5 -1 0.5 1\n1 -1 -0.75 -0.5\n-1\n1\n",
+     "out": "p 0.4073\nloss 0.8981\ndw -0.2963 0.5927 -0.2963 -0.5927\ndb -0.5927"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "z = w @ x + b, p = sigmoid(z) and the binary cross-entropy's slope at z is simply p - y; times x gives dw: p 0.5000; loss 0.6931; dw -0.5000 -1.0000; db -0.5000."
+    },
+    {
+     "test": 1,
+     "why": "z = w @ x + b, p = sigmoid(z) and the binary cross-entropy's slope at z is simply p - y; times x gives dw: p 0.7311; loss 1.3133; dw 0.7311 0.7311; db 0.7311."
+    },
+    {
+     "test": 2,
+     "why": "z = w @ x + b, p = sigmoid(z) and the binary cross-entropy's slope at z is simply p - y; times x gives dw: p 0.2227; loss 0.2519; dw 0.2227 0.0000 0.4454 0.0000; db 0.2227."
+    }
+   ],
+   "hints": {
+    "idea": "The chain rule through sigmoid and the cross-entropy simplifies to dloss/dz = p - y (like dZ = P - Y in 4.2).",
+    "approach": "dz = p - y; dw = dz * x; db = dz.",
+    "outline": "Read x, w, b, y; z; p; loss with np.log; dz; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read x and w as numpy arrays, then b and y.",
+     "z = w @ x + b; p = 1 / (1 + np.exp(-z)).",
+     "loss = -(y * np.log(p) + (1 - y) * np.log(1 - p)).",
+     "dz = p - y; dw = dz * x; db = dz; print with 4 decimals."
+    ],
+    "why": "This is what autograd works out for a yes / no model such as a UPI fraud flag: the error p - y flows back and is multiplied by each input. Time O(d)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nx = np.array([float(v) for v in input().split()])\nw = np.array([float(v) for v in input().split()])\nb = float(input())\ny = float(input())\nz = w @ x + b\np = 1 / (1 + np.exp(-z))\nloss = -(y * np.log(p) + (1 - y) * np.log(1 - p))\ndz = p - y\nprint(f\"p {p:.4f}\")\nprint(f\"loss {loss:.4f}\")\nprint(\"dw\", \" \".join(f\"{v:.4f}\" for v in dz * x))\nprint(f\"db {dz:.4f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nx = np.array([float(v) for v in input().split()])\nw = np.array([float(v) for v in input().split()])\nb = float(input())\ny = float(input())\nz = w @ x + b\np = 1 / (1 + np.exp(-z))\n# binary cross-entropy, then its gradient: dloss/dz = p - y, times x for w and times 1 for b\nprint(f\"p {p:.4f}\")\n"
+   },
+   "mistake": {
+    "text": "Using dz = (p - y) * p * (1 - p), the MSE-through-sigmoid slope.",
+    "why": "With binary cross-entropy the p (1 - p) cancels and the slope at z is just p - y."
+   }
+  },
+  {
+   "id": "dl-5-2-q8",
+   "display": "5.2.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Through a ReLU",
+   "prompt": "The first line is n; then n lines x t (an input and its target); then a line w b.\nThe model is pred = ReLU(w x + b) = max(0, w x + b) and the loss is the mean of (pred - t) squared. Work out dw and db the way autograd does: through ReLU the slope is 1 where z = w x + b > 0 and 0 where z <= 0. Print loss <L>, dw <g>, db <g> (exactly 4 decimals) and dead rows <k>, the number of rows with z <= 0.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "3\n1 2\n-2 1\n3 4\n1.5 0.5\n",
+     "out": "loss 0.6667\ndw 2.0000\ndb 0.6667\ndead rows 1"
+    },
+    {
+     "in": "6\n-3 5\n-2 0\n-2 0\n0 -2\n2 5\n0 1\n1 0.5\n",
+     "out": "loss 6.2917\ndw -1.6667\ndb -0.1667\ndead rows 3"
+    },
+    {
+     "in": "5\n-3 1\n-3 4\n3 1\n-4 5\n-1 -1\n-2 1.5\n",
+     "out": "loss 19.2000\ndw -21.0000\ndb 7.6000\ndead rows 1"
+    },
+    {
+     "in": "5\n-3 8\n-2 5\n1 5\n0 7\n1 1\n-2 0.5\n",
+     "out": "loss 14.1500\ndw 2.2000\ndb -3.4000\ndead rows 2"
+    },
+    {
+     "in": "4\n-1 0\n-4 2\n-1 -1\n3 4\n-0.5 0\n",
+     "out": "loss 4.6250\ndw -1.0000\ndb 1.0000\ndead rows 1"
+    },
+    {
+     "in": "5\n4 2\n-1 3\n-3 1\n-1 5\n0 5\n-1 1.5\n",
+     "out": "loss 7.0000\ndw -3.0000\ndb -1.2000\ndead rows 1"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Rows with z = w x + b <= 0 give ReLU output 0 and slope 0, so they add nothing to dw and db: loss 0.6667; dw 2.0000; db 0.6667; dead rows 1."
+    },
+    {
+     "test": 1,
+     "why": "Rows with z = w x + b <= 0 give ReLU output 0 and slope 0, so they add nothing to dw and db: loss 6.2917; dw -1.6667; db -0.1667; dead rows 3."
+    },
+    {
+     "test": 2,
+     "why": "Rows with z = w x + b <= 0 give ReLU output 0 and slope 0, so they add nothing to dw and db: loss 19.2000; dw -21.0000; db 7.6000; dead rows 1."
+    }
+   ],
+   "hints": {
+    "idea": "Each row's slope at z is 2 (pred - t) / n times the ReLU slope (1 or 0).",
+    "approach": "dz = 2 * (pred - t) / n * (z > 0); dw = np.sum(dz * x); db = np.sum(dz).",
+    "outline": "Read the rows; z; pred = np.maximum(0, z); loss; dz with the mask; dw; db; count z <= 0."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n rows into x and t.",
+     "z = w * x + b and pred = np.maximum(0, z).",
+     "loss = np.mean((pred - t) ** 2).",
+     "dz = 2 * (pred - t) / n * (z > 0).",
+     "Print loss, dw = np.sum(dz * x), db = np.sum(dz) and the count of z <= 0."
+    ],
+    "why": "Rows where the ReLU is off send no gradient back: the weights cannot learn from them. Too many such dead rows is one reason a network stops learning (4.4). Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn = int(input())\nrows = np.array([[float(v) for v in input().split()] for _ in range(n)])\nx, t = rows[:, 0], rows[:, 1]\nw, b = map(float, input().split())\nz = w * x + b\npred = np.maximum(0, z)\nloss = np.mean((pred - t) ** 2)\ndz = 2 * (pred - t) / n * (z > 0)\nprint(f\"loss {loss:.4f}\")\nprint(f\"dw {np.sum(dz * x):.4f}\")\nprint(f\"db {np.sum(dz):.4f}\")\nprint(\"dead rows\", int(np.sum(z <= 0)))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn = int(input())\nrows = np.array([[float(v) for v in input().split()] for _ in range(n)])\nx, t = rows[:, 0], rows[:, 1]\nw, b = map(float, input().split())\nz = w * x + b\npred = np.maximum(0, z)\nloss = np.mean((pred - t) ** 2)\n# through ReLU the slope is 1 where z > 0 and 0 elsewhere\ndz = 2 * (pred - t) / n\nprint(f\"loss {loss:.4f}\")\nprint(f\"dw {np.sum(dz * x):.4f}\")\nprint(f\"db {np.sum(dz):.4f}\")\nprint(\"dead rows\", 0)\n"
+   },
+   "mistake": {
+    "text": "Forgetting the mask (z > 0).",
+    "why": "Rows with z <= 0 output 0 whatever w is, so their gradient must be 0; without the mask dw and db are wrong."
+   }
+  },
+  {
+   "id": "dl-5-2-q9",
+   "display": "5.2.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Autograd on flat prices",
+   "prompt": "flats.csv has area_sqft, bedrooms, age_years, locality and price_lakh. The input is one line w b.\nUse a = area_sqft / 1000 and the model price = w a + b with the mean squared error over all flats. Print loss <L>; dw exact <e> tiny step <t>; db exact <e> tiny step <t>, where exact is the chain rule (2 times the mean of error times a, and 2 times the mean error) and tiny step the two-sided step with h = 0.00001. Then match yes if both pairs differ by less than 0.001, else match no. Every number with exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n740,1,15,Lake View,39.7\n640,1,3,Station Road,36.4\n1680,3,19,Lake View,95.2\n1140,2,4,Station Road,63.5\n1410,3,14,Mango Garden,73.7\n1590,3,19,Mango Garden,82.7\n960,1,9,Lake View,51.7\n1590,3,5,Mango Garden,95.4\n890,1,5,Kaveri Nagar,56.4\n"
+   },
+   "tests": [
+    {
+     "in": "50 10\n",
+     "out": "loss 29.88\ndw exact 5.85 tiny step 5.85\ndb exact 6.07 tiny step 6.07\nmatch yes",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n740,1,15,Lake View,39.7\n640,1,3,Station Road,36.4\n1680,3,19,Lake View,95.2\n1140,2,4,Station Road,63.5\n1410,3,14,Mango Garden,73.7\n1590,3,19,Mango Garden,82.7\n960,1,9,Lake View,51.7\n1590,3,5,Mango Garden,95.4\n890,1,5,Kaveri Nagar,56.4\n"
+     }
+    },
+    {
+     "in": "60 0\n",
+     "out": "loss 63.90\ndw exact 5.54 tiny step 5.54\ndb exact 5.58 tiny step 5.58\nmatch yes",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1940,4,2,Kaveri Nagar,128.2\n1600,3,5,Station Road,92.8\n1860,4,14,Kaveri Nagar,112.1\n1840,4,1,Lake View,109.5\n1740,3,12,Station Road,98.3\n670,1,22,Station Road,23.5\n1720,3,13,Lake View,94.1\n1200,2,7,Mango Garden,62.5\n860,1,7,Lake View,52.0\n1420,3,7,Lake View,91.5\n1550,3,17,Lake View,83.9\n1610,3,4,Mango Garden,98.7\n"
+     }
+    },
+    {
+     "in": "40 20\n",
+     "out": "loss 115.68\ndw exact -18.09 tiny step -18.09\ndb exact -5.73 tiny step -5.73\nmatch yes",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n2160,4,21,Station Road,120.1\n1870,4,14,Station Road,105.5\n1820,4,13,Lake View,102.3\n1160,2,23,Station Road,55.0\n720,1,13,Kaveri Nagar,44.9\n2130,4,16,Mango Garden,116.1\n1020,2,24,Kaveri Nagar,52.9\n2130,4,18,Lake View,126.7\n1540,3,18,Station Road,77.2\n1610,3,16,Station Road,85.6\n890,1,16,Mango Garden,47.2\n"
+     }
+    },
+    {
+     "in": "55 5\n",
+     "out": "loss 89.43\ndw exact 17.37 tiny step 17.37\ndb exact 14.48 tiny step 14.48\nmatch yes",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1740,3,14,Lake View,100.7\n1350,2,9,Lake View,81.5\n900,1,22,Station Road,36.9\n1100,2,15,Lake View,57.2\n1360,2,24,Station Road,65.4\n1410,3,8,Mango Garden,80.0\n1320,2,19,Station Road,62.1\n1480,3,25,Mango Garden,78.9\n1820,4,16,Mango Garden,103.7\n790,1,24,Kaveri Nagar,38.5\n1820,4,24,Mango Garden,97.3\n710,1,0,Mango Garden,39.9\n"
+     }
+    },
+    {
+     "in": "70 -10\n",
+     "out": "loss 137.66\ndw exact 35.83 tiny step 35.83\ndb exact 21.18 tiny step 21.18\nmatch yes",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1380,2,1,Mango Garden,79.5\n730,1,25,Station Road,26.7\n2000,4,7,Kaveri Nagar,121.6\n2120,4,0,Lake View,135.2\n2060,4,23,Kaveri Nagar,119.0\n1360,2,8,Lake View,78.1\n1950,4,20,Lake View,110.3\n2080,4,25,Lake View,117.6\n1290,2,9,Mango Garden,74.6\n"
+     }
+    },
+    {
+     "in": "45 12\n",
+     "out": "loss 112.88\ndw exact -24.22 tiny step -24.22\ndb exact -13.59 tiny step -13.59\nmatch yes",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1560,3,7,Mango Garden,94.0\n1440,3,7,Kaveri Nagar,89.6\n650,1,12,Lake View,38.4\n1490,3,18,Lake View,87.3\n2030,4,23,Lake View,110.6\n760,1,6,Kaveri Nagar,50.0\n2130,4,11,Lake View,125.7\n770,1,11,Kaveri Nagar,48.4\n800,1,19,Kaveri Nagar,40.1\n1200,2,13,Lake View,67.8\n1640,3,0,Mango Garden,106.0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "With area in thousands of square feet the model is price = w a + b. dw = 2 mean(err x a), db = 2 mean(err); the tiny steps agree: loss 29.88; dw exact 5.85 tiny step 5.85; db exact 6.07 tiny step 6.07; match yes."
+    },
+    {
+     "test": 1,
+     "why": "With area in thousands of square feet the model is price = w a + b. dw = 2 mean(err x a), db = 2 mean(err); the tiny steps agree: loss 63.90; dw exact 5.54 tiny step 5.54; db exact 5.58 tiny step 5.58; match yes."
+    },
+    {
+     "test": 2,
+     "why": "With area in thousands of square feet the model is price = w a + b. dw = 2 mean(err x a), db = 2 mean(err); the tiny steps agree: loss 115.68; dw exact -18.09 tiny step -18.09; db exact -5.73 tiny step -5.73; match yes."
+    }
+   ],
+   "hints": {
+    "idea": "err = w a + b - price for every flat; dw = 2 mean(err a), db = 2 mean(err).",
+    "approach": "def loss(w, b) with np.mean; the tiny steps change one of w or b at a time.",
+    "outline": "Read w, b; df; a; y; loss; err; dw, db; nw, nb; print four lines."
+   },
+   "tutorial": {
+    "steps": [
+     "Read w and b, then flats.csv.",
+     "a = area_sqft / 1000 and y = price_lakh.",
+     "Write def loss(w, b): return np.mean((w * a + b - y) ** 2).",
+     "Work out dw and db by the chain rule, nw and nb by tiny steps.",
+     "Print the lines and match yes or no."
+    ],
+    "why": "This is the check autograd saves you from: on real data the chain rule numbers and the tiny steps agree. Scaling the area to thousands keeps the numbers small, which also helps training. Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nw, b = map(float, input().split())\ndf = pd.read_csv(\"flats.csv\")\na = df[\"area_sqft\"].to_numpy() / 1000\ny = df[\"price_lakh\"].to_numpy()\n\n\ndef loss(w, b):\n    return np.mean((w * a + b - y) ** 2)\n\n\nerr = w * a + b - y\ndw = 2 * np.mean(err * a)\ndb = 2 * np.mean(err)\nh = 1e-5\nnw = (loss(w + h, b) - loss(w - h, b)) / (2 * h)\nnb = (loss(w, b + h) - loss(w, b - h)) / (2 * h)\nprint(f\"loss {loss(w, b):.2f}\")\nprint(f\"dw exact {dw:.2f} tiny step {nw:.2f}\")\nprint(f\"db exact {db:.2f} tiny step {nb:.2f}\")\nprint(\"match\", \"yes\" if abs(dw - nw) < 1e-3 and abs(db - nb) < 1e-3 else \"no\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nw, b = map(float, input().split())\ndf = pd.read_csv(\"flats.csv\")\na = df[\"area_sqft\"].to_numpy() / 1000\ny = df[\"price_lakh\"].to_numpy()\n\n\ndef loss(w, b):\n    return np.mean((w * a + b - y) ** 2)\n\n\n# the exact gradients by the chain rule, the tiny-step gradients, and whether they match\nprint(f\"loss {loss(w, b):.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Using the area in square feet: the slope for w becomes huge and h = 0.00001 is not tiny any more relative to it.",
+    "why": "Scale a = area_sqft / 1000 as the task says, before the model and the check."
+   }
+  },
+  {
+   "id": "dl-5-2-q10",
+   "display": "5.2.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Check a hidden layer's gradient",
+   "prompt": "flats.csv has area_sqft, bedrooms, age_years, locality and price_lakh. The input is W1 (3 lines of 2 numbers), b1 (2 numbers), w2 (2 numbers) and b2 (one number).\nInputs X = [area_sqft / 1000, bedrooms, age_years / 10], target y = price_lakh / 100. Forward: Z = X @ W1 + b1, H = ReLU(Z), out = H @ w2 + b2, loss = mean of (out - y) squared. Backward by hand (4.3): d_out = 2 (out - y) / n; dw2 = H.T @ d_out; db2 = sum of d_out; dH = d_out times w2 for each row, zero where Z <= 0; dW1 = X.T @ dH; db1 = sum of dH over rows. Print loss <L>, three lines dW1 <two numbers>, db1, dw2, db2 (exactly 4 decimals). Then check every entry of dW1 with a two-sided tiny step h = 0.000001 and print check passed if the biggest gap is below 0.00001, else check failed.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.001,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n2020,4,21,Kaveri Nagar,115.2\n2110,4,4,Kaveri Nagar,134.5\n1260,2,2,Kaveri Nagar,82.7\n700,1,24,Kaveri Nagar,40.2\n1320,2,10,Lake View,80.1\n1850,4,7,Lake View,112.6\n1040,2,16,Kaveri Nagar,60.2\n1770,3,25,Station Road,91.7\n1740,3,2,Lake View,111.4\n1420,3,2,Lake View,84.5\n"
+   },
+   "tests": [
+    {
+     "in": "0.5 -0.2\n0.1 0.3\n-0.2 0.4\n0.1 -0.1\n0.8 0.5\n0.1\n",
+     "out": "loss 0.1511\ndW1 0.9372 0.5857\ndW1 1.7717 1.1073\ndW1 0.7466 0.4666\ndb1 0.5808 0.3630\ndw2 0.6932 0.7308\ndb2 0.7260\ncheck passed",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n2020,4,21,Kaveri Nagar,115.2\n2110,4,4,Kaveri Nagar,134.5\n1260,2,2,Kaveri Nagar,82.7\n700,1,24,Kaveri Nagar,40.2\n1320,2,10,Lake View,80.1\n1850,4,7,Lake View,112.6\n1040,2,16,Kaveri Nagar,60.2\n1770,3,25,Station Road,91.7\n1740,3,2,Lake View,111.4\n1420,3,2,Lake View,84.5\n"
+     }
+    },
+    {
+     "in": "-0.2 0.2\n0.4 0.4\n0.1 0\n0.3 -0.2\n0.7 0.2\n0.2\n",
+     "out": "loss 0.1735\ndW1 0.8016 0.2290\ndW1 1.5001 0.4286\ndW1 0.6529 0.1865\ndb1 0.5261 0.1503\ndw2 0.9469 0.9359\ndb2 0.7516\ncheck passed",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1480,3,23,Lake View,81.9\n1240,2,6,Lake View,72.1\n1760,3,1,Mango Garden,109.1\n920,1,11,Lake View,50.2\n1300,2,16,Mango Garden,68.5\n1370,2,5,Mango Garden,84.5\n1950,4,9,Station Road,112.3\n650,1,4,Kaveri Nagar,42.6\n1920,4,14,Station Road,105.3\n1610,3,13,Lake View,97.1\n"
+     }
+    },
+    {
+     "in": "0.5 0.3\n0.1 -0.1\n0 0\n0.2 0.1\n-0.7 -0.5\n0.1\n",
+     "out": "loss 2.8793\ndW1 3.4348 2.4534\ndW1 6.4626 4.6161\ndW1 1.7657 1.2612\ndb1 2.2310 1.5936\ndw2 -4.0141 -0.8676\ndb2 -3.1871\ncheck passed",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n780,1,12,Kaveri Nagar,51.2\n680,1,17,Kaveri Nagar,34.7\n2050,4,3,Mango Garden,122.7\n1680,3,10,Station Road,92.0\n1940,4,1,Station Road,115.8\n1120,2,16,Mango Garden,53.9\n1250,2,12,Kaveri Nagar,71.1\n1810,4,2,Mango Garden,110.1\n940,1,17,Lake View,45.2\n"
+     }
+    },
+    {
+     "in": "-0.1 0.5\n0.5 0.2\n0.4 -0.5\n0 -0.1\n0.3 -0.4\n0.3\n",
+     "out": "loss 0.1502\ndW1 -0.2329 0.3675\ndW1 -0.4828 0.7225\ndW1 -0.0886 0.2188\ndb1 -0.1137 0.2022\ndw2 -0.8452 -0.4965\ndb2 -0.3789\ncheck passed",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1770,4,9,Station Road,105.6\n890,1,16,Mango Garden,44.6\n2080,4,22,Lake View,115.8\n1310,2,23,Lake View,62.6\n1730,3,7,Mango Garden,102.6\n910,1,8,Station Road,45.6\n"
+     }
+    },
+    {
+     "in": "0.6 -0.3\n0.4 -0.2\n0.6 0.3\n0 -0.1\n-0.4 0.5\n-0.2\n",
+     "out": "loss 3.6308\ndW1 2.0786 -0.0794\ndW1 3.7169 -0.1202\ndW1 1.1499 -0.2285\ndb1 1.4839 -0.1202\ndw2 -8.5597 -0.0173\ndb2 -3.7097\ncheck passed",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1140,2,17,Station Road,56.4\n1310,2,2,Station Road,74.2\n660,1,19,Lake View,26.4\n940,1,0,Lake View,60.9\n1890,4,0,Lake View,123.8\n1320,2,1,Lake View,81.6\n1520,3,4,Station Road,92.0\n1720,3,11,Kaveri Nagar,105.7\n1340,2,6,Kaveri Nagar,86.9\n1420,3,18,Lake View,77.1\n"
+     }
+    },
+    {
+     "in": "0.1 0.3\n0.5 0\n0 -0.3\n-0.3 0.2\n-0.7 -0.9\n0.2\n",
+     "out": "loss 2.8632\ndW1 3.3860 4.2731\ndW1 6.2448 7.9234\ndW1 2.8718 3.4705\ndb1 2.0130 2.4825\ndw2 -4.0816 -0.8192\ndb2 -2.8757\ncheck passed",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n760,1,21,Lake View,35.9\n1390,2,13,Mango Garden,75.7\n2120,4,18,Lake View,116.7\n1860,4,11,Station Road,107.9\n730,1,11,Mango Garden,38.0\n1350,2,14,Lake View,76.8\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Backward from the loss: d_out = 2 (out - y) / n, dw2 = H.T @ d_out, dH = d_out times w2 masked by Z > 0, dW1 = X.T @ dH. The tiny steps on all six weights of W1 agree: loss 0.1511; dW1 0.9372 0.5857; check passed."
+    },
+    {
+     "test": 1,
+     "why": "Backward from the loss: d_out = 2 (out - y) / n, dw2 = H.T @ d_out, dH = d_out times w2 masked by Z > 0, dW1 = X.T @ dH. The tiny steps on all six weights of W1 agree: loss 0.1735; dW1 0.8016 0.2290; check passed."
+    },
+    {
+     "test": 2,
+     "why": "Backward from the loss: d_out = 2 (out - y) / n, dw2 = H.T @ d_out, dH = d_out times w2 masked by Z > 0, dW1 = X.T @ dH. The tiny steps on all six weights of W1 agree: loss 2.8793; dW1 3.4348 2.4534; check passed."
+    }
+   ],
+   "hints": {
+    "idea": "np.outer(d_out, w2) gives the (n, 2) slope at H; multiplying by (Z > 0) is the ReLU's slope.",
+    "approach": "Write forward(W1) returning Z, H, out, so the tiny steps can rerun it with W1 + E and W1 - E.",
+    "outline": "forward; loss; d_out; dw2; db2; dH; dW1; db1; loop over the 6 entries of W1 for the gap; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read W1, b1, w2 and b2; read flats.csv and build X and y.",
+     "Write forward(W1) for Z, H and out; work out the loss.",
+     "Backward: d_out, dw2, db2, dH (masked), dW1 and db1.",
+     "For each entry (i, j) of W1, make E with h at (i, j) and compare the tiny step with dW1[i, j].",
+     "Print the gradients and check passed or failed."
+    ],
+    "why": "This is the whole of autograd for a two-layer network, written out. PyTorch does exactly these products when you call loss.backward(), and the tiny-step check is how you trust your own backward code. Time O(n) per forward, 12 forwards for the check."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nW1 = np.array([[float(v) for v in input().split()] for _ in range(3)])\nb1 = np.array([float(v) for v in input().split()])\nw2 = np.array([float(v) for v in input().split()])\nb2 = float(input())\ndf = pd.read_csv(\"flats.csv\")\nX = np.column_stack([df[\"area_sqft\"] / 1000, df[\"bedrooms\"], df[\"age_years\"] / 10])\ny = df[\"price_lakh\"].to_numpy() / 100\nn = len(y)\n\n\ndef forward(W1):\n    Z = X @ W1 + b1\n    H = np.maximum(0, Z)\n    return Z, H, H @ w2 + b2\n\n\nZ, H, out = forward(W1)\nloss = np.mean((out - y) ** 2)\nd_out = 2 * (out - y) / n\ndw2 = H.T @ d_out\ndb2 = d_out.sum()\ndH = np.outer(d_out, w2) * (Z > 0)\ndW1 = X.T @ dH\ndb1 = dH.sum(axis=0)\nh = 1e-6\ngap = 0.0\nfor i in range(3):\n    for j in range(2):\n        E = np.zeros_like(W1)\n        E[i, j] = h\n        up = np.mean((forward(W1 + E)[2] - y) ** 2)\n        down = np.mean((forward(W1 - E)[2] - y) ** 2)\n        gap = max(gap, abs((up - down) / (2 * h) - dW1[i, j]))\nprint(f\"loss {loss:.4f}\")\nfor row in dW1:\n    print(\"dW1\", \" \".join(f\"{v:.4f}\" for v in row))\nprint(\"db1\", \" \".join(f\"{v:.4f}\" for v in db1))\nprint(\"dw2\", \" \".join(f\"{v:.4f}\" for v in dw2))\nprint(f\"db2 {db2:.4f}\")\nprint(\"check\", \"passed\" if gap < 1e-5 else \"failed\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nW1 = np.array([[float(v) for v in input().split()] for _ in range(3)])\nb1 = np.array([float(v) for v in input().split()])\nw2 = np.array([float(v) for v in input().split()])\nb2 = float(input())\ndf = pd.read_csv(\"flats.csv\")\nX = np.column_stack([df[\"area_sqft\"] / 1000, df[\"bedrooms\"], df[\"age_years\"] / 10])\ny = df[\"price_lakh\"].to_numpy() / 100\n# forward: Z = X @ W1 + b1, H = ReLU(Z), out = H @ w2 + b2; MSE; then backward by hand and a tiny-step check of dW1\nprint(\"loss\", 0)\n"
+   },
+   "mistake": {
+    "text": "Masking with (H > 0) after computing dH from the wrong layer, or forgetting the mask.",
+    "why": "The ReLU's slope belongs to Z: dH = np.outer(d_out, w2) * (Z > 0)."
+   }
+  },
+  {
+   "id": "dl-5-2-q11",
+   "display": "Assignment 5.2",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Gradient-checked descent on power demand",
+   "prompt": "power.csv has time, demand_mw, temp_c and holiday for a made-up town. The input is one line: lr steps.\nUse x = (temp_c - 30) / 5 and y = demand_mw / 10, the model y = w x + b, the mean squared error, and start from w = 0, b = 0. In every step: work out the loss, the exact gradients (2 mean(err x), 2 mean(err)), and the two-sided tiny-step gradients (h = 0.00001); count the step as checked if both pairs differ by less than 0.0001; then update both with the learning rate. Print step 1 loss <L> and step <steps> loss <L> (the loss at the start of those steps), then w <w> b <b> after the last update, then checks passed <k> of <steps>. Numbers with exactly 4 decimals.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.001,
+   "files": {
+    "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-11 00:00,42.5,23.8,0\n2025-06-11 01:00,44.5,23.6,0\n2025-06-11 02:00,38.5,24.0,0\n2025-06-11 03:00,34.3,22.2,0\n2025-06-11 04:00,35.1,23.2,0\n2025-06-11 05:00,36.4,24.3,0\n2025-06-11 06:00,43.3,24.6,0\n2025-06-11 07:00,48.4,25.1,0\n2025-06-11 08:00,52.5,26.8,0\n2025-06-11 09:00,59.8,29.7,0\n2025-06-11 10:00,58.5,28.9,0\n2025-06-11 11:00,60.8,31.8,0\n2025-06-11 12:00,60.0,32.3,0\n2025-06-11 13:00,60.4,34.1,0\n2025-06-11 14:00,60.4,34.1,0\n2025-06-11 15:00,60.7,35.3,0\n2025-06-11 16:00,61.7,34.5,0\n2025-06-11 17:00,63.9,33.6,0\n2025-06-11 18:00,66.6,31.9,0\n2025-06-11 19:00,70.2,32.9,0\n2025-06-11 20:00,70.2,29.6,0\n2025-06-11 21:00,60.1,26.7,0\n2025-06-11 22:00,61.3,28.2,0\n2025-06-11 23:00,55.0,26.7,0\n"
+   },
+   "tests": [
+    {
+     "in": "0.1 20\n",
+     "out": "step 1 loss 30.7617\nstep 20 loss 0.4365\nw 0.8341 b 5.5357\nchecks passed 20 of 20",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-11 00:00,42.5,23.8,0\n2025-06-11 01:00,44.5,23.6,0\n2025-06-11 02:00,38.5,24.0,0\n2025-06-11 03:00,34.3,22.2,0\n2025-06-11 04:00,35.1,23.2,0\n2025-06-11 05:00,36.4,24.3,0\n2025-06-11 06:00,43.3,24.6,0\n2025-06-11 07:00,48.4,25.1,0\n2025-06-11 08:00,52.5,26.8,0\n2025-06-11 09:00,59.8,29.7,0\n2025-06-11 10:00,58.5,28.9,0\n2025-06-11 11:00,60.8,31.8,0\n2025-06-11 12:00,60.0,32.3,0\n2025-06-11 13:00,60.4,34.1,0\n2025-06-11 14:00,60.4,34.1,0\n2025-06-11 15:00,60.7,35.3,0\n2025-06-11 16:00,61.7,34.5,0\n2025-06-11 17:00,63.9,33.6,0\n2025-06-11 18:00,66.6,31.9,0\n2025-06-11 19:00,70.2,32.9,0\n2025-06-11 20:00,70.2,29.6,0\n2025-06-11 21:00,60.1,26.7,0\n2025-06-11 22:00,61.3,28.2,0\n2025-06-11 23:00,55.0,26.7,0\n"
+     }
+    },
+    {
+     "in": "0.05 30\n",
+     "out": "step 1 loss 31.7134\nstep 30 loss 0.5084\nw 0.7865 b 5.3698\nchecks passed 30 of 30",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-12 00:00,44.5,25.7,0\n2025-06-12 01:00,40.1,23.2,0\n2025-06-12 02:00,39.8,23.2,0\n2025-06-12 03:00,39.3,24.8,0\n2025-06-12 04:00,32.6,23.0,0\n2025-06-12 05:00,36.8,23.7,0\n2025-06-12 06:00,43.1,25.1,0\n2025-06-12 07:00,52.5,26.7,0\n2025-06-12 08:00,56.6,28.8,0\n2025-06-12 09:00,61.0,29.0,0\n2025-06-12 10:00,59.4,30.3,0\n2025-06-12 11:00,64.1,32.2,0\n2025-06-12 12:00,59.6,33.1,0\n2025-06-12 13:00,60.9,35.7,0\n2025-06-12 14:00,62.9,35.9,0\n2025-06-12 15:00,61.1,34.9,0\n2025-06-12 16:00,64.8,35.0,0\n2025-06-12 17:00,67.7,35.2,0\n2025-06-12 18:00,65.2,32.8,0\n2025-06-12 19:00,68.3,32.3,0\n2025-06-12 20:00,68.2,30.2,0\n2025-06-12 21:00,64.3,28.4,0\n2025-06-12 22:00,60.1,26.8,0\n2025-06-12 23:00,52.5,26.1,0\n"
+     }
+    },
+    {
+     "in": "0.2 10\n",
+     "out": "step 1 loss 26.7109\nstep 10 loss 0.3964\nw 0.9602 b 5.1850\nchecks passed 10 of 10",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-13 00:00,38.8,24.1,1\n2025-06-13 01:00,40.9,23.5,1\n2025-06-13 02:00,35.7,23.4,1\n2025-06-13 03:00,30.1,23.3,1\n2025-06-13 04:00,27.6,22.8,1\n2025-06-13 05:00,32.7,23.9,1\n2025-06-13 06:00,38.7,24.7,1\n2025-06-13 07:00,46.0,26.2,1\n2025-06-13 08:00,54.2,28.4,1\n2025-06-13 09:00,57.1,28.9,1\n2025-06-13 10:00,57.1,31.2,1\n2025-06-13 11:00,57.0,32.1,1\n2025-06-13 12:00,56.4,32.7,1\n2025-06-13 13:00,56.9,34.1,1\n2025-06-13 14:00,56.6,36.0,1\n2025-06-13 15:00,52.9,33.5,1\n2025-06-13 16:00,60.5,34.5,1\n2025-06-13 17:00,60.0,33.3,1\n2025-06-13 18:00,64.0,34.4,1\n2025-06-13 19:00,65.1,31.6,1\n2025-06-13 20:00,63.4,30.5,1\n2025-06-13 21:00,62.9,28.7,1\n2025-06-13 22:00,50.7,27.2,1\n2025-06-13 23:00,45.1,24.1,1\n"
+     }
+    },
+    {
+     "in": "0.1 40\n",
+     "out": "step 1 loss 26.7544\nstep 40 loss 0.3382\nw 1.0646 b 5.3034\nchecks passed 40 of 40",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-14 00:00,42.0,24.9,1\n2025-06-14 01:00,41.1,25.0,1\n2025-06-14 02:00,32.9,23.3,1\n2025-06-14 03:00,31.5,22.1,1\n2025-06-14 04:00,31.2,24.4,1\n2025-06-14 05:00,35.4,23.7,1\n2025-06-14 06:00,41.9,26.2,1\n2025-06-14 07:00,49.0,26.2,1\n2025-06-14 08:00,49.7,26.6,1\n2025-06-14 09:00,55.0,29.2,1\n2025-06-14 10:00,54.5,29.4,1\n2025-06-14 11:00,56.9,31.6,1\n2025-06-14 12:00,54.2,32.2,1\n2025-06-14 13:00,56.1,33.0,1\n2025-06-14 14:00,53.3,33.8,1\n2025-06-14 15:00,56.8,35.5,1\n2025-06-14 16:00,57.7,33.4,1\n2025-06-14 17:00,57.8,33.3,1\n2025-06-14 18:00,63.3,33.7,1\n2025-06-14 19:00,64.9,32.4,1\n2025-06-14 20:00,67.9,31.4,1\n2025-06-14 21:00,61.0,27.6,1\n2025-06-14 22:00,53.5,27.2,1\n2025-06-14 23:00,48.6,26.4,1\n"
+     }
+    },
+    {
+     "in": "0.3 15\n",
+     "out": "step 1 loss 30.5639\nstep 15 loss 0.3475\nw 1.0268 b 5.6272\nchecks passed 15 of 15",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-15 00:00,43.3,24.5,0\n2025-06-15 01:00,43.1,24.2,0\n2025-06-15 02:00,37.7,22.7,0\n2025-06-15 03:00,35.7,22.8,0\n2025-06-15 04:00,33.4,24.0,0\n2025-06-15 05:00,37.2,23.9,0\n2025-06-15 06:00,40.4,23.3,0\n2025-06-15 07:00,50.7,25.3,0\n2025-06-15 08:00,54.6,27.5,0\n2025-06-15 09:00,57.5,28.2,0\n2025-06-15 10:00,59.6,29.6,0\n2025-06-15 11:00,60.3,33.2,0\n2025-06-15 12:00,59.7,33.4,0\n2025-06-15 13:00,61.9,35.8,0\n2025-06-15 14:00,60.4,34.6,0\n2025-06-15 15:00,60.6,35.5,0\n2025-06-15 16:00,60.3,34.0,0\n2025-06-15 17:00,64.6,34.7,0\n2025-06-15 18:00,69.1,34.0,0\n2025-06-15 19:00,66.7,32.4,0\n2025-06-15 20:00,68.6,30.4,0\n2025-06-15 21:00,65.0,29.0,0\n2025-06-15 22:00,58.7,26.6,0\n2025-06-15 23:00,51.2,25.9,0\n"
+     }
+    },
+    {
+     "in": "0.15 25\n",
+     "out": "step 1 loss 31.0948\nstep 25 loss 0.2947\nw 1.0886 b 5.6849\nchecks passed 25 of 25",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-16 00:00,46.2,25.2,0\n2025-06-16 01:00,44.7,23.6,0\n2025-06-16 02:00,35.8,21.5,0\n2025-06-16 03:00,34.7,23.6,0\n2025-06-16 04:00,35.7,23.7,0\n2025-06-16 05:00,36.9,24.6,0\n2025-06-16 06:00,43.7,25.5,0\n2025-06-16 07:00,50.3,26.1,0\n2025-06-16 08:00,52.5,25.6,0\n2025-06-16 09:00,62.1,29.4,0\n2025-06-16 10:00,61.3,29.9,0\n2025-06-16 11:00,60.4,31.2,0\n2025-06-16 12:00,60.9,33.8,0\n2025-06-16 13:00,60.5,34.5,0\n2025-06-16 14:00,60.8,33.3,0\n2025-06-16 15:00,62.3,35.0,0\n2025-06-16 16:00,62.9,34.9,0\n2025-06-16 17:00,65.3,35.1,0\n2025-06-16 18:00,65.5,33.0,0\n2025-06-16 19:00,67.7,32.2,0\n2025-06-16 20:00,67.1,30.2,0\n2025-06-16 21:00,66.5,30.8,0\n2025-06-16 22:00,58.3,26.8,0\n2025-06-16 23:00,50.5,26.1,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "x is the temperature scaled as (temp_c - 30) / 5 and y is demand / 10. Every step's exact gradients agree with the tiny steps, and the loss falls: step 1 loss 30.7617; step 20 loss 0.4365; w 0.8341 b 5.5357; checks passed 20 of 20."
+    },
+    {
+     "test": 1,
+     "why": "x is the temperature scaled as (temp_c - 30) / 5 and y is demand / 10. Every step's exact gradients agree with the tiny steps, and the loss falls: step 1 loss 31.7134; step 30 loss 0.5084; w 0.7865 b 5.3698; checks passed 30 of 30."
+    },
+    {
+     "test": 2,
+     "why": "x is the temperature scaled as (temp_c - 30) / 5 and y is demand / 10. Every step's exact gradients agree with the tiny steps, and the loss falls: step 1 loss 26.7109; step 10 loss 0.3964; w 0.9602 b 5.1850; checks passed 10 of 10."
+    }
+   ],
+   "hints": {
+    "idea": "Everything a training loop with autograd does, by hand: forward, loss, backward, a check, the update.",
+    "approach": "Keep a function loss(w, b); compute the gradients from err = w * x + b - y before you change w and b.",
+    "outline": "Read lr, steps; df; x; y; w = b = 0; for step: L, dw, db, nw, nb, count, print at step 1 and the last, update; print w, b and the count."
+   },
+   "tutorial": {
+    "steps": [
+     "Read lr and steps, then power.csv; scale x and y.",
+     "Start with w = 0 and b = 0 and a counter of passed checks.",
+     "In each step compute the loss, the exact and tiny-step gradients and count a pass.",
+     "Print the loss at step 1 and at the last step, then update w and b.",
+     "Print w, b and checks passed k of steps."
+    ],
+    "why": "In PyTorch the backward and the update are two lines, but they do exactly this. Checking the gradient while you train is a quick way to find a bug before you trust the numbers. Warmer hours need more power, so w comes out positive. Time O(steps n)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nlr, steps = input().split()\nlr, steps = float(lr), int(steps)\ndf = pd.read_csv(\"power.csv\")\nx = (df[\"temp_c\"].to_numpy() - 30) / 5\ny = df[\"demand_mw\"].to_numpy() / 10\n\n\ndef loss(w, b):\n    return np.mean((w * x + b - y) ** 2)\n\n\nw, b, h, passed = 0.0, 0.0, 1e-5, 0\nfor step in range(1, steps + 1):\n    L = loss(w, b)\n    err = w * x + b - y\n    dw, db = 2 * np.mean(err * x), 2 * np.mean(err)\n    nw = (loss(w + h, b) - loss(w - h, b)) / (2 * h)\n    nb = (loss(w, b + h) - loss(w, b - h)) / (2 * h)\n    if abs(nw - dw) < 1e-4 and abs(nb - db) < 1e-4:\n        passed += 1\n    if step == 1 or step == steps:\n        print(f\"step {step} loss {L:.4f}\")\n    w, b = w - lr * dw, b - lr * db\nprint(f\"w {w:.4f} b {b:.4f}\")\nprint(\"checks passed\", passed, \"of\", steps)\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nlr, steps = input().split()\nlr, steps = float(lr), int(steps)\ndf = pd.read_csv(\"power.csv\")\nx = (df[\"temp_c\"].to_numpy() - 30) / 5\ny = df[\"demand_mw\"].to_numpy() / 10\nw, b = 0.0, 0.0\n# each step: the loss, the exact gradients, a tiny-step check of both, then the update\nprint(f\"w {w:.4f} b {b:.4f}\")\n"
+   },
+   "mistake": {
+    "text": "Updating w before working out db, so db uses the new w.",
+    "why": "Work out both gradients from the same err first, then update w and b together."
+   }
+  }
+ ]
+}

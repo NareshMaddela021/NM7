@@ -1,0 +1,657 @@
+{
+ "id": "dl-5-4",
+ "course": "dl",
+ "chapter": 5,
+ "n": 4,
+ "title": "The training loop",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student runs the training loop (forward, loss, zero_grad, backward, step, epochs) in numpy for regression and classification and reads it in PyTorch, with nn.CrossEntropyLoss on logits.",
+ "words": [
+  {
+   "te": "శిక్షణ లూప్",
+   "en": "training loop",
+   "meaning": "Forward, loss, zero the gradients, backward, step: repeated until the model is good."
+  },
+  {
+   "te": "యుగం",
+   "en": "epoch",
+   "meaning": "One pass of the model over the whole training data."
+  },
+  {
+   "te": "ఆప్టిమైజర్",
+   "en": "optimizer",
+   "meaning": "The object that holds the model's parameters and changes them in opt.step(), like torch.optim.SGD."
+  },
+  {
+   "te": "లాజిట్స్",
+   "en": "logits",
+   "meaning": "A classifier's raw scores before softmax; nn.CrossEntropyLoss takes these."
+  },
+  {
+   "te": "అభ్యాస రేటు",
+   "en": "learning rate",
+   "meaning": "How big each step is: w -= lr * grad."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "One step: forward, loss, backward, step",
+   "text": "శిక్షణ లూప్ (training loop) అంటే ఒకే ఐదు అడుగులను మళ్లీ మళ్లీ చేయడం: forward (అంచనా), loss (తప్పు ఎంత), zero_grad (పాత గ్రేడియంట్ సున్నా), backward (గ్రేడియంట్లు), step (బరువుల మార్పు). ఇక్కడ నాలుగు బిందువులు y = 2x + 1 మీద ఉన్నాయి, model w = 0, b = 0 తో మొదలవుతుంది. లైన్ వారీగా: pred forward pass, loss సగటు వర్గ దోషం (మొదట 41), dw, db చేత్తో రాసిన backward pass, చివరి లైన్ learning rate 0.05 తో step. ఒక step తర్వాత w 1.75, b 0.6, loss సుమారు 1.13 కి పడుతుంది.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "X = np.array([1.0, 2.0, 3.0, 4.0])",
+    "y = np.array([3.0, 5.0, 7.0, 9.0])          # y = 2x + 1",
+    "w, b, lr = 0.0, 0.0, 0.05",
+    "pred = w * X + b                              # 1. forward",
+    "loss = np.mean((pred - y) ** 2)              # 2. loss",
+    "dw = 2 * np.mean((pred - y) * X)             # 3, 4. fresh gradients, backward",
+    "db = 2 * np.mean(pred - y)",
+    "w, b = w - lr * dw, b - lr * db              # 5. step",
+    "print(\"loss before\", round(loss, 4), \"w\", round(w, 4), \"b\", round(b, 4))",
+    "print(\"loss after\", round(np.mean((w * X + b - y) ** 2), 4))"
+   ],
+   "newLine": 9,
+   "answer": [
+    "loss before 41.0 w 1.75 b 0.6",
+    "loss after 1.1288"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "X = np.array([1.0, 2.0, 3.0, 4.0])",
+        "y = np.array([3.0, 5.0, 7.0, 9.0])          # y = 2x + 1",
+        "w, b, lr = 0.0, 0.0, 0.05",
+        "pred = w * X + b                              # 1. forward",
+        "loss = np.mean((pred - y) ** 2)              # 2. loss",
+        "dw = 2 * np.mean((pred - y) * X)             # 3, 4. fresh gradients, backward",
+        "db = 2 * np.mean(pred - y)",
+        "w, b = w - lr * dw, b - lr * db              # 5. step",
+        "print(\"loss before\", round(loss, 4), \"w\", round(w, 4), \"b\", round(b, 4))",
+        "print(\"loss after\", round(np.mean((w * X + b - y) ** 2), 4))"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "loss before 41.0 w 1.75 b 0.6",
+        "loss after 1.1288"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Repeat for many epochs",
+   "text": "ఒక యుగం (epoch) అంటే మొత్తం training data ను model ఒకసారి చూడటం. ఇక్కడ ప్రతి epoch లో అన్ని 4 వరుసలతో ఒక step. లైన్ వారీగా: for loop ఐదు పనులను 200 సార్లు చేస్తుంది, ప్రతి 50 epochs కి ముద్రిస్తుంది. నష్టం (loss) మొదట వేగంగా, తర్వాత నెమ్మదిగా తగ్గుతుంది; w, b లు 2, 1 వైపు కదులుతాయి: 200 epochs తర్వాత 2.005, 0.986. కింది comment లైన్లు అదే loop PyTorch లో: nn.MSELoss నష్టం, torch.optim.SGD ప్రతి parameter కి w -= lr * w.grad step చేస్తుంది, opt.zero_grad() grads ను తుడుస్తుంది. అదే మొదలు (సున్నాలు) తో అవే సంఖ్యలు వస్తాయి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "X = np.array([1.0, 2.0, 3.0, 4.0])",
+    "y = np.array([3.0, 5.0, 7.0, 9.0])",
+    "w, b, lr = 0.0, 0.0, 0.05",
+    "for epoch in range(1, 201):",
+    "    pred = w * X + b",
+    "    loss = np.mean((pred - y) ** 2)",
+    "    dw, db = 2 * np.mean((pred - y) * X), 2 * np.mean(pred - y)",
+    "    w, b = w - lr * dw, b - lr * db",
+    "    if epoch % 50 == 0:",
+    "        print(\"epoch\", epoch, \"loss\", round(loss, 4), \"w\", round(w, 3), \"b\", round(b, 3))",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import torch",
+    "# from torch import nn",
+    "# X = torch.tensor([[1.0], [2.0], [3.0], [4.0]])",
+    "# y = torch.tensor([[3.0], [5.0], [7.0], [9.0]])",
+    "# model = nn.Linear(1, 1)",
+    "# with torch.no_grad():",
+    "#     model.weight.zero_()",
+    "#     model.bias.zero_()                      # start at 0, like the numpy loop",
+    "# opt = torch.optim.SGD(model.parameters(), lr=0.05)",
+    "# loss_fn = nn.MSELoss()",
+    "# for epoch in range(200):",
+    "#     opt.zero_grad()",
+    "#     loss = loss_fn(model(X), y)",
+    "#     loss.backward()",
+    "#     opt.step()",
+    "# print(round(model.weight.item(), 3), round(model.bias.item(), 3))   # 2.005 0.986"
+   ],
+   "newLine": 5,
+   "answer": [
+    "epoch 50 loss 0.0031 w 2.046 b 0.865",
+    "epoch 100 loss 0.0007 w 2.022 b 0.937",
+    "epoch 150 loss 0.0002 w 2.01 b 0.97",
+    "epoch 200 loss 0.0 w 2.005 b 0.986"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "X = np.array([1.0, 2.0, 3.0, 4.0])",
+        "y = np.array([3.0, 5.0, 7.0, 9.0])",
+        "w, b, lr = 0.0, 0.0, 0.05",
+        "for epoch in range(1, 201):",
+        "    pred = w * X + b",
+        "    loss = np.mean((pred - y) ** 2)",
+        "    dw, db = 2 * np.mean((pred - y) * X), 2 * np.mean(pred - y)",
+        "    w, b = w - lr * dw, b - lr * db",
+        "    if epoch % 50 == 0:",
+        "        print(\"epoch\", epoch, \"loss\", round(loss, 4), \"w\", round(w, 3), \"b\", round(b, 3))",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import torch",
+        "# from torch import nn",
+        "# X = torch.tensor([[1.0], [2.0], [3.0], [4.0]])",
+        "# y = torch.tensor([[3.0], [5.0], [7.0], [9.0]])",
+        "# model = nn.Linear(1, 1)",
+        "# with torch.no_grad():",
+        "#     model.weight.zero_()",
+        "#     model.bias.zero_()                      # start at 0, like the numpy loop",
+        "# opt = torch.optim.SGD(model.parameters(), lr=0.05)",
+        "# loss_fn = nn.MSELoss()",
+        "# for epoch in range(200):",
+        "#     opt.zero_grad()",
+        "#     loss = loss_fn(model(X), y)",
+        "#     loss.backward()",
+        "#     opt.step()",
+        "# print(round(model.weight.item(), 3), round(model.bias.item(), 3))   # 2.005 0.986"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "epoch 50 loss 0.0031 w 2.046 b 0.865",
+        "epoch 100 loss 0.0007 w 2.022 b 0.937",
+        "epoch 150 loss 0.0002 w 2.01 b 0.97",
+        "epoch 200 loss 0.0 w 2.005 b 0.986"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Classes: nn.CrossEntropyLoss takes logits",
+   "text": "వర్గీకరణలో (classification) model ఇచ్చే ముడి స్కోర్లను లాజిట్స్ (logits) అంటారు: softmax కి ముందు సంఖ్యలు. PyTorch లోని nn.CrossEntropyLoss logits ను, class సంఖ్యలను తీసుకుని softmax, -log రెండూ తనే చేస్తుంది (3.3). లైన్ వారీగా: ప్రతి వరుస max ను తీసివేసి softmax తీసుకుంటాం, P[np.arange(n), y] తో ప్రతి వరుసలో నిజమైన class వాటా (share) ఎంచుకుంటాం, వాటి -log సగటు చేస్తాం. వరుస 0 నిజమైన class 0 వాటా 0.665, వరుస 1 నిజమైన class 1 వాటా 0.821; సగటు loss 0.3022, PyTorch ఇచ్చేదే (comment లైన్).",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "logits = np.array([[2.0, 1.0, 0.0], [0.5, 2.5, 0.0]])   # 2 examples, 3 classes",
+    "y = np.array([0, 1])                                      # true classes",
+    "Z = logits - logits.max(axis=1, keepdims=True)",
+    "P = np.exp(Z) / np.exp(Z).sum(axis=1, keepdims=True)",
+    "picked = P[np.arange(len(y)), y]                          # each row's true-class share",
+    "print(\"true-class shares\", np.round(picked, 3).tolist())",
+    "print(\"loss\", round(float(-np.mean(np.log(picked))), 4))",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import torch",
+    "# from torch import nn",
+    "# logits = torch.tensor([[2.0, 1.0, 0.0], [0.5, 2.5, 0.0]])",
+    "# y = torch.tensor([0, 1])",
+    "# print(round(nn.CrossEntropyLoss()(logits, y).item(), 4))   # 0.3022"
+   ],
+   "newLine": 6,
+   "answer": [
+    "true-class shares [0.665, 0.821]",
+    "loss 0.3022"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "logits = np.array([[2.0, 1.0, 0.0], [0.5, 2.5, 0.0]])   # 2 examples, 3 classes",
+        "y = np.array([0, 1])                                      # true classes",
+        "Z = logits - logits.max(axis=1, keepdims=True)",
+        "P = np.exp(Z) / np.exp(Z).sum(axis=1, keepdims=True)",
+        "picked = P[np.arange(len(y)), y]                          # each row's true-class share",
+        "print(\"true-class shares\", np.round(picked, 3).tolist())",
+        "print(\"loss\", round(float(-np.mean(np.log(picked))), 4))",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import torch",
+        "# from torch import nn",
+        "# logits = torch.tensor([[2.0, 1.0, 0.0], [0.5, 2.5, 0.0]])",
+        "# y = torch.tensor([0, 1])",
+        "# print(round(nn.CrossEntropyLoss()(logits, y).item(), 4))   # 0.3022"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "true-class shares [0.665, 0.821]",
+        "loss 0.3022"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "A full classification loop",
+   "text": "ఇప్పుడు పూర్తి వర్గీకరణ లూప్: ఆరు ఆకులు, రెండు కొలతలు, మూడు తరగతులు (made-up సంఖ్యలు). లైన్ వారీగా: forward pass X @ W + b (logits), loss cross-entropy, backward pass 4.2 లోని dZ = (P - Y) / n (ప్రతి వరుసలో నిజమైన class దగ్గర 1 తీసివేయడం), dW = X.T @ dZ, db column మొత్తాలు, తర్వాత lr 0.5 తో step. 100 epochs తర్వాత loss 0.0136, అన్ని 6 ఆకులూ సరైనవి. కింది comments లోని PyTorch loop కూడా అదే loss ఇస్తుంది: nn.Linear(2, 3), nn.CrossEntropyLoss, SGD.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "X = np.array([[2.0, 0.5], [1.8, 0.2], [0.2, 2.0], [0.4, 1.6], [-1.5, -1.0], [-1.2, -1.6]])",
+    "y = np.array([0, 0, 1, 1, 2, 2])",
+    "W, b, n = np.zeros((2, 3)), np.zeros(3), len(y)",
+    "for epoch in range(100):",
+    "    Z = X @ W + b                                       # forward: logits",
+    "    Z = Z - Z.max(axis=1, keepdims=True)",
+    "    P = np.exp(Z) / np.exp(Z).sum(axis=1, keepdims=True)",
+    "    loss = -np.mean(np.log(P[np.arange(n), y]))         # loss",
+    "    dZ = P.copy()",
+    "    dZ[np.arange(n), y] -= 1                            # backward: P - Y",
+    "    dZ /= n",
+    "    W, b = W - 0.5 * X.T @ dZ, b - 0.5 * dZ.sum(axis=0)   # step",
+    "print(\"loss\", round(float(loss), 4), \"correct\", int(np.sum((X @ W + b).argmax(axis=1) == y)), \"of\", n)",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import torch",
+    "# from torch import nn",
+    "# X = torch.tensor([[2.0, 0.5], [1.8, 0.2], [0.2, 2.0], [0.4, 1.6], [-1.5, -1.0], [-1.2, -1.6]])",
+    "# y = torch.tensor([0, 0, 1, 1, 2, 2])",
+    "# model = nn.Linear(2, 3)",
+    "# with torch.no_grad():",
+    "#     model.weight.zero_()",
+    "#     model.bias.zero_()",
+    "# opt = torch.optim.SGD(model.parameters(), lr=0.5)",
+    "# loss_fn = nn.CrossEntropyLoss()",
+    "# for epoch in range(100):",
+    "#     opt.zero_grad()",
+    "#     loss = loss_fn(model(X), y)",
+    "#     loss.backward()",
+    "#     opt.step()",
+    "# print(round(loss.item(), 4))      # 0.0136"
+   ],
+   "newLine": 11,
+   "answer": [
+    "loss 0.0136 correct 6 of 6"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "X = np.array([[2.0, 0.5], [1.8, 0.2], [0.2, 2.0], [0.4, 1.6], [-1.5, -1.0], [-1.2, -1.6]])",
+        "y = np.array([0, 0, 1, 1, 2, 2])",
+        "W, b, n = np.zeros((2, 3)), np.zeros(3), len(y)",
+        "for epoch in range(100):",
+        "    Z = X @ W + b                                       # forward: logits",
+        "    Z = Z - Z.max(axis=1, keepdims=True)",
+        "    P = np.exp(Z) / np.exp(Z).sum(axis=1, keepdims=True)",
+        "    loss = -np.mean(np.log(P[np.arange(n), y]))         # loss",
+        "    dZ = P.copy()",
+        "    dZ[np.arange(n), y] -= 1                            # backward: P - Y",
+        "    dZ /= n",
+        "    W, b = W - 0.5 * X.T @ dZ, b - 0.5 * dZ.sum(axis=0)   # step",
+        "print(\"loss\", round(float(loss), 4), \"correct\", int(np.sum((X @ W + b).argmax(axis=1) == y)), \"of\", n)",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import torch",
+        "# from torch import nn",
+        "# X = torch.tensor([[2.0, 0.5], [1.8, 0.2], [0.2, 2.0], [0.4, 1.6], [-1.5, -1.0], [-1.2, -1.6]])",
+        "# y = torch.tensor([0, 0, 1, 1, 2, 2])",
+        "# model = nn.Linear(2, 3)",
+        "# with torch.no_grad():",
+        "#     model.weight.zero_()",
+        "#     model.bias.zero_()",
+        "# opt = torch.optim.SGD(model.parameters(), lr=0.5)",
+        "# loss_fn = nn.CrossEntropyLoss()",
+        "# for epoch in range(100):",
+        "#     opt.zero_grad()",
+        "#     loss = loss_fn(model(X), y)",
+        "#     loss.backward()",
+        "#     opt.step()",
+        "# print(round(loss.item(), 4))      # 0.0136"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "loss 0.0136 correct 6 of 6"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "How big is the loss?",
+   "text": "ఇప్పుడు మీరు ఊహించండి. ఒక ఆకు, logits [2, 1, 0], దాని నిజమైన class 0, అంటే అతిపెద్ద logit ఉన్నదే. అప్పుడు nn.CrossEntropyLoss ఎంత ఇస్తుంది?",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "z = np.array([2.0, 1.0, 0.0])",
+    "p = np.exp(z - z.max()) / np.exp(z - z.max()).sum()",
+    "print(\"share of class 0:\", round(float(p[0]), 4))",
+    "print(\"loss:\", round(float(-np.log(p[0])), 4))"
+   ],
+   "newLine": 5,
+   "answer": [
+    "share of class 0: 0.6652",
+    "loss: 0.4076"
+   ],
+   "guess": {
+    "question": "Logits [2, 1, 0] with true class 0. About how big is the cross-entropy loss?",
+    "options": [
+     "0, because class 0 already wins",
+     "About 0.41",
+     "About 2",
+     "About 1.41"
+    ],
+    "answer": 1,
+    "explain": "Softmax gives class 0 a share of 0.6652, not 1, so the loss is -log(0.6652) = 0.4076. It only reaches 0 when the share is 1. Training keeps pushing the right logit further ahead."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "z = np.array([2.0, 1.0, 0.0])",
+        "p = np.exp(z - z.max()) / np.exp(z - z.max()).sum()",
+        "print(\"share of class 0:\", round(float(p[0]), 4))",
+        "print(\"loss:\", round(float(-np.log(p[0])), 4))"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "z = np.array([2.0, 1.0, 0.0])",
+        "p = np.exp(z - z.max()) / np.exp(z - z.max()).sum()",
+        "print(\"share of class 0:\", round(float(p[0]), 4))",
+        "print(\"loss:\", round(float(-np.log(p[0])), 4))"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "share of class 0: 0.6652",
+        "loss: 0.4076"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: softmax before CrossEntropyLoss",
+   "text": "చాలామంది చేసే తప్పు: model చివర softmax పెట్టి, ఆ shares ను nn.CrossEntropyLoss కి ఇవ్వడం. ఎందుకంటే CrossEntropyLoss తన softmax తనే చేస్తుంది, కాబట్టి shares కి రెండోసారి softmax పడుతుంది. మూడో అడుగులోని రెండు వరుసలకు Ravi loss 0.3022 కి బదులు 0.7356 అవుతుంది, ఇంకా అది ఎప్పటికీ పెద్దగా తగ్గదు: 0 నుంచి 1 మధ్య ఉన్న shares మళ్లీ నొక్కబడతాయి, gradients చిన్నవి, శిక్షణ పాకుతుంది. ఏ error message రాదు. సరిదిద్దడం: model ముడి logits నే ఇవ్వాలి; శిక్షణ తర్వాత shares చూపించాలనుకుంటేనే softmax వాడండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def ce(logits, y):",
+    "    Z = logits - logits.max(axis=1, keepdims=True)",
+    "    P = np.exp(Z) / np.exp(Z).sum(axis=1, keepdims=True)",
+    "    return -np.mean(np.log(P[np.arange(len(y)), y]))",
+    "",
+    "logits = np.array([[2.0, 1.0, 0.0], [0.5, 2.5, 0.0]])",
+    "y = np.array([0, 1])",
+    "shares = np.exp(logits) / np.exp(logits).sum(axis=1, keepdims=True)",
+    "print(\"right, logits in:\", round(float(ce(logits, y)), 4))",
+    "print(\"wrong, shares in:\", round(float(ce(shares, y)), 4))",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import torch",
+    "# from torch import nn",
+    "# logits = torch.tensor([[2.0, 1.0, 0.0], [0.5, 2.5, 0.0]])",
+    "# y = torch.tensor([0, 1])",
+    "# print(round(nn.CrossEntropyLoss()(logits, y).item(), 4))                        # 0.3022",
+    "# print(round(nn.CrossEntropyLoss()(torch.softmax(logits, dim=1), y).item(), 4))  # 0.7356"
+   ],
+   "newLine": 10,
+   "answer": [
+    "right, logits in: 0.3022",
+    "wrong, shares in: 0.7356"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def ce(logits, y):",
+        "    Z = logits - logits.max(axis=1, keepdims=True)",
+        "    P = np.exp(Z) / np.exp(Z).sum(axis=1, keepdims=True)",
+        "    return -np.mean(np.log(P[np.arange(len(y)), y]))",
+        "",
+        "logits = np.array([[2.0, 1.0, 0.0], [0.5, 2.5, 0.0]])",
+        "y = np.array([0, 1])",
+        "shares = np.exp(logits) / np.exp(logits).sum(axis=1, keepdims=True)",
+        "print(\"right, logits in:\", round(float(ce(logits, y)), 4))",
+        "print(\"wrong, shares in:\", round(float(ce(shares, y)), 4))",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import torch",
+        "# from torch import nn",
+        "# logits = torch.tensor([[2.0, 1.0, 0.0], [0.5, 2.5, 0.0]])",
+        "# y = torch.tensor([0, 1])",
+        "# print(round(nn.CrossEntropyLoss()(logits, y).item(), 4))                        # 0.3022",
+        "# print(round(nn.CrossEntropyLoss()(torch.softmax(logits, dim=1), y).item(), 4))  # 0.7356"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "right, logits in: 0.3022",
+        "wrong, shares in: 0.7356"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "The training loop",
+   "text": "ఇదే శిక్షణ లూప్ (training loop), ప్రతి PyTorch project లో ఒకేలా: ప్రతి epoch కి opt.zero_grad(), loss = loss_fn(model(X), y), loss.backward(), opt.step(). ఆప్టిమైజర్ (optimizer) model.parameters() ను పట్టుకుని step చేస్తుంది; అధ్యాయం 7 SGD, momentum, Adam లను పోలుస్తుంది. కింద numpy loop ఆకుల ఉదాహరణలో epochs 1, 10, 100 వద్ద loss ముద్రిస్తుంది: అది తగ్గాలి. అభ్యాసంలో ఈ loop ను మీరే numpy లో రాస్తారు; PyTorch రూపం Google Colab లో నడుస్తుంది.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "X = np.array([[2.0, 0.5], [1.8, 0.2], [0.2, 2.0], [0.4, 1.6], [-1.5, -1.0], [-1.2, -1.6]])",
+    "y = np.array([0, 0, 1, 1, 2, 2])",
+    "W, b, n = np.zeros((2, 3)), np.zeros(3), len(y)",
+    "for epoch in range(1, 101):",
+    "    Z = X @ W + b",
+    "    P = np.exp(Z - Z.max(axis=1, keepdims=True))",
+    "    P = P / P.sum(axis=1, keepdims=True)",
+    "    loss = -np.mean(np.log(P[np.arange(n), y]))",
+    "    dZ = P.copy()",
+    "    dZ[np.arange(n), y] -= 1",
+    "    W, b = W - 0.5 * X.T @ dZ / n, b - 0.5 * dZ.sum(axis=0) / n",
+    "    if epoch in (1, 10, 100):",
+    "        print(\"epoch\", epoch, \"loss\", round(float(loss), 4))",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import torch",
+    "# from torch import nn",
+    "# X = torch.tensor([[2.0, 0.5], [1.8, 0.2], [0.2, 2.0], [0.4, 1.6], [-1.5, -1.0], [-1.2, -1.6]])",
+    "# y = torch.tensor([0, 0, 1, 1, 2, 2])",
+    "# torch.manual_seed(0)",
+    "# model = nn.Linear(2, 3)                 # a seeded random start, not zeros",
+    "# opt = torch.optim.SGD(model.parameters(), lr=0.5)",
+    "# loss_fn = nn.CrossEntropyLoss()",
+    "# for epoch in range(100):",
+    "#     opt.zero_grad()",
+    "#     loss = loss_fn(model(X), y)",
+    "#     loss.backward()",
+    "#     opt.step()",
+    "# print((model(X).argmax(dim=1) == y).sum().item())   # 6"
+   ],
+   "newLine": 5,
+   "answer": [
+    "epoch 1 loss 1.0986",
+    "epoch 10 loss 0.1378",
+    "epoch 100 loss 0.0136"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "X = np.array([[2.0, 0.5], [1.8, 0.2], [0.2, 2.0], [0.4, 1.6], [-1.5, -1.0], [-1.2, -1.6]])",
+        "y = np.array([0, 0, 1, 1, 2, 2])",
+        "W, b, n = np.zeros((2, 3)), np.zeros(3), len(y)",
+        "for epoch in range(1, 101):",
+        "    Z = X @ W + b",
+        "    P = np.exp(Z - Z.max(axis=1, keepdims=True))",
+        "    P = P / P.sum(axis=1, keepdims=True)",
+        "    loss = -np.mean(np.log(P[np.arange(n), y]))",
+        "    dZ = P.copy()",
+        "    dZ[np.arange(n), y] -= 1",
+        "    W, b = W - 0.5 * X.T @ dZ / n, b - 0.5 * dZ.sum(axis=0) / n",
+        "    if epoch in (1, 10, 100):",
+        "        print(\"epoch\", epoch, \"loss\", round(float(loss), 4))",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import torch",
+        "# from torch import nn",
+        "# X = torch.tensor([[2.0, 0.5], [1.8, 0.2], [0.2, 2.0], [0.4, 1.6], [-1.5, -1.0], [-1.2, -1.6]])",
+        "# y = torch.tensor([0, 0, 1, 1, 2, 2])",
+        "# torch.manual_seed(0)",
+        "# model = nn.Linear(2, 3)                 # a seeded random start, not zeros",
+        "# opt = torch.optim.SGD(model.parameters(), lr=0.5)",
+        "# loss_fn = nn.CrossEntropyLoss()",
+        "# for epoch in range(100):",
+        "#     opt.zero_grad()",
+        "#     loss = loss_fn(model(X), y)",
+        "#     loss.backward()",
+        "#     opt.step()",
+        "# print((model(X).argmax(dim=1) == y).sum().item())   # 6"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "epoch 1 loss 1.0986",
+        "epoch 10 loss 0.1378",
+        "epoch 100 loss 0.0136"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Every step is five moves: forward, loss, zero_grad, backward, step; an epoch is one pass over the training data.",
+  "torch.optim.SGD(model.parameters(), lr) does w -= lr * w.grad for every parameter in opt.step().",
+  "nn.MSELoss for numbers; nn.CrossEntropyLoss for classes takes raw logits and class numbers, and does the softmax itself.",
+  "The loss must go down over the epochs; print it every few epochs to see that it does.",
+  "Never put softmax before nn.CrossEntropyLoss: the loss gets stuck higher and training crawls."
+ ],
+ "recap": [
+  "The same loop trains every model in this course: only the model, the loss and the data change.",
+  "Start the same way, train the same way, and numpy and PyTorch give the same numbers (2.005 and 0.986 for the line, 0.0136 for the leaves).",
+  "In practice you write the loop in numpy with the backward by hand; in Colab PyTorch does the backward and the step."
+ ]
+}

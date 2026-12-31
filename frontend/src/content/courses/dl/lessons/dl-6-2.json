@@ -1,0 +1,585 @@
+{
+ "id": "dl-6-2",
+ "course": "dl",
+ "chapter": 6,
+ "n": 2,
+ "title": "Flat prices with a neural network",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student trains a regression network on flat prices in numpy (standardised inputs and target, MSE, undoing the scaling), compares it honestly with linear regression and reads the PyTorch version.",
+ "words": [
+  {
+   "te": "రిగ్రెషన్",
+   "en": "regression",
+   "meaning": "Predicting a number, like a flat's price, instead of a class."
+  },
+  {
+   "te": "ప్రమాణీకరణ",
+   "en": "standardise",
+   "meaning": "Subtracting a column's mean and dividing by its standard deviation, so it has mean 0 and spread 1."
+  },
+  {
+   "te": "సగటు వర్గ దోషం",
+   "en": "mean squared error (MSE)",
+   "meaning": "The average of (prediction - true value) squared: the loss for numbers."
+  },
+  {
+   "te": "స్కేలింగ్ వెనక్కి",
+   "en": "undo the scaling",
+   "meaning": "Turning a scaled prediction back into lakh: prediction * std + mean, with the training rows' mean and std."
+  },
+  {
+   "te": "రేఖీయ రిగ్రెషన్",
+   "en": "linear regression",
+   "meaning": "The Machine learning course's straight-line model: a weight per column and a bias, no hidden layer."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Big numbers next to small ones",
+   "text": "ఫ్లాట్ ధరను అంచనా వేయడం ఒక సంఖ్యను అంచనా వేయడం: దీనిని రిగ్రెషన్ (regression) అంటారు. ఫైల్ flats.csv లో area_sqft వందల్లో, వేలల్లో ఉంటుంది; bedrooms 1 నుంచి 4 మాత్రమే. అలాగే ఇస్తే X @ W1 లో area మాత్రమే కనిపిస్తుంది, దాని gradient కూడా వందల రెట్లు పెద్దది. అందుకే ప్రతి column ను ప్రమాణీకరిస్తాం (standardise): (X - mean) / std. కోడ్ లో X.mean(axis=0), X.std(axis=0) ప్రతి column కు ఒక సంఖ్య ఇస్తాయి. తర్వాత ప్రతి column సగటు 0, విస్తరణ 1 అవుతుంది. చివరగా ధర (target) ను కూడా అలాగే స్కేల్ చేస్తాం.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "# the first five flats of flats.csv: area_sqft, bedrooms, age_years, and price_lakh",
+    "X = np.array([[660, 1, 3], [650, 1, 7], [1530, 3, 12], [1870, 3, 5], [1900, 3, 0]], dtype=float)",
+    "price = np.array([36.2, 49.1, 97.5, 119.0, 117.6])",
+    "mean, std = X.mean(axis=0), X.std(axis=0)",
+    "print(\"mean:\", np.round(mean, 1))",
+    "print(\"std: \", np.round(std, 1))",
+    "Xs = (X - mean) / std                 # every column: mean 0, std 1",
+    "print(\"first flat scaled:\", np.round(Xs[0], 2))",
+    "ps = (price - price.mean()) / price.std()",
+    "print(\"prices scaled:\", np.round(ps, 2))"
+   ],
+   "newLine": 8,
+   "answer": [
+    "mean: [1322.     2.2    5.4]",
+    "std:  [559.9   1.    4. ]",
+    "first flat scaled: [-1.18 -1.22 -0.6 ]",
+    "prices scaled: [-1.37 -1.    0.39  1.01  0.97]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "# the first five flats of flats.csv: area_sqft, bedrooms, age_years, and price_lakh",
+        "X = np.array([[660, 1, 3], [650, 1, 7], [1530, 3, 12], [1870, 3, 5], [1900, 3, 0]], dtype=float)",
+        "price = np.array([36.2, 49.1, 97.5, 119.0, 117.6])",
+        "mean, std = X.mean(axis=0), X.std(axis=0)",
+        "print(\"mean:\", np.round(mean, 1))",
+        "print(\"std: \", np.round(std, 1))",
+        "Xs = (X - mean) / std                 # every column: mean 0, std 1",
+        "print(\"first flat scaled:\", np.round(Xs[0], 2))",
+        "ps = (price - price.mean()) / price.std()",
+        "print(\"prices scaled:\", np.round(ps, 2))"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "mean: [1322.     2.2    5.4]",
+        "std:  [559.9   1.    4. ]",
+        "first flat scaled: [-1.18 -1.22 -0.6 ]",
+        "prices scaled: [-1.37 -1.    0.39  1.01  0.97]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "A network that gives one number",
+   "text": "ధర కోసం network చివర ఒకే neuron ఉంటుంది, softmax ఉండదు: దాని output నేరుగా స్కేల్ చేసిన ధర. ఇక్కడ 3 inputs, 8 hidden neurons (ReLU), 1 output. కోడ్ లో H shape (5, 8), తర్వాత (H @ W2 + b2)[:, 0] ప్రతి flat కు ఒక సంఖ్య ఇస్తుంది. నష్టం కోసం 3.3 లోని సగటు వర్గ దోషం (MSE) వాడతాం: (p - ps) ** 2 సగటు. ఇంకా train చేయలేదు, కాబట్టి అంచనాలు యాదృచ్ఛికం, MSE పెద్దది. చివరగా weights లెక్క: 3 x 8 + 8 = 32, 8 x 1 + 1 = 9, మొత్తం 41.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "X = np.array([[660, 1, 3], [650, 1, 7], [1530, 3, 12], [1870, 3, 5], [1900, 3, 0]], dtype=float)",
+    "price = np.array([36.2, 49.1, 97.5, 119.0, 117.6])",
+    "Xs = (X - X.mean(axis=0)) / X.std(axis=0)",
+    "ps = (price - price.mean()) / price.std()",
+    "rng = np.random.default_rng(1)",
+    "W1, b1 = rng.normal(0, 0.5, (3, 8)), np.zeros(8)",
+    "W2, b2 = rng.normal(0, 0.5, (8, 1)), np.zeros(1)",
+    "H = np.maximum(0, Xs @ W1 + b1)       # (5, 8)",
+    "p = (H @ W2 + b2)[:, 0]               # (5,): one number per flat, no softmax",
+    "print(\"shapes:\", H.shape, p.shape)",
+    "print(\"predictions (scaled):\", np.round(p, 2))",
+    "print(\"mse:\", round(float(((p - ps) ** 2).mean()), 3))",
+    "print(\"weights:\", 3 * 8 + 8 + 8 * 1 + 1)"
+   ],
+   "newLine": 10,
+   "answer": [
+    "shapes: (5, 8) (5,)",
+    "predictions (scaled): [ 0.13  0.84 -0.21 -1.19 -1.11]",
+    "mse: 3.037",
+    "weights: 41"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "X = np.array([[660, 1, 3], [650, 1, 7], [1530, 3, 12], [1870, 3, 5], [1900, 3, 0]], dtype=float)",
+        "price = np.array([36.2, 49.1, 97.5, 119.0, 117.6])",
+        "Xs = (X - X.mean(axis=0)) / X.std(axis=0)",
+        "ps = (price - price.mean()) / price.std()",
+        "rng = np.random.default_rng(1)",
+        "W1, b1 = rng.normal(0, 0.5, (3, 8)), np.zeros(8)",
+        "W2, b2 = rng.normal(0, 0.5, (8, 1)), np.zeros(1)",
+        "H = np.maximum(0, Xs @ W1 + b1)       # (5, 8)",
+        "p = (H @ W2 + b2)[:, 0]               # (5,): one number per flat, no softmax",
+        "print(\"shapes:\", H.shape, p.shape)",
+        "print(\"predictions (scaled):\", np.round(p, 2))",
+        "print(\"mse:\", round(float(((p - ps) ** 2).mean()), 3))",
+        "print(\"weights:\", 3 * 8 + 8 + 8 * 1 + 1)"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "shapes: (5, 8) (5,)",
+        "predictions (scaled): [ 0.13  0.84 -0.21 -1.19 -1.11]",
+        "mse: 3.037",
+        "weights: 41"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Train it, then read the price in lakh",
+   "text": "ఇప్పుడు flats.csv పద్ధతిలోనే 200 made-up flats తయారు చేసి, మొదటి 160 train కు, చివరి 40 test కు ఉంచుదాం. ముఖ్యం: mean, std train వరుసల నుంచే తీస్తాం, test కూ అవే వాడతాం. ప్రతి epoch లో forward, తర్వాత MSE gradient d = 2 (p - t) / n, అక్కడి నుంచి 4.3 లాగే backprop. ఫలితం: MSE 1.5259 నుంచి 0.0362 కి పడింది. చివరగా స్కేలింగ్ ను వెనక్కి తిప్పుతాం (undo): pred * ys + ym తో ధర మళ్లీ లక్షల్లో వస్తుంది. ఫలితంగా test లో RMSE 5.58 లక్షలు; 1200 sqft, 2 bedrooms, 5 ఏళ్ల flat కు అంచనా 70.8 లక్షలు.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "rng = np.random.default_rng(0)                    # 200 made-up flats, the flats.csv recipe",
+    "area = rng.integers(55, 201, 200) * 10",
+    "beds = np.clip(np.round(area / 520 + rng.uniform(-0.4, 0.4, 200)), 1, 4)",
+    "age = rng.integers(0, 26, 200)",
+    "price = 0.055 * area + 4 * beds - 0.5 * age + rng.choice([8, 5, 0, -3], 200) + rng.normal(0, 4, 200)",
+    "X = np.column_stack([area, beds, age]).astype(float)",
+    "xm, xs, ym, ys = X[:160].mean(axis=0), X[:160].std(axis=0), price[:160].mean(), price[:160].std()",
+    "A, t = (X[:160] - xm) / xs, (price[:160] - ym) / ys     # scaled training rows",
+    "g = np.random.default_rng(1)",
+    "W1, b1, W2, b2 = g.normal(0, 0.5, (3, 16)), np.zeros(16), g.normal(0, 0.5, (16, 1)), np.zeros(1)",
+    "for epoch in range(1, 501):",
+    "    H = np.maximum(0, A @ W1 + b1)",
+    "    p = (H @ W2 + b2)[:, 0]",
+    "    if epoch in (1, 100, 500):",
+    "        print(\"epoch\", epoch, \"mse\", round(float(((p - t) ** 2).mean()), 4))",
+    "    d = (2 * (p - t) / len(t))[:, None]",
+    "    dH = d @ W2.T * (H > 0)",
+    "    W2 -= 0.1 * H.T @ d; b2 -= 0.1 * d.sum(axis=0); W1 -= 0.1 * A.T @ dH; b1 -= 0.1 * dH.sum(axis=0)",
+    "def predict_lakh(rows):",
+    "    B = (rows - xm) / xs                                     # scale with the TRAIN mean and std",
+    "    return (np.maximum(0, B @ W1 + b1) @ W2 + b2)[:, 0] * ys + ym   # undo the target scaling",
+    "rmse = np.sqrt(((predict_lakh(X[160:]) - price[160:]) ** 2).mean())",
+    "print(\"test rmse:\", round(float(rmse), 2), \"lakh\")",
+    "print(\"1200 sqft, 2 bed, 5 years:\", round(float(predict_lakh(np.array([[1200.0, 2, 5]]))[0]), 1), \"lakh\")"
+   ],
+   "newLine": 22,
+   "answer": [
+    "epoch 1 mse 1.5259",
+    "epoch 100 mse 0.0392",
+    "epoch 500 mse 0.0362",
+    "test rmse: 5.58 lakh",
+    "1200 sqft, 2 bed, 5 years: 70.8 lakh"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "rng = np.random.default_rng(0)                    # 200 made-up flats, the flats.csv recipe",
+        "area = rng.integers(55, 201, 200) * 10",
+        "beds = np.clip(np.round(area / 520 + rng.uniform(-0.4, 0.4, 200)), 1, 4)",
+        "age = rng.integers(0, 26, 200)",
+        "price = 0.055 * area + 4 * beds - 0.5 * age + rng.choice([8, 5, 0, -3], 200) + rng.normal(0, 4, 200)",
+        "X = np.column_stack([area, beds, age]).astype(float)",
+        "xm, xs, ym, ys = X[:160].mean(axis=0), X[:160].std(axis=0), price[:160].mean(), price[:160].std()",
+        "A, t = (X[:160] - xm) / xs, (price[:160] - ym) / ys     # scaled training rows",
+        "g = np.random.default_rng(1)",
+        "W1, b1, W2, b2 = g.normal(0, 0.5, (3, 16)), np.zeros(16), g.normal(0, 0.5, (16, 1)), np.zeros(1)",
+        "for epoch in range(1, 501):",
+        "    H = np.maximum(0, A @ W1 + b1)",
+        "    p = (H @ W2 + b2)[:, 0]",
+        "    if epoch in (1, 100, 500):",
+        "        print(\"epoch\", epoch, \"mse\", round(float(((p - t) ** 2).mean()), 4))",
+        "    d = (2 * (p - t) / len(t))[:, None]",
+        "    dH = d @ W2.T * (H > 0)",
+        "    W2 -= 0.1 * H.T @ d; b2 -= 0.1 * d.sum(axis=0); W1 -= 0.1 * A.T @ dH; b1 -= 0.1 * dH.sum(axis=0)",
+        "def predict_lakh(rows):",
+        "    B = (rows - xm) / xs                                     # scale with the TRAIN mean and std",
+        "    return (np.maximum(0, B @ W1 + b1) @ W2 + b2)[:, 0] * ys + ym   # undo the target scaling",
+        "rmse = np.sqrt(((predict_lakh(X[160:]) - price[160:]) ** 2).mean())",
+        "print(\"test rmse:\", round(float(rmse), 2), \"lakh\")",
+        "print(\"1200 sqft, 2 bed, 5 years:\", round(float(predict_lakh(np.array([[1200.0, 2, 5]]))[0]), 1), \"lakh\")"
+       ],
+       "cur": 22
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "epoch 1 mse 1.5259",
+        "epoch 100 mse 0.0392",
+        "epoch 500 mse 0.0362",
+        "test rmse: 5.58 lakh",
+        "1200 sqft, 2 bed, 5 years: 70.8 lakh"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Network or a straight line?",
+   "text": "ఇప్పుడు మీరు ఊహించండి. అవే 200 flats మీద మన network ను, ML course లోని రేఖీయ రిగ్రెషన్ (linear regression) తో పోల్చుదాం. కోడ్ లో train_net పైన చేసిన training నే function గా చేసింది; LinearRegression అసలు సంఖ్యల మీదే fit అవుతుంది. రెండింటికీ test RMSE లక్షల్లో వస్తుంది. సంఖ్యలు చూసే ముందు ఊహించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.linear_model import LinearRegression",
+    "",
+    "rng = np.random.default_rng(0)                    # 200 made-up flats, the flats.csv recipe",
+    "area = rng.integers(55, 201, 200) * 10",
+    "beds = np.clip(np.round(area / 520 + rng.uniform(-0.4, 0.4, 200)), 1, 4)",
+    "age = rng.integers(0, 26, 200)",
+    "price = 0.055 * area + 4 * beds - 0.5 * age + rng.choice([8, 5, 0, -3], 200) + rng.normal(0, 4, 200)",
+    "X = np.column_stack([area, beds, age]).astype(float)",
+    "xm, xs, ym, ys = X[:160].mean(axis=0), X[:160].std(axis=0), price[:160].mean(), price[:160].std()",
+    "def train_net(A, t, h=16, lr=0.1, epochs=500):",
+    "    g = np.random.default_rng(1)",
+    "    W1, b1, W2, b2 = g.normal(0, 0.5, (3, h)), np.zeros(h), g.normal(0, 0.5, (h, 1)), np.zeros(1)",
+    "    for epoch in range(epochs):",
+    "        H = np.maximum(0, A @ W1 + b1)",
+    "        d = (2 * ((H @ W2 + b2)[:, 0] - t) / len(t))[:, None]",
+    "        dH = d @ W2.T * (H > 0)",
+    "        W2 -= lr * H.T @ d; b2 -= lr * d.sum(axis=0); W1 -= lr * A.T @ dH; b1 -= lr * dH.sum(axis=0)",
+    "    return lambda B: (np.maximum(0, B @ W1 + b1) @ W2 + b2)[:, 0]",
+    "net = train_net((X[:160] - xm) / xs, (price[:160] - ym) / ys)",
+    "pred_net = net((X[160:] - xm) / xs) * ys + ym",
+    "pred_lin = LinearRegression().fit(X[:160], price[:160]).predict(X[160:])",
+    "for name, pr in [(\"network\", pred_net), (\"linear\", pred_lin)]:",
+    "    print(name, \"test rmse:\", round(float(np.sqrt(((pr - price[160:]) ** 2).mean())), 2))"
+   ],
+   "newLine": 21,
+   "answer": [
+    "network test rmse: 5.58",
+    "linear test rmse: 5.3"
+   ],
+   "guess": {
+    "question": "Which one has the smaller test error on these flats?",
+    "options": [
+     "The network, always: it is deep learning",
+     "Linear regression, a little",
+     "Both exactly the same",
+     "Neither works on prices"
+    ],
+    "answer": 1,
+    "explain": "Linear regression gets 5.3 lakh and the network 5.58 lakh. These prices are made by a straight-line rule plus noise, so the network has nothing extra to find; on small tables plain ML is often enough."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.linear_model import LinearRegression",
+        "",
+        "rng = np.random.default_rng(0)                    # 200 made-up flats, the flats.csv recipe",
+        "area = rng.integers(55, 201, 200) * 10",
+        "beds = np.clip(np.round(area / 520 + rng.uniform(-0.4, 0.4, 200)), 1, 4)",
+        "age = rng.integers(0, 26, 200)",
+        "price = 0.055 * area + 4 * beds - 0.5 * age + rng.choice([8, 5, 0, -3], 200) + rng.normal(0, 4, 200)",
+        "X = np.column_stack([area, beds, age]).astype(float)",
+        "xm, xs, ym, ys = X[:160].mean(axis=0), X[:160].std(axis=0), price[:160].mean(), price[:160].std()",
+        "def train_net(A, t, h=16, lr=0.1, epochs=500):",
+        "    g = np.random.default_rng(1)",
+        "    W1, b1, W2, b2 = g.normal(0, 0.5, (3, h)), np.zeros(h), g.normal(0, 0.5, (h, 1)), np.zeros(1)",
+        "    for epoch in range(epochs):",
+        "        H = np.maximum(0, A @ W1 + b1)",
+        "        d = (2 * ((H @ W2 + b2)[:, 0] - t) / len(t))[:, None]",
+        "        dH = d @ W2.T * (H > 0)",
+        "        W2 -= lr * H.T @ d; b2 -= lr * d.sum(axis=0); W1 -= lr * A.T @ dH; b1 -= lr * dH.sum(axis=0)",
+        "    return lambda B: (np.maximum(0, B @ W1 + b1) @ W2 + b2)[:, 0]",
+        "net = train_net((X[:160] - xm) / xs, (price[:160] - ym) / ys)",
+        "pred_net = net((X[160:] - xm) / xs) * ys + ym",
+        "pred_lin = LinearRegression().fit(X[:160], price[:160]).predict(X[160:])",
+        "for name, pr in [(\"network\", pred_net), (\"linear\", pred_lin)]:",
+        "    print(name, \"test rmse:\", round(float(np.sqrt(((pr - price[160:]) ** 2).mean())), 2))"
+       ],
+       "cur": 21
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.linear_model import LinearRegression",
+        "",
+        "rng = np.random.default_rng(0)                    # 200 made-up flats, the flats.csv recipe",
+        "area = rng.integers(55, 201, 200) * 10",
+        "beds = np.clip(np.round(area / 520 + rng.uniform(-0.4, 0.4, 200)), 1, 4)",
+        "age = rng.integers(0, 26, 200)",
+        "price = 0.055 * area + 4 * beds - 0.5 * age + rng.choice([8, 5, 0, -3], 200) + rng.normal(0, 4, 200)",
+        "X = np.column_stack([area, beds, age]).astype(float)",
+        "xm, xs, ym, ys = X[:160].mean(axis=0), X[:160].std(axis=0), price[:160].mean(), price[:160].std()",
+        "def train_net(A, t, h=16, lr=0.1, epochs=500):",
+        "    g = np.random.default_rng(1)",
+        "    W1, b1, W2, b2 = g.normal(0, 0.5, (3, h)), np.zeros(h), g.normal(0, 0.5, (h, 1)), np.zeros(1)",
+        "    for epoch in range(epochs):",
+        "        H = np.maximum(0, A @ W1 + b1)",
+        "        d = (2 * ((H @ W2 + b2)[:, 0] - t) / len(t))[:, None]",
+        "        dH = d @ W2.T * (H > 0)",
+        "        W2 -= lr * H.T @ d; b2 -= lr * d.sum(axis=0); W1 -= lr * A.T @ dH; b1 -= lr * dH.sum(axis=0)",
+        "    return lambda B: (np.maximum(0, B @ W1 + b1) @ W2 + b2)[:, 0]",
+        "net = train_net((X[:160] - xm) / xs, (price[:160] - ym) / ys)",
+        "pred_net = net((X[160:] - xm) / xs) * ys + ym",
+        "pred_lin = LinearRegression().fit(X[:160], price[:160]).predict(X[160:])",
+        "for name, pr in [(\"network\", pred_net), (\"linear\", pred_lin)]:",
+        "    print(name, \"test rmse:\", round(float(np.sqrt(((pr - price[160:]) ** 2).mean())), 2))"
+       ],
+       "cur": 21
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "network test rmse: 5.58",
+        "linear test rmse: 5.3"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: a price of 0.35 lakh",
+   "text": "చాలామంది చేసే తప్పు: network output ను నేరుగా ధరగా చదవడం. మన network నేర్చుకున్నది స్కేల్ చేసిన ధర, అంటే సగటు నుంచి ఎన్ని std దూరమో. ఉదాహరణకు output 0.35 అంటే 0.35 లక్షలు కాదు; సగటు కంటే 0.35 std ఎక్కువ. కోడ్ లో ym, ys పైన ఉన్న ఐదు flats ధరల నుంచి వచ్చాయి, out ఉదాహరణకు రాసిన outputs. సరిచేయడం: out * ys + ym. ఈ తప్పుకు error message రాదు, ధరలు మాత్రం అసంబద్ధంగా ఉంటాయి. అలాగే ym, ys లను train వరుసల నుంచే తీయండి, వాటిని model తో పాటు దాచుకోండి (6.3).",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "price = np.array([36.2, 49.1, 97.5, 119.0, 117.6])     # the five flats' prices (train rows)",
+    "ym, ys = price.mean(), price.std()",
+    "out = np.array([0.35, -1.2])                           # an example: two network outputs",
+    "print(\"wrong:\", \" \".join(f\"{v:.2f}\" for v in out), \"lakh\")",
+    "print(\"right:\", \" \".join(f\"{v:.2f}\" for v in out * ys + ym), \"lakh\")",
+    "print(\"ym:\", round(float(ym), 2), \"ys:\", round(float(ys), 2))"
+   ],
+   "newLine": 6,
+   "answer": [
+    "wrong: 0.35 -1.20 lakh",
+    "right: 96.04 42.18 lakh",
+    "ym: 83.88 ys: 34.75"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "price = np.array([36.2, 49.1, 97.5, 119.0, 117.6])     # the five flats' prices (train rows)",
+        "ym, ys = price.mean(), price.std()",
+        "out = np.array([0.35, -1.2])                           # an example: two network outputs",
+        "print(\"wrong:\", \" \".join(f\"{v:.2f}\" for v in out), \"lakh\")",
+        "print(\"right:\", \" \".join(f\"{v:.2f}\" for v in out * ys + ym), \"lakh\")",
+        "print(\"ym:\", round(float(ym), 2), \"ys:\", round(float(ys), 2))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "wrong: 0.35 -1.20 lakh",
+        "right: 96.04 42.18 lakh",
+        "ym: 83.88 ys: 34.75"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "A regression network",
+   "text": "ఇదే రిగ్రెషన్ network (regression network): స్కేల్ చేసిన inputs, ఒక hidden layer, ఒకే output, MSE loss, చివర స్కేలింగ్ వెనక్కి. కోడ్ లోని price_of function ఆ చివరి అడుగును చూపిస్తుంది. అదే పనిని PyTorch లో nn.Linear(16, 1) చివర పెట్టి, nn.MSELoss తో చేస్తాం; nn.Linear(3, 1) ఒక్కటే అంటే రేఖీయ రిగ్రెషన్. కింది comment లైన్లు browser లో నడవవు: Google Colab లో ప్రయత్నించండి. ఈ కోడ్ ను మేము నడిపినప్పుడు (torch 2.16, CPU) test RMSE network కు 5.86, linear కు 5.3 లక్షలు వచ్చాయి: ఇక్కడా linear కొంచెం మెరుగు. చిన్న tables కు ML సరిపోతుంది (0.2); network బలం బొమ్మలు, మాటలు వంటి data లో కనిపిస్తుంది.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def price_of(scaled_out, ym, ys):",
+    "    return scaled_out * ys + ym           # back to lakh",
+    "",
+    "print(\"weights of 3 to 16 to 1:\", 3 * 16 + 16 + 16 + 1)",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import numpy as np",
+    "# import torch",
+    "# import torch.nn as nn",
+    "# rng = np.random.default_rng(0)",
+    "# area = rng.integers(55, 201, 200) * 10",
+    "# beds = np.clip(np.round(area / 520 + rng.uniform(-0.4, 0.4, 200)), 1, 4)",
+    "# age = rng.integers(0, 26, 200)",
+    "# price = 0.055 * area + 4 * beds - 0.5 * age + rng.choice([8, 5, 0, -3], 200) + rng.normal(0, 4, 200)",
+    "# X = torch.tensor(np.column_stack([area, beds, age]), dtype=torch.float32)",
+    "# y = torch.tensor(price, dtype=torch.float32).unsqueeze(1)          # (200, 1)",
+    "# xm, xs = X[:160].mean(0), X[:160].std(0, correction=0)",
+    "# ym, ys = y[:160].mean(), y[:160].std(correction=0)",
+    "# Xs, ysc = (X - xm) / xs, (y - ym) / ys",
+    "# def fit(model):",
+    "#     opt = torch.optim.SGD(model.parameters(), lr=0.1)",
+    "#     for epoch in range(500):",
+    "#         loss = nn.MSELoss()(model(Xs[:160]), ysc[:160])",
+    "#         opt.zero_grad(); loss.backward(); opt.step()",
+    "#     with torch.no_grad():",
+    "#         pred = model(Xs[160:]) * ys + ym                         # back to lakh",
+    "#     return round(((pred - y[160:]) ** 2).mean().sqrt().item(), 2)",
+    "# torch.manual_seed(0)",
+    "# print(fit(nn.Sequential(nn.Linear(3, 16), nn.ReLU(), nn.Linear(16, 1))))   # 5.86",
+    "# print(fit(nn.Linear(3, 1)))                                                 # 5.3"
+   ],
+   "newLine": 3,
+   "answer": [
+    "weights of 3 to 16 to 1: 81"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def price_of(scaled_out, ym, ys):",
+        "    return scaled_out * ys + ym           # back to lakh",
+        "",
+        "print(\"weights of 3 to 16 to 1:\", 3 * 16 + 16 + 16 + 1)",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import numpy as np",
+        "# import torch",
+        "# import torch.nn as nn",
+        "# rng = np.random.default_rng(0)",
+        "# area = rng.integers(55, 201, 200) * 10",
+        "# beds = np.clip(np.round(area / 520 + rng.uniform(-0.4, 0.4, 200)), 1, 4)",
+        "# age = rng.integers(0, 26, 200)",
+        "# price = 0.055 * area + 4 * beds - 0.5 * age + rng.choice([8, 5, 0, -3], 200) + rng.normal(0, 4, 200)",
+        "# X = torch.tensor(np.column_stack([area, beds, age]), dtype=torch.float32)",
+        "# y = torch.tensor(price, dtype=torch.float32).unsqueeze(1)          # (200, 1)",
+        "# xm, xs = X[:160].mean(0), X[:160].std(0, correction=0)",
+        "# ym, ys = y[:160].mean(), y[:160].std(correction=0)",
+        "# Xs, ysc = (X - xm) / xs, (y - ym) / ys",
+        "# def fit(model):",
+        "#     opt = torch.optim.SGD(model.parameters(), lr=0.1)",
+        "#     for epoch in range(500):",
+        "#         loss = nn.MSELoss()(model(Xs[:160]), ysc[:160])",
+        "#         opt.zero_grad(); loss.backward(); opt.step()",
+        "#     with torch.no_grad():",
+        "#         pred = model(Xs[160:]) * ys + ym                         # back to lakh",
+        "#     return round(((pred - y[160:]) ** 2).mean().sqrt().item(), 2)",
+        "# torch.manual_seed(0)",
+        "# print(fit(nn.Sequential(nn.Linear(3, 16), nn.ReLU(), nn.Linear(16, 1))))   # 5.86",
+        "# print(fit(nn.Linear(3, 1)))                                                 # 5.3"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "weights of 3 to 16 to 1: 81"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Regression: the last layer is one neuron with no softmax; the loss is the mean squared error.",
+  "Standardise every input column and the target with the TRAIN rows' mean and std: (x - mean) / std.",
+  "The MSE gradient is d = 2 * (p - t) / n; backprop then goes as in 4.3.",
+  "A scaled prediction is not a price: undo it with prediction * std + mean to get lakh.",
+  "Compare with linear regression: on these flats the straight line is a little better, because the prices follow a straight-line rule."
+ ],
+ "recap": [
+  "Scale inputs and target, train with MSE, undo the scaling, report the error in lakh on test flats.",
+  "Always put a simple baseline (linear regression) next to the network, and say which one wins.",
+  "In PyTorch: nn.Sequential(nn.Linear(3, 16), nn.ReLU(), nn.Linear(16, 1)) with nn.MSELoss; try it in Google Colab."
+ ]
+}

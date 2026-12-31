@@ -1,0 +1,534 @@
+{
+ "id": "dl-8-2",
+ "course": "dl",
+ "chapter": 8,
+ "n": 2,
+ "title": "Dropout",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student applies dropout by hand in numpy: a seeded random mask, inverted scaling by 1 / keep, the same mask in the backward pass, and dropout off in eval; reads nn.Dropout.",
+ "words": [
+  {
+   "te": "డ్రాపౌట్",
+   "en": "dropout",
+   "meaning": "During training, switch off a random part of a layer's units at every step, so no unit can rely on one other unit."
+  },
+  {
+   "te": "డ్రాపౌట్ మాస్క్",
+   "en": "dropout mask",
+   "meaning": "An array of 0s and 1s, drawn at random each step: 1 keeps a unit, 0 drops it."
+  },
+  {
+   "te": "ఉంచే సంభావ్యత",
+   "en": "keep probability",
+   "meaning": "The chance that a unit is kept, keep. PyTorch's p is the drop rate, so keep = 1 - p."
+  },
+  {
+   "te": "తలకిందుల డ్రాపౌట్",
+   "en": "inverted dropout",
+   "meaning": "Kept units are divided by keep during training, so the average stays the same and eval needs no change."
+  },
+  {
+   "te": "మూల్యాంకన దశ",
+   "en": "eval mode",
+   "meaning": "Prediction time: dropout is off and every unit is used; model.eval() in PyTorch."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Switch off some units at random",
+   "text": "శిక్షణలో ప్రతి అడుగుకు కొన్ని hidden units ను యాదృచ్ఛికంగా ఆపేయడమే డ్రాపౌట్ (dropout). ఒక cricket జట్టు రోజూ కొంతమంది ఆటగాళ్లు లేకుండా practice చేస్తే, ఎవరూ ఒక్కరి మీదే ఆధారపడరు: network కూడా అంతే. లైన్ వారీగా: h ఒక hidden layer యొక్క 6 outputs; rng కి seed (0) ఉంది కాబట్టి run మళ్లీ అదే; rng.random(6) 0 నుంచి 1 మధ్య 6 సంఖ్యలు ఇస్తుంది; ఒక unit సంఖ్య keep = 0.5 కంటే తక్కువైతే అది ఉంటుంది: ఇదే ఉంచే సంభావ్యత (keep probability). ఆ 0/1 array డ్రాపౌట్ మాస్క్ (dropout mask); h * mask ఆపిన units ను సున్నా చేస్తుంది. ఇక్కడ మాస్క్ [0 1 1 1 0 0], కాబట్టి 6 లో 3 units ఉన్నాయి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "h = np.array([2.0, 0.5, 1.5, 3.0, 1.0, 2.5])   # one row of hidden outputs",
+    "rng = np.random.default_rng(0)",
+    "keep = 0.5",
+    "mask = rng.random(6) < keep                     # True = keep this unit",
+    "print(\"mask:\", mask.astype(int))",
+    "print(\"kept:\", int(mask.sum()), \"of\", len(h))",
+    "print(\"h * mask:\", h * mask)"
+   ],
+   "newLine": 5,
+   "answer": [
+    "mask: [0 1 1 1 0 0]",
+    "kept: 3 of 6",
+    "h * mask: [0.  0.5 1.5 3.  0.  0. ]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "h = np.array([2.0, 0.5, 1.5, 3.0, 1.0, 2.5])   # one row of hidden outputs",
+        "rng = np.random.default_rng(0)",
+        "keep = 0.5",
+        "mask = rng.random(6) < keep                     # True = keep this unit",
+        "print(\"mask:\", mask.astype(int))",
+        "print(\"kept:\", int(mask.sum()), \"of\", len(h))",
+        "print(\"h * mask:\", h * mask)"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "mask: [0 1 1 1 0 0]",
+        "kept: 3 of 6",
+        "h * mask: [0.  0.5 1.5 3.  0.  0. ]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Scale by 1 / keep: inverted dropout",
+   "text": "యూనిట్లను ఆపేస్తే తర్వాతి layer కు వచ్చే మొత్తం తగ్గిపోతుంది; అందుకే మిగిలిన వాటిని 1 / keep తో పెంచుతాం: ఇదే తలకిందుల డ్రాపౌట్ (inverted dropout). లైన్ వారీగా: rng నుంచి ఒక మాస్క్; h * mask ఒక్కటే అయితే మొత్తం చిన్నది (10.5 కి బదులు 5.0); keep తో భాగిస్తే keep = 0.5 వద్ద ఉన్న ప్రతి unit రెండు రెట్లు అవుతుంది (మొత్తం 10.0). తర్వాత loop 2,000 మాస్కులు ప్రయత్నిస్తుంది: సగటున scaled output దాదాపు h లాగే ఉంటుంది ([1.93 0.5 1.51 3.01 1.02 2.54]). కాబట్టి అంచనా సమయంలో network h ను ఉన్నదున్నట్టే వాడవచ్చు, dropout, scaling లేకుండా.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "h = np.array([2.0, 0.5, 1.5, 3.0, 1.0, 2.5])",
+    "rng = np.random.default_rng(0)",
+    "keep = 0.5",
+    "mask = rng.random(6) < keep",
+    "print(\"sum of h:\", h.sum())",
+    "print(\"dropped, not scaled:\", (h * mask).sum())",
+    "print(\"dropped and scaled:\", (h * mask / keep).sum())",
+    "total = np.zeros(6)",
+    "for _ in range(2000):",
+    "    total += h * (rng.random(6) < keep) / keep",
+    "print(\"average of 2000 masks:\", np.round(total / 2000, 2))"
+   ],
+   "newLine": 8,
+   "answer": [
+    "sum of h: 10.5",
+    "dropped, not scaled: 5.0",
+    "dropped and scaled: 10.0",
+    "average of 2000 masks: [1.93 0.5  1.51 3.01 1.02 2.54]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "h = np.array([2.0, 0.5, 1.5, 3.0, 1.0, 2.5])",
+        "rng = np.random.default_rng(0)",
+        "keep = 0.5",
+        "mask = rng.random(6) < keep",
+        "print(\"sum of h:\", h.sum())",
+        "print(\"dropped, not scaled:\", (h * mask).sum())",
+        "print(\"dropped and scaled:\", (h * mask / keep).sum())",
+        "total = np.zeros(6)",
+        "for _ in range(2000):",
+        "    total += h * (rng.random(6) < keep) / keep",
+        "print(\"average of 2000 masks:\", np.round(total / 2000, 2))"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "sum of h: 10.5",
+        "dropped, not scaled: 5.0",
+        "dropped and scaled: 10.0",
+        "average of 2000 masks: [1.93 0.5  1.51 3.01 1.02 2.54]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Dropout in a forward pass: train and eval",
+   "text": "శిక్షణ (train) సమయంలో మాత్రమే డ్రాపౌట్; అంచనా (eval) సమయంలో అది ఆఫ్. లైన్ వారీగా: function ఒక train flag తీసుకుంటుంది; eval లో h ను మార్చకుండా ఇస్తుంది. చిన్న network లో 3 inputs, 4 hidden ReLU units (2.3), 1 output (3.2), made-up బరువులతో. శిక్షణ mode లో రెండు forward passes రెండు మాస్కులు వాడి రెండు వేర్వేరు outputs ఇస్తాయి (0.0, 4.6); eval mode లో ప్రతిసారీ అదే output (2.3). భారతదేశంలో: shopping site review model, పంట ఫోటో model dropout తో train అవుతాయి, కానీ రైతుకు జవాబిచ్చే app eval mode వాడుతుంది, కాబట్టి అదే ఫోటోకు ఎప్పుడూ అదే జవాబు.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def dropout(h, keep, train, rng):",
+    "    if not train:",
+    "        return h",
+    "    mask = rng.random(h.shape) < keep",
+    "    return h * mask / keep",
+    "",
+    "x = np.array([1.0, 2.0, 0.5])",
+    "W1 = np.array([[0.5, -0.2, 0.3, 0.8], [0.1, 0.4, -0.5, 0.2], [0.7, 0.3, 0.6, -0.4]])",
+    "w2 = np.array([1.0, -1.0, 0.5, 2.0])",
+    "rng = np.random.default_rng(1)",
+    "h = np.maximum(0, x @ W1)                  # hidden layer, ReLU",
+    "for run in [1, 2]:",
+    "    print(\"train run\", run, round(float(dropout(h, 0.5, True, rng) @ w2), 3))",
+    "for run in [1, 2]:",
+    "    print(\"eval run\", run, round(float(dropout(h, 0.5, False, rng) @ w2), 3))"
+   ],
+   "newLine": 3,
+   "answer": [
+    "train run 1 0.0",
+    "train run 2 4.6",
+    "eval run 1 2.3",
+    "eval run 2 2.3"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def dropout(h, keep, train, rng):",
+        "    if not train:",
+        "        return h",
+        "    mask = rng.random(h.shape) < keep",
+        "    return h * mask / keep",
+        "",
+        "x = np.array([1.0, 2.0, 0.5])",
+        "W1 = np.array([[0.5, -0.2, 0.3, 0.8], [0.1, 0.4, -0.5, 0.2], [0.7, 0.3, 0.6, -0.4]])",
+        "w2 = np.array([1.0, -1.0, 0.5, 2.0])",
+        "rng = np.random.default_rng(1)",
+        "h = np.maximum(0, x @ W1)                  # hidden layer, ReLU",
+        "for run in [1, 2]:",
+        "    print(\"train run\", run, round(float(dropout(h, 0.5, True, rng) @ w2), 3))",
+        "for run in [1, 2]:",
+        "    print(\"eval run\", run, round(float(dropout(h, 0.5, False, rng) @ w2), 3))"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "train run 1 0.0",
+        "train run 2 4.6",
+        "eval run 1 2.3",
+        "eval run 2 2.3"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Backward: gradients flow only through kept units",
+   "text": "వెనుకకు (backward) కూడా అదే మాస్క్ వాడతాం. డ్రాపౌట్ అంటే out = h * mask / keep, కాబట్టి దాని స్థానిక వాలు (1.4) mask / keep: ఉన్న unit కి 1 / keep, ఆపిన unit కి 0. లైన్ వారీగా: g తర్వాతి layer నుంచి వెనక్కి వచ్చే gradient (4.2); dh = g * mask / keep. ఆపిన unit కి 0 వస్తుంది, కాబట్టి ఈ అడుగులో దాని బరువులు మారవు. ప్రతి అడుగు వేరే సన్నని network కు శిక్షణ ఇస్తుంది, అవన్నీ ఒకే బరువులను పంచుకుంటాయి: అందుకే dropout చాలా networks సగటులా పనిచేస్తుంది.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "keep = 0.8",
+    "h = np.array([1.0, 2.0, 0.0, 4.0, 3.0])",
+    "mask = np.array([1, 0, 1, 1, 0])      # this step's mask",
+    "out = h * mask / keep",
+    "g = np.array([0.5, 1.0, 2.0, -0.25, 1.0])   # gradient from the next layer",
+    "dh = g * mask / keep",
+    "print(\"forward:\", out)",
+    "print(\"backward:\", dh)"
+   ],
+   "newLine": 7,
+   "answer": [
+    "forward: [1.25 0.   0.   5.   0.  ]",
+    "backward: [ 0.625   0.      2.5    -0.3125  0.    ]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "keep = 0.8",
+        "h = np.array([1.0, 2.0, 0.0, 4.0, 3.0])",
+        "mask = np.array([1, 0, 1, 1, 0])      # this step's mask",
+        "out = h * mask / keep",
+        "g = np.array([0.5, 1.0, 2.0, -0.25, 1.0])   # gradient from the next layer",
+        "dh = g * mask / keep",
+        "print(\"forward:\", out)",
+        "print(\"backward:\", dh)"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "forward: [1.25 0.   0.   5.   0.  ]",
+        "backward: [ 0.625   0.      2.5    -0.3125  0.    ]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "How big does a kept unit get?",
+   "text": "ఇప్పుడు మీరు ఊహించండి. ప్రతి unit 5.0, keep = 0.8 (PyTorch లో p = 0.2). తలకిందుల డ్రాపౌట్ తర్వాత ఉన్న unit ఎంత అవుతుంది? సంఖ్యలు చూసే ముందు ఊహించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "h = np.array([5.0, 5.0, 5.0, 5.0, 5.0])",
+    "keep = 0.8",
+    "mask = np.array([1, 1, 0, 1, 1])",
+    "print(h * mask / keep)"
+   ],
+   "newLine": 5,
+   "answer": [
+    "[6.25 6.25 0.   6.25 6.25]"
+   ],
+   "guess": {
+    "question": "With keep = 0.8, what does a kept unit of 5.0 become?",
+    "options": [
+     "4.0",
+     "5.0",
+     "6.25",
+     "10.0"
+    ],
+    "answer": 2,
+    "explain": "Kept units are divided by keep: 5.0 / 0.8 = 6.25. The dropped unit is 0. The sum is 25.0, the same as without dropout."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "h = np.array([5.0, 5.0, 5.0, 5.0, 5.0])",
+        "keep = 0.8",
+        "mask = np.array([1, 1, 0, 1, 1])",
+        "print(h * mask / keep)"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "h = np.array([5.0, 5.0, 5.0, 5.0, 5.0])",
+        "keep = 0.8",
+        "mask = np.array([1, 1, 0, 1, 1])",
+        "print(h * mask / keep)"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "[6.25 6.25 0.   6.25 6.25]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: dropout left on when predicting",
+   "text": "చాలామంది చేసే తప్పు: అంచనా వేసేటప్పుడు కూడా డ్రాపౌట్ ఆన్‌లో ఉంచడం. Sneha శిక్షణ code తోనే అంచనా వేస్తుంది, కాబట్టి ప్రతిసారీ కొత్త యాదృచ్ఛిక మాస్క్: అదే input కు ప్రతి call లో వేరే జవాబు (ఇక్కడ [4.3, 3.4, 2.2]), ప్రతి జవాబు network లో కొంత భాగాన్నే వాడుతుంది. సరిదిద్దడం: dropout శిక్షణలో మాత్రమే. మన numpy లో train=False ఇవ్వండి; PyTorch లో అంచనాకు ముందు model.eval(), మళ్లీ శిక్షణకు ముందు model.train() పిలవండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "h = np.array([2.0, 0.5, 1.5, 3.0, 1.0, 2.5])",
+    "w2 = np.array([0.4, -0.3, 0.2, 0.5, -0.1, 0.3])",
+    "rng = np.random.default_rng(2)",
+    "keep = 0.5",
+    "wrong = [round(float((h * (rng.random(6) < keep) / keep) @ w2), 2) for _ in range(3)]",
+    "print(\"dropout on, 3 calls:\", wrong)",
+    "print(\"dropout off (eval):\", round(float(h @ w2), 2))"
+   ],
+   "newLine": 6,
+   "answer": [
+    "dropout on, 3 calls: [4.3, 3.4, 2.2]",
+    "dropout off (eval): 3.1"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "h = np.array([2.0, 0.5, 1.5, 3.0, 1.0, 2.5])",
+        "w2 = np.array([0.4, -0.3, 0.2, 0.5, -0.1, 0.3])",
+        "rng = np.random.default_rng(2)",
+        "keep = 0.5",
+        "wrong = [round(float((h * (rng.random(6) < keep) / keep) @ w2), 2) for _ in range(3)]",
+        "print(\"dropout on, 3 calls:\", wrong)",
+        "print(\"dropout off (eval):\", round(float(h @ w2), 2))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "dropout on, 3 calls: [4.3, 3.4, 2.2]",
+        "dropout off (eval): 3.1"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Dropout: drop at random, scale by 1 / keep, off in eval",
+   "text": "ఇదే డ్రాపౌట్ (dropout): శిక్షణలో ప్రతి అడుగుకు యాదృచ్ఛిక మాస్క్, మిగిలిన units ను 1 / keep తో పెంచడం, eval లో పూర్తిగా ఆఫ్. వీడియోలో PyTorch run లో, digits మీద test accuracy dropout లేకుండా 88.4 percent, dropout తో 89.2 percent: చిన్నదే కానీ నిజమైన లాభం, మాయ కాదు. PyTorch లో అది nn.Dropout(p), ఇక్కడ p అంటే ఆపే (DROP) అవకాశం, కాబట్టి keep = 1 - p. కింది లైన్లు comments: PyTorch ఈ browser లో నడవదు, కాబట్టి వాటిని Google Colab లో ప్రయత్నించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def dropout(h, keep, train, rng):",
+    "    if not train:",
+    "        return h",
+    "    return h * (rng.random(h.shape) < keep) / keep",
+    "",
+    "p = 0.2                      # PyTorch's p: the drop rate",
+    "print(\"keep:\", 1 - p, \"scale:\", round(1 / (1 - p), 2))",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import torch",
+    "# from torch import nn",
+    "# torch.manual_seed(0)",
+    "# drop = nn.Dropout(p=0.5)",
+    "# x = torch.ones(8)",
+    "# print(drop(x).tolist())   # [0.0, 0.0, 2.0, 0.0, 0.0, 0.0, 2.0, 2.0]",
+    "# drop.eval()",
+    "# print(drop(x).tolist())   # [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]",
+    "# model = nn.Sequential(nn.Linear(64, 32), nn.ReLU(), nn.Dropout(p=0.2), nn.Linear(32, 10))",
+    "# print(sum(p.numel() for p in model.parameters()))   # 2410"
+   ],
+   "newLine": 7,
+   "answer": [
+    "keep: 0.8 scale: 1.25"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def dropout(h, keep, train, rng):",
+        "    if not train:",
+        "        return h",
+        "    return h * (rng.random(h.shape) < keep) / keep",
+        "",
+        "p = 0.2                      # PyTorch's p: the drop rate",
+        "print(\"keep:\", 1 - p, \"scale:\", round(1 / (1 - p), 2))",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import torch",
+        "# from torch import nn",
+        "# torch.manual_seed(0)",
+        "# drop = nn.Dropout(p=0.5)",
+        "# x = torch.ones(8)",
+        "# print(drop(x).tolist())   # [0.0, 0.0, 2.0, 0.0, 0.0, 0.0, 2.0, 2.0]",
+        "# drop.eval()",
+        "# print(drop(x).tolist())   # [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]",
+        "# model = nn.Sequential(nn.Linear(64, 32), nn.ReLU(), nn.Dropout(p=0.2), nn.Linear(32, 10))",
+        "# print(sum(p.numel() for p in model.parameters()))   # 2410"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "keep: 0.8 scale: 1.25"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Dropout: at every training step, each unit is kept with probability keep and dropped (set to 0) otherwise.",
+  "Mask: rng.random(shape) < keep with a seeded rng = np.random.default_rng(0); out = h * mask / keep (inverted dropout).",
+  "Dividing by keep keeps the average the same, so in eval mode the layer just passes h through.",
+  "Backward: dh = g * mask / keep; dropped units get no gradient that step.",
+  "PyTorch: nn.Dropout(p) with p the drop rate (keep = 1 - p); model.train() and model.eval() switch it on and off.",
+  "The video's PyTorch run on the digits: test accuracy 88.4 percent without dropout, 89.2 percent with dropout."
+ ],
+ "recap": [
+  "Dropout makes a random thinner network at every step; together they act like an average of many networks and overfit less.",
+  "Scale the kept units by 1 / keep in training, and switch dropout off when predicting.",
+  "In PyTorch: nn.Dropout(p=0.2) means keep 0.8; call model.eval() before predicting (try it in Google Colab)."
+ ]
+}

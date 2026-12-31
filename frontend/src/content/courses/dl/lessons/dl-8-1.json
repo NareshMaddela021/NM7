@@ -1,0 +1,508 @@
+{
+ "id": "dl-8-1",
+ "course": "dl",
+ "chapter": 8,
+ "n": 1,
+ "title": "Spotting overfitting in curves",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student reads training and validation loss curves in numpy, finds the gap and the best epoch with np.argmin, and tells overfitting from underfitting and a good fit.",
+ "words": [
+  {
+   "te": "అతిగా నేర్చుకోవడం",
+   "en": "overfitting",
+   "meaning": "The model learns the noise of its training rows: training loss keeps falling while the loss on new rows goes up."
+  },
+  {
+   "te": "తక్కువగా నేర్చుకోవడం",
+   "en": "underfitting",
+   "meaning": "The model has not learned the pattern yet: training and validation losses are both high."
+  },
+  {
+   "te": "శిక్షణ నష్టం",
+   "en": "training loss",
+   "meaning": "The loss on the rows the model is trained on, recorded after every epoch."
+  },
+  {
+   "te": "ధృవీకరణ నష్టం",
+   "en": "validation loss",
+   "meaning": "The loss on rows kept aside and never used for updates; it tells how the model does on new data."
+  },
+  {
+   "te": "అభ్యాస వక్రరేఖలు",
+   "en": "learning curves",
+   "meaning": "The training and validation losses drawn (or listed) epoch by epoch."
+  },
+  {
+   "te": "ఉత్తమ ఎపాక్",
+   "en": "best epoch",
+   "meaning": "The epoch with the lowest validation loss: np.argmin(val) + 1."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Two curves: training and validation",
+   "text": "ప్రతి epoch తర్వాత రెండు సంఖ్యలు రాసుకుంటాం: శిక్షణ నష్టం (training loss), ధృవీకరణ నష్టం (validation loss). శిక్షణ నష్టం model చూసిన rows మీద, ధృవీకరణ నష్టం model ఎప్పుడూ చూడని rows మీద. ఈ రెండు లిస్టులే అభ్యాస వక్రరేఖలు (learning curves). లైన్ వారీగా: train, val లో ప్రతి epoch కి ఒక loss (ఉదాహరణ సంఖ్యలు, video నుంచి కాదు); gap = val - train సంఖ్య సంఖ్యగా పనిచేస్తుంది (1.1); loop ప్రతి epoch ను ముద్రిస్తుంది. శిక్షణ నష్టం 0.21 వరకు పడుతూనే ఉంది, కానీ val 0.47 దగ్గర ఆగి 0.66 కి తిరిగి ఎక్కుతుంది: అంతరం (gap) 0.07 నుంచి 0.45 కి పెరుగుతుంది.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "# losses after each epoch (an example run)",
+    "train = np.array([1.20, 0.80, 0.60, 0.47, 0.38, 0.31, 0.26, 0.21])",
+    "val   = np.array([1.27, 0.90, 0.71, 0.60, 0.53, 0.47, 0.55, 0.66])",
+    "gap = val - train",
+    "for e in range(len(train)):",
+    "    print(f\"epoch {e + 1} train {train[e]:.2f} val {val[e]:.2f} gap {gap[e]:.2f}\")"
+   ],
+   "newLine": 5,
+   "answer": [
+    "epoch 1 train 1.20 val 1.27 gap 0.07",
+    "epoch 2 train 0.80 val 0.90 gap 0.10",
+    "epoch 3 train 0.60 val 0.71 gap 0.11",
+    "epoch 4 train 0.47 val 0.60 gap 0.13",
+    "epoch 5 train 0.38 val 0.53 gap 0.15",
+    "epoch 6 train 0.31 val 0.47 gap 0.16",
+    "epoch 7 train 0.26 val 0.55 gap 0.29",
+    "epoch 8 train 0.21 val 0.66 gap 0.45"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "# losses after each epoch (an example run)",
+        "train = np.array([1.20, 0.80, 0.60, 0.47, 0.38, 0.31, 0.26, 0.21])",
+        "val   = np.array([1.27, 0.90, 0.71, 0.60, 0.53, 0.47, 0.55, 0.66])",
+        "gap = val - train",
+        "for e in range(len(train)):",
+        "    print(f\"epoch {e + 1} train {train[e]:.2f} val {val[e]:.2f} gap {gap[e]:.2f}\")"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "epoch 1 train 1.20 val 1.27 gap 0.07",
+        "epoch 2 train 0.80 val 0.90 gap 0.10",
+        "epoch 3 train 0.60 val 0.71 gap 0.11",
+        "epoch 4 train 0.47 val 0.60 gap 0.13",
+        "epoch 5 train 0.38 val 0.53 gap 0.15",
+        "epoch 6 train 0.31 val 0.47 gap 0.16",
+        "epoch 7 train 0.26 val 0.55 gap 0.29",
+        "epoch 8 train 0.21 val 0.66 gap 0.45"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "The best epoch with np.argmin",
+   "text": "మనకు కావలసింది ధృవీకరణ నష్టం అతి తక్కువగా ఉన్న epoch, అదే ఉత్తమ epoch (best epoch). ఇక్కడ np.argmin(val) అతిచిన్న విలువ స్థానం ఇస్తుంది; స్థానాలు 0 నుంచి మొదలవుతాయి, కాబట్టి epoch సంఖ్య కోసం 1 కలుపుతాం. లైన్ వారీగా: best 5, కాబట్టి epoch 6 ఉత్తమం, val 0.47; దాని తర్వాత train ఇంకా పడుతుంది కానీ val పెరుగుతుంది. అక్కడి నుంచి model నమూనా (pattern) కాకుండా training rows లోని శబ్దాన్ని (noise) నేర్చుకుంటుంది: అతిగా నేర్చుకోవడం (overfitting). ఉత్తమ epoch వద్ద అంతరం 0.16; చివరి epoch వద్ద 0.45.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "train = np.array([1.20, 0.80, 0.60, 0.47, 0.38, 0.31, 0.26, 0.21])",
+    "val   = np.array([1.27, 0.90, 0.71, 0.60, 0.53, 0.47, 0.55, 0.66])",
+    "best = int(np.argmin(val))           # position 0, 1, 2, ...",
+    "print(\"best epoch:\", best + 1, \"val\", val[best])",
+    "print(\"gap at best:\", round(float(val[best] - train[best]), 2))",
+    "print(\"gap at last:\", round(float(val[-1] - train[-1]), 2))"
+   ],
+   "newLine": 4,
+   "answer": [
+    "best epoch: 6 val 0.47",
+    "gap at best: 0.16",
+    "gap at last: 0.45"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "train = np.array([1.20, 0.80, 0.60, 0.47, 0.38, 0.31, 0.26, 0.21])",
+        "val   = np.array([1.27, 0.90, 0.71, 0.60, 0.53, 0.47, 0.55, 0.66])",
+        "best = int(np.argmin(val))           # position 0, 1, 2, ...",
+        "print(\"best epoch:\", best + 1, \"val\", val[best])",
+        "print(\"gap at best:\", round(float(val[best] - train[best]), 2))",
+        "print(\"gap at last:\", round(float(val[-1] - train[-1]), 2))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "best epoch: 6 val 0.47",
+        "gap at best: 0.16",
+        "gap at last: 0.45"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Real curves from gradient descent",
+   "text": "ఇప్పుడు నిజంగా ఒక model కు శిక్షణ ఇచ్చి వక్రరేఖలు గీద్దాం. ఇక్కడ 10 features ఉన్న 24 made-up rows, కానీ వాటిలో 2 features మాత్రమే ముఖ్యం; 12 rows train కు, 12 validation కు. లైన్ వారీగా: w సున్నాతో మొదలు; ప్రతి epoch MSE కోసం ఒక gradient descent అడుగు (4.1); తర్వాత రెండు losses రాసుకుంటాం. 10 బరువులు, 12 rows మాత్రమే ఉంటే model శబ్దాన్ని కూడా పట్టుకోగలదు. ధృవీకరణ నష్టం epoch 16 వద్ద అతి తక్కువ (1.891), తర్వాత పెరుగుతుంది, train మాత్రం 0.507 వరకు పడుతూనే ఉంటుంది: చివర అంతరం 2.194. భారతదేశంలో: కొన్ని వందల rows మీద train చేసిన విద్యుత్ సంస్థ demand model లో, పంట ఫోటో model లో ఇదే చిత్రం కనిపిస్తుంది.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "rng = np.random.default_rng(0)",
+    "X = rng.normal(size=(24, 10))                      # 10 features",
+    "y = 2 * X[:, 0] - X[:, 1] + rng.normal(0, 1.0, 24)  # only 2 matter",
+    "Xtr, ytr, Xva, yva = X[:12], y[:12], X[12:], y[12:]",
+    "w = np.zeros(10)",
+    "train, val = [], []",
+    "for epoch in range(120):",
+    "    w -= 0.02 * 2 * Xtr.T @ (Xtr @ w - ytr) / 12",
+    "    train.append(np.mean((Xtr @ w - ytr) ** 2))",
+    "    val.append(np.mean((Xva @ w - yva) ** 2))",
+    "for e in [0, 9, 15, 39, 79, 119]:",
+    "    print(f\"epoch {e + 1} train {train[e]:.3f} val {val[e]:.3f}\")",
+    "best = int(np.argmin(val))",
+    "print(\"best epoch\", best + 1, f\"val {val[best]:.3f}\")"
+   ],
+   "newLine": 9,
+   "answer": [
+    "epoch 1 train 3.027 val 2.365",
+    "epoch 10 train 1.973 val 1.937",
+    "epoch 16 train 1.591 val 1.891",
+    "epoch 40 train 0.917 val 2.101",
+    "epoch 80 train 0.615 val 2.492",
+    "epoch 120 train 0.507 val 2.701",
+    "best epoch 16 val 1.891"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "rng = np.random.default_rng(0)",
+        "X = rng.normal(size=(24, 10))                      # 10 features",
+        "y = 2 * X[:, 0] - X[:, 1] + rng.normal(0, 1.0, 24)  # only 2 matter",
+        "Xtr, ytr, Xva, yva = X[:12], y[:12], X[12:], y[12:]",
+        "w = np.zeros(10)",
+        "train, val = [], []",
+        "for epoch in range(120):",
+        "    w -= 0.02 * 2 * Xtr.T @ (Xtr @ w - ytr) / 12",
+        "    train.append(np.mean((Xtr @ w - ytr) ** 2))",
+        "    val.append(np.mean((Xva @ w - yva) ** 2))",
+        "for e in [0, 9, 15, 39, 79, 119]:",
+        "    print(f\"epoch {e + 1} train {train[e]:.3f} val {val[e]:.3f}\")",
+        "best = int(np.argmin(val))",
+        "print(\"best epoch\", best + 1, f\"val {val[best]:.3f}\")"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "epoch 1 train 3.027 val 2.365",
+        "epoch 10 train 1.973 val 1.937",
+        "epoch 16 train 1.591 val 1.891",
+        "epoch 40 train 0.917 val 2.101",
+        "epoch 80 train 0.615 val 2.492",
+        "epoch 120 train 0.507 val 2.701",
+        "best epoch 16 val 1.891"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Which run is overfitting?",
+   "text": "ఇప్పుడు మీరు ఊహించండి. మూడు ఉదాహరణ runs: A, B, C. ప్రతి run చివరి training loss, దాని validation loss ఎలా కదులుతుందో చూసి, సంఖ్యలు చూసే ముందు ఊహించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "runs = {",
+    "    \"A\": ([0.90, 0.88, 0.87, 0.86], [0.93, 0.91, 0.90, 0.90]),",
+    "    \"B\": ([0.60, 0.35, 0.20, 0.10], [0.62, 0.45, 0.52, 0.70]),",
+    "    \"C\": ([0.60, 0.40, 0.30, 0.25], [0.63, 0.44, 0.35, 0.31]),",
+    "}",
+    "for name, (tr, va) in runs.items():",
+    "    best = int(np.argmin(va)) + 1",
+    "    print(name, \"last train\", tr[-1], \"best epoch\", best, \"last gap\", round(va[-1] - tr[-1], 2))"
+   ],
+   "newLine": 8,
+   "answer": [
+    "A last train 0.86 best epoch 3 last gap 0.04",
+    "B last train 0.1 best epoch 2 last gap 0.6",
+    "C last train 0.25 best epoch 4 last gap 0.06"
+   ],
+   "guess": {
+    "question": "Which run is overfitting?",
+    "options": [
+     "A: its losses hardly move",
+     "B: train falls fast but validation turns up after epoch 2",
+     "C: both losses keep falling",
+     "None of them"
+    ],
+    "answer": 1,
+    "explain": "B's training loss falls to 0.10 but its validation loss is lowest at epoch 2 and climbs to 0.70: the gap grows to 0.60. A is underfitting (both stay high); C is a good fit (both fall together)."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "runs = {",
+        "    \"A\": ([0.90, 0.88, 0.87, 0.86], [0.93, 0.91, 0.90, 0.90]),",
+        "    \"B\": ([0.60, 0.35, 0.20, 0.10], [0.62, 0.45, 0.52, 0.70]),",
+        "    \"C\": ([0.60, 0.40, 0.30, 0.25], [0.63, 0.44, 0.35, 0.31]),",
+        "}",
+        "for name, (tr, va) in runs.items():",
+        "    best = int(np.argmin(va)) + 1",
+        "    print(name, \"last train\", tr[-1], \"best epoch\", best, \"last gap\", round(va[-1] - tr[-1], 2))"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "runs = {",
+        "    \"A\": ([0.90, 0.88, 0.87, 0.86], [0.93, 0.91, 0.90, 0.90]),",
+        "    \"B\": ([0.60, 0.35, 0.20, 0.10], [0.62, 0.45, 0.52, 0.70]),",
+        "    \"C\": ([0.60, 0.40, 0.30, 0.25], [0.63, 0.44, 0.35, 0.31]),",
+        "}",
+        "for name, (tr, va) in runs.items():",
+        "    best = int(np.argmin(va)) + 1",
+        "    print(name, \"last train\", tr[-1], \"best epoch\", best, \"last gap\", round(va[-1] - tr[-1], 2))"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "A last train 0.86 best epoch 3 last gap 0.04",
+        "B last train 0.1 best epoch 2 last gap 0.6",
+        "C last train 0.25 best epoch 4 last gap 0.06"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: choosing by training loss",
+   "text": "చాలామంది చేసే తప్పు: శిక్షణ నష్టం చూసి epoch ఎంచుకోవడం. Ravi అతి తక్కువ training loss ఉన్న epoch ను ఉంచుకుంటాడు. శిక్షణ నష్టం దాదాపు ఎప్పుడూ చివరి వరకు పడుతుంది, కాబట్టి అతను ఎప్పుడూ చివరి epoch నే ఎంచుకుంటాడు, ఇక్కడ epoch 8; అక్కడ validation loss 0.66, epoch 3 తర్వాతి epochs లో అన్నింటికంటే చెడ్డది. సరిదిద్దడం: model శిక్షణ పొందని rows మీది validation loss తో ఎంచుకోండి. అలా epoch 6 వస్తుంది, val 0.47. ఇంకా, చివర్లో ఒక్కసారి మాత్రమే చూసే వేరే test set ఉంచుకోండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "train = np.array([1.20, 0.80, 0.60, 0.47, 0.38, 0.31, 0.26, 0.21])",
+    "val   = np.array([1.27, 0.90, 0.71, 0.60, 0.53, 0.47, 0.55, 0.66])",
+    "wrong = int(np.argmin(train)) + 1     # looks at the wrong curve",
+    "right = int(np.argmin(val)) + 1",
+    "print(\"by train loss: epoch\", wrong, \"val\", val[wrong - 1])",
+    "print(\"by val loss:   epoch\", right, \"val\", val[right - 1])"
+   ],
+   "newLine": 4,
+   "answer": [
+    "by train loss: epoch 8 val 0.66",
+    "by val loss:   epoch 6 val 0.47"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "train = np.array([1.20, 0.80, 0.60, 0.47, 0.38, 0.31, 0.26, 0.21])",
+        "val   = np.array([1.27, 0.90, 0.71, 0.60, 0.53, 0.47, 0.55, 0.66])",
+        "wrong = int(np.argmin(train)) + 1     # looks at the wrong curve",
+        "right = int(np.argmin(val)) + 1",
+        "print(\"by train loss: epoch\", wrong, \"val\", val[wrong - 1])",
+        "print(\"by val loss:   epoch\", right, \"val\", val[right - 1])"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "by train loss: epoch 8 val 0.66",
+        "by val loss:   epoch 6 val 0.47"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Overfitting shows as a growing gap",
+   "text": "ఇదే అతిగా నేర్చుకోవడం (overfitting) గుర్తించే పద్ధతి: training loss పడుతూనే ఉంటుంది, validation loss ఒక చోట ఆగి పైకి లేస్తుంది, మధ్య అంతరం (gap) పెరుగుతుంది. రెండూ ఎక్కువగా, దగ్గరగా ఉంటే అది తక్కువగా నేర్చుకోవడం (underfitting). కింది function రెండు వక్రరేఖలను చదువుతుంది. PyTorch లో శిక్షణ loop లోనే ఇవే రెండు లిస్టులు రాసుకుంటాం: update కోసం model.train(), validation loss కోసం model.eval(), torch.no_grad(). PyTorch ఈ browser లో నడవదు, కాబట్టి ఆ లైన్లను Google Colab లో ప్రయత్నించండి; 200 epochs, lr 0.05 తో ఉత్తమ epoch 35, చివర అంతరం పెద్దది.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def read_curves(train, val):",
+    "    best = int(np.argmin(val))",
+    "    return best + 1, round(val[best], 3), round(val[-1] - train[-1], 3)",
+    "",
+    "print(read_curves([1.2, 0.8, 0.6, 0.47, 0.38, 0.31, 0.26, 0.21], [1.27, 0.9, 0.71, 0.6, 0.53, 0.47, 0.55, 0.66]))",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import torch",
+    "# from torch import nn",
+    "# torch.manual_seed(0)",
+    "# X = torch.randn(24, 10)",
+    "# y = 2 * X[:, :1] - X[:, 1:2] + torch.randn(24, 1)",
+    "# model = nn.Linear(10, 1)",
+    "# opt = torch.optim.SGD(model.parameters(), lr=0.05)",
+    "# train_hist, val_hist = [], []",
+    "# for epoch in range(200):",
+    "#     model.train()",
+    "#     loss = nn.functional.mse_loss(model(X[:12]), y[:12])",
+    "#     opt.zero_grad(); loss.backward(); opt.step()",
+    "#     model.eval()",
+    "#     with torch.no_grad():",
+    "#         val = nn.functional.mse_loss(model(X[12:]), y[12:])",
+    "#     train_hist.append(loss.item()); val_hist.append(val.item())",
+    "# best = min(range(200), key=lambda e: val_hist[e])",
+    "# print('best epoch', best + 1, round(val_hist[best], 3))   # best epoch 35 0.638",
+    "# print('last train', round(train_hist[-1], 3), 'val', round(val_hist[-1], 3))   # last train 0.106 val 2.559"
+   ],
+   "newLine": 3,
+   "answer": [
+    "(6, 0.47, 0.45)"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def read_curves(train, val):",
+        "    best = int(np.argmin(val))",
+        "    return best + 1, round(val[best], 3), round(val[-1] - train[-1], 3)",
+        "",
+        "print(read_curves([1.2, 0.8, 0.6, 0.47, 0.38, 0.31, 0.26, 0.21], [1.27, 0.9, 0.71, 0.6, 0.53, 0.47, 0.55, 0.66]))",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import torch",
+        "# from torch import nn",
+        "# torch.manual_seed(0)",
+        "# X = torch.randn(24, 10)",
+        "# y = 2 * X[:, :1] - X[:, 1:2] + torch.randn(24, 1)",
+        "# model = nn.Linear(10, 1)",
+        "# opt = torch.optim.SGD(model.parameters(), lr=0.05)",
+        "# train_hist, val_hist = [], []",
+        "# for epoch in range(200):",
+        "#     model.train()",
+        "#     loss = nn.functional.mse_loss(model(X[:12]), y[:12])",
+        "#     opt.zero_grad(); loss.backward(); opt.step()",
+        "#     model.eval()",
+        "#     with torch.no_grad():",
+        "#         val = nn.functional.mse_loss(model(X[12:]), y[12:])",
+        "#     train_hist.append(loss.item()); val_hist.append(val.item())",
+        "# best = min(range(200), key=lambda e: val_hist[e])",
+        "# print('best epoch', best + 1, round(val_hist[best], 3))   # best epoch 35 0.638",
+        "# print('last train', round(train_hist[-1], 3), 'val', round(val_hist[-1], 3))   # last train 0.106 val 2.559"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "(6, 0.47, 0.45)"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Record two losses after every epoch: training loss (rows the model learns from) and validation loss (rows it never trains on).",
+  "Overfitting: training loss keeps falling while validation loss stops and rises; the gap val - train grows.",
+  "Underfitting: both losses stay high and close; a good fit: both fall and stay close.",
+  "The best epoch is np.argmin(val) + 1 (positions start at 0); never choose by the training loss.",
+  "Few rows and many weights overfit fast; the rest of Chapter 8 (dropout, weight decay, early stopping, augmentation) fights it."
+ ],
+ "recap": [
+  "Learning curves are two lists, one loss per epoch; the gap between them shows overfitting.",
+  "Pick the epoch with the lowest validation loss; keep a test set for one last check.",
+  "In PyTorch, record loss.item() for training and the validation loss under model.eval() and torch.no_grad(); try it in Google Colab."
+ ]
+}

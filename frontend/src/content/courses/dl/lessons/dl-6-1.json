@@ -1,0 +1,680 @@
+{
+ "id": "dl-6-1",
+ "course": "dl",
+ "chapter": 6,
+ "n": 1,
+ "title": "Digits with a neural network",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student trains a 64 to 16 to 10 network on 8 x 8 digit pictures in numpy (scaling by 16, one-hot labels, softmax and cross-entropy), reads accuracy and a confusion count, and reads the PyTorch version.",
+ "words": [
+  {
+   "te": "చేతిరాత అంకెలు",
+   "en": "handwritten digits",
+   "meaning": "Small 8 x 8 pictures of the digits 0 to 9: 64 pixels, each from 0 (white) to 16 (dark ink)."
+  },
+  {
+   "te": "స్కేలింగ్",
+   "en": "scaling",
+   "meaning": "Dividing every pixel by 16 so the inputs are between 0 and 1; the network then learns with a normal learning rate."
+  },
+  {
+   "te": "వన్-హాట్",
+   "en": "one-hot",
+   "meaning": "A label written as 10 numbers: 1 at the digit's place and 0 everywhere else, like the network's 10 outputs."
+  },
+  {
+   "te": "ఖచ్చితత్వం",
+   "en": "accuracy",
+   "meaning": "The share of pictures whose biggest score is the right digit."
+  },
+  {
+   "te": "గందరగోళ లెక్క",
+   "en": "confusion count",
+   "meaning": "A 10 x 10 table: entry (t, p) counts the pictures of digit t that the network called p."
+  },
+  {
+   "te": "వర్గీకరణి",
+   "en": "classifier",
+   "meaning": "A model that puts each input into one of a few classes, here one of the ten digits."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A digit is 64 numbers",
+   "text": "ఒక చేతిరాత అంకె బొమ్మ 8 x 8 చుక్కలు, అంటే 64 pixels. ఫైల్ digits.csv లో ప్రతి వరుస ఒక బొమ్మ: p0 నుంచి p63 వరకు సిరా (ink) 0 (తెలుపు) నుంచి 16 (నల్లని సిరా) వరకు, చివర digit అనే label. ఇక్కడ ఫైల్ మొదటి వరుస, ఇది 2. కోడ్ లో row.reshape(8, 8) ఆ 64 సంఖ్యలను 8 వరుసలుగా మళ్లీ బొమ్మగా పేర్చుతుంది. తర్వాత for loop ప్రతి వరుసలో 8 కంటే ఎక్కువ సిరా ఉన్న చోట # పెడుతుంది. చివరగా row / 16 ప్రతి pixel ను 0 నుంచి 1 మధ్యకు తెస్తుంది: దీనినే స్కేలింగ్ (scaling) అంటాం. చివరికి network కు వెళ్లేది ఈ 64 స్కేల్ చేసిన సంఖ్యలే.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "# the first row of digits.csv: 64 pixels (0 to 16); its digit is 2",
+    "row = np.array([0, 0, 10, 14, 16, 16, 0, 0,",
+    "                3, 13, 15, 0, 0, 11, 16, 0,",
+    "                0, 0, 0, 0, 0, 12, 13, 0,",
+    "                0, 0, 0, 0, 15, 16, 0, 0,",
+    "                0, 0, 0, 14, 12, 0, 1, 0,",
+    "                0, 0, 16, 13, 0, 0, 4, 0,",
+    "                0, 16, 12, 0, 0, 0, 0, 0,",
+    "                0, 13, 14, 16, 15, 15, 13, 0])",
+    "img = row.reshape(8, 8)                 # 8 rows of 8 pixels",
+    "for r in img:",
+    "    print(\"\".join(\"#\" if v >= 8 else \".\" for v in r))",
+    "x = row / 16                            # every pixel now 0 to 1",
+    "print(\"shape:\", row.shape, \"largest:\", row.max(), \"after scaling:\", x.max())"
+   ],
+   "newLine": 14,
+   "answer": [
+    "..####..",
+    ".##..##.",
+    ".....##.",
+    "....##..",
+    "...##...",
+    "..##....",
+    ".##.....",
+    ".######.",
+    "shape: (64,) largest: 16 after scaling: 1.0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "# the first row of digits.csv: 64 pixels (0 to 16); its digit is 2",
+        "row = np.array([0, 0, 10, 14, 16, 16, 0, 0,",
+        "                3, 13, 15, 0, 0, 11, 16, 0,",
+        "                0, 0, 0, 0, 0, 12, 13, 0,",
+        "                0, 0, 0, 0, 15, 16, 0, 0,",
+        "                0, 0, 0, 14, 12, 0, 1, 0,",
+        "                0, 0, 16, 13, 0, 0, 4, 0,",
+        "                0, 16, 12, 0, 0, 0, 0, 0,",
+        "                0, 13, 14, 16, 15, 15, 13, 0])",
+        "img = row.reshape(8, 8)                 # 8 rows of 8 pixels",
+        "for r in img:",
+        "    print(\"\".join(\"#\" if v >= 8 else \".\" for v in r))",
+        "x = row / 16                            # every pixel now 0 to 1",
+        "print(\"shape:\", row.shape, \"largest:\", row.max(), \"after scaling:\", x.max())"
+       ],
+       "cur": 14
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "..####..",
+        ".##..##.",
+        ".....##.",
+        "....##..",
+        "...##...",
+        "..##....",
+        ".##.....",
+        ".######.",
+        "shape: (64,) largest: 16 after scaling: 1.0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Ten answers: one-hot labels and the network's size",
+   "text": "మన network కు 10 జవాబులు ఉంటాయి, ప్రతి అంకెకు ఒక score. అందుకే label 2 ను పది సంఖ్యల వరుసగా రాస్తాం: 2వ స్థానంలో 1, మిగతా చోట్ల 0. దీనిని వన్-హాట్ (one-hot) అంటారు. ఇక్కడ np.eye(10) అనేది 10 x 10 identity matrix; అప్పుడు np.eye(10)[y] దాని నుంచి ప్రతి label కు ఒక వరుస తీసుకుంటుంది, కాబట్టి Y shape (3, 10). తర్వాత network ఆకారం: 64 inputs, 16 hidden neurons (ReLU), 10 outputs. అధ్యాయం 3.1 లో లాగే weights లెక్కిద్దాం: 64 x 16 + 16 = 1040, 16 x 10 + 10 = 170, మొత్తం 1210 సంఖ్యలు నేర్చుకోవాలి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "y = np.array([2, 4, 0])                 # three pictures' digits",
+    "Y = np.eye(10)[y]                       # one row of 10 per picture",
+    "print(Y.astype(int))",
+    "print(\"shape:\", Y.shape)",
+    "layers = [(64, 16), (16, 10)]           # (inputs, outputs) of each layer",
+    "for a, b in layers:",
+    "    print(a, \"x\", b, \"+\", b, \"=\", a * b + b)",
+    "print(\"total:\", sum(a * b + b for a, b in layers))"
+   ],
+   "newLine": 3,
+   "answer": [
+    "[[0 0 1 0 0 0 0 0 0 0]",
+    " [0 0 0 0 1 0 0 0 0 0]",
+    " [1 0 0 0 0 0 0 0 0 0]]",
+    "shape: (3, 10)",
+    "64 x 16 + 16 = 1040",
+    "16 x 10 + 10 = 170",
+    "total: 1210"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "y = np.array([2, 4, 0])                 # three pictures' digits",
+        "Y = np.eye(10)[y]                       # one row of 10 per picture",
+        "print(Y.astype(int))",
+        "print(\"shape:\", Y.shape)",
+        "layers = [(64, 16), (16, 10)]           # (inputs, outputs) of each layer",
+        "for a, b in layers:",
+        "    print(a, \"x\", b, \"+\", b, \"=\", a * b + b)",
+        "print(\"total:\", sum(a * b + b for a, b in layers))"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "[[0 0 1 0 0 0 0 0 0 0]",
+        " [0 0 0 0 1 0 0 0 0 0]",
+        " [1 0 0 0 0 0 0 0 0 0]]",
+        "shape: (3, 10)",
+        "64 x 16 + 16 = 1040",
+        "16 x 10 + 10 = 170",
+        "total: 1210"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Train it in numpy",
+   "text": "ఇప్పుడు 4.3 లో నేర్చిన training step ను నిజమైన అంకెల మీద నడుపుదాం. కోడ్ లో ART, BITS అనేవి digits.csv తయారైన అంకెల ఆకారాలు; ఆ ఆకారాల నుంచి rng తో 300 made-up బొమ్మలు చేస్తాం, కొంత సిరా తప్పిపోయి, కొన్ని అదనపు చుక్కలతో. మొదటి 240 train కు, చివరి 60 test కు. ప్రతి epoch లో: H = ReLU(X @ W1 + b1), Z = H @ W2 + b2, softmax (row max తీసివేసి), cross-entropy loss. ఇక్కడ dZ = (P - Y) / n అనేది softmax తో cross-entropy gradient (4.2), dH లో ReLU mask. చివరగా lr = 0.5 తో weights మారుస్తాం (update). ఫలితం: loss 2.305 నుంచి 0.026 కి పడింది, test లో 58 of 60 బొమ్మలు సరిగా వచ్చాయి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "ART = [\"3c6642424242663c\", \"183858181818187e\", \"3c66060c1830607e\", \"3c66061c0606663c\", \"0c1c2c4c7e0c0c0c\",",
+    "       \"7e60607c0606663c\", \"3c60607c6666663c\", \"7e060c0c18183030\", \"3c66663c6666663c\", \"3c66663e06060c38\"]",
+    "BITS = np.array([[int(h[i:i + 2], 16) >> (7 - j) & 1 for i in range(0, 16, 2) for j in range(8)] for h in ART])",
+    "rng = np.random.default_rng(0)",
+    "y = rng.integers(0, 10, 300)                                  # 300 made-up pictures",
+    "ink = BITS[y] * rng.integers(10, 17, (300, 64)) * (rng.random((300, 64)) > 0.3)",
+    "X = np.clip(ink + (rng.random((300, 64)) < 0.15) * rng.integers(1, 13, (300, 64)), 0, 16)",
+    "X = X / 16",
+    "Xtr, ytr, Xte, yte = X[:240], y[:240], X[240:], y[240:]",
+    "W1 = rng.normal(0, 0.1, (64, 16)); b1 = np.zeros(16)",
+    "W2 = rng.normal(0, 0.1, (16, 10)); b2 = np.zeros(10)",
+    "Y = np.eye(10)[ytr]; n = len(Xtr)",
+    "for epoch in range(1, 151):",
+    "    H = np.maximum(0, Xtr @ W1 + b1)                        # (240, 16)",
+    "    Z = H @ W2 + b2                                         # (240, 10)",
+    "    E = np.exp(Z - Z.max(axis=1, keepdims=True))",
+    "    P = E / E.sum(axis=1, keepdims=True)",
+    "    loss = -np.log(P[np.arange(n), ytr]).mean()",
+    "    if epoch in (1, 50, 150):",
+    "        print(\"epoch\", epoch, \"loss\", round(float(loss), 3))",
+    "    dZ = (P - Y) / n",
+    "    dH = dZ @ W2.T * (H > 0)",
+    "    W2 -= 0.5 * H.T @ dZ; b2 -= 0.5 * dZ.sum(axis=0)",
+    "    W1 -= 0.5 * Xtr.T @ dH; b1 -= 0.5 * dH.sum(axis=0)",
+    "pred = (np.maximum(0, Xte @ W1 + b1) @ W2 + b2).argmax(axis=1)",
+    "print(\"test accuracy:\", int((pred == yte).sum()), \"of\", len(yte))"
+   ],
+   "newLine": 22,
+   "answer": [
+    "epoch 1 loss 2.305",
+    "epoch 50 loss 0.203",
+    "epoch 150 loss 0.026",
+    "test accuracy: 58 of 60"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "ART = [\"3c6642424242663c\", \"183858181818187e\", \"3c66060c1830607e\", \"3c66061c0606663c\", \"0c1c2c4c7e0c0c0c\",",
+        "       \"7e60607c0606663c\", \"3c60607c6666663c\", \"7e060c0c18183030\", \"3c66663c6666663c\", \"3c66663e06060c38\"]",
+        "BITS = np.array([[int(h[i:i + 2], 16) >> (7 - j) & 1 for i in range(0, 16, 2) for j in range(8)] for h in ART])",
+        "rng = np.random.default_rng(0)",
+        "y = rng.integers(0, 10, 300)                                  # 300 made-up pictures",
+        "ink = BITS[y] * rng.integers(10, 17, (300, 64)) * (rng.random((300, 64)) > 0.3)",
+        "X = np.clip(ink + (rng.random((300, 64)) < 0.15) * rng.integers(1, 13, (300, 64)), 0, 16)",
+        "X = X / 16",
+        "Xtr, ytr, Xte, yte = X[:240], y[:240], X[240:], y[240:]",
+        "W1 = rng.normal(0, 0.1, (64, 16)); b1 = np.zeros(16)",
+        "W2 = rng.normal(0, 0.1, (16, 10)); b2 = np.zeros(10)",
+        "Y = np.eye(10)[ytr]; n = len(Xtr)",
+        "for epoch in range(1, 151):",
+        "    H = np.maximum(0, Xtr @ W1 + b1)                        # (240, 16)",
+        "    Z = H @ W2 + b2                                         # (240, 10)",
+        "    E = np.exp(Z - Z.max(axis=1, keepdims=True))",
+        "    P = E / E.sum(axis=1, keepdims=True)",
+        "    loss = -np.log(P[np.arange(n), ytr]).mean()",
+        "    if epoch in (1, 50, 150):",
+        "        print(\"epoch\", epoch, \"loss\", round(float(loss), 3))",
+        "    dZ = (P - Y) / n",
+        "    dH = dZ @ W2.T * (H > 0)",
+        "    W2 -= 0.5 * H.T @ dZ; b2 -= 0.5 * dZ.sum(axis=0)",
+        "    W1 -= 0.5 * Xtr.T @ dH; b1 -= 0.5 * dH.sum(axis=0)",
+        "pred = (np.maximum(0, Xte @ W1 + b1) @ W2 + b2).argmax(axis=1)",
+        "print(\"test accuracy:\", int((pred == yte).sum()), \"of\", len(yte))"
+       ],
+       "cur": 22
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "epoch 1 loss 2.305",
+        "epoch 50 loss 0.203",
+        "epoch 150 loss 0.026",
+        "test accuracy: 58 of 60"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Accuracy and a confusion count",
+   "text": "ఖచ్చితత్వం (accuracy) ఒక్క సంఖ్యే చెబుతుంది; ఏ అంకెలు కలిసిపోతున్నాయో చెప్పదు. అందుకే గందరగోళ లెక్క (confusion count) చేస్తాం: ఇందులో C[t, p] అంటే నిజమైన అంకె t ను network p అని చెప్పిన సార్లు. ఇక్కడ true, pred ఉదాహరణకు రాసిన పది జవాబులు. కోడ్ లో (true == pred).sum() సరైనవి లెక్కిస్తుంది. తర్వాత for loop లో ప్రతి జత (t, p) కు C[t, p] += 1. వికర్ణం (diagonal) మీద ఉన్నవి సరైనవి; దాని బయట ఉన్నవి తప్పులు. చివరగా np.argwhere తో ఆ తప్పుల జతలు చదువుతాం. పిన్ కోడ్ లు చదివే post office యంత్రానికి 3 ని 8 గా చదవడం ఎంత తరచుగా జరుగుతుందో తెలియాలి: అదే ఈ లెక్క.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "true = np.array([3, 8, 3, 5, 8, 1, 7, 3, 9, 4])   # an example: ten pictures",
+    "pred = np.array([3, 8, 8, 5, 3, 1, 1, 8, 9, 4])   # what a network said",
+    "right = int((true == pred).sum())",
+    "print(\"right:\", right, \"of\", len(true), \"=\", 100 * right / len(true), \"percent\")",
+    "C = np.zeros((10, 10), dtype=int)",
+    "for t, p in zip(true, pred):",
+    "    C[t, p] += 1",
+    "for t, p in np.argwhere(C - np.diag(np.diag(C)) > 0):",
+    "    print(\"true\", t, \"read as\", p, \":\", C[t, p], \"times\")"
+   ],
+   "newLine": 8,
+   "answer": [
+    "right: 6 of 10 = 60.0 percent",
+    "true 3 read as 8 : 2 times",
+    "true 7 read as 1 : 1 times",
+    "true 8 read as 3 : 1 times"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "true = np.array([3, 8, 3, 5, 8, 1, 7, 3, 9, 4])   # an example: ten pictures",
+        "pred = np.array([3, 8, 8, 5, 3, 1, 1, 8, 9, 4])   # what a network said",
+        "right = int((true == pred).sum())",
+        "print(\"right:\", right, \"of\", len(true), \"=\", 100 * right / len(true), \"percent\")",
+        "C = np.zeros((10, 10), dtype=int)",
+        "for t, p in zip(true, pred):",
+        "    C[t, p] += 1",
+        "for t, p in np.argwhere(C - np.diag(np.diag(C)) > 0):",
+        "    print(\"true\", t, \"read as\", p, \":\", C[t, p], \"times\")"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "right: 6 of 10 = 60.0 percent",
+        "true 3 read as 8 : 2 times",
+        "true 7 read as 1 : 1 times",
+        "true 8 read as 3 : 1 times"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Before any training?",
+   "text": "ఇప్పుడు మీరు ఊహించండి. అదే 300 బొమ్మలు, అదే network, కానీ ఒక్క training step కూడా లేదు: weights ఇంకా యాదృచ్ఛికమే (random). ఈ కోడ్ loss, test accuracy చూపిస్తుంది. సంఖ్యలు చూసే ముందు ఊహించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "ART = [\"3c6642424242663c\", \"183858181818187e\", \"3c66060c1830607e\", \"3c66061c0606663c\", \"0c1c2c4c7e0c0c0c\",",
+    "       \"7e60607c0606663c\", \"3c60607c6666663c\", \"7e060c0c18183030\", \"3c66663c6666663c\", \"3c66663e06060c38\"]",
+    "BITS = np.array([[int(h[i:i + 2], 16) >> (7 - j) & 1 for i in range(0, 16, 2) for j in range(8)] for h in ART])",
+    "rng = np.random.default_rng(0)",
+    "y = rng.integers(0, 10, 300)                                  # 300 made-up pictures",
+    "ink = BITS[y] * rng.integers(10, 17, (300, 64)) * (rng.random((300, 64)) > 0.3)",
+    "X = np.clip(ink + (rng.random((300, 64)) < 0.15) * rng.integers(1, 13, (300, 64)), 0, 16)",
+    "X = X / 16",
+    "W1 = rng.normal(0, 0.1, (64, 16)); W2 = rng.normal(0, 0.1, (16, 10))",
+    "Z = np.maximum(0, X @ W1) @ W2",
+    "E = np.exp(Z - Z.max(axis=1, keepdims=True))",
+    "P = E / E.sum(axis=1, keepdims=True)",
+    "print(\"loss:\", round(float(-np.log(P[np.arange(300), y]).mean()), 3), \"ln 10:\", round(float(np.log(10)), 3))",
+    "print(\"right:\", int((P.argmax(axis=1) == y).sum()), \"of 300\")"
+   ],
+   "newLine": 15,
+   "answer": [
+    "loss: 2.309 ln 10: 2.303",
+    "right: 20 of 300"
+   ],
+   "guess": {
+    "question": "Before training, about how many of the 300 pictures does the network get right, and what is the loss?",
+    "options": [
+     "Only a few, by chance (about one in ten), loss near 2.3",
+     "About half, loss near 0.7",
+     "None at all, loss 0",
+     "All 300, loss near 0"
+    ],
+    "answer": 0,
+    "explain": "With random weights every digit gets about the same score, so the softmax gives about 1/10 to each: the loss is 2.309, close to ln 10 = 2.303, and 20 of 300 are right by chance."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "ART = [\"3c6642424242663c\", \"183858181818187e\", \"3c66060c1830607e\", \"3c66061c0606663c\", \"0c1c2c4c7e0c0c0c\",",
+        "       \"7e60607c0606663c\", \"3c60607c6666663c\", \"7e060c0c18183030\", \"3c66663c6666663c\", \"3c66663e06060c38\"]",
+        "BITS = np.array([[int(h[i:i + 2], 16) >> (7 - j) & 1 for i in range(0, 16, 2) for j in range(8)] for h in ART])",
+        "rng = np.random.default_rng(0)",
+        "y = rng.integers(0, 10, 300)                                  # 300 made-up pictures",
+        "ink = BITS[y] * rng.integers(10, 17, (300, 64)) * (rng.random((300, 64)) > 0.3)",
+        "X = np.clip(ink + (rng.random((300, 64)) < 0.15) * rng.integers(1, 13, (300, 64)), 0, 16)",
+        "X = X / 16",
+        "W1 = rng.normal(0, 0.1, (64, 16)); W2 = rng.normal(0, 0.1, (16, 10))",
+        "Z = np.maximum(0, X @ W1) @ W2",
+        "E = np.exp(Z - Z.max(axis=1, keepdims=True))",
+        "P = E / E.sum(axis=1, keepdims=True)",
+        "print(\"loss:\", round(float(-np.log(P[np.arange(300), y]).mean()), 3), \"ln 10:\", round(float(np.log(10)), 3))",
+        "print(\"right:\", int((P.argmax(axis=1) == y).sum()), \"of 300\")"
+       ],
+       "cur": 15
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "ART = [\"3c6642424242663c\", \"183858181818187e\", \"3c66060c1830607e\", \"3c66061c0606663c\", \"0c1c2c4c7e0c0c0c\",",
+        "       \"7e60607c0606663c\", \"3c60607c6666663c\", \"7e060c0c18183030\", \"3c66663c6666663c\", \"3c66663e06060c38\"]",
+        "BITS = np.array([[int(h[i:i + 2], 16) >> (7 - j) & 1 for i in range(0, 16, 2) for j in range(8)] for h in ART])",
+        "rng = np.random.default_rng(0)",
+        "y = rng.integers(0, 10, 300)                                  # 300 made-up pictures",
+        "ink = BITS[y] * rng.integers(10, 17, (300, 64)) * (rng.random((300, 64)) > 0.3)",
+        "X = np.clip(ink + (rng.random((300, 64)) < 0.15) * rng.integers(1, 13, (300, 64)), 0, 16)",
+        "X = X / 16",
+        "W1 = rng.normal(0, 0.1, (64, 16)); W2 = rng.normal(0, 0.1, (16, 10))",
+        "Z = np.maximum(0, X @ W1) @ W2",
+        "E = np.exp(Z - Z.max(axis=1, keepdims=True))",
+        "P = E / E.sum(axis=1, keepdims=True)",
+        "print(\"loss:\", round(float(-np.log(P[np.arange(300), y]).mean()), 3), \"ln 10:\", round(float(np.log(10)), 3))",
+        "print(\"right:\", int((P.argmax(axis=1) == y).sum()), \"of 300\")"
+       ],
+       "cur": 15
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "loss: 2.309 ln 10: 2.303",
+        "right: 20 of 300"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: forgetting to divide by 16",
+   "text": "చాలామంది చేసే తప్పు: pixels ను 16 తో భాగించకుండా నేరుగా network కు ఇవ్వడం. పిక్సెల్స్ 0 నుంచి 16 వరకు ఉంటే X @ W1 పదహారు రెట్లు పెద్దదవుతుంది, gradients కూడా పెద్దవి. అదే lr = 0.5 తో ప్రతి step చాలా దూరం దూకుతుంది. ఇక్కడ train అనే ఒకే function ను రెండుసార్లు పిలుస్తున్నాం: ఒకసారి X / 16 తో, ఒకసారి నేరుగా X తో. స్కేల్ చేస్తే test లో 57 of 60 సరైనవి, స్కేల్ చేయకపోతే 5 of 60 మాత్రమే. ఏ error message రాదు, network మాత్రం సరిగా నేర్చుకోదు. సరిచేయడం: ఎప్పుడూ X / 16 (0 నుంచి 1), test బొమ్మలకూ అదే.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "ART = [\"3c6642424242663c\", \"183858181818187e\", \"3c66060c1830607e\", \"3c66061c0606663c\", \"0c1c2c4c7e0c0c0c\",",
+    "       \"7e60607c0606663c\", \"3c60607c6666663c\", \"7e060c0c18183030\", \"3c66663c6666663c\", \"3c66663e06060c38\"]",
+    "BITS = np.array([[int(h[i:i + 2], 16) >> (7 - j) & 1 for i in range(0, 16, 2) for j in range(8)] for h in ART])",
+    "rng = np.random.default_rng(0)",
+    "y = rng.integers(0, 10, 300)                                  # 300 made-up pictures",
+    "ink = BITS[y] * rng.integers(10, 17, (300, 64)) * (rng.random((300, 64)) > 0.3)",
+    "X = np.clip(ink + (rng.random((300, 64)) < 0.15) * rng.integers(1, 13, (300, 64)), 0, 16)",
+    "def train(X):",
+    "    g = np.random.default_rng(1)",
+    "    W1, b1 = g.normal(0, 0.1, (64, 16)), np.zeros(16)",
+    "    W2, b2 = g.normal(0, 0.1, (16, 10)), np.zeros(10)",
+    "    Y = np.eye(10)[y[:240]]",
+    "    for epoch in range(150):",
+    "        H = np.maximum(0, X[:240] @ W1 + b1); Z = H @ W2 + b2",
+    "        E = np.exp(Z - Z.max(axis=1, keepdims=True)); P = E / E.sum(axis=1, keepdims=True)",
+    "        dZ = (P - Y) / 240; dH = dZ @ W2.T * (H > 0)",
+    "        W2 -= 0.5 * H.T @ dZ; b2 -= 0.5 * dZ.sum(axis=0)",
+    "        W1 -= 0.5 * X[:240].T @ dH; b1 -= 0.5 * dH.sum(axis=0)",
+    "    pred = (np.maximum(0, X[240:] @ W1 + b1) @ W2 + b2).argmax(axis=1)",
+    "    return int((pred == y[240:]).sum())",
+    "print(\"scaled by 16:\", train(X / 16), \"of 60\")",
+    "print(\"raw 0 to 16: \", train(X.astype(float)), \"of 60\")"
+   ],
+   "newLine": 23,
+   "answer": [
+    "scaled by 16: 57 of 60",
+    "raw 0 to 16:  5 of 60"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "ART = [\"3c6642424242663c\", \"183858181818187e\", \"3c66060c1830607e\", \"3c66061c0606663c\", \"0c1c2c4c7e0c0c0c\",",
+        "       \"7e60607c0606663c\", \"3c60607c6666663c\", \"7e060c0c18183030\", \"3c66663c6666663c\", \"3c66663e06060c38\"]",
+        "BITS = np.array([[int(h[i:i + 2], 16) >> (7 - j) & 1 for i in range(0, 16, 2) for j in range(8)] for h in ART])",
+        "rng = np.random.default_rng(0)",
+        "y = rng.integers(0, 10, 300)                                  # 300 made-up pictures",
+        "ink = BITS[y] * rng.integers(10, 17, (300, 64)) * (rng.random((300, 64)) > 0.3)",
+        "X = np.clip(ink + (rng.random((300, 64)) < 0.15) * rng.integers(1, 13, (300, 64)), 0, 16)",
+        "def train(X):",
+        "    g = np.random.default_rng(1)",
+        "    W1, b1 = g.normal(0, 0.1, (64, 16)), np.zeros(16)",
+        "    W2, b2 = g.normal(0, 0.1, (16, 10)), np.zeros(10)",
+        "    Y = np.eye(10)[y[:240]]",
+        "    for epoch in range(150):",
+        "        H = np.maximum(0, X[:240] @ W1 + b1); Z = H @ W2 + b2",
+        "        E = np.exp(Z - Z.max(axis=1, keepdims=True)); P = E / E.sum(axis=1, keepdims=True)",
+        "        dZ = (P - Y) / 240; dH = dZ @ W2.T * (H > 0)",
+        "        W2 -= 0.5 * H.T @ dZ; b2 -= 0.5 * dZ.sum(axis=0)",
+        "        W1 -= 0.5 * X[:240].T @ dH; b1 -= 0.5 * dH.sum(axis=0)",
+        "    pred = (np.maximum(0, X[240:] @ W1 + b1) @ W2 + b2).argmax(axis=1)",
+        "    return int((pred == y[240:]).sum())",
+        "print(\"scaled by 16:\", train(X / 16), \"of 60\")",
+        "print(\"raw 0 to 16: \", train(X.astype(float)), \"of 60\")"
+       ],
+       "cur": 23
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "scaled by 16: 57 of 60",
+        "raw 0 to 16:  5 of 60"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "A digit classifier: 64 to 16 to 10",
+   "text": "ఇదే మన మొదటి నిజమైన network: అంకెల వర్గీకరణి (digit classifier). లోపలికి 64 స్కేల్ చేసిన pixels, 16 hidden neurons, 10 scores బయటికి; అతిపెద్ద score ఉన్న అంకె జవాబు. కోడ్ లోని predict function అదే చేస్తుంది. అదే network ను PyTorch లో nn.Sequential తో మూడు లైన్లలో రాస్తాం; nn.CrossEntropyLoss scores (logits) తీసుకుని softmax తనే చేస్తుంది, కాబట్టి one-hot అవసరం లేదు, digits నేరుగా ఇస్తాం. కింది comment లైన్లు browser లో నడవవు: Google Colab లో ప్రయత్నించండి (digits.csv upload చేసి, pd.read_csv తో అదే పని చేయవచ్చు). ఈ PyTorch కోడ్ ను మేము నడిపినప్పుడు (torch 2.16, CPU) అవే 300 బొమ్మల మీద test లో 57 of 60 వచ్చింది; మీ run లో కొంచెం తేడా రావచ్చు.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def predict(X, W1, b1, W2, b2):",
+    "    H = np.maximum(0, X @ W1 + b1)          # hidden layer with ReLU",
+    "    return (H @ W2 + b2).argmax(axis=1)     # the digit with the biggest score",
+    "",
+    "print(\"weights:\", 64 * 16 + 16 + 16 * 10 + 10)",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import numpy as np",
+    "# import torch",
+    "# import torch.nn as nn",
+    "# ART = [\"3c6642424242663c\", \"183858181818187e\", \"3c66060c1830607e\", \"3c66061c0606663c\", \"0c1c2c4c7e0c0c0c\",",
+    "#        \"7e60607c0606663c\", \"3c60607c6666663c\", \"7e060c0c18183030\", \"3c66663c6666663c\", \"3c66663e06060c38\"]",
+    "# BITS = np.array([[int(h[i:i + 2], 16) >> (7 - j) & 1 for i in range(0, 16, 2) for j in range(8)] for h in ART])",
+    "# rng = np.random.default_rng(0)",
+    "# y = rng.integers(0, 10, 300)",
+    "# ink = BITS[y] * rng.integers(10, 17, (300, 64)) * (rng.random((300, 64)) > 0.3)",
+    "# X = np.clip(ink + (rng.random((300, 64)) < 0.15) * rng.integers(1, 13, (300, 64)), 0, 16)",
+    "# X = torch.tensor(X / 16, dtype=torch.float32)",
+    "# y = torch.tensor(y)",
+    "# torch.manual_seed(0)",
+    "# model = nn.Sequential(nn.Linear(64, 16), nn.ReLU(), nn.Linear(16, 10))",
+    "# opt = torch.optim.SGD(model.parameters(), lr=0.5)",
+    "# loss_fn = nn.CrossEntropyLoss()                  # takes the scores (logits) and the digits",
+    "# for epoch in range(150):",
+    "#     loss = loss_fn(model(X[:240]), y[:240])",
+    "#     opt.zero_grad()",
+    "#     loss.backward()",
+    "#     opt.step()",
+    "# with torch.no_grad():",
+    "#     pred = model(X[240:]).argmax(dim=1)",
+    "# print(round(loss.item(), 2))                      # 0.03",
+    "# print((pred == y[240:]).sum().item(), \"of 60\")   # 57 of 60"
+   ],
+   "newLine": 4,
+   "answer": [
+    "weights: 1210"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def predict(X, W1, b1, W2, b2):",
+        "    H = np.maximum(0, X @ W1 + b1)          # hidden layer with ReLU",
+        "    return (H @ W2 + b2).argmax(axis=1)     # the digit with the biggest score",
+        "",
+        "print(\"weights:\", 64 * 16 + 16 + 16 * 10 + 10)",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import numpy as np",
+        "# import torch",
+        "# import torch.nn as nn",
+        "# ART = [\"3c6642424242663c\", \"183858181818187e\", \"3c66060c1830607e\", \"3c66061c0606663c\", \"0c1c2c4c7e0c0c0c\",",
+        "#        \"7e60607c0606663c\", \"3c60607c6666663c\", \"7e060c0c18183030\", \"3c66663c6666663c\", \"3c66663e06060c38\"]",
+        "# BITS = np.array([[int(h[i:i + 2], 16) >> (7 - j) & 1 for i in range(0, 16, 2) for j in range(8)] for h in ART])",
+        "# rng = np.random.default_rng(0)",
+        "# y = rng.integers(0, 10, 300)",
+        "# ink = BITS[y] * rng.integers(10, 17, (300, 64)) * (rng.random((300, 64)) > 0.3)",
+        "# X = np.clip(ink + (rng.random((300, 64)) < 0.15) * rng.integers(1, 13, (300, 64)), 0, 16)",
+        "# X = torch.tensor(X / 16, dtype=torch.float32)",
+        "# y = torch.tensor(y)",
+        "# torch.manual_seed(0)",
+        "# model = nn.Sequential(nn.Linear(64, 16), nn.ReLU(), nn.Linear(16, 10))",
+        "# opt = torch.optim.SGD(model.parameters(), lr=0.5)",
+        "# loss_fn = nn.CrossEntropyLoss()                  # takes the scores (logits) and the digits",
+        "# for epoch in range(150):",
+        "#     loss = loss_fn(model(X[:240]), y[:240])",
+        "#     opt.zero_grad()",
+        "#     loss.backward()",
+        "#     opt.step()",
+        "# with torch.no_grad():",
+        "#     pred = model(X[240:]).argmax(dim=1)",
+        "# print(round(loss.item(), 2))                      # 0.03",
+        "# print((pred == y[240:]).sum().item(), \"of 60\")   # 57 of 60"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "weights: 1210"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A digit picture is 64 pixels from 0 to 16; divide by 16 so every input is between 0 and 1.",
+  "Labels become one-hot rows with np.eye(10)[y]; the network gives 10 scores and the biggest is its answer.",
+  "The network 64 to 16 to 10 has 64 x 16 + 16 + 16 x 10 + 10 = 1210 weights.",
+  "Training is the 4.3 loop: forward, softmax, cross-entropy, dZ = (P - Y) / n, backward, update; the loss starts near ln 10 = 2.3.",
+  "Accuracy counts right answers on test pictures; a confusion count C[t, p] shows which digits get mixed up."
+ ],
+ "recap": [
+  "Scale, one-hot, forward, loss, backward, update: the same loop as Chapter 4, now on real-looking digits.",
+  "Judge the network on test pictures it never trained on, with accuracy and a confusion count.",
+  "In PyTorch: nn.Sequential(nn.Linear(64, 16), nn.ReLU(), nn.Linear(16, 10)) with nn.CrossEntropyLoss; try it in Google Colab."
+ ]
+}

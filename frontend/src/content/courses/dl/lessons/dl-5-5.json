@@ -1,0 +1,550 @@
+{
+ "id": "dl-5-5",
+ "course": "dl",
+ "chapter": 5,
+ "n": 5,
+ "title": "Datasets and DataLoaders",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student writes a Dataset (__len__, __getitem__), cuts data into shuffled mini-batches with numpy slices and a seeded rng, trains one step per batch, and reads PyTorch's DataLoader.",
+ "words": [
+  {
+   "te": "డేటాసెట్",
+   "en": "Dataset",
+   "meaning": "A class that says how many examples there are (__len__) and gives example i (__getitem__)."
+  },
+  {
+   "te": "డేటా లోడర్",
+   "en": "DataLoader",
+   "meaning": "PyTorch's batch maker: it takes a Dataset and hands out batches, shuffled if asked."
+  },
+  {
+   "te": "చిన్న బ్యాచ్",
+   "en": "mini-batch",
+   "meaning": "A few rows used for one training step, instead of all the rows."
+  },
+  {
+   "te": "బ్యాచ్ పరిమాణం",
+   "en": "batch size",
+   "meaning": "How many rows go into one batch; the last batch may be smaller."
+  },
+  {
+   "te": "కలపడం",
+   "en": "shuffle",
+   "meaning": "Putting the rows in a new random order before each epoch, so batches are mixed."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A Dataset answers two questions",
+   "text": "డేటాసెట్ (Dataset) అంటే రెండు ప్రశ్నలకు జవాబు చెప్పే ఒక class: ఎన్ని examples ఉన్నాయి (__len__), i-వ example ఏమిటి (__getitem__). లైన్ వారీగా: FlatsData ఐదు flats ను [area వేలల్లో, bedrooms, age పదుల్లో] గా, వాటి ధరలతో దాచుకుంటుంది. తర్వాత len(ds) __len__ ను పిలిచి 5 ఇస్తుంది. ఇక ds[2] __getitem__(2) ను పిలిచి ఒక జత ఇస్తుంది: మూడో flat features, ధర. ఈ రెండు methods ఉంటే చాలు, DataLoader ఏ data నైనా batches గా కోయగలదు: flats CSV అయినా, పంట ఆకుల ఫోటోల folder అయినా.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "class FlatsData:",
+    "    def __init__(self, X, y):",
+    "        self.X, self.y = X, y",
+    "    def __len__(self):",
+    "        return len(self.y)",
+    "    def __getitem__(self, i):",
+    "        return self.X[i], self.y[i]",
+    "",
+    "X = np.array([[0.66, 1, 0.3], [0.65, 1, 0.7], [1.53, 3, 1.2], [1.87, 3, 0.5], [1.9, 3, 0.0]])",
+    "y = np.array([36.2, 49.1, 97.5, 119.0, 117.6])",
+    "ds = FlatsData(X, y)",
+    "x2, y2 = ds[2]",
+    "print(\"len:\", len(ds))",
+    "print(\"ds[2]:\", x2.tolist(), \"price\", y2)"
+   ],
+   "newLine": 7,
+   "answer": [
+    "len: 5",
+    "ds[2]: [1.53, 3.0, 1.2] price 97.5"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "class FlatsData:",
+        "    def __init__(self, X, y):",
+        "        self.X, self.y = X, y",
+        "    def __len__(self):",
+        "        return len(self.y)",
+        "    def __getitem__(self, i):",
+        "        return self.X[i], self.y[i]",
+        "",
+        "X = np.array([[0.66, 1, 0.3], [0.65, 1, 0.7], [1.53, 3, 1.2], [1.87, 3, 0.5], [1.9, 3, 0.0]])",
+        "y = np.array([36.2, 49.1, 97.5, 119.0, 117.6])",
+        "ds = FlatsData(X, y)",
+        "x2, y2 = ds[2]",
+        "print(\"len:\", len(ds))",
+        "print(\"ds[2]:\", x2.tolist(), \"price\", y2)"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "len: 5",
+        "ds[2]: [1.53, 3.0, 1.2] price 97.5"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Mini-batches by slicing",
+   "text": "ఒకేసారి అన్ని వరుసలు కాకుండా చిన్న బ్యాచ్‌లుగా (mini-batches) model కి ఇస్తాం: ప్రతి బ్యాచ్‌కి ఒక step. ఒక బ్యాచ్‌లో ఎన్ని వరుసలు అనేది బ్యాచ్ పరిమాణం (batch size). లైన్ వారీగా: 10 వరుసలు, batch size 4. ఇక్కడ range(0, n, bs) మొదళ్లు 0, 4, 8 ఇస్తుంది, X[start:start + bs] ప్రతి batch ను కోస్తుంది. చివరి batch లో 2 వరుసలే: చివరిని దాటి slice చేస్తే అక్కడే ఆగుతుంది, error రాదు. కాబట్టి ఇక్కడ ఒక epoch అంటే 1 కి బదులు 3 steps. పెద్ద data (లక్షల digit బొమ్మలు) ఒకే step లో పట్టదు; batches వల్ల శిక్షణ త్వరగా నేర్చుకోవడం మొదలుపెడుతుంది కూడా.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "X = np.arange(20).reshape(10, 2)       # 10 rows, 2 features",
+    "y = np.arange(10)",
+    "bs = 4",
+    "for start in range(0, len(y), bs):",
+    "    xb, yb = X[start:start + bs], y[start:start + bs]",
+    "    print(\"rows\", yb.tolist(), \"xb shape\", xb.shape)"
+   ],
+   "newLine": 6,
+   "answer": [
+    "rows [0, 1, 2, 3] xb shape (4, 2)",
+    "rows [4, 5, 6, 7] xb shape (4, 2)",
+    "rows [8, 9] xb shape (2, 2)"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "X = np.arange(20).reshape(10, 2)       # 10 rows, 2 features",
+        "y = np.arange(10)",
+        "bs = 4",
+        "for start in range(0, len(y), bs):",
+        "    xb, yb = X[start:start + bs], y[start:start + bs]",
+        "    print(\"rows\", yb.tolist(), \"xb shape\", xb.shape)"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "rows [0, 1, 2, 3] xb shape (4, 2)",
+        "rows [4, 5, 6, 7] xb shape (4, 2)",
+        "rows [8, 9] xb shape (2, 2)"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Shuffle every epoch",
+   "text": "ప్రతి epoch ముందు వరుసల క్రమాన్ని కలపడం (shuffle) మంచిది: ఒక CSV లో అన్ని blight ఆకులు మొదట ఉంటే, మొదటి బ్యాచ్‌లన్నీ ఒకే తరగతి అవుతాయి, model ఊగిసలాడుతుంది. లైన్ వారీగా: మొదట rng = np.random.default_rng(0) విత్తనం (seed) ఉన్న generator, కాబట్టి ప్రతి run లో అదే క్రమం. తర్వాత rng.permutation(10) 0 నుంచి 9 వరకు సంఖ్యలను కొత్త క్రమంలో ఇస్తుంది; ప్రతి epoch కొత్తది తీసుకుంటుంది. అదే slicing ఆ క్రమాన్ని batches గా కోస్తుంది. శిక్షణలో X[idx], y[idx] రెండూ ఒకే idx వాడాలి, అప్పుడే ప్రతి వరుస తన label ను ఉంచుకుంటుంది.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "y = np.arange(10)",
+    "rng = np.random.default_rng(0)",
+    "for epoch in [1, 2]:",
+    "    order = rng.permutation(len(y))",
+    "    batches = [order[s:s + 4].tolist() for s in range(0, len(y), 4)]",
+    "    print(\"epoch\", epoch, \"batches\", batches)"
+   ],
+   "newLine": 5,
+   "answer": [
+    "epoch 1 batches [[4, 6, 2, 7], [3, 5, 9, 0], [8, 1]]",
+    "epoch 2 batches [[2, 9, 3, 6], [0, 4, 8, 7], [5, 1]]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "y = np.arange(10)",
+        "rng = np.random.default_rng(0)",
+        "for epoch in [1, 2]:",
+        "    order = rng.permutation(len(y))",
+        "    batches = [order[s:s + 4].tolist() for s in range(0, len(y), 4)]",
+        "    print(\"epoch\", epoch, \"batches\", batches)"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "epoch 1 batches [[4, 6, 2, 7], [3, 5, 9, 0], [8, 1]]",
+        "epoch 2 batches [[2, 9, 3, 6], [0, 4, 8, 7], [5, 1]]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Training with mini-batches; DataLoader",
+   "text": "ఇప్పుడు శిక్షణ లూప్ బ్యాచ్‌ల మీద: ప్రతి epoch లో క్రమం కలిపి, ప్రతి బ్యాచ్‌కి forward, loss, backward, step. లైన్ వారీగా: y = 2x + 1 మీద 8 బిందువులు, batch size 4, కాబట్టి epoch కి 2 steps, 20 epochs లో 40 steps. ప్రతి step gradient తన batch వరుసలను మాత్రమే వాడుతుంది. 20 epochs తర్వాత w, b లు 2, 1 కి దగ్గరగా ఉన్నాయి. PyTorch లో (comments) TensorDataset X, y లను చుట్టుతుంది, DataLoader(ds, batch_size=4, shuffle=True) shuffle, slicing రెండూ చేస్తుంది: for xb, yb in loader batches ఇస్తుంది.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "X = np.arange(8) / 4                      # 0, 0.25, ..., 1.75",
+    "y = 2 * X + 1",
+    "w, b, lr, bs = 0.0, 0.0, 0.2, 4",
+    "rng = np.random.default_rng(0)",
+    "for epoch in range(20):",
+    "    order = rng.permutation(len(y))",
+    "    for s in range(0, len(y), bs):",
+    "        idx = order[s:s + bs]",
+    "        err = w * X[idx] + b - y[idx]",
+    "        w, b = w - lr * 2 * np.mean(err * X[idx]), b - lr * 2 * np.mean(err)",
+    "print(\"w\", round(w, 3), \"b\", round(b, 3), \"loss\", round(np.mean((w * X + b - y) ** 2), 5))",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import torch",
+    "# from torch.utils.data import TensorDataset, DataLoader",
+    "# X = torch.arange(20, dtype=torch.float32).reshape(10, 2)",
+    "# y = torch.arange(10, dtype=torch.float32)",
+    "# ds = TensorDataset(X, y)",
+    "# loader = DataLoader(ds, batch_size=4, shuffle=True)",
+    "# print(len(ds), len(loader))                 # 10 3",
+    "# xb, yb = next(iter(loader))",
+    "# print(xb.shape, yb.shape)                   # torch.Size([4, 2]) torch.Size([4])"
+   ],
+   "newLine": 9,
+   "answer": [
+    "w 1.978 b 1.026 loss 0.00021"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "X = np.arange(8) / 4                      # 0, 0.25, ..., 1.75",
+        "y = 2 * X + 1",
+        "w, b, lr, bs = 0.0, 0.0, 0.2, 4",
+        "rng = np.random.default_rng(0)",
+        "for epoch in range(20):",
+        "    order = rng.permutation(len(y))",
+        "    for s in range(0, len(y), bs):",
+        "        idx = order[s:s + bs]",
+        "        err = w * X[idx] + b - y[idx]",
+        "        w, b = w - lr * 2 * np.mean(err * X[idx]), b - lr * 2 * np.mean(err)",
+        "print(\"w\", round(w, 3), \"b\", round(b, 3), \"loss\", round(np.mean((w * X + b - y) ** 2), 5))",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import torch",
+        "# from torch.utils.data import TensorDataset, DataLoader",
+        "# X = torch.arange(20, dtype=torch.float32).reshape(10, 2)",
+        "# y = torch.arange(10, dtype=torch.float32)",
+        "# ds = TensorDataset(X, y)",
+        "# loader = DataLoader(ds, batch_size=4, shuffle=True)",
+        "# print(len(ds), len(loader))                 # 10 3",
+        "# xb, yb = next(iter(loader))",
+        "# print(xb.shape, yb.shape)                   # torch.Size([4, 2]) torch.Size([4])"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "w 1.978 b 1.026 loss 0.00021"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "How many batches?",
+   "text": "ఇప్పుడు మీరు ఊహించండి. 10 వరుసలు, batch_size=4, ఏ వరుసా వదలడం లేదు. ఒక epoch ఎన్ని batches ఇస్తుంది, చివరిది ఎంత పెద్దది?",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "n, bs = 10, 4",
+    "sizes = [len(range(n)[s:s + bs]) for s in range(0, n, bs)]",
+    "print(\"batches:\", len(sizes), \"sizes:\", sizes)"
+   ],
+   "newLine": 3,
+   "answer": [
+    "batches: 3 sizes: [4, 4, 2]"
+   ],
+   "guess": {
+    "question": "With 10 rows and batch_size=4, what does one epoch give?",
+    "options": [
+     "2 batches of 5",
+     "3 batches: 4, 4 and 2",
+     "3 batches of 4",
+     "2 batches of 4; the last 2 rows are lost"
+    ],
+    "answer": 1,
+    "explain": "The batches start at rows 0, 4 and 8; the last one has the 2 rows left over. Only with drop_last=True does PyTorch drop that short batch and give 2 batches."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "n, bs = 10, 4",
+        "sizes = [len(range(n)[s:s + bs]) for s in range(0, n, bs)]",
+        "print(\"batches:\", len(sizes), \"sizes:\", sizes)"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "n, bs = 10, 4",
+        "sizes = [len(range(n)[s:s + bs]) for s in range(0, n, bs)]",
+        "print(\"batches:\", len(sizes), \"sizes:\", sizes)"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "batches: 3 sizes: [4, 4, 2]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: shuffling X and y apart",
+   "text": "చాలామంది చేసే తప్పు: X ని ఒక permutation తో, y ని మరో permutation తో కలపడం. అప్పుడు జతలు విరిగిపోతాయి: ఒక flat features మరో flat ధరను కలుస్తాయి, model ఏ error లేకుండా noise నేర్చుకుంటుంది. Meena X, y లను రెండు వేర్వేరు rng.permutation calls తో కలుపుతుంది: ఇప్పుడు 10 లో 1 జత మాత్రమే సరిగ్గా ఉంది. సరిదిద్దడం: ఒకే క్రమం తీసుకుని రెండింటికీ వాడండి, X[order], y[order]. జతగా (X[i], y[i]) ఇచ్చే __getitem__ ఉన్న Dataset, DataLoader ఈ తప్పు ఎప్పుడూ చేయవు, ఎందుకంటే అవి జతను కలిపే జరుపుతాయి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "y = np.arange(10)                       # row i's label is i",
+    "X = np.arange(10) * 100                 # row i's feature is 100 i",
+    "rng = np.random.default_rng(0)",
+    "Xw, yw = X[rng.permutation(10)], y[rng.permutation(10)]     # two orders: wrong",
+    "order = rng.permutation(10)",
+    "Xr, yr = X[order], y[order]                                   # one order: right",
+    "print(\"pairs kept, two orders:\", int(np.sum(Xw == yw * 100)), \"of 10\")",
+    "print(\"pairs kept, one order:\", int(np.sum(Xr == yr * 100)), \"of 10\")"
+   ],
+   "newLine": 5,
+   "answer": [
+    "pairs kept, two orders: 1 of 10",
+    "pairs kept, one order: 10 of 10"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "y = np.arange(10)                       # row i's label is i",
+        "X = np.arange(10) * 100                 # row i's feature is 100 i",
+        "rng = np.random.default_rng(0)",
+        "Xw, yw = X[rng.permutation(10)], y[rng.permutation(10)]     # two orders: wrong",
+        "order = rng.permutation(10)",
+        "Xr, yr = X[order], y[order]                                   # one order: right",
+        "print(\"pairs kept, two orders:\", int(np.sum(Xw == yw * 100)), \"of 10\")",
+        "print(\"pairs kept, one order:\", int(np.sum(Xr == yr * 100)), \"of 10\")"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "pairs kept, two orders: 1 of 10",
+        "pairs kept, one order: 10 of 10"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Dataset and DataLoader",
+   "text": "ఇదే Dataset మరియు డేటా లోడర్ (DataLoader): Dataset ఒక్కో example ని ఇస్తుంది (__len__, __getitem__), DataLoader వాటిని batch_size చొప్పున కలుపుతుంది, shuffle=True అయితే ప్రతి epoch క్రమం మారుస్తుంది. కింద ఒక చిన్న numpy function DataLoader పని చేస్తుంది: ఒక seeded క్రమం, తర్వాత slices. కింది comment లైన్లు మన సొంత Dataset class తో PyTorch రూపం: shuffle=True, run మళ్లీ అదే రావడానికి seed ఉన్న torch.Generator. PyTorch ఈ browser లో నడవదు, కాబట్టి వాటిని Google Colab లో ప్రయత్నించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def batches(X, y, bs, rng):",
+    "    order = rng.permutation(len(y))",
+    "    for s in range(0, len(y), bs):",
+    "        idx = order[s:s + bs]",
+    "        yield X[idx], y[idx]",
+    "",
+    "X = np.array([[0.66, 1, 0.3], [0.65, 1, 0.7], [1.53, 3, 1.2], [1.87, 3, 0.5], [1.9, 3, 0.0]])",
+    "y = np.array([36.2, 49.1, 97.5, 119.0, 117.6])",
+    "sizes = [len(yb) for xb, yb in batches(X, y, 2, np.random.default_rng(0))]",
+    "print(\"batch sizes:\", sizes)",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import torch",
+    "# from torch.utils.data import Dataset, DataLoader",
+    "# class FlatsDataset(Dataset):",
+    "#     def __init__(self, X, y):",
+    "#         self.X = torch.tensor(X, dtype=torch.float32)",
+    "#         self.y = torch.tensor(y, dtype=torch.float32)",
+    "#     def __len__(self):",
+    "#         return len(self.y)",
+    "#     def __getitem__(self, i):",
+    "#         return self.X[i], self.y[i]",
+    "# ds = FlatsDataset([[0.66, 1, 0.3], [0.65, 1, 0.7], [1.53, 3, 1.2], [1.87, 3, 0.5], [1.9, 3, 0.0]], [36.2, 49.1, 97.5, 119.0, 117.6])",
+    "# print(len(ds), round(ds[2][1].item(), 1))     # 5 97.5",
+    "# loader = DataLoader(ds, batch_size=2, shuffle=True, generator=torch.Generator().manual_seed(0))",
+    "# print([len(yb) for xb, yb in loader])         # [2, 2, 1]"
+   ],
+   "newLine": 6,
+   "answer": [
+    "batch sizes: [2, 2, 1]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def batches(X, y, bs, rng):",
+        "    order = rng.permutation(len(y))",
+        "    for s in range(0, len(y), bs):",
+        "        idx = order[s:s + bs]",
+        "        yield X[idx], y[idx]",
+        "",
+        "X = np.array([[0.66, 1, 0.3], [0.65, 1, 0.7], [1.53, 3, 1.2], [1.87, 3, 0.5], [1.9, 3, 0.0]])",
+        "y = np.array([36.2, 49.1, 97.5, 119.0, 117.6])",
+        "sizes = [len(yb) for xb, yb in batches(X, y, 2, np.random.default_rng(0))]",
+        "print(\"batch sizes:\", sizes)",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import torch",
+        "# from torch.utils.data import Dataset, DataLoader",
+        "# class FlatsDataset(Dataset):",
+        "#     def __init__(self, X, y):",
+        "#         self.X = torch.tensor(X, dtype=torch.float32)",
+        "#         self.y = torch.tensor(y, dtype=torch.float32)",
+        "#     def __len__(self):",
+        "#         return len(self.y)",
+        "#     def __getitem__(self, i):",
+        "#         return self.X[i], self.y[i]",
+        "# ds = FlatsDataset([[0.66, 1, 0.3], [0.65, 1, 0.7], [1.53, 3, 1.2], [1.87, 3, 0.5], [1.9, 3, 0.0]], [36.2, 49.1, 97.5, 119.0, 117.6])",
+        "# print(len(ds), round(ds[2][1].item(), 1))     # 5 97.5",
+        "# loader = DataLoader(ds, batch_size=2, shuffle=True, generator=torch.Generator().manual_seed(0))",
+        "# print([len(yb) for xb, yb in loader])         # [2, 2, 1]"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "batch sizes: [2, 2, 1]"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A Dataset has __len__ (how many examples) and __getitem__(i) (example i as a pair: features and label).",
+  "DataLoader(ds, batch_size=bs, shuffle=True) cuts the data into batches and reshuffles every epoch; for xb, yb in loader gives them.",
+  "n rows with batch size bs give batches starting at 0, bs, 2 bs, ...; the last one may be smaller (drop_last=True drops it).",
+  "Each batch is one training step, so an epoch has as many steps as batches.",
+  "Shuffle features and labels with one order, X[order] and y[order]; a seeded rng repeats the same order every run."
+ ],
+ "recap": [
+  "Dataset gives one example; DataLoader makes batches; the training loop does one step per batch.",
+  "In numpy: order = rng.permutation(n), then slices order[s:s + bs] for the batches.",
+  "In PyTorch: TensorDataset or your own Dataset class, then DataLoader with batch_size and shuffle; try it in Google Colab."
+ ]
+}

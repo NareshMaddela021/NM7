@@ -1,0 +1,101 @@
+{
+ "lesson": "dl-7-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "Range test: same start, same steps, several lrs 10 times apart; keep the lowest loss that did not blow up.",
+   "Step decay: lr0 * gamma ** (epoch // step_size) (whole-number division).",
+   "Cosine: lr_min + 0.5 * (lr0 - lr_min) * (1 + np.cos(np.pi * t / T)), from lr0 at t = 0 to lr_min at t = T.",
+   "Warm-up: lr0 * (epoch + 1) / warm while epoch < warm.",
+   "Usual starts: Adam lr 0.001, SGD with momentum lr 0.01 to 0.1."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\nbase, drop, every = 0.2, 0.1, 10\nrate = base * drop ** (30 // every)\n",
+    "note": "Step decay at epoch 30: the lr has been cut 3 times by a factor of 10."
+   },
+   {
+    "code": "top, bottom, total = 0.2, 0.01, 50\nrate = bottom + 0.5 * (top - bottom) * (1 + np.cos(np.pi * 25 / total))\n",
+    "note": "Cosine halfway through (t = 25 of 50): exactly the middle of top and bottom."
+   },
+   {
+    "code": "for lr_try in [0.0001, 0.001, 0.01, 0.1, 1.0]:\n    pass  # train a few steps from the same start, record the loss\n",
+    "note": "A range test tries learning rates 10 times apart before looking closer."
+   },
+   {
+    "code": "# PyTorch, to read (try it in Google Colab)\n# sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=50)\n# for epoch in range(50):\n#     train_one_epoch(); sched.step()\n",
+    "note": "The scheduler changes the optimiser's lr; call sched.step() once per epoch, after the epoch's training."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Using / in step decay, so the lr falls a little every epoch instead of in steps.",
+    "fix": "Use epoch // step_size (whole-number division)."
+   },
+   {
+    "mistake": "Calling sched.step() after every batch for a schedule written in epochs, so it decays far too fast.",
+    "fix": "Step the scheduler once per epoch (or write T in batches if you step per batch)."
+   },
+   {
+    "mistake": "Picking the biggest lr that did not blow up in a short test; it may blow up later.",
+    "fix": "Take one a little below the edge and watch the loss curve."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Training loss jumps up and becomes huge after a few steps. What is the most likely fix?",
+   "options": [
+    "Make the learning rate smaller",
+    "Make the learning rate bigger",
+    "Train for more epochs",
+    "Remove the bias"
+   ],
+   "answer": 0,
+   "explain": "Each step overshoots the bottom by more than the last, so the loss grows. A smaller lr keeps the steps inside the valley."
+  },
+  {
+   "q": "Step decay with lr0 0.1, gamma 0.5 and step_size 4. What is the lr at epoch 9 (epochs count from 0)?",
+   "options": [
+    "0.05",
+    "0.025",
+    "0.0125",
+    "0.1"
+   ],
+   "answer": 1,
+   "explain": "9 // 4 = 2, so lr = 0.1 x 0.5 ** 2 = 0.1 x 0.25 = 0.025."
+  },
+  {
+   "q": "A cosine schedule goes from 0.2 to 0 over T = 20 epochs. What is the lr at t = 10?",
+   "options": [
+    "0.2",
+    "0.05",
+    "0",
+    "0.1"
+   ],
+   "answer": 3,
+   "explain": "At t = T / 2, cos(pi / 2) = 0, so lr = 0 + 0.5 x 0.2 x (1 + 0) = 0.1, exactly half."
+  },
+  {
+   "q": "Why use a warm-up at the start of training?",
+   "options": [
+    "To save memory",
+    "The random starting weights give big, unsteady gradients, so small first steps are safer",
+    "To make the model smaller",
+    "Because the loss is 0 at the start"
+   ],
+   "answer": 1,
+   "explain": "Early gradients can be large and point in odd directions; starting with a small lr and raising it avoids a bad jump in the first steps."
+  },
+  {
+   "q": "A range test gives losses: lr 0.001: 9.1, lr 0.01: 2.3, lr 0.1: 0.4, lr 1: 5000. Which lr do you start with?",
+   "options": [
+    "0.001",
+    "0.01",
+    "0.1",
+    "1"
+   ],
+   "answer": 2,
+   "explain": "0.1 has the lowest loss and did not blow up; 1 blew up. You might then try 0.05 and 0.2 to look closer."
+  }
+ ]
+}

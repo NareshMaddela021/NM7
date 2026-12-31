@@ -1,0 +1,105 @@
+{
+ "lesson": "dl-8-5",
+ "cheatSheet": {
+  "keyPoints": [
+   "np.roll(a, k, axis=1) moves columns right by k; axis=0 moves rows down; negative k goes the other way.",
+   "np.roll wraps round: set the k wrapped columns (or rows) to 0.",
+   "a[:, ::-1] mirrors left to right; a[::-1, :] upside down.",
+   "Seeded noise: rng.integers(low, high, size=a.shape) and np.clip to the pixel range.",
+   "Augment after the split, training rows only; every copy keeps its label."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\ngrid = np.arange(9).reshape(3, 3)\nprint(np.roll(grid, -1, axis=0))\n",
+    "note": "Rows move up by one; the top row wraps round to the bottom."
+   },
+   {
+    "code": "print(grid[:, ::-1])\n",
+    "note": "A left-right mirror: the columns in reverse order."
+   },
+   {
+    "code": "gen = np.random.default_rng(7)\nbumpy = np.clip(grid + gen.integers(-1, 2, size=grid.shape), 0, 8)\n",
+    "note": "Seeded noise of -1, 0 or 1 per value, clipped to the allowed range."
+   },
+   {
+    "code": "flat = grid.reshape(-1)\nback = flat.reshape(3, 3)\n",
+    "note": "A CSV row is the picture flattened; reshape to work on it as a picture and back to save it."
+   },
+   {
+    "code": "# PyTorch, to read (try it in Google Colab)\n# torch.roll(t, shifts=1, dims=1)\n# torch.flip(t, dims=[1])\n",
+    "note": "The same moves on tensors; torchvision adds ready random shifts and flips for photo datasets."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Using np.roll alone: ink from the right edge appears on the left edge.",
+    "fix": "Zero the wrapped columns or rows after the roll."
+   },
+   {
+    "mistake": "Augmenting before the split: copies of a test row end up in training.",
+    "fix": "Split first; augment only the training rows."
+   },
+   {
+    "mistake": "Augmentations that change the meaning, like mirroring digits.",
+    "fix": "Use only changes that keep the label true for this data."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Which line moves an 8 x 8 picture one column to the right (before clearing the wrap)?",
+   "options": [
+    "np.roll(img, 1, axis=0)",
+    "np.roll(img, 1, axis=1)",
+    "img[:, ::-1]",
+    "img.T"
+   ],
+   "answer": 1,
+   "explain": "axis=1 is the columns: shift 1 moves each column one place right. axis=0 would move rows down."
+  },
+  {
+   "q": "After np.roll(img, 2, axis=1), which columns must be set to 0?",
+   "options": [
+    "The last 2 columns",
+    "The first 2 columns",
+    "Column 2 only",
+    "None"
+   ],
+   "answer": 1,
+   "explain": "The 2 columns that fell off the right edge wrapped round into columns 0 and 1; clear them with img[:, :2] = 0."
+  },
+  {
+   "q": "20 training digits each get 4 shifted copies. How many training rows are there now?",
+   "options": [
+    "80",
+    "24",
+    "100",
+    "20"
+   ],
+   "answer": 2,
+   "explain": "Each digit keeps its original row and adds 4 copies: 20 x 5 = 100 rows."
+  },
+  {
+   "q": "Which augmentation is wrong for handwritten digits?",
+   "options": [
+    "A 1-pixel shift",
+    "Small noise on each pixel",
+    "A left-right mirror",
+    "A 1-pixel shift up"
+   ],
+   "answer": 2,
+   "explain": "A mirrored digit is not how the digit is written, so the label would no longer be true."
+  },
+  {
+   "q": "In the video's PyTorch run on shifted digits, what did augmentation do?",
+   "options": [
+    "45 percent to 90 percent",
+    "88.4 percent to 89.2 percent",
+    "90 percent to 45 percent",
+    "61 percent to 98 percent"
+   ],
+   "answer": 0,
+   "explain": "Trained only on centred digits it got 45 percent on shifted digits; with shifted copies in training, 90 percent."
+  }
+ ]
+}

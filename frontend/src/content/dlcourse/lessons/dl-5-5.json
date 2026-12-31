@@ -1,0 +1,924 @@
+{
+ "lesson": "dl-5-5",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A pile of 10 flat cards is shuffled and cut into three small stacks of 4, 4 and 2; each stack goes to the model for one training step."
+  },
+  "example": "A shopping site has lakhs of reviews; the model learns from 32 at a time, in a new mixed order every epoch, instead of all of them at once.",
+  "name": "Datasets and DataLoaders",
+  "definition": "A Dataset gives one example by its index; a DataLoader cuts the Dataset into shuffled mini-batches, one training step each.",
+  "usedIn": "Training on large data: lakhs of handwritten form pictures, crop leaf photos from farmers' phones, Telugu reviews and years of hourly power readings."
+ },
+ "questions": [
+  {
+   "id": "dl-5-5-q1",
+   "display": "5.5.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Batches by slicing",
+   "prompt": "One line: n bs, the number of rows and the batch size.\nThe rows are numbered 0 to n - 1 and cut into batches in order, like DataLoader(..., batch_size=bs, shuffle=False). Print batch <k>: rows <first> to <last> for every batch, k from 1. The last batch may be shorter.",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "10 4\n",
+     "out": "batch 1: rows 0 to 3\nbatch 2: rows 4 to 7\nbatch 3: rows 8 to 9"
+    },
+    {
+     "in": "12 5\n",
+     "out": "batch 1: rows 0 to 4\nbatch 2: rows 5 to 9\nbatch 3: rows 10 to 11"
+    },
+    {
+     "in": "7 7\n",
+     "out": "batch 1: rows 0 to 6"
+    },
+    {
+     "in": "20 6\n",
+     "out": "batch 1: rows 0 to 5\nbatch 2: rows 6 to 11\nbatch 3: rows 12 to 17\nbatch 4: rows 18 to 19"
+    },
+    {
+     "in": "9 2\n",
+     "out": "batch 1: rows 0 to 1\nbatch 2: rows 2 to 3\nbatch 3: rows 4 to 5\nbatch 4: rows 6 to 7\nbatch 5: rows 8 to 8"
+    },
+    {
+     "in": "5 8\n",
+     "out": "batch 1: rows 0 to 4"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Batches start at 0, 4, ...; the last one holds what is left: batch 1: rows 0 to 3; batch 2: rows 4 to 7; batch 3: rows 8 to 9."
+    },
+    {
+     "test": 1,
+     "why": "Batches start at 0, 5, ...; the last one holds what is left: batch 1: rows 0 to 4; batch 2: rows 5 to 9; batch 3: rows 10 to 11."
+    },
+    {
+     "test": 2,
+     "why": "Batches start at 0, 7, ...; the last one holds what is left: batch 1: rows 0 to 6."
+    }
+   ],
+   "hints": {
+    "idea": "Batches start at 0, bs, 2 bs, ... up to n.",
+    "approach": "for start in range(0, n, bs): batch = rows[start:start + bs]. A slice past the end just stops.",
+    "outline": "rows = np.arange(n); loop over the starts with enumerate; print the batch's first and last row."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n and bs.",
+     "rows = np.arange(n).",
+     "Loop start over range(0, n, bs).",
+     "Print the first and last row of rows[start:start + bs]."
+    ],
+    "why": "This is all a DataLoader without shuffling does: slices of bs rows. Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn, bs = map(int, input().split())\nrows = np.arange(n)\nfor k, start in enumerate(range(0, n, bs), start=1):\n    batch = rows[start:start + bs]\n    print(f\"batch {k}: rows {batch[0]} to {batch[-1]}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn, bs = map(int, input().split())\n# one batch starts at 0, bs, 2 bs, ...; print each batch's first and last row\nprint(f\"batch 1: rows 0 to {bs - 1}\")\n"
+   },
+   "mistake": {
+    "text": "Printing start + bs - 1 as the last row of every batch.",
+    "why": "The last batch can be shorter; take the last row of the slice itself."
+   }
+  },
+  {
+   "id": "dl-5-5-q2",
+   "display": "5.5.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "A Dataset's __len__ and __getitem__",
+   "prompt": "The first line is n d; then n lines, each d features followed by the label; then a line of positions i (they may be negative: -1 is the last row).\nWrite a class with __init__(X, y), __len__ and __getitem__(i) that returns (X[i], y[i]). Print len <n> using len(ds), then for each position print x: <features> y: <label> using ds[i], numbers printed with :g.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "5 3\n0.66 1 0.3 36.2\n0.65 1 0.7 49.1\n1.53 3 1.2 97.5\n1.87 3 0.5 119\n1.9 3 0 117.6\n2 -1\n",
+     "out": "len 5\nx: 1.53 3 1.2 y: 97.5\nx: 1.9 3 0 y: 117.6"
+    },
+    {
+     "in": "3 1\n2 48\n1 33\n4.5 21\n2 2\n",
+     "out": "len 3\nx: 4.5 y: 21\nx: 4.5 y: 21"
+    },
+    {
+     "in": "6 3\n6 6 8 61\n5 6.5 8.5 90\n0.5 10 4 15\n3.5 8 0 83\n7 3.5 0.5 58\n3.5 1 8 92\n0 -3 -3\n",
+     "out": "len 6\nx: 6 6 8 y: 61\nx: 3.5 8 0 y: 83\nx: 3.5 8 0 y: 83"
+    },
+    {
+     "in": "4 2\n2.5 4.5 52\n0 1.5 62\n4.5 5 56\n9.5 3 40\n-2 -2\n",
+     "out": "len 4\nx: 4.5 5 y: 56\nx: 4.5 5 y: 56"
+    },
+    {
+     "in": "4 2\n8.5 2.5 66\n3 4.5 91\n2 6.5 70\n9 9.5 23\n-3 0\n",
+     "out": "len 4\nx: 3 4.5 y: 91\nx: 8.5 2.5 y: 66"
+    },
+    {
+     "in": "3 3\n4 4.5 5 44\n2 1 9.5 63\n7 7.5 7.5 18\n-1 1\n",
+     "out": "len 3\nx: 7 7.5 7.5 y: 18\nx: 2 1 9.5 y: 63"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "__len__ gives the number of rows and __getitem__(i) gives row i as the features and its label (the last column); -1 is the last row: len 5; x: 1.53 3 1.2 y: 97.5; x: 1.9 3 0 y: 117.6."
+    },
+    {
+     "test": 1,
+     "why": "__len__ gives the number of rows and __getitem__(i) gives row i as the features and its label (the last column); -1 is the last row: len 3; x: 4.5 y: 21; x: 4.5 y: 21."
+    },
+    {
+     "test": 2,
+     "why": "__len__ gives the number of rows and __getitem__(i) gives row i as the features and its label (the last column); -1 is the last row: len 6; x: 6 6 8 y: 61; x: 3.5 8 0 y: 83; x: 3.5 8 0 y: 83."
+    }
+   ],
+   "hints": {
+    "idea": "len(ds) calls __len__ and ds[i] calls __getitem__(i).",
+    "approach": "Split the table: X = rows[:, :d] and y = rows[:, d].",
+    "outline": "Class with three methods; read the rows; ds = TableData(X, y); print len(ds); for each i: x, y = ds[i]; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Write the class with __init__, __len__ and __getitem__.",
+     "Read n, d and the rows; split features and labels.",
+     "Print len(ds).",
+     "Read the positions and print ds[i] for each."
+    ],
+    "why": "A PyTorch Dataset is exactly this: the DataLoader asks for len(ds) and then for ds[i] again and again. Time O(n d) to read, O(d) per item."
+   },
+   "solution": {
+    "python": "import numpy as np\n\n\nclass TableData:\n    def __init__(self, X, y):\n        self.X, self.y = X, y\n\n    def __len__(self):\n        return len(self.y)\n\n    def __getitem__(self, i):\n        return self.X[i], self.y[i]\n\n\nn, d = map(int, input().split())\nrows = np.array([[float(v) for v in input().split()] for _ in range(n)])\nds = TableData(rows[:, :d], rows[:, d])\nprint(\"len\", len(ds))\nfor i in [int(v) for v in input().split()]:\n    x, y = ds[i]\n    print(\"x:\", \" \".join(f\"{v:g}\" for v in x), \"y:\", f\"{y:g}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\n\nclass TableData:\n    def __init__(self, X, y):\n        self.X, self.y = X, y\n\n    # add __len__ and __getitem__\n\n\nn, d = map(int, input().split())\nrows = np.array([[float(v) for v in input().split()] for _ in range(n)])\nds = TableData(rows[:, :d], rows[:, d])\nprint(\"len\", n)\n"
+   },
+   "mistake": {
+    "text": "Returning only X[i] from __getitem__.",
+    "why": "Training needs the pair: features and label together, (X[i], y[i])."
+   }
+  },
+  {
+   "id": "dl-5-5-q3",
+   "display": "5.5.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "drop_last or not",
+   "prompt": "One line: n bs.\nPrint batches <k> sizes <s1 s2 ...> for DataLoader(..., batch_size=bs) with all rows, then drop_last batches <k> rows used <r> for drop_last=True, which drops a last batch that is shorter than bs.",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "10 4\n",
+     "out": "batches 3 sizes 4 4 2\ndrop_last batches 2 rows used 8"
+    },
+    {
+     "in": "12 4\n",
+     "out": "batches 3 sizes 4 4 4\ndrop_last batches 3 rows used 12"
+    },
+    {
+     "in": "1000 64\n",
+     "out": "batches 16 sizes 64 64 64 64 64 64 64 64 64 64 64 64 64 64 64 40\ndrop_last batches 15 rows used 960"
+    },
+    {
+     "in": "7 3\n",
+     "out": "batches 3 sizes 3 3 1\ndrop_last batches 2 rows used 6"
+    },
+    {
+     "in": "50 16\n",
+     "out": "batches 4 sizes 16 16 16 2\ndrop_last batches 3 rows used 48"
+    },
+    {
+     "in": "9 9\n",
+     "out": "batches 1 sizes 9\ndrop_last batches 1 rows used 9"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "10 rows in batches of 4: batches 3 sizes 4 4 2. drop_last=True keeps only the full batches: drop_last batches 2 rows used 8."
+    },
+    {
+     "test": 1,
+     "why": "12 rows in batches of 4: batches 3 sizes 4 4 4. drop_last=True keeps only the full batches: drop_last batches 3 rows used 12."
+    },
+    {
+     "test": 2,
+     "why": "1000 rows in batches of 64: batches 16 sizes 64 64 64 64 64 64 64 64 64 64 64 64 64 64 64 40. drop_last=True keeps only the full batches: drop_last batches 15 rows used 960."
+    }
+   ],
+   "hints": {
+    "idea": "Only the last batch can be short, and only when bs does not divide n.",
+    "approach": "Make the list of sizes with slices; keep the ones equal to bs for drop_last.",
+    "outline": "sizes from range(0, n, bs); full = sizes equal to bs; print both lines."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n and bs.",
+     "Build the list of batch sizes.",
+     "Print their count and the sizes.",
+     "Keep only the full ones; print their count and the rows they hold."
+    ],
+    "why": "drop_last=True is used when every batch must be the same size (batch normalisation in 7.5 dislikes tiny batches). The rows dropped are fewer than bs. Time O(n / bs)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn, bs = map(int, input().split())\nsizes = [len(range(n)[s:s + bs]) for s in range(0, n, bs)]\nfull = [s for s in sizes if s == bs]\nprint(\"batches\", len(sizes), \"sizes\", \" \".join(str(s) for s in sizes))\nprint(\"drop_last batches\", len(full), \"rows used\", sum(full))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn, bs = map(int, input().split())\n# the sizes of all batches, then what drop_last=True keeps (only the full batches)\nprint(\"batches\", n // bs, \"sizes\", \" \".join(str(bs) for _ in range(n // bs)))\n"
+   },
+   "mistake": {
+    "text": "Writing n // bs for the number of batches without drop_last.",
+    "why": "That forgets the short last batch; it is n // bs plus one when bs does not divide n."
+   }
+  },
+  {
+   "id": "dl-5-5-q4",
+   "display": "5.5.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "A seeded shuffle",
+   "prompt": "One line of labels (the rows of a small file, in file order).\nShuffle them the way a training loader does: rng = np.random.default_rng(0) and order = rng.permutation(n). Print order followed by the positions, then labels followed by the labels in that order.",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "blight blight blight healthy healthy healthy leaf_spot leaf_spot\n",
+     "out": "order 2 4 3 6 5 0 1 7\nlabels blight healthy healthy leaf_spot healthy blight blight leaf_spot"
+    },
+    {
+     "in": "blight blight blight healthy healthy leaf_spot\n",
+     "out": "order 3 2 5 4 0 1\nlabels healthy blight leaf_spot healthy blight blight"
+    },
+    {
+     "in": "blight healthy healthy healthy leaf_spot leaf_spot leaf_spot\n",
+     "out": "order 2 4 3 6 5 0 1\nlabels healthy leaf_spot healthy leaf_spot leaf_spot blight healthy"
+    },
+    {
+     "in": "blight blight blight blight healthy healthy leaf_spot leaf_spot leaf_spot\n",
+     "out": "order 4 5 2 6 3 8 7 0 1\nlabels healthy healthy blight leaf_spot blight leaf_spot leaf_spot blight blight"
+    },
+    {
+     "in": "blight blight blight healthy leaf_spot leaf_spot\n",
+     "out": "order 3 2 5 4 0 1\nlabels healthy blight leaf_spot leaf_spot blight blight"
+    },
+    {
+     "in": "blight blight blight blight healthy leaf_spot leaf_spot leaf_spot\n",
+     "out": "order 2 4 3 6 5 0 1 7\nlabels blight healthy blight leaf_spot leaf_spot blight blight leaf_spot"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "np.random.default_rng(0).permutation(n) gives the same new order every run; the labels follow it: order 2 4 3 6 5 0 1 7; labels blight healthy healthy leaf_spot healthy blight blight leaf_spot."
+    },
+    {
+     "test": 1,
+     "why": "np.random.default_rng(0).permutation(n) gives the same new order every run; the labels follow it: order 3 2 5 4 0 1; labels healthy blight leaf_spot healthy blight blight."
+    },
+    {
+     "test": 2,
+     "why": "np.random.default_rng(0).permutation(n) gives the same new order every run; the labels follow it: order 2 4 3 6 5 0 1; labels healthy leaf_spot healthy leaf_spot leaf_spot blight healthy."
+    }
+   ],
+   "hints": {
+    "idea": "A seeded generator gives the same order every time the program runs.",
+    "approach": "labels[i] for i in order lists the labels in the new order.",
+    "outline": "Read the labels; rng; order; print the order; print the labels in that order."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the labels with split().",
+     "rng = np.random.default_rng(0).",
+     "order = rng.permutation(len(labels)).",
+     "Print the order and the reordered labels."
+    ],
+    "why": "Seeding makes the shuffle repeatable, so you can rerun an experiment and get the same batches. PyTorch's DataLoader takes a seeded torch.Generator for the same reason. Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nlabels = input().split()\nrng = np.random.default_rng(0)\norder = rng.permutation(len(labels))\nprint(\"order\", \" \".join(str(int(i)) for i in order))\nprint(\"labels\", \" \".join(labels[i] for i in order))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nlabels = input().split()\nrng = np.random.default_rng(0)\n# one new order of the positions 0 to n - 1, then the labels in that order\nprint(\"order\", \" \".join(str(i) for i in range(len(labels))))\nprint(\"labels\", \" \".join(labels))\n"
+   },
+   "mistake": {
+    "text": "Calling np.random.permutation without a seed.",
+    "why": "The order changes every run. Make the generator with a fixed seed, default_rng(0)."
+   }
+  },
+  {
+   "id": "dl-5-5-q5",
+   "display": "5.5.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Shuffle, then batch, every epoch",
+   "prompt": "One line: n bs epochs.\nLike DataLoader(..., batch_size=bs, shuffle=True): make one rng = np.random.default_rng(0) before the loop; at the start of every epoch draw order = rng.permutation(n) and cut it into batches of bs. Print epoch <e> batch <k>: followed by that batch's row numbers.",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "10 4 2\n",
+     "out": "epoch 1 batch 1: 4 6 2 7\nepoch 1 batch 2: 3 5 9 0\nepoch 1 batch 3: 8 1\nepoch 2 batch 1: 2 9 3 6\nepoch 2 batch 2: 0 4 8 7\nepoch 2 batch 3: 5 1"
+    },
+    {
+     "in": "6 3 3\n",
+     "out": "epoch 1 batch 1: 3 2 5\nepoch 1 batch 2: 4 0 1\nepoch 2 batch 1: 4 5 1\nepoch 2 batch 2: 2 0 3\nepoch 3 batch 1: 3 2 0\nepoch 3 batch 2: 5 4 1"
+    },
+    {
+     "in": "8 5 2\n",
+     "out": "epoch 1 batch 1: 2 4 3 6 5\nepoch 1 batch 2: 0 1 7\nepoch 2 batch 1: 6 2 7 4 5\nepoch 2 batch 2: 1 0 3"
+    },
+    {
+     "in": "5 2 2\n",
+     "out": "epoch 1 batch 1: 2 4\nepoch 1 batch 2: 3 0\nepoch 1 batch 3: 1\nepoch 2 batch 1: 4 1\nepoch 2 batch 2: 2 0\nepoch 2 batch 3: 3"
+    },
+    {
+     "in": "12 6 1\n",
+     "out": "epoch 1 batch 1: 9 2 7 4 5 11\nepoch 1 batch 2: 0 3 6 10 8 1"
+    },
+    {
+     "in": "7 3 2\n",
+     "out": "epoch 1 batch 1: 2 4 3\nepoch 1 batch 2: 6 5 0\nepoch 1 batch 3: 1\nepoch 2 batch 1: 5 2 4\nepoch 2 batch 2: 6 1 0\nepoch 2 batch 3: 3"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "One seeded rng, a new permutation at the start of each epoch, then slices of 4: epoch 1 batch 1: 4 6 2 7; epoch 1 batch 2: 3 5 9 0; epoch 1 batch 3: 8 1; epoch 2 batch 1: 2 9 3 6; epoch 2 batch 2: 0 4 8 7; epoch 2 batch 3: 5 1."
+    },
+    {
+     "test": 1,
+     "why": "One seeded rng, a new permutation at the start of each epoch, then slices of 3: epoch 1 batch 1: 3 2 5; epoch 1 batch 2: 4 0 1; epoch 2 batch 1: 4 5 1; epoch 2 batch 2: 2 0 3; epoch 3 batch 1: 3 2 0; epoch 3 batch 2: 5 4 1."
+    },
+    {
+     "test": 2,
+     "why": "One seeded rng, a new permutation at the start of each epoch, then slices of 5: epoch 1 batch 1: 2 4 3 6 5; epoch 1 batch 2: 0 1 7; epoch 2 batch 1: 6 2 7 4 5; epoch 2 batch 2: 1 0 3."
+    }
+   ],
+   "hints": {
+    "idea": "One generator for the whole run; a new permutation each epoch.",
+    "approach": "order[s:s + bs] for s in range(0, n, bs) gives the batches of one epoch.",
+    "outline": "rng once; for epoch: order; for each start: print the slice."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n, bs and epochs.",
+     "Make rng once, before the loop.",
+     "Each epoch: order = rng.permutation(n).",
+     "Print every slice of order with the epoch and batch numbers."
+    ],
+    "why": "A new order each epoch means the model never sees the same batches twice, which keeps the steps varied. Time O(epochs n)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn, bs, epochs = map(int, input().split())\nrng = np.random.default_rng(0)\nfor epoch in range(1, epochs + 1):\n    order = rng.permutation(n)\n    for k, s in enumerate(range(0, n, bs), start=1):\n        print(f\"epoch {epoch} batch {k}:\", \" \".join(str(int(i)) for i in order[s:s + bs]))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn, bs, epochs = map(int, input().split())\nrng = np.random.default_rng(0)\nfor epoch in range(1, epochs + 1):\n    # a new order every epoch, then cut it into batches\n    for k, s in enumerate(range(0, n, bs), start=1):\n        print(f\"epoch {epoch} batch {k}:\", \" \".join(str(i) for i in range(s, min(s + bs, n))))\n"
+   },
+   "mistake": {
+    "text": "Making a new default_rng(0) inside the epoch loop.",
+    "why": "Then every epoch gets the same order. Create the generator once."
+   }
+  },
+  {
+   "id": "dl-5-5-q6",
+   "display": "5.5.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Mini-batch gradient descent",
+   "prompt": "The first line is n; then n lines x y; then a line bs lr epochs.\nTrain pred = w x + b from w = 0, b = 0 with the mean squared error, one step per batch of bs rows in file order (no shuffle): each step's gradients use only its batch (2 mean(err x), 2 mean(err)). After each epoch print epoch <e> w <w> b <b> loss <L>, where the loss is over all rows. Numbers with exactly 4 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "4\n1 3\n2 5\n3 7\n4 9\n2 0.05 3\n",
+     "out": "epoch 1 w 2.5475 b 0.9325 loss 2.0679\nepoch 2 w 1.9448 b 0.7241 loss 0.1750\nepoch 3 w 2.0840 b 0.7840 loss 0.0089"
+    },
+    {
+     "in": "5\n2 4.5\n0 0.5\n1 3\n3 5\n-3 -3\n3 0.02 3\n",
+     "out": "epoch 1 w 0.5824 b 0.1424 loss 5.4239\nepoch 2 w 0.9266 b 0.2513 loss 2.6437\nepoch 3 w 1.1295 b 0.3384 loss 1.5234"
+    },
+    {
+     "in": "5\n3 9.5\n-2 -5.5\n-1 -3.5\n4 12\n-3 -8.5\n3 0.02 3\n",
+     "out": "epoch 1 w 1.7565 b 0.0649 loss 11.9577\nepoch 2 w 2.4696 b 0.0962 loss 2.2385\nepoch 3 w 2.7590 b 0.1134 loss 0.5614"
+    },
+    {
+     "in": "4\n1 1\n-3 5.5\n0 2\n-1 3\n2 0.02 2\n",
+     "out": "epoch 1 w -0.3612 b 0.2186 loss 6.9895\nepoch 2 w -0.6319 b 0.4006 loss 4.5523"
+    },
+    {
+     "in": "7\n-2 -3.5\n3 5\n1 2\n-3 -4\n-1 -2\n0 0\n4 6.5\n2 0.02 4\n",
+     "out": "epoch 1 w 1.2812 b 0.1339 loss 0.7007\nepoch 2 w 1.5271 b 0.1548 loss 0.1697\nepoch 3 w 1.5749 b 0.1548 loss 0.1471\nepoch 4 w 1.5847 b 0.1513 loss 0.1455"
+    },
+    {
+     "in": "7\n2 4\n0 -0.5\n4 7.5\n-3 -5.5\n3 6.5\n-1 -1.5\n1 2\n3 0.02 3\n",
+     "out": "epoch 1 w 0.9194 b 0.1800 loss 5.7522\nepoch 2 w 1.3895 b 0.2602 loss 1.6305\nepoch 3 w 1.6308 b 0.2907 loss 0.5527"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each batch of 2 rows gives one step, so an epoch has several steps; the loss on all rows after each epoch: epoch 1 w 2.5475 b 0.9325 loss 2.0679; epoch 2 w 1.9448 b 0.7241 loss 0.1750; epoch 3 w 2.0840 b 0.7840 loss 0.0089."
+    },
+    {
+     "test": 1,
+     "why": "Each batch of 3 rows gives one step, so an epoch has several steps; the loss on all rows after each epoch: epoch 1 w 0.5824 b 0.1424 loss 5.4239; epoch 2 w 0.9266 b 0.2513 loss 2.6437; epoch 3 w 1.1295 b 0.3384 loss 1.5234."
+    },
+    {
+     "test": 2,
+     "why": "Each batch of 3 rows gives one step, so an epoch has several steps; the loss on all rows after each epoch: epoch 1 w 1.7565 b 0.0649 loss 11.9577; epoch 2 w 2.4696 b 0.0962 loss 2.2385; epoch 3 w 2.7590 b 0.1134 loss 0.5614."
+    }
+   ],
+   "hints": {
+    "idea": "An epoch is now several steps, one per batch.",
+    "approach": "Inside the epoch loop, loop over the starts and slice x and y the same way.",
+    "outline": "Read; w = b = 0; for epoch: for each batch: err, update; print w, b and the full loss."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the rows and bs, lr, epochs.",
+     "Start at w = 0, b = 0.",
+     "For each batch slice x and y, work out the gradients on the batch and update.",
+     "After each epoch print w, b and the loss on all rows."
+    ],
+    "why": "Mini-batches give more, cheaper steps per epoch, and each step's gradient is a slightly noisy guess of the full one. Time O(epochs n)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn = int(input())\nrows = np.array([[float(v) for v in input().split()] for _ in range(n)])\nx, y = rows[:, 0], rows[:, 1]\nbs, lr, epochs = input().split()\nbs, lr, epochs = int(bs), float(lr), int(epochs)\nw, b = 0.0, 0.0\nfor epoch in range(1, epochs + 1):\n    for s in range(0, n, bs):\n        xb, yb = x[s:s + bs], y[s:s + bs]\n        err = w * xb + b - yb\n        w, b = w - lr * 2 * np.mean(err * xb), b - lr * 2 * np.mean(err)\n    print(f\"epoch {epoch} w {w:.4f} b {b:.4f} loss {np.mean((w * x + b - y) ** 2):.4f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn = int(input())\nrows = np.array([[float(v) for v in input().split()] for _ in range(n)])\nx, y = rows[:, 0], rows[:, 1]\nbs, lr, epochs = input().split()\nbs, lr, epochs = int(bs), float(lr), int(epochs)\nw, b = 0.0, 0.0\nfor epoch in range(1, epochs + 1):\n    # one step per batch of bs rows, in file order\n    err = w * x + b - y\n    w, b = w - lr * 2 * np.mean(err * x), b - lr * 2 * np.mean(err)\n    print(f\"epoch {epoch} w {w:.4f} b {b:.4f} loss {np.mean((w * x + b - y) ** 2):.4f}\")\n"
+   },
+   "mistake": {
+    "text": "Using the mean over all rows inside a batch step.",
+    "why": "The step must use only the batch's rows: x[s:s + bs] and y[s:s + bs]."
+   }
+  },
+  {
+   "id": "dl-5-5-q7",
+   "display": "5.5.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Why shuffle: classes per batch",
+   "prompt": "The first line has the labels of a file sorted by class; the second line is bs.\nFor batches of bs in file order, print file order batch <k>: followed by each class name (sorted by name) and its count in that batch. Then shuffle once with rng = np.random.default_rng(0), order = rng.permutation(n), and print the same for the shuffled labels, starting with shuffled batch <k>:.",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "blight blight blight blight healthy healthy healthy healthy leaf_spot leaf_spot leaf_spot leaf_spot\n4\n",
+     "out": "file order batch 1: blight 4 healthy 0 leaf_spot 0\nfile order batch 2: blight 0 healthy 4 leaf_spot 0\nfile order batch 3: blight 0 healthy 0 leaf_spot 4\nshuffled batch 1: blight 1 healthy 2 leaf_spot 1\nshuffled batch 2: blight 2 healthy 1 leaf_spot 1\nshuffled batch 3: blight 1 healthy 1 leaf_spot 2"
+    },
+    {
+     "in": "blight blight blight healthy healthy healthy\n3\n",
+     "out": "file order batch 1: blight 3 healthy 0\nfile order batch 2: blight 0 healthy 3\nshuffled batch 1: blight 1 healthy 2\nshuffled batch 2: blight 2 healthy 1"
+    },
+    {
+     "in": "blight blight blight blight blight healthy healthy healthy healthy healthy leaf_spot leaf_spot leaf_spot leaf_spot leaf_spot\n5\n",
+     "out": "file order batch 1: blight 5 healthy 0 leaf_spot 0\nfile order batch 2: blight 0 healthy 5 leaf_spot 0\nfile order batch 3: blight 0 healthy 0 leaf_spot 5\nshuffled batch 1: blight 3 healthy 0 leaf_spot 2\nshuffled batch 2: blight 1 healthy 2 leaf_spot 2\nshuffled batch 3: blight 1 healthy 3 leaf_spot 1"
+    },
+    {
+     "in": "blight blight healthy healthy\n3\n",
+     "out": "file order batch 1: blight 2 healthy 1\nfile order batch 2: blight 0 healthy 1\nshuffled batch 1: blight 2 healthy 1\nshuffled batch 2: blight 0 healthy 1"
+    },
+    {
+     "in": "blight blight blight blight healthy healthy healthy healthy leaf_spot leaf_spot leaf_spot leaf_spot\n6\n",
+     "out": "file order batch 1: blight 4 healthy 2 leaf_spot 0\nfile order batch 2: blight 0 healthy 2 leaf_spot 4\nshuffled batch 1: blight 1 healthy 3 leaf_spot 2\nshuffled batch 2: blight 3 healthy 1 leaf_spot 2"
+    },
+    {
+     "in": "blight blight blight healthy healthy healthy leaf_spot leaf_spot leaf_spot\n4\n",
+     "out": "file order batch 1: blight 3 healthy 1 leaf_spot 0\nfile order batch 2: blight 0 healthy 2 leaf_spot 2\nfile order batch 3: blight 0 healthy 0 leaf_spot 1\nshuffled batch 1: blight 1 healthy 2 leaf_spot 1\nshuffled batch 2: blight 1 healthy 1 leaf_spot 2\nshuffled batch 3: blight 1 healthy 0 leaf_spot 0"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The file is sorted by class, so in file order most batches hold one class; after shuffling the classes are mixed: file order batch 1: blight 4 healthy 0 leaf_spot 0; file order batch 2: blight 0 healthy 4 leaf_spot 0; file order batch 3: blight 0 healthy 0 leaf_spot 4; shuffled ...."
+    },
+    {
+     "test": 1,
+     "why": "The file is sorted by class, so in file order most batches hold one class; after shuffling the classes are mixed: file order batch 1: blight 3 healthy 0; file order batch 2: blight 0 healthy 3; shuffled batch 1: blight 1 healthy 2; shuffled batch 2: blight 2 healthy 1."
+    },
+    {
+     "test": 2,
+     "why": "The file is sorted by class, so in file order most batches hold one class; after shuffling the classes are mixed: file order batch 1: blight 5 healthy 0 leaf_spot 0; file order batch 2: blight 0 healthy 5 leaf_spot 0; file order batch 3: blight 0 healthy 0 leaf_spot 5; shuffled ...."
+    }
+   ],
+   "hints": {
+    "idea": "np.sum(part == c) counts class c in a batch.",
+    "approach": "Write one function show(title, labels) and call it twice.",
+    "outline": "names = sorted(set(labels)); show for file order; shuffle; show again."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the labels into a numpy array and bs.",
+     "names = sorted(set(labels)).",
+     "Write show(title, labs) that prints every batch's counts.",
+     "Call it for the file order and for labels[rng.permutation(n)]."
+    ],
+    "why": "A batch of one class pulls the weights towards that class; the next batch pulls the other way. Shuffled batches give steadier steps, which is why training loaders use shuffle=True. Time O(n k)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nlabels = np.array(input().split())\nbs = int(input())\nnames = sorted(set(labels))\n\n\ndef show(title, labs):\n    for k, s in enumerate(range(0, len(labs), bs), start=1):\n        part = labs[s:s + bs]\n        counts = \" \".join(f\"{c} {int(np.sum(part == c))}\" for c in names)\n        print(f\"{title} batch {k}: {counts}\")\n\n\nshow(\"file order\", labels)\nrng = np.random.default_rng(0)\nshow(\"shuffled\", labels[rng.permutation(len(labels))])\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nlabels = np.array(input().split())\nbs = int(input())\nnames = sorted(set(labels))\n# count each class in each batch, first in file order, then after one shuffle with np.random.default_rng(0)\nprint(\"file order batch 1:\", \" \".join(f\"{c} 0\" for c in names))\n"
+   },
+   "mistake": {
+    "text": "Printing only the classes present in a batch.",
+    "why": "The task prints every class name, with 0 when it is missing, so each line has the same shape."
+   }
+  },
+  {
+   "id": "dl-5-5-q8",
+   "display": "5.5.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Train and test loaders",
+   "prompt": "One line: n pct bs.\nShuffle the row numbers 0 to n - 1 once with rng = np.random.default_rng(0), order = rng.permutation(n). The first n * pct // 100 of that order are the test rows, the rest the training rows. Print train rows <count> batches <k> sizes <...>, then the same for test, then first train batch: followed by its row numbers (batches of bs, in this order).",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "10 20 4\n",
+     "out": "train rows 8 batches 2 sizes 4 4\ntest rows 2 batches 1 sizes 2\nfirst train batch: 2 7 3 5"
+    },
+    {
+     "in": "20 25 5\n",
+     "out": "train rows 15 batches 3 sizes 5 5 5\ntest rows 5 batches 1 sizes 5\nfirst train batch: 16 3 11 10 8"
+    },
+    {
+     "in": "15 20 4\n",
+     "out": "train rows 12 batches 3 sizes 4 4 4\ntest rows 3 batches 1 sizes 3\nfirst train batch: 10 0 4 7"
+    },
+    {
+     "in": "30 10 8\n",
+     "out": "train rows 27 batches 4 sizes 8 8 8 3\ntest rows 3 batches 1 sizes 3\nfirst train batch: 21 10 4 28 16 23 6 18"
+    },
+    {
+     "in": "12 50 3\n",
+     "out": "train rows 6 batches 2 sizes 3 3\ntest rows 6 batches 2 sizes 3 3\nfirst train batch: 0 3 6"
+    },
+    {
+     "in": "9 30 2\n",
+     "out": "train rows 7 batches 4 sizes 2 2 2 1\ntest rows 2 batches 1 sizes 2\nfirst train batch: 2 6"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "One shuffle; the first 20 percent of the order is the test set, the rest is cut into training batches: train rows 8 batches 2 sizes 4 4; test rows 2 batches 1 sizes 2; first train batch: 2 7 3 5."
+    },
+    {
+     "test": 1,
+     "why": "One shuffle; the first 25 percent of the order is the test set, the rest is cut into training batches: train rows 15 batches 3 sizes 5 5 5; test rows 5 batches 1 sizes 5; first train batch: 16 3 11 10 8."
+    },
+    {
+     "test": 2,
+     "why": "One shuffle; the first 20 percent of the order is the test set, the rest is cut into training batches: train rows 12 batches 3 sizes 4 4 4; test rows 3 batches 1 sizes 3; first train batch: 10 0 4 7."
+    }
+   ],
+   "hints": {
+    "idea": "Split one shuffled order, so no row is in both sets.",
+    "approach": "test = order[:n_test], train = order[n_test:]; a helper gives the batch sizes.",
+    "outline": "rng; order; n_test; slices; print the two lines and the first train batch."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n, pct and bs.",
+     "order = np.random.default_rng(0).permutation(n).",
+     "n_test = n * pct // 100; split the order.",
+     "Print the sizes for both and the first training batch."
+    ],
+    "why": "In PyTorch you make two DataLoaders, the training one with shuffle=True and the test one without. The split must be made once, before training. Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn, pct, bs = map(int, input().split())\nrng = np.random.default_rng(0)\norder = rng.permutation(n)\nn_test = n * pct // 100\ntest, train = order[:n_test], order[n_test:]\n\n\ndef sizes(idx):\n    return [len(idx[s:s + bs]) for s in range(0, len(idx), bs)]\n\n\nprint(\"train rows\", len(train), \"batches\", len(sizes(train)), \"sizes\", \" \".join(map(str, sizes(train))))\nprint(\"test rows\", len(test), \"batches\", len(sizes(test)), \"sizes\", \" \".join(map(str, sizes(test))))\nprint(\"first train batch:\", \" \".join(str(int(i)) for i in train[:bs]))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn, pct, bs = map(int, input().split())\nrng = np.random.default_rng(0)\n# shuffle once, the first n * pct // 100 rows are the test set, the rest train; batch both\nprint(\"train rows\", n, \"batches\", 0, \"sizes\")\n"
+   },
+   "mistake": {
+    "text": "Shuffling train and test with two separate permutations of 0 to n - 1.",
+    "why": "Then the same row can land in both. Split one order."
+   }
+  },
+  {
+   "id": "dl-5-5-q9",
+   "display": "5.5.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "A loader over digits.csv",
+   "prompt": "digits.csv has 64 pixel columns (0 to 16) and the digit. The input is bs.\nWrite a Dataset class whose items are (pixels / 16, digit). Shuffle once with rng = np.random.default_rng(0), order = rng.permutation(n), and go through one epoch in batches of bs, taking each batch from the Dataset with ds[order[s:s + bs]]. For each batch print batch <k>: size <s> digits <its digits> mean ink <m>, where m is the mean of the batch's scaled pixels with exactly 3 decimals.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.001,
+   "files": {
+    "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,10,15,12,13,15,14,0,0,16,13,0,0,0,0,0,0,11,13,0,0,0,0,0,0,12,11,13,15,16,0,0,0,0,0,0,0,14,15,0,5,0,0,0,0,15,15,0,0,14,16,0,0,16,10,0,0,0,13,11,10,14,0,0,5\n0,1,13,13,15,14,0,0,0,10,13,0,0,12,13,0,0,13,12,0,0,12,15,0,0,0,16,11,11,12,10,0,0,0,0,0,0,12,10,0,0,2,0,0,0,14,14,0,0,0,0,0,15,16,0,0,0,0,14,11,15,0,0,0,9\n0,0,0,0,12,13,0,0,0,0,0,11,15,16,0,0,3,0,11,0,13,10,0,0,0,12,0,0,14,12,0,0,0,11,16,10,12,16,11,0,0,0,1,2,14,13,0,0,0,0,0,2,12,12,0,0,0,0,0,0,15,14,0,0,4\n0,0,14,12,15,15,0,0,0,10,12,0,0,12,10,0,0,0,0,0,0,14,12,0,1,0,0,10,10,11,0,0,0,0,0,0,0,16,12,0,0,0,0,0,0,14,11,0,0,13,14,0,0,11,11,0,0,0,14,11,14,12,4,0,3\n0,0,5,12,15,0,2,0,0,1,11,12,13,0,0,0,0,16,2,16,16,1,0,0,0,0,0,10,14,0,0,0,0,0,0,13,14,0,0,0,0,0,0,14,12,0,0,0,0,0,0,13,16,0,0,0,0,11,13,10,13,14,11,0,1\n0,0,11,14,11,11,0,0,0,11,13,0,0,13,11,0,0,0,0,0,0,14,14,0,0,0,0,0,12,14,0,0,0,0,0,13,16,0,0,0,0,0,15,16,0,0,0,0,0,16,16,0,0,0,0,0,0,11,15,14,12,11,16,0,2\n0,12,14,14,10,15,11,0,1,0,0,0,0,16,10,0,2,0,0,0,10,13,0,0,0,0,0,0,10,10,0,0,0,0,0,15,13,0,0,0,0,0,0,16,14,0,0,0,0,0,14,11,0,0,0,0,0,0,11,12,0,0,0,0,7\n0,0,14,14,15,14,0,0,0,15,16,0,0,0,0,0,1,15,15,5,4,0,4,0,0,16,14,16,13,13,0,0,0,11,16,0,0,12,12,0,0,14,11,0,0,15,11,0,0,15,13,0,0,15,12,0,0,0,11,12,16,13,0,0,6\n0,0,13,12,14,16,0,0,0,11,13,0,0,12,12,0,0,10,0,0,0,0,13,3,0,13,0,0,0,0,10,0,0,10,0,0,5,0,10,0,0,10,0,0,0,0,15,0,0,13,15,0,3,13,12,0,0,0,11,12,12,14,0,0,0\n0,0,13,14,14,14,0,0,0,12,14,0,0,13,10,0,1,12,12,0,0,14,14,0,0,0,11,10,14,10,0,0,0,11,16,0,0,10,12,0,0,16,14,0,0,11,12,0,0,12,14,2,0,14,15,0,0,0,13,12,10,15,0,0,8\n"
+   },
+   "tests": [
+    {
+     "in": "4\n",
+     "out": "batch 1: size 4 digits 1 7 4 6 mean ink 0.310\nbatch 2: size 4 digits 3 2 8 5 mean ink 0.345\nbatch 3: size 2 digits 0 9 mean ink 0.315",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,10,15,12,13,15,14,0,0,16,13,0,0,0,0,0,0,11,13,0,0,0,0,0,0,12,11,13,15,16,0,0,0,0,0,0,0,14,15,0,5,0,0,0,0,15,15,0,0,14,16,0,0,16,10,0,0,0,13,11,10,14,0,0,5\n0,1,13,13,15,14,0,0,0,10,13,0,0,12,13,0,0,13,12,0,0,12,15,0,0,0,16,11,11,12,10,0,0,0,0,0,0,12,10,0,0,2,0,0,0,14,14,0,0,0,0,0,15,16,0,0,0,0,14,11,15,0,0,0,9\n0,0,0,0,12,13,0,0,0,0,0,11,15,16,0,0,3,0,11,0,13,10,0,0,0,12,0,0,14,12,0,0,0,11,16,10,12,16,11,0,0,0,1,2,14,13,0,0,0,0,0,2,12,12,0,0,0,0,0,0,15,14,0,0,4\n0,0,14,12,15,15,0,0,0,10,12,0,0,12,10,0,0,0,0,0,0,14,12,0,1,0,0,10,10,11,0,0,0,0,0,0,0,16,12,0,0,0,0,0,0,14,11,0,0,13,14,0,0,11,11,0,0,0,14,11,14,12,4,0,3\n0,0,5,12,15,0,2,0,0,1,11,12,13,0,0,0,0,16,2,16,16,1,0,0,0,0,0,10,14,0,0,0,0,0,0,13,14,0,0,0,0,0,0,14,12,0,0,0,0,0,0,13,16,0,0,0,0,11,13,10,13,14,11,0,1\n0,0,11,14,11,11,0,0,0,11,13,0,0,13,11,0,0,0,0,0,0,14,14,0,0,0,0,0,12,14,0,0,0,0,0,13,16,0,0,0,0,0,15,16,0,0,0,0,0,16,16,0,0,0,0,0,0,11,15,14,12,11,16,0,2\n0,12,14,14,10,15,11,0,1,0,0,0,0,16,10,0,2,0,0,0,10,13,0,0,0,0,0,0,10,10,0,0,0,0,0,15,13,0,0,0,0,0,0,16,14,0,0,0,0,0,14,11,0,0,0,0,0,0,11,12,0,0,0,0,7\n0,0,14,14,15,14,0,0,0,15,16,0,0,0,0,0,1,15,15,5,4,0,4,0,0,16,14,16,13,13,0,0,0,11,16,0,0,12,12,0,0,14,11,0,0,15,11,0,0,15,13,0,0,15,12,0,0,0,11,12,16,13,0,0,6\n0,0,13,12,14,16,0,0,0,11,13,0,0,12,12,0,0,10,0,0,0,0,13,3,0,13,0,0,0,0,10,0,0,10,0,0,5,0,10,0,0,10,0,0,0,0,15,0,0,13,15,0,3,13,12,0,0,0,11,12,12,14,0,0,0\n0,0,13,14,14,14,0,0,0,12,14,0,0,13,10,0,1,12,12,0,0,14,14,0,0,0,11,10,14,10,0,0,0,11,16,0,0,10,12,0,0,16,14,0,0,11,12,0,0,12,14,2,0,14,15,0,0,0,13,12,10,15,0,0,8\n"
+     }
+    },
+    {
+     "in": "3\n",
+     "out": "batch 1: size 3 digits 7 3 1 mean ink 0.300\nbatch 2: size 3 digits 6 9 0 mean ink 0.338\nbatch 3: size 3 digits 8 2 5 mean ink 0.356",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,12,13,11,14,0,0,0,10,14,0,0,12,15,0,0,0,0,0,0,14,10,0,0,0,0,0,13,16,0,4,0,0,0,12,16,0,0,0,0,0,10,14,0,0,0,0,0,15,14,0,0,0,0,0,0,10,14,11,11,13,15,0,2\n2,10,10,11,16,15,10,1,0,13,12,0,0,0,0,0,0,13,11,0,0,0,0,0,0,12,14,11,11,14,0,0,0,5,0,0,0,10,13,0,0,0,0,0,0,16,15,0,0,16,16,0,0,11,11,0,0,0,14,15,12,16,0,0,5\n1,0,0,11,12,0,0,0,0,0,10,14,10,0,0,0,0,10,0,15,15,0,5,0,0,0,0,15,14,0,0,0,5,0,0,16,14,0,0,0,3,0,0,16,11,0,0,0,0,0,0,15,10,0,0,0,0,15,14,14,16,13,16,0,1\n0,0,10,16,15,14,0,0,0,11,10,0,0,14,12,0,0,11,14,0,0,11,15,0,0,0,11,14,10,15,10,0,0,0,0,0,0,15,13,0,0,0,0,0,0,10,15,0,0,0,1,0,15,14,0,0,0,0,13,15,15,0,0,0,9\n0,10,11,14,10,11,13,0,0,0,0,0,4,13,15,0,0,0,0,0,16,12,0,0,0,2,0,0,11,13,0,0,0,0,0,16,15,2,0,0,0,1,0,14,14,0,0,0,0,0,13,11,0,0,0,0,0,0,13,16,2,0,0,0,7\n0,0,14,15,10,14,0,0,0,14,15,5,0,11,15,0,0,0,0,0,2,10,14,2,0,0,0,15,11,13,0,0,0,0,0,0,0,16,14,1,0,0,0,0,0,11,12,0,0,12,15,0,0,16,11,0,0,0,12,10,16,14,0,0,3\n0,0,15,15,10,10,0,0,0,12,15,0,5,0,0,0,2,12,16,0,0,0,0,0,4,15,15,13,10,11,0,0,0,16,12,0,0,11,12,0,0,10,15,0,0,12,13,0,0,12,16,0,0,10,11,0,0,0,10,16,12,10,0,0,6\n0,0,14,10,15,16,0,0,0,13,10,0,0,12,13,0,0,15,14,0,0,11,15,0,0,0,10,16,14,14,0,5,0,14,14,0,0,15,14,0,0,13,13,0,0,10,12,0,0,13,15,0,0,13,11,0,0,0,14,15,12,10,0,0,8\n0,0,12,12,12,15,0,0,0,15,10,0,0,14,10,0,0,10,0,0,0,0,14,0,0,15,0,0,0,0,13,2,0,12,0,0,0,4,11,0,2,15,0,0,0,2,14,0,0,11,11,0,0,12,15,0,0,0,14,16,14,13,0,0,0\n"
+     }
+    },
+    {
+     "in": "5\n",
+     "out": "batch 1: size 5 digits 7 1 5 9 8 mean ink 0.343\nbatch 2: size 5 digits 2 4 6 0 3 mean ink 0.340",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,12,16,13,14,0,0,0,16,16,0,0,0,2,0,0,16,15,0,0,0,0,0,0,15,16,14,15,10,0,0,0,14,12,0,5,15,13,4,0,12,16,0,0,15,11,0,0,15,16,0,0,15,16,0,0,0,16,10,15,12,0,0,6\n0,0,13,15,14,14,3,0,0,10,10,0,1,11,13,0,0,0,0,2,0,11,10,0,0,0,0,12,12,15,0,0,0,3,2,0,0,11,12,0,0,0,0,0,0,15,13,0,0,13,16,0,0,15,12,0,0,0,11,15,16,11,0,0,3\n2,16,12,15,11,10,12,0,0,13,14,0,0,0,0,0,0,14,10,0,0,0,2,0,0,14,12,16,14,16,0,0,4,0,0,0,0,15,14,0,3,0,0,0,0,14,11,0,0,16,11,0,0,12,12,0,0,0,11,14,11,16,0,0,5\n0,0,16,13,13,16,0,0,0,12,16,0,0,16,15,0,0,12,13,0,0,15,15,3,0,0,11,16,10,15,0,0,0,14,15,0,0,15,16,0,0,11,14,0,0,10,15,0,0,12,12,0,0,16,15,0,0,0,13,13,14,15,0,0,8\n0,10,16,10,11,12,10,0,0,0,0,0,0,12,15,0,0,0,0,0,11,15,0,0,0,0,0,0,11,15,0,5,0,0,0,12,12,0,0,0,0,0,0,11,10,0,0,0,0,0,13,11,0,0,0,0,0,0,16,15,0,0,0,0,7\n0,0,10,13,13,14,0,0,0,12,13,0,0,15,11,0,0,0,0,0,0,13,11,0,0,0,5,0,13,12,0,5,0,0,0,15,12,0,0,0,0,0,12,13,0,0,0,0,0,16,16,0,0,0,0,0,0,16,15,11,10,13,15,0,2\n0,0,0,11,11,0,3,0,0,0,13,14,15,3,0,0,1,14,4,15,13,0,0,0,0,0,0,15,11,0,5,0,0,0,0,16,11,0,0,0,0,0,0,16,16,0,0,0,5,0,3,12,13,0,0,0,0,14,12,12,13,16,15,0,1\n0,0,11,16,14,14,0,0,0,10,15,0,5,16,15,0,0,11,16,0,4,16,14,0,0,0,10,13,16,13,14,0,0,0,0,0,0,11,12,0,0,0,0,0,0,16,11,0,0,0,0,2,14,14,0,0,0,2,15,16,13,0,0,0,9\n0,0,16,12,14,14,0,0,5,16,16,0,0,13,15,0,0,11,0,0,0,0,15,0,0,14,0,0,0,0,11,0,0,14,0,0,0,0,12,0,0,10,5,0,0,0,11,0,4,15,15,0,0,13,12,0,0,0,16,15,12,11,0,0,0\n0,0,0,0,16,10,0,0,5,0,0,11,14,12,0,4,0,0,15,0,16,15,0,0,0,12,0,0,12,11,0,0,0,14,14,12,12,13,14,0,0,0,0,0,16,14,0,0,0,0,1,0,16,10,5,0,0,0,0,3,15,13,0,0,4\n"
+     }
+    },
+    {
+     "in": "6\n",
+     "out": "batch 1: size 6 digits 4 5 1 2 8 0 mean ink 0.337\nbatch 2: size 3 digits 9 7 6 mean ink 0.320",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,11,14,15,13,15,11,0,1,0,0,0,0,11,13,0,0,0,0,0,10,13,1,0,0,0,0,0,11,11,0,0,0,0,0,13,13,0,0,0,0,0,0,13,10,0,0,0,0,1,12,13,0,0,0,0,0,0,12,15,0,0,0,0,7\n0,0,11,11,14,10,0,4,0,12,15,0,0,0,0,0,0,12,10,0,0,0,0,0,0,16,16,13,16,12,0,0,0,16,13,0,1,15,10,3,0,10,15,0,0,14,14,0,4,13,14,0,0,15,10,0,0,0,16,13,16,11,0,0,6\n0,0,0,15,11,0,0,0,0,0,11,11,12,0,0,0,0,13,0,10,14,0,0,0,0,0,0,16,16,0,0,0,0,0,0,16,13,0,0,5,0,0,0,16,16,0,0,2,0,0,0,16,14,0,0,0,0,14,11,12,11,10,13,0,1\n0,0,16,15,11,15,0,0,0,10,12,0,0,14,15,0,0,10,13,0,0,16,11,0,0,4,12,16,13,16,0,0,0,14,10,0,0,10,16,0,0,16,10,0,0,14,16,0,0,14,15,0,4,14,10,0,0,0,11,16,11,16,0,0,8\n0,0,0,4,10,13,0,0,0,0,0,13,13,16,0,0,0,0,12,0,12,12,0,0,0,14,0,0,10,13,0,0,0,16,16,12,10,16,11,0,0,0,0,1,14,13,0,0,0,0,0,0,14,15,3,0,0,0,0,0,10,15,0,0,4\n0,14,15,12,10,10,10,0,0,16,11,0,0,0,0,2,0,16,13,0,2,0,0,0,0,16,13,16,14,14,0,0,0,0,0,0,0,15,16,0,0,0,0,0,0,16,11,0,0,16,15,0,0,11,15,0,0,1,14,10,13,10,0,5,5\n0,0,16,11,11,10,0,0,0,11,13,0,4,15,13,0,0,0,0,0,0,14,16,0,0,0,0,0,15,11,0,0,0,0,0,16,16,0,0,0,4,0,12,10,0,1,0,0,0,12,14,0,0,0,0,0,0,11,15,16,13,16,13,0,2\n0,0,13,12,11,11,0,0,0,16,14,0,0,16,14,2,0,13,11,0,0,14,10,0,0,0,10,11,11,11,10,0,0,0,0,0,0,16,12,0,0,0,0,0,0,16,12,0,0,0,0,0,11,16,2,0,0,0,11,16,14,0,0,0,9\n0,0,12,16,13,16,0,0,0,10,13,0,0,14,13,0,0,10,0,0,0,0,16,0,0,14,0,0,0,0,11,0,0,12,0,0,0,3,14,0,0,11,0,0,0,0,16,0,0,15,11,0,0,16,12,0,0,0,14,15,15,12,0,2,0\n"
+     }
+    },
+    {
+     "in": "4\n",
+     "out": "batch 1: size 4 digits 9 7 3 5 mean ink 0.317\nbatch 2: size 4 digits 8 6 4 2 mean ink 0.362\nbatch 3: size 1 digits 1 mean ink 0.293",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,12,14,14,13,3,0,0,14,14,0,0,10,16,0,0,2,0,0,0,11,15,0,0,0,0,0,16,13,0,0,0,0,0,16,12,0,0,1,0,0,15,10,0,0,0,0,0,16,16,0,0,0,0,0,0,16,11,15,14,13,14,0,2\n0,0,0,15,16,0,0,0,0,0,14,16,11,0,0,0,0,14,0,10,16,0,0,0,0,0,0,14,16,0,0,0,0,0,4,11,16,0,0,0,0,0,0,14,13,0,0,0,0,2,0,10,12,0,0,0,0,16,13,11,11,14,11,0,1\n0,0,10,15,14,16,0,0,0,14,12,0,0,10,11,0,0,0,0,0,0,13,15,0,0,0,0,10,14,13,0,0,0,4,0,0,0,15,15,0,5,0,0,0,0,10,12,0,0,13,13,0,0,12,15,0,0,0,11,13,15,11,2,0,3\n0,0,11,16,11,10,0,0,0,15,12,0,0,16,16,5,0,10,13,0,0,13,14,0,0,0,15,13,11,12,0,0,0,13,14,0,0,13,11,2,0,11,15,0,0,12,15,0,0,16,13,0,0,16,10,0,0,0,13,16,15,15,0,0,8\n0,0,15,11,10,13,0,0,0,11,10,0,0,16,11,0,0,16,13,0,0,14,12,0,0,1,16,11,13,15,12,0,0,0,0,0,3,10,13,0,0,0,0,0,0,10,12,0,2,0,0,0,11,12,0,0,2,0,12,12,14,0,0,0,9\n0,11,12,13,13,16,14,0,0,0,0,0,0,10,10,0,0,0,0,0,15,15,0,0,0,0,5,0,11,15,0,0,0,0,1,16,16,0,0,5,0,0,0,12,13,0,0,0,0,0,13,13,3,0,0,0,0,0,12,16,0,0,0,0,7\n0,13,11,10,13,11,11,0,0,14,14,0,0,0,0,0,0,13,11,1,0,5,3,0,0,16,15,12,16,10,0,0,0,0,0,0,0,13,10,0,0,0,0,0,0,16,11,0,0,15,12,4,0,10,10,0,0,0,13,16,10,14,0,0,5\n0,0,0,0,10,11,0,0,0,0,0,11,11,15,0,0,0,0,11,0,14,12,3,0,0,13,0,0,16,12,0,0,0,14,10,12,11,16,12,0,0,0,5,0,12,16,5,1,0,0,0,0,13,12,0,0,0,0,0,0,12,11,5,0,4\n0,0,16,14,14,13,0,0,0,11,15,0,1,0,0,0,0,16,16,0,0,0,0,1,0,15,13,13,16,10,0,0,0,15,15,0,0,14,13,0,0,15,16,0,0,16,13,0,0,16,12,0,0,14,10,0,0,0,14,16,16,10,0,0,6\n"
+     }
+    },
+    {
+     "in": "7\n",
+     "out": "batch 1: size 7 digits 2 5 0 8 7 6 1 mean ink 0.333\nbatch 2: size 2 digits 4 9 mean ink 0.316",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,0,0,10,12,0,0,0,0,0,15,11,10,0,0,0,0,10,0,10,14,0,0,0,13,0,2,15,12,0,0,0,13,10,13,13,11,16,0,0,0,0,0,14,15,0,3,0,0,0,0,10,13,0,0,0,0,0,0,12,12,2,0,4\n0,0,10,11,16,16,0,0,0,15,12,0,0,16,14,0,0,14,16,0,0,11,16,0,4,0,11,12,10,10,15,0,1,0,0,0,0,12,11,0,0,0,0,0,0,10,15,0,0,0,0,0,15,14,0,0,0,5,11,16,12,0,5,0,9\n0,0,12,16,16,11,0,0,0,13,12,0,0,13,12,0,4,12,3,0,0,0,10,0,2,10,0,0,0,0,14,0,0,14,0,0,0,0,16,0,0,13,0,0,0,0,14,0,0,12,13,0,0,10,14,0,0,0,11,15,13,14,0,0,0\n0,13,14,14,11,13,15,0,0,0,0,0,0,10,16,0,0,0,0,0,11,14,0,0,0,0,0,0,15,14,0,0,3,0,0,13,15,0,3,0,0,0,0,15,10,0,4,0,4,0,14,15,0,0,4,0,0,5,15,15,0,0,0,0,7\n0,5,16,13,16,16,1,0,0,11,16,0,0,10,13,0,0,0,0,0,1,16,10,0,0,0,0,0,13,11,0,0,0,0,0,14,14,0,0,0,0,0,11,15,0,0,0,0,0,16,16,0,0,0,0,0,0,10,16,14,10,10,15,0,2\n0,14,12,16,13,15,13,0,0,16,14,3,0,0,0,0,5,13,13,0,0,0,0,0,0,12,13,16,12,15,0,0,0,0,0,0,0,16,13,0,0,0,0,0,0,16,11,0,0,10,12,0,0,16,10,0,0,0,10,14,14,14,0,0,5\n0,0,16,10,13,10,0,0,0,11,11,0,0,11,10,0,0,15,10,0,0,14,12,0,0,0,12,13,13,16,0,0,0,16,14,0,0,11,14,0,0,10,10,0,4,11,10,0,0,11,15,0,0,16,10,0,0,0,11,10,12,11,0,0,8\n0,0,0,11,10,0,0,0,0,0,14,14,13,0,0,0,0,15,0,14,12,0,0,0,0,0,0,10,13,0,0,0,0,0,0,15,14,0,0,0,0,0,0,11,13,0,0,0,0,0,0,12,10,0,0,0,0,16,14,15,16,11,12,0,1\n0,0,12,10,12,11,5,0,0,14,11,4,0,0,5,0,0,11,15,0,0,0,0,0,0,12,16,16,14,15,0,0,0,16,16,0,0,13,12,0,0,16,10,0,0,12,12,0,0,10,16,0,0,14,10,0,0,3,15,14,13,11,0,0,6\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "__getitem__ with an array of positions gives a whole batch at once; the order comes from one seeded permutation: batch 1: size 4 digits 1 7 4 6 mean ink 0.310; batch 2: size 4 digits 3 2 8 5 mean ink 0.345."
+    },
+    {
+     "test": 1,
+     "why": "__getitem__ with an array of positions gives a whole batch at once; the order comes from one seeded permutation: batch 1: size 3 digits 7 3 1 mean ink 0.300; batch 2: size 3 digits 6 9 0 mean ink 0.338."
+    },
+    {
+     "test": 2,
+     "why": "__getitem__ with an array of positions gives a whole batch at once; the order comes from one seeded permutation: batch 1: size 5 digits 7 1 5 9 8 mean ink 0.343; batch 2: size 5 digits 2 4 6 0 3 mean ink 0.340."
+    }
+   ],
+   "hints": {
+    "idea": "numpy lets __getitem__ take an array of positions: X[idx] gives many rows at once, like a DataLoader collecting a batch.",
+    "approach": "xb, yb = ds[order[s:s + bs]]; xb.mean() is the mean over the whole batch.",
+    "outline": "Class Digits; read bs and the CSV; rng; order; for each slice: xb, yb; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Write the Dataset class with the pixels / 16 and the digits.",
+     "Read bs and digits.csv.",
+     "order = np.random.default_rng(0).permutation(len(ds)).",
+     "For each slice of order take xb, yb = ds[idx] and print the line."
+    ],
+    "why": "This is DataLoader(ds, batch_size=bs, shuffle=True) for the digits: a shuffled order and batches of pictures ready for a model. Time O(n * 64)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\n\nclass Digits:\n    def __init__(self, df):\n        self.X = df.drop(columns=\"digit\").to_numpy() / 16\n        self.y = df[\"digit\"].to_numpy()\n\n    def __len__(self):\n        return len(self.y)\n\n    def __getitem__(self, i):\n        return self.X[i], self.y[i]\n\n\nbs = int(input())\nds = Digits(pd.read_csv(\"digits.csv\"))\nrng = np.random.default_rng(0)\norder = rng.permutation(len(ds))\nfor k, s in enumerate(range(0, len(ds), bs), start=1):\n    xb, yb = ds[order[s:s + bs]]\n    print(f\"batch {k}: size {len(yb)} digits\", \" \".join(str(int(v)) for v in yb), f\"mean ink {xb.mean():.3f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nbs = int(input())\ndf = pd.read_csv(\"digits.csv\")\n# a Dataset of (pixels / 16, digit), one shuffled order from np.random.default_rng(0), then batches of bs\nprint(f\"batch 1: size {bs} digits\")\n"
+   },
+   "mistake": {
+    "text": "Looping over the rows of a batch with a Python for to build it.",
+    "why": "Index with the whole slice at once: ds[order[s:s + bs]] gives the batch in one step."
+   }
+  },
+  {
+   "id": "dl-5-5-q10",
+   "display": "5.5.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Mini-batch training on power demand",
+   "prompt": "power.csv has time, demand_mw, temp_c and holiday for a made-up town. The input is one line bs lr epochs.\nUse x = (temp_c - 30) / 5 and y = demand_mw / 10, the model y = w x + b from 0, 0, the mean squared error. Make rng = np.random.default_rng(0) once; every epoch draw order = rng.permutation(n) and take one step per batch of bs (gradients on the batch only). After each epoch print epoch <e> loss <L> over all rows; at the end print w <w> b <b> steps <total steps>. Numbers with exactly 4 decimals.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.001,
+   "files": {
+    "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-13 00:00,49.1,26.4,0\n2025-06-13 01:00,40.6,24.3,0\n2025-06-13 02:00,36.5,23.3,0\n2025-06-13 03:00,38.0,23.0,0\n2025-06-13 04:00,34.8,22.8,0\n2025-06-13 05:00,35.5,23.1,0\n2025-06-13 06:00,42.4,25.0,0\n2025-06-13 07:00,51.2,26.5,0\n2025-06-13 08:00,56.8,27.6,0\n2025-06-13 09:00,58.8,28.8,0\n2025-06-13 10:00,62.6,30.3,0\n2025-06-13 11:00,62.1,32.6,0\n2025-06-13 12:00,61.0,33.3,0\n2025-06-13 13:00,57.4,33.3,0\n2025-06-13 14:00,58.5,34.4,0\n2025-06-13 15:00,61.0,34.7,0\n2025-06-13 16:00,60.7,35.1,0\n2025-06-13 17:00,63.0,35.4,0\n2025-06-13 18:00,66.5,33.1,0\n2025-06-13 19:00,68.6,31.4,0\n2025-06-13 20:00,68.9,30.6,0\n2025-06-13 21:00,62.4,28.1,0\n2025-06-13 22:00,60.0,27.2,0\n2025-06-13 23:00,51.7,26.4,0\n"
+   },
+   "tests": [
+    {
+     "in": "8 0.1 3\n",
+     "out": "epoch 1 loss 9.0097\nepoch 2 loss 3.0546\nepoch 3 loss 1.3144\nw 0.3062 b 4.7605 steps 9",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-13 00:00,49.1,26.4,0\n2025-06-13 01:00,40.6,24.3,0\n2025-06-13 02:00,36.5,23.3,0\n2025-06-13 03:00,38.0,23.0,0\n2025-06-13 04:00,34.8,22.8,0\n2025-06-13 05:00,35.5,23.1,0\n2025-06-13 06:00,42.4,25.0,0\n2025-06-13 07:00,51.2,26.5,0\n2025-06-13 08:00,56.8,27.6,0\n2025-06-13 09:00,58.8,28.8,0\n2025-06-13 10:00,62.6,30.3,0\n2025-06-13 11:00,62.1,32.6,0\n2025-06-13 12:00,61.0,33.3,0\n2025-06-13 13:00,57.4,33.3,0\n2025-06-13 14:00,58.5,34.4,0\n2025-06-13 15:00,61.0,34.7,0\n2025-06-13 16:00,60.7,35.1,0\n2025-06-13 17:00,63.0,35.4,0\n2025-06-13 18:00,66.5,33.1,0\n2025-06-13 19:00,68.6,31.4,0\n2025-06-13 20:00,68.9,30.6,0\n2025-06-13 21:00,62.4,28.1,0\n2025-06-13 22:00,60.0,27.2,0\n2025-06-13 23:00,51.7,26.4,0\n"
+     }
+    },
+    {
+     "in": "6 0.05 4\n",
+     "out": "epoch 1 loss 12.0630\nepoch 2 loss 5.8858\nepoch 3 loss 3.0787\nepoch 4 loss 1.7535\nw 0.3200 b 4.1058 steps 16",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-14 00:00,41.2,24.4,1\n2025-06-14 01:00,37.7,23.5,1\n2025-06-14 02:00,34.1,22.9,1\n2025-06-14 03:00,30.7,23.0,1\n2025-06-14 04:00,28.6,21.8,1\n2025-06-14 05:00,30.7,24.1,1\n2025-06-14 06:00,39.3,24.7,1\n2025-06-14 07:00,43.9,25.8,1\n2025-06-14 08:00,50.6,27.6,1\n2025-06-14 09:00,55.2,27.9,1\n2025-06-14 10:00,56.6,29.3,1\n2025-06-14 11:00,53.6,31.8,1\n2025-06-14 12:00,56.6,33.2,1\n2025-06-14 13:00,58.3,34.6,1\n2025-06-14 14:00,56.1,35.6,1\n2025-06-14 15:00,59.3,37.3,1\n2025-06-14 16:00,57.4,34.2,1\n2025-06-14 17:00,59.4,33.9,1\n2025-06-14 18:00,61.4,31.7,1\n2025-06-14 19:00,65.7,31.5,1\n2025-06-14 20:00,65.5,31.5,1\n2025-06-14 21:00,58.3,28.5,1\n2025-06-14 22:00,54.9,27.3,1\n2025-06-14 23:00,47.5,26.0,1\n"
+     }
+    },
+    {
+     "in": "12 0.2 2\n",
+     "out": "epoch 1 loss 4.9088\nepoch 2 loss 1.3860\nw 0.2863 b 4.7360 steps 4",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-15 00:00,45.4,25.5,0\n2025-06-15 01:00,41.4,23.9,0\n2025-06-15 02:00,37.2,23.7,0\n2025-06-15 03:00,34.7,23.5,0\n2025-06-15 04:00,35.1,23.6,0\n2025-06-15 05:00,35.4,24.2,0\n2025-06-15 06:00,43.4,25.3,0\n2025-06-15 07:00,51.0,25.9,0\n2025-06-15 08:00,53.7,27.8,0\n2025-06-15 09:00,58.3,29.2,0\n2025-06-15 10:00,58.5,30.0,0\n2025-06-15 11:00,61.2,31.2,0\n2025-06-15 12:00,60.8,33.9,0\n2025-06-15 13:00,59.9,34.5,0\n2025-06-15 14:00,61.5,35.0,0\n2025-06-15 15:00,61.9,34.4,0\n2025-06-15 16:00,62.2,34.0,0\n2025-06-15 17:00,62.6,34.1,0\n2025-06-15 18:00,66.5,32.7,0\n2025-06-15 19:00,66.7,30.9,0\n2025-06-15 20:00,68.2,29.8,0\n2025-06-15 21:00,65.3,30.1,0\n2025-06-15 22:00,61.5,28.8,0\n2025-06-15 23:00,53.2,26.3,0\n"
+     }
+    },
+    {
+     "in": "4 0.1 3\n",
+     "out": "epoch 1 loss 2.7659\nepoch 2 loss 0.6700\nepoch 3 loss 0.4070\nw 0.8819 b 5.1028 steps 18",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-16 00:00,43.9,24.1,1\n2025-06-16 01:00,37.5,22.7,1\n2025-06-16 02:00,36.7,23.6,1\n2025-06-16 03:00,34.5,23.5,1\n2025-06-16 04:00,28.6,23.9,1\n2025-06-16 05:00,30.9,23.9,1\n2025-06-16 06:00,37.3,25.0,1\n2025-06-16 07:00,44.3,25.6,1\n2025-06-16 08:00,51.6,27.2,1\n2025-06-16 09:00,57.6,29.7,1\n2025-06-16 10:00,56.7,30.2,1\n2025-06-16 11:00,55.3,32.4,1\n2025-06-16 12:00,53.5,32.4,1\n2025-06-16 13:00,56.3,34.5,1\n2025-06-16 14:00,57.0,35.6,1\n2025-06-16 15:00,59.9,35.3,1\n2025-06-16 16:00,55.4,33.9,1\n2025-06-16 17:00,60.6,33.8,1\n2025-06-16 18:00,61.3,33.4,1\n2025-06-16 19:00,65.1,32.6,1\n2025-06-16 20:00,67.5,31.7,1\n2025-06-16 21:00,62.3,29.4,1\n2025-06-16 22:00,53.8,27.8,1\n2025-06-16 23:00,50.6,25.9,1\n"
+     }
+    },
+    {
+     "in": "10 0.15 3\n",
+     "out": "epoch 1 loss 4.2120\nepoch 2 loss 1.0360\nepoch 3 loss 0.4761\nw 0.8243 b 5.3160 steps 9",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-17 00:00,43.1,23.9,0\n2025-06-17 01:00,43.0,24.2,0\n2025-06-17 02:00,41.3,24.9,0\n2025-06-17 03:00,35.1,23.9,0\n2025-06-17 04:00,33.4,23.3,0\n2025-06-17 05:00,33.0,22.6,0\n2025-06-17 06:00,43.4,25.5,0\n2025-06-17 07:00,50.5,26.4,0\n2025-06-17 08:00,54.7,27.7,0\n2025-06-17 09:00,60.0,29.6,0\n2025-06-17 10:00,62.2,30.9,0\n2025-06-17 11:00,61.3,31.5,0\n2025-06-17 12:00,59.9,33.8,0\n2025-06-17 13:00,59.5,35.0,0\n2025-06-17 14:00,63.2,36.3,0\n2025-06-17 15:00,59.2,34.8,0\n2025-06-17 16:00,62.0,34.9,0\n2025-06-17 17:00,64.9,34.7,0\n2025-06-17 18:00,64.8,33.2,0\n2025-06-17 19:00,67.2,32.3,0\n2025-06-17 20:00,67.3,29.9,0\n2025-06-17 21:00,66.4,29.6,0\n2025-06-17 22:00,60.6,27.6,0\n2025-06-17 23:00,53.2,26.2,0\n"
+     }
+    },
+    {
+     "in": "5 0.08 2\n",
+     "out": "epoch 1 loss 6.1301\nepoch 2 loss 1.6319\nw 0.4106 b 4.5003 steps 10",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-18 00:00,45.4,26.5,0\n2025-06-18 01:00,38.3,22.3,0\n2025-06-18 02:00,39.3,23.5,0\n2025-06-18 03:00,32.5,22.4,0\n2025-06-18 04:00,35.7,23.1,0\n2025-06-18 05:00,35.1,24.1,0\n2025-06-18 06:00,44.8,26.3,0\n2025-06-18 07:00,49.2,25.5,0\n2025-06-18 08:00,56.8,28.2,0\n2025-06-18 09:00,59.5,29.2,0\n2025-06-18 10:00,57.5,28.9,0\n2025-06-18 11:00,58.9,32.3,0\n2025-06-18 12:00,59.7,33.6,0\n2025-06-18 13:00,60.8,34.8,0\n2025-06-18 14:00,59.3,35.4,0\n2025-06-18 15:00,59.1,34.7,0\n2025-06-18 16:00,61.5,34.9,0\n2025-06-18 17:00,65.1,34.9,0\n2025-06-18 18:00,65.7,33.2,0\n2025-06-18 19:00,70.3,31.9,0\n2025-06-18 20:00,67.4,32.0,0\n2025-06-18 21:00,66.3,29.2,0\n2025-06-18 22:00,60.2,28.8,0\n2025-06-18 23:00,49.6,25.5,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "24 hours in batches of 8: several steps per epoch, each on a shuffled batch, so the loss falls faster per epoch than with one step: epoch 1 loss 9.0097; epoch 2 loss 3.0546; epoch 3 loss 1.3144; w 0.3062 b 4.7605 steps 9."
+    },
+    {
+     "test": 1,
+     "why": "24 hours in batches of 6: several steps per epoch, each on a shuffled batch, so the loss falls faster per epoch than with one step: epoch 1 loss 12.0630; epoch 2 loss 5.8858; epoch 3 loss 3.0787; epoch 4 loss 1.7535; w 0.3200 b 4.1058 steps 16."
+    },
+    {
+     "test": 2,
+     "why": "24 hours in batches of 12: several steps per epoch, each on a shuffled batch, so the loss falls faster per epoch than with one step: epoch 1 loss 4.9088; epoch 2 loss 1.3860; w 0.2863 b 4.7360 steps 4."
+    }
+   ],
+   "hints": {
+    "idea": "Each epoch is shuffled batches; count the steps as you go.",
+    "approach": "idx = order[s:s + bs]; err = w * x[idx] + b - y[idx].",
+    "outline": "Read; scale; rng; for epoch: order; for each batch: step; print the loss; print w, b, steps."
+   },
+   "tutorial": {
+    "steps": [
+     "Read bs, lr, epochs and power.csv; scale x and y.",
+     "Make rng once; w = b = 0; steps = 0.",
+     "Each epoch: a new order, then a step per batch.",
+     "Print the full loss after each epoch.",
+     "Print w, b and the number of steps."
+    ],
+    "why": "With 24 hourly rows and batches of 8, each epoch has 3 steps, so the model learns faster per pass over the data than with one full-batch step. Warmer hours need more power, so w ends positive. Time O(epochs n)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nbs, lr, epochs = input().split()\nbs, lr, epochs = int(bs), float(lr), int(epochs)\ndf = pd.read_csv(\"power.csv\")\nx = (df[\"temp_c\"].to_numpy() - 30) / 5\ny = df[\"demand_mw\"].to_numpy() / 10\nn = len(y)\nw, b, steps = 0.0, 0.0, 0\nrng = np.random.default_rng(0)\nfor epoch in range(1, epochs + 1):\n    order = rng.permutation(n)\n    for s in range(0, n, bs):\n        idx = order[s:s + bs]\n        err = w * x[idx] + b - y[idx]\n        w, b = w - lr * 2 * np.mean(err * x[idx]), b - lr * 2 * np.mean(err)\n        steps += 1\n    print(f\"epoch {epoch} loss {np.mean((w * x + b - y) ** 2):.4f}\")\nprint(f\"w {w:.4f} b {b:.4f} steps {steps}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nbs, lr, epochs = input().split()\nbs, lr, epochs = int(bs), float(lr), int(epochs)\ndf = pd.read_csv(\"power.csv\")\nx = (df[\"temp_c\"].to_numpy() - 30) / 5\ny = df[\"demand_mw\"].to_numpy() / 10\nw, b = 0.0, 0.0\nrng = np.random.default_rng(0)\n# every epoch: a new order, one step per batch; print the loss on all rows after each epoch\nprint(f\"w {w:.4f} b {b:.4f} steps {0}\")\n"
+   },
+   "mistake": {
+    "text": "Computing the step on the full data inside the batch loop.",
+    "why": "Each step must use only x[idx] and y[idx], the batch's rows."
+   }
+  },
+  {
+   "id": "dl-5-5-q11",
+   "display": "Assignment 5.5",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Flat prices with mini-batches",
+   "prompt": "flats.csv has area_sqft, bedrooms, age_years, locality and price_lakh. The input is one line bs lr epochs.\nWrite a Dataset class whose items are (scaled features, price_lakh / 100); scale the three number columns by subtracting the mean and dividing by np.std. Train pred = X @ w + b from zeros, one step per shuffled batch: rng = np.random.default_rng(0) once, order = rng.permutation(n) every epoch, xb, yb = ds[order[s:s + bs]], dw = 2 / len(yb) xb.T @ err, db = 2 mean(err). Print steps per epoch <k>, then epoch 1 loss <L> and epoch <epochs> loss <L> (over all rows after that epoch), then mean error <e> lakh (mean absolute error times 100). Numbers with exactly 4 decimals.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.001,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1690,3,5,Kaveri Nagar,105.9\n1920,4,22,Station Road,103.6\n2040,4,8,Kaveri Nagar,130.5\n900,1,1,Lake View,57.4\n920,1,20,Lake View,46.1\n1480,3,24,Kaveri Nagar,81.0\n1980,4,22,Station Road,97.9\n2030,4,17,Station Road,115.1\n1760,3,7,Lake View,102.2\n1060,2,14,Lake View,60.1\n950,1,3,Kaveri Nagar,65.2\n960,1,14,Lake View,44.1\n"
+   },
+   "tests": [
+    {
+     "in": "4 0.1 20\n",
+     "out": "steps per epoch 3\nepoch 1 loss 0.1860\nepoch 20 loss 0.0020\nmean error 3.9123 lakh",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1690,3,5,Kaveri Nagar,105.9\n1920,4,22,Station Road,103.6\n2040,4,8,Kaveri Nagar,130.5\n900,1,1,Lake View,57.4\n920,1,20,Lake View,46.1\n1480,3,24,Kaveri Nagar,81.0\n1980,4,22,Station Road,97.9\n2030,4,17,Station Road,115.1\n1760,3,7,Lake View,102.2\n1060,2,14,Lake View,60.1\n950,1,3,Kaveri Nagar,65.2\n960,1,14,Lake View,44.1\n"
+     }
+    },
+    {
+     "in": "3 0.05 30\n",
+     "out": "steps per epoch 4\nepoch 1 loss 0.2802\nepoch 30 loss 0.0011\nmean error 2.7924 lakh",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1860,4,6,Kaveri Nagar,114.8\n670,1,18,Mango Garden,30.1\n1060,2,23,Mango Garden,47.1\n1520,3,9,Lake View,93.3\n1290,2,11,Kaveri Nagar,82.8\n1700,3,17,Kaveri Nagar,99.2\n830,1,20,Mango Garden,39.5\n1350,2,20,Kaveri Nagar,76.0\n1390,2,23,Lake View,71.8\n1400,2,0,Kaveri Nagar,94.7\n"
+     }
+    },
+    {
+     "in": "5 0.1 15\n",
+     "out": "steps per epoch 3\nepoch 1 loss 0.2135\nepoch 15 loss 0.0040\nmean error 5.0491 lakh",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n700,1,11,Station Road,28.3\n840,1,2,Lake View,52.6\n1080,2,8,Station Road,58.9\n1460,3,13,Kaveri Nagar,92.5\n1640,3,11,Station Road,87.2\n940,1,6,Kaveri Nagar,58.3\n1690,3,6,Station Road,100.5\n2100,4,2,Lake View,131.1\n1670,3,2,Mango Garden,100.7\n1300,2,12,Kaveri Nagar,77.2\n700,1,2,Lake View,40.0\n"
+     }
+    },
+    {
+     "in": "2 0.05 10\n",
+     "out": "steps per epoch 6\nepoch 1 loss 0.1399\nepoch 10 loss 0.0025\nmean error 4.1347 lakh",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n810,1,16,Kaveri Nagar,41.9\n1920,4,14,Station Road,109.2\n2090,4,17,Lake View,116.1\n1630,3,13,Kaveri Nagar,100.8\n1140,2,14,Station Road,56.9\n1780,3,20,Lake View,95.2\n760,1,23,Mango Garden,29.7\n940,1,1,Lake View,62.8\n1020,2,0,Mango Garden,61.9\n860,1,5,Station Road,52.0\n1230,2,3,Mango Garden,73.9\n"
+     }
+    },
+    {
+     "in": "6 0.2 25\n",
+     "out": "steps per epoch 2\nepoch 1 loss 0.0831\nepoch 25 loss 0.0024\nmean error 3.7908 lakh",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1170,2,21,Station Road,51.9\n1010,1,6,Kaveri Nagar,67.2\n1740,3,19,Station Road,88.4\n1780,3,9,Lake View,102.0\n790,1,0,Lake View,50.1\n1400,3,8,Lake View,86.7\n670,1,24,Kaveri Nagar,33.1\n2100,4,13,Lake View,125.2\n1410,2,11,Lake View,81.6\n1940,4,4,Mango Garden,116.7\n"
+     }
+    },
+    {
+     "in": "4 0.03 40\n",
+     "out": "steps per epoch 4\nepoch 1 loss 0.4717\nepoch 40 loss 0.0031\nmean error 4.1986 lakh",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1340,2,12,Kaveri Nagar,87.2\n740,1,5,Mango Garden,39.3\n800,1,2,Station Road,49.6\n1440,3,1,Kaveri Nagar,95.1\n1010,2,2,Mango Garden,58.8\n1480,3,13,Station Road,81.7\n2050,4,13,Station Road,114.2\n1650,3,14,Mango Garden,88.6\n1510,3,9,Kaveri Nagar,93.2\n1290,2,16,Mango Garden,68.2\n2050,4,3,Mango Garden,123.1\n1690,3,7,Mango Garden,102.4\n1270,2,17,Mango Garden,62.5\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each epoch shuffles the flats and takes one step per batch of 4; the loss on all flats falls and the error is read back in lakh: steps per epoch 3; epoch 1 loss 0.1860; epoch 20 loss 0.0020; mean error 3.9123 lakh."
+    },
+    {
+     "test": 1,
+     "why": "Each epoch shuffles the flats and takes one step per batch of 3; the loss on all flats falls and the error is read back in lakh: steps per epoch 4; epoch 1 loss 0.2802; epoch 30 loss 0.0011; mean error 2.7924 lakh."
+    },
+    {
+     "test": 2,
+     "why": "Each epoch shuffles the flats and takes one step per batch of 5; the loss on all flats falls and the error is read back in lakh: steps per epoch 3; epoch 1 loss 0.2135; epoch 15 loss 0.0040; mean error 5.0491 lakh."
+    }
+   ],
+   "hints": {
+    "idea": "Dataset for the rows, shuffled batches for the steps, the regression loop of 5.4 inside.",
+    "approach": "len(range(0, n, bs)) is the number of batches. Divide by len(yb), not bs: the last batch may be shorter.",
+    "outline": "Class; read; ds; rng; print steps; for epoch: order; batches; step; print at the first and last epoch; print the error."
+   },
+   "tutorial": {
+    "steps": [
+     "Write the FlatsData class with scaled X and y / 100.",
+     "Read bs, lr, epochs; build ds; make rng once.",
+     "Print the number of batches per epoch.",
+     "Train: every epoch a new order and a step per batch; print the loss after epoch 1 and the last.",
+     "Print the mean absolute error in lakh."
+    ],
+    "why": "This is the full PyTorch pattern by hand: Dataset, DataLoader with shuffle, and the training loop. Chapter 6 does the same with nn.Linear and an optimizer. Time O(epochs n)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\n\nclass FlatsData:\n    def __init__(self, df):\n        X = df[[\"area_sqft\", \"bedrooms\", \"age_years\"]].to_numpy()\n        self.X = (X - X.mean(axis=0)) / X.std(axis=0)\n        self.y = df[\"price_lakh\"].to_numpy() / 100\n\n    def __len__(self):\n        return len(self.y)\n\n    def __getitem__(self, i):\n        return self.X[i], self.y[i]\n\n\nbs, lr, epochs = input().split()\nbs, lr, epochs = int(bs), float(lr), int(epochs)\nds = FlatsData(pd.read_csv(\"flats.csv\"))\nn = len(ds)\nrng = np.random.default_rng(0)\nw, b = np.zeros(3), 0.0\nprint(\"steps per epoch\", len(range(0, n, bs)))\nfor epoch in range(1, epochs + 1):\n    order = rng.permutation(n)\n    for s in range(0, n, bs):\n        xb, yb = ds[order[s:s + bs]]\n        err = xb @ w + b - yb\n        w, b = w - lr * 2 / len(yb) * xb.T @ err, b - lr * 2 * np.mean(err)\n    if epoch == 1 or epoch == epochs:\n        print(f\"epoch {epoch} loss {np.mean((ds.X @ w + b - ds.y) ** 2):.4f}\")\nprint(f\"mean error {np.mean(np.abs(ds.X @ w + b - ds.y)) * 100:.4f} lakh\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nbs, lr, epochs = input().split()\nbs, lr, epochs = int(bs), float(lr), int(epochs)\ndf = pd.read_csv(\"flats.csv\")\n# a Dataset with scaled features and price / 100, shuffled batches, a linear model trained from zeros\nprint(\"steps per epoch\", 1)\n"
+   },
+   "mistake": {
+    "text": "Dividing the batch gradient by bs when the last batch is shorter.",
+    "why": "Use the batch's own length, len(yb), or the mean, so the short batch's step is right."
+   }
+  }
+ ]
+}

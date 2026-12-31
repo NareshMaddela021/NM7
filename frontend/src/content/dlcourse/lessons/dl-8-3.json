@@ -1,0 +1,932 @@
+{
+ "lesson": "dl-8-3",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A wiggly curve through every training dot (big weights) next to a smoother curve (small weights); a spring pulls each weight towards 0."
+  },
+  "example": "A flat price model trained on 20 flats in Kaveri Nagar gives one feature a huge weight to fit two odd sales; weight decay keeps that weight small.",
+  "name": "Weight decay",
+  "definition": "Add lam x sum of squared weights to the loss, so the gradient gets 2 x lam x w and every step pulls the weights towards 0.",
+  "usedIn": "Nearly every network a team trains: crop photo models, Telugu text models and a power company's demand forecasts set a weight decay in the optimiser."
+ },
+ "questions": [
+  {
+   "id": "dl-8-3-q1",
+   "display": "8.3.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "The L2 penalty",
+   "prompt": "The first line is lam, the second the data loss, the third the weights w.\nPrint penalty <p>, where p = lam x (sum of the squared weights), and total <t> = data loss + penalty, each with exactly 4 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.0001,
+   "tests": [
+    {
+     "in": "0.01\n0.42\n3 -2 0.5\n",
+     "out": "penalty 0.1325\ntotal 0.5525"
+    },
+    {
+     "in": "0.1\n1.27\n-2 0\n",
+     "out": "penalty 0.4000\ntotal 1.6700"
+    },
+    {
+     "in": "0.001\n0.22\n-1.5 -2 -1\n",
+     "out": "penalty 0.0073\ntotal 0.2273"
+    },
+    {
+     "in": "0.001\n0.23\n-2 -0.5 -1 1 3\n",
+     "out": "penalty 0.0152\ntotal 0.2453"
+    },
+    {
+     "in": "0.01\n1.31\n0.5 -2 -3\n",
+     "out": "penalty 0.1325\ntotal 1.4425"
+    },
+    {
+     "in": "0.001\n0.15\n-0.5 0 1.5 2.5 -2\n",
+     "out": "penalty 0.0128\ntotal 0.1628"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "lam 0.01 times the sum of the squares of 3 -2 0.5: penalty 0.1325; adding the data loss 0.42 gives total 0.5525."
+    },
+    {
+     "test": 1,
+     "why": "lam 0.1 times the sum of the squares of -2 0: penalty 0.4000; adding the data loss 1.27 gives total 1.6700."
+    },
+    {
+     "test": 2,
+     "why": "lam 0.001 times the sum of the squares of -1.5 -2 -1: penalty 0.0073; adding the data loss 0.22 gives total 0.2273."
+    }
+   ],
+   "hints": {
+    "idea": "The penalty grows with the size of the weights: square each weight, add them, multiply by lam.",
+    "approach": "np.sum(w ** 2) gives the sum of squares of a numpy array.",
+    "outline": "penalty = lam * np.sum(w ** 2); print penalty and data_loss + penalty with 4 decimals."
+   },
+   "tutorial": {
+    "steps": [
+     "Read lam and the data loss as floats.",
+     "Read w into a numpy array.",
+     "penalty = lam * np.sum(w ** 2).",
+     "Print the penalty and the total."
+    ],
+    "why": "The penalty is what makes big weights expensive. The optimiser now has two jobs: fit the data and keep the weights small. Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nlam = float(input())\ndata_loss = float(input())\nw = np.array([float(v) for v in input().split()])\npenalty = lam * np.sum(w ** 2)\nprint(f\"penalty {penalty:.4f}\")\nprint(f\"total {data_loss + penalty:.4f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nlam = float(input())\ndata_loss = float(input())\nw = np.array([float(v) for v in input().split()])\n# lam times the sum of the squared weights\npenalty = 0.0\nprint(f\"penalty {penalty:.4f}\")\nprint(f\"total {data_loss + penalty:.4f}\")\n"
+   },
+   "mistake": {
+    "text": "Using the sum of the weights, not of their squares.",
+    "why": "Positive and negative weights would cancel; squaring makes every weight count by its size."
+   }
+  },
+  {
+   "id": "dl-8-3-q2",
+   "display": "8.3.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Gradient with weight decay",
+   "prompt": "The first line is lam, the second the weights w, the third the data gradient dw (the same length).\nPrint the full gradient dw + 2 x lam x w on one line, each number with exactly 4 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.0001,
+   "tests": [
+    {
+     "in": "0.05\n3 -2 0.5\n0.2 -0.1 0\n",
+     "out": "0.5000 -0.3000 0.0500"
+    },
+    {
+     "in": "0.2\n0.5 3 1.5 -0.5\n0.4 -0.3 -0.6 0.3\n",
+     "out": "0.6000 0.9000 0.0000 0.1000"
+    },
+    {
+     "in": "0.05\n-3 -0.5 0.5\n-0.4 0.4 0.9\n",
+     "out": "-0.7000 0.3500 0.9500"
+    },
+    {
+     "in": "0.01\n0.5 1.5\n0.7 0.3\n",
+     "out": "0.7100 0.3300"
+    },
+    {
+     "in": "0.05\n-1 -1 -2.5\n0 -0.8 -0.5\n",
+     "out": "-0.1000 -0.9000 -0.7500"
+    },
+    {
+     "in": "0.2\n1.5 1.5\n-0.8 -0.5\n",
+     "out": "-0.2000 0.1000"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each weight adds 2 x 0.05 x w to its data gradient: 0.5000 -0.3000 0.0500."
+    },
+    {
+     "test": 1,
+     "why": "Each weight adds 2 x 0.2 x w to its data gradient: 0.6000 0.9000 0.0000 0.1000."
+    },
+    {
+     "test": 2,
+     "why": "Each weight adds 2 x 0.05 x w to its data gradient: -0.7000 0.3500 0.9500."
+    }
+   ],
+   "hints": {
+    "idea": "The derivative of lam x w ** 2 is 2 x lam x w (1.3); add it to the data gradient.",
+    "approach": "With numpy arrays, dw + 2 * lam * w works for all weights at once.",
+    "outline": "grad = dw + 2 * lam * w; print each number with 4 decimals."
+   },
+   "tutorial": {
+    "steps": [
+     "Read lam, w and dw.",
+     "grad = dw + 2 * lam * w.",
+     "Print grad with 4 decimals, separated by spaces."
+    ],
+    "why": "Every weight gets an extra push towards 0 in proportion to its size. Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nlam = float(input())\nw = np.array([float(v) for v in input().split()])\ndw = np.array([float(v) for v in input().split()])\ngrad = dw + 2 * lam * w\nprint(\" \".join(f\"{g:.4f}\" for g in grad))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nlam = float(input())\nw = np.array([float(v) for v in input().split()])\ndw = np.array([float(v) for v in input().split()])\n# add the slope of the penalty to the data gradient\ngrad = dw\nprint(\" \".join(f\"{g:.4f}\" for g in grad))\n"
+   },
+   "mistake": {
+    "text": "Writing dw + lam * w.",
+    "why": "The slope of lam * w ** 2 is 2 * lam * w; forgetting the 2 halves the decay."
+   }
+  },
+  {
+   "id": "dl-8-3-q3",
+   "display": "8.3.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "One update with weight decay",
+   "prompt": "The first line is lr lam, the second the weights w, the third the data gradient dw.\nDo one gradient step with weight decay: w = w - lr x (dw + 2 x lam x w). Print the new weights on one line, each with exactly 4 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.0001,
+   "tests": [
+    {
+     "in": "0.1 0.05\n3 -2 0.5\n0.2 -0.1 0\n",
+     "out": "2.9500 -1.9700 0.4950"
+    },
+    {
+     "in": "0.05 0.1\n-0.5 2 2 0\n0.5 -0.5 0.8 0\n",
+     "out": "-0.5200 2.0050 1.9400 0.0000"
+    },
+    {
+     "in": "0.2 0.1\n1.5 3 -3\n0.6 0.3 0.4\n",
+     "out": "1.3200 2.8200 -2.9600"
+    },
+    {
+     "in": "0.2 0.01\n-3 0.5 -2.5 1.5 2.5\n0.4 -0.5 -0.9 0.5 -0.2\n",
+     "out": "-3.0680 0.5980 -2.3100 1.3940 2.5300"
+    },
+    {
+     "in": "0.2 0.01\n1 0 2 -3 0\n0.9 -0.6 0.8 0.4 0.2\n",
+     "out": "0.8160 0.1200 1.8320 -3.0680 -0.0400"
+    },
+    {
+     "in": "0.05 0.02\n-0.5 0\n-0.5 -0.3\n",
+     "out": "-0.4740 0.0150"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "One step with lr and lam 0.1 0.05: w - lr x (dw + 2 x lam x w) gives 2.9500 -1.9700 0.4950."
+    },
+    {
+     "test": 1,
+     "why": "One step with lr and lam 0.05 0.1: w - lr x (dw + 2 x lam x w) gives -0.5200 2.0050 1.9400 0.0000."
+    },
+    {
+     "test": 2,
+     "why": "One step with lr and lam 0.2 0.1: w - lr x (dw + 2 x lam x w) gives 1.3200 2.8200 -2.9600."
+    }
+   ],
+   "hints": {
+    "idea": "The decay term joins the data gradient inside the same step.",
+    "approach": "Compute the gradient first, then w - lr * grad.",
+    "outline": "w = w - lr * (dw + 2 * lam * w); print with 4 decimals."
+   },
+   "tutorial": {
+    "steps": [
+     "Read lr and lam from the first line.",
+     "Read w and dw.",
+     "w = w - lr * (dw + 2 * lam * w).",
+     "Print the new weights."
+    ],
+    "why": "This is the update every optimiser makes when weight decay is on. Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nlr, lam = map(float, input().split())\nw = np.array([float(v) for v in input().split()])\ndw = np.array([float(v) for v in input().split()])\nw = w - lr * (dw + 2 * lam * w)\nprint(\" \".join(f\"{v:.4f}\" for v in w))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nlr, lam = map(float, input().split())\nw = np.array([float(v) for v in input().split()])\ndw = np.array([float(v) for v in input().split()])\n# one gradient step that includes the decay term\nw = w - lr * dw\nprint(\" \".join(f\"{v:.4f}\" for v in w))\n"
+   },
+   "mistake": {
+    "text": "Adding the decay instead of subtracting it.",
+    "why": "The decay is part of the gradient, and we step against the gradient: w - lr * (dw + 2 * lam * w)."
+   }
+  },
+  {
+   "id": "dl-8-3-q4",
+   "display": "8.3.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Shrinking with no data gradient",
+   "prompt": "The first line is lr lam steps, the second the weights w.\nWith no data gradient, repeat steps times: w = w - lr x 2 x lam x w. Print the final weights on one line (4 decimals each), then factor <f>, the number each step multiplies w by, 1 - 2 x lr x lam (4 decimals).",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.0001,
+   "tests": [
+    {
+     "in": "0.1 0.5 3\n10 0.1\n",
+     "out": "7.2900 0.0729\nfactor 0.9000"
+    },
+    {
+     "in": "0.1 0.1 3\n2 2.5 1 2.5\n",
+     "out": "1.8824 2.3530 0.9412 2.3530\nfactor 0.9800"
+    },
+    {
+     "in": "0.1 1 2\n0 -2.5 2.5\n",
+     "out": "0.0000 -1.6000 1.6000\nfactor 0.8000"
+    },
+    {
+     "in": "0.1 0.5 8\n2 -2.5 3\n",
+     "out": "0.8609 -1.0762 1.2914\nfactor 0.9000"
+    },
+    {
+     "in": "0.1 1 10\n0.5 -1.5 1\n",
+     "out": "0.0537 -0.1611 0.1074\nfactor 0.8000"
+    },
+    {
+     "in": "0.1 0.5 9\n1 -1.5 -2.5\n",
+     "out": "0.3874 -0.5811 -0.9686\nfactor 0.9000"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each step multiplies every weight by the same factor 0.9000; after 3 steps: 7.2900 0.0729."
+    },
+    {
+     "test": 1,
+     "why": "Each step multiplies every weight by the same factor 0.9800; after 3 steps: 1.8824 2.3530 0.9412 2.3530."
+    },
+    {
+     "test": 2,
+     "why": "Each step multiplies every weight by the same factor 0.8000; after 2 steps: 0.0000 -1.6000 1.6000."
+    }
+   ],
+   "hints": {
+    "idea": "Each step takes the same share off every weight: w becomes w x (1 - 2 x lr x lam).",
+    "approach": "A for loop over range(steps) with the update; the factor is 1 - 2 * lr * lam.",
+    "outline": "for _ in range(steps): w = w - lr * 2 * lam * w; print w; print the factor."
+   },
+   "tutorial": {
+    "steps": [
+     "Read lr, lam and steps, then w.",
+     "Loop steps times: w = w - lr * 2 * lam * w.",
+     "Print w with 4 decimals.",
+     "Print the factor 1 - 2 * lr * lam."
+    ],
+    "why": "The decay is a steady shrink: after k steps w is multiplied by the factor k times. That is where the name weight decay comes from. Time O(steps n)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nlr, lam, steps = input().split()\nlr, lam, steps = float(lr), float(lam), int(steps)\nw = np.array([float(v) for v in input().split()])\nfor _ in range(steps):\n    w = w - lr * 2 * lam * w\nprint(\" \".join(f\"{v:.4f}\" for v in w))\nprint(f\"factor {1 - 2 * lr * lam:.4f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nlr, lam, steps = input().split()\nlr, lam, steps = float(lr), float(lam), int(steps)\nw = np.array([float(v) for v in input().split()])\n# repeat the decay step (no data gradient) steps times\nprint(\" \".join(f\"{v:.4f}\" for v in w))\nprint(f\"factor {1:.4f}\")\n"
+   },
+   "mistake": {
+    "text": "Subtracting lr x 2 x lam (a fixed amount) instead of lr x 2 x lam x w.",
+    "why": "The pull is proportional to the weight: big weights shrink by more, small ones by less."
+   }
+  },
+  {
+   "id": "dl-8-3-q5",
+   "display": "8.3.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Linear regression with and without decay",
+   "prompt": "The first line is n d; then n rows of d inputs and the target y. The last line is lr epochs lam.\nFit y = X @ w + b by gradient descent from zeros for the given epochs: err = X @ w + b - y, dw = 2 X.T @ err / n, db = 2 x mean(err), w -= lr x (dw + 2 x lam x w), b -= lr x db (the bias is not decayed). Do it twice, with lam 0 and with the given lam. For each print lam <lam> w <weights> b <b> sum of squares <s>, numbers with 3 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "8 4\n-0.2 1.7 -0.5 1.5 5.6\n0.1 1.9 0.7 1.6 4.3\n0.8 -0.3 -0.9 1.8 1\n1.7 -0.8 -1.1 1.7 0.9\n-1.4 -0.2 -1.1 -0.3 4.9\n0.8 1.6 2 -0.7 -2.1\n1.9 0.1 0.9 -1.4 -3.8\n-0.9 -0.3 -0.2 1.5 2.9\n0.05 100 1\n",
+     "out": "lam 0 w -1.474 1.542 -1.767 0.579 b 1.064 sum of squares 8.008\nlam 1 w -1.021 0.464 -0.648 0.670 b 1.361 sum of squares 2.127"
+    },
+    {
+     "in": "7 3\n-0.7 -1.8 -1.9 0.1\n1.4 -0.6 1.8 2.8\n1 -0.9 0.2 2.8\n-0.5 1.6 -0.6 -0.4\n0.8 1.8 0.8 0.5\n0.6 0.2 -0.9 1.2\n-0.1 -0.2 1.8 -1.6\n0.1 300 0.5\n",
+     "out": "lam 0 w 2.226 -0.294 -0.577 b 0.080 sum of squares 5.375\nlam 0.5 w 0.920 -0.263 -0.119 b 0.467 sum of squares 0.930"
+    },
+    {
+     "in": "6 4\n0.5 -1 -0.6 -1.2 4.1\n1.5 -2 0 0.8 2\n0.9 -1.3 -0.1 -1.2 2.3\n0 -1.1 0.6 0.7 -1.5\n-1.3 0 1.5 -1.5 -3.5\n0.8 1.4 0 0.2 5.8\n0.05 300 0.5\n",
+     "out": "lam 0 w 1.988 1.514 -2.580 -0.439 b 2.178 sum of squares 13.098\nlam 0.5 w 1.362 0.864 -1.406 -0.088 b 1.860 sum of squares 4.585"
+    },
+    {
+     "in": "8 3\n-0.9 0.3 -0.3 0.9\n-1.9 0.4 1.4 -4.4\n0.7 -0.1 -1.3 5.4\n-1.7 -1.1 1 -3.8\n0 0.7 0.7 -0.8\n0.9 -1.1 1 -1.3\n-1.4 0.1 -0.8 1.4\n1.4 -0.1 -1.5 4.1\n0.1 300 1\n",
+     "out": "lam 0 w 0.794 0.359 -2.422 b 0.576 sum of squares 6.625\nlam 1 w 0.746 0.198 -1.313 b 0.513 sum of squares 2.321"
+    },
+    {
+     "in": "10 2\n0 -1.1 0.5\n-1.6 -1.7 -5\n0 1.4 3.8\n-1.7 0.1 -0.7\n-0.8 0.5 1.7\n0 -1.2 -1.8\n-0.8 -1.6 -5.5\n-0.9 0.2 -1.2\n-1.8 0.2 -3.1\n-0.7 -0.6 -0.6\n0.05 200 0.5\n",
+     "out": "lam 0 w 2.061 2.109 b 1.318 sum of squares 8.695\nlam 0.5 w 0.982 1.385 b 0.152 sum of squares 2.885"
+    },
+    {
+     "in": "9 3\n-1.7 0.4 1.5 4\n-0.9 -0.5 -1.3 3.8\n-1.2 1.6 0 3.2\n0.2 -0.1 0.4 2.5\n1.5 -0.5 1.7 -1.2\n0.9 1.9 -0.3 0.9\n-1.5 -0.4 -1.4 4.4\n1.8 0 1.2 -1.6\n-1.5 -1.7 0.8 2.5\n0.05 100 0.1\n",
+     "out": "lam 0 w -1.367 0.179 -0.480 b 1.815 sum of squares 2.130\nlam 0.1 w -1.287 0.148 -0.479 b 1.838 sum of squares 1.908"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The decay gives smaller weights: lam 0 w -1.474 1.542 -1.767 0.579 b 1.064 sum of squares 8.008; lam 1 w -1.021 0.464 -0.648 0.670 b 1.361 sum of squares 2.127."
+    },
+    {
+     "test": 1,
+     "why": "The decay gives smaller weights: lam 0 w 2.226 -0.294 -0.577 b 0.080 sum of squares 5.375; lam 0.5 w 0.920 -0.263 -0.119 b 0.467 sum of squares 0.930."
+    },
+    {
+     "test": 2,
+     "why": "The decay gives smaller weights: lam 0 w 1.988 1.514 -2.580 -0.439 b 2.178 sum of squares 13.098; lam 0.5 w 1.362 0.864 -1.406 -0.088 b 1.860 sum of squares 4.585."
+    }
+   ],
+   "hints": {
+    "idea": "Weight decay is one extra term in the w update; the rest is the gradient descent of 4.1.",
+    "approach": "Write fit(X, y, lr, epochs, lam) that returns w and b, then call it with 0 and with lam.",
+    "outline": "fit: loop epochs: err, dw, db, update w with the decay, b without; print w, b and np.sum(w ** 2) for both."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n, d and the rows; X = rows[:, :d], y = rows[:, d].",
+     "Read lr, epochs and lam.",
+     "Write fit(...) with the decay on w only.",
+     "Call it with lam 0 and the given lam.",
+     "Print each run's line."
+    ],
+    "why": "With the decay the weights come out smaller (a smaller sum of squares) and the fit to the training rows is a little looser. Time O(epochs n d)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\ndef fit(X, y, lr, epochs, lam):\n    w = np.zeros(X.shape[1])\n    b = 0.0\n    for _ in range(epochs):\n        err = X @ w + b - y\n        dw = 2 * X.T @ err / len(y)\n        db = 2 * err.mean()\n        w -= lr * (dw + 2 * lam * w)\n        b -= lr * db\n    return w, b\n\nn, d = map(int, input().split())\nrows = np.array([[float(v) for v in input().split()] for _ in range(n)])\nX, y = rows[:, :d], rows[:, d]\nlr, epochs, lam = input().split()\nlr, epochs, lam = float(lr), int(epochs), float(lam)\nfor L in [0.0, lam]:\n    w, b = fit(X, y, lr, epochs, L)\n    print(f\"lam {L:g} w\", \" \".join(f\"{v:.3f}\" for v in w), f\"b {b:.3f} sum of squares {np.sum(w ** 2):.3f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nn, d = map(int, input().split())\nrows = np.array([[float(v) for v in input().split()] for _ in range(n)])\nX, y = rows[:, :d], rows[:, d]\nlr, epochs, lam = input().split()\nlr, epochs, lam = float(lr), int(epochs), float(lam)\n# gradient descent from zeros, decay on w only; once with lam 0, once with lam\nfor L in [0.0, lam]:\n    w, b = np.zeros(d), 0.0\n    print(f\"lam {L:g} w\", \" \".join(f\"{v:.3f}\" for v in w), f\"b {b:.3f} sum of squares {np.sum(w ** 2):.3f}\")\n"
+   },
+   "mistake": {
+    "text": "Decaying b as well.",
+    "why": "The bias only shifts the output; decaying it pulls the predictions towards 0 for no gain. Decay the weights only."
+   }
+  },
+  {
+   "id": "dl-8-3-q6",
+   "display": "8.3.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Do not decay the bias",
+   "prompt": "The first line is lr lam; then the weights w; then the bias b; then the data gradient dw; then the bias gradient db.\nDo one step: w = w - lr x (dw + 2 x lam x w), but b = b - lr x db (no decay on the bias). Print w <weights> and b <b>, 4 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.0001,
+   "tests": [
+    {
+     "in": "0.1 0.05\n3 -2 0.5\n1.5\n0.2 -0.1 0\n0.4\n",
+     "out": "w 2.9500 -1.9700 0.4950\nb 1.4600"
+    },
+    {
+     "in": "0.2 0.5\n-3 -1.5 -2.5\n3\n0 0.8 0.1\n0.8\n",
+     "out": "w -2.4000 -1.3600 -2.0200\nb 2.8400"
+    },
+    {
+     "in": "0.05 0.5\n2 -0.5 -1.5\n2\n-0.5 0.6 0.7\n0.8\n",
+     "out": "w 1.9250 -0.5050 -1.4600\nb 1.9600"
+    },
+    {
+     "in": "0.2 0.5\n-0.5 -3 -2\n2\n0.4 0 0.3\n-0.5\n",
+     "out": "w -0.4800 -2.4000 -1.6600\nb 2.1000"
+    },
+    {
+     "in": "0.1 0.5\n2.5 1 -2 1\n-1\n0.4 0.7 0.7 -0.9\n-0.5\n",
+     "out": "w 2.2100 0.8300 -1.8700 0.9900\nb -0.9500"
+    },
+    {
+     "in": "0.2 0.1\n1 -1.5\n3\n0.3 -0.8\n0.8\n",
+     "out": "w 0.9000 -1.2800\nb 2.8400"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The weights get the decay, the bias only its own gradient: w 2.9500 -1.9700 0.4950; b 1.4600."
+    },
+    {
+     "test": 1,
+     "why": "The weights get the decay, the bias only its own gradient: w -2.4000 -1.3600 -2.0200; b 2.8400."
+    },
+    {
+     "test": 2,
+     "why": "The weights get the decay, the bias only its own gradient: w 1.9250 -0.5050 -1.4600; b 1.9600."
+    }
+   ],
+   "hints": {
+    "idea": "Weight decay is for the weights; the bias has its own plain gradient step.",
+    "approach": "Two updates: one with the decay term for w, one without for b.",
+    "outline": "w = w - lr * (dw + 2 * lam * w); b = b - lr * db; print both."
+   },
+   "tutorial": {
+    "steps": [
+     "Read lr and lam.",
+     "Read w, b, dw and db (b and db are single numbers).",
+     "Update w with the decay.",
+     "Update b without it.",
+     "Print the two lines."
+    ],
+    "why": "Most frameworks let you leave biases (and batch norm's gamma and beta) out of weight decay; it rarely matters for accuracy but it is the usual choice. Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nlr, lam = map(float, input().split())\nw = np.array([float(v) for v in input().split()])\nb = float(input())\ndw = np.array([float(v) for v in input().split()])\ndb = float(input())\nw = w - lr * (dw + 2 * lam * w)\nb = b - lr * db\nprint(\"w\", \" \".join(f\"{v:.4f}\" for v in w))\nprint(f\"b {b:.4f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nlr, lam = map(float, input().split())\nw = np.array([float(v) for v in input().split()])\nb = float(input())\ndw = np.array([float(v) for v in input().split()])\ndb = float(input())\n# decay the weights, not the bias\nw = w - lr * (dw + 2 * lam * w)\nb = b - lr * (db + 2 * lam * b)\nprint(\"w\", \" \".join(f\"{v:.4f}\" for v in w))\nprint(f\"b {b:.4f}\")\n"
+   },
+   "mistake": {
+    "text": "Adding 2 x lam x b to the bias gradient.",
+    "why": "This task keeps the bias out of the decay: b = b - lr * db."
+   }
+  },
+  {
+   "id": "dl-8-3-q7",
+   "display": "8.3.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Choose lambda by validation",
+   "prompt": "The first line is n_tr n_va d; then n_tr + n_va rows, each d inputs and y (the first n_tr train, the rest validate). Then lr epochs, then a line of lam values.\nFor each lam, fit y = X @ w + b by gradient descent from zeros on the training rows (as in 8.3.5: dw = 2 X.T @ err / n, decay on w only), then print lam <lam> val <mse>, the validation MSE with 3 decimals. Last, print best lam <lam>, the lam with the lowest validation MSE.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "9 8 3\n1.9 1.4 0 5\n0.3 0.4 1.9 -0.1\n0.2 -0.2 1.1 1\n1.8 -1 -0.8 3.8\n0.7 2 0.3 2.5\n1.6 1.9 2 5.7\n-0.7 0 -1.5 -0.7\n1 -0.5 0 5.4\n0.9 0.9 -1.9 5.7\n0.6 0 -0.7 -0.2\n-0.8 0 1.9 -2.4\n-0.8 -1.5 0.2 1.7\n1.1 1.1 0 3.1\n1.8 0.5 -1 6.2\n0.7 1.4 0.4 3.2\n1.4 1.2 -1.6 3.8\n-1.5 1.7 1.1 -1.1\n0.05 200\n0 1 10\n",
+     "out": "lam 0 val 3.436\nlam 1 val 3.831\nlam 10 val 7.898\nbest lam 0"
+    },
+    {
+     "in": "7 9 4\n1.4 -0.7 -0.7 0.1 6.7\n1.4 0.2 0.1 -0.3 4.2\n0.5 1.4 1.8 -1.9 1.5\n-1.2 1.6 1.1 -1.7 -2\n1.2 1.9 -0.7 1.4 -1\n-0.2 1 0.3 -0.5 -0.8\n0.8 -0.7 -0.4 -0.2 3.3\n-0.1 -0.5 -0.6 -1.2 0\n-1.3 1.9 -0.5 1 -1\n-1.2 1.1 -1.4 -1.6 -0.8\n0.8 -0.6 -1.1 0.7 0.3\n-0.8 -2 1.1 0.3 3.5\n-0.3 -0.1 0.6 -0.3 1.7\n1.6 0.6 -0.4 0.6 3\n-0.3 -1.8 0 -0.9 -0.3\n0.9 -1.9 1.1 1.5 4.3\n0.05 200\n0 0.05 0.5 5\n",
+     "out": "lam 0 val 8.511\nlam 0.05 val 7.360\nlam 0.5 val 4.821\nlam 5 val 3.136\nbest lam 5"
+    },
+    {
+     "in": "10 8 4\n-0.9 -1.8 0.7 0.5 -4.2\n-0.8 0.6 -1.4 -1.2 5.2\n1 0.2 -0.7 0.5 1.8\n-0.8 -1.5 1.8 -0.3 -4.3\n-0.2 1.8 0 1.7 8.2\n-1.4 0.2 -1.5 0.4 10.6\n0.5 -1 0.1 -1.1 -2.4\n0.3 -1.9 -0.8 0.9 2.3\n-0.1 -0.8 -1.8 -0.8 4.4\n-1.5 0.9 -1.5 0.4 9.7\n-1.5 -0.9 1.9 -0.4 -1.5\n-0.6 2 0.9 -1.3 1.4\n1.6 -0.2 -0.4 -1.1 -1.1\n0.3 -1.7 0.1 1.8 2.3\n0.6 0.8 0.4 0.6 2\n-1.1 -1.8 1.4 2 -2.5\n-0.2 -0.6 0.1 0.3 2.1\n0.6 0.8 0.7 -0.9 -3\n0.05 200\n0 0.1 1\n",
+     "out": "lam 0 val 2.005\nlam 0.1 val 2.064\nlam 1 val 4.670\nbest lam 0"
+    },
+    {
+     "in": "6 10 6\n1.4 -1.6 -0.9 1.6 -0.7 1.5 1.5\n-0.4 -0.9 -0.8 -0.4 1.3 0.9 0.9\n0.1 -0.3 -1.6 -0.8 0.5 0.8 6\n-1.5 1.3 1.4 1.9 -0.3 -1.8 -0.1\n-1 0.1 -2 0.4 1.8 -0.2 6\n-0.1 -0.7 1.3 1.4 -0.1 0.8 -1.7\n-0.9 -1.8 -1.7 -0.6 -0.6 -1.4 -0.7\n-1.2 -1.1 0.8 1.3 -1.8 1.8 -5.4\n1.7 1.4 2 -1.1 -1.9 -1.6 2.6\n-0.6 0.6 0.4 -1.1 -1.9 -1.9 -0.6\n0.6 1.1 0.4 0.7 1.1 -0.5 1.5\n-1.8 1.4 -0.8 -0.7 -0.2 -1.8 3.8\n1 -0.6 1.2 0.1 -1.5 1.8 -3.3\n-0.6 -1 0.8 1.7 -0.2 1.1 -4.5\n-1.8 0.9 0.4 0.4 0.2 1.6 -1.8\n0.1 -0.2 -0.9 2 0.5 0.9 4\n0.05 200\n0 0.1 1\n",
+     "out": "lam 0 val 10.297\nlam 0.1 val 8.580\nlam 1 val 9.696\nbest lam 0.1"
+    },
+    {
+     "in": "10 8 6\n0 1.3 -0.3 0.1 -1.1 -1.1 -0.7\n0.2 -1.4 1.4 -1.5 -1.7 0.5 1.7\n-1.3 0.8 1.8 1.3 -1.9 1.1 -4.3\n-1.6 0.4 -1.9 1.9 -1.3 0.3 0.9\n-1.6 -0.4 -0.7 -0.5 -1.9 1.4 7.5\n1.2 -0.2 -1.1 -1 0.6 0 5.1\n-1.1 -1.7 0.4 0.3 -1.7 -1.1 -0.7\n-0.4 0.3 1.6 1.6 -2 -1.8 -4.7\n0 1.7 -1.9 1.3 -1.5 0.7 5.6\n2 0.5 1.9 1.3 1.1 -1.2 -4.9\n-1.2 -1 1.2 -0.6 -0.4 1.1 0.3\n1.9 -1.4 -1.4 0.1 -1.8 0.5 8.3\n-1.5 -0.9 -0.1 -0.7 0.9 0.1 -1.7\n0.5 0.4 1.7 -1.7 -0.9 -1.5 -2\n-1.6 -1.7 -1.1 1.1 0.1 -0.1 0.7\n0.6 -0.4 -2 0.6 -1.6 -1.3 6.5\n1.7 0.6 0.6 -2 -0.3 0.7 8.7\n1.1 -0.1 1.1 1.7 -1.6 -1.3 -2.4\n0.05 200\n0 1 10\n",
+     "out": "lam 0 val 2.490\nlam 1 val 10.957\nlam 10 val 19.287\nbest lam 0"
+    },
+    {
+     "in": "6 9 6\n-0.8 0.9 -0.2 0.6 1.1 0.4 7.4\n1.6 -0.7 0 -0.1 -1.7 -0.3 -4.7\n-1.1 0 -1.3 -1.7 -0.6 -1.5 -1.3\n1.2 -1.3 0.9 1.1 1.6 1.4 0.5\n1.4 0.6 -0.8 -0.5 -0.1 -1.7 3.8\n1.7 -1.7 -1.6 0.4 -1.6 -0.4 -5.1\n0.8 1.3 -0.5 1.5 1.2 -1.9 8.6\n0 -2 -1.5 -0.4 0.2 1.3 -5.1\n-1.8 -1.6 -0.8 0.8 1.3 0.4 6\n-1.7 0.1 0 0.7 1.3 0.5 6.7\n-0.8 -0.8 -1.1 -0.1 -1.7 1.8 -4.3\n-1.9 -1.1 -1.7 0.4 -1 2 -0.5\n1 -1.8 0.3 1.3 -1.5 0.6 -3.3\n0 -1.4 0.4 -0.8 -0.8 1.9 -5.9\n1.6 -1.6 -1.9 1.7 0 2 1.7\n0.05 200\n0 0.05 0.5 5\n",
+     "out": "lam 0 val 8.208\nlam 0.05 val 6.793\nlam 0.5 val 6.139\nlam 5 val 18.391\nbest lam 0.5"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each lam judged on the validation rows: lam 0 val 3.436; lam 1 val 3.831; lam 10 val 7.898. best lam 0."
+    },
+    {
+     "test": 1,
+     "why": "Each lam judged on the validation rows: lam 0 val 8.511; lam 0.05 val 7.360; lam 0.5 val 4.821; lam 5 val 3.136. best lam 5."
+    },
+    {
+     "test": 2,
+     "why": "Each lam judged on the validation rows: lam 0 val 2.005; lam 0.1 val 2.064; lam 1 val 4.670. best lam 0."
+    }
+   ],
+   "hints": {
+    "idea": "lam is a setting you cannot learn from the training loss (lam 0 always wins there); validation decides.",
+    "approach": "One fit function; loop over the lam values; keep the lam with the lowest validation MSE.",
+    "outline": "Split the rows; for lam: fit; mse on validation; print; remember the best; print best lam."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the sizes and split the rows into train and validation.",
+     "Read lr, epochs and the lam values.",
+     "For each lam: fit on train, MSE on validation, print it.",
+     "Keep the lam with the lowest validation MSE and print it."
+    ],
+    "why": "This is how teams set weight decay: a small search over a few values, judged on rows the model did not train on. Time O(lams epochs n d)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\ndef fit(X, y, lr, epochs, lam):\n    w = np.zeros(X.shape[1])\n    b = 0.0\n    for _ in range(epochs):\n        err = X @ w + b - y\n        dw = 2 * X.T @ err / len(y)\n        db = 2 * err.mean()\n        w -= lr * (dw + 2 * lam * w)\n        b -= lr * db\n    return w, b\n\nn_tr, n_va, d = map(int, input().split())\nrows = np.array([[float(v) for v in input().split()] for _ in range(n_tr + n_va)])\nXtr, ytr = rows[:n_tr, :d], rows[:n_tr, d]\nXva, yva = rows[n_tr:, :d], rows[n_tr:, d]\nlr, epochs = input().split()\nlr, epochs = float(lr), int(epochs)\nlams = [float(v) for v in input().split()]\nbest = None\nfor lam in lams:\n    w, b = fit(Xtr, ytr, lr, epochs, lam)\n    mse = np.mean((Xva @ w + b - yva) ** 2)\n    print(f\"lam {lam:g} val {mse:.3f}\")\n    if best is None or mse < best[1]:\n        best = (lam, mse)\nprint(f\"best lam {best[0]:g}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nn_tr, n_va, d = map(int, input().split())\nrows = np.array([[float(v) for v in input().split()] for _ in range(n_tr + n_va)])\nlr, epochs = input().split()\nlams = [float(v) for v in input().split()]\n# train on the first n_tr rows for each lam, measure MSE on the rest, keep the lowest\nfor lam in lams:\n    print(f\"lam {lam:g} val {0:.3f}\")\nprint(f\"best lam {lams[0]:g}\")\n"
+   },
+   "mistake": {
+    "text": "Choosing the lam with the lowest training MSE.",
+    "why": "The penalty always raises the training loss, so training MSE would always pick the smallest lam."
+   }
+  },
+  {
+   "id": "dl-8-3-q8",
+   "display": "8.3.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "PyTorch's weight_decay",
+   "prompt": "PyTorch's SGD with weight_decay=wd adds wd x w to the gradient. The first line is lr wd; then the weights w; then the data gradient dw.\nDo one PyTorch-style step: w = w - lr x (dw + wd x w). Print the new weights (4 decimals each) on one line, then same as lam <lam>: the lam of our formula (dw + 2 x lam x w) that gives the same step.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.0001,
+   "tests": [
+    {
+     "in": "0.1 0.01\n1 -2\n0 0\n",
+     "out": "0.9990 -1.9980\nsame as lam 0.005"
+    },
+    {
+     "in": "0.05 0.02\n-2.5 0 1.5 2.5\n0.3 -0.2 -0.6 -0.5\n",
+     "out": "-2.5125 0.0100 1.5285 2.5225\nsame as lam 0.01"
+    },
+    {
+     "in": "0.1 0.01\n1.5 0.5 -1 0 3\n-0.5 -0.7 0.1 -0.9 -0.9\n",
+     "out": "1.5485 0.5695 -1.0090 0.0900 3.0870\nsame as lam 0.005"
+    },
+    {
+     "in": "0.05 0.02\n2 -0.5 -0.5 -2\n0.1 -0.3 0.4 -0.8\n",
+     "out": "1.9930 -0.4845 -0.5195 -1.9580\nsame as lam 0.01"
+    },
+    {
+     "in": "0.1 0.05\n3 2 -2.5\n-0.1 -0.8 0.5\n",
+     "out": "2.9950 2.0700 -2.5375\nsame as lam 0.025"
+    },
+    {
+     "in": "0.05 0.1\n0 -1.5 1\n0.3 -1 0.7\n",
+     "out": "-0.0150 -1.4425 0.9600\nsame as lam 0.05"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "PyTorch adds wd x w with wd = 0.01: 0.9990 -1.9980. Our formula needs half of it: same as lam 0.005."
+    },
+    {
+     "test": 1,
+     "why": "PyTorch adds wd x w with wd = 0.02: -2.5125 0.0100 1.5285 2.5225. Our formula needs half of it: same as lam 0.01."
+    },
+    {
+     "test": 2,
+     "why": "PyTorch adds wd x w with wd = 0.01: 1.5485 0.5695 -1.0090 0.0900 3.0870. Our formula needs half of it: same as lam 0.005."
+    }
+   ],
+   "hints": {
+    "idea": "PyTorch's wd stands where our 2 x lam stands.",
+    "approach": "If wd x w = 2 x lam x w then lam = wd / 2.",
+    "outline": "w = w - lr * (dw + wd * w); print w; print same as lam and wd / 2."
+   },
+   "tutorial": {
+    "steps": [
+     "Read lr and wd, then w and dw.",
+     "w = w - lr * (dw + wd * w).",
+     "Print the new weights with 4 decimals.",
+     "Print the lam that matches: wd / 2."
+    ],
+    "why": "Knowing the factor of 2 lets you move a lam from a paper or a numpy script into PyTorch and get the same model. Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nlr, wd = map(float, input().split())\nw = np.array([float(v) for v in input().split()])\ndw = np.array([float(v) for v in input().split()])\nw = w - lr * (dw + wd * w)\nprint(\" \".join(f\"{v:.4f}\" for v in w))\nprint(f\"same as lam {wd / 2:g}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nlr, wd = map(float, input().split())\nw = np.array([float(v) for v in input().split()])\ndw = np.array([float(v) for v in input().split()])\n# PyTorch adds wd * w to the gradient; which lam gives the same step?\nw = w - lr * dw\nprint(\" \".join(f\"{v:.4f}\" for v in w))\nprint(f\"same as lam {wd:g}\")\n"
+   },
+   "mistake": {
+    "text": "Setting weight_decay equal to our lam.",
+    "why": "PyTorch's decay term is wd * w, ours is 2 * lam * w: weight_decay = 2 * lam."
+   }
+  },
+  {
+   "id": "dl-8-3-q9",
+   "display": "8.3.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Weight decay on flat prices",
+   "prompt": "flats.csv has area_sqft, bedrooms, age_years, locality and price_lakh. The input line is n_train epochs lr lam.\nUse area_sqft, bedrooms and age_years as X and price_lakh as y. Standardise X with the mean and std (np.std) of the first n_train rows only. Fit y = X @ w + b by gradient descent from zeros on the first n_train rows (dw = 2 X.T @ err / n, db = 2 x mean(err), decay on w only), twice: lam 0 and the given lam. For each print lam <lam> test mse <m> weights <w>: the MSE on the other rows and the three weights, 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n660,1,3,Station Road,36.2\n650,1,7,Mango Garden,49.1\n1530,3,12,Kaveri Nagar,97.5\n1870,3,5,Kaveri Nagar,119.0\n1900,3,0,Mango Garden,117.6\n1870,3,3,Station Road,104.2\n1640,3,0,Kaveri Nagar,110.0\n1090,2,10,Lake View,62.1\n1760,4,23,Kaveri Nagar,102.7\n1210,2,1,Station Road,73.2\n1890,4,25,Lake View,110.0\n990,2,18,Lake View,63.0\n1500,3,15,Kaveri Nagar,92.2\n1680,3,14,Kaveri Nagar,113.0\n1260,3,3,Kaveri Nagar,82.1\n1950,4,23,Lake View,118.8\n1230,3,12,Kaveri Nagar,80.2\n1630,3,12,Station Road,85.0\n1050,2,5,Kaveri Nagar,70.0\n1200,3,22,Mango Garden,62.3\n1310,2,10,Mango Garden,76.2\n940,2,17,Mango Garden,50.3\n1110,2,22,Station Road,59.5\n1690,3,11,Mango Garden,98.1\n1240,2,11,Kaveri Nagar,81.9\n1650,3,4,Station Road,100.0\n1220,2,15,Station Road,69.2\n1920,3,0,Lake View,124.1\n1510,3,8,Kaveri Nagar,94.2\n1680,4,16,Station Road,98.5\n"
+   },
+   "tests": [
+    {
+     "in": "8 300 0.1 0.05\n",
+     "out": "lam 0 test mse 73.83 weights 16.78 12.86 -2.23\nlam 0.05 test mse 75.25 weights 15.16 13.68 -2.48",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n660,1,3,Station Road,36.2\n650,1,7,Mango Garden,49.1\n1530,3,12,Kaveri Nagar,97.5\n1870,3,5,Kaveri Nagar,119.0\n1900,3,0,Mango Garden,117.6\n1870,3,3,Station Road,104.2\n1640,3,0,Kaveri Nagar,110.0\n1090,2,10,Lake View,62.1\n1760,4,23,Kaveri Nagar,102.7\n1210,2,1,Station Road,73.2\n1890,4,25,Lake View,110.0\n990,2,18,Lake View,63.0\n1500,3,15,Kaveri Nagar,92.2\n1680,3,14,Kaveri Nagar,113.0\n1260,3,3,Kaveri Nagar,82.1\n1950,4,23,Lake View,118.8\n1230,3,12,Kaveri Nagar,80.2\n1630,3,12,Station Road,85.0\n1050,2,5,Kaveri Nagar,70.0\n1200,3,22,Mango Garden,62.3\n1310,2,10,Mango Garden,76.2\n940,2,17,Mango Garden,50.3\n1110,2,22,Station Road,59.5\n1690,3,11,Mango Garden,98.1\n1240,2,11,Kaveri Nagar,81.9\n1650,3,4,Station Road,100.0\n1220,2,15,Station Road,69.2\n1920,3,0,Lake View,124.1\n1510,3,8,Kaveri Nagar,94.2\n1680,4,16,Station Road,98.5\n"
+     }
+    },
+    {
+     "in": "6 300 0.1 0.1\n",
+     "out": "lam 0 test mse 53.61 weights 7.61 1.70 -7.15\nlam 0.1 test mse 67.63 weights 6.07 2.89 -6.95",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1120,2,21,Station Road,59.2\n1140,2,7,Kaveri Nagar,78.1\n1340,3,12,Station Road,78.2\n1200,2,14,Station Road,69.8\n760,1,21,Station Road,38.1\n950,2,25,Lake View,49.4\n710,1,2,Kaveri Nagar,51.4\n1530,3,20,Lake View,82.8\n1280,2,22,Lake View,65.4\n1150,2,4,Kaveri Nagar,74.8\n1270,2,12,Kaveri Nagar,76.3\n1110,2,4,Lake View,66.6\n600,1,10,Lake View,37.3\n1640,3,25,Station Road,81.8\n1340,3,12,Kaveri Nagar,83.4\n1290,2,20,Mango Garden,73.9\n660,1,15,Station Road,29.7\n1090,2,20,Lake View,65.1\n840,2,25,Kaveri Nagar,42.1\n1930,4,12,Mango Garden,121.4\n1180,2,10,Station Road,63.9\n680,1,14,Lake View,33.1\n1300,3,2,Station Road,82.7\n880,2,18,Station Road,49.0\n1210,2,13,Station Road,70.3\n850,2,4,Kaveri Nagar,61.5\n1350,3,15,Lake View,78.3\n1640,3,1,Mango Garden,109.1\n890,2,14,Station Road,49.2\n1310,3,8,Lake View,80.1\n"
+     }
+    },
+    {
+     "in": "10 200 0.1 0.02\n",
+     "out": "lam 0 test mse 29.19 weights 19.80 6.87 -5.97\nlam 0.02 test mse 30.83 weights 18.28 8.10 -6.02",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n810,2,8,Lake View,55.7\n1310,3,13,Station Road,73.7\n1460,3,25,Station Road,72.1\n1340,3,19,Kaveri Nagar,77.0\n1640,3,4,Station Road,100.8\n970,2,21,Lake View,51.8\n1780,4,8,Kaveri Nagar,113.4\n1670,3,11,Kaveri Nagar,105.6\n670,1,4,Station Road,34.7\n1960,4,1,Kaveri Nagar,127.3\n1820,4,7,Kaveri Nagar,122.6\n1770,4,10,Station Road,103.7\n1930,4,10,Kaveri Nagar,118.4\n1460,3,22,Mango Garden,90.9\n1880,3,4,Station Road,119.4\n1010,2,7,Station Road,56.0\n1410,3,22,Station Road,77.3\n850,2,0,Mango Garden,56.3\n1040,2,0,Mango Garden,72.4\n800,2,11,Lake View,51.3\n1410,3,19,Station Road,79.3\n620,1,15,Mango Garden,35.2\n1490,3,4,Kaveri Nagar,102.2\n1890,4,2,Kaveri Nagar,129.3\n1270,2,5,Station Road,74.6\n1560,3,22,Lake View,90.8\n1690,3,2,Station Road,102.4\n1180,2,8,Mango Garden,75.8\n1130,2,19,Station Road,55.6\n940,2,13,Lake View,55.3\n"
+     }
+    },
+    {
+     "in": "8 400 0.05 0.05\n",
+     "out": "lam 0 test mse 9.49 weights 23.98 4.45 -4.93\nlam 0.05 test mse 17.85 weights 19.96 7.98 -5.99",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n910,2,19,Kaveri Nagar,48.9\n1940,3,1,Lake View,119.2\n690,1,7,Mango Garden,49.9\n760,1,4,Lake View,47.5\n1900,3,9,Lake View,113.0\n1340,3,23,Lake View,73.8\n1870,3,18,Station Road,107.2\n1450,3,23,Kaveri Nagar,88.8\n930,2,22,Lake View,55.7\n1970,4,17,Kaveri Nagar,116.1\n1290,2,25,Mango Garden,67.6\n1540,3,0,Lake View,103.0\n1750,3,9,Station Road,105.6\n900,2,11,Kaveri Nagar,57.7\n1790,3,3,Mango Garden,113.8\n670,1,22,Kaveri Nagar,40.2\n1630,3,21,Station Road,88.7\n1450,3,15,Lake View,88.0\n1480,3,19,Kaveri Nagar,94.5\n1940,3,22,Lake View,111.5\n810,2,14,Lake View,53.5\n1990,3,23,Lake View,114.9\n1700,3,22,Lake View,94.2\n1230,2,6,Kaveri Nagar,75.6\n1220,2,3,Mango Garden,78.7\n1120,2,25,Mango Garden,61.1\n1820,4,0,Lake View,116.8\n1520,3,23,Lake View,88.6\n1300,3,9,Kaveri Nagar,81.0\n1290,2,20,Kaveri Nagar,70.9\n"
+     }
+    },
+    {
+     "in": "7 300 0.1 0.2\n",
+     "out": "lam 0 test mse 29.87 weights 13.90 8.29 -4.53\nlam 0.2 test mse 66.78 weights 9.94 8.48 -1.74",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1020,2,10,Station Road,62.8\n1160,2,9,Kaveri Nagar,70.1\n1450,3,24,Station Road,81.4\n1720,3,25,Lake View,90.5\n600,1,15,Mango Garden,29.7\n710,1,9,Lake View,43.9\n1190,2,8,Lake View,67.2\n1830,4,16,Lake View,109.8\n1760,4,20,Mango Garden,105.8\n640,1,6,Kaveri Nagar,49.1\n1650,3,10,Station Road,100.3\n1250,2,4,Mango Garden,77.7\n1300,3,13,Mango Garden,81.9\n1410,3,1,Mango Garden,98.1\n1900,4,22,Kaveri Nagar,118.4\n840,2,7,Mango Garden,57.6\n860,2,18,Station Road,39.4\n880,2,21,Mango Garden,52.8\n620,1,12,Station Road,28.3\n1200,2,18,Station Road,66.4\n930,2,11,Lake View,57.9\n1020,2,14,Mango Garden,66.2\n1990,4,14,Kaveri Nagar,125.3\n1750,4,11,Kaveri Nagar,117.2\n1160,2,13,Lake View,63.2\n690,1,8,Lake View,44.7\n1460,3,15,Mango Garden,88.1\n720,1,1,Kaveri Nagar,48.7\n980,2,8,Station Road,51.6\n1800,4,14,Lake View,104.7\n"
+     }
+    },
+    {
+     "in": "12 300 0.1 0.05\n",
+     "out": "lam 0 test mse 31.62 weights 21.48 6.80 -5.42\nlam 0.05 test mse 41.89 weights 18.48 9.01 -5.62",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1800,3,4,Lake View,111.8\n920,2,9,Lake View,62.2\n1990,4,1,Lake View,130.5\n660,1,12,Mango Garden,38.5\n1590,3,4,Kaveri Nagar,110.4\n1300,3,1,Kaveri Nagar,89.5\n1660,3,18,Mango Garden,94.9\n720,1,17,Mango Garden,35.7\n1400,3,23,Mango Garden,82.1\n1970,3,3,Station Road,125.8\n850,2,16,Mango Garden,56.5\n1470,3,23,Mango Garden,87.4\n1020,2,17,Mango Garden,56.9\n1940,3,4,Lake View,126.2\n1910,3,5,Lake View,122.4\n1990,3,8,Mango Garden,123.0\n960,2,18,Mango Garden,54.3\n1950,4,14,Lake View,116.6\n1810,3,6,Station Road,107.8\n770,1,19,Lake View,42.3\n830,2,7,Lake View,52.2\n920,2,10,Lake View,56.5\n1240,2,18,Lake View,74.7\n1370,3,11,Station Road,78.1\n1020,2,23,Mango Garden,53.8\n850,2,5,Lake View,50.5\n1760,3,20,Station Road,94.3\n870,2,20,Mango Garden,46.5\n780,1,1,Mango Garden,48.3\n960,2,14,Kaveri Nagar,65.2\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Trained on the first 8 flats, tested on the rest: lam 0 test mse 73.83 weights 16.78 12.86 -2.23; lam 0.05 test mse 75.25 weights 15.16 13.68 -2.48."
+    },
+    {
+     "test": 1,
+     "why": "Trained on the first 6 flats, tested on the rest: lam 0 test mse 53.61 weights 7.61 1.70 -7.15; lam 0.1 test mse 67.63 weights 6.07 2.89 -6.95."
+    },
+    {
+     "test": 2,
+     "why": "Trained on the first 10 flats, tested on the rest: lam 0 test mse 29.19 weights 19.80 6.87 -5.97; lam 0.02 test mse 30.83 weights 18.28 8.10 -6.02."
+    }
+   ],
+   "hints": {
+    "idea": "Weight decay is a tool against overfitting; here you measure whether a three-weight model on a few flats needs it.",
+    "approach": "Standardise with the training rows' statistics, then reuse 8.3.5's fit for both lam values.",
+    "outline": "Read CSV; X, y; mean and std of X[:n_train]; X = (X - mean) / std; for L in [0, lam]: fit; test MSE on X[n_train:]; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv and pick the three numeric columns and price_lakh.",
+     "Work out mean and std on the first n_train rows; scale every row with them.",
+     "Fit with lam 0 and with lam (decay on w only).",
+     "Test MSE on the rows after n_train.",
+     "Print each line with 2 decimals."
+    ],
+    "why": "Three weights leave little room to overfit, so on these flats the decay shrinks the weights and the test MSE usually gets a little worse: weight decay cures overfitting, it does not improve every model. That is why we always measure on test rows. Time O(epochs n)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\ndef fit(X, y, lr, epochs, lam):\n    w = np.zeros(X.shape[1])\n    b = 0.0\n    for _ in range(epochs):\n        err = X @ w + b - y\n        dw = 2 * X.T @ err / len(y)\n        db = 2 * err.mean()\n        w -= lr * (dw + 2 * lam * w)\n        b -= lr * db\n    return w, b\n\ndf = pd.read_csv(\"flats.csv\")\nn_train, epochs, lr, lam = input().split()\nn_train, epochs, lr, lam = int(n_train), int(epochs), float(lr), float(lam)\nX = df[[\"area_sqft\", \"bedrooms\", \"age_years\"]].to_numpy(dtype=float)\ny = df[\"price_lakh\"].to_numpy(dtype=float)\nmean, std = X[:n_train].mean(axis=0), X[:n_train].std(axis=0)\nX = (X - mean) / std\nfor L in [0.0, lam]:\n    w, b = fit(X[:n_train], y[:n_train], lr, epochs, L)\n    test = np.mean((X[n_train:] @ w + b - y[n_train:]) ** 2)\n    print(f\"lam {L:g} test mse {test:.2f} weights\", \" \".join(f\"{v:.2f}\" for v in w))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\ndf = pd.read_csv(\"flats.csv\")\nn_train, epochs, lr, lam = input().split()\nn_train, epochs, lr, lam = int(n_train), int(epochs), float(lr), float(lam)\n# scale with the training rows' mean and std, fit with lam 0 and with lam, test MSE on the rest\nfor L in [0.0, lam]:\n    print(f\"lam {L:g} test mse {0:.2f} weights 0.00 0.00 0.00\")\n"
+   },
+   "mistake": {
+    "text": "Standardising with the mean and std of all the rows.",
+    "why": "The test rows must not shape the training; take the mean and std from the training rows only."
+   }
+  },
+  {
+   "id": "dl-8-3-q10",
+   "display": "8.3.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Weight decay on digits",
+   "prompt": "digits.csv has p0 to p63 and digit. The input line is n_train epochs lr lam.\nPixels / 16; the first n_train rows train, the rest test. Train a softmax layer (W 64 x 10, b, zeros) with full-batch gradient descent: dZ = (P - Y) / n_train, W -= lr x (X.T @ dZ + 2 x lam x W), b -= lr x dZ.sum(axis=0). Train twice: lam 0 and the given lam. For each print lam <lam> test loss <l> accuracy <a> percent: the cross-entropy on the test rows (3 decimals, probabilities clipped to 1e-12) and the accuracy (1 decimal).",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,7,7,15,11,12,9,0,1,16,16,0,0,0,0,0,0,16,11,1,0,0,2,0,0,16,13,10,8,12,0,0,0,0,0,0,0,10,16,0,0,0,0,3,0,16,16,0,0,12,11,0,0,7,14,0,0,0,14,6,7,10,0,0,5\n0,0,16,16,16,6,0,2,0,16,8,0,0,13,13,0,0,10,13,0,0,11,7,2,0,0,16,16,14,16,7,0,0,0,0,0,0,16,16,4,4,0,0,0,0,16,11,0,0,0,0,0,16,16,0,2,1,0,14,16,14,0,0,0,9\n0,0,16,16,16,16,0,0,0,8,14,0,0,10,16,0,0,0,0,0,0,7,4,0,0,7,0,12,14,16,0,0,2,0,3,0,0,9,16,0,0,0,0,0,0,4,16,0,0,10,9,0,0,16,16,3,0,0,9,12,16,12,0,0,3\n0,0,9,15,9,14,0,0,0,16,11,0,0,16,16,0,0,16,0,0,0,0,7,3,0,5,0,10,0,0,16,11,0,9,0,0,0,0,16,0,1,13,0,4,2,0,6,0,0,12,8,0,0,8,11,0,0,0,11,9,7,9,0,0,0\n0,14,11,4,16,11,13,0,0,2,6,3,0,16,14,1,0,0,0,0,5,16,0,0,0,0,0,0,11,16,4,4,0,0,0,10,16,3,0,0,0,1,0,7,16,1,11,0,0,0,7,12,0,0,0,0,0,1,9,14,0,0,0,0,7\n0,13,8,16,8,15,16,0,0,16,14,0,0,0,0,0,0,10,16,3,0,0,7,0,0,11,16,4,10,7,0,0,6,0,0,0,0,16,16,0,0,0,0,0,0,13,11,0,0,11,16,0,0,12,14,0,0,2,7,16,8,16,0,0,5\n0,0,16,13,5,16,0,0,0,16,9,0,0,16,16,0,0,7,13,0,0,13,16,0,8,0,14,8,9,14,16,1,0,0,0,0,0,11,8,0,0,0,0,2,7,16,7,0,0,0,0,0,14,15,0,0,0,0,16,10,12,0,0,0,9\n0,4,9,16,7,16,0,0,0,15,16,0,0,5,16,4,0,15,10,0,0,16,9,0,0,0,10,14,16,9,0,0,0,10,7,0,0,16,16,0,0,10,16,0,0,8,16,0,0,3,11,0,0,16,15,0,0,0,13,16,16,16,0,0,8\n0,0,11,10,16,16,0,0,1,16,13,0,3,0,0,0,0,5,16,5,0,0,0,0,4,8,10,8,15,8,0,0,0,7,16,3,0,16,9,0,0,8,14,2,0,7,16,7,0,16,12,0,3,6,14,0,0,0,16,16,11,12,0,0,6\n0,0,0,0,16,9,0,0,0,12,0,10,14,12,0,0,0,1,16,0,16,16,0,0,0,15,0,0,16,12,2,0,0,16,13,7,10,13,7,0,0,5,0,0,5,14,4,0,0,0,0,0,16,6,0,0,0,0,0,0,16,9,0,0,4\n0,6,7,16,13,12,0,0,0,3,9,0,0,10,10,0,0,15,0,0,0,0,8,6,0,16,0,0,0,0,16,0,0,16,0,0,0,0,6,0,0,10,0,0,0,0,16,0,0,16,9,0,0,12,16,0,0,0,11,9,12,15,0,0,0\n0,0,0,0,12,16,0,0,3,0,0,14,9,0,0,0,0,0,0,6,13,0,0,0,0,3,7,10,0,0,0,0,0,0,10,5,0,4,0,0,2,8,16,0,0,0,0,0,0,16,16,0,0,0,0,0,0,0,0,0,0,0,0,0,7\n0,0,16,14,0,0,5,12,0,0,0,0,0,0,16,11,0,0,7,0,16,9,10,0,0,0,0,0,0,0,5,10,0,0,0,0,0,0,6,16,0,0,3,16,0,0,10,6,0,0,0,15,11,16,16,0,0,0,0,0,0,0,0,0,3\n0,0,0,8,8,0,0,0,0,8,9,15,6,0,0,0,8,16,0,13,16,3,0,0,0,0,0,8,8,0,0,0,0,0,0,15,12,0,0,0,0,3,0,15,10,0,0,2,0,0,1,14,12,0,0,4,4,13,16,9,11,16,14,0,1\n0,0,9,16,12,6,0,0,0,11,11,0,0,12,15,0,3,6,16,0,0,16,15,0,3,0,16,16,9,12,15,0,0,0,0,2,0,15,11,0,0,0,0,10,0,14,16,0,0,0,0,0,5,8,0,0,1,0,11,16,9,0,0,0,9\n0,0,0,0,0,3,0,0,0,0,0,5,9,0,0,0,0,0,14,6,14,2,0,0,0,16,0,11,12,0,0,0,12,0,0,14,13,0,0,0,15,15,16,10,9,12,0,0,0,0,0,5,11,0,0,0,0,0,0,16,10,2,0,0,4\n16,15,4,3,0,0,0,0,3,12,5,0,0,0,0,0,16,16,16,16,15,0,2,4,11,9,0,0,13,16,0,0,16,9,0,0,8,14,0,0,16,16,0,0,6,16,0,0,0,16,16,15,16,0,0,0,1,1,0,0,0,0,0,0,6\n0,0,16,16,11,12,3,0,0,15,16,0,0,11,8,0,0,16,0,0,0,0,6,0,0,10,0,0,0,0,8,9,4,11,0,0,0,0,15,0,0,13,0,0,0,0,16,0,0,8,5,4,0,4,16,0,0,0,15,9,12,4,0,3,0\n0,0,11,8,8,11,0,0,0,9,16,0,0,16,8,0,0,0,0,0,0,16,3,0,0,4,0,13,14,16,0,0,0,0,0,0,0,16,16,0,0,0,0,0,0,4,16,0,0,15,10,0,3,16,11,0,0,0,16,16,9,10,0,6,3\n0,0,0,0,4,0,0,0,12,16,12,16,8,16,0,0,15,14,0,4,0,0,0,4,6,14,0,0,4,0,0,0,12,14,16,15,16,0,0,0,0,0,0,0,16,16,0,0,0,0,0,0,12,16,0,0,4,13,0,10,9,3,0,0,5\n3,0,0,0,16,16,0,0,0,0,3,16,16,15,0,10,0,0,16,0,14,16,2,0,0,4,0,0,16,11,0,0,0,0,0,0,16,13,0,0,0,0,0,0,11,11,0,0,0,0,0,0,7,15,0,0,0,0,16,13,13,6,13,16,1\n0,0,13,5,11,14,0,0,0,14,14,0,0,3,0,0,2,16,12,0,0,0,3,0,0,16,9,12,10,16,0,0,0,9,16,0,3,13,15,0,0,16,11,0,0,16,15,3,0,16,8,0,0,12,12,0,0,0,10,16,9,16,0,0,6\n0,0,16,14,15,15,7,0,0,16,6,0,0,16,16,4,0,0,3,0,0,16,12,2,0,0,0,12,11,8,0,0,0,0,0,0,0,15,13,0,0,1,4,0,1,11,16,0,0,15,11,2,0,9,11,0,1,11,14,13,13,7,0,0,3\n0,0,7,16,15,10,0,0,0,16,10,0,0,9,8,0,0,0,0,0,3,11,10,0,0,0,2,0,4,9,0,0,0,0,0,16,15,0,0,6,0,0,16,4,0,0,0,0,5,16,16,0,0,0,0,0,0,6,16,14,10,14,16,0,2\n0,0,0,16,7,0,0,0,0,0,8,15,10,0,0,0,0,16,0,10,8,0,0,0,0,2,0,9,7,0,0,0,1,0,0,15,4,4,0,0,0,0,0,14,13,0,0,0,0,0,0,6,8,0,0,2,0,13,11,3,14,8,16,0,1\n0,0,16,16,7,8,6,0,3,11,16,0,0,10,7,0,0,0,0,0,0,13,15,0,0,0,0,6,15,16,4,0,0,4,0,0,0,15,14,2,0,0,0,0,0,14,7,0,0,10,10,0,0,16,16,0,0,0,16,13,11,16,0,0,3\n0,0,0,0,10,16,0,0,0,0,0,10,6,12,0,0,0,0,7,0,16,10,1,0,0,16,0,1,7,16,0,0,0,16,16,16,16,16,10,0,0,0,0,0,5,15,0,0,0,0,4,0,14,4,3,0,0,0,8,10,9,12,6,0,4\n16,15,0,0,14,9,0,0,0,0,0,3,11,11,0,0,0,0,3,16,11,0,0,0,0,0,9,11,0,0,0,0,0,14,13,0,0,3,0,0,9,16,0,0,0,0,0,0,9,8,16,16,9,10,0,0,0,0,0,0,0,0,0,0,2\n0,0,13,6,0,0,6,12,0,0,4,15,0,0,10,12,0,0,0,11,9,16,14,0,0,0,16,16,0,0,16,10,0,0,16,16,1,0,16,16,0,0,16,13,0,1,7,16,0,0,8,14,16,15,9,0,3,0,0,0,0,0,0,0,8\n0,4,6,11,16,15,0,0,9,9,16,0,0,7,16,0,0,0,0,0,1,7,14,0,2,0,0,0,16,10,3,0,0,0,1,16,6,4,6,0,0,0,16,13,2,0,8,0,0,15,8,0,0,0,0,0,0,16,15,12,15,15,9,0,2\n0,0,12,13,6,16,0,0,4,16,16,0,0,0,0,1,2,16,11,0,0,0,0,0,0,7,10,11,16,6,0,0,0,9,15,0,0,14,12,0,0,12,15,0,0,8,9,0,0,11,10,0,0,4,16,3,0,0,7,16,16,16,0,0,6\n0,0,0,7,16,1,0,0,0,5,12,12,10,0,5,0,0,16,0,16,11,0,0,0,0,0,0,16,16,0,0,1,0,0,0,16,16,2,0,0,0,0,0,16,14,0,0,0,0,0,4,16,5,0,0,0,0,12,11,16,11,6,10,0,1\n0,0,16,7,7,14,0,0,4,10,16,0,1,15,13,1,0,14,4,0,0,6,12,0,0,0,16,8,15,9,0,0,3,16,16,0,0,16,16,0,0,13,10,0,0,16,11,0,0,12,13,0,0,16,14,0,0,0,14,16,16,14,0,1,8\n4,0,8,14,16,16,0,0,0,16,12,0,0,4,16,0,0,0,0,0,0,9,7,0,0,0,0,0,8,12,0,1,0,0,0,13,15,0,4,0,0,0,13,16,0,0,7,0,0,15,5,0,0,0,0,0,0,11,16,9,16,16,14,0,2\n0,8,13,14,11,16,16,0,0,16,16,0,0,3,0,0,0,14,15,4,0,0,0,0,0,16,16,16,15,11,3,0,0,0,0,0,0,16,8,0,0,4,0,0,0,12,16,0,0,6,5,0,11,16,11,0,0,0,6,9,15,10,3,0,5\n0,0,12,16,13,16,1,0,0,16,14,0,0,7,13,0,0,16,0,0,0,0,11,3,0,9,0,3,0,0,9,1,0,16,0,0,0,0,8,0,0,5,0,5,0,0,6,0,0,15,10,0,0,12,10,0,0,1,11,16,12,10,0,0,0\n7,0,0,3,15,13,0,0,0,2,0,16,16,15,0,0,0,3,16,0,16,16,0,0,0,15,0,0,16,16,0,0,0,13,16,4,16,12,16,0,0,0,0,0,9,12,0,0,0,0,0,0,11,5,0,0,0,0,0,0,9,12,0,0,4\n0,7,9,16,11,0,0,0,16,13,0,6,9,12,0,0,10,9,0,0,11,13,0,0,0,10,16,13,16,0,0,2,13,9,0,0,12,16,0,0,6,16,0,0,8,9,0,0,16,16,0,0,8,14,0,0,4,11,16,16,16,0,0,0,8\n0,11,12,16,14,10,9,2,0,0,0,0,0,10,8,0,0,5,0,2,12,15,0,0,0,0,0,0,8,12,0,0,0,0,0,11,12,0,0,0,2,0,0,16,10,0,0,0,0,0,11,16,0,0,0,0,0,0,13,7,0,0,0,0,7\n0,9,7,7,5,5,0,0,0,8,16,0,0,4,6,0,0,11,0,0,0,0,12,0,0,16,0,0,0,0,7,0,0,4,0,0,0,0,16,0,0,9,0,0,4,4,16,0,0,3,12,0,0,15,11,0,0,0,15,6,4,10,0,0,0\n0,0,0,0,0,0,0,0,0,14,13,9,10,0,0,0,16,7,0,0,0,0,0,0,12,9,0,0,0,0,0,0,16,4,11,14,10,0,0,0,14,9,0,4,9,15,0,0,16,8,0,0,10,9,0,0,8,13,0,0,13,8,0,0,6\n0,0,11,16,11,14,0,0,0,8,16,0,0,16,16,0,0,5,16,0,0,12,16,0,0,0,15,16,6,16,16,0,0,0,0,0,0,15,16,0,0,0,0,5,0,7,11,0,3,0,0,0,16,12,0,0,0,0,16,16,14,0,0,0,9\n2,0,0,6,16,2,3,0,0,3,8,14,16,0,0,0,0,9,0,11,16,0,0,0,2,0,0,16,10,0,0,2,0,0,0,6,6,8,0,0,0,0,0,15,16,0,0,0,0,0,4,11,11,0,0,0,4,15,3,16,5,8,16,0,1\n0,10,12,15,16,14,0,0,0,11,16,0,4,16,12,0,0,0,0,0,0,16,16,0,4,0,0,0,14,5,0,0,0,0,0,16,10,0,0,0,0,0,11,16,0,0,0,0,7,12,15,0,0,0,0,0,0,14,16,7,16,15,11,0,2\n0,0,10,11,15,11,16,0,0,0,16,16,0,0,14,16,0,0,9,16,0,0,12,16,0,0,0,9,15,16,10,0,0,0,16,8,0,0,9,14,0,0,12,16,0,0,8,6,0,0,13,6,0,0,16,12,0,0,0,11,16,11,16,1,8\n3,14,16,16,15,16,14,0,0,0,4,0,2,8,15,4,0,0,0,1,9,16,0,0,0,0,0,0,8,8,0,0,0,0,4,16,16,0,0,3,0,0,0,13,11,0,1,0,0,0,13,16,0,0,0,6,0,0,12,10,0,0,0,0,7\n0,0,0,0,4,10,0,0,0,0,0,14,5,16,0,0,0,0,16,0,12,16,0,0,4,9,0,4,16,7,0,3,0,11,12,13,16,16,12,0,0,0,4,0,5,16,0,0,0,0,0,0,9,15,0,0,0,0,0,9,5,9,10,0,4\n1,15,16,16,16,4,9,0,0,12,16,0,0,0,0,0,0,13,14,0,0,0,3,0,0,14,16,10,14,12,0,0,6,0,1,0,3,16,12,0,0,0,0,0,0,16,11,0,0,7,8,0,0,7,4,0,0,0,13,6,12,14,0,0,5\n0,12,9,16,7,12,14,0,0,0,0,1,0,16,15,8,0,3,0,0,16,10,0,0,0,0,0,0,7,8,0,0,0,0,0,14,9,0,0,0,0,0,0,16,13,0,11,0,0,0,13,7,0,0,0,9,0,0,13,16,0,0,0,0,7\n2,0,14,6,16,9,0,0,0,16,12,0,0,16,11,0,0,7,9,0,0,12,16,0,0,0,13,11,9,14,15,0,0,0,0,0,0,13,16,9,7,0,9,0,0,13,16,0,0,0,0,2,15,12,0,2,0,0,14,8,10,0,0,0,9\n"
+   },
+   "tests": [
+    {
+     "in": "20 200 1 0.01\n",
+     "out": "lam 0 test loss 1.703 accuracy 66.7 percent\nlam 0.01 test loss 1.534 accuracy 66.7 percent",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,7,7,15,11,12,9,0,1,16,16,0,0,0,0,0,0,16,11,1,0,0,2,0,0,16,13,10,8,12,0,0,0,0,0,0,0,10,16,0,0,0,0,3,0,16,16,0,0,12,11,0,0,7,14,0,0,0,14,6,7,10,0,0,5\n0,0,16,16,16,6,0,2,0,16,8,0,0,13,13,0,0,10,13,0,0,11,7,2,0,0,16,16,14,16,7,0,0,0,0,0,0,16,16,4,4,0,0,0,0,16,11,0,0,0,0,0,16,16,0,2,1,0,14,16,14,0,0,0,9\n0,0,16,16,16,16,0,0,0,8,14,0,0,10,16,0,0,0,0,0,0,7,4,0,0,7,0,12,14,16,0,0,2,0,3,0,0,9,16,0,0,0,0,0,0,4,16,0,0,10,9,0,0,16,16,3,0,0,9,12,16,12,0,0,3\n0,0,9,15,9,14,0,0,0,16,11,0,0,16,16,0,0,16,0,0,0,0,7,3,0,5,0,10,0,0,16,11,0,9,0,0,0,0,16,0,1,13,0,4,2,0,6,0,0,12,8,0,0,8,11,0,0,0,11,9,7,9,0,0,0\n0,14,11,4,16,11,13,0,0,2,6,3,0,16,14,1,0,0,0,0,5,16,0,0,0,0,0,0,11,16,4,4,0,0,0,10,16,3,0,0,0,1,0,7,16,1,11,0,0,0,7,12,0,0,0,0,0,1,9,14,0,0,0,0,7\n0,13,8,16,8,15,16,0,0,16,14,0,0,0,0,0,0,10,16,3,0,0,7,0,0,11,16,4,10,7,0,0,6,0,0,0,0,16,16,0,0,0,0,0,0,13,11,0,0,11,16,0,0,12,14,0,0,2,7,16,8,16,0,0,5\n0,0,16,13,5,16,0,0,0,16,9,0,0,16,16,0,0,7,13,0,0,13,16,0,8,0,14,8,9,14,16,1,0,0,0,0,0,11,8,0,0,0,0,2,7,16,7,0,0,0,0,0,14,15,0,0,0,0,16,10,12,0,0,0,9\n0,4,9,16,7,16,0,0,0,15,16,0,0,5,16,4,0,15,10,0,0,16,9,0,0,0,10,14,16,9,0,0,0,10,7,0,0,16,16,0,0,10,16,0,0,8,16,0,0,3,11,0,0,16,15,0,0,0,13,16,16,16,0,0,8\n0,0,11,10,16,16,0,0,1,16,13,0,3,0,0,0,0,5,16,5,0,0,0,0,4,8,10,8,15,8,0,0,0,7,16,3,0,16,9,0,0,8,14,2,0,7,16,7,0,16,12,0,3,6,14,0,0,0,16,16,11,12,0,0,6\n0,0,0,0,16,9,0,0,0,12,0,10,14,12,0,0,0,1,16,0,16,16,0,0,0,15,0,0,16,12,2,0,0,16,13,7,10,13,7,0,0,5,0,0,5,14,4,0,0,0,0,0,16,6,0,0,0,0,0,0,16,9,0,0,4\n0,6,7,16,13,12,0,0,0,3,9,0,0,10,10,0,0,15,0,0,0,0,8,6,0,16,0,0,0,0,16,0,0,16,0,0,0,0,6,0,0,10,0,0,0,0,16,0,0,16,9,0,0,12,16,0,0,0,11,9,12,15,0,0,0\n0,0,0,0,12,16,0,0,3,0,0,14,9,0,0,0,0,0,0,6,13,0,0,0,0,3,7,10,0,0,0,0,0,0,10,5,0,4,0,0,2,8,16,0,0,0,0,0,0,16,16,0,0,0,0,0,0,0,0,0,0,0,0,0,7\n0,0,16,14,0,0,5,12,0,0,0,0,0,0,16,11,0,0,7,0,16,9,10,0,0,0,0,0,0,0,5,10,0,0,0,0,0,0,6,16,0,0,3,16,0,0,10,6,0,0,0,15,11,16,16,0,0,0,0,0,0,0,0,0,3\n0,0,0,8,8,0,0,0,0,8,9,15,6,0,0,0,8,16,0,13,16,3,0,0,0,0,0,8,8,0,0,0,0,0,0,15,12,0,0,0,0,3,0,15,10,0,0,2,0,0,1,14,12,0,0,4,4,13,16,9,11,16,14,0,1\n0,0,9,16,12,6,0,0,0,11,11,0,0,12,15,0,3,6,16,0,0,16,15,0,3,0,16,16,9,12,15,0,0,0,0,2,0,15,11,0,0,0,0,10,0,14,16,0,0,0,0,0,5,8,0,0,1,0,11,16,9,0,0,0,9\n0,0,0,0,0,3,0,0,0,0,0,5,9,0,0,0,0,0,14,6,14,2,0,0,0,16,0,11,12,0,0,0,12,0,0,14,13,0,0,0,15,15,16,10,9,12,0,0,0,0,0,5,11,0,0,0,0,0,0,16,10,2,0,0,4\n16,15,4,3,0,0,0,0,3,12,5,0,0,0,0,0,16,16,16,16,15,0,2,4,11,9,0,0,13,16,0,0,16,9,0,0,8,14,0,0,16,16,0,0,6,16,0,0,0,16,16,15,16,0,0,0,1,1,0,0,0,0,0,0,6\n0,0,16,16,11,12,3,0,0,15,16,0,0,11,8,0,0,16,0,0,0,0,6,0,0,10,0,0,0,0,8,9,4,11,0,0,0,0,15,0,0,13,0,0,0,0,16,0,0,8,5,4,0,4,16,0,0,0,15,9,12,4,0,3,0\n0,0,11,8,8,11,0,0,0,9,16,0,0,16,8,0,0,0,0,0,0,16,3,0,0,4,0,13,14,16,0,0,0,0,0,0,0,16,16,0,0,0,0,0,0,4,16,0,0,15,10,0,3,16,11,0,0,0,16,16,9,10,0,6,3\n0,0,0,0,4,0,0,0,12,16,12,16,8,16,0,0,15,14,0,4,0,0,0,4,6,14,0,0,4,0,0,0,12,14,16,15,16,0,0,0,0,0,0,0,16,16,0,0,0,0,0,0,12,16,0,0,4,13,0,10,9,3,0,0,5\n3,0,0,0,16,16,0,0,0,0,3,16,16,15,0,10,0,0,16,0,14,16,2,0,0,4,0,0,16,11,0,0,0,0,0,0,16,13,0,0,0,0,0,0,11,11,0,0,0,0,0,0,7,15,0,0,0,0,16,13,13,6,13,16,1\n0,0,13,5,11,14,0,0,0,14,14,0,0,3,0,0,2,16,12,0,0,0,3,0,0,16,9,12,10,16,0,0,0,9,16,0,3,13,15,0,0,16,11,0,0,16,15,3,0,16,8,0,0,12,12,0,0,0,10,16,9,16,0,0,6\n0,0,16,14,15,15,7,0,0,16,6,0,0,16,16,4,0,0,3,0,0,16,12,2,0,0,0,12,11,8,0,0,0,0,0,0,0,15,13,0,0,1,4,0,1,11,16,0,0,15,11,2,0,9,11,0,1,11,14,13,13,7,0,0,3\n0,0,7,16,15,10,0,0,0,16,10,0,0,9,8,0,0,0,0,0,3,11,10,0,0,0,2,0,4,9,0,0,0,0,0,16,15,0,0,6,0,0,16,4,0,0,0,0,5,16,16,0,0,0,0,0,0,6,16,14,10,14,16,0,2\n0,0,0,16,7,0,0,0,0,0,8,15,10,0,0,0,0,16,0,10,8,0,0,0,0,2,0,9,7,0,0,0,1,0,0,15,4,4,0,0,0,0,0,14,13,0,0,0,0,0,0,6,8,0,0,2,0,13,11,3,14,8,16,0,1\n0,0,16,16,7,8,6,0,3,11,16,0,0,10,7,0,0,0,0,0,0,13,15,0,0,0,0,6,15,16,4,0,0,4,0,0,0,15,14,2,0,0,0,0,0,14,7,0,0,10,10,0,0,16,16,0,0,0,16,13,11,16,0,0,3\n0,0,0,0,10,16,0,0,0,0,0,10,6,12,0,0,0,0,7,0,16,10,1,0,0,16,0,1,7,16,0,0,0,16,16,16,16,16,10,0,0,0,0,0,5,15,0,0,0,0,4,0,14,4,3,0,0,0,8,10,9,12,6,0,4\n16,15,0,0,14,9,0,0,0,0,0,3,11,11,0,0,0,0,3,16,11,0,0,0,0,0,9,11,0,0,0,0,0,14,13,0,0,3,0,0,9,16,0,0,0,0,0,0,9,8,16,16,9,10,0,0,0,0,0,0,0,0,0,0,2\n0,0,13,6,0,0,6,12,0,0,4,15,0,0,10,12,0,0,0,11,9,16,14,0,0,0,16,16,0,0,16,10,0,0,16,16,1,0,16,16,0,0,16,13,0,1,7,16,0,0,8,14,16,15,9,0,3,0,0,0,0,0,0,0,8\n0,4,6,11,16,15,0,0,9,9,16,0,0,7,16,0,0,0,0,0,1,7,14,0,2,0,0,0,16,10,3,0,0,0,1,16,6,4,6,0,0,0,16,13,2,0,8,0,0,15,8,0,0,0,0,0,0,16,15,12,15,15,9,0,2\n0,0,12,13,6,16,0,0,4,16,16,0,0,0,0,1,2,16,11,0,0,0,0,0,0,7,10,11,16,6,0,0,0,9,15,0,0,14,12,0,0,12,15,0,0,8,9,0,0,11,10,0,0,4,16,3,0,0,7,16,16,16,0,0,6\n0,0,0,7,16,1,0,0,0,5,12,12,10,0,5,0,0,16,0,16,11,0,0,0,0,0,0,16,16,0,0,1,0,0,0,16,16,2,0,0,0,0,0,16,14,0,0,0,0,0,4,16,5,0,0,0,0,12,11,16,11,6,10,0,1\n0,0,16,7,7,14,0,0,4,10,16,0,1,15,13,1,0,14,4,0,0,6,12,0,0,0,16,8,15,9,0,0,3,16,16,0,0,16,16,0,0,13,10,0,0,16,11,0,0,12,13,0,0,16,14,0,0,0,14,16,16,14,0,1,8\n4,0,8,14,16,16,0,0,0,16,12,0,0,4,16,0,0,0,0,0,0,9,7,0,0,0,0,0,8,12,0,1,0,0,0,13,15,0,4,0,0,0,13,16,0,0,7,0,0,15,5,0,0,0,0,0,0,11,16,9,16,16,14,0,2\n0,8,13,14,11,16,16,0,0,16,16,0,0,3,0,0,0,14,15,4,0,0,0,0,0,16,16,16,15,11,3,0,0,0,0,0,0,16,8,0,0,4,0,0,0,12,16,0,0,6,5,0,11,16,11,0,0,0,6,9,15,10,3,0,5\n0,0,12,16,13,16,1,0,0,16,14,0,0,7,13,0,0,16,0,0,0,0,11,3,0,9,0,3,0,0,9,1,0,16,0,0,0,0,8,0,0,5,0,5,0,0,6,0,0,15,10,0,0,12,10,0,0,1,11,16,12,10,0,0,0\n7,0,0,3,15,13,0,0,0,2,0,16,16,15,0,0,0,3,16,0,16,16,0,0,0,15,0,0,16,16,0,0,0,13,16,4,16,12,16,0,0,0,0,0,9,12,0,0,0,0,0,0,11,5,0,0,0,0,0,0,9,12,0,0,4\n0,7,9,16,11,0,0,0,16,13,0,6,9,12,0,0,10,9,0,0,11,13,0,0,0,10,16,13,16,0,0,2,13,9,0,0,12,16,0,0,6,16,0,0,8,9,0,0,16,16,0,0,8,14,0,0,4,11,16,16,16,0,0,0,8\n0,11,12,16,14,10,9,2,0,0,0,0,0,10,8,0,0,5,0,2,12,15,0,0,0,0,0,0,8,12,0,0,0,0,0,11,12,0,0,0,2,0,0,16,10,0,0,0,0,0,11,16,0,0,0,0,0,0,13,7,0,0,0,0,7\n0,9,7,7,5,5,0,0,0,8,16,0,0,4,6,0,0,11,0,0,0,0,12,0,0,16,0,0,0,0,7,0,0,4,0,0,0,0,16,0,0,9,0,0,4,4,16,0,0,3,12,0,0,15,11,0,0,0,15,6,4,10,0,0,0\n0,0,0,0,0,0,0,0,0,14,13,9,10,0,0,0,16,7,0,0,0,0,0,0,12,9,0,0,0,0,0,0,16,4,11,14,10,0,0,0,14,9,0,4,9,15,0,0,16,8,0,0,10,9,0,0,8,13,0,0,13,8,0,0,6\n0,0,11,16,11,14,0,0,0,8,16,0,0,16,16,0,0,5,16,0,0,12,16,0,0,0,15,16,6,16,16,0,0,0,0,0,0,15,16,0,0,0,0,5,0,7,11,0,3,0,0,0,16,12,0,0,0,0,16,16,14,0,0,0,9\n2,0,0,6,16,2,3,0,0,3,8,14,16,0,0,0,0,9,0,11,16,0,0,0,2,0,0,16,10,0,0,2,0,0,0,6,6,8,0,0,0,0,0,15,16,0,0,0,0,0,4,11,11,0,0,0,4,15,3,16,5,8,16,0,1\n0,10,12,15,16,14,0,0,0,11,16,0,4,16,12,0,0,0,0,0,0,16,16,0,4,0,0,0,14,5,0,0,0,0,0,16,10,0,0,0,0,0,11,16,0,0,0,0,7,12,15,0,0,0,0,0,0,14,16,7,16,15,11,0,2\n0,0,10,11,15,11,16,0,0,0,16,16,0,0,14,16,0,0,9,16,0,0,12,16,0,0,0,9,15,16,10,0,0,0,16,8,0,0,9,14,0,0,12,16,0,0,8,6,0,0,13,6,0,0,16,12,0,0,0,11,16,11,16,1,8\n3,14,16,16,15,16,14,0,0,0,4,0,2,8,15,4,0,0,0,1,9,16,0,0,0,0,0,0,8,8,0,0,0,0,4,16,16,0,0,3,0,0,0,13,11,0,1,0,0,0,13,16,0,0,0,6,0,0,12,10,0,0,0,0,7\n0,0,0,0,4,10,0,0,0,0,0,14,5,16,0,0,0,0,16,0,12,16,0,0,4,9,0,4,16,7,0,3,0,11,12,13,16,16,12,0,0,0,4,0,5,16,0,0,0,0,0,0,9,15,0,0,0,0,0,9,5,9,10,0,4\n1,15,16,16,16,4,9,0,0,12,16,0,0,0,0,0,0,13,14,0,0,0,3,0,0,14,16,10,14,12,0,0,6,0,1,0,3,16,12,0,0,0,0,0,0,16,11,0,0,7,8,0,0,7,4,0,0,0,13,6,12,14,0,0,5\n0,12,9,16,7,12,14,0,0,0,0,1,0,16,15,8,0,3,0,0,16,10,0,0,0,0,0,0,7,8,0,0,0,0,0,14,9,0,0,0,0,0,0,16,13,0,11,0,0,0,13,7,0,0,0,9,0,0,13,16,0,0,0,0,7\n2,0,14,6,16,9,0,0,0,16,12,0,0,16,11,0,0,7,9,0,0,12,16,0,0,0,13,11,9,14,15,0,0,0,0,0,0,13,16,9,7,0,9,0,0,13,16,0,0,0,0,2,15,12,0,2,0,0,14,8,10,0,0,0,9\n"
+     }
+    },
+    {
+     "in": "25 200 1 0.005\n",
+     "out": "lam 0 test loss 1.329 accuracy 76.0 percent\nlam 0.005 test loss 1.245 accuracy 76.0 percent",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,6,10,15,16,16,7,0,0,10,16,4,0,0,0,0,0,5,5,0,0,0,0,0,0,7,11,16,8,13,0,1,0,0,0,4,0,15,16,0,0,8,0,0,0,13,16,0,0,13,16,0,4,16,9,0,0,0,13,7,9,8,0,5,5\n5,0,0,0,12,16,0,0,1,12,0,6,16,11,0,1,0,0,6,0,10,8,0,0,0,7,0,0,9,16,3,0,0,16,16,10,8,13,16,1,0,0,0,0,13,14,0,0,0,0,0,0,12,7,0,0,0,1,0,1,16,11,0,0,4\n0,0,0,0,0,0,0,0,0,7,12,11,10,2,0,0,14,16,0,6,15,11,0,0,11,11,0,0,13,5,0,0,0,14,9,10,15,3,0,0,12,13,0,0,16,16,0,0,16,9,0,0,16,11,0,0,9,16,0,0,8,14,0,0,8\n4,16,16,14,14,10,16,0,0,10,10,1,0,0,0,0,0,7,11,0,0,0,0,0,0,7,7,12,4,9,0,0,0,2,0,0,3,13,13,0,0,10,0,0,0,15,16,0,0,12,16,0,4,10,3,0,0,0,15,6,11,7,0,5,5\n0,4,8,12,16,13,0,0,0,16,8,0,0,11,10,0,0,0,0,0,0,13,9,0,0,0,0,0,12,15,0,0,0,0,0,10,15,0,0,0,0,0,16,9,0,0,0,0,4,8,11,0,0,0,0,0,0,15,16,9,16,15,8,0,2\n0,0,7,16,11,10,0,0,4,16,14,0,0,8,16,0,0,0,0,0,0,11,16,0,3,0,0,0,16,12,0,0,0,0,0,8,16,0,0,0,0,0,16,13,0,0,5,0,0,16,16,0,0,0,0,0,0,10,16,16,11,14,12,0,2\n0,15,11,16,15,9,14,0,0,0,0,4,0,12,12,0,0,6,0,0,16,6,0,0,0,0,4,0,5,9,0,0,0,0,0,9,8,0,0,0,0,0,3,16,11,0,0,0,1,0,13,9,4,0,0,0,0,0,11,5,0,0,0,0,7\n0,0,6,9,13,16,0,2,10,12,16,0,0,8,16,0,0,0,0,0,0,14,9,0,0,0,0,0,15,14,0,0,0,0,0,11,7,3,5,0,0,0,10,16,0,0,4,0,0,12,16,0,4,0,0,0,0,16,16,14,11,16,13,0,2\n0,0,8,8,6,7,0,0,0,9,12,0,0,16,8,0,0,11,12,0,3,16,12,0,2,0,16,8,8,13,16,0,0,0,0,0,0,8,8,0,0,0,2,6,6,12,12,0,2,0,0,0,7,16,0,3,0,0,16,15,13,0,0,0,9\n0,0,0,0,3,0,0,0,0,8,12,9,14,0,0,0,16,16,0,0,0,3,2,0,16,13,0,0,0,0,4,0,16,12,13,8,16,0,0,0,12,12,0,0,15,16,0,0,16,6,0,0,13,10,10,0,14,13,0,0,8,16,0,0,6\n0,12,12,6,16,0,0,0,16,15,0,0,11,16,3,0,16,16,3,0,15,14,0,0,0,6,14,8,16,16,0,0,0,0,0,0,15,16,0,0,0,1,9,0,8,14,0,0,0,0,0,8,13,0,0,0,0,16,16,13,0,0,0,0,9\n2,4,16,15,14,16,0,0,1,16,10,0,0,0,0,0,0,14,15,2,0,0,0,0,1,16,16,15,16,9,0,0,0,8,14,0,0,16,9,0,0,11,16,0,0,15,12,0,0,9,14,0,5,6,3,0,0,1,11,16,11,9,0,0,6\n0,0,12,16,16,9,5,0,0,11,11,0,0,15,12,0,0,0,0,0,0,5,9,0,0,0,4,7,15,10,3,0,0,0,0,0,0,10,7,0,0,0,0,3,0,16,8,0,0,9,9,0,0,12,14,0,0,1,5,15,16,7,0,0,3\n0,0,15,9,16,16,0,0,0,14,16,0,0,15,10,0,0,0,1,0,0,9,10,0,0,6,0,6,10,6,0,0,0,0,0,0,4,16,16,0,0,0,0,0,0,15,11,0,0,5,16,0,0,16,5,0,0,0,16,16,16,16,0,0,3\n0,4,12,11,0,0,0,0,0,0,16,14,0,0,1,0,0,0,16,9,16,16,5,0,0,0,7,13,0,0,13,9,0,0,12,12,0,0,10,13,0,0,16,14,0,0,4,9,0,0,0,9,13,9,10,0,0,0,0,0,0,0,0,0,6\n3,6,16,16,16,16,0,3,0,16,13,0,0,8,16,0,0,11,16,0,0,12,16,0,0,0,13,16,12,13,0,0,4,14,16,0,0,16,8,0,0,16,16,0,0,7,12,0,0,12,11,4,0,9,16,0,0,0,16,9,8,16,0,0,8\n0,0,4,16,15,10,0,0,0,10,15,2,0,5,10,1,0,13,0,0,0,0,14,0,0,8,0,0,0,0,9,0,0,10,0,0,0,0,13,0,0,7,3,0,0,0,10,0,0,11,11,0,0,8,16,0,0,0,11,5,10,10,0,0,0\n0,0,0,0,7,11,0,0,0,0,0,9,15,16,0,0,0,0,13,0,16,15,0,0,0,10,0,1,16,16,0,0,0,16,9,16,12,16,16,0,0,0,0,0,4,12,0,0,0,0,1,0,13,6,0,0,1,4,0,8,10,16,10,0,4\n3,4,16,14,0,4,0,0,16,0,10,9,0,0,0,0,0,0,16,16,0,1,3,0,0,0,10,4,6,0,4,0,3,0,16,13,0,0,0,0,3,0,7,8,0,0,0,0,16,12,16,5,5,16,0,0,2,0,0,0,4,0,0,0,1\n0,0,0,16,10,0,0,0,0,5,15,16,16,0,0,3,0,16,0,16,8,0,2,0,0,0,0,16,10,0,0,0,0,0,0,16,16,1,0,0,0,0,0,10,10,0,0,0,0,0,0,12,16,7,0,5,0,16,16,3,9,16,10,0,1\n8,16,16,6,0,8,0,0,16,0,16,13,0,0,3,0,0,0,16,16,0,0,3,0,0,0,16,15,0,0,0,0,0,0,11,16,1,0,0,0,0,0,7,16,0,0,0,0,16,5,16,15,13,16,0,0,0,0,0,0,0,2,0,0,1\n0,0,16,8,10,16,0,0,0,16,6,0,0,13,16,0,0,0,0,0,0,10,7,0,0,0,0,9,15,10,0,0,0,0,0,0,0,6,14,1,0,0,0,0,2,9,16,0,3,6,16,0,10,10,12,3,0,0,16,9,12,16,0,0,3\n0,0,8,15,9,12,0,0,0,16,10,0,0,3,4,0,0,8,12,1,0,0,0,0,0,16,6,12,13,4,0,0,3,13,13,0,0,13,13,0,0,16,15,0,2,16,16,9,0,16,7,0,4,14,4,0,0,0,16,13,15,16,0,3,6\n0,0,0,3,9,5,0,0,0,0,0,13,11,16,2,0,0,0,7,0,16,16,0,0,0,16,0,0,11,8,0,0,0,14,16,7,16,9,16,0,0,1,0,0,11,12,0,0,0,0,0,0,10,3,0,0,0,0,2,0,9,12,5,2,4\n0,0,12,15,16,15,3,0,10,8,14,0,0,12,16,3,0,0,0,0,4,15,7,0,0,0,0,0,10,15,0,0,0,0,0,8,10,0,0,0,0,3,16,10,0,0,9,3,0,10,16,0,0,0,0,0,0,10,11,16,16,16,13,0,2\n0,9,3,16,8,16,0,0,0,10,12,0,0,16,15,0,0,6,0,0,0,0,12,0,0,6,0,0,0,0,13,0,0,12,0,0,2,0,7,0,0,16,0,0,0,0,16,0,4,10,14,0,0,4,16,0,0,0,13,16,10,16,0,0,0\n0,8,13,16,12,14,7,0,0,0,0,0,0,12,11,0,0,9,0,5,16,16,0,0,0,0,0,1,9,16,0,0,0,0,0,10,9,0,0,4,4,0,0,16,16,0,0,0,1,0,14,16,0,0,0,0,0,0,4,14,0,0,0,0,7\n0,0,16,16,16,14,0,0,0,16,16,0,0,7,16,0,0,0,0,0,0,9,13,3,0,4,0,7,16,16,0,0,0,0,0,0,0,8,12,0,0,0,0,0,0,5,13,0,0,6,16,0,3,7,16,8,0,0,16,16,11,10,0,5,3\n1,0,16,11,7,15,6,0,0,5,13,0,0,8,14,0,0,16,0,0,0,0,16,0,0,16,0,5,0,0,16,10,0,13,0,4,0,0,16,0,0,14,0,6,0,4,6,0,0,16,16,0,0,4,16,0,0,0,15,10,9,12,0,0,0\n0,0,16,8,6,11,0,0,0,16,7,3,0,16,12,0,0,6,12,0,0,13,16,0,0,0,10,12,14,16,16,0,0,0,0,0,0,7,15,0,0,0,2,11,0,16,16,0,0,0,0,3,16,7,0,0,0,0,16,15,10,0,0,0,9\n0,0,0,0,0,0,0,0,3,0,1,12,16,10,9,0,0,0,16,8,0,1,11,6,0,0,16,6,0,0,15,16,0,0,0,11,15,16,16,7,0,0,0,0,3,0,5,16,0,7,0,0,0,0,6,11,0,0,0,0,0,16,13,0,9\n0,0,16,16,16,12,0,0,0,16,5,0,0,16,16,0,0,7,6,0,0,7,16,0,0,0,12,9,7,6,13,0,0,0,0,0,0,9,16,7,2,0,10,0,0,9,16,0,0,0,0,0,16,15,0,9,0,0,16,15,16,0,0,0,9\n0,16,8,13,16,16,13,0,0,16,16,0,0,0,0,1,0,14,14,5,0,0,2,0,0,12,11,3,6,16,0,0,10,0,0,0,0,14,11,1,0,0,0,0,0,13,5,0,0,16,14,0,0,16,4,0,0,0,14,16,15,9,0,0,5\n0,0,4,10,0,0,16,9,0,0,16,0,0,0,0,13,0,0,13,0,0,0,0,8,0,2,16,0,0,0,0,15,0,0,15,0,0,0,0,14,0,0,16,16,1,0,4,10,0,0,0,6,4,16,12,0,4,0,0,0,0,0,0,0,0\n0,0,0,0,0,0,0,0,0,0,6,13,6,0,0,0,0,5,16,14,0,2,2,1,16,0,16,16,0,0,0,0,0,0,16,12,0,0,0,0,0,0,7,12,8,0,0,0,0,0,10,16,0,0,0,0,0,0,6,3,0,0,0,0,1\n0,14,16,5,13,5,16,0,0,4,7,2,0,11,7,4,0,0,0,0,14,16,0,0,0,0,0,0,16,15,0,0,0,0,0,16,5,0,0,0,1,0,3,15,10,0,2,0,0,0,13,7,3,0,1,0,0,0,7,16,0,0,0,0,7\n0,0,0,0,14,15,0,0,0,3,0,16,15,10,0,0,0,0,16,0,9,9,0,0,4,8,0,1,16,16,0,0,0,16,15,7,10,14,16,0,0,0,0,1,14,10,0,0,0,3,0,0,6,15,0,0,0,0,8,1,6,13,1,0,4\n8,14,0,0,16,13,0,0,0,0,0,0,16,16,0,0,0,0,16,16,16,1,0,0,0,0,0,0,16,8,0,0,0,0,0,0,16,10,0,0,13,7,0,0,16,8,0,0,10,13,8,16,9,0,0,0,0,0,0,2,0,0,0,0,3\n0,16,16,5,13,16,16,0,0,0,6,0,0,7,14,0,0,0,3,0,10,16,0,0,0,0,0,0,9,12,0,0,0,0,0,9,8,0,0,4,3,0,0,10,10,0,6,0,0,0,10,16,0,0,0,6,0,0,8,7,0,0,0,0,7\n0,0,0,10,16,0,0,3,0,3,8,16,7,0,0,4,5,16,0,16,13,0,0,2,0,0,0,12,15,0,0,0,0,0,0,16,3,0,0,0,0,0,0,5,6,0,0,0,0,0,10,16,6,9,0,8,0,12,16,12,16,14,7,0,1\n0,16,15,7,11,9,10,0,0,0,5,0,0,7,8,0,0,0,0,0,11,10,0,0,0,0,0,0,11,9,0,0,0,0,0,16,11,0,0,0,0,0,0,16,16,0,3,0,4,0,11,9,0,0,0,2,0,1,14,9,0,0,0,0,7\n0,0,15,9,12,10,0,0,0,16,6,0,0,0,0,0,0,9,11,0,0,0,0,0,0,16,12,11,16,15,0,0,0,10,16,0,0,15,8,0,0,10,7,0,0,13,13,3,0,16,10,0,0,7,9,0,0,0,16,10,15,11,0,0,6\n16,14,0,0,7,11,2,0,8,16,0,0,5,15,0,0,0,14,8,16,16,0,0,0,16,12,0,0,11,12,0,0,12,10,0,0,16,8,0,0,16,16,0,0,12,10,0,0,8,15,16,14,11,0,0,0,0,3,0,0,0,0,0,0,8\n0,0,0,0,0,0,0,0,0,0,0,10,16,0,0,0,4,0,16,16,3,0,0,0,0,9,0,16,16,0,0,0,5,0,0,16,16,0,0,0,16,11,6,4,12,16,0,0,7,0,0,9,11,0,4,0,0,0,0,12,4,0,0,0,4\n0,0,0,0,0,0,0,0,0,0,2,7,10,16,10,0,0,0,16,14,0,0,16,11,0,0,0,4,0,0,5,16,0,0,0,0,0,16,14,0,0,0,0,0,6,16,0,0,0,0,0,16,10,0,0,0,0,10,11,5,0,0,0,0,2\n0,9,15,16,16,11,0,4,0,16,10,0,0,16,16,0,0,14,16,0,0,9,15,0,0,4,9,16,10,12,0,2,0,16,14,0,0,16,9,0,0,6,16,0,0,13,12,0,0,6,13,0,0,7,14,4,0,0,14,14,16,12,0,0,8\n0,16,8,16,6,15,16,0,0,16,8,0,0,0,0,0,0,14,16,3,0,0,3,0,0,16,10,5,12,3,0,0,3,0,2,2,0,16,10,0,0,0,3,0,0,16,4,0,0,12,16,0,0,16,15,0,0,0,5,12,13,16,0,0,5\n16,16,0,0,16,16,0,0,13,0,0,0,4,16,0,0,16,0,7,0,0,14,0,0,11,0,0,0,4,16,0,0,15,0,6,0,0,16,0,0,12,16,1,0,5,12,0,0,0,16,3,12,6,0,0,0,0,4,0,0,2,0,0,0,0\n0,16,16,9,13,6,9,0,0,16,16,8,0,0,0,0,0,16,16,8,0,0,0,0,0,12,16,16,5,4,0,0,3,0,1,0,0,7,9,0,0,0,0,0,0,16,12,0,0,7,12,0,0,16,11,0,0,0,7,7,7,11,0,0,5\n0,4,16,13,15,8,0,0,0,9,11,0,0,14,11,0,0,6,15,0,0,9,13,0,0,4,16,8,12,16,0,0,0,16,16,0,0,13,16,0,0,8,16,0,0,11,12,0,0,16,16,0,0,8,12,0,0,3,16,16,16,16,0,0,8\n"
+     }
+    },
+    {
+     "in": "20 300 0.5 0.02\n",
+     "out": "lam 0 test loss 1.117 accuracy 70.0 percent\nlam 0.02 test loss 1.347 accuracy 66.7 percent",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n2,0,0,0,4,9,0,0,0,0,0,12,10,16,0,0,0,0,16,0,16,14,4,0,0,13,0,0,10,16,0,0,0,10,16,16,15,13,16,0,0,0,0,0,16,9,0,0,0,0,0,0,15,5,0,2,0,0,5,0,16,10,0,0,4\n11,16,16,16,13,16,0,0,0,0,0,0,16,7,3,0,0,0,8,11,10,0,4,0,0,0,3,16,14,0,0,0,0,0,5,9,0,0,6,0,0,0,15,10,0,0,0,0,3,16,13,0,0,3,0,0,0,11,15,0,0,4,0,0,7\n0,0,4,16,13,13,0,0,0,11,16,0,0,16,13,0,0,0,0,0,0,12,8,0,0,0,0,0,12,16,0,0,0,0,0,16,16,0,0,0,0,0,16,3,0,0,0,4,10,16,8,0,3,0,2,0,0,9,16,12,16,16,16,0,2\n0,0,0,0,0,0,0,0,0,12,16,9,16,0,0,0,6,14,0,0,5,11,0,0,0,1,0,0,6,13,0,0,0,0,0,16,16,0,0,0,0,0,13,11,3,1,0,0,0,16,16,0,0,0,0,0,16,10,0,0,0,0,0,1,2\n0,0,0,13,13,5,0,0,0,1,14,9,15,0,0,0,0,16,0,16,15,0,0,0,0,2,0,9,14,0,0,0,0,0,0,6,12,5,0,0,0,0,0,11,16,0,0,0,0,0,0,16,14,0,0,0,0,15,6,16,16,9,9,0,1\n0,0,0,0,0,0,0,0,0,1,2,16,16,16,16,0,0,5,16,10,0,6,10,11,4,0,8,8,0,0,16,16,0,1,0,9,6,14,16,0,0,0,16,16,0,0,16,16,0,0,11,16,0,0,16,16,0,0,7,16,0,0,11,16,8\n3,0,0,0,0,0,0,0,0,0,0,12,16,13,16,0,0,0,8,16,0,0,7,14,0,0,0,0,0,0,13,3,0,0,3,0,16,10,6,0,0,0,0,0,0,0,4,16,0,0,0,0,0,0,15,9,0,0,13,16,0,8,16,4,3\n0,4,16,13,16,11,0,0,11,16,6,2,4,8,11,0,0,5,4,0,0,11,16,2,0,3,12,10,16,16,0,0,0,16,16,0,0,9,10,0,0,10,16,0,0,9,13,1,0,10,13,0,4,8,16,0,0,0,3,16,15,16,0,0,8\n0,0,0,11,14,3,1,0,0,5,10,16,15,0,0,0,0,11,3,16,15,0,0,0,0,0,0,12,15,0,0,9,0,0,0,16,11,0,0,0,0,0,0,9,15,0,0,0,0,1,2,16,15,0,0,0,0,13,3,11,8,16,9,0,1\n1,0,15,16,11,16,0,0,9,14,3,0,0,0,0,0,0,7,16,1,0,0,0,0,0,11,10,10,9,11,4,3,1,4,8,0,0,5,13,0,0,13,16,0,0,16,14,9,0,16,10,4,8,11,12,4,0,0,15,9,16,7,0,0,6\n0,0,0,16,14,0,0,0,0,6,16,10,14,0,2,0,9,16,4,16,15,0,0,0,0,0,0,11,16,0,0,0,0,0,0,10,8,0,0,0,0,0,0,11,11,0,0,0,0,0,4,6,6,5,0,3,0,12,16,8,16,12,12,0,1\n0,0,12,15,8,16,0,0,0,11,10,0,0,16,6,0,0,0,0,0,0,16,16,0,0,9,0,6,16,8,0,0,0,0,0,0,0,7,16,0,0,0,0,0,0,6,12,0,0,5,16,0,7,12,11,0,0,0,15,13,16,13,0,0,3\n0,0,5,8,8,16,4,0,0,14,9,0,0,0,0,0,0,16,16,0,3,0,0,0,0,12,16,8,10,12,0,0,0,9,11,0,0,3,15,0,0,15,16,0,0,16,11,9,0,16,12,0,0,14,10,1,0,0,16,13,10,13,0,0,6\n0,0,0,14,16,5,8,0,0,0,9,9,0,0,10,16,0,0,6,10,0,0,16,16,0,0,0,16,9,16,13,16,0,0,0,0,0,0,6,9,0,0,0,0,7,0,12,5,0,4,0,0,0,6,12,0,0,2,0,16,16,16,0,0,9\n0,5,16,9,12,8,8,0,0,12,14,0,0,0,4,0,1,16,7,0,0,0,0,0,0,16,10,16,16,16,0,0,0,0,0,4,0,7,8,1,0,0,0,0,0,14,16,0,0,11,16,2,0,16,12,0,0,0,6,14,14,15,0,2,5\n0,0,0,0,0,0,0,0,0,0,4,13,16,10,16,0,0,0,12,13,0,0,8,16,0,0,14,13,0,0,16,13,0,0,0,9,16,16,16,0,0,0,16,16,0,0,6,15,0,0,11,16,0,0,7,7,0,0,3,5,0,4,15,16,8\n0,2,16,16,14,16,0,0,0,14,7,0,0,16,16,0,0,10,10,0,0,13,16,0,3,0,16,16,7,16,16,0,0,0,0,0,0,3,8,0,0,0,0,4,7,13,12,0,6,0,0,0,15,16,0,0,0,0,16,16,16,0,0,0,9\n0,0,16,16,0,0,0,0,2,0,15,15,5,0,0,4,0,0,10,11,10,6,13,1,2,3,0,0,0,0,15,14,0,0,0,4,0,0,16,12,0,0,5,11,0,0,16,7,4,0,0,10,16,11,16,0,0,0,0,0,0,0,0,0,5\n0,0,0,10,10,0,0,0,0,6,13,13,16,0,0,0,3,8,0,16,15,0,0,0,0,0,0,16,7,0,0,0,0,0,0,16,16,0,1,0,0,0,0,14,14,2,0,0,1,0,0,11,6,6,0,1,0,15,16,10,15,16,16,0,1\n3,5,16,13,12,5,0,0,0,4,16,0,0,10,15,0,0,7,0,0,0,0,11,0,0,12,0,1,0,0,16,0,0,12,0,0,0,2,4,0,0,6,0,0,0,0,16,0,0,6,14,0,0,5,16,0,0,0,7,4,9,14,0,0,0\n1,13,15,14,11,15,14,0,2,16,8,0,0,0,0,0,0,16,13,2,0,1,4,0,3,11,15,14,14,4,0,0,8,4,0,0,0,10,9,0,0,1,2,0,0,16,11,0,0,15,15,0,0,12,5,0,0,0,15,16,9,14,0,0,5\n0,0,4,0,13,14,0,0,2,4,0,16,11,16,0,0,0,0,13,0,10,14,0,0,0,9,0,0,16,5,0,0,0,10,14,16,16,16,10,0,0,0,0,0,16,9,0,0,1,0,0,0,11,9,0,0,0,0,0,6,5,8,1,0,4\n0,0,16,12,12,10,0,0,0,16,11,0,4,11,16,0,0,16,8,0,0,9,15,0,0,0,16,16,16,12,0,0,0,16,11,0,4,12,7,4,1,9,16,0,0,16,7,2,0,16,11,0,1,8,16,0,0,0,9,9,15,16,0,2,8\n0,0,13,9,16,13,0,0,0,16,16,0,0,12,16,0,0,0,3,1,0,10,16,0,0,0,0,0,16,16,0,0,0,0,0,7,15,0,0,0,0,0,14,12,0,3,6,0,0,12,13,0,0,0,0,0,3,6,9,16,14,8,10,0,2\n0,0,0,0,16,10,0,0,0,0,0,7,16,6,0,0,0,4,15,0,16,16,0,0,0,8,0,0,16,14,0,0,0,15,10,7,14,5,11,0,0,6,0,0,6,13,0,0,3,0,0,0,16,16,0,0,0,0,0,0,14,16,0,0,4\n0,0,8,16,4,16,0,0,0,4,15,3,0,16,16,0,0,16,0,0,0,3,6,0,3,11,0,0,0,0,11,5,0,11,0,0,0,0,16,0,0,12,0,5,0,0,7,0,0,13,9,0,0,13,16,0,0,0,16,15,16,11,0,0,0\n0,16,9,16,9,7,16,0,0,10,13,0,4,0,0,0,0,16,14,3,0,2,0,0,0,10,16,12,12,6,0,0,0,3,0,0,0,14,11,0,0,0,0,0,0,13,10,0,0,13,11,0,0,11,4,0,0,2,7,7,14,10,0,0,5\n0,10,16,11,5,5,16,0,0,0,0,0,0,4,5,7,0,0,0,0,10,16,0,0,0,0,0,0,9,14,0,0,3,0,0,10,8,0,0,0,0,0,0,12,16,0,0,0,0,0,16,14,0,0,0,0,0,3,12,12,1,0,0,0,7\n0,6,16,16,10,0,0,0,16,12,0,2,8,11,0,0,0,0,0,0,5,13,1,0,0,0,0,16,16,0,0,0,0,0,15,15,0,0,0,1,0,11,10,0,0,0,0,1,16,13,0,0,0,3,0,0,7,10,13,14,16,16,0,0,2\n0,0,11,6,16,11,0,0,0,13,16,0,0,10,11,0,0,0,0,0,0,16,7,0,0,0,0,13,9,9,0,0,2,0,0,0,0,16,16,4,0,0,0,0,0,16,12,0,0,10,8,0,9,8,6,0,0,0,15,11,8,14,0,0,3\n0,0,3,0,0,0,0,0,0,0,0,7,14,11,10,0,0,2,16,15,0,0,0,0,0,0,7,16,0,0,0,0,0,3,13,9,10,15,14,0,0,0,7,8,0,0,13,9,0,4,16,6,4,0,16,11,0,0,16,16,0,0,9,14,6\n0,0,0,0,14,13,0,0,0,0,0,16,9,11,0,0,0,0,15,0,16,16,0,0,0,15,0,0,7,8,0,0,0,16,16,8,14,14,16,0,0,4,0,0,15,10,0,0,0,2,0,0,16,13,0,3,0,0,0,5,14,16,0,3,4\n0,3,0,9,9,6,0,0,4,3,5,16,15,0,6,0,0,16,1,16,15,0,0,4,0,0,0,11,16,0,0,0,0,0,0,13,13,0,2,0,0,0,1,11,16,0,0,0,0,0,0,16,16,0,0,0,0,10,13,16,12,15,16,0,1\n0,7,8,16,14,16,16,0,1,0,0,0,0,10,6,0,0,0,0,0,4,16,0,0,0,0,0,0,8,10,0,0,1,0,0,16,16,0,0,0,0,0,0,5,10,3,2,0,0,0,6,15,0,0,0,3,4,0,6,8,0,0,0,0,7\n0,0,16,14,12,16,0,0,0,11,14,0,2,16,6,0,0,13,10,0,0,16,9,0,0,0,10,16,16,11,15,0,0,0,0,0,0,9,8,3,3,0,11,0,0,5,5,0,0,0,0,0,13,16,0,10,3,0,16,8,13,0,0,0,9\n0,0,0,0,0,0,0,2,0,14,16,4,9,0,0,0,7,11,2,0,15,11,0,0,16,0,2,0,0,16,0,0,6,0,7,0,0,11,0,0,12,0,0,0,0,6,0,0,16,0,2,0,0,8,0,0,16,15,0,0,9,11,0,0,0\n2,0,8,7,16,6,0,0,0,16,6,0,1,11,16,0,0,7,7,0,0,12,7,0,0,0,16,9,7,16,15,0,0,0,0,0,0,4,10,0,0,0,2,1,0,7,15,0,0,0,0,2,13,9,0,7,0,4,16,6,12,0,0,0,9\n0,0,10,5,16,12,0,0,0,10,16,2,0,0,0,0,0,10,8,0,0,0,0,0,0,9,8,16,16,16,0,0,0,15,16,0,0,8,14,0,0,9,9,0,0,11,16,1,0,16,7,0,0,4,7,0,0,0,16,16,5,16,0,0,6\n0,0,0,0,0,0,0,4,0,0,0,10,4,12,12,0,0,0,14,12,0,0,0,0,0,0,13,14,0,0,0,0,0,0,8,7,16,16,14,0,0,0,4,16,0,0,11,9,0,0,9,12,0,0,16,16,0,0,11,5,1,0,16,13,6\n3,0,11,16,13,15,7,0,0,12,4,0,2,10,14,0,0,3,0,0,0,10,8,0,0,0,0,6,12,13,0,0,3,0,0,0,0,16,16,0,0,0,0,0,0,10,13,0,0,9,6,0,0,16,14,0,0,5,8,8,16,5,0,0,3\n6,8,0,0,16,16,1,0,0,0,0,0,10,8,0,1,0,0,14,16,16,0,0,0,0,0,0,0,16,16,0,0,0,0,0,0,10,16,0,0,12,12,0,1,16,16,1,0,10,7,5,16,8,0,3,0,0,0,0,0,0,0,4,0,3\n0,0,0,16,9,16,14,1,0,0,9,12,0,0,16,8,0,0,16,0,0,0,0,10,0,0,6,0,4,0,0,11,0,0,10,0,0,0,0,16,0,0,5,0,6,0,0,16,0,0,8,13,0,0,3,16,0,2,0,8,10,12,10,0,0\n0,9,15,16,16,13,0,1,0,16,14,0,0,9,11,0,0,4,0,0,0,8,16,0,0,0,0,0,7,10,0,0,0,0,0,9,15,0,0,0,2,1,16,14,0,3,0,4,3,14,16,0,1,0,0,0,2,14,16,16,13,16,16,0,2\n4,11,16,12,16,8,16,0,0,0,4,0,0,15,16,5,0,0,0,0,16,16,0,4,0,0,0,4,12,8,0,0,0,0,0,16,16,0,0,0,0,0,0,16,16,0,7,0,0,0,16,15,0,0,0,2,0,0,7,7,0,0,0,0,7\n0,11,16,16,16,16,6,0,0,10,5,8,0,0,0,0,0,13,16,0,0,0,0,0,0,7,8,16,5,9,3,0,0,0,0,0,0,7,16,0,0,8,0,0,0,16,16,0,0,6,15,0,8,16,13,0,3,0,16,6,16,10,0,7,5\n0,0,16,5,13,16,0,0,2,15,14,0,9,3,5,2,0,11,13,0,1,16,13,0,0,0,14,7,16,11,0,0,1,16,14,0,0,16,9,0,0,5,15,0,4,15,16,0,0,13,11,0,0,15,11,0,0,1,15,7,16,16,0,2,8\n0,11,9,16,15,15,4,0,2,0,0,0,0,16,16,0,0,0,1,0,9,16,0,0,1,0,0,0,13,16,0,0,0,0,0,12,3,0,0,3,0,0,3,16,16,0,0,0,2,0,12,10,0,0,0,4,0,0,6,7,0,0,0,0,7\n0,0,8,16,16,9,0,0,0,4,8,0,0,10,16,0,0,5,0,0,0,0,11,1,0,13,0,0,0,0,14,0,0,10,0,0,0,0,11,0,0,16,0,0,0,0,16,0,0,14,16,0,0,15,16,0,0,0,16,8,16,15,0,4,0\n2,0,0,0,16,16,0,0,0,0,0,16,12,4,0,0,0,0,12,0,16,16,4,0,0,10,10,0,16,15,0,0,0,13,16,7,7,14,16,0,0,6,0,0,6,13,0,0,0,0,3,0,15,16,0,0,0,0,0,0,16,9,0,0,4\n0,0,0,7,12,12,15,0,0,0,16,16,0,0,16,16,0,0,9,15,0,0,16,16,0,2,0,16,12,3,16,16,0,0,0,0,0,0,5,7,0,0,0,0,9,0,11,13,0,3,0,0,0,7,16,0,0,2,0,16,16,7,0,0,9\n"
+     }
+    },
+    {
+     "in": "30 150 1 0.01\n",
+     "out": "lam 0 test loss 0.981 accuracy 70.0 percent\nlam 0.01 test loss 1.063 accuracy 75.0 percent",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,6,9,16,16,14,0,1,0,16,9,0,0,13,16,0,0,0,0,0,0,4,16,0,0,0,0,0,15,3,0,0,0,0,1,11,16,0,0,4,0,0,16,11,0,0,0,0,7,16,5,0,0,0,0,0,0,8,13,12,16,16,16,0,2\n0,0,11,8,11,10,3,0,0,14,9,0,0,8,16,0,0,0,0,0,0,16,8,0,0,0,0,13,16,8,0,0,0,0,0,0,1,14,16,0,0,2,0,1,4,16,16,0,0,11,11,0,8,12,8,5,0,0,9,16,16,12,0,8,3\n0,0,12,12,0,3,0,0,0,0,16,16,3,0,0,0,0,0,16,11,4,16,13,0,0,11,0,0,0,2,16,12,0,0,0,0,0,1,9,16,0,0,14,11,0,0,7,5,0,0,0,14,9,12,16,0,0,2,0,0,0,0,0,0,5\n0,12,5,16,10,14,6,0,2,0,0,0,0,16,16,0,0,0,0,5,16,14,0,0,0,0,0,0,13,16,0,0,0,0,0,16,8,0,0,2,0,0,1,11,12,0,0,0,0,0,16,11,0,0,0,2,0,0,7,11,0,0,0,0,7\n0,0,12,16,12,16,0,0,0,16,9,0,0,13,7,0,0,0,0,0,0,16,10,0,0,0,0,13,16,11,0,0,0,0,0,0,0,16,9,0,0,0,0,0,0,16,15,0,0,13,14,0,0,16,16,0,0,0,8,15,16,16,0,0,3\n0,0,5,13,13,6,0,4,4,16,15,0,0,14,13,0,0,0,0,0,0,13,16,0,0,0,1,13,16,9,0,3,0,0,0,0,0,11,12,0,0,0,0,2,0,16,13,0,0,8,14,0,0,10,8,0,0,7,14,8,9,8,0,0,3\n0,0,16,16,14,8,0,0,0,16,14,0,8,4,16,7,0,13,9,0,0,10,6,0,0,0,16,11,16,16,0,0,0,15,16,0,0,11,16,0,0,5,16,0,4,16,14,0,0,15,16,0,0,8,15,0,0,0,12,16,16,9,0,0,8\n0,0,0,0,0,3,0,0,0,0,0,16,11,2,0,0,0,0,16,5,10,0,0,0,3,7,0,16,16,0,0,0,16,0,3,13,16,2,0,0,16,7,7,16,16,9,4,0,0,0,4,11,15,0,0,0,0,0,0,8,8,0,0,0,4\n0,0,0,13,9,7,0,0,0,3,12,10,16,0,1,0,0,16,0,16,11,0,0,4,0,0,3,8,16,0,0,1,0,0,1,16,11,7,0,0,0,0,0,9,16,0,0,0,0,0,0,15,3,0,0,0,0,16,4,11,7,12,8,0,1\n0,1,0,0,8,4,0,0,0,0,0,12,14,0,0,0,0,0,0,11,13,0,0,1,0,0,16,10,0,0,0,0,0,0,16,10,0,10,0,0,4,11,9,0,0,0,1,0,0,14,14,0,0,0,0,0,0,0,0,0,0,0,2,0,7\n0,0,4,0,7,9,5,0,0,0,0,16,0,16,13,0,2,0,16,4,0,9,16,0,0,0,16,16,12,11,16,13,0,4,10,0,0,6,11,0,0,0,4,0,0,9,9,0,0,0,0,0,0,16,11,3,0,0,1,0,0,0,0,0,4\n0,10,12,15,9,16,10,0,0,14,6,6,0,0,0,0,0,16,16,4,0,0,0,0,2,9,6,10,5,16,0,0,0,0,0,0,0,6,14,0,0,2,0,0,0,16,10,0,0,13,8,0,0,11,10,0,0,0,16,9,16,14,0,4,5\n0,9,6,12,16,16,0,0,0,16,11,0,0,16,9,0,0,0,0,0,0,6,8,0,0,0,0,0,9,11,0,0,0,0,0,16,13,0,0,6,4,0,14,6,0,0,1,0,6,13,8,0,0,0,4,0,0,10,15,12,16,16,10,0,2\n0,0,16,16,6,6,0,0,9,11,9,0,0,12,14,0,0,16,10,0,0,15,16,0,0,0,7,16,14,16,0,0,0,9,16,0,1,14,11,0,0,14,10,0,0,16,15,4,0,10,16,0,0,9,7,0,0,0,13,16,10,16,0,1,8\n14,14,0,0,9,14,0,0,8,3,0,0,0,15,8,0,10,0,0,0,0,16,0,0,4,0,0,0,0,14,0,0,14,0,0,0,0,16,0,0,3,16,0,0,14,14,0,0,0,10,15,12,15,0,0,0,0,0,0,0,4,0,0,0,0\n0,0,0,0,0,0,0,0,15,14,13,6,16,16,0,0,7,16,3,0,0,0,1,0,13,15,1,0,0,9,0,0,12,10,8,8,7,0,0,0,0,0,0,0,16,10,0,0,0,0,0,0,16,6,0,0,8,8,0,0,14,12,0,0,5\n0,0,16,13,9,16,0,0,0,7,16,4,0,8,11,0,0,16,0,0,0,0,16,0,0,13,0,0,0,0,16,5,0,9,0,0,0,0,16,0,0,15,0,0,0,0,8,0,0,11,16,0,1,3,16,0,0,0,16,4,15,10,0,0,0\n0,0,16,16,16,16,0,0,0,9,15,0,0,12,14,0,0,8,10,0,0,16,9,0,0,0,10,9,10,9,0,0,0,16,11,0,0,14,16,0,0,16,15,0,0,16,14,0,0,6,12,0,0,6,10,0,0,0,16,12,14,16,0,0,8\n3,0,16,12,11,16,0,0,0,16,13,0,0,11,16,0,0,16,0,0,0,0,7,0,2,15,0,6,1,0,7,9,0,13,0,0,0,0,6,0,0,8,0,0,0,0,16,0,0,10,13,0,0,14,16,0,0,2,9,15,12,8,3,0,0\n0,0,16,16,16,16,0,0,0,11,16,0,2,10,10,0,2,15,8,0,0,15,14,0,0,0,16,16,16,14,16,0,0,0,0,0,0,16,8,7,1,2,3,0,0,11,15,2,0,0,0,0,8,9,0,4,0,2,16,5,6,0,0,0,9\n0,0,1,0,9,13,0,0,4,7,0,16,11,15,0,0,0,0,10,0,16,14,0,0,0,9,0,0,16,16,0,0,0,8,10,8,12,4,14,0,0,5,0,0,13,7,0,0,0,0,0,0,10,14,0,0,0,0,0,0,13,16,0,0,4\n0,0,13,15,10,14,0,0,0,16,16,0,0,15,14,0,0,4,7,0,0,10,14,0,8,0,11,10,14,10,16,0,0,4,0,0,0,15,16,0,3,0,0,0,0,7,7,0,6,0,0,0,7,15,0,0,0,0,15,8,16,0,0,0,9\n0,0,12,16,8,13,0,0,0,16,16,0,0,1,0,0,0,10,6,0,3,0,0,0,0,13,7,16,16,10,0,0,0,16,10,0,2,16,10,0,0,16,10,0,0,16,16,7,0,11,6,0,0,13,7,0,0,0,16,16,7,9,0,0,6\n0,0,0,0,0,0,3,0,0,0,0,5,7,16,15,0,0,0,11,16,0,0,0,0,0,0,16,6,0,0,0,0,0,0,14,16,15,8,11,0,4,0,15,16,0,0,3,16,2,0,13,16,0,0,16,9,0,0,16,5,0,0,7,15,6\n0,0,0,0,14,13,0,0,0,0,0,16,5,16,0,0,0,0,6,0,14,9,0,0,0,14,0,0,11,12,0,0,0,16,12,11,14,13,10,1,0,0,0,0,15,14,2,0,0,0,0,0,11,11,0,0,0,0,3,4,7,16,9,0,4\n4,0,7,12,12,16,0,0,0,15,6,0,0,0,0,0,0,16,16,0,0,0,0,0,0,16,16,9,12,8,0,0,0,12,16,0,0,11,6,0,0,16,4,0,0,12,15,2,0,9,8,2,0,9,14,0,0,0,16,12,16,16,0,0,6\n0,0,7,13,13,10,0,0,2,16,13,3,0,13,16,4,0,0,0,0,0,6,9,0,0,0,0,0,16,10,0,0,0,0,0,8,16,2,0,0,0,0,16,12,0,0,3,0,0,16,15,0,0,0,0,0,0,7,16,16,16,16,8,0,2\n0,0,16,12,8,13,0,0,2,13,11,0,7,12,12,0,0,7,16,0,0,16,11,0,0,1,16,13,15,9,0,0,0,8,11,4,0,15,16,2,0,6,16,0,0,14,11,0,0,10,12,0,0,16,16,0,0,0,3,16,16,10,0,0,8\n0,16,6,16,14,15,13,3,0,0,0,0,0,15,13,0,0,5,0,0,10,15,0,0,0,0,0,0,15,15,0,0,0,0,0,5,4,0,0,3,1,0,3,10,8,0,0,3,0,0,8,16,0,0,0,0,0,0,16,6,0,4,0,2,7\n0,0,0,16,9,0,0,0,0,0,10,16,5,0,0,0,7,12,0,8,11,0,0,0,0,0,1,13,14,0,0,0,0,0,1,16,10,0,0,0,0,0,0,15,7,0,0,0,0,0,10,16,16,6,0,0,0,7,8,11,16,13,12,0,1\n0,1,7,16,5,7,0,0,0,9,11,0,0,9,16,0,0,4,0,0,0,0,7,5,0,13,0,0,0,0,16,0,3,10,0,0,0,0,10,0,0,6,0,0,0,0,16,0,0,4,16,0,0,4,16,0,0,0,9,16,16,16,0,0,0\n0,2,0,7,12,0,0,0,0,8,10,16,4,0,0,0,5,11,0,15,16,0,0,0,0,0,0,9,10,0,0,0,3,0,0,14,16,0,0,0,0,0,0,5,12,0,0,0,0,0,0,7,14,8,2,7,0,11,10,12,16,16,16,0,1\n0,0,12,16,16,16,0,0,0,16,12,2,0,0,0,0,0,10,9,1,0,0,0,0,0,12,8,11,16,6,0,0,0,6,16,0,0,10,9,0,0,16,7,0,0,16,16,3,0,8,15,0,7,8,9,0,0,0,10,16,13,9,0,0,6\n0,0,0,6,16,0,0,1,0,10,7,14,8,0,0,0,0,12,0,12,9,0,0,0,0,0,0,15,16,0,0,7,0,0,0,16,16,1,0,0,0,0,0,8,15,0,0,0,2,0,0,10,4,0,0,0,0,9,7,9,16,6,16,0,1\n4,13,16,10,14,16,15,0,0,0,2,0,0,16,7,0,0,0,0,0,8,16,0,0,0,0,0,0,8,16,0,0,0,0,0,12,15,0,0,0,0,0,0,7,16,0,6,0,0,0,16,9,0,1,0,0,0,0,10,16,0,0,0,0,7\n0,0,12,16,14,6,0,0,0,16,16,0,0,6,16,0,0,16,16,0,0,7,13,0,0,0,15,13,11,15,12,0,0,0,0,0,0,15,9,8,1,0,0,0,0,8,9,0,0,0,0,0,16,16,0,1,0,0,12,16,10,0,0,0,9\n0,0,0,0,0,0,3,0,0,0,0,16,14,3,14,1,0,0,4,16,0,0,9,10,0,0,9,0,0,0,0,16,0,0,6,0,0,0,0,16,0,0,15,0,0,0,0,11,0,0,9,0,0,0,0,14,4,0,16,9,0,0,12,10,0\n0,0,0,0,0,0,4,0,12,4,10,14,5,11,0,0,16,15,0,0,0,0,0,0,11,16,0,0,0,7,0,0,9,16,7,14,5,0,3,0,0,0,4,0,16,12,0,0,0,3,0,0,11,4,0,0,12,16,0,1,12,14,4,0,5\n0,0,8,9,11,14,0,0,0,16,11,0,0,16,16,0,0,0,0,0,0,14,5,0,0,0,0,8,12,16,0,0,0,0,0,0,0,5,16,0,0,0,0,3,0,15,16,0,0,16,16,0,3,10,6,7,0,0,16,14,16,16,0,0,3\n0,1,0,0,0,0,0,0,0,0,10,14,0,0,0,0,6,14,15,12,0,2,0,0,10,0,16,9,0,0,0,0,0,0,16,16,0,0,6,0,0,0,8,6,5,0,0,0,0,0,10,8,0,0,0,0,3,0,16,3,0,0,0,0,1\n0,9,16,8,8,15,16,0,0,5,11,9,0,0,0,0,0,8,8,0,0,0,0,0,0,11,14,16,4,9,0,0,0,0,0,0,0,5,11,0,0,0,0,0,0,13,13,0,0,15,14,0,1,15,11,0,0,0,8,6,16,4,1,9,5\n3,0,5,9,9,16,0,0,0,16,16,0,0,16,6,0,0,4,16,0,0,14,11,0,7,0,10,16,8,16,16,4,0,0,4,0,0,5,11,0,0,3,0,11,0,6,14,0,0,0,0,0,16,6,0,0,0,0,9,14,15,0,4,0,9\n0,0,0,0,0,0,4,0,1,0,0,16,15,0,0,0,0,0,7,6,12,0,0,0,0,11,0,16,16,0,0,0,16,0,0,9,5,0,0,0,11,9,11,16,13,16,0,0,0,0,0,5,14,0,0,4,0,0,0,14,4,2,0,0,4\n0,13,8,14,11,0,1,1,16,16,0,0,14,16,0,0,0,0,0,0,5,16,0,0,0,0,0,12,16,0,0,0,0,0,16,9,0,0,0,0,0,16,16,0,0,7,0,0,16,7,0,0,0,4,0,0,9,16,12,16,11,11,0,0,2\n16,16,0,0,16,9,4,0,9,16,0,0,16,15,0,0,0,16,10,16,16,0,0,0,15,15,4,0,7,16,0,0,5,16,0,0,16,12,0,0,3,12,0,0,14,16,0,0,0,5,14,9,16,0,0,0,0,0,0,0,0,0,0,0,8\n8,9,11,5,8,15,0,0,0,3,0,1,5,8,0,0,0,0,0,9,13,0,0,0,0,0,0,7,16,0,0,0,0,0,9,16,0,0,0,4,0,0,4,16,0,1,0,0,0,16,10,0,0,0,0,0,0,15,16,0,0,0,0,0,7\n0,0,0,16,16,16,15,0,0,11,16,6,0,0,0,0,0,0,16,16,1,0,1,0,0,0,16,6,11,16,16,0,0,0,5,16,0,0,16,9,0,0,16,14,0,0,8,9,0,0,7,8,0,8,5,12,0,0,0,15,16,16,16,0,6\n0,0,4,0,0,0,0,0,0,13,16,16,10,0,0,0,16,16,0,0,15,16,0,0,0,0,0,0,5,7,0,0,0,0,0,12,12,0,0,4,0,0,12,16,0,0,0,0,0,12,9,0,0,9,0,0,16,6,0,0,0,0,0,0,2\n0,3,8,9,13,7,0,3,0,8,10,2,0,9,16,0,0,10,16,0,0,12,9,0,1,0,16,6,8,12,16,0,0,0,0,0,0,10,10,0,0,0,0,0,0,12,15,0,0,0,0,0,13,8,0,0,3,0,16,16,11,0,0,0,9\n1,0,16,14,10,9,0,0,0,10,16,0,0,7,16,0,0,0,0,0,0,11,5,0,0,4,3,16,10,11,0,0,0,0,0,0,0,11,12,0,0,0,0,0,0,15,13,3,0,14,11,0,3,9,5,0,0,0,11,11,11,16,0,0,3\n"
+     }
+    },
+    {
+     "in": "15 200 1 0.03\n",
+     "out": "lam 0 test loss 2.507 accuracy 57.1 percent\nlam 0.03 test loss 2.159 accuracy 51.4 percent",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,6,5,11,16,11,0,0,0,16,10,0,0,14,7,3,0,0,0,0,0,6,9,0,0,0,0,0,7,15,0,0,0,0,0,8,9,0,0,0,0,0,11,14,0,0,0,0,1,10,10,0,0,0,4,0,4,16,16,16,16,16,16,4,2\n0,0,16,16,10,13,0,0,6,12,14,0,0,0,3,0,0,14,16,10,0,0,0,0,0,16,7,8,13,16,0,0,0,16,14,0,0,16,7,0,0,14,16,0,0,16,11,1,0,16,8,0,0,5,15,0,0,0,16,9,14,11,0,0,6\n0,0,0,0,0,0,0,0,10,16,16,8,16,16,3,4,0,0,0,0,16,13,0,0,0,0,0,14,9,0,0,0,0,1,0,15,14,0,0,0,0,0,16,16,0,0,0,0,0,0,16,14,0,1,0,4,4,7,4,0,0,0,0,0,7\n0,0,7,7,16,9,0,0,0,16,6,0,0,0,0,2,0,16,16,0,0,0,0,0,0,16,12,16,13,13,0,0,0,5,16,1,0,4,8,0,0,16,16,0,1,15,15,9,0,9,16,1,0,8,10,0,4,0,9,13,16,11,0,0,6\n1,0,0,12,11,9,0,0,0,9,7,16,12,0,10,4,0,10,0,11,16,0,0,0,0,0,0,16,11,0,0,0,0,0,0,16,16,2,0,0,0,0,0,16,16,0,0,0,0,0,0,13,16,0,0,1,0,16,12,11,6,14,16,0,1\n3,0,0,0,16,8,0,0,1,7,0,10,11,7,0,0,0,0,14,2,16,9,0,0,0,9,8,0,16,16,0,0,0,10,15,3,12,9,13,0,0,0,0,0,14,12,4,0,0,0,0,0,6,15,0,0,0,0,0,2,16,11,0,0,4\n0,10,15,13,11,6,16,0,0,16,16,1,0,0,0,0,0,13,16,4,0,0,0,0,0,11,16,16,8,13,0,4,0,0,3,0,0,10,15,0,0,0,0,3,0,14,8,0,0,9,13,0,0,16,14,0,2,0,15,16,16,16,0,2,5\n0,2,16,8,16,15,0,0,0,11,16,4,0,16,14,0,0,0,0,0,0,8,13,2,0,9,1,6,15,8,0,0,0,0,0,4,0,8,13,0,0,0,0,0,0,5,16,0,0,13,8,0,0,16,15,0,0,0,16,16,9,13,0,0,3\n0,0,0,9,16,1,0,0,0,6,5,16,9,0,7,0,4,16,0,16,16,0,0,1,0,0,0,9,15,0,0,1,0,0,0,11,7,0,0,0,0,0,0,13,16,3,0,0,0,0,0,5,6,0,1,0,0,16,13,11,16,3,12,0,1\n0,1,0,12,8,13,12,0,0,0,11,7,0,2,11,14,0,0,0,0,0,0,16,16,0,0,5,0,6,14,16,0,0,0,0,0,0,0,11,12,4,0,0,0,0,0,12,9,0,0,8,12,0,1,12,5,0,0,0,14,12,16,16,0,3\n3,16,7,10,7,7,15,0,8,0,0,0,0,11,13,0,0,7,0,7,16,8,0,0,0,0,0,0,7,15,0,0,0,0,0,16,10,0,0,0,0,0,0,16,9,1,0,0,0,0,16,16,0,0,0,0,0,0,12,15,0,0,0,0,7\n0,0,16,11,16,11,0,3,4,16,9,0,0,0,4,0,0,7,11,5,0,0,0,0,1,14,11,15,13,12,0,0,0,11,11,0,0,14,8,0,0,16,14,0,0,16,16,0,0,16,16,0,4,16,11,0,0,0,16,11,16,8,0,0,6\n0,0,9,16,4,9,0,0,0,12,15,0,0,16,16,0,0,16,0,0,0,0,16,0,0,9,0,0,0,0,13,1,0,9,0,0,0,0,14,1,3,14,0,2,0,0,11,0,0,8,16,0,0,4,15,0,0,0,8,6,16,4,0,0,0\n0,0,11,15,12,16,2,0,0,13,12,0,4,0,0,0,0,16,16,0,0,2,0,0,0,13,16,10,14,7,0,3,0,10,12,0,0,6,16,0,0,15,15,0,0,16,16,6,0,9,11,0,0,13,14,0,0,0,16,13,16,16,2,0,6\n0,1,4,0,0,0,3,0,0,14,16,16,16,0,0,0,14,11,0,0,13,11,0,0,2,3,0,0,16,7,0,0,0,0,0,10,15,0,0,2,0,0,16,14,0,8,0,0,0,9,7,0,0,4,0,0,11,16,0,0,0,0,0,0,2\n0,16,16,14,3,12,16,0,0,0,6,0,0,6,13,0,0,0,0,0,7,11,0,0,0,0,0,0,8,16,0,0,0,0,0,16,5,0,0,0,0,0,0,11,10,0,0,1,0,0,16,9,0,0,0,0,0,0,6,14,0,0,0,0,7\n0,1,16,4,16,12,0,0,11,11,11,0,0,14,7,6,0,5,4,0,0,16,9,0,3,0,15,16,8,16,0,0,0,16,9,0,0,16,10,0,0,9,15,3,0,16,6,0,0,16,16,0,0,13,14,0,0,4,9,16,16,14,0,0,8\n0,9,16,12,9,16,16,0,0,9,7,7,4,0,0,0,0,15,12,0,0,0,1,0,0,10,8,16,6,16,0,0,0,0,0,0,0,7,13,0,0,9,0,0,4,12,15,0,0,15,6,0,11,16,8,0,0,0,16,3,16,16,0,5,5\n0,0,12,16,5,11,0,0,0,10,9,0,0,16,16,0,0,0,0,0,0,13,11,0,0,0,3,16,16,9,0,0,0,0,0,0,0,16,16,0,0,3,0,0,0,16,16,0,0,12,10,0,4,9,8,0,0,0,10,12,16,13,0,0,3\n0,0,0,0,4,12,0,0,0,0,0,5,12,15,0,0,0,0,15,0,16,16,0,0,0,16,0,0,16,14,0,0,0,13,16,9,16,16,16,0,0,0,0,0,10,16,0,0,0,0,0,0,12,4,0,0,0,0,7,6,11,8,10,0,4\n0,0,0,0,5,8,0,0,0,0,0,12,16,9,0,0,0,0,15,3,11,16,0,0,0,9,0,0,16,11,0,0,2,16,15,16,16,16,16,0,0,0,4,0,10,10,0,0,0,0,0,0,13,5,0,0,0,0,0,5,13,13,1,0,4\n0,0,16,9,7,13,5,0,0,15,14,0,0,11,10,0,0,16,0,3,0,0,16,0,4,7,4,9,0,0,10,4,2,8,0,0,0,0,16,1,0,9,0,2,0,0,12,0,0,16,16,0,1,15,16,4,0,0,8,5,10,5,3,0,0\n0,8,14,9,16,10,0,0,0,14,14,0,3,13,8,0,0,7,0,0,0,0,6,8,0,11,0,0,0,0,16,0,0,13,0,0,0,0,16,0,0,16,0,0,0,0,16,0,0,11,16,0,0,16,15,1,0,0,13,7,16,16,0,0,0\n0,0,0,0,5,14,0,0,0,0,0,11,16,16,0,0,1,0,8,0,16,16,0,0,0,12,0,0,13,16,0,0,0,8,8,10,16,16,14,0,0,0,0,0,6,14,0,0,0,0,0,0,12,3,0,0,0,0,8,10,9,16,0,0,4\n6,16,10,3,0,0,0,0,11,0,6,8,0,0,0,3,0,0,8,15,0,2,0,0,0,0,9,13,0,0,0,0,0,0,16,16,0,0,0,0,3,3,8,16,0,0,0,0,14,14,7,9,16,16,0,0,0,0,0,0,4,0,0,0,1\n0,0,0,0,0,0,0,0,16,7,14,6,3,16,0,0,0,0,0,0,12,7,0,0,2,0,1,16,15,0,0,0,0,0,0,12,9,0,0,0,0,0,10,15,0,0,5,0,0,0,16,5,0,4,0,0,0,13,16,0,4,3,1,0,7\n0,0,0,11,16,9,13,0,0,0,16,13,0,0,12,11,0,0,15,16,0,0,16,16,0,0,0,9,16,14,16,0,0,0,16,16,0,0,16,16,0,0,16,10,0,0,14,16,0,0,6,12,0,0,6,16,0,0,0,7,12,16,11,0,8\n0,0,16,12,4,11,2,0,0,9,16,0,0,5,8,0,0,16,0,0,0,0,6,8,0,16,0,0,0,0,16,0,0,16,0,0,0,0,16,0,0,15,0,0,0,0,16,0,0,14,9,0,0,15,16,0,0,0,16,10,16,8,0,0,0\n0,0,8,16,7,11,1,0,0,9,9,0,0,7,10,0,0,16,0,0,0,0,8,0,0,3,0,7,0,0,13,1,0,16,0,0,0,0,10,0,0,6,0,1,0,0,16,0,0,16,7,0,0,15,11,3,0,0,7,10,16,5,0,0,0\n0,0,0,0,0,0,0,0,0,0,0,10,16,16,12,0,0,1,8,11,0,0,12,15,0,4,0,0,0,0,14,16,0,0,0,0,0,16,16,0,0,1,0,0,7,16,0,0,0,0,0,14,16,0,0,0,1,0,14,8,0,3,0,0,2\n0,12,16,14,16,6,16,0,0,4,0,0,0,11,13,0,0,0,0,0,8,16,0,0,0,0,0,0,16,11,0,3,0,0,0,16,12,0,0,0,3,0,0,11,16,0,7,4,0,0,12,5,0,3,0,4,0,0,14,16,0,0,0,0,7\n0,0,0,0,0,0,0,2,4,0,0,14,16,16,7,0,0,0,16,12,0,2,9,8,0,0,6,16,0,0,16,16,0,0,0,13,11,6,14,16,0,0,0,0,0,0,12,16,0,10,0,0,2,0,10,6,0,4,0,0,0,8,12,0,9\n0,11,16,16,8,4,0,0,16,9,0,5,13,16,4,0,12,15,0,0,16,5,0,0,0,11,10,8,13,0,3,1,16,9,0,0,16,16,0,0,11,16,0,0,16,16,0,0,8,16,1,0,9,8,1,0,5,9,10,16,11,0,0,0,8\n10,12,0,0,8,9,0,0,0,0,1,0,10,10,3,0,0,0,0,8,12,0,0,0,0,0,9,9,0,0,0,0,0,12,8,0,0,1,0,0,16,10,0,0,0,0,0,0,16,13,16,9,16,7,0,0,0,2,2,0,0,0,0,0,2\n0,0,7,13,10,12,0,0,0,16,9,0,0,16,16,4,0,5,13,0,0,13,16,2,0,0,13,16,4,16,16,0,0,0,0,0,0,16,16,2,0,0,0,0,0,16,12,0,0,4,0,0,8,12,0,0,0,0,14,14,16,3,0,4,9\n15,16,0,0,0,0,0,0,16,9,0,0,0,1,0,2,7,12,15,5,4,0,0,0,0,0,0,0,13,9,2,0,0,0,0,0,16,9,0,1,15,13,0,0,12,15,0,0,0,5,16,10,11,0,0,0,0,0,0,0,0,0,0,0,5\n0,0,9,16,16,16,0,0,0,14,16,0,0,12,13,2,0,12,12,0,0,16,8,0,0,0,13,16,16,8,9,0,0,0,0,0,0,7,12,1,6,0,0,0,0,15,8,0,0,0,0,0,16,11,0,3,1,0,16,15,7,0,0,0,9\n0,4,15,16,16,9,0,0,0,8,16,0,0,8,16,0,0,15,13,0,0,16,16,0,0,0,7,16,9,10,0,4,0,10,16,0,0,8,15,0,0,10,16,0,0,6,6,0,0,11,10,0,0,7,16,0,0,0,13,16,16,16,0,0,8\n0,2,12,16,16,16,0,0,0,16,15,0,0,16,15,0,2,0,0,0,0,7,11,0,0,0,0,0,16,7,0,0,3,0,0,11,13,0,0,0,0,0,16,12,0,0,0,0,0,9,4,0,0,0,0,0,0,7,12,16,13,16,14,4,2\n0,0,8,16,16,11,1,0,0,16,8,0,0,16,16,0,0,16,16,0,0,15,16,0,0,0,7,6,3,16,16,0,0,0,0,0,0,3,16,0,0,0,0,6,0,9,16,0,2,0,0,0,9,16,0,0,0,0,16,10,8,1,0,0,9\n0,3,16,13,12,10,0,0,0,14,9,0,0,0,0,0,0,16,16,0,0,3,0,0,0,16,10,16,14,16,0,0,0,15,16,0,0,10,8,0,0,16,10,1,0,16,16,7,0,16,6,0,0,16,13,0,0,0,16,11,7,16,0,0,6\n0,0,4,16,15,7,0,0,0,7,16,0,0,11,11,0,0,13,9,0,0,8,12,0,5,0,16,16,9,16,13,0,0,0,0,0,0,4,9,0,0,0,0,2,1,16,11,0,7,0,0,0,12,9,0,0,0,0,16,16,12,0,0,0,9\n4,0,0,16,9,6,0,0,0,0,14,16,16,0,0,0,0,16,0,12,9,0,0,0,0,0,0,16,16,0,0,5,0,0,0,16,7,0,0,0,0,0,3,11,16,0,0,0,0,0,0,8,9,0,0,0,0,9,4,16,7,3,16,0,1\n0,0,0,0,11,16,0,0,0,8,0,12,16,16,0,0,0,0,16,0,16,16,3,0,0,16,0,0,10,10,0,0,0,6,16,9,12,13,13,0,0,1,0,0,11,16,0,0,0,0,0,0,12,11,0,0,4,2,0,0,16,13,1,0,4\n0,0,15,9,6,6,0,0,9,16,13,0,0,11,12,7,0,16,7,0,0,9,4,0,0,3,8,10,16,16,0,0,3,16,16,0,0,13,16,0,0,16,16,0,0,16,10,0,0,7,10,0,0,16,9,0,0,3,14,15,16,16,0,0,8\n0,0,16,16,0,0,0,1,0,0,16,16,0,0,0,1,0,0,11,16,5,7,6,0,0,3,0,0,0,0,8,16,0,3,0,0,0,0,11,7,0,0,7,16,0,0,9,13,0,0,0,11,11,10,16,0,0,0,0,0,0,0,3,0,5\n0,0,11,16,16,16,8,0,0,14,14,0,0,10,6,0,0,0,0,0,0,16,12,0,0,3,0,16,16,11,0,0,0,0,0,3,0,15,13,0,2,0,0,0,0,16,14,0,0,12,11,0,0,15,16,0,0,1,16,16,16,13,0,0,3\n0,0,12,11,12,16,0,0,1,13,15,0,0,6,16,0,0,0,0,0,0,11,12,0,0,9,0,15,9,16,0,0,0,0,0,0,4,8,16,0,0,1,0,2,0,16,16,0,4,13,9,4,10,11,16,0,0,0,16,10,16,16,0,0,3\n0,3,10,9,16,15,5,0,0,11,16,4,0,0,0,0,0,3,10,0,0,0,0,0,0,11,15,15,5,10,0,0,0,0,0,0,0,10,16,0,0,6,0,0,0,16,16,0,0,4,16,0,1,16,5,0,0,0,16,16,8,11,1,3,5\n0,0,0,12,12,0,0,2,0,7,15,11,14,0,0,0,3,14,0,5,16,2,0,0,0,0,0,16,16,0,0,0,0,2,0,16,4,0,0,0,0,0,0,16,9,2,0,4,0,0,4,15,7,5,0,2,0,14,16,8,11,9,9,0,1\n"
+     }
+    },
+    {
+     "in": "25 300 0.8 0.01\n",
+     "out": "lam 0 test loss 1.074 accuracy 68.0 percent\nlam 0.01 test loss 1.054 accuracy 68.0 percent",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,16,16,11,11,5,0,0,11,5,0,0,8,16,0,0,0,0,0,0,5,10,0,0,0,0,16,16,12,0,0,0,0,0,1,0,16,16,0,2,0,0,0,0,16,16,0,0,10,15,0,0,16,16,0,0,2,13,9,16,13,0,0,3\n0,16,16,7,7,12,14,0,0,0,2,0,0,16,16,6,0,0,0,0,16,11,0,0,0,0,0,0,9,12,0,0,0,0,0,12,11,4,0,0,0,0,0,6,16,0,11,0,3,0,8,16,0,0,0,2,0,0,16,12,0,0,0,0,7\n0,0,16,13,16,11,0,0,0,11,10,0,0,11,16,0,0,0,0,0,0,15,16,0,0,0,0,0,16,9,0,0,0,0,2,16,16,0,0,0,0,1,11,8,0,0,1,0,0,13,7,0,0,0,0,0,0,10,16,16,14,10,16,0,2\n0,16,12,9,13,7,16,0,0,0,4,0,0,16,12,8,2,0,0,0,5,16,0,0,0,0,0,0,16,16,0,0,0,0,0,13,16,0,0,0,0,0,0,14,15,0,0,0,0,0,8,9,0,0,0,5,0,0,16,13,0,0,0,0,7\n0,11,6,16,16,11,14,0,10,0,0,0,0,10,12,0,0,7,0,5,13,16,0,0,0,0,0,0,10,9,0,0,0,0,0,16,15,0,0,0,0,0,0,16,14,0,0,0,0,0,16,16,0,0,0,0,0,0,16,4,0,0,0,0,7\n0,0,0,0,0,0,0,0,0,2,10,16,0,0,4,0,1,3,12,16,0,9,3,0,10,0,16,16,0,0,0,0,0,0,16,14,0,0,0,0,0,0,6,4,1,0,0,0,0,0,16,14,0,0,0,0,0,0,8,6,0,0,0,1,1\n0,0,0,2,0,0,0,0,0,10,16,7,15,0,0,0,14,16,0,0,8,16,0,0,16,0,0,0,0,13,4,0,3,0,3,0,4,16,6,0,16,0,0,0,0,14,0,0,10,0,8,0,0,16,0,0,16,16,0,0,4,16,0,0,0\n0,5,0,0,7,6,5,0,0,0,0,4,11,0,0,0,2,1,0,7,13,0,0,0,0,0,16,6,0,0,0,0,0,0,10,12,0,7,0,0,0,16,16,0,0,3,1,0,0,8,9,3,1,0,0,0,0,0,0,3,0,0,4,0,7\n0,0,10,16,4,12,0,0,0,9,16,0,0,14,7,0,4,15,16,0,0,14,11,0,0,0,8,15,12,12,16,0,1,0,0,0,0,5,11,0,0,0,0,10,5,16,15,0,8,0,0,0,8,13,0,0,0,0,16,16,14,0,0,0,9\n14,12,9,15,6,9,0,0,8,7,0,0,0,0,0,0,14,16,0,0,0,9,0,0,16,16,13,11,13,0,0,1,0,0,0,0,7,14,2,0,2,0,0,4,16,16,0,0,10,16,0,0,7,16,0,4,0,8,15,16,15,0,2,0,5\n0,0,0,0,0,0,0,0,11,10,16,16,16,14,0,0,16,10,7,1,0,0,0,0,16,15,0,0,0,2,0,0,13,14,15,14,7,0,0,0,0,0,0,0,16,16,0,0,0,0,1,0,8,13,0,0,16,13,0,0,10,9,0,0,5\n2,3,4,10,12,16,0,0,0,16,14,0,0,13,5,0,0,12,0,0,0,3,15,6,0,4,0,0,0,0,11,0,0,16,0,0,0,0,7,0,0,6,0,0,0,0,16,0,0,4,16,0,0,12,12,0,0,0,7,10,14,12,0,1,0\n0,3,16,16,16,9,0,0,0,13,6,0,0,7,16,0,0,0,0,3,0,15,13,0,0,6,0,13,16,16,0,0,0,0,0,1,0,4,16,0,0,0,0,3,0,8,10,0,0,4,10,0,6,16,15,0,0,0,9,16,14,16,0,2,3\n0,0,0,0,5,10,0,0,0,0,0,7,13,16,0,0,3,0,11,0,12,16,0,0,0,12,0,0,8,14,0,0,0,13,16,16,15,10,16,0,0,0,0,0,9,10,0,0,0,0,0,0,14,16,0,0,0,0,0,8,8,16,0,0,4\n0,16,8,16,6,7,16,0,0,13,11,5,0,0,0,0,0,8,13,0,0,0,5,0,0,16,16,6,5,5,0,0,11,0,0,0,0,10,14,0,0,0,0,0,0,16,4,0,0,13,9,0,0,12,16,1,0,0,7,15,16,9,0,0,5\n0,0,5,12,9,16,0,2,0,11,12,0,4,0,0,0,0,11,15,0,0,0,0,0,0,13,9,16,16,16,0,0,0,11,12,0,4,9,10,0,0,12,9,0,0,16,11,5,2,16,16,0,0,15,11,0,0,0,16,10,12,11,0,0,6\n0,0,16,8,9,9,0,0,0,16,12,0,5,14,6,0,0,6,6,0,0,16,14,0,0,0,13,8,8,6,12,0,0,0,0,0,0,14,15,11,12,0,11,0,0,16,8,0,0,0,0,0,11,16,0,8,0,0,16,16,6,2,0,0,9\n1,0,0,0,16,16,3,0,0,0,0,7,16,4,0,0,0,0,16,0,8,16,0,0,0,14,11,0,16,16,0,0,0,11,16,13,5,5,14,0,0,0,0,2,5,16,0,0,0,0,0,2,16,16,0,0,0,3,0,0,16,12,0,4,4\n0,1,16,11,14,16,0,0,3,16,16,1,0,11,10,0,0,14,14,2,0,11,15,0,0,0,16,10,14,16,0,0,0,10,16,0,0,6,11,0,0,13,9,0,0,16,10,0,0,12,12,0,0,11,9,0,0,1,12,12,16,10,4,0,8\n0,0,7,12,13,16,3,0,0,16,11,0,0,13,16,0,0,0,0,0,0,8,12,0,0,0,3,0,16,11,0,0,0,3,0,7,13,0,4,0,0,0,16,7,0,0,0,0,0,16,8,0,0,0,0,0,0,8,7,11,16,15,12,0,2\n0,0,14,10,16,16,0,2,1,12,16,0,0,15,16,0,0,0,0,0,0,13,10,0,0,4,1,6,11,14,0,0,0,0,0,0,3,11,16,0,0,0,0,3,0,15,12,0,0,14,16,0,0,16,14,4,0,0,16,12,15,9,0,0,3\n2,0,2,16,16,0,0,0,0,7,14,16,16,0,0,0,6,16,0,16,16,0,0,0,0,0,0,5,14,0,0,0,1,0,2,9,16,0,0,0,0,0,0,13,7,0,0,0,1,0,0,5,13,0,0,7,0,10,16,9,16,16,16,0,1\n0,9,10,16,16,9,0,0,0,16,8,0,4,10,16,0,0,12,8,0,0,11,13,3,0,3,12,16,14,16,0,2,0,16,14,0,1,16,16,0,0,16,16,2,0,7,14,0,2,15,16,0,0,6,11,0,0,0,8,16,15,10,0,0,8\n0,0,10,16,15,10,1,0,0,15,16,3,0,16,16,0,0,14,0,0,3,0,16,0,0,14,0,1,0,0,9,0,0,15,0,0,4,4,16,0,0,10,0,5,0,0,13,0,0,13,7,0,0,15,16,0,0,0,8,9,13,4,0,0,0\n2,3,12,9,15,16,0,0,0,13,16,0,0,0,3,1,0,16,16,0,0,0,0,0,0,14,11,10,16,12,0,0,0,7,16,0,0,3,16,0,0,16,14,0,0,11,13,0,0,16,16,0,0,11,16,0,0,0,6,16,15,16,0,0,6\n0,0,3,0,0,0,0,0,0,0,0,16,11,16,16,0,0,0,16,8,0,1,11,10,0,0,13,16,0,0,15,11,0,0,0,15,10,16,15,0,0,0,10,16,0,0,13,16,0,0,6,16,0,0,12,12,0,3,16,16,0,0,10,11,8\n0,0,0,0,16,7,0,0,0,0,0,8,16,14,0,1,0,2,7,0,16,16,0,0,0,8,0,0,14,16,0,0,0,16,13,15,15,9,16,0,0,0,0,0,9,16,0,0,0,0,0,0,9,16,1,0,0,0,0,0,15,16,3,0,4\n0,0,0,0,0,0,0,0,0,16,16,16,16,0,0,0,8,8,0,2,15,8,0,0,0,0,0,0,5,8,0,0,7,0,12,14,6,0,2,0,0,0,0,0,12,11,0,0,0,0,0,0,15,14,0,4,16,15,0,0,16,8,0,0,3\n1,0,0,16,12,16,16,3,0,0,15,6,0,0,6,7,0,0,0,0,0,0,16,16,3,0,0,0,16,15,11,0,0,0,0,1,0,0,16,6,0,0,0,0,3,0,16,6,0,0,9,10,0,3,16,9,0,0,7,13,13,16,12,0,3\n0,0,0,0,16,16,0,0,0,7,0,13,16,5,0,0,0,0,16,0,12,16,0,0,0,9,8,0,16,15,0,0,0,16,14,14,9,7,8,0,0,7,0,0,5,15,0,0,0,0,0,0,6,9,0,0,0,0,2,0,8,15,3,0,4\n0,0,9,16,11,14,5,0,0,11,10,0,0,16,13,0,0,15,0,0,1,1,13,0,0,3,0,8,0,0,11,7,0,16,0,0,0,0,16,0,1,12,0,9,0,0,5,0,0,11,7,0,0,8,16,0,0,0,4,6,16,10,0,0,0\n0,16,16,15,16,0,0,0,16,16,0,0,16,9,0,0,0,0,0,0,15,15,0,0,0,0,0,12,16,0,4,0,0,0,16,11,0,1,0,0,0,15,16,0,0,2,0,0,11,16,0,0,0,0,0,0,15,16,14,11,16,16,0,0,2\n0,0,13,10,5,16,0,0,2,16,9,0,3,15,5,5,0,11,11,4,0,11,4,0,0,0,16,16,10,16,0,0,0,16,15,0,0,9,15,0,0,4,16,0,0,10,13,0,0,10,16,0,0,9,12,0,0,0,13,16,10,10,0,0,8\n0,15,9,15,16,7,13,0,0,0,0,0,0,11,7,0,0,2,0,6,16,14,0,0,0,0,0,0,9,16,0,0,0,3,0,9,11,0,0,7,0,0,0,16,16,0,0,0,0,0,16,16,0,0,0,0,0,0,16,7,0,0,0,0,7\n0,3,11,7,10,11,9,0,0,15,16,5,0,0,0,0,0,14,13,0,0,0,0,0,0,16,14,16,12,16,0,0,0,0,0,0,1,15,8,0,0,0,0,0,0,8,8,0,0,5,16,0,7,12,15,0,0,0,9,14,7,16,0,4,5\n0,0,4,13,9,11,0,0,4,7,12,0,0,13,16,0,0,16,13,0,0,10,16,0,7,0,11,13,16,16,16,0,0,0,4,0,2,11,14,0,0,0,0,1,1,14,11,0,4,1,0,0,16,5,0,0,2,0,16,16,10,0,3,0,9\n0,0,12,16,14,12,0,0,0,12,3,0,0,0,1,2,0,6,11,3,0,0,0,0,0,16,15,16,10,15,0,0,0,5,16,0,0,6,10,0,0,16,12,0,1,12,12,6,0,16,16,0,0,11,16,0,0,0,16,12,8,8,0,0,6\n0,5,5,13,16,16,0,0,0,11,8,0,0,16,6,0,0,0,0,0,0,16,9,0,0,0,1,0,5,14,0,0,0,0,0,16,15,0,0,6,0,0,16,10,0,0,0,0,2,14,4,0,0,0,0,0,0,7,16,10,16,16,16,0,2\n1,10,16,16,16,16,16,0,0,16,15,4,0,0,0,0,0,4,13,0,0,0,0,0,0,15,11,12,7,15,0,0,0,0,0,0,0,8,16,0,0,11,0,0,0,13,16,0,0,10,6,0,6,13,5,3,0,0,16,5,12,4,0,2,5\n0,0,6,7,16,10,0,0,0,10,16,0,0,15,6,0,0,12,0,0,0,0,16,8,3,16,0,0,0,0,9,1,0,16,0,0,0,0,5,0,4,16,0,0,0,0,16,0,0,16,16,0,2,7,15,0,0,0,16,14,4,16,0,0,0\n0,0,11,16,7,11,0,0,0,16,5,0,0,0,0,0,2,4,15,0,0,0,0,0,0,16,5,16,16,12,0,0,0,4,11,0,0,16,13,0,0,16,16,0,0,16,16,0,0,16,9,0,6,16,16,0,0,0,16,16,16,16,0,2,6\n0,0,0,16,16,4,16,0,0,0,16,8,0,4,16,8,0,0,9,10,0,0,16,16,0,0,0,13,11,8,15,16,0,0,4,0,3,0,16,9,4,0,0,0,0,0,16,16,0,0,0,0,0,10,14,0,1,0,0,16,16,16,0,0,9\n0,0,2,11,16,5,0,0,0,4,4,14,12,0,6,4,0,11,3,16,12,0,0,0,0,2,0,16,12,0,0,8,3,0,0,14,10,4,0,0,0,0,0,13,10,0,0,0,0,0,0,9,14,0,0,0,0,15,15,16,8,13,12,0,1\n0,0,0,3,0,0,0,0,0,0,0,15,3,0,0,0,0,0,15,12,16,0,0,0,0,6,0,16,15,0,0,0,16,0,0,16,16,0,0,0,12,10,16,15,16,13,0,4,0,0,2,16,16,0,0,0,0,0,0,5,11,0,0,0,4\n0,0,10,15,16,9,0,4,3,12,13,0,0,14,9,0,3,0,0,0,0,11,13,0,0,0,0,0,12,16,0,0,0,2,0,14,13,0,0,0,0,0,16,7,0,0,5,0,0,11,6,1,0,0,0,0,0,14,16,16,16,16,16,0,2\n3,0,0,0,0,0,0,0,0,16,12,16,14,0,0,0,16,15,0,0,16,13,0,0,6,7,0,0,7,13,0,0,0,16,16,13,13,16,0,0,0,0,0,0,10,16,1,0,0,7,0,0,16,9,0,2,0,0,0,16,9,0,1,0,9\n0,0,7,6,14,16,2,1,0,16,13,0,0,15,10,0,0,14,6,0,0,16,6,0,0,0,8,6,10,16,0,0,0,16,16,1,0,11,9,0,0,3,16,0,0,7,12,0,0,16,16,0,0,16,8,0,0,5,10,16,16,16,0,0,8\n0,0,16,6,16,8,2,0,0,9,16,3,0,0,1,0,0,11,8,0,0,0,0,0,0,16,16,16,15,15,0,0,0,16,16,0,0,12,9,2,0,16,4,0,0,10,10,0,0,15,10,0,0,11,10,0,0,0,16,11,11,16,0,0,6\n0,0,0,4,10,0,0,0,0,4,9,11,16,0,9,0,0,16,0,16,16,0,0,0,0,0,0,16,16,0,0,0,0,0,0,12,11,6,0,0,0,0,0,14,12,0,0,3,0,0,1,13,3,0,0,0,0,16,8,14,14,8,16,0,1\n0,0,0,7,16,0,1,0,0,7,8,11,9,0,1,0,9,8,0,16,11,0,0,0,0,0,0,16,7,0,0,0,0,0,0,16,10,0,0,0,0,0,0,3,12,0,0,0,0,0,10,11,16,6,0,1,0,8,12,8,16,8,15,0,1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Same rows and epochs, with and without decay: lam 0 test loss 1.703 accuracy 66.7 percent; lam 0.01 test loss 1.534 accuracy 66.7 percent."
+    },
+    {
+     "test": 1,
+     "why": "Same rows and epochs, with and without decay: lam 0 test loss 1.329 accuracy 76.0 percent; lam 0.005 test loss 1.245 accuracy 76.0 percent."
+    },
+    {
+     "test": 2,
+     "why": "Same rows and epochs, with and without decay: lam 0 test loss 1.117 accuracy 70.0 percent; lam 0.02 test loss 1.347 accuracy 66.7 percent."
+    }
+   ],
+   "hints": {
+    "idea": "This is the setting of the video (its PyTorch run: test loss 0.403 without, 0.350 with weight decay), done by hand on our small digits.",
+    "approach": "Write train(X, Y, epochs, lr, lam) with the decay in the W update and a cross-entropy function; call train for 0 and lam.",
+    "outline": "Read CSV; split; for L in [0, lam]: W, b = train(...); loss = ce(test); acc = mean(argmax == y) * 100; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read digits.csv, scale by 16, one-hot Y.",
+     "Split at n_train.",
+     "Train twice from zeros, adding 2 * lam * W to the W gradient.",
+     "Cross-entropy and accuracy on the test rows.",
+     "Print both lines."
+    ],
+    "why": "Without decay a softmax layer on a few rows grows its weights to be very sure, and wrong answers then cost a lot of loss. Decay keeps it less sure, which often lowers the test loss even when accuracy barely moves. Time O(epochs n 640)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\ndef softmax(Z):\n    Z = Z - Z.max(axis=1, keepdims=True)\n    E = np.exp(Z)\n    return E / E.sum(axis=1, keepdims=True)\n\n\ndef ce(X, Y, W, b):\n    P = softmax(X @ W + b)\n    return -np.mean(np.log(np.clip((P * Y).sum(axis=1), 1e-12, 1)))\n\n\ndef train(X, Y, epochs, lr, lam):\n    W = np.zeros((64, 10))\n    b = np.zeros(10)\n    for _ in range(epochs):\n        dZ = (softmax(X @ W + b) - Y) / len(X)\n        W -= lr * (X.T @ dZ + 2 * lam * W)\n        b -= lr * dZ.sum(axis=0)\n    return W, b\n\ndf = pd.read_csv(\"digits.csv\")\nX = df[[f\"p{k}\" for k in range(64)]].to_numpy() / 16\ny = df[\"digit\"].to_numpy()\nY = np.eye(10)[y]\nn_train, epochs, lr, lam = input().split()\nn_train, epochs, lr, lam = int(n_train), int(epochs), float(lr), float(lam)\nfor L in [0.0, lam]:\n    W, b = train(X[:n_train], Y[:n_train], epochs, lr, L)\n    loss = ce(X[n_train:], Y[n_train:], W, b)\n    acc = 100 * np.mean((X[n_train:] @ W + b).argmax(axis=1) == y[n_train:])\n    print(f\"lam {L:g} test loss {loss:.3f} accuracy {acc:.1f} percent\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\ndef softmax(Z):\n    Z = Z - Z.max(axis=1, keepdims=True)\n    E = np.exp(Z)\n    return E / E.sum(axis=1, keepdims=True)\n\n\ndef ce(X, Y, W, b):\n    P = softmax(X @ W + b)\n    return -np.mean(np.log(np.clip((P * Y).sum(axis=1), 1e-12, 1)))\n\n\ndef train(X, Y, epochs, lr, lam):\n    W = np.zeros((64, 10))\n    b = np.zeros(10)\n    for _ in range(epochs):\n        dZ = (softmax(X @ W + b) - Y) / len(X)\n        W -= lr * (X.T @ dZ)\n        b -= lr * dZ.sum(axis=0)\n    return W, b\n\ndf = pd.read_csv(\"digits.csv\")\nX = df[[f\"p{k}\" for k in range(64)]].to_numpy() / 16\ny = df[\"digit\"].to_numpy()\nY = np.eye(10)[y]\nn_train, epochs, lr, lam = input().split()\nn_train, epochs, lr, lam = int(n_train), int(epochs), float(lr), float(lam)\n# train with lam 0 and with lam (the decay goes into the W update), then test\nfor L in [0.0, lam]:\n    W, b = train(X[:n_train], Y[:n_train], epochs, lr, L)\n    loss = ce(X[n_train:], Y[n_train:], W, b)\n    acc = 100 * np.mean((X[n_train:] @ W + b).argmax(axis=1) == y[n_train:])\n    print(f\"lam {L:g} test loss {loss:.3f} accuracy {acc:.1f} percent\")\n"
+   },
+   "mistake": {
+    "text": "Adding the decay to the b update too, or forgetting it in W.",
+    "why": "The decay term 2 * lam * W goes into the W update only."
+   }
+  },
+  {
+   "id": "dl-8-3-q11",
+   "display": "Assignment 8.3",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Choose lam on digits, then test once",
+   "prompt": "digits.csv has p0 to p63 and digit. The first input line is n_train n_val epochs lr; the second line is lam values.\nPixels / 16. Rows: the first n_train train, the next n_val validate, the rest test. For each lam train the softmax layer of 8.3.10 (zeros, decay on W) and print lam <lam> val loss <v> (cross-entropy, 3 decimals). Then print choose lam <lam> test loss <t>: the lam with the lowest validation loss and the test loss of that same trained model (3 decimals).",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.001,
+   "files": {
+    "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n4,14,11,10,13,8,15,0,0,0,0,0,0,7,13,0,0,0,0,0,16,10,0,0,0,1,2,0,16,7,0,0,0,0,0,16,5,0,0,0,0,0,0,10,16,0,0,0,0,0,16,16,0,0,0,6,0,0,8,10,0,0,0,0,7\n7,8,2,0,0,0,0,0,9,16,4,0,0,1,0,0,16,16,10,13,6,0,0,0,0,0,0,0,16,16,0,0,0,0,0,0,16,12,0,0,16,10,0,0,16,11,0,0,0,13,16,8,14,0,0,0,0,0,0,0,0,1,0,0,5\n0,3,16,16,16,16,0,0,0,10,7,0,0,15,12,0,0,0,1,0,0,16,15,0,0,4,1,13,14,10,3,0,0,0,0,0,0,5,16,0,0,0,0,0,3,8,13,0,0,11,16,0,4,13,14,3,0,0,12,16,16,16,0,0,3\n0,8,5,9,14,15,0,0,0,13,10,0,0,9,7,0,0,14,0,0,3,0,7,0,0,6,0,0,0,0,10,0,0,13,0,0,0,0,5,0,0,7,0,0,0,0,16,0,0,11,16,0,0,14,15,0,0,0,16,11,4,15,0,0,0\n0,0,16,13,16,16,0,0,3,11,12,3,0,0,0,0,0,4,14,0,0,0,0,0,1,16,12,16,16,9,0,0,0,5,10,0,0,14,6,0,0,16,7,0,0,9,11,3,0,9,8,0,6,15,7,0,0,0,16,16,16,12,0,0,6\n0,0,0,0,0,0,0,0,1,0,4,5,12,7,16,0,3,0,15,12,0,0,7,6,0,0,16,0,0,2,0,7,0,0,14,0,4,0,0,9,2,0,6,0,1,0,0,4,0,0,15,0,0,0,0,11,0,0,4,12,0,0,9,14,0\n0,16,11,12,5,9,16,0,6,0,0,0,0,11,11,2,0,0,0,0,12,12,0,0,0,0,0,0,13,16,0,0,0,0,4,16,16,0,0,0,0,0,0,12,14,0,0,0,0,0,15,16,0,0,1,0,0,0,15,12,0,0,0,0,7\n0,0,9,13,14,16,0,0,0,10,13,0,0,0,4,0,0,14,11,3,0,0,0,0,3,13,13,16,12,10,0,0,0,15,11,0,0,16,16,0,0,16,16,0,0,10,12,4,0,14,16,0,9,5,12,0,0,0,16,9,8,12,0,0,6\n0,0,6,16,15,15,0,0,6,16,16,0,0,11,10,0,0,0,0,0,0,15,16,0,0,0,0,0,16,14,0,0,0,0,0,12,14,0,0,0,1,0,16,6,0,0,0,0,0,11,15,0,0,0,0,0,0,10,16,16,10,10,9,0,2\n0,0,0,0,0,0,0,0,0,0,5,11,4,0,0,0,5,11,16,5,0,0,0,0,16,0,8,13,4,0,0,0,0,0,13,8,2,0,0,0,0,0,11,6,0,4,0,0,0,4,5,16,0,0,0,0,0,5,12,11,8,0,8,0,1\n0,0,0,2,15,16,0,0,0,0,0,9,16,5,0,0,0,0,13,0,12,15,0,0,0,5,7,0,16,14,0,0,0,10,16,4,6,12,14,0,0,10,1,0,8,9,0,0,0,0,0,0,16,10,0,0,0,0,0,0,16,6,0,0,4\n4,16,10,10,16,8,16,0,0,10,12,7,0,0,0,0,1,15,11,8,0,0,3,0,0,11,12,12,16,14,0,0,7,0,0,0,0,14,8,0,0,0,0,0,2,16,16,0,0,14,16,0,0,11,7,1,0,0,15,16,15,16,0,0,5\n0,0,0,0,0,0,0,0,0,15,11,16,16,0,0,0,16,13,0,2,15,12,0,2,8,9,0,0,7,4,0,0,0,11,16,8,9,0,0,0,16,16,0,4,9,11,0,0,8,12,1,0,15,6,0,0,7,13,0,0,9,9,0,4,8\n0,7,9,7,7,16,14,0,0,14,11,4,0,0,3,0,4,16,6,0,0,0,0,0,0,16,10,13,14,16,3,0,0,0,0,0,2,14,11,0,0,4,0,0,0,16,8,0,0,4,13,0,7,16,16,0,0,0,16,3,16,13,0,0,5\n16,9,0,0,15,16,0,0,0,0,0,0,16,16,0,0,7,0,16,16,16,0,0,0,0,0,0,0,10,16,0,0,0,2,0,0,4,16,1,0,4,15,0,5,16,13,6,0,0,16,15,16,16,0,0,0,0,0,0,0,3,0,0,0,3\n0,0,0,16,16,11,9,0,0,4,16,7,4,8,12,9,0,0,14,13,3,0,9,16,0,0,0,11,16,16,16,0,0,0,16,16,0,0,16,12,0,0,16,16,0,0,16,15,0,0,16,16,0,0,16,16,0,0,7,4,10,11,16,0,8\n0,0,16,10,16,11,5,0,0,13,12,0,0,11,16,1,0,12,0,0,0,0,15,0,0,15,0,10,0,0,8,0,0,9,0,0,0,0,10,0,0,11,0,0,0,0,16,0,0,16,6,2,0,6,16,0,0,0,12,16,15,15,0,0,0\n2,0,5,13,6,16,0,0,0,15,16,0,0,0,3,0,0,16,9,0,0,0,2,4,0,12,12,10,16,7,0,3,0,5,14,0,0,4,13,0,0,10,13,0,0,16,10,6,0,16,16,0,0,5,15,0,1,0,16,16,11,16,0,0,6\n0,13,7,16,6,11,16,0,0,0,0,0,0,5,14,0,0,0,0,5,12,7,0,0,0,0,0,0,15,14,0,0,0,0,0,6,6,0,0,7,1,4,0,16,5,0,0,0,0,0,15,15,0,0,0,0,3,0,6,15,0,0,0,4,7\n0,0,14,11,14,16,0,0,0,13,16,0,0,16,8,0,0,4,8,3,0,7,15,0,5,0,9,15,14,16,16,0,4,0,0,0,0,8,12,0,0,0,4,0,0,16,15,0,0,0,0,0,7,9,0,0,0,2,10,16,16,0,0,0,9\n0,0,0,0,0,0,0,0,0,0,0,12,16,3,13,1,0,0,6,10,0,0,14,13,0,0,16,0,0,0,0,13,0,1,5,0,7,0,0,12,0,0,16,0,0,0,0,16,0,0,11,0,4,0,0,11,0,0,16,16,0,0,9,13,0\n0,0,11,16,16,9,0,0,0,16,16,2,4,16,16,0,0,14,16,0,0,16,15,0,0,0,16,16,11,15,16,0,0,0,0,3,0,16,13,8,10,0,0,0,0,6,15,0,0,0,0,0,9,8,0,12,0,0,16,11,7,0,0,0,9\n0,16,9,7,13,7,9,0,0,0,0,0,0,11,16,0,0,0,0,0,7,16,0,0,0,0,0,0,16,7,3,0,0,0,0,13,8,0,0,0,0,0,0,16,16,0,9,0,0,0,16,10,0,0,0,0,0,4,11,11,0,0,0,0,7\n0,0,5,13,16,13,0,0,0,12,8,0,0,14,10,0,0,5,16,0,0,11,16,0,1,0,16,7,11,12,14,0,0,0,0,0,0,10,9,0,0,0,0,0,1,12,8,0,8,0,4,0,7,15,0,0,0,0,16,12,6,4,0,0,9\n0,11,16,13,12,14,0,0,0,14,16,0,0,15,16,2,0,7,16,0,0,16,16,0,0,2,16,16,14,14,0,0,0,16,8,0,0,10,14,0,3,15,16,0,0,16,10,0,0,7,9,0,0,8,16,0,0,0,14,10,14,16,0,0,8\n0,0,10,12,7,12,0,0,0,9,6,0,0,0,0,0,0,11,16,2,2,0,0,0,0,15,6,15,15,15,0,0,0,13,12,0,0,6,16,0,0,12,16,0,0,10,10,7,0,16,9,2,0,11,8,0,0,0,6,16,10,16,0,0,6\n0,0,6,16,11,12,0,0,0,8,16,0,0,16,14,0,0,3,16,0,0,14,16,0,9,0,16,16,6,16,13,0,0,0,0,0,0,16,16,0,0,0,0,10,4,5,15,0,0,0,0,2,11,11,0,0,0,0,16,11,16,0,0,0,9\n1,0,0,13,15,0,0,0,0,3,8,12,16,0,0,0,0,13,0,15,15,0,0,0,0,0,0,16,13,0,0,2,2,0,0,6,10,4,0,0,0,0,0,16,16,0,0,0,0,0,0,6,12,0,0,0,0,16,14,16,8,16,16,0,1\n0,0,0,3,0,0,0,0,0,4,5,16,12,16,16,9,0,0,4,16,0,0,0,0,0,0,16,12,0,0,2,4,0,0,16,12,16,14,16,0,4,4,0,0,0,0,6,14,0,0,5,0,0,0,8,16,0,0,10,9,0,0,8,16,5\n0,0,0,0,11,16,0,0,0,10,0,5,14,7,4,0,0,0,13,0,12,9,0,0,0,16,0,0,15,15,2,0,0,9,15,16,10,14,10,0,0,0,0,0,15,12,0,0,0,0,0,0,13,3,0,0,0,0,0,0,8,13,0,0,4\n0,2,16,16,16,16,0,0,0,13,14,0,0,16,16,0,0,16,16,0,0,16,16,0,0,0,16,16,16,16,0,2,0,16,10,0,0,16,16,0,0,16,16,0,0,16,10,0,0,15,16,0,0,16,15,0,0,2,15,10,16,12,0,0,8\n0,0,12,16,16,16,0,0,0,14,11,0,0,0,0,0,0,13,16,0,0,0,1,0,0,16,10,16,13,7,0,0,0,12,16,0,0,16,8,0,0,16,12,0,0,12,12,4,0,16,6,0,0,12,11,0,0,0,14,9,16,10,2,0,6\n0,0,0,5,5,0,0,0,0,3,7,6,14,0,0,0,0,14,0,15,16,0,0,0,16,0,0,15,6,0,0,0,15,8,7,16,13,13,0,0,0,0,0,7,12,0,0,0,0,0,0,11,10,0,0,0,0,0,0,14,8,4,0,0,4\n0,0,0,3,8,9,0,0,0,0,0,5,16,16,0,0,0,0,11,0,13,16,0,3,0,13,0,0,7,7,0,0,0,16,10,7,16,15,16,2,0,0,0,0,15,15,0,0,0,0,0,0,8,9,0,4,0,4,2,2,16,11,0,0,4\n0,16,9,6,5,8,16,0,0,0,0,0,0,8,5,5,0,0,0,0,4,9,0,0,0,0,0,0,16,9,0,0,0,1,0,16,12,0,0,0,0,0,0,16,16,2,8,0,0,0,7,4,0,0,0,0,0,0,8,7,0,0,0,0,7\n0,1,12,14,11,10,0,3,1,16,8,0,0,6,16,0,0,3,0,0,2,12,16,0,0,0,0,0,12,16,0,0,0,0,0,13,7,0,1,0,4,0,15,12,0,0,1,0,0,9,16,0,0,0,0,0,0,12,11,14,11,16,11,0,2\n0,0,0,0,4,10,0,0,0,0,3,3,14,16,0,0,0,0,14,1,14,16,0,0,0,1,0,0,13,16,0,0,0,0,3,0,8,5,6,0,0,0,0,0,14,15,0,2,0,0,0,0,15,8,0,0,0,0,16,14,9,4,7,14,1\n0,1,5,13,10,16,0,0,0,11,16,0,0,16,6,0,0,0,0,0,0,15,12,0,0,5,0,15,16,11,3,0,0,0,0,0,0,6,12,2,0,3,0,0,0,9,9,0,0,9,16,0,8,16,5,0,0,0,9,16,16,16,0,8,3\n0,1,0,0,0,0,0,2,0,16,6,14,9,0,0,0,14,10,0,0,8,6,0,2,16,11,0,0,7,16,0,4,0,11,15,12,14,6,0,0,0,0,0,0,12,10,8,0,3,11,0,0,14,16,0,0,0,0,0,8,16,0,10,0,9\n1,0,3,0,0,0,1,0,0,3,0,5,9,16,9,0,0,0,14,8,0,0,12,13,2,1,0,0,0,0,9,8,0,0,0,0,5,16,11,0,0,0,0,0,0,0,9,8,0,3,0,0,0,0,10,13,0,0,9,11,0,0,16,9,3\n0,0,6,16,13,14,0,0,9,8,11,0,0,10,16,0,3,0,0,0,0,16,12,0,0,0,0,0,16,11,0,0,0,0,0,14,10,0,0,0,0,0,16,16,0,0,5,0,0,16,7,0,0,0,0,1,0,16,16,12,12,10,13,0,2\n0,0,15,11,16,9,0,0,3,9,10,1,0,16,16,0,0,0,0,0,2,9,10,0,0,0,0,0,9,10,0,0,0,0,0,14,13,0,0,8,0,3,16,9,0,0,0,0,0,8,6,0,0,2,2,0,0,14,16,16,7,15,10,0,2\n0,0,0,0,0,0,0,0,0,7,4,16,16,0,0,0,15,8,0,4,4,8,3,0,16,13,0,0,16,16,0,1,0,16,11,12,11,0,0,0,10,16,0,0,16,16,0,0,6,16,4,0,16,11,0,0,11,16,0,0,16,12,0,0,8\n0,2,13,9,9,13,3,0,0,10,8,0,0,9,9,0,0,0,4,0,0,14,16,0,0,0,0,9,16,10,0,0,0,0,0,0,0,16,4,0,0,0,0,0,0,16,16,0,0,16,8,0,0,15,10,0,0,3,6,4,8,7,1,0,3\n0,3,6,14,13,16,0,0,0,12,9,0,0,16,15,0,0,0,0,0,0,6,8,0,0,0,0,0,15,9,0,0,0,0,0,12,15,0,3,4,0,0,14,8,0,0,0,0,9,16,11,0,0,0,0,0,0,11,16,9,16,10,16,0,2\n4,11,15,16,10,12,16,0,0,11,16,0,0,0,0,0,0,16,16,3,0,4,0,0,0,7,16,15,13,11,0,3,1,0,0,0,0,9,15,0,0,0,0,0,0,16,6,4,0,13,16,0,0,14,8,0,0,3,16,16,14,16,0,0,5\n0,0,9,16,9,13,4,0,0,4,12,0,0,16,8,0,2,16,0,0,0,0,7,0,0,7,0,6,0,0,13,8,0,9,0,0,0,0,16,0,0,7,0,2,0,2,13,0,0,8,16,0,0,3,16,2,0,0,15,6,11,11,0,0,0\n0,0,1,0,0,0,0,0,0,0,5,16,0,4,0,0,0,16,16,13,0,0,0,0,11,0,5,16,0,0,0,4,0,0,9,16,0,0,0,0,0,0,16,15,0,0,0,0,0,0,5,11,0,0,4,0,0,7,15,7,10,0,3,0,1\n0,0,0,0,5,10,0,0,0,0,1,10,15,16,0,4,0,0,16,0,16,14,0,0,0,16,0,0,10,11,0,0,0,9,10,16,16,12,13,4,0,0,0,0,10,16,0,3,0,0,0,0,5,16,0,0,0,0,0,5,5,16,0,0,4\n0,0,0,6,14,3,0,0,0,6,8,10,15,0,0,0,0,10,2,15,16,0,0,0,0,0,0,12,16,0,0,1,1,0,0,16,11,3,3,0,4,0,1,10,16,4,0,2,0,0,0,15,13,0,0,0,4,16,7,13,16,14,13,0,1\n"
+   },
+   "tests": [
+    {
+     "in": "20 15 200 1\n0 0.003 0.01 0.03\n",
+     "out": "lam 0 val loss 1.512\nlam 0.003 val loss 1.321\nlam 0.01 val loss 1.311\nlam 0.03 val loss 1.421\nchoose lam 0.01 test loss 1.098",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n4,14,11,10,13,8,15,0,0,0,0,0,0,7,13,0,0,0,0,0,16,10,0,0,0,1,2,0,16,7,0,0,0,0,0,16,5,0,0,0,0,0,0,10,16,0,0,0,0,0,16,16,0,0,0,6,0,0,8,10,0,0,0,0,7\n7,8,2,0,0,0,0,0,9,16,4,0,0,1,0,0,16,16,10,13,6,0,0,0,0,0,0,0,16,16,0,0,0,0,0,0,16,12,0,0,16,10,0,0,16,11,0,0,0,13,16,8,14,0,0,0,0,0,0,0,0,1,0,0,5\n0,3,16,16,16,16,0,0,0,10,7,0,0,15,12,0,0,0,1,0,0,16,15,0,0,4,1,13,14,10,3,0,0,0,0,0,0,5,16,0,0,0,0,0,3,8,13,0,0,11,16,0,4,13,14,3,0,0,12,16,16,16,0,0,3\n0,8,5,9,14,15,0,0,0,13,10,0,0,9,7,0,0,14,0,0,3,0,7,0,0,6,0,0,0,0,10,0,0,13,0,0,0,0,5,0,0,7,0,0,0,0,16,0,0,11,16,0,0,14,15,0,0,0,16,11,4,15,0,0,0\n0,0,16,13,16,16,0,0,3,11,12,3,0,0,0,0,0,4,14,0,0,0,0,0,1,16,12,16,16,9,0,0,0,5,10,0,0,14,6,0,0,16,7,0,0,9,11,3,0,9,8,0,6,15,7,0,0,0,16,16,16,12,0,0,6\n0,0,0,0,0,0,0,0,1,0,4,5,12,7,16,0,3,0,15,12,0,0,7,6,0,0,16,0,0,2,0,7,0,0,14,0,4,0,0,9,2,0,6,0,1,0,0,4,0,0,15,0,0,0,0,11,0,0,4,12,0,0,9,14,0\n0,16,11,12,5,9,16,0,6,0,0,0,0,11,11,2,0,0,0,0,12,12,0,0,0,0,0,0,13,16,0,0,0,0,4,16,16,0,0,0,0,0,0,12,14,0,0,0,0,0,15,16,0,0,1,0,0,0,15,12,0,0,0,0,7\n0,0,9,13,14,16,0,0,0,10,13,0,0,0,4,0,0,14,11,3,0,0,0,0,3,13,13,16,12,10,0,0,0,15,11,0,0,16,16,0,0,16,16,0,0,10,12,4,0,14,16,0,9,5,12,0,0,0,16,9,8,12,0,0,6\n0,0,6,16,15,15,0,0,6,16,16,0,0,11,10,0,0,0,0,0,0,15,16,0,0,0,0,0,16,14,0,0,0,0,0,12,14,0,0,0,1,0,16,6,0,0,0,0,0,11,15,0,0,0,0,0,0,10,16,16,10,10,9,0,2\n0,0,0,0,0,0,0,0,0,0,5,11,4,0,0,0,5,11,16,5,0,0,0,0,16,0,8,13,4,0,0,0,0,0,13,8,2,0,0,0,0,0,11,6,0,4,0,0,0,4,5,16,0,0,0,0,0,5,12,11,8,0,8,0,1\n0,0,0,2,15,16,0,0,0,0,0,9,16,5,0,0,0,0,13,0,12,15,0,0,0,5,7,0,16,14,0,0,0,10,16,4,6,12,14,0,0,10,1,0,8,9,0,0,0,0,0,0,16,10,0,0,0,0,0,0,16,6,0,0,4\n4,16,10,10,16,8,16,0,0,10,12,7,0,0,0,0,1,15,11,8,0,0,3,0,0,11,12,12,16,14,0,0,7,0,0,0,0,14,8,0,0,0,0,0,2,16,16,0,0,14,16,0,0,11,7,1,0,0,15,16,15,16,0,0,5\n0,0,0,0,0,0,0,0,0,15,11,16,16,0,0,0,16,13,0,2,15,12,0,2,8,9,0,0,7,4,0,0,0,11,16,8,9,0,0,0,16,16,0,4,9,11,0,0,8,12,1,0,15,6,0,0,7,13,0,0,9,9,0,4,8\n0,7,9,7,7,16,14,0,0,14,11,4,0,0,3,0,4,16,6,0,0,0,0,0,0,16,10,13,14,16,3,0,0,0,0,0,2,14,11,0,0,4,0,0,0,16,8,0,0,4,13,0,7,16,16,0,0,0,16,3,16,13,0,0,5\n16,9,0,0,15,16,0,0,0,0,0,0,16,16,0,0,7,0,16,16,16,0,0,0,0,0,0,0,10,16,0,0,0,2,0,0,4,16,1,0,4,15,0,5,16,13,6,0,0,16,15,16,16,0,0,0,0,0,0,0,3,0,0,0,3\n0,0,0,16,16,11,9,0,0,4,16,7,4,8,12,9,0,0,14,13,3,0,9,16,0,0,0,11,16,16,16,0,0,0,16,16,0,0,16,12,0,0,16,16,0,0,16,15,0,0,16,16,0,0,16,16,0,0,7,4,10,11,16,0,8\n0,0,16,10,16,11,5,0,0,13,12,0,0,11,16,1,0,12,0,0,0,0,15,0,0,15,0,10,0,0,8,0,0,9,0,0,0,0,10,0,0,11,0,0,0,0,16,0,0,16,6,2,0,6,16,0,0,0,12,16,15,15,0,0,0\n2,0,5,13,6,16,0,0,0,15,16,0,0,0,3,0,0,16,9,0,0,0,2,4,0,12,12,10,16,7,0,3,0,5,14,0,0,4,13,0,0,10,13,0,0,16,10,6,0,16,16,0,0,5,15,0,1,0,16,16,11,16,0,0,6\n0,13,7,16,6,11,16,0,0,0,0,0,0,5,14,0,0,0,0,5,12,7,0,0,0,0,0,0,15,14,0,0,0,0,0,6,6,0,0,7,1,4,0,16,5,0,0,0,0,0,15,15,0,0,0,0,3,0,6,15,0,0,0,4,7\n0,0,14,11,14,16,0,0,0,13,16,0,0,16,8,0,0,4,8,3,0,7,15,0,5,0,9,15,14,16,16,0,4,0,0,0,0,8,12,0,0,0,4,0,0,16,15,0,0,0,0,0,7,9,0,0,0,2,10,16,16,0,0,0,9\n0,0,0,0,0,0,0,0,0,0,0,12,16,3,13,1,0,0,6,10,0,0,14,13,0,0,16,0,0,0,0,13,0,1,5,0,7,0,0,12,0,0,16,0,0,0,0,16,0,0,11,0,4,0,0,11,0,0,16,16,0,0,9,13,0\n0,0,11,16,16,9,0,0,0,16,16,2,4,16,16,0,0,14,16,0,0,16,15,0,0,0,16,16,11,15,16,0,0,0,0,3,0,16,13,8,10,0,0,0,0,6,15,0,0,0,0,0,9,8,0,12,0,0,16,11,7,0,0,0,9\n0,16,9,7,13,7,9,0,0,0,0,0,0,11,16,0,0,0,0,0,7,16,0,0,0,0,0,0,16,7,3,0,0,0,0,13,8,0,0,0,0,0,0,16,16,0,9,0,0,0,16,10,0,0,0,0,0,4,11,11,0,0,0,0,7\n0,0,5,13,16,13,0,0,0,12,8,0,0,14,10,0,0,5,16,0,0,11,16,0,1,0,16,7,11,12,14,0,0,0,0,0,0,10,9,0,0,0,0,0,1,12,8,0,8,0,4,0,7,15,0,0,0,0,16,12,6,4,0,0,9\n0,11,16,13,12,14,0,0,0,14,16,0,0,15,16,2,0,7,16,0,0,16,16,0,0,2,16,16,14,14,0,0,0,16,8,0,0,10,14,0,3,15,16,0,0,16,10,0,0,7,9,0,0,8,16,0,0,0,14,10,14,16,0,0,8\n0,0,10,12,7,12,0,0,0,9,6,0,0,0,0,0,0,11,16,2,2,0,0,0,0,15,6,15,15,15,0,0,0,13,12,0,0,6,16,0,0,12,16,0,0,10,10,7,0,16,9,2,0,11,8,0,0,0,6,16,10,16,0,0,6\n0,0,6,16,11,12,0,0,0,8,16,0,0,16,14,0,0,3,16,0,0,14,16,0,9,0,16,16,6,16,13,0,0,0,0,0,0,16,16,0,0,0,0,10,4,5,15,0,0,0,0,2,11,11,0,0,0,0,16,11,16,0,0,0,9\n1,0,0,13,15,0,0,0,0,3,8,12,16,0,0,0,0,13,0,15,15,0,0,0,0,0,0,16,13,0,0,2,2,0,0,6,10,4,0,0,0,0,0,16,16,0,0,0,0,0,0,6,12,0,0,0,0,16,14,16,8,16,16,0,1\n0,0,0,3,0,0,0,0,0,4,5,16,12,16,16,9,0,0,4,16,0,0,0,0,0,0,16,12,0,0,2,4,0,0,16,12,16,14,16,0,4,4,0,0,0,0,6,14,0,0,5,0,0,0,8,16,0,0,10,9,0,0,8,16,5\n0,0,0,0,11,16,0,0,0,10,0,5,14,7,4,0,0,0,13,0,12,9,0,0,0,16,0,0,15,15,2,0,0,9,15,16,10,14,10,0,0,0,0,0,15,12,0,0,0,0,0,0,13,3,0,0,0,0,0,0,8,13,0,0,4\n0,2,16,16,16,16,0,0,0,13,14,0,0,16,16,0,0,16,16,0,0,16,16,0,0,0,16,16,16,16,0,2,0,16,10,0,0,16,16,0,0,16,16,0,0,16,10,0,0,15,16,0,0,16,15,0,0,2,15,10,16,12,0,0,8\n0,0,12,16,16,16,0,0,0,14,11,0,0,0,0,0,0,13,16,0,0,0,1,0,0,16,10,16,13,7,0,0,0,12,16,0,0,16,8,0,0,16,12,0,0,12,12,4,0,16,6,0,0,12,11,0,0,0,14,9,16,10,2,0,6\n0,0,0,5,5,0,0,0,0,3,7,6,14,0,0,0,0,14,0,15,16,0,0,0,16,0,0,15,6,0,0,0,15,8,7,16,13,13,0,0,0,0,0,7,12,0,0,0,0,0,0,11,10,0,0,0,0,0,0,14,8,4,0,0,4\n0,0,0,3,8,9,0,0,0,0,0,5,16,16,0,0,0,0,11,0,13,16,0,3,0,13,0,0,7,7,0,0,0,16,10,7,16,15,16,2,0,0,0,0,15,15,0,0,0,0,0,0,8,9,0,4,0,4,2,2,16,11,0,0,4\n0,16,9,6,5,8,16,0,0,0,0,0,0,8,5,5,0,0,0,0,4,9,0,0,0,0,0,0,16,9,0,0,0,1,0,16,12,0,0,0,0,0,0,16,16,2,8,0,0,0,7,4,0,0,0,0,0,0,8,7,0,0,0,0,7\n0,1,12,14,11,10,0,3,1,16,8,0,0,6,16,0,0,3,0,0,2,12,16,0,0,0,0,0,12,16,0,0,0,0,0,13,7,0,1,0,4,0,15,12,0,0,1,0,0,9,16,0,0,0,0,0,0,12,11,14,11,16,11,0,2\n0,0,0,0,4,10,0,0,0,0,3,3,14,16,0,0,0,0,14,1,14,16,0,0,0,1,0,0,13,16,0,0,0,0,3,0,8,5,6,0,0,0,0,0,14,15,0,2,0,0,0,0,15,8,0,0,0,0,16,14,9,4,7,14,1\n0,1,5,13,10,16,0,0,0,11,16,0,0,16,6,0,0,0,0,0,0,15,12,0,0,5,0,15,16,11,3,0,0,0,0,0,0,6,12,2,0,3,0,0,0,9,9,0,0,9,16,0,8,16,5,0,0,0,9,16,16,16,0,8,3\n0,1,0,0,0,0,0,2,0,16,6,14,9,0,0,0,14,10,0,0,8,6,0,2,16,11,0,0,7,16,0,4,0,11,15,12,14,6,0,0,0,0,0,0,12,10,8,0,3,11,0,0,14,16,0,0,0,0,0,8,16,0,10,0,9\n1,0,3,0,0,0,1,0,0,3,0,5,9,16,9,0,0,0,14,8,0,0,12,13,2,1,0,0,0,0,9,8,0,0,0,0,5,16,11,0,0,0,0,0,0,0,9,8,0,3,0,0,0,0,10,13,0,0,9,11,0,0,16,9,3\n0,0,6,16,13,14,0,0,9,8,11,0,0,10,16,0,3,0,0,0,0,16,12,0,0,0,0,0,16,11,0,0,0,0,0,14,10,0,0,0,0,0,16,16,0,0,5,0,0,16,7,0,0,0,0,1,0,16,16,12,12,10,13,0,2\n0,0,15,11,16,9,0,0,3,9,10,1,0,16,16,0,0,0,0,0,2,9,10,0,0,0,0,0,9,10,0,0,0,0,0,14,13,0,0,8,0,3,16,9,0,0,0,0,0,8,6,0,0,2,2,0,0,14,16,16,7,15,10,0,2\n0,0,0,0,0,0,0,0,0,7,4,16,16,0,0,0,15,8,0,4,4,8,3,0,16,13,0,0,16,16,0,1,0,16,11,12,11,0,0,0,10,16,0,0,16,16,0,0,6,16,4,0,16,11,0,0,11,16,0,0,16,12,0,0,8\n0,2,13,9,9,13,3,0,0,10,8,0,0,9,9,0,0,0,4,0,0,14,16,0,0,0,0,9,16,10,0,0,0,0,0,0,0,16,4,0,0,0,0,0,0,16,16,0,0,16,8,0,0,15,10,0,0,3,6,4,8,7,1,0,3\n0,3,6,14,13,16,0,0,0,12,9,0,0,16,15,0,0,0,0,0,0,6,8,0,0,0,0,0,15,9,0,0,0,0,0,12,15,0,3,4,0,0,14,8,0,0,0,0,9,16,11,0,0,0,0,0,0,11,16,9,16,10,16,0,2\n4,11,15,16,10,12,16,0,0,11,16,0,0,0,0,0,0,16,16,3,0,4,0,0,0,7,16,15,13,11,0,3,1,0,0,0,0,9,15,0,0,0,0,0,0,16,6,4,0,13,16,0,0,14,8,0,0,3,16,16,14,16,0,0,5\n0,0,9,16,9,13,4,0,0,4,12,0,0,16,8,0,2,16,0,0,0,0,7,0,0,7,0,6,0,0,13,8,0,9,0,0,0,0,16,0,0,7,0,2,0,2,13,0,0,8,16,0,0,3,16,2,0,0,15,6,11,11,0,0,0\n0,0,1,0,0,0,0,0,0,0,5,16,0,4,0,0,0,16,16,13,0,0,0,0,11,0,5,16,0,0,0,4,0,0,9,16,0,0,0,0,0,0,16,15,0,0,0,0,0,0,5,11,0,0,4,0,0,7,15,7,10,0,3,0,1\n0,0,0,0,5,10,0,0,0,0,1,10,15,16,0,4,0,0,16,0,16,14,0,0,0,16,0,0,10,11,0,0,0,9,10,16,16,12,13,4,0,0,0,0,10,16,0,3,0,0,0,0,5,16,0,0,0,0,0,5,5,16,0,0,4\n0,0,0,6,14,3,0,0,0,6,8,10,15,0,0,0,0,10,2,15,16,0,0,0,0,0,0,12,16,0,0,1,1,0,0,16,11,3,3,0,4,0,1,10,16,4,0,2,0,0,0,15,13,0,0,0,4,16,7,13,16,14,13,0,1\n"
+     }
+    },
+    {
+     "in": "25 15 150 1\n0 0.01 0.1\n",
+     "out": "lam 0 val loss 0.437\nlam 0.01 val loss 0.713\nlam 0.1 val loss 1.654\nchoose lam 0 test loss 0.965",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,15,11,14,16,0,0,0,13,6,0,0,16,13,0,0,0,0,0,0,11,12,0,0,1,0,16,16,14,0,0,0,0,0,0,0,7,13,0,0,0,0,0,0,9,16,0,0,16,15,0,0,13,12,4,0,0,11,16,16,16,0,7,3\n4,0,8,16,13,16,4,0,0,11,16,0,0,16,13,0,0,11,0,0,0,0,9,0,0,6,0,9,0,0,16,0,0,10,0,0,0,0,8,0,0,10,0,0,0,0,6,0,0,10,8,0,0,7,15,0,0,2,16,7,8,13,0,0,0\n0,0,0,0,16,6,0,0,0,3,0,14,16,15,0,0,4,2,16,0,8,12,0,0,0,0,0,0,14,16,0,0,0,0,0,0,16,14,0,0,0,0,0,0,4,13,0,0,0,0,0,1,15,11,9,0,0,0,16,9,16,16,14,8,1\n0,16,14,10,16,0,0,0,16,16,0,8,8,14,1,0,4,16,1,0,10,14,4,0,0,13,12,9,14,0,0,0,16,16,0,3,16,16,0,0,4,11,0,0,16,8,0,0,16,15,0,2,10,11,0,0,6,10,16,16,16,0,0,0,8\n0,0,5,6,9,16,0,3,0,10,10,0,0,7,14,0,0,4,1,0,0,14,12,0,0,3,0,14,16,7,0,0,0,0,4,0,0,16,16,0,0,0,0,0,0,6,16,0,0,6,15,0,2,16,9,2,0,0,16,16,13,16,0,2,3\n10,10,9,12,15,16,0,0,16,16,0,0,0,0,0,0,16,16,2,0,0,6,0,0,16,16,11,11,9,0,0,0,2,0,0,1,8,16,0,1,0,0,0,0,16,9,0,0,11,16,0,3,16,16,0,0,0,16,7,13,11,0,0,0,5\n0,9,11,8,10,5,16,0,0,0,1,0,0,14,5,0,0,0,0,0,8,10,0,0,0,0,0,0,16,11,0,0,0,0,0,14,12,0,0,0,0,0,0,16,16,0,6,0,0,0,16,14,0,0,0,2,0,0,8,13,0,0,0,0,7\n0,0,0,0,8,11,0,0,0,0,0,16,7,13,1,0,0,0,7,0,12,14,0,0,0,16,0,0,13,12,0,0,0,13,7,16,16,12,16,0,0,0,0,0,15,16,0,0,0,0,0,0,7,12,0,3,0,0,0,2,10,15,11,0,4\n0,0,16,12,16,16,0,0,0,16,16,0,0,15,10,3,0,2,0,0,0,15,10,0,0,0,0,0,14,13,0,0,0,0,0,10,16,0,0,0,0,0,16,3,0,0,0,0,1,16,16,0,0,0,0,0,0,11,16,12,14,16,14,0,2\n0,0,16,9,5,0,0,0,9,6,13,10,0,0,0,0,12,0,11,10,0,0,0,0,0,0,11,15,0,0,0,0,0,0,14,16,0,0,0,0,0,0,14,8,0,0,0,0,0,0,5,5,2,0,0,0,10,9,8,16,4,15,0,0,1\n0,0,10,16,7,16,0,0,0,16,8,0,0,16,16,0,0,15,9,0,0,16,16,0,7,0,15,8,6,12,10,0,0,0,0,0,0,6,16,0,0,0,0,1,5,11,16,0,0,0,0,0,10,16,3,3,0,0,10,16,15,0,0,0,9\n0,11,16,11,15,7,16,0,0,14,16,2,0,0,4,0,0,16,16,2,0,0,9,0,0,16,16,16,16,6,0,0,3,0,0,0,0,7,16,0,0,0,0,0,0,13,4,0,0,15,15,0,0,16,13,0,0,0,14,16,11,14,0,0,5\n0,0,6,15,15,13,0,0,3,6,16,0,0,14,15,0,0,0,0,3,0,16,9,0,0,0,0,0,15,16,0,0,0,0,0,16,16,0,2,0,0,0,13,12,0,0,4,0,0,13,16,0,0,0,0,3,0,10,16,16,12,11,16,0,2\n0,0,0,3,0,0,0,0,0,0,0,0,0,14,10,0,2,0,0,0,13,15,16,0,0,0,0,14,0,16,8,0,0,0,15,0,0,9,7,3,0,0,16,10,10,10,14,8,0,0,0,0,0,8,16,1,0,0,0,1,0,6,15,0,4\n0,0,9,4,9,16,0,0,0,13,13,0,4,0,0,0,0,14,13,0,0,0,0,3,1,13,8,16,15,9,0,0,0,12,10,0,0,9,16,0,0,14,15,0,0,16,10,4,0,9,6,0,0,5,16,0,0,0,16,16,16,16,0,0,6\n0,0,0,0,13,5,4,0,0,0,0,7,7,13,0,0,0,0,16,0,11,16,0,0,0,16,0,0,14,7,0,0,0,10,16,15,12,16,13,0,0,0,0,0,5,16,0,0,0,0,0,0,10,13,0,0,0,0,0,8,12,8,11,0,4\n0,0,0,1,0,0,0,0,7,15,9,16,15,0,0,0,16,8,0,0,13,16,0,1,0,0,0,0,14,16,0,0,0,0,0,8,13,2,0,0,0,0,6,13,0,4,1,0,0,16,15,0,1,3,0,0,10,11,0,0,0,0,0,0,2\n0,0,12,16,9,12,0,0,2,16,9,0,0,0,0,0,0,16,16,4,0,2,0,0,0,12,16,16,14,9,0,0,0,6,9,0,0,8,16,0,0,12,16,0,0,12,9,5,0,16,13,0,0,11,16,0,0,0,10,13,16,8,0,0,6\n0,0,16,16,12,8,0,0,0,16,7,2,1,15,9,5,0,16,16,0,0,16,9,0,0,0,13,6,16,9,0,2,0,13,16,0,0,14,15,0,1,7,16,0,4,8,11,0,0,8,16,0,0,8,12,0,0,0,12,16,10,16,0,0,8\n0,0,0,16,16,0,0,0,0,10,16,16,15,0,0,0,0,16,0,13,16,0,0,0,0,0,0,16,9,0,0,1,0,0,0,6,4,0,0,0,0,4,1,16,14,0,0,0,0,0,0,16,16,0,0,0,0,16,4,16,8,8,16,0,1\n0,8,6,9,6,10,16,0,0,13,7,3,0,0,0,0,0,16,13,0,4,0,0,0,1,14,16,12,13,16,0,0,11,0,0,0,0,13,16,0,0,0,0,0,0,13,11,4,0,11,9,0,0,10,16,0,0,0,11,16,11,16,0,0,5\n0,0,16,7,6,8,0,0,0,16,14,0,0,0,0,0,0,16,15,0,0,0,0,0,0,12,4,14,9,5,0,0,0,11,15,0,0,15,16,0,0,16,16,0,0,14,16,3,0,13,5,0,2,9,9,0,0,0,8,16,11,16,0,0,6\n2,1,15,11,16,8,0,0,0,16,4,3,8,6,14,0,0,8,13,0,0,14,7,0,0,0,16,16,16,16,7,0,0,0,0,0,2,16,11,3,3,2,3,0,0,4,11,0,0,0,0,0,16,9,0,1,0,0,16,5,16,0,0,0,9\n0,0,14,16,16,16,0,0,3,10,16,0,1,14,16,7,0,16,15,0,0,5,13,0,0,0,16,10,16,12,0,0,0,9,14,0,0,10,12,0,0,4,12,0,0,14,13,0,0,15,10,0,0,8,10,0,0,0,9,7,16,13,0,0,8\n0,0,8,11,16,13,7,0,0,12,7,0,0,16,13,0,0,0,0,0,1,16,16,0,0,0,0,12,11,7,0,0,0,4,3,0,0,13,16,0,0,0,0,0,0,16,9,0,2,5,14,0,0,16,10,0,0,0,4,5,16,16,0,0,3\n0,0,12,16,15,8,0,0,0,7,16,0,0,15,16,0,0,16,0,0,0,0,7,0,0,9,0,6,0,0,16,6,0,10,0,0,0,0,16,0,0,4,0,5,0,0,13,1,3,12,15,0,0,15,13,0,0,0,6,16,16,5,0,0,0\n0,0,0,0,16,9,0,0,0,8,0,16,8,16,0,1,0,0,6,0,14,16,0,0,0,3,11,0,11,16,0,0,0,15,16,14,10,13,16,0,0,5,0,0,7,16,0,0,0,0,0,0,15,4,0,0,0,0,0,0,8,6,0,0,4\n0,16,11,12,9,10,14,0,0,0,2,0,0,4,4,4,0,0,0,0,4,9,0,4,0,0,0,0,13,10,0,0,0,0,0,15,11,0,0,0,0,0,0,14,16,0,12,0,0,0,16,6,0,0,0,8,0,0,16,8,4,0,0,0,7\n0,16,11,16,9,12,15,3,0,0,0,0,0,6,16,0,0,0,0,0,8,12,0,0,0,0,0,0,12,15,0,0,0,0,0,13,7,3,0,0,2,0,0,16,13,0,0,0,0,2,15,16,0,0,3,0,0,0,15,6,0,0,0,0,7\n0,0,0,12,14,6,16,0,0,0,16,4,0,0,6,6,0,0,0,0,0,0,8,15,0,0,0,0,16,16,8,0,0,0,0,0,0,0,16,13,0,0,0,0,0,0,15,16,0,0,13,9,0,0,10,16,0,0,7,16,15,15,16,0,3\n11,16,10,13,8,14,0,0,7,16,0,0,1,0,0,0,14,6,0,0,0,0,0,0,16,12,16,14,15,0,0,0,0,0,0,0,16,16,0,0,8,0,0,0,16,16,0,0,6,6,0,2,16,14,0,0,0,16,14,7,5,0,5,4,5\n3,0,9,16,13,16,3,0,0,14,16,0,0,8,16,0,0,16,0,0,1,0,15,0,0,12,0,10,0,0,16,5,0,13,0,0,0,0,16,0,0,16,0,1,0,3,6,0,4,16,14,0,0,8,16,0,0,0,14,15,10,10,0,0,0\n0,0,6,9,12,12,0,4,0,8,14,0,0,8,10,0,0,0,0,0,0,11,4,0,0,7,0,16,8,12,0,0,0,0,0,0,0,16,9,0,0,0,0,0,0,6,16,0,0,7,16,0,0,15,6,0,0,0,13,16,13,9,0,0,3\n0,14,8,13,11,16,16,0,0,0,2,0,0,4,11,8,2,0,0,0,16,16,0,0,0,0,0,0,16,16,0,0,0,0,2,12,11,0,0,0,0,0,2,12,16,0,11,0,0,0,11,7,0,0,0,0,0,0,9,7,0,3,0,0,7\n0,0,16,16,0,0,8,15,0,0,9,3,0,0,0,16,0,0,4,0,0,3,0,16,0,0,14,0,0,0,0,13,0,0,16,0,0,0,0,16,0,4,7,13,0,0,4,11,0,0,0,14,12,3,12,0,0,0,0,0,0,0,0,0,0\n1,0,1,9,16,6,0,2,0,0,16,0,16,16,0,0,0,0,0,0,16,12,0,0,0,0,0,0,12,16,7,0,0,0,0,0,10,16,0,0,1,0,0,0,13,3,0,3,0,0,9,11,13,8,5,13,0,0,0,4,0,0,0,0,1\n0,0,15,15,13,16,0,1,6,16,11,0,0,15,10,0,0,0,0,0,0,7,9,0,0,4,0,0,12,13,0,0,0,0,0,16,12,0,0,0,0,0,16,10,0,2,6,0,0,15,14,0,0,0,0,0,0,8,16,16,16,11,14,0,2\n0,0,16,13,8,14,0,0,1,10,13,0,0,13,15,0,0,5,16,0,0,16,11,0,0,0,7,6,4,11,13,0,0,0,0,0,0,8,15,0,0,0,0,7,0,16,7,3,5,0,0,0,14,16,0,0,0,0,9,16,13,0,0,0,9\n0,0,6,16,15,16,0,0,0,16,15,0,0,15,12,0,0,3,10,0,0,12,16,0,3,0,13,16,11,9,9,0,0,3,0,0,0,8,14,3,0,0,0,0,0,7,12,0,0,0,0,0,16,11,0,0,0,0,10,16,15,4,0,0,9\n0,11,16,14,13,15,4,0,0,16,10,0,0,15,16,0,0,16,16,0,4,9,16,0,0,0,11,16,16,10,0,0,0,16,9,0,0,5,9,0,2,8,12,0,4,16,12,0,0,15,16,0,0,15,11,0,0,0,5,9,8,16,0,0,8\n0,11,14,9,16,0,0,0,16,15,0,0,0,0,0,0,16,16,10,1,0,0,2,0,9,9,16,16,8,0,0,0,3,13,0,4,6,16,0,0,16,12,0,0,11,10,0,2,8,14,0,0,15,5,0,0,0,16,16,14,12,0,0,0,6\n7,0,0,0,16,13,0,0,0,0,0,16,9,16,0,0,0,0,10,0,13,12,0,0,0,16,0,0,9,13,0,0,0,7,14,7,12,14,9,0,0,0,4,0,9,12,0,0,0,0,0,0,14,3,0,0,0,0,0,0,11,12,0,0,4\n0,16,9,12,8,14,16,0,9,0,0,0,0,10,13,0,1,4,0,3,16,13,4,0,0,0,0,4,16,9,0,0,4,0,0,16,14,0,0,5,0,2,0,11,15,0,0,0,0,0,9,16,0,0,0,0,0,0,12,13,0,0,0,0,7\n0,15,16,11,12,11,12,0,0,8,7,9,0,0,0,0,0,10,16,0,0,0,0,0,0,8,11,16,6,16,0,0,0,0,0,0,0,4,16,4,0,5,0,0,2,9,9,0,0,16,16,1,7,11,3,0,0,0,16,14,8,5,0,9,5\n0,0,16,16,16,16,0,0,0,12,16,0,0,0,0,0,0,16,7,0,2,0,0,0,0,9,8,16,16,16,1,0,0,13,16,0,0,8,14,0,0,10,9,0,0,15,16,0,0,11,7,0,0,7,8,0,0,0,9,13,12,9,0,0,6\n0,0,0,0,0,0,0,0,0,0,0,12,16,16,9,0,0,0,10,10,0,0,8,14,0,0,0,0,0,0,5,12,0,0,0,0,0,16,14,0,0,0,0,0,12,14,0,8,0,0,0,16,7,0,0,2,0,0,16,11,0,0,0,0,2\n0,1,0,13,6,0,0,0,0,0,14,10,8,0,0,0,7,16,0,11,16,0,0,0,0,0,0,16,9,0,0,0,0,0,0,13,16,0,0,0,0,0,0,11,13,0,0,0,0,0,10,16,7,3,0,4,0,5,15,4,16,15,16,0,1\n0,1,15,16,9,10,0,0,0,15,10,0,0,16,9,0,0,9,12,0,0,16,16,0,0,0,16,13,16,16,0,0,0,10,15,0,0,13,16,3,0,13,13,0,2,16,13,3,2,3,16,0,3,9,16,0,0,0,8,16,9,9,3,0,8\n0,4,7,11,4,8,0,0,0,16,15,0,0,16,11,0,0,16,0,0,0,0,16,2,0,12,0,0,0,0,16,0,0,6,0,0,0,0,5,0,0,16,0,0,0,0,15,0,0,9,9,0,0,11,16,0,0,0,16,14,9,16,0,3,0\n0,0,16,13,15,15,0,0,0,15,7,0,6,16,15,0,0,16,16,0,0,16,16,4,0,0,16,14,14,14,13,0,0,0,0,0,0,16,16,4,5,0,9,0,0,12,16,0,0,0,4,0,14,12,0,5,1,0,12,14,16,0,3,0,9\n"
+     }
+    },
+    {
+     "in": "20 20 200 0.5\n0.001 0.01 0.05\n",
+     "out": "lam 0.001 val loss 0.525\nlam 0.01 val loss 0.771\nlam 0.05 val loss 1.312\nchoose lam 0.001 test loss 0.981",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,16,5,9,16,0,0,0,16,16,0,0,7,15,0,0,0,0,0,3,16,16,0,0,0,0,15,16,13,0,0,0,0,0,0,0,8,16,0,0,0,0,4,0,4,13,0,0,3,16,0,4,16,13,0,0,0,16,13,16,16,0,0,0,3\n0,0,8,11,15,11,0,0,0,13,10,0,0,16,16,0,0,0,0,0,0,16,7,0,1,0,0,13,13,6,0,0,0,0,0,0,0,13,16,0,0,0,0,0,0,15,14,0,0,12,16,0,0,13,10,2,2,0,16,14,16,16,0,0,3\n0,3,13,9,16,16,10,0,1,13,9,1,0,0,0,0,2,13,12,0,0,0,4,0,0,6,6,13,6,16,0,0,0,0,0,0,0,16,8,0,0,6,0,0,0,12,15,0,0,6,5,0,5,14,9,0,0,0,6,15,13,15,0,3,5\n0,0,16,9,14,14,0,0,7,11,16,0,0,0,0,0,0,7,9,0,2,0,0,0,0,16,11,16,10,4,0,0,2,8,13,1,0,9,6,0,0,15,16,0,0,16,16,7,0,7,16,0,1,16,16,0,0,0,12,16,16,7,3,0,6\n0,0,10,16,16,9,0,0,0,15,16,0,0,10,14,0,0,0,0,0,0,16,12,0,0,0,0,0,12,11,0,0,0,0,0,16,16,0,0,0,0,0,16,10,0,0,1,0,10,11,14,0,0,0,0,0,0,6,16,11,16,9,16,0,2\n0,0,8,4,16,16,0,0,0,16,14,4,0,0,0,0,0,11,14,0,0,0,0,0,0,16,14,15,16,10,0,0,1,14,16,0,0,11,16,0,0,16,13,0,0,13,16,0,0,12,14,0,0,4,16,0,0,0,9,16,13,13,2,0,6\n0,0,0,15,16,8,0,0,0,0,15,16,6,0,0,0,0,16,0,16,14,0,0,0,0,0,0,13,16,0,0,0,0,0,0,5,16,0,0,0,3,0,0,11,16,0,4,0,0,0,0,16,9,0,0,0,0,11,10,16,6,3,16,0,1\n0,13,14,11,3,10,16,0,0,0,1,0,4,14,4,0,0,0,0,0,4,16,0,0,0,0,0,0,14,16,0,2,0,0,0,11,16,0,0,0,4,0,0,16,16,0,2,0,0,0,16,13,0,0,0,8,0,0,9,16,0,0,1,0,7\n0,0,13,7,0,0,0,0,6,9,16,6,0,0,0,0,13,0,12,16,0,0,0,0,0,0,10,16,0,0,0,0,0,0,16,7,0,0,0,0,0,0,16,9,0,0,0,0,0,2,12,16,7,0,8,0,16,16,12,13,8,11,0,0,1\n3,0,11,16,12,16,16,0,3,0,16,9,0,0,15,16,0,0,9,15,0,0,14,16,0,0,0,6,14,16,16,0,0,0,12,11,0,0,5,16,0,0,15,11,0,0,16,12,0,0,11,15,0,0,4,10,0,0,0,13,16,16,12,0,8\n0,16,4,11,16,14,16,0,0,11,16,8,0,0,0,0,0,12,15,3,0,0,4,0,0,16,9,9,15,6,0,0,8,4,0,0,0,14,16,3,0,0,0,0,0,10,12,0,0,15,16,0,0,15,13,0,0,0,16,14,14,10,0,0,5\n0,0,11,12,8,10,0,0,0,16,11,0,0,0,3,0,0,16,14,0,0,0,0,0,0,7,9,10,12,9,0,0,2,15,16,0,0,6,7,0,0,16,14,0,0,14,16,9,0,15,16,0,0,13,11,0,0,0,7,16,14,14,0,0,6\n0,0,5,14,16,16,0,0,1,16,16,0,8,3,14,0,0,6,7,0,0,5,6,0,0,3,16,7,16,12,0,0,0,16,16,0,0,9,15,0,0,10,16,0,0,11,14,0,0,12,9,0,0,15,16,0,0,4,12,8,16,15,0,0,8\n0,0,3,8,16,0,0,1,0,3,16,12,12,0,3,0,0,16,0,10,16,0,0,0,0,0,0,8,16,0,0,0,0,0,2,13,12,0,0,0,0,0,0,12,7,0,0,0,0,0,8,9,14,6,0,11,0,6,14,15,10,9,10,0,1\n0,0,7,16,14,11,0,0,0,13,14,0,0,16,16,0,0,15,14,0,0,12,16,0,7,0,15,6,13,16,15,0,0,0,0,0,2,9,9,0,0,0,0,0,8,12,16,1,9,0,0,0,7,16,0,0,0,0,16,11,7,0,0,0,9\n0,4,0,0,5,5,0,0,0,0,0,9,8,16,1,0,0,0,10,2,16,10,2,0,1,16,0,3,11,13,0,2,0,13,11,10,9,16,16,0,0,0,0,0,5,15,0,0,0,0,0,0,5,6,1,0,0,0,0,11,15,16,10,0,4\n0,0,4,9,8,16,0,0,0,14,8,0,0,12,11,0,0,16,0,0,2,0,11,2,0,16,0,0,0,0,9,0,0,16,0,0,0,0,12,2,0,15,0,0,0,0,11,0,0,15,14,0,0,7,14,0,0,0,15,9,14,16,0,0,0\n0,16,13,6,13,8,0,0,6,16,0,0,12,16,0,0,9,0,0,0,0,9,0,0,12,0,1,0,0,7,11,2,16,0,0,0,0,16,0,0,10,0,4,1,0,9,0,0,14,7,3,0,16,11,0,0,0,8,8,9,16,0,0,0,0\n9,16,16,16,15,5,0,0,8,14,4,0,0,0,0,0,3,9,0,0,0,0,0,0,9,16,16,7,14,0,0,0,0,0,0,0,16,14,0,0,4,0,0,0,16,10,0,0,9,12,0,0,16,12,0,0,0,11,16,13,10,0,0,0,5\n0,0,16,14,9,16,0,1,0,16,13,0,0,0,0,0,0,16,11,0,0,0,0,0,0,16,7,15,16,13,0,0,0,8,16,0,0,3,7,0,0,16,7,0,0,16,13,4,2,13,6,0,0,12,13,0,0,3,5,14,11,16,0,0,6\n0,0,0,0,16,10,0,0,0,1,0,12,14,12,0,0,0,0,16,0,12,16,0,0,0,3,2,0,16,11,0,0,0,6,12,6,8,10,13,0,0,0,0,0,15,13,0,0,0,0,0,0,11,9,0,0,0,0,0,0,9,4,0,0,4\n0,0,0,0,0,0,0,0,7,11,4,5,13,9,0,0,0,7,0,0,11,16,0,0,0,0,0,10,16,0,0,0,0,0,2,5,15,0,0,0,0,2,16,14,0,0,0,0,0,0,6,16,0,12,0,3,0,6,7,0,0,0,9,1,7\n0,0,14,15,0,0,6,12,0,0,0,0,0,0,16,6,1,0,4,2,4,16,16,0,0,0,0,0,13,5,3,0,0,0,0,16,10,0,0,1,0,3,14,16,0,0,0,0,0,1,6,12,10,13,8,15,0,3,0,0,0,0,0,0,2\n0,0,16,16,16,12,0,0,0,15,5,0,7,16,10,0,0,16,16,0,3,13,11,1,0,0,15,16,6,16,9,0,0,3,0,0,0,4,11,8,1,0,5,0,0,7,16,0,0,0,0,0,7,9,0,0,0,0,15,6,16,0,0,0,9\n0,0,9,16,6,11,2,0,0,14,10,0,0,16,13,0,0,10,3,0,0,0,9,0,0,9,0,1,0,0,11,0,0,14,3,3,0,0,8,0,0,15,0,2,1,0,15,0,0,9,16,0,0,3,16,0,0,0,16,9,16,15,2,0,0\n0,0,0,0,0,0,0,0,11,14,9,10,10,1,0,0,16,16,0,0,15,9,0,0,14,9,0,0,16,16,0,0,0,16,16,15,15,0,0,0,12,16,0,0,16,13,0,0,15,12,0,0,8,11,0,0,6,16,0,0,11,16,0,0,8\n0,0,16,11,8,16,2,0,0,9,16,0,0,9,16,0,0,16,0,0,0,0,9,0,0,11,0,5,0,0,8,6,0,6,0,0,0,0,6,0,0,15,0,0,0,4,5,4,0,16,10,0,0,11,9,0,0,0,11,13,16,4,0,0,0\n0,0,16,14,11,13,0,0,2,16,12,0,0,0,4,0,0,4,9,4,0,0,0,0,0,14,7,9,8,12,0,0,0,13,13,3,0,7,7,0,0,8,16,0,0,11,9,9,0,16,12,0,0,12,15,0,0,0,10,16,16,16,0,0,6\n0,0,13,12,13,16,0,0,0,16,11,0,0,13,6,0,0,0,0,0,0,16,16,0,0,0,0,15,14,8,0,0,1,0,0,0,0,16,3,0,0,0,0,0,0,12,6,0,0,15,14,0,3,11,10,0,0,10,15,16,16,7,0,0,3\n0,0,9,16,16,16,0,0,0,16,11,0,0,16,16,0,0,1,0,0,0,5,9,0,0,1,0,11,11,16,0,2,0,0,0,0,0,9,16,0,0,0,0,0,0,4,16,0,0,15,16,0,1,7,16,1,0,0,16,15,8,16,0,7,3\n0,4,8,8,16,15,0,4,4,16,8,0,0,9,13,0,0,0,0,0,0,15,16,0,0,0,0,0,16,12,2,0,0,0,0,10,8,0,0,0,0,0,16,11,0,0,7,0,0,16,16,0,0,0,0,0,0,14,16,16,12,8,12,0,2\n0,0,0,1,16,16,0,0,0,0,1,15,6,10,0,0,3,0,13,0,16,14,0,0,2,16,0,0,13,16,0,0,0,16,15,7,16,12,16,0,0,0,1,0,16,16,0,4,3,0,0,0,11,5,0,0,0,0,3,11,11,12,0,0,4\n0,0,15,9,5,13,0,0,0,13,16,0,0,16,6,0,0,16,16,0,0,16,14,0,0,2,14,16,6,16,14,0,0,0,0,0,0,12,15,0,0,0,0,10,6,11,5,0,0,0,2,4,9,14,0,0,0,0,16,9,16,0,0,0,9\n0,0,16,16,16,16,0,0,1,14,13,3,0,10,16,0,3,0,0,0,0,16,16,0,0,0,0,0,16,15,0,0,0,0,0,14,6,0,1,0,4,0,16,16,0,0,6,0,0,16,8,2,0,0,0,0,0,11,16,16,15,16,13,0,2\n0,16,14,15,8,6,16,0,0,12,12,4,0,0,0,0,0,16,16,0,0,0,7,0,0,16,11,16,7,8,0,0,6,0,0,0,0,16,13,0,1,0,0,0,2,16,10,0,0,13,8,0,0,6,10,0,0,1,6,16,16,13,0,0,5\n0,0,4,16,12,16,0,0,0,16,16,0,0,16,8,2,0,16,16,0,0,7,16,0,8,0,16,16,11,8,12,0,0,0,0,0,1,3,14,0,0,0,0,0,1,10,13,0,2,3,0,0,14,10,0,0,0,0,16,16,13,0,0,0,9\n0,3,9,11,15,16,3,0,0,12,16,0,0,11,6,0,0,0,0,0,1,4,16,0,0,0,0,0,10,10,0,0,0,0,0,6,14,0,0,0,0,0,16,16,0,0,0,2,4,16,13,0,0,0,0,0,0,16,9,16,7,12,16,0,2\n0,15,6,14,13,9,9,0,10,0,0,0,0,16,12,0,0,7,0,2,16,10,0,0,0,0,3,2,13,16,0,0,0,0,0,16,11,0,0,0,0,0,0,11,4,0,0,0,0,0,16,16,0,0,0,0,0,0,11,16,0,0,0,0,7\n0,13,12,10,9,9,16,0,2,0,0,0,0,11,9,0,0,7,0,0,12,16,0,0,0,0,4,0,13,10,3,0,0,0,0,6,8,0,0,0,0,0,0,13,6,1,0,0,0,0,16,16,0,0,0,0,0,0,12,16,0,3,0,0,7\n0,0,0,0,11,15,0,0,0,0,0,11,15,15,0,0,0,0,6,0,16,15,0,0,0,16,2,0,11,16,0,0,0,11,16,14,13,10,8,0,0,0,0,0,16,9,0,0,0,0,0,0,6,10,0,0,0,0,3,6,10,13,5,0,4\n0,0,0,0,0,0,0,0,0,0,16,15,16,3,14,16,0,0,0,8,0,0,6,7,0,0,0,0,0,16,16,0,0,0,0,0,0,13,7,0,0,0,0,0,15,16,0,0,0,0,0,0,12,16,0,0,0,0,0,11,11,0,0,0,7\n0,0,9,15,16,9,0,0,9,16,6,0,5,14,5,0,0,15,9,0,0,7,10,0,0,3,13,14,16,16,0,0,0,10,15,0,0,12,15,0,0,8,9,2,0,16,7,0,0,11,14,0,0,16,16,0,0,6,7,7,11,13,0,0,8\n0,6,3,12,10,10,4,0,0,10,8,0,0,14,16,0,0,14,0,0,0,0,16,0,0,16,0,0,0,1,16,0,0,13,0,0,0,0,9,0,0,15,0,0,2,0,14,0,0,16,16,0,3,13,12,0,0,0,16,15,11,15,0,0,0\n0,0,0,0,12,16,0,0,0,2,0,9,7,16,0,0,0,0,6,0,9,16,0,4,0,16,5,0,9,16,0,0,0,12,13,10,16,5,16,0,0,1,0,0,10,16,3,0,0,0,0,0,16,15,0,0,0,0,0,0,16,9,0,0,4\n0,0,0,0,16,14,5,0,0,0,0,9,16,11,0,6,0,0,16,0,12,16,0,0,0,0,0,0,16,16,0,0,0,0,0,0,11,11,7,0,0,0,0,0,13,14,0,0,0,0,0,0,16,16,0,0,0,0,16,16,14,16,15,16,1\n0,0,8,5,7,16,0,0,6,16,16,0,0,16,16,2,0,14,9,0,0,11,15,0,0,0,16,12,16,9,0,0,0,16,13,0,0,14,16,0,0,14,16,0,0,10,13,0,0,10,16,0,0,16,16,0,0,2,16,9,16,16,0,0,8\n0,1,15,8,16,11,0,0,0,16,13,0,6,13,15,0,0,6,12,0,2,15,10,0,0,0,16,16,13,12,10,0,2,0,0,0,0,6,16,0,5,0,1,0,4,6,10,4,0,0,0,0,16,9,0,5,0,0,16,8,16,0,0,0,9\n0,0,16,16,9,8,0,0,0,12,9,0,0,16,15,0,0,0,0,0,0,16,16,0,0,0,0,16,16,16,0,0,0,0,0,3,0,13,16,0,2,0,0,0,0,14,6,0,1,12,11,0,0,10,13,0,0,10,14,14,8,16,0,0,3\n0,0,0,14,16,1,0,0,3,9,5,16,15,3,6,0,0,11,0,16,12,0,0,3,0,0,0,16,16,0,0,6,0,0,0,13,10,5,0,0,0,0,0,16,16,0,0,0,0,0,0,5,16,0,0,0,0,16,8,16,15,13,16,0,1\n0,7,8,12,8,11,16,0,1,13,9,0,0,0,0,0,0,13,11,8,0,0,4,0,0,14,12,16,8,9,0,0,11,0,0,0,0,14,15,0,0,4,0,0,0,16,15,0,0,11,7,0,0,11,15,0,0,0,4,12,8,9,0,0,5\n"
+     }
+    },
+    {
+     "in": "30 10 200 1\n0 0.005 0.02\n",
+     "out": "lam 0 val loss 0.811\nlam 0.005 val loss 0.881\nlam 0.02 val loss 1.117\nchoose lam 0 test loss 2.098",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,3,1,0,0,1,0,0,0,0,0,0,4,10,0,0,0,0,0,16,16,11,0,0,0,0,16,0,14,16,0,0,0,16,0,0,8,16,0,0,0,16,16,16,15,14,8,0,0,0,0,0,16,11,0,0,0,0,0,0,10,16,0,4\n0,2,11,5,10,9,0,0,8,12,6,0,0,15,6,5,0,9,9,0,0,16,4,0,0,0,16,15,16,16,0,3,3,9,9,0,0,10,16,0,2,3,16,0,0,15,16,0,0,16,9,0,0,15,10,0,0,0,3,16,13,16,0,0,8\n0,0,10,16,11,13,0,0,0,16,16,0,0,16,16,0,0,16,6,0,0,11,10,0,9,0,16,11,11,8,16,0,0,0,0,0,0,9,9,0,0,0,0,6,0,14,16,0,1,0,0,1,16,13,0,0,0,0,16,10,13,0,0,0,9\n0,0,0,0,0,0,0,0,0,0,0,5,5,13,11,0,0,0,16,6,2,0,5,7,0,0,0,0,0,0,16,12,0,0,9,0,6,16,9,0,0,0,0,0,0,0,7,16,0,0,0,0,0,0,6,16,0,0,13,13,0,9,16,16,3\n0,0,7,8,5,16,0,0,8,9,3,0,0,0,0,0,0,7,15,0,0,0,0,0,4,16,16,16,16,16,0,0,0,5,10,0,0,10,16,0,0,16,16,0,0,16,10,10,0,16,12,0,0,5,16,0,0,4,16,11,16,16,0,0,6\n0,3,0,0,0,0,0,0,0,0,0,3,11,16,9,0,0,4,0,8,16,9,0,5,0,0,16,0,16,9,0,0,3,0,4,0,16,9,0,0,0,0,3,0,11,14,0,0,0,0,0,0,16,16,0,0,0,0,0,0,5,3,0,0,1\n0,3,14,16,16,16,1,0,12,16,3,0,0,0,4,0,0,6,8,0,0,0,0,0,0,8,16,7,16,8,0,0,0,16,16,0,0,9,15,3,0,10,8,0,0,11,16,11,0,14,14,0,1,6,10,0,0,0,14,16,14,6,0,0,6\n0,0,7,11,16,11,0,0,0,16,16,0,0,4,16,0,0,0,0,0,0,7,16,0,0,0,0,0,16,16,0,0,0,0,0,13,11,0,0,0,0,0,16,8,0,0,0,0,0,16,13,0,0,0,0,0,0,14,16,16,16,16,11,0,2\n12,14,0,0,16,10,0,0,0,0,0,0,7,10,0,0,0,0,0,8,16,0,0,0,0,0,7,6,0,4,0,0,0,16,15,3,0,0,0,3,11,7,0,0,0,0,0,2,6,16,16,11,12,8,0,0,0,0,0,0,0,0,0,0,2\n0,0,10,12,13,16,0,0,0,15,13,0,0,0,0,2,0,9,16,0,0,0,0,0,0,8,9,16,15,12,0,1,0,9,16,0,0,16,16,0,0,12,14,0,0,11,16,0,0,13,16,0,0,16,15,0,0,0,13,16,16,16,2,0,6\n0,16,16,12,3,14,16,0,0,0,7,0,0,13,8,0,2,0,0,0,16,11,0,0,0,0,0,0,13,12,0,0,0,0,0,16,5,0,0,0,0,0,0,8,16,0,11,0,0,0,16,6,0,0,0,0,0,0,5,12,0,0,0,1,7\n0,3,7,15,12,6,0,0,0,16,14,0,1,11,9,0,0,13,16,3,0,13,9,0,0,0,16,10,6,15,6,0,0,0,0,0,0,7,13,1,5,0,11,0,0,12,15,0,0,0,0,0,16,16,0,1,0,0,14,13,12,3,3,0,9\n0,8,11,13,11,9,16,0,0,0,0,0,0,14,7,4,0,0,0,0,13,16,0,4,3,0,0,0,10,16,0,0,0,0,0,16,10,0,2,0,0,2,0,15,16,0,9,0,0,0,11,16,0,0,0,3,0,0,14,16,0,0,0,0,7\n6,16,0,0,5,9,0,0,16,0,0,0,0,9,6,3,15,0,0,0,0,16,1,0,8,0,0,0,0,15,3,0,16,3,0,0,4,15,0,0,13,14,2,0,16,16,0,0,4,13,11,16,16,3,0,0,3,2,0,0,0,0,0,1,0\n0,4,12,4,16,16,0,0,0,11,14,0,0,12,16,0,0,0,0,0,0,7,9,0,0,11,0,11,15,12,0,0,0,0,0,0,0,15,15,0,0,0,0,0,0,13,16,0,0,5,16,0,0,13,10,0,0,0,9,15,15,15,0,8,3\n0,0,0,16,16,0,0,0,0,11,14,9,16,0,2,0,0,16,0,16,13,0,0,0,0,0,0,14,12,0,0,0,0,0,0,16,4,5,0,0,0,0,0,16,15,0,0,1,0,0,0,12,12,0,0,0,0,10,4,11,4,11,14,0,1\n0,3,0,0,0,1,0,0,0,15,9,8,16,0,0,0,9,4,0,0,8,16,0,0,0,0,0,0,4,16,0,0,0,0,6,16,7,0,0,0,0,1,0,0,13,3,0,0,0,0,0,0,10,11,0,0,15,12,0,0,11,16,0,0,3\n0,0,13,16,0,0,0,0,0,0,16,14,0,0,0,0,0,0,13,7,15,16,16,0,4,0,16,16,0,0,10,9,0,0,15,8,0,0,15,9,0,0,16,16,1,0,10,16,0,0,0,14,16,16,16,0,0,0,0,0,1,0,0,0,6\n0,0,0,0,8,12,0,4,0,0,0,5,11,16,0,0,0,0,9,0,14,16,0,0,0,15,0,1,16,7,0,0,0,16,16,16,16,16,16,0,0,0,0,0,16,9,0,0,0,0,0,0,5,9,0,0,0,0,0,0,9,16,2,0,4\n2,0,16,10,16,16,0,0,0,16,7,0,0,9,9,0,0,7,8,0,0,15,10,0,0,2,16,9,16,5,15,0,0,0,3,2,0,4,16,6,1,3,6,0,0,10,15,0,0,0,0,0,9,10,0,3,0,0,16,5,9,0,0,0,9\n0,16,4,14,11,16,16,0,0,7,15,7,0,0,4,3,0,12,14,0,0,0,4,0,0,14,10,10,12,14,0,0,7,0,0,0,0,13,16,0,0,0,0,0,0,8,16,0,0,16,13,0,0,16,10,0,0,0,6,13,12,14,0,0,5\n0,0,8,12,8,6,0,0,3,16,16,2,0,16,16,0,0,3,11,0,0,10,15,0,5,0,11,9,15,16,16,0,0,0,0,0,0,3,15,0,3,0,0,0,0,16,5,0,0,3,4,0,16,6,0,0,0,0,16,16,13,0,0,0,9\n0,3,0,0,0,9,10,0,0,1,8,0,16,15,3,0,0,0,0,16,0,8,16,0,0,0,4,4,0,13,16,0,0,0,11,16,9,9,4,12,0,0,4,0,0,16,13,0,1,0,0,0,0,12,15,0,0,0,4,0,0,11,7,0,4\n0,16,7,10,16,14,15,0,0,16,16,7,0,0,0,0,0,13,16,1,0,3,8,0,0,10,16,14,14,11,0,0,3,0,0,1,0,10,16,0,1,0,0,0,0,11,9,0,0,13,7,0,0,10,9,0,0,0,8,16,9,16,0,0,5\n0,0,12,16,13,16,1,0,0,7,16,0,0,16,16,0,0,16,0,0,0,0,16,0,0,16,0,3,0,0,15,0,0,16,0,0,0,0,15,0,0,16,0,4,0,0,6,1,0,10,6,0,0,10,16,0,0,0,14,3,11,13,0,0,0\n0,0,5,6,16,16,0,0,0,16,16,0,0,0,0,0,0,10,11,0,0,0,0,0,3,16,9,16,11,14,0,0,0,3,10,0,2,8,9,4,0,16,13,0,0,13,12,4,0,8,6,0,3,14,16,0,0,0,11,16,5,16,0,0,6\n0,0,0,13,16,5,0,0,0,6,16,16,13,4,3,0,0,15,0,14,14,0,0,0,0,0,0,16,16,0,0,1,0,0,0,8,10,5,0,0,0,0,0,16,16,0,0,0,0,4,0,13,4,0,0,0,3,15,12,16,6,4,16,0,1\n0,0,12,11,12,8,0,0,3,16,16,0,1,10,8,8,0,5,11,0,0,10,15,0,0,0,16,16,15,16,0,0,0,12,13,0,0,16,14,0,0,4,16,0,0,16,9,0,0,16,16,0,0,7,12,0,0,4,10,8,16,13,0,0,8\n0,0,16,15,8,15,0,0,4,16,16,0,7,5,14,0,0,8,11,0,3,5,16,0,0,0,16,10,16,14,0,0,0,16,11,0,0,10,16,0,0,6,16,0,0,16,13,0,0,16,13,2,0,16,14,0,0,4,12,16,12,16,1,0,8\n0,4,16,15,16,12,0,0,0,10,9,0,0,9,16,0,0,11,12,0,0,14,12,0,0,0,10,16,16,13,0,0,0,13,16,0,0,14,13,0,0,16,16,4,0,10,9,0,0,9,6,0,0,15,16,0,0,0,15,15,16,12,0,0,8\n0,0,16,16,10,9,15,16,0,0,7,11,7,0,0,0,0,0,13,16,3,0,0,9,1,0,16,10,3,16,11,0,0,8,4,0,0,0,9,14,0,0,0,0,0,0,15,14,0,0,16,16,0,0,7,14,0,0,3,8,16,16,15,0,5\n0,15,15,9,7,16,9,0,0,0,0,0,0,4,9,0,0,0,0,3,14,16,0,0,0,0,0,0,12,14,2,0,0,0,0,10,6,0,0,0,0,0,0,14,10,0,1,0,0,0,12,16,0,0,0,0,0,0,16,15,0,0,4,0,7\n0,0,2,12,16,7,16,0,0,0,9,10,0,0,8,11,0,2,16,11,0,0,10,16,2,0,0,16,16,15,16,0,2,0,11,16,0,0,7,9,0,4,16,16,0,0,16,8,0,0,4,12,0,0,16,13,0,4,0,11,16,9,16,0,8\n0,0,0,13,9,0,0,0,0,0,9,13,12,0,0,0,6,11,0,8,16,0,0,0,0,0,0,14,16,0,0,0,0,0,0,15,10,0,4,0,2,0,0,8,11,0,0,0,0,0,10,5,6,11,0,0,0,13,8,10,16,12,11,0,1\n0,0,0,10,6,0,0,0,0,2,7,14,9,0,0,4,7,16,0,6,10,0,4,0,4,0,0,16,10,0,0,0,2,0,0,16,5,0,0,0,0,0,0,5,11,0,0,0,0,0,3,16,11,0,0,0,0,10,16,13,15,12,7,0,1\n0,0,16,14,16,16,0,0,0,12,16,0,0,16,9,0,0,12,0,0,0,0,16,0,0,12,0,2,0,0,16,1,0,7,0,0,0,3,16,0,2,16,0,6,0,0,16,0,0,12,14,0,0,4,16,0,0,0,6,8,16,9,0,0,0\n0,0,16,10,14,16,4,0,0,10,16,0,0,16,11,0,0,16,0,0,0,0,16,0,0,5,0,1,0,0,15,5,0,7,0,0,0,0,16,0,4,11,0,3,0,3,16,0,0,15,6,0,0,13,16,0,0,0,16,4,16,11,0,0,0\n0,0,16,16,16,16,0,0,1,11,11,0,0,11,7,0,2,0,0,0,0,8,14,0,0,0,0,5,16,12,0,0,0,0,0,0,0,16,8,0,0,0,0,0,0,7,9,2,0,8,16,0,0,16,12,4,0,0,7,6,12,13,0,0,3\n0,14,16,15,15,9,15,0,0,5,8,6,0,0,0,0,0,9,16,0,0,0,0,0,0,10,16,16,3,15,0,0,0,0,0,0,0,16,13,0,0,0,0,1,0,16,12,0,0,5,6,0,3,15,5,0,0,0,7,13,8,16,0,0,5\n0,4,0,0,16,16,0,0,0,0,0,14,8,12,0,0,0,0,13,0,15,16,0,0,0,16,1,0,16,16,0,0,0,16,7,16,16,14,9,0,0,0,0,4,16,15,0,0,0,0,0,0,6,3,0,1,0,0,0,0,8,11,5,0,4\n0,0,0,0,0,0,0,0,4,16,10,16,8,6,0,1,7,7,2,0,0,0,0,3,8,14,0,0,0,0,0,0,16,6,11,16,11,4,0,0,0,0,4,1,10,15,0,0,3,0,0,0,8,16,0,1,4,12,0,10,15,3,0,0,5\n0,0,7,16,9,8,0,0,0,16,13,0,0,15,13,0,0,14,13,0,0,16,14,0,0,0,13,10,12,13,16,0,0,0,0,0,0,8,9,0,0,0,0,2,0,13,13,0,5,0,0,0,11,16,0,0,0,0,16,10,6,0,0,0,9\n0,0,0,0,0,0,3,0,0,0,3,10,16,8,14,3,2,0,11,6,0,0,12,7,0,0,16,0,0,0,0,8,0,0,16,0,0,0,0,11,0,0,9,0,0,0,0,14,0,0,16,0,0,0,0,11,0,0,6,16,0,0,4,16,0\n0,8,5,16,13,10,0,3,0,11,12,2,0,12,4,0,0,0,0,2,3,16,16,0,0,0,0,0,9,11,0,0,0,0,0,16,16,0,0,4,0,0,15,14,0,0,0,0,11,16,11,0,0,0,0,0,4,5,13,13,16,8,16,4,2\n0,0,0,0,0,0,0,0,1,12,16,16,11,0,0,0,10,13,0,0,16,10,0,4,1,0,0,0,4,14,0,0,0,3,0,11,7,0,0,0,0,0,13,16,0,0,8,0,0,13,3,0,0,0,0,0,16,16,0,0,0,0,0,0,2\n0,5,6,16,16,0,0,0,8,6,0,0,8,7,0,0,0,0,0,0,16,8,0,0,6,0,9,10,9,0,2,1,0,0,0,0,10,16,0,0,0,0,0,0,6,14,0,0,16,14,0,0,16,9,5,0,0,16,12,15,16,0,0,0,3\n1,11,13,16,16,9,16,0,4,0,4,3,0,5,8,0,0,1,0,0,16,13,0,0,0,0,1,0,8,9,0,0,2,0,0,11,13,0,0,0,0,0,4,13,16,0,0,2,4,0,16,9,0,0,0,0,0,0,12,16,0,0,0,0,7\n0,0,0,0,0,0,0,0,16,4,16,16,15,5,0,0,0,0,0,0,7,14,0,0,0,0,1,10,10,0,0,0,0,0,0,7,13,0,0,0,0,0,8,6,0,0,0,0,0,0,16,12,0,0,0,0,0,12,11,0,0,0,0,0,7\n0,0,15,10,13,12,0,0,4,16,13,0,0,9,15,0,0,0,0,0,0,9,11,0,0,0,0,0,15,9,0,0,0,0,0,8,11,0,0,0,1,0,16,7,0,0,5,1,0,10,16,0,0,0,0,0,0,6,9,16,13,16,16,0,2\n0,0,0,0,0,4,0,0,0,0,0,16,13,2,0,0,9,0,8,10,11,0,0,0,0,16,0,15,14,0,0,0,9,5,3,11,13,0,0,2,8,12,9,11,6,11,0,3,9,0,0,6,16,0,0,0,0,4,0,8,5,0,0,0,4\n"
+     }
+    },
+    {
+     "in": "15 15 200 1\n0 0.01 0.03 0.1\n",
+     "out": "lam 0 val loss 3.940\nlam 0.01 val loss 2.985\nlam 0.03 val loss 2.916\nlam 0.1 val loss 2.927\nchoose lam 0.03 test loss 2.390",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,0,0,1,0,0,0,0,0,0,6,12,16,16,0,0,0,16,9,0,0,0,0,0,0,16,7,0,0,0,0,0,0,10,12,16,16,16,0,0,0,13,13,0,0,16,11,0,0,16,5,0,0,15,16,0,0,13,16,0,0,8,9,6\n0,0,4,9,16,8,6,0,0,3,10,8,0,0,5,6,3,0,4,0,0,0,0,13,0,0,16,0,0,2,0,12,0,0,5,0,0,0,0,14,0,0,11,0,0,0,0,16,0,0,5,16,0,0,3,14,0,4,0,11,13,4,8,0,0\n0,0,12,16,16,16,13,16,0,0,4,12,0,0,0,0,0,0,10,11,0,0,0,0,0,0,10,15,16,5,14,0,0,0,0,0,0,0,14,16,0,0,8,0,0,0,16,16,0,0,7,16,0,8,16,3,0,0,0,16,9,14,5,0,5\n0,0,14,10,9,16,6,0,0,6,16,3,0,16,16,0,3,14,0,0,0,0,16,0,0,11,0,0,0,0,14,10,0,12,0,0,0,0,16,0,0,9,0,8,0,0,12,0,0,16,9,4,0,13,9,0,0,0,11,7,16,6,0,0,0\n0,0,13,14,15,15,7,0,0,6,8,0,2,16,14,0,0,16,0,0,0,0,12,0,0,15,0,8,0,0,16,0,0,16,0,0,0,0,16,0,0,16,0,7,0,0,13,0,0,16,15,0,0,5,11,0,0,0,9,8,16,7,0,0,0\n0,3,16,16,16,16,0,0,0,11,10,0,0,10,13,0,0,0,0,0,0,12,14,0,0,4,0,0,5,4,4,0,2,0,0,7,16,0,0,2,0,0,12,13,0,0,0,0,6,16,14,0,0,0,0,0,0,14,11,12,7,16,16,0,2\n0,0,0,5,14,0,0,0,0,2,16,10,16,0,0,0,0,8,0,14,9,0,0,0,0,0,0,9,14,0,0,0,0,0,0,14,10,0,0,0,0,0,0,12,16,0,0,0,0,0,1,16,6,0,0,8,0,16,12,15,16,16,14,0,1\n7,11,16,6,16,0,0,0,5,10,0,0,8,14,0,0,16,0,0,0,3,11,8,0,13,0,0,0,0,16,0,0,15,0,0,0,0,16,0,2,16,0,0,0,0,10,0,0,16,16,0,0,14,9,0,0,0,11,10,13,10,3,2,0,0\n2,0,0,0,16,14,0,2,0,5,2,12,13,10,0,0,0,0,16,0,13,16,0,3,0,16,6,0,8,9,0,0,0,5,16,5,7,11,16,0,0,0,0,0,12,9,0,0,0,3,2,0,15,4,0,0,1,0,0,0,16,12,0,0,4\n0,0,16,16,0,0,10,16,0,0,0,0,0,0,16,7,0,0,3,0,12,12,6,0,0,0,0,0,0,0,10,9,0,0,0,0,0,0,12,12,0,0,16,13,0,3,16,16,0,0,0,16,10,10,14,0,0,0,0,0,0,0,0,0,3\n0,0,8,16,16,16,0,0,9,16,6,0,0,12,7,4,0,14,9,0,0,15,16,0,0,3,16,9,14,16,0,0,0,14,16,0,0,10,16,0,0,5,16,0,0,16,9,3,0,10,12,2,0,15,14,0,0,0,8,15,16,16,0,0,8\n0,2,16,8,13,16,0,0,0,7,13,0,0,12,16,0,0,0,0,0,0,11,16,0,0,0,0,0,14,14,0,0,0,0,0,16,10,0,2,0,0,0,11,16,0,0,1,0,3,12,16,0,0,0,0,0,0,9,9,13,16,16,16,0,2\n0,0,0,15,5,16,13,0,0,0,16,16,0,0,6,16,0,0,0,0,0,2,13,11,0,0,0,0,16,12,9,0,0,0,0,2,0,0,15,16,0,0,2,0,0,0,14,16,1,0,15,16,0,0,9,16,0,0,0,16,13,15,16,0,3\n0,0,0,0,9,13,10,0,0,0,0,10,0,16,9,0,0,0,16,1,0,14,13,0,0,0,13,8,16,16,16,15,0,0,0,0,3,16,10,0,0,0,0,0,4,7,13,2,0,0,0,0,0,13,16,1,0,0,2,0,0,0,0,0,4\n0,0,16,16,16,16,0,0,0,14,16,0,0,15,13,0,0,10,13,0,0,16,15,0,0,0,15,16,10,12,0,0,0,16,16,0,0,7,16,0,0,11,13,0,0,16,15,0,0,6,7,0,0,10,16,0,4,0,13,12,14,14,0,0,8\n12,11,0,0,16,6,1,0,8,16,0,1,16,16,1,0,4,16,9,13,16,16,0,0,0,0,0,0,4,16,0,0,0,0,3,0,16,16,0,0,0,0,3,11,7,0,0,0,0,9,13,7,0,0,3,0,0,0,0,0,1,0,0,0,9\n0,16,16,16,11,0,0,0,8,16,4,0,16,16,0,1,0,0,0,0,14,13,0,0,0,0,0,12,15,0,0,0,0,0,14,5,0,5,0,0,0,16,16,0,0,9,0,0,16,16,0,0,0,1,0,0,16,11,16,15,12,13,0,0,2\n0,16,4,16,10,16,15,0,0,0,0,0,0,7,12,0,3,0,0,0,11,9,0,0,3,0,0,0,12,16,0,0,0,0,0,12,6,0,0,0,0,0,0,16,8,0,0,0,0,0,16,10,0,0,0,0,4,0,16,16,0,0,0,0,7\n0,6,14,14,0,0,13,7,0,0,16,7,0,0,16,11,0,0,0,8,16,16,9,0,0,0,16,16,0,0,16,16,0,0,10,10,0,0,7,8,0,0,7,16,0,0,12,12,0,0,8,13,16,16,16,0,0,0,0,0,0,0,3,0,8\n0,16,16,4,10,5,14,0,0,0,8,0,0,8,11,7,0,0,0,0,6,15,0,0,0,0,1,0,16,10,0,0,0,0,0,16,10,0,0,0,0,0,0,16,9,0,6,0,2,0,6,16,0,0,0,7,0,0,16,16,0,0,0,0,7\n0,0,14,10,11,16,0,4,0,16,9,0,0,0,0,0,0,16,13,0,0,3,0,0,0,16,9,15,8,15,0,0,0,10,10,0,0,14,11,0,2,16,9,0,0,16,16,9,0,12,16,4,0,5,16,0,0,0,16,16,6,15,2,3,6\n0,0,0,0,0,0,0,0,10,14,12,10,11,0,0,0,16,13,0,0,10,8,2,0,0,0,0,4,10,12,0,0,0,0,0,8,3,0,0,0,0,0,9,14,0,2,7,0,0,13,5,0,0,4,0,0,16,11,0,0,0,0,0,0,2\n0,0,15,14,16,15,0,0,0,15,9,0,0,16,7,0,0,4,16,0,0,16,12,0,2,0,6,15,9,15,16,0,0,0,0,4,0,7,16,0,0,0,0,8,5,13,16,0,7,2,3,0,14,6,0,0,0,0,11,8,15,0,0,0,9\n3,16,11,15,16,15,0,0,13,6,12,0,0,0,4,0,9,9,0,0,0,0,0,0,16,16,16,16,14,0,0,2,0,0,0,0,4,16,0,2,0,0,0,0,15,10,0,4,16,15,0,7,16,7,0,0,0,14,11,16,16,0,1,0,5\n0,0,5,16,15,16,0,0,0,8,5,0,0,13,6,0,0,0,0,3,0,6,13,0,0,0,0,6,12,16,0,0,0,0,0,4,0,16,7,0,0,0,0,2,0,16,16,0,0,5,10,0,0,16,13,0,0,4,7,10,16,5,3,0,3\n0,0,0,0,0,3,0,0,0,0,0,0,12,16,3,0,0,0,0,9,16,5,0,4,0,0,11,0,13,10,0,0,0,0,0,0,9,13,0,0,0,0,0,0,16,5,0,0,0,0,0,0,8,14,0,0,0,0,2,0,5,6,4,0,1\n0,2,16,3,3,4,0,0,0,0,7,12,3,0,0,0,0,0,16,6,16,14,16,0,0,0,15,16,0,0,6,10,0,0,16,16,0,0,13,16,0,0,7,15,0,5,5,3,0,0,0,16,14,14,12,0,0,0,0,0,0,0,0,0,6\n0,0,11,16,16,16,0,0,0,7,10,0,0,5,12,0,0,0,0,2,0,7,10,0,4,0,0,2,11,14,0,0,0,0,0,9,14,0,0,0,0,0,16,14,0,0,4,0,0,16,9,0,0,0,0,0,0,8,14,15,16,16,13,0,2\n0,0,0,0,0,0,0,0,0,0,15,8,9,16,15,10,0,0,7,16,0,0,0,0,0,0,16,16,0,0,0,8,0,0,13,12,7,10,14,0,0,0,0,0,0,0,8,15,0,0,1,0,0,3,15,13,0,0,16,13,0,0,16,6,5\n0,0,0,13,16,0,0,0,0,9,6,16,10,4,9,0,0,9,0,11,10,0,0,3,0,0,0,12,16,1,0,4,0,0,0,16,12,4,0,0,0,0,0,15,15,0,0,0,0,0,0,16,16,0,0,0,0,12,7,16,6,4,16,0,1\n0,0,1,10,6,12,14,0,2,0,16,7,0,0,6,16,0,0,0,0,0,0,7,15,0,0,6,1,15,15,13,4,0,0,0,0,1,0,13,11,0,0,0,4,0,0,16,12,0,1,5,16,0,6,16,7,0,0,0,16,15,16,16,0,3\n0,10,16,16,16,8,10,0,1,12,10,2,0,0,0,2,0,16,16,3,0,0,9,0,0,16,16,12,6,10,0,0,1,0,1,0,0,14,11,0,0,0,0,0,0,10,11,0,0,16,7,0,0,9,15,0,0,0,4,16,16,13,0,0,5\n0,0,0,12,9,0,0,0,12,0,5,13,9,0,0,0,0,16,0,8,15,3,0,0,15,0,0,16,16,0,0,0,11,16,11,6,12,7,0,0,10,0,3,8,10,0,0,0,0,0,0,16,10,0,0,0,0,0,0,14,3,0,0,0,4\n0,7,16,16,6,16,0,0,0,9,16,0,1,14,15,0,0,11,14,0,0,16,13,0,0,0,9,16,11,16,0,0,0,16,12,0,0,16,11,0,0,15,16,0,0,9,6,0,0,9,9,0,0,8,16,0,0,0,12,15,10,10,0,0,8\n0,0,12,16,16,16,0,0,0,7,8,0,0,8,4,0,0,0,0,0,3,13,16,0,0,0,0,13,15,16,0,0,0,3,0,0,0,10,7,2,0,4,0,0,0,11,11,0,1,10,5,0,0,16,11,0,0,9,10,10,9,10,0,0,3\n0,0,16,8,12,10,3,0,0,10,11,0,7,16,13,0,2,16,6,0,0,16,7,0,1,2,11,16,8,8,16,0,0,0,0,0,0,8,16,0,0,0,7,0,0,16,5,0,0,0,0,0,16,16,0,10,0,0,16,14,13,0,0,0,9\n0,3,0,0,0,0,0,0,3,16,16,7,13,8,0,0,9,14,4,0,16,13,0,0,16,3,0,0,0,15,0,0,10,0,0,0,0,16,9,2,13,0,0,0,0,10,0,2,4,4,2,0,0,10,0,0,16,14,0,0,13,13,0,0,0\n0,0,0,0,7,3,0,0,0,0,0,8,7,16,0,0,0,0,15,0,16,13,0,0,0,16,0,0,15,15,0,0,1,16,7,16,14,16,16,0,0,0,0,0,11,16,0,0,0,0,0,4,10,9,0,0,0,0,4,0,12,12,0,0,4\n0,0,4,5,10,0,0,2,0,3,16,16,7,0,0,0,3,16,0,8,16,0,0,0,0,0,0,6,11,0,0,0,0,0,0,13,14,0,0,0,0,0,0,9,12,0,0,0,0,0,0,13,5,10,0,5,0,16,11,12,16,15,7,0,1\n14,16,0,3,10,16,0,0,9,16,0,0,7,10,0,0,0,14,9,16,16,9,0,0,0,0,0,0,13,14,0,0,0,0,9,7,16,5,0,2,0,0,0,16,16,0,0,0,0,16,16,16,0,0,0,4,1,0,0,0,0,0,4,0,9\n0,0,16,9,6,6,0,4,4,11,16,1,0,3,16,0,0,16,16,0,0,13,10,0,0,0,16,8,14,16,0,0,0,10,16,0,0,16,16,0,0,15,11,0,0,9,16,0,0,16,16,0,0,9,11,0,0,5,9,16,16,14,0,0,8\n1,8,10,16,12,12,16,0,0,0,0,0,0,12,12,2,0,0,0,0,8,13,0,0,4,0,0,0,9,12,0,0,0,0,0,9,15,0,0,0,0,0,0,9,13,0,4,3,0,1,13,12,0,0,0,6,0,0,9,13,0,0,0,0,7\n0,0,3,0,8,12,16,0,0,0,0,16,4,16,16,0,0,0,16,0,0,12,16,0,0,0,16,16,16,16,16,11,0,0,0,0,0,14,10,2,0,0,0,0,0,16,12,0,0,0,0,0,2,16,12,9,0,0,0,0,0,0,0,0,4\n0,11,13,7,5,16,12,0,0,0,0,0,0,4,12,3,0,0,4,2,16,9,0,0,0,0,0,0,16,16,0,0,0,0,0,16,16,0,0,0,0,0,0,4,16,4,4,0,0,0,16,5,0,0,0,4,0,0,13,16,0,0,0,2,7\n0,1,6,9,9,14,0,1,0,10,10,0,0,0,0,0,0,16,13,0,0,0,0,0,0,16,5,14,16,16,0,0,0,8,16,2,0,16,7,0,0,16,8,0,0,11,16,0,0,16,16,0,0,7,7,0,0,0,7,16,16,16,0,0,6\n0,0,2,10,13,4,0,4,0,4,5,10,12,0,9,0,0,16,0,9,9,0,0,0,0,0,0,9,12,0,0,0,0,0,0,16,7,0,2,0,0,0,0,13,11,0,0,0,0,0,0,16,12,0,0,0,0,16,14,16,16,12,16,3,1\n0,16,9,11,16,10,4,0,0,0,0,0,0,6,10,0,0,1,0,1,16,8,0,0,0,0,0,3,9,6,0,0,0,4,0,11,11,0,0,0,0,0,0,16,16,0,0,4,0,2,16,16,0,2,0,0,0,0,15,11,0,0,4,0,7\n0,0,7,7,16,11,0,0,0,16,15,0,0,8,16,0,0,8,10,0,0,16,16,0,0,0,9,15,7,14,15,0,0,0,3,0,0,14,12,9,2,0,0,0,0,12,9,0,0,0,0,0,7,11,0,8,2,0,10,16,15,0,0,0,9\n0,16,7,10,9,15,12,0,0,16,13,2,0,0,0,0,0,16,14,3,1,0,0,0,0,16,10,4,15,15,0,0,5,0,0,0,0,11,16,0,0,0,0,0,0,16,13,2,0,16,12,0,2,7,16,4,0,0,13,13,10,16,0,3,5\n16,11,0,2,0,0,0,0,3,16,0,0,0,0,0,0,16,16,16,11,7,2,0,0,7,8,0,0,7,16,0,0,16,15,0,0,9,14,0,0,9,16,0,6,16,4,0,0,0,14,16,9,4,0,0,0,4,0,0,0,0,0,0,0,6\n"
+     }
+    },
+    {
+     "in": "25 15 300 0.8\n0 0.002 0.02\n",
+     "out": "lam 0 val loss 1.394\nlam 0.002 val loss 1.275\nlam 0.02 val loss 1.390\nchoose lam 0.002 test loss 2.145",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,4,0,4,11,0,0,0,3,0,12,14,13,0,0,0,0,14,0,14,16,0,0,4,16,0,0,8,16,0,0,0,16,16,16,9,10,13,0,4,3,0,0,12,10,0,0,0,0,0,0,15,10,0,4,0,0,2,0,16,14,0,0,4\n0,0,0,3,0,0,4,0,0,0,0,10,16,7,14,7,0,0,16,8,0,0,6,16,0,0,0,0,0,0,15,16,0,0,0,0,9,16,16,4,0,0,0,0,0,0,16,13,0,0,0,0,0,0,11,12,0,0,5,11,3,0,12,8,3\n0,0,10,14,16,12,0,0,0,16,16,0,0,0,0,0,0,16,8,0,0,0,3,0,0,16,15,14,9,6,3,0,0,11,13,0,0,14,16,0,0,12,16,0,0,10,16,0,0,16,5,0,0,13,16,0,0,0,15,16,15,12,0,0,6\n1,13,6,16,12,16,10,0,0,0,0,0,0,16,10,0,4,0,0,0,16,16,0,0,0,0,0,0,5,16,0,0,0,4,0,10,11,0,0,6,0,0,0,16,16,0,0,3,0,0,16,15,0,0,0,0,0,0,8,16,0,0,0,0,7\n0,4,11,14,16,16,14,0,0,16,15,5,0,0,0,0,0,7,16,0,0,0,0,4,3,16,7,7,11,16,0,0,0,0,0,0,0,16,13,0,0,7,0,0,0,6,12,0,0,5,15,0,3,14,16,0,0,0,8,11,6,10,0,0,5\n0,16,10,15,13,7,10,0,0,0,0,0,0,9,11,0,0,0,0,0,7,16,0,0,0,2,0,0,13,6,0,0,0,0,0,13,7,0,0,0,0,0,0,6,16,0,11,0,0,0,12,8,0,0,0,2,0,0,10,16,0,0,0,0,7\n0,0,10,12,15,13,0,0,0,7,11,2,0,16,9,4,0,10,6,0,0,9,8,0,7,0,16,9,15,8,16,0,0,0,0,0,0,10,14,0,0,0,0,7,0,16,7,4,0,0,0,0,13,16,0,4,0,0,15,13,16,0,3,0,9\n0,0,2,0,5,7,0,0,0,0,0,14,14,11,0,0,0,0,10,4,15,11,0,0,0,16,0,0,14,5,0,0,0,16,16,10,11,16,16,0,0,0,0,4,6,12,0,0,0,0,0,0,11,13,0,4,4,0,8,5,14,9,0,0,4\n0,9,16,12,9,16,0,0,1,13,13,0,0,11,16,0,0,6,16,0,0,15,16,0,0,0,16,14,16,10,0,0,2,14,12,0,0,8,14,2,0,12,16,0,0,7,6,0,0,4,16,0,0,12,13,0,0,0,16,16,16,11,0,0,8\n0,13,10,10,8,0,0,0,16,15,0,6,11,7,0,0,11,16,0,0,8,8,0,0,0,16,14,5,9,8,0,0,0,0,0,0,5,16,0,0,0,10,0,0,5,5,0,0,0,0,0,13,7,0,0,0,0,13,11,16,4,0,0,0,9\n0,0,0,0,0,0,0,0,3,9,10,7,9,0,0,0,13,14,0,0,7,16,0,0,16,0,0,0,0,7,8,2,4,0,0,0,0,16,0,0,5,0,0,0,0,12,0,0,8,0,0,0,0,16,0,0,4,16,0,0,16,16,0,2,0\n0,0,8,15,13,16,0,0,0,12,11,0,0,16,9,0,0,0,0,0,0,10,6,0,0,0,0,16,16,16,0,0,0,1,0,0,0,16,12,4,0,1,0,0,0,4,10,0,0,6,8,0,9,8,16,0,0,0,10,12,16,16,0,0,3\n0,0,8,12,10,16,0,0,0,16,16,0,0,0,0,0,3,13,16,0,0,0,0,0,0,16,6,16,16,5,0,0,0,4,10,0,0,12,16,0,0,16,13,0,0,16,12,9,0,16,16,0,0,4,16,0,0,0,9,11,14,10,0,0,6\n0,0,15,15,13,14,0,0,2,9,12,0,0,5,16,0,0,0,0,0,0,9,7,0,0,0,0,0,16,15,0,0,0,0,0,7,8,0,0,0,0,2,14,16,0,0,2,0,0,16,11,0,0,0,0,0,0,7,16,16,16,15,14,2,2\n0,9,11,16,16,8,9,0,10,0,0,0,0,14,16,0,0,4,0,2,16,16,0,0,2,0,0,0,13,16,0,0,3,0,0,13,13,3,0,0,0,0,0,16,16,0,0,0,0,0,16,16,0,0,0,0,0,0,6,10,0,0,0,0,7\n0,0,4,0,16,6,0,0,0,0,0,15,8,16,0,2,0,0,16,0,16,16,0,0,0,16,3,0,16,9,0,0,0,16,16,14,12,16,9,0,0,0,0,3,14,16,0,0,0,0,0,0,9,13,0,0,0,0,0,0,7,16,1,0,4\n0,0,9,7,7,9,0,0,0,14,14,0,0,5,13,0,0,3,0,0,0,5,11,2,0,3,0,8,9,8,0,0,0,0,0,0,0,16,16,0,0,0,0,0,0,16,11,0,0,14,15,0,7,16,6,8,0,2,16,9,9,12,0,0,3\n8,16,0,0,0,0,0,4,10,16,0,0,0,2,0,3,16,16,15,16,3,0,0,0,0,0,0,0,8,9,0,0,0,0,0,0,9,14,0,0,11,16,0,0,14,7,0,0,0,10,9,16,16,0,0,0,0,0,0,0,0,0,3,0,5\n16,15,0,0,0,0,0,0,14,9,0,0,0,0,0,0,15,16,15,16,9,0,0,3,16,16,2,0,15,16,0,0,12,14,0,0,16,16,6,0,6,16,0,0,9,13,0,0,0,11,8,10,12,0,0,0,0,0,0,1,0,0,0,0,6\n0,6,14,16,16,12,0,0,0,16,8,0,0,16,16,0,0,0,0,2,0,13,14,0,0,0,0,0,14,16,0,0,0,0,0,16,16,0,0,5,0,0,16,11,2,1,0,0,1,10,6,0,0,0,0,2,0,11,12,9,16,10,16,0,2\n0,0,8,11,16,14,0,6,0,0,16,0,15,16,0,0,0,0,0,0,16,16,0,0,0,0,0,0,10,10,0,0,0,0,0,0,16,13,0,2,0,0,3,0,16,5,0,0,0,0,16,8,10,5,16,16,0,0,0,0,0,0,0,0,1\n0,0,5,15,14,5,0,0,0,7,10,0,0,16,10,4,0,16,0,0,0,0,14,0,0,8,0,0,0,0,7,0,0,8,0,0,0,0,4,0,0,6,0,0,0,0,11,0,0,4,10,0,0,7,14,0,0,0,15,10,15,10,0,1,0\n0,8,9,16,14,16,7,0,0,9,16,0,0,0,0,2,0,11,11,2,0,0,0,0,0,16,16,14,9,16,0,0,0,0,3,0,0,7,16,0,0,11,0,4,3,8,12,0,4,7,16,0,0,16,16,0,0,0,8,14,12,12,0,6,5\n0,0,0,0,0,0,0,2,8,14,16,16,7,15,0,0,12,7,3,0,0,0,0,0,10,16,0,0,0,0,0,0,16,16,11,6,14,0,0,0,0,0,0,1,14,13,3,0,0,0,0,0,16,15,0,0,8,13,0,0,16,14,0,0,5\n0,0,0,0,0,0,0,0,0,0,8,8,13,9,9,16,0,0,0,0,0,0,5,14,0,0,0,0,0,8,16,0,0,0,0,0,0,11,8,0,0,0,3,0,12,16,0,0,0,0,0,0,13,16,0,5,0,0,0,11,10,0,0,0,7\n1,1,0,0,11,16,0,0,0,12,0,16,12,10,0,0,0,0,16,0,16,8,0,0,4,10,9,0,8,16,0,0,0,8,16,15,7,15,16,0,0,0,0,0,16,16,0,0,0,0,0,0,13,14,0,0,0,0,0,0,13,14,0,0,4\n0,0,15,16,16,13,0,0,6,11,13,0,0,8,12,4,0,0,4,0,0,14,8,0,0,0,0,0,16,16,0,0,0,0,0,7,6,0,0,0,4,0,16,12,0,0,3,0,0,14,12,0,0,0,0,0,0,16,11,11,8,12,6,0,2\n0,0,0,0,16,16,0,0,0,9,0,16,16,12,0,0,0,0,9,0,16,14,0,2,2,8,0,0,10,16,0,0,0,7,15,4,6,11,9,0,0,4,0,0,7,16,0,0,0,0,0,0,11,12,0,0,0,1,0,0,16,7,0,0,4\n0,0,10,13,16,14,0,0,0,16,16,0,0,14,12,0,0,14,9,0,2,16,16,0,0,0,16,16,16,15,0,0,0,9,13,0,0,14,11,0,0,9,9,0,0,11,16,0,0,16,14,0,0,11,16,0,0,0,16,16,15,11,0,0,8\n4,0,5,16,15,14,3,0,0,16,6,0,0,7,16,0,0,0,0,0,0,5,16,0,0,0,0,15,16,13,0,0,0,0,0,0,0,16,4,0,0,0,0,0,0,16,7,0,0,7,16,0,0,16,16,2,0,3,11,8,13,12,0,0,3\n0,3,16,11,13,14,0,0,0,9,9,0,0,12,12,0,0,13,16,0,0,16,16,0,0,0,6,16,11,15,11,0,0,0,0,0,0,9,13,0,0,0,3,8,0,16,10,3,0,3,0,0,16,16,2,0,0,0,11,16,12,0,0,0,9\n0,0,14,11,16,13,1,0,0,16,14,0,0,9,5,0,0,16,15,0,0,16,9,0,0,0,12,14,16,15,16,0,0,0,0,2,0,4,16,6,12,0,10,0,3,4,12,0,0,1,0,0,11,15,0,1,0,0,10,11,16,0,0,0,9\n0,0,0,6,16,0,0,0,0,5,7,14,16,0,0,0,0,11,0,16,12,0,0,0,0,0,0,11,8,0,0,0,0,0,0,6,8,0,0,0,0,0,0,12,9,0,0,0,0,0,1,15,11,0,0,0,0,16,14,16,16,11,9,0,1\n0,0,10,8,16,16,0,0,4,16,7,0,0,14,15,0,0,0,0,0,0,14,11,0,0,0,0,7,16,10,0,0,1,0,0,0,0,7,16,0,0,0,0,0,3,6,16,0,0,14,16,0,0,16,6,0,0,0,14,16,16,12,0,0,3\n0,0,15,9,0,0,0,0,0,0,16,9,0,0,2,0,0,0,16,10,7,16,6,0,0,0,8,16,0,0,11,15,0,0,15,5,0,0,9,9,4,0,16,6,4,0,7,10,0,0,0,16,16,16,16,0,0,0,0,0,0,0,0,0,6\n6,4,15,5,0,3,0,0,16,0,16,16,0,0,0,0,0,0,15,16,0,0,7,0,0,0,5,5,0,0,0,0,0,0,11,8,3,0,0,0,0,0,15,13,0,0,0,0,16,7,16,14,11,16,0,0,0,0,0,0,0,0,0,0,1\n0,0,10,13,7,15,0,0,0,16,15,0,0,16,16,0,0,14,15,0,0,8,16,0,1,2,16,14,14,8,16,0,0,0,0,3,0,16,13,0,0,1,0,8,4,6,16,0,0,0,0,0,16,11,0,0,0,0,15,8,16,0,0,0,9\n0,7,16,7,12,5,16,0,0,0,0,0,0,9,15,5,0,0,0,0,11,16,0,0,0,0,0,0,15,16,0,0,0,0,0,11,13,0,0,0,0,0,0,12,16,0,6,0,0,0,12,16,0,4,0,2,0,0,11,16,0,0,0,0,7\n3,0,0,0,0,0,0,0,0,15,10,13,13,0,0,0,15,6,0,5,10,10,0,0,12,16,0,0,16,12,0,0,0,16,9,16,9,0,0,0,12,16,0,0,16,15,0,0,9,9,0,0,9,16,3,0,15,16,0,0,15,9,0,0,8\n4,0,7,14,5,16,0,0,2,16,11,0,0,0,0,0,0,10,14,0,0,0,0,0,4,10,7,12,16,7,0,0,0,7,16,0,0,16,10,0,0,16,11,4,0,9,16,6,0,6,9,0,5,5,4,0,0,0,16,16,16,12,0,0,6\n0,0,15,16,16,16,0,0,8,16,13,0,8,16,10,4,3,6,16,0,0,9,7,0,0,0,8,12,12,16,0,0,0,16,11,0,0,14,16,0,0,10,15,0,0,14,8,0,0,16,11,0,0,16,7,0,0,7,15,16,16,14,0,0,8\n0,0,0,16,14,0,0,0,0,4,11,11,15,0,0,0,0,9,0,12,16,0,0,0,0,0,0,5,8,0,0,0,0,0,0,16,13,0,0,0,0,0,0,14,11,0,0,0,0,0,1,16,16,11,0,1,0,7,16,5,16,16,16,0,1\n0,0,7,16,0,0,11,11,0,1,16,0,0,0,0,7,0,0,7,0,9,0,0,14,0,0,16,0,0,0,0,16,0,0,16,0,0,0,0,16,0,0,16,5,0,0,3,12,0,0,0,16,11,11,16,0,0,0,0,0,0,0,0,0,0\n1,0,16,15,0,0,8,9,0,0,16,2,2,0,0,13,0,0,16,0,0,4,0,15,1,0,14,0,0,0,0,16,0,0,14,4,7,3,0,6,0,0,16,16,0,0,9,16,0,0,0,4,11,15,8,0,0,0,0,0,0,0,0,0,0\n0,0,10,14,6,15,0,4,1,16,12,1,0,8,8,2,0,16,6,0,0,8,15,0,0,0,9,9,12,16,0,0,0,11,14,0,0,16,9,0,0,6,16,0,0,16,5,0,0,12,16,0,0,12,11,0,0,0,11,16,16,16,0,0,8\n9,16,0,0,9,16,0,0,0,0,0,0,9,9,0,0,0,0,0,16,12,0,0,0,0,0,16,13,0,0,0,0,0,12,11,0,0,2,0,0,9,16,0,0,0,0,0,0,16,16,11,13,16,11,0,0,4,0,0,0,2,0,0,0,2\n0,0,13,16,13,13,5,0,0,16,11,0,0,9,13,0,0,16,0,0,0,0,16,0,0,3,0,10,0,0,16,10,0,11,0,0,0,0,16,0,0,16,0,2,0,0,13,0,1,14,6,0,0,16,15,0,0,0,14,8,16,11,0,0,0\n0,9,16,16,16,9,0,0,0,15,13,0,0,16,13,0,0,0,0,0,0,7,10,0,0,0,0,0,16,11,0,0,0,0,0,9,9,0,0,0,0,0,16,11,0,1,0,0,8,14,16,0,0,0,0,0,0,13,12,11,12,16,16,0,2\n0,13,16,16,16,16,12,0,0,16,16,0,0,0,0,0,0,13,10,0,0,0,9,0,0,16,16,11,7,7,0,0,6,0,0,0,0,9,11,1,0,0,0,0,0,8,14,0,0,8,15,0,0,7,8,0,0,0,15,16,11,16,0,0,5\n0,0,0,0,0,0,0,0,0,0,0,0,10,10,0,0,0,0,0,12,16,9,0,0,0,10,16,2,10,16,0,0,0,0,0,0,9,16,0,0,0,0,0,3,16,11,0,0,3,0,0,2,7,9,0,0,0,0,0,0,10,16,9,0,1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Validation losses: lam 0 val loss 1.512; lam 0.003 val loss 1.321; lam 0.01 val loss 1.311; lam 0.03 val loss 1.421. choose lam 0.01 test loss 1.098."
+    },
+    {
+     "test": 1,
+     "why": "Validation losses: lam 0 val loss 0.437; lam 0.01 val loss 0.713; lam 0.1 val loss 1.654. choose lam 0 test loss 0.965."
+    },
+    {
+     "test": 2,
+     "why": "Validation losses: lam 0.001 val loss 0.525; lam 0.01 val loss 0.771; lam 0.05 val loss 1.312. choose lam 0.001 test loss 0.981."
+    }
+   ],
+   "hints": {
+    "idea": "Joins 8.1 (choose on validation) with weight decay: lam is chosen on validation rows, and the test rows are used once.",
+    "approach": "Keep the best (lam, val loss, W, b) while you loop, so you can test the very model you chose.",
+    "outline": "Split three ways; for lam: train; v = ce(val); print; keep best; finally ce(test) with the best W and b."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the settings and lam values; read and scale the digits.",
+     "Split into train, validation and test by position.",
+     "Train for each lam; print the validation loss.",
+     "Keep the lam, W and b with the lowest validation loss.",
+     "Print the chosen lam and its test loss."
+    ],
+    "why": "Reporting the test loss of the chosen model, and only that one, is what keeps the number honest: if you chose with the test rows the score would look better than it really is. Time O(lams epochs n 640)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\ndef softmax(Z):\n    Z = Z - Z.max(axis=1, keepdims=True)\n    E = np.exp(Z)\n    return E / E.sum(axis=1, keepdims=True)\n\n\ndef ce(X, Y, W, b):\n    P = softmax(X @ W + b)\n    return -np.mean(np.log(np.clip((P * Y).sum(axis=1), 1e-12, 1)))\n\n\ndef train(X, Y, epochs, lr, lam):\n    W = np.zeros((64, 10))\n    b = np.zeros(10)\n    for _ in range(epochs):\n        dZ = (softmax(X @ W + b) - Y) / len(X)\n        W -= lr * (X.T @ dZ + 2 * lam * W)\n        b -= lr * dZ.sum(axis=0)\n    return W, b\n\ndf = pd.read_csv(\"digits.csv\")\nX = df[[f\"p{k}\" for k in range(64)]].to_numpy() / 16\ny = df[\"digit\"].to_numpy()\nY = np.eye(10)[y]\nn_train, n_val, epochs, lr = input().split()\nn_train, n_val, epochs, lr = int(n_train), int(n_val), int(epochs), float(lr)\nlams = [float(v) for v in input().split()]\nXtr, Ytr = X[:n_train], Y[:n_train]\nXva, Yva = X[n_train:n_train + n_val], Y[n_train:n_train + n_val]\nXte, Yte = X[n_train + n_val:], Y[n_train + n_val:]\nbest = None\nfor lam in lams:\n    W, b = train(Xtr, Ytr, epochs, lr, lam)\n    v = ce(Xva, Yva, W, b)\n    print(f\"lam {lam:g} val loss {v:.3f}\")\n    if best is None or v < best[1]:\n        best = (lam, v, W, b)\nlam, v, W, b = best\nprint(f\"choose lam {lam:g} test loss {ce(Xte, Yte, W, b):.3f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\ndef softmax(Z):\n    Z = Z - Z.max(axis=1, keepdims=True)\n    E = np.exp(Z)\n    return E / E.sum(axis=1, keepdims=True)\n\n\ndef ce(X, Y, W, b):\n    P = softmax(X @ W + b)\n    return -np.mean(np.log(np.clip((P * Y).sum(axis=1), 1e-12, 1)))\n\n\ndef train(X, Y, epochs, lr, lam):\n    W = np.zeros((64, 10))\n    b = np.zeros(10)\n    for _ in range(epochs):\n        dZ = (softmax(X @ W + b) - Y) / len(X)\n        W -= lr * (X.T @ dZ + 2 * lam * W)\n        b -= lr * dZ.sum(axis=0)\n    return W, b\n\ndf = pd.read_csv(\"digits.csv\")\nX = df[[f\"p{k}\" for k in range(64)]].to_numpy() / 16\ny = df[\"digit\"].to_numpy()\nY = np.eye(10)[y]\nn_train, n_val, epochs, lr = input().split()\nn_train, n_val, epochs, lr = int(n_train), int(n_val), int(epochs), float(lr)\nlams = [float(v) for v in input().split()]\n# split train / validation / test; choose lam on validation; report its test loss\nfor lam in lams:\n    print(f\"lam {lam:g} val loss {0:.3f}\")\nprint(f\"choose lam {lams[0]:g} test loss {0:.3f}\")\n"
+   },
+   "mistake": {
+    "text": "Printing the lowest test loss over all the lam values.",
+    "why": "That chooses with the test rows. Choose with validation, then report that model's test loss."
+   }
+  }
+ ]
+}

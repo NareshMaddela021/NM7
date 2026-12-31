@@ -1,0 +1,101 @@
+{
+ "lesson": "dl-7-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "SGD: w -= lr * g.",
+   "Momentum: v = beta * v + g; w -= lr * v (v starts at 0).",
+   "Adam: m = b1 * m + (1 - b1) * g; v = b2 * v + (1 - b2) * g ** 2; divide by 1 - b1 ** t and 1 - b2 ** t; w -= lr * m_hat / (sqrt(v_hat) + eps).",
+   "Usual settings: momentum beta 0.9; Adam b1 0.9, b2 0.999, eps 1e-8, lr 0.001.",
+   "Same loop, other optimiser: only the torch.optim line changes."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\nparams = np.array([0.5, -1.2])\ngrads = np.array([0.2, -0.4])\nparams = params - 0.05 * grads\n",
+    "note": "One SGD step on a whole vector of weights at once."
+   },
+   {
+    "code": "vel = 0.9 * vel + grads\nparams = params - 0.05 * vel\n",
+    "note": "Momentum keeps a velocity per weight; start it with np.zeros_like(params)."
+   },
+   {
+    "code": "m1 = 0.9 * m1 + 0.1 * grads\nm2 = 0.999 * m2 + 0.001 * grads ** 2\nm1h, m2h = m1 / (1 - 0.9 ** t), m2 / (1 - 0.999 ** t)\nparams = params - lr * m1h / (np.sqrt(m2h) + 1e-8)\n",
+    "note": "One Adam step at step number t (t counts from 1). m1 and m2 start as zeros."
+   },
+   {
+    "code": "# PyTorch, to read (try it in Google Colab)\n# opt = torch.optim.SGD(model.parameters(), lr=0.01, momentum=0.9)\n# opt = torch.optim.Adam(model.parameters(), lr=0.001)\n# opt.zero_grad(); loss.backward(); opt.step()\n",
+    "note": "The optimiser holds the velocity or the m and v for every weight; the training loop of 5.4 stays the same."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Leaving out Adam's bias correction: the first steps are about 3 times too big (or too small).",
+    "fix": "Divide m by 1 - b1 ** t and v by 1 - b2 ** t, with t counting from 1."
+   },
+   {
+    "mistake": "Making a new velocity (or new m and v) inside the loop, so momentum never builds up.",
+    "fix": "Create them once before the loop with np.zeros_like(w) and update them every step."
+   },
+   {
+    "mistake": "Using momentum with the same big lr that already zigzagged with SGD, so it blows up.",
+    "fix": "Momentum makes steps bigger; keep lr the same or smaller and watch the loss."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "w = 1.0, gradient 0.4, lr 0.5. What is w after one SGD step?",
+   "options": [
+    "0.8",
+    "1.2",
+    "0.6",
+    "0.5"
+   ],
+   "answer": 0,
+   "explain": "w - lr x g = 1.0 - 0.5 x 0.4 = 1.0 - 0.2 = 0.8."
+  },
+  {
+   "q": "Momentum with beta 0.9 gets the gradients 2 and then 2 again (v starts at 0). What is the velocity after the second gradient?",
+   "options": [
+    "2",
+    "3.8",
+    "4",
+    "1.8"
+   ],
+   "answer": 1,
+   "explain": "First v = 0.9 x 0 + 2 = 2. Then v = 0.9 x 2 + 2 = 1.8 + 2 = 3.8. Steady gradients make the velocity grow."
+  },
+  {
+   "q": "Two weights have gradients 0.002 and 200. Roughly how big is Adam's first step for each, with lr 0.01?",
+   "options": [
+    "0.00002 and 2",
+    "0.01 for both",
+    "0.002 and 200",
+    "0 for the small one"
+   ],
+   "answer": 1,
+   "explain": "On the first step m_hat = g and sqrt(v_hat) = |g|, so each step is lr x g / |g|: 0.01 for both weights."
+  },
+  {
+   "q": "In a ravine (steep one way, flat the other) plain SGD with a big lr ...",
+   "options": [
+    "goes straight to the bottom",
+    "stops at once",
+    "zigzags across the steep direction",
+    "ignores the gradient"
+   ],
+   "answer": 2,
+   "explain": "The steep direction's step overshoots and changes sign every step, while the flat direction moves slowly. Momentum and Adam fix this."
+  },
+  {
+   "q": "Your training loop works with SGD. What do you change to try Adam in PyTorch?",
+   "options": [
+    "The loss function",
+    "The model's layers",
+    "loss.backward()",
+    "Only the line that makes the optimiser"
+   ],
+   "answer": 3,
+   "explain": "opt = torch.optim.Adam(model.parameters(), lr=0.001) in place of torch.optim.SGD(...). zero_grad, backward and step stay the same."
+  }
+ ]
+}

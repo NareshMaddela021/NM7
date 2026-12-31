@@ -96,23 +96,23 @@ more or less, change its row in the same pull request.
 | 4.3 Backprop by hand | A 2-layer network's gradients in numpy (`dW2 = H.T @ dZ / n`, ReLU mask), a full training step, gradient check by a tiny step; standardising inputs as in the ML course (4.3.10) |
 | 4.4 Vanishing and exploding gradients | Products of small or big slopes through depth; sigmoid's 0.25 limit; ReLU; gradient clipping `np.clip` / by norm; ReLU weights scaled by `np.sqrt(2)` as a preview, the reason taught in 7.4 |
 | 5.1 Tensors | `torch.tensor`, `dtype`, `shape`, `.numpy()`, `torch.from_numpy`, device (read in Colab); numpy equivalents in practice |
-| 5.2 Autograd | `requires_grad=True`, `loss.backward()`, `.grad`, `torch.no_grad()`, zeroing grads; numpy practice checks gradients by hand |
+| 5.2 Autograd | `requires_grad=True`, `loss.backward()`, `.grad`, `torch.no_grad()`, zeroing grads; numpy practice checks gradients by hand with the two-sided tiny step `(f(w + h) - f(w - h)) / 2h` |
 | 5.3 Building a model with nn.Module | `nn.Module`, `__init__` / `forward`, `nn.Linear`, `nn.ReLU`, `nn.Sequential`, `parameters()` and counting them |
-| 5.4 The training loop | forward, loss, `zero_grad`, `backward`, `step`, epochs; `nn.CrossEntropyLoss` takes logits; numpy loop in practice |
-| 5.5 Datasets and DataLoaders | `Dataset` (`__len__`, `__getitem__`), `DataLoader(batch_size, shuffle)`; mini-batches with numpy index slices in practice |
+| 5.4 The training loop | forward, loss, `zero_grad`, `backward`, `step`, epochs; `nn.CrossEntropyLoss` takes logits; `torch.optim.SGD` and `nn.MSELoss` read only; numpy loop in practice with `P[np.arange(n), y]` and `dZ = (P - Y) / n` |
+| 5.5 Datasets and DataLoaders | `Dataset` (`__len__`, `__getitem__`), `DataLoader(batch_size, shuffle)`, `drop_last`; `TensorDataset` read only; mini-batches with numpy index slices and a seeded `rng.permutation(n)` every epoch in practice |
 | 6.1 Digits with a neural network | 64 pixels to 10 classes: scale by 16, one-hot, train, accuracy, a confusion count; the digits data |
 | 6.2 Flat prices with a neural network | Regression network: scale inputs and target, MSE, undo the scaling, compare with linear regression |
-| 6.3 Saving and loading a model | `state_dict`, `torch.save` / `torch.load`, `model.eval()`; numpy `np.savez` / `np.load` with `io.BytesIO` in practice |
+| 6.3 Saving and loading a model | `state_dict`, `torch.save` / `torch.load`, `load_state_dict`, `model.eval()`; numpy `np.savez` / `np.load` with `io.BytesIO`, weights as JSON with `tolist()`, shape checks before loading, saving the scaling numbers with the weights, a checkpoint with its epoch |
 | 7.1 Optimisers - SGD, momentum, Adam | SGD, momentum (velocity), Adam (m, v, bias correction) update rules by hand; `torch.optim.SGD/Adam` |
-| 7.2 Learning rate and schedules | Too big / too small learning rates, step decay, cosine schedule, warm-up; `lr_scheduler` read only |
-| 7.3 Batch size and epochs | Steps per epoch `ceil(n / batch)`, full-batch vs mini-batch vs one row, noise in the loss curve |
-| 7.4 Weight initialisation | All-zero weights fail (symmetry), Xavier `sqrt(1 / n_in)` and He `sqrt(2 / n_in)` scales with a seeded rng |
-| 7.5 Batch normalisation | Normalise per feature over the batch, gamma and beta, running mean in eval; `nn.BatchNorm1d` read only |
-| 8.1 Spotting overfitting in curves | Train vs validation loss per epoch, the gap, the best epoch by `np.argmin` |
-| 8.2 Dropout | Dropout mask with keep probability and scaling by 1 / keep (inverted dropout), off in eval; `nn.Dropout` |
-| 8.3 Weight decay | Loss + lam * sum of squared weights, `dw + 2 * lam * w`; `weight_decay=` in the optimiser |
-| 8.4 Early stopping | Patience, keep the best weights, stop after k epochs without improvement |
-| 8.5 Data augmentation | Shifting, flipping and noise on 8 x 8 digits with `np.roll` and a seeded rng; augment training rows only |
+| 7.2 Learning rate and schedules | Too big / too small learning rates, a learning-rate range test, step decay, cosine schedule, warm-up (and warm-up then cosine); `lr_scheduler` read only |
+| 7.3 Batch size and epochs | Steps per epoch `ceil(n / batch)`, full-batch vs mini-batch vs one row, noise in the loss curve (a batch gradient's noise falls like 1 / sqrt(batch)), `drop_last` with 5.5's shuffle every epoch (taught in 5.5, used here) |
+| 7.4 Weight initialisation | All-zero weights fail (symmetry, counted with `np.unique(..., axis=1)`), Xavier `sqrt(1 / n_in)` and He `sqrt(2 / n_in)` scales with a seeded rng; `nn.init` read only (`xavier_normal_` uses `sqrt(2 / (n_in + n_out))`) |
+| 7.5 Batch normalisation | Normalise per feature over the batch, gamma and beta, running mean and variance in eval (PyTorch's running variance uses n - 1, `ddof=1`), a bias before batch norm cancels out; `nn.BatchNorm1d` read only |
+| 8.1 Spotting overfitting in curves | Train vs validation loss per epoch, the gap, the best epoch by `np.argmin`; a verdict (underfit, good fit, overfit); smoothing a noisy curve |
+| 8.2 Dropout | Dropout mask with keep probability and scaling by 1 / keep (inverted dropout), the average over many masks, backward through the mask, off in eval; `nn.Dropout` |
+| 8.3 Weight decay | Loss + lam * sum of squared weights, `dw + 2 * lam * w`, the bias not decayed, lam chosen by validation; `weight_decay=` in the optimiser (it plays the part of 2 * lam; `AdamW` named once) |
+| 8.4 Early stopping | Patience, `min_delta`, keep the best weights (`w.copy()`; `copy.deepcopy(model.state_dict())` read only), stop after k epochs without improvement, stopping on accuracy |
+| 8.5 Data augmentation | Shifting, flipping and noise on 8 x 8 digits with `np.roll` and a seeded rng; split first, then augment training rows only |
 | 9.1 Why images need CNNs | Dense layers do not know neighbours; a shifted digit breaks a dense net; weight sharing; weight counts |
 | 9.2 Convolution and filters | 2-D convolution by hand (slide, multiply, sum), edge filters, output size `(n - k + 2p) / s + 1`, padding, stride |
 | 9.3 Pooling | Max and average pooling by hand, output size, what pooling keeps |

@@ -1,0 +1,100 @@
+{
+ "lesson": "dl-7-4",
+ "cheatSheet": {
+  "keyPoints": [
+   "Never start all weights at the same value: random weights, zero biases.",
+   "Xavier: np.sqrt(1 / n_in) (tanh, sigmoid). He: np.sqrt(2 / n_in) (ReLU).",
+   "rng = np.random.default_rng(0); W = rng.normal(0, std, (n_in, n_out)).",
+   "Check: the std of each layer's output on the first forward pass should stay near 1, not grow or shrink layer by layer."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\ngen = np.random.default_rng(42)\nfan_in, fan_out = 128, 64\nW = gen.normal(0, np.sqrt(2 / fan_in), (fan_in, fan_out))\nb = np.zeros(fan_out)\n",
+    "note": "A He-initialised ReLU layer of 128 inputs and 64 units, with zero biases."
+   },
+   {
+    "code": "Wt = gen.normal(0, np.sqrt(1 / fan_in), (fan_in, fan_out))\n",
+    "note": "Xavier for a tanh or sigmoid layer: half the variance of He."
+   },
+   {
+    "code": "acts = gen.normal(0, 1, (500, 128))\nfor k in range(3):\n    acts = np.maximum(0, acts @ gen.normal(0, np.sqrt(2 / 128), (128, 128)))\n    print(k, acts.std())\n",
+    "note": "A quick check of a deep stack: with He the std stays about the same at every layer."
+   },
+   {
+    "code": "# PyTorch, to read (try it in Google Colab)\n# nn.init.kaiming_normal_(layer.weight, nonlinearity=\"relu\")\n# nn.init.xavier_normal_(layer.weight)\n# nn.init.zeros_(layer.bias)\n",
+    "note": "nn.init changes a layer's weights in place; PyTorch stores a Linear weight as (out, in)."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Passing the variance 2 / n_in to rng.normal, so the weights are far too small.",
+    "fix": "rng.normal takes the std: np.sqrt(2 / n_in)."
+   },
+   {
+    "mistake": "Using n_out (or the total of weights) in the formula.",
+    "fix": "Use n_in, the number of inputs into each unit (the rows of W in our (in, out) shape)."
+   },
+   {
+    "mistake": "Starting every weight at 0 to be safe.",
+    "fix": "Zeros make every unit the same. Only biases start at 0."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "A hidden layer starts with every weight equal to 0.3. What happens in training?",
+   "options": [
+    "Every unit learns something different",
+    "All units get the same gradients and stay copies of each other",
+    "Training is faster",
+    "The loss is 0"
+   ],
+   "answer": 1,
+   "explain": "Equal weights give equal outputs and equal gradients, so the units change in the same way: the layer acts like one unit. Random starts break this symmetry."
+  },
+  {
+   "q": "What is the Xavier std for a tanh layer with 25 inputs?",
+   "options": [
+    "0.2",
+    "0.04",
+    "0.28",
+    "5"
+   ],
+   "answer": 0,
+   "explain": "sqrt(1 / 25) = 1 / 5 = 0.2."
+  },
+  {
+   "q": "Which init suits ReLU layers best?",
+   "options": [
+    "Xavier, std sqrt(1 / n_in)",
+    "All zeros",
+    "std 1 for every layer",
+    "He, std sqrt(2 / n_in)"
+   ],
+   "answer": 3,
+   "explain": "ReLU zeroes about half its inputs, which halves the variance; He's factor 2 makes up for it so the signal stays steady."
+  },
+  {
+   "q": "Through 10 ReLU layers of 100 units with weights of std 1.0, the activations ...",
+   "options": [
+    "stay near 1",
+    "grow huge (explode)",
+    "become exactly 0",
+    "turn negative"
+   ],
+   "answer": 1,
+   "explain": "Each layer multiplies the spread by about sqrt(100 / 2), roughly 7, so after 10 layers it is enormous."
+  },
+  {
+   "q": "rng.normal(0, s, (n_in, n_out)): what is s?",
+   "options": [
+    "The mean",
+    "The variance",
+    "The standard deviation",
+    "The number of rows"
+   ],
+   "answer": 2,
+   "explain": "The second argument is the standard deviation. For He pass np.sqrt(2 / n_in), not 2 / n_in."
+  }
+ ]
+}

@@ -1,0 +1,101 @@
+{
+ "lesson": "dl-7-5",
+ "cheatSheet": {
+  "keyPoints": [
+   "Per feature over the rows: mean = X.mean(axis=0), var = X.var(axis=0).",
+   "x_hat = (X - mean) / np.sqrt(var + eps), eps = 1e-5; y = gamma * x_hat + beta.",
+   "Running values: running = (1 - momentum) * running + momentum * batch value, momentum 0.1; start mean 0, var 1.",
+   "Eval mode: normalise with the running mean and variance, not the batch's.",
+   "A bias right before batch norm does nothing (the mean is subtracted); PyTorch models often use bias=False there."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\nB = np.array([[3.0, 40.0], [5.0, 60.0], [7.0, 20.0]])\nmu = B.mean(axis=0)\nsd = np.sqrt(B.var(axis=0) + 1e-5)\nB_hat = (B - mu) / sd\n",
+    "note": "Batch norm of a 3 x 2 batch: each column now has mean 0 and std close to 1."
+   },
+   {
+    "code": "scale = np.array([1.5, 0.5])\nshift = np.array([0.0, 2.0])\nB_out = scale * B_hat + shift\n",
+    "note": "Gamma and beta per column: the new std is gamma and the new mean is beta."
+   },
+   {
+    "code": "run_mu = 0.9 * run_mu + 0.1 * mu\n# eval: (row - run_mu) / np.sqrt(run_var + 1e-5)\n",
+    "note": "The running mean moves a tenth of the way to each batch mean; eval mode uses it for single rows."
+   },
+   {
+    "code": "# PyTorch, to read (try it in Google Colab)\n# bn = nn.BatchNorm1d(16)\n# model.train()   # batch statistics, running values updated\n# model.eval()    # running values used\n",
+    "note": "nn.BatchNorm1d keeps gamma and beta as parameters and the running values as buffers."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Normalising each row (axis=1) instead of each feature (axis=0).",
+    "fix": "Batch norm averages over the rows of the batch, one mean per column: axis=0."
+   },
+   {
+    "mistake": "Predicting in training mode, so one row (or a small batch) is normalised with its own statistics.",
+    "fix": "Call model.eval() before predicting so the running values are used."
+   },
+   {
+    "mistake": "Forgetting eps, so a feature that is the same in every row divides by zero.",
+    "fix": "Add eps (1e-5) to the variance before the square root."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Batch norm on a batch X of shape (32, 16): how many means does it work out?",
+   "options": [
+    "32, one per row",
+    "16, one per feature",
+    "1 for the whole batch",
+    "512"
+   ],
+   "answer": 1,
+   "explain": "One mean (and one variance) per feature, over the 32 rows: X.mean(axis=0) has shape (16,)."
+  },
+  {
+   "q": "A feature's batch values are 1, 3, 5, 7 (mean 4, variance 5). What does 1 become (eps ignored)?",
+   "options": [
+    "-3",
+    "-0.6",
+    "-1.342",
+    "0"
+   ],
+   "answer": 2,
+   "explain": "(1 - 4) / sqrt(5) = -3 / 2.236 = -1.342."
+  },
+  {
+   "q": "After batch norm a feature has gamma = 3 and beta = 2. What are its new mean and std?",
+   "options": [
+    "mean 2, std 3",
+    "mean 3, std 2",
+    "mean 0, std 1",
+    "mean 5, std 1"
+   ],
+   "answer": 0,
+   "explain": "y = gamma x x_hat + beta: x_hat has mean 0 and std 1, so y has mean beta = 2 and std gamma = 3."
+  },
+  {
+   "q": "Running mean is 10, momentum 0.1, and the next batch mean is 20. What is the new running mean?",
+   "options": [
+    "20",
+    "15",
+    "12",
+    "11"
+   ],
+   "answer": 3,
+   "explain": "0.9 x 10 + 0.1 x 20 = 9 + 2 = 11. It moves a tenth of the way."
+  },
+  {
+   "q": "At prediction time one flat comes in. Which statistics does batch norm use?",
+   "options": [
+    "The running mean and variance from training",
+    "The flat's own mean and variance",
+    "Mean 0 and variance 1 always",
+    "None: batch norm is removed"
+   ],
+   "answer": 0,
+   "explain": "In eval mode batch norm uses the running values; one row's own variance would be 0 and its output meaningless."
+  }
+ ]
+}

@@ -1,0 +1,623 @@
+{
+ "id": "dl-8-5",
+ "course": "dl",
+ "chapter": 8,
+ "n": 5,
+ "title": "Data augmentation",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student makes new training rows from 8 x 8 digits in numpy with shifts (np.roll and zero fill), flips and seeded noise, augments the training rows only, and sees why a dense network needs it.",
+ "words": [
+  {
+   "te": "డేటా వృద్ధి",
+   "en": "data augmentation",
+   "meaning": "Making extra training rows from the ones you have with small changes that keep the label true."
+  },
+  {
+   "te": "మార్పిడి",
+   "en": "shift",
+   "meaning": "Moving a picture a few pixels left, right, up or down, filling the new edge with 0."
+  },
+  {
+   "te": "అద్దం తిప్పడం",
+   "en": "flip",
+   "meaning": "Mirroring a picture left to right; fine for leaf photos, wrong for digits."
+  },
+  {
+   "te": "శబ్దం కలపడం",
+   "en": "adding noise",
+   "meaning": "Adding small random amounts to each pixel with a seeded rng, then clipping to the allowed range."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Move the digit one pixel",
+   "text": "ఉన్న శిక్షణ చిత్రాలను కొద్దిగా మార్చి కొత్త rows తయారు చేయడమే డేటా వృద్ధి (data augmentation). ఒక చిత్రాన్ని జరపడాన్ని మార్పిడి (shift) అంటాం. లైన్ వారీగా: two అనేది digits.csv లోని 2, 8 x 8 array గా; show() ముదురు సిరాకు # గీస్తుంది; np.roll(two, 1, axis=1) ప్రతి column ను ఒక స్థానం కుడికి జరుపుతుంది; np.roll చివరి column ను ముందుకు చుట్టేస్తుంది, అందుకే column 0 ను 0 చేస్తాం. అంకె అదే 2, ఒక pixel కుడికి; దాని label 2 గానే ఉంటుంది.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "two = np.array([",
+    "    [0, 0, 10, 14, 16, 16, 0, 0],",
+    "    [3, 13, 15, 0, 0, 11, 16, 0],",
+    "    [0, 0, 0, 0, 0, 12, 13, 0],",
+    "    [0, 0, 0, 0, 15, 16, 0, 0],",
+    "    [0, 0, 0, 14, 12, 0, 1, 0],",
+    "    [0, 0, 16, 13, 0, 0, 4, 0],",
+    "    [0, 16, 12, 0, 0, 0, 0, 0],",
+    "    [0, 13, 14, 16, 15, 15, 13, 0]])",
+    "def show(img):",
+    "    for row in img:",
+    "        print(\"\".join(\"#\" if v > 8 else \".\" for v in row))",
+    "",
+    "right = np.roll(two, 1, axis=1)   # every column one place right",
+    "right[:, 0] = 0                   # clear the column that wrapped round",
+    "show(two)",
+    "print(\"--------\")",
+    "show(right)"
+   ],
+   "newLine": 15,
+   "answer": [
+    "..####..",
+    ".##..##.",
+    ".....##.",
+    "....##..",
+    "...##...",
+    "..##....",
+    ".##.....",
+    ".######.",
+    "--------",
+    "...####.",
+    "..##..##",
+    "......##",
+    ".....##.",
+    "....##..",
+    "...##...",
+    "..##....",
+    "..######"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "two = np.array([",
+        "    [0, 0, 10, 14, 16, 16, 0, 0],",
+        "    [3, 13, 15, 0, 0, 11, 16, 0],",
+        "    [0, 0, 0, 0, 0, 12, 13, 0],",
+        "    [0, 0, 0, 0, 15, 16, 0, 0],",
+        "    [0, 0, 0, 14, 12, 0, 1, 0],",
+        "    [0, 0, 16, 13, 0, 0, 4, 0],",
+        "    [0, 16, 12, 0, 0, 0, 0, 0],",
+        "    [0, 13, 14, 16, 15, 15, 13, 0]])",
+        "def show(img):",
+        "    for row in img:",
+        "        print(\"\".join(\"#\" if v > 8 else \".\" for v in row))",
+        "",
+        "right = np.roll(two, 1, axis=1)   # every column one place right",
+        "right[:, 0] = 0                   # clear the column that wrapped round",
+        "show(two)",
+        "print(\"--------\")",
+        "show(right)"
+       ],
+       "cur": 15
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "..####..",
+        ".##..##.",
+        ".....##.",
+        "....##..",
+        "...##...",
+        "..##....",
+        ".##.....",
+        ".######.",
+        "--------",
+        "...####.",
+        "..##..##",
+        "......##",
+        ".....##.",
+        "....##..",
+        "...##...",
+        "..##....",
+        "..######"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Why a dense network needs this",
+   "text": "మనిషికి రెండు చిత్రాలూ ఒకే 2; కానీ dense network కు 64 సంఖ్యలు పూర్తిగా మారిపోయాయి. లైన్ వారీగా: shift() ఒక చిత్రాన్ని dx columns, dy rows జరిపి ఖాళీని 0 తో నింపుతుంది; dist() రెండు చిత్రాల తేడాను 64 సంఖ్యలుగా తీసుకుని దాని పొడవు (1.2) ఇస్తుంది. ఒక pixel జరిగిన 2 తన నుంచే 59.1 దూరం, 2 నుంచి 7 కి ఉన్న దూరం (54.4) కంటే ఎక్కువ. మధ్యలో ఉన్న అంకెల మీద మాత్రమే train అయిన network జరిగిన అంకెను ఎప్పుడూ చూడలేదు. వీడియోలో PyTorch run లో network జరిగిన అంకెల మీద 45 percent మాత్రమే సాధించింది; జరిపిన copies తో train చేస్తే 90 percent.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "two = np.array([",
+    "    [0, 0, 10, 14, 16, 16, 0, 0],",
+    "    [3, 13, 15, 0, 0, 11, 16, 0],",
+    "    [0, 0, 0, 0, 0, 12, 13, 0],",
+    "    [0, 0, 0, 0, 15, 16, 0, 0],",
+    "    [0, 0, 0, 14, 12, 0, 1, 0],",
+    "    [0, 0, 16, 13, 0, 0, 4, 0],",
+    "    [0, 16, 12, 0, 0, 0, 0, 0],",
+    "    [0, 13, 14, 16, 15, 15, 13, 0]])",
+    "seven = np.array([",
+    "    [0, 14, 15, 11, 10, 12, 16, 0],",
+    "    [0, 0, 1, 0, 0, 11, 11, 1],",
+    "    [0, 0, 0, 0, 11, 16, 0, 0],",
+    "    [0, 0, 0, 0, 12, 13, 0, 0],",
+    "    [0, 0, 0, 16, 12, 0, 0, 0],",
+    "    [0, 0, 0, 11, 16, 0, 5, 0],",
+    "    [0, 0, 13, 11, 0, 0, 0, 2],",
+    "    [0, 0, 12, 14, 0, 0, 0, 0]])",
+    "",
+    "def shift(img, dx, dy):",
+    "    out = np.roll(img, (dy, dx), axis=(0, 1))",
+    "    if dx > 0: out[:, :dx] = 0",
+    "    if dx < 0: out[:, dx:] = 0",
+    "    if dy > 0: out[:dy, :] = 0",
+    "    if dy < 0: out[dy:, :] = 0",
+    "    return out",
+    "",
+    "def dist(a, b):",
+    "    return np.linalg.norm((a - b).reshape(-1))",
+    "",
+    "print(\"2 and the 2 moved right:\", round(float(dist(two, shift(two, 1, 0))), 1))",
+    "print(\"2 and a 7:\", round(float(dist(two, seven)), 1))"
+   ],
+   "newLine": 29,
+   "answer": [
+    "2 and the 2 moved right: 59.1",
+    "2 and a 7: 54.4"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "two = np.array([",
+        "    [0, 0, 10, 14, 16, 16, 0, 0],",
+        "    [3, 13, 15, 0, 0, 11, 16, 0],",
+        "    [0, 0, 0, 0, 0, 12, 13, 0],",
+        "    [0, 0, 0, 0, 15, 16, 0, 0],",
+        "    [0, 0, 0, 14, 12, 0, 1, 0],",
+        "    [0, 0, 16, 13, 0, 0, 4, 0],",
+        "    [0, 16, 12, 0, 0, 0, 0, 0],",
+        "    [0, 13, 14, 16, 15, 15, 13, 0]])",
+        "seven = np.array([",
+        "    [0, 14, 15, 11, 10, 12, 16, 0],",
+        "    [0, 0, 1, 0, 0, 11, 11, 1],",
+        "    [0, 0, 0, 0, 11, 16, 0, 0],",
+        "    [0, 0, 0, 0, 12, 13, 0, 0],",
+        "    [0, 0, 0, 16, 12, 0, 0, 0],",
+        "    [0, 0, 0, 11, 16, 0, 5, 0],",
+        "    [0, 0, 13, 11, 0, 0, 0, 2],",
+        "    [0, 0, 12, 14, 0, 0, 0, 0]])",
+        "",
+        "def shift(img, dx, dy):",
+        "    out = np.roll(img, (dy, dx), axis=(0, 1))",
+        "    if dx > 0: out[:, :dx] = 0",
+        "    if dx < 0: out[:, dx:] = 0",
+        "    if dy > 0: out[:dy, :] = 0",
+        "    if dy < 0: out[dy:, :] = 0",
+        "    return out",
+        "",
+        "def dist(a, b):",
+        "    return np.linalg.norm((a - b).reshape(-1))",
+        "",
+        "print(\"2 and the 2 moved right:\", round(float(dist(two, shift(two, 1, 0))), 1))",
+        "print(\"2 and a 7:\", round(float(dist(two, seven)), 1))"
+       ],
+       "cur": 29
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "2 and the 2 moved right: 59.1",
+        "2 and a 7: 54.4"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Four shifts and seeded noise: six rows from one",
+   "text": "ఒక చిత్రం నుంచి చాలా శిక్షణ rows తయారు చేద్దాం. లైన్ వారీగా: ఎడమ, కుడి, పైకి, కిందికి ఒక్కో (dx, dy) కి ఒకే label తో ఒక జరిపిన copy కలుపుతాం; తర్వాత ఒక noisy copy: rng = np.random.default_rng(0), rng.integers(-2, 3, size=(8, 8)) ప్రతి pixel కి -2 నుంచి 2 కలుపుతుంది, np.clip వాటిని 0 నుంచి 16 మధ్య ఉంచుతుంది. అసలు చిత్రంతో కలిపి ఒక అంకె 6 rows ఇస్తుంది; 20 అంకెలు 120 ఇస్తాయి. భారతదేశంలో: పంట ఫోటో apps రైతుల ఫోన్ల నుంచి వచ్చిన ఆకు ఫోటోలను జరుపుతాయి, తిప్పుతాయి (flip), ప్రకాశం పెంచుతాయి; form readers చేతిరాత PIN code అంకెలను జరుపుతాయి, ఎందుకంటే నిజమైన ఫోటోలు ఎప్పుడూ సరిగ్గా మధ్యలో ఉండవు.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "two = np.array([",
+    "    [0, 0, 10, 14, 16, 16, 0, 0],",
+    "    [3, 13, 15, 0, 0, 11, 16, 0],",
+    "    [0, 0, 0, 0, 0, 12, 13, 0],",
+    "    [0, 0, 0, 0, 15, 16, 0, 0],",
+    "    [0, 0, 0, 14, 12, 0, 1, 0],",
+    "    [0, 0, 16, 13, 0, 0, 4, 0],",
+    "    [0, 16, 12, 0, 0, 0, 0, 0],",
+    "    [0, 13, 14, 16, 15, 15, 13, 0]])",
+    "",
+    "def shift(img, dx, dy):",
+    "    out = np.roll(img, (dy, dx), axis=(0, 1))",
+    "    if dx > 0: out[:, :dx] = 0",
+    "    if dx < 0: out[:, dx:] = 0",
+    "    if dy > 0: out[:dy, :] = 0",
+    "    if dy < 0: out[dy:, :] = 0",
+    "    return out",
+    "",
+    "rows, labels = [two], [2]",
+    "for dx, dy in [(-1, 0), (1, 0), (0, -1), (0, 1)]:",
+    "    rows.append(shift(two, dx, dy))",
+    "    labels.append(2)",
+    "rng = np.random.default_rng(0)",
+    "rows.append(np.clip(two + rng.integers(-2, 3, size=(8, 8)), 0, 16))",
+    "labels.append(2)",
+    "X = np.array([r.reshape(-1) for r in rows])",
+    "print(\"rows:\", X.shape, \"labels:\", labels)",
+    "print(\"ink of each row:\", X.sum(axis=1))"
+   ],
+   "newLine": 21,
+   "answer": [
+    "rows: (6, 64) labels: [2, 2, 2, 2, 2, 2]",
+    "ink of each row: [344 341 344 288 258 370]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "two = np.array([",
+        "    [0, 0, 10, 14, 16, 16, 0, 0],",
+        "    [3, 13, 15, 0, 0, 11, 16, 0],",
+        "    [0, 0, 0, 0, 0, 12, 13, 0],",
+        "    [0, 0, 0, 0, 15, 16, 0, 0],",
+        "    [0, 0, 0, 14, 12, 0, 1, 0],",
+        "    [0, 0, 16, 13, 0, 0, 4, 0],",
+        "    [0, 16, 12, 0, 0, 0, 0, 0],",
+        "    [0, 13, 14, 16, 15, 15, 13, 0]])",
+        "",
+        "def shift(img, dx, dy):",
+        "    out = np.roll(img, (dy, dx), axis=(0, 1))",
+        "    if dx > 0: out[:, :dx] = 0",
+        "    if dx < 0: out[:, dx:] = 0",
+        "    if dy > 0: out[:dy, :] = 0",
+        "    if dy < 0: out[dy:, :] = 0",
+        "    return out",
+        "",
+        "rows, labels = [two], [2]",
+        "for dx, dy in [(-1, 0), (1, 0), (0, -1), (0, 1)]:",
+        "    rows.append(shift(two, dx, dy))",
+        "    labels.append(2)",
+        "rng = np.random.default_rng(0)",
+        "rows.append(np.clip(two + rng.integers(-2, 3, size=(8, 8)), 0, 16))",
+        "labels.append(2)",
+        "X = np.array([r.reshape(-1) for r in rows])",
+        "print(\"rows:\", X.shape, \"labels:\", labels)",
+        "print(\"ink of each row:\", X.sum(axis=1))"
+       ],
+       "cur": 21
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "rows: (6, 64) labels: [2, 2, 2, 2, 2, 2]",
+        "ink of each row: [344 341 344 288 258 370]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Is a flip safe for digits?",
+   "text": "ఇప్పుడు మీరు ఊహించండి. ఇక్కడ two[:, ::-1] 2 ను అద్దంలో లాగా ఎడమ నుంచి కుడికి తిప్పుతుంది (flip). ఆకు ఫోటోలకు flips సాధారణం. తిప్పిన 2 ను label 2 తో శిక్షణ row గా వాడవచ్చా? చిత్రం చూసే ముందు ఊహించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "two = np.array([",
+    "    [0, 0, 10, 14, 16, 16, 0, 0],",
+    "    [3, 13, 15, 0, 0, 11, 16, 0],",
+    "    [0, 0, 0, 0, 0, 12, 13, 0],",
+    "    [0, 0, 0, 0, 15, 16, 0, 0],",
+    "    [0, 0, 0, 14, 12, 0, 1, 0],",
+    "    [0, 0, 16, 13, 0, 0, 4, 0],",
+    "    [0, 16, 12, 0, 0, 0, 0, 0],",
+    "    [0, 13, 14, 16, 15, 15, 13, 0]])",
+    "def show(img):",
+    "    for row in img:",
+    "        print(\"\".join(\"#\" if v > 8 else \".\" for v in row))",
+    "",
+    "show(two[:, ::-1])"
+   ],
+   "newLine": 15,
+   "answer": [
+    "..####..",
+    ".##..##.",
+    ".##.....",
+    "..##....",
+    "...##...",
+    "....##..",
+    ".....##.",
+    ".######."
+   ],
+   "guess": {
+    "question": "Should a flipped 2 be added to the training rows as a 2?",
+    "options": [
+     "Yes, every augmentation helps",
+     "No: a mirrored 2 is not how anyone writes a 2",
+     "Yes, but only with noise",
+     "Only if the label is changed to 5"
+    ],
+    "answer": 1,
+    "explain": "An augmentation must keep the label true. A mirrored 2 is not a real 2 (and mirrored digits can look like other digits). Flips are fine for leaf photos, where a leaf is a leaf either way; for digits use small shifts and noise."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "two = np.array([",
+        "    [0, 0, 10, 14, 16, 16, 0, 0],",
+        "    [3, 13, 15, 0, 0, 11, 16, 0],",
+        "    [0, 0, 0, 0, 0, 12, 13, 0],",
+        "    [0, 0, 0, 0, 15, 16, 0, 0],",
+        "    [0, 0, 0, 14, 12, 0, 1, 0],",
+        "    [0, 0, 16, 13, 0, 0, 4, 0],",
+        "    [0, 16, 12, 0, 0, 0, 0, 0],",
+        "    [0, 13, 14, 16, 15, 15, 13, 0]])",
+        "def show(img):",
+        "    for row in img:",
+        "        print(\"\".join(\"#\" if v > 8 else \".\" for v in row))",
+        "",
+        "show(two[:, ::-1])"
+       ],
+       "cur": 15
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "two = np.array([",
+        "    [0, 0, 10, 14, 16, 16, 0, 0],",
+        "    [3, 13, 15, 0, 0, 11, 16, 0],",
+        "    [0, 0, 0, 0, 0, 12, 13, 0],",
+        "    [0, 0, 0, 0, 15, 16, 0, 0],",
+        "    [0, 0, 0, 14, 12, 0, 1, 0],",
+        "    [0, 0, 16, 13, 0, 0, 4, 0],",
+        "    [0, 16, 12, 0, 0, 0, 0, 0],",
+        "    [0, 13, 14, 16, 15, 15, 13, 0]])",
+        "def show(img):",
+        "    for row in img:",
+        "        print(\"\".join(\"#\" if v > 8 else \".\" for v in row))",
+        "",
+        "show(two[:, ::-1])"
+       ],
+       "cur": 15
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "..####..",
+        ".##..##.",
+        ".##.....",
+        "..##....",
+        "...##...",
+        "....##..",
+        ".....##.",
+        ".######."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: augmenting before the split",
+   "text": "చాలామంది చేసే తప్పు: మొత్తం data ను ముందు augment చేసి, తర్వాత train / test గా విడదీయడం. Priya 20 అంకెలలో ఒక్కోదానికి 5 copies (100 rows) చేసి, కలిపి 80 / 20 గా విడదీస్తుంది. ఇప్పుడు ఒకే అంకె copies రెండు వైపులా ఉన్నాయి: 20 test rows లో 20 కీ training లో తమ copy ఉంది, కాబట్టి test accuracy నిజం కంటే చాలా బాగా కనిపిస్తుంది. సరిదిద్దడం: ముందు విడదీయండి, తర్వాత training rows ను మాత్రమే augment చేయండి; test rows అలాగే ఉంటాయి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "rng = np.random.default_rng(0)",
+    "source = np.repeat(np.arange(20), 5)      # which digit each of the 100 rows came from",
+    "order = rng.permutation(100)              # shuffle, then split 80 / 20",
+    "train_src, test_src = source[order[:80]], source[order[80:]]",
+    "leak = np.isin(test_src, train_src).sum()",
+    "print(\"wrong: test rows with a copy in training:\", leak, \"of 20\")",
+    "digits = rng.permutation(20)              # right: split the 20 digits first",
+    "train_d, test_d = digits[:16], digits[16:]",
+    "print(\"right: test digits also in training:\", np.isin(test_d, train_d).sum(), \"of 4\")"
+   ],
+   "newLine": 5,
+   "answer": [
+    "wrong: test rows with a copy in training: 20 of 20",
+    "right: test digits also in training: 0 of 4"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "rng = np.random.default_rng(0)",
+        "source = np.repeat(np.arange(20), 5)      # which digit each of the 100 rows came from",
+        "order = rng.permutation(100)              # shuffle, then split 80 / 20",
+        "train_src, test_src = source[order[:80]], source[order[80:]]",
+        "leak = np.isin(test_src, train_src).sum()",
+        "print(\"wrong: test rows with a copy in training:\", leak, \"of 20\")",
+        "digits = rng.permutation(20)              # right: split the 20 digits first",
+        "train_d, test_d = digits[:16], digits[16:]",
+        "print(\"right: test digits also in training:\", np.isin(test_d, train_d).sum(), \"of 4\")"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "wrong: test rows with a copy in training: 20 of 20",
+        "right: test digits also in training: 0 of 4"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Data augmentation: new rows that keep the label",
+   "text": "ఇదే డేటా వృద్ధి (data augmentation): label మారని చిన్న మార్పులతో (shift, noise; ఆకుల ఫోటోలకు flip) శిక్షణ rows పెంచడం, test rows ను మార్చకుండా. జరిగిన లేదా noise ఉన్న చిత్రం అదే వస్తువని ఇది network కు నేర్పుతుంది; ఎక్కువ data పొందడానికి ఇదే చౌకైన మార్గం. వీడియోలో PyTorch run: జరిగిన అంకెల మీద augmentation లేకుండా 45 percent, దానితో 90 percent. PyTorch లో torch.roll, torch.flip లు np.roll, [:, ::-1] లాగే పనిచేస్తాయి; ఫోటోల కోసం torchvision లో సిద్ధంగా ఉన్న random shifts, flips ఉన్నాయి. కింది లైన్లు comments: PyTorch ఈ browser లో నడవదు, కాబట్టి Google Colab లో ప్రయత్నించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "img = np.arange(16.0).reshape(4, 4)",
+    "moved = np.roll(img, 1, axis=1)",
+    "moved[:, 0] = 0",
+    "print(\"numpy shift:\", moved[0])",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import torch",
+    "# img = torch.arange(16.).reshape(4, 4)",
+    "# print(torch.roll(img, shifts=1, dims=1)[0].tolist())   # [3.0, 0.0, 1.0, 2.0]",
+    "# shifted = torch.roll(img, shifts=1, dims=1)",
+    "# shifted[:, 0] = 0",
+    "# print(shifted[0].tolist())   # [0.0, 0.0, 1.0, 2.0]",
+    "# print(torch.flip(img, dims=[1])[0].tolist())   # [3.0, 2.0, 1.0, 0.0]",
+    "# torch.manual_seed(0)",
+    "# noisy = (img + torch.randint(-1, 2, img.shape)).clamp(0, 16)",
+    "# print(list(noisy.shape))   # [4, 4]"
+   ],
+   "newLine": 3,
+   "answer": [
+    "numpy shift: [0. 0. 1. 2.]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "img = np.arange(16.0).reshape(4, 4)",
+        "moved = np.roll(img, 1, axis=1)",
+        "moved[:, 0] = 0",
+        "print(\"numpy shift:\", moved[0])",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import torch",
+        "# img = torch.arange(16.).reshape(4, 4)",
+        "# print(torch.roll(img, shifts=1, dims=1)[0].tolist())   # [3.0, 0.0, 1.0, 2.0]",
+        "# shifted = torch.roll(img, shifts=1, dims=1)",
+        "# shifted[:, 0] = 0",
+        "# print(shifted[0].tolist())   # [0.0, 0.0, 1.0, 2.0]",
+        "# print(torch.flip(img, dims=[1])[0].tolist())   # [3.0, 2.0, 1.0, 0.0]",
+        "# torch.manual_seed(0)",
+        "# noisy = (img + torch.randint(-1, 2, img.shape)).clamp(0, 16)",
+        "# print(list(noisy.shape))   # [4, 4]"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "numpy shift: [0. 0. 1. 2.]"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Data augmentation: new training rows from small changes that keep the label true: shifts, noise, and flips where they make sense.",
+  "Shift with np.roll(img, k, axis=1) (columns) or axis=0 (rows), then zero the part that wrapped round.",
+  "Noise: rng = np.random.default_rng(0); np.clip(img + rng.integers(-a, a + 1, size=img.shape), 0, 16).",
+  "Flip with img[:, ::-1] for leaf photos, never for digits: a mirrored 2 is not a 2.",
+  "Split first, then augment the training rows only; test rows stay untouched.",
+  "The video's PyTorch run on shifted digits: 45 percent without augmentation, 90 percent with it."
+ ],
+ "recap": [
+  "A dense network sees a 1-pixel shift as a very different picture; shifted copies in training teach it that the digit is the same.",
+  "Augment only the training rows, keep the label true, and seed the random changes.",
+  "In PyTorch, torch.roll and torch.flip do the same on tensors; try it in Google Colab."
+ ]
+}

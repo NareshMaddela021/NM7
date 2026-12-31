@@ -1,0 +1,525 @@
+{
+ "id": "dl-7-3",
+ "course": "dl",
+ "chapter": 7,
+ "n": 3,
+ "title": "Batch size and epochs",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student counts steps per epoch with ceil(n / batch), reuses the shuffled mini-batches of 5.5, sees how batch size changes noise and progress per epoch, and reads the DataLoader with drop_last.",
+ "words": [
+  {
+   "te": "పూర్తి చుట్టు",
+   "en": "epoch",
+   "meaning": "One pass in which the model sees every training row once."
+  },
+  {
+   "te": "చిన్న గుంపు",
+   "en": "mini-batch",
+   "meaning": "A small group of rows used for one update; the gradient is the mean over that group."
+  },
+  {
+   "te": "బ్యాచ్ పరిమాణం",
+   "en": "batch size",
+   "meaning": "How many rows go into one update: all of them (full batch), a few (mini-batch) or one."
+  },
+  {
+   "te": "అడుగు",
+   "en": "step (iteration)",
+   "meaning": "One update of the weights; an epoch has ceil(n / batch) steps."
+  },
+  {
+   "te": "కలపడం",
+   "en": "shuffle",
+   "meaning": "Putting the rows in a new random order before each epoch, so the batches change."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Epochs, batches and steps",
+   "text": "ఒక పూర్తి చుట్టు (epoch) అంటే training data లోని ప్రతి వరుసను model ఒకసారి చూడటం. డేటాను చిన్న గుంపులుగా (mini-batches) విడదీసి, ప్రతి గుంపుకీ ఒక అడుగు (step) వేస్తాం. ఒక epoch లో అడుగులు = ceil(n / batch). లైన్ వారీగా: n = 1000 వరుసలు; math.ceil పైకి గుండ్రం చేస్తుంది; n % batch చివరి గుంపులో మిగిలిన వరుసలు. Batch 1000 (పూర్తి batch): 1 అడుగు. Batch 32: 32 అడుగులు, చివరి గుంపులో 8 వరుసలే. Batch 1 (ఒక్కో వరుస): 1000 అడుగులు.",
+   "program": true,
+   "prompt": [
+    "import math",
+    "",
+    "n = 1000                                  # training rows",
+    "for batch in [1000, 32, 1]:",
+    "    steps = math.ceil(n / batch)          # updates in one epoch",
+    "    last = n % batch or batch             # rows in the last batch",
+    "    print(\"batch\", batch, \"steps per epoch\", steps, \"last batch\", last)"
+   ],
+   "newLine": 4,
+   "answer": [
+    "batch 1000 steps per epoch 1 last batch 1000",
+    "batch 32 steps per epoch 32 last batch 8",
+    "batch 1 steps per epoch 1000 last batch 1"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import math",
+        "",
+        "n = 1000                                  # training rows",
+        "for batch in [1000, 32, 1]:",
+        "    steps = math.ceil(n / batch)          # updates in one epoch",
+        "    last = n % batch or batch             # rows in the last batch",
+        "    print(\"batch\", batch, \"steps per epoch\", steps, \"last batch\", last)"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "batch 1000 steps per epoch 1 last batch 1000",
+        "batch 32 steps per epoch 32 last batch 8",
+        "batch 1 steps per epoch 1000 last batch 1"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Shuffle, then slice (from 5.5)",
+   "text": "ప్రతి epoch ముందు వరుసల క్రమాన్ని కలపడం (shuffle) 5.5 లో నేర్చుకున్నాం; ఇక్కడ దాన్ని గుర్తు చేసుకుంటాం, ఎందుకంటే ఈ పాఠంలో ప్రతి batch దాని మీదే నడుస్తుంది. పాఠం 5.5 లాగే: rng.permutation(n) వరుస సంఖ్యలను కలిపిన క్రమం ఇస్తుంది, తర్వాత order[s:s + batch] తో ముక్కలు చేస్తాం. లైన్ వారీగా: rng = np.random.default_rng(0) విత్తనంతో (seed), కాబట్టి ప్రతిసారీ అదే ఫలితం, 5.5 లోని అవే గుంపులు; range(0, n, batch) గుంపుల మొదళ్లు 0, 4, 8. n = 10, batch = 4: గుంపులు 4, 4, 2 వరుసలు, రెండు epochs లో వేర్వేరు క్రమం. ఈ పాఠంలో కొత్తది: batch పరిమాణం gradient శబ్దాన్ని, అడుగుల సంఖ్యను ఎలా మారుస్తుందో.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "rng = np.random.default_rng(0)",
+    "n, batch = 10, 4",
+    "for epoch in range(2):",
+    "    order = rng.permutation(n)                # a new order every epoch",
+    "    batches = [order[s:s + batch] for s in range(0, n, batch)]",
+    "    print(\"epoch\", epoch, \" | \".join(\" \".join(str(i) for i in b) for b in batches))"
+   ],
+   "newLine": 5,
+   "answer": [
+    "epoch 0 4 6 2 7 | 3 5 9 0 | 8 1",
+    "epoch 1 2 9 3 6 | 0 4 8 7 | 5 1"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "rng = np.random.default_rng(0)",
+        "n, batch = 10, 4",
+        "for epoch in range(2):",
+        "    order = rng.permutation(n)                # a new order every epoch",
+        "    batches = [order[s:s + batch] for s in range(0, n, batch)]",
+        "    print(\"epoch\", epoch, \" | \".join(\" \".join(str(i) for i in b) for b in batches))"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "epoch 0 4 6 2 7 | 3 5 9 0 | 8 1",
+        "epoch 1 2 9 3 6 | 0 4 8 7 | 5 1"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Small batches give noisy gradients",
+   "text": "చిన్న గుంపుపై gradient మొత్తం data gradient కి ఒక అంచనా మాత్రమే; దాంట్లో శబ్దం (noise) ఉంటుంది. ఇక్కడ 1000 flats (ఉదాహరణ data, rng తో తయారైంది), w = 0 వద్ద పూర్తి gradient -2.1001. ప్రతి batch పరిమాణానికి 300 యాదృచ్ఛిక గుంపుల gradients: సగటు దాదాపు అదే, కానీ వ్యాప్తి (std) batch 1 కి 1.1766, 8 కి 0.4049, 64 కి 0.1448. Batch 64 రెట్లు పెద్దదైతే శబ్దం దాదాపు 8 రెట్లు (వర్గమూలం) తగ్గుతుంది. అందుకే batch 1 తో loss వక్రరేఖ చాలా ఎగుడుదిగుడుగా ఉంటుంది.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "rng = np.random.default_rng(0)",
+    "x = rng.uniform(0.6, 2.0, 1000)               # 1000 flats: area in 1000 sq ft",
+    "y = 0.55 * x + rng.normal(0, 0.05, 1000)      # price in 100 lakh, a little noise",
+    "w = 0.0",
+    "full = 2 * np.mean((w * x - y) * x)           # gradient on all rows",
+    "print(\"full-batch gradient:\", round(full, 4))",
+    "for b in [1, 8, 64]:",
+    "    grads = []",
+    "    for k in range(300):",
+    "        idx = rng.choice(1000, b, replace=False)",
+    "        grads.append(2 * np.mean((w * x[idx] - y[idx]) * x[idx]))",
+    "    print(\"batch\", b, \"mean\", round(np.mean(grads), 4), \"spread (std)\", round(np.std(grads), 4))"
+   ],
+   "newLine": 11,
+   "answer": [
+    "full-batch gradient: -2.1001",
+    "batch 1 mean -2.1421 spread (std) 1.1766",
+    "batch 8 mean -2.0691 spread (std) 0.4049",
+    "batch 64 mean -2.0967 spread (std) 0.1448"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "rng = np.random.default_rng(0)",
+        "x = rng.uniform(0.6, 2.0, 1000)               # 1000 flats: area in 1000 sq ft",
+        "y = 0.55 * x + rng.normal(0, 0.05, 1000)      # price in 100 lakh, a little noise",
+        "w = 0.0",
+        "full = 2 * np.mean((w * x - y) * x)           # gradient on all rows",
+        "print(\"full-batch gradient:\", round(full, 4))",
+        "for b in [1, 8, 64]:",
+        "    grads = []",
+        "    for k in range(300):",
+        "        idx = rng.choice(1000, b, replace=False)",
+        "        grads.append(2 * np.mean((w * x[idx] - y[idx]) * x[idx]))",
+        "    print(\"batch\", b, \"mean\", round(np.mean(grads), 4), \"spread (std)\", round(np.std(grads), 4))"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "full-batch gradient: -2.1001",
+        "batch 1 mean -2.1421 spread (std) 1.1766",
+        "batch 8 mean -2.0691 spread (std) 0.4049",
+        "batch 64 mean -2.0967 spread (std) 0.1448"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Same epochs, different batch sizes",
+   "text": "అదే 5 epochs, అదే lr 0.1, మూడు batch పరిమాణాలు. పూర్తి batch (1000) కి 5 అడుగులే, loss 0.0056. Batch 100: 50 అడుగులు, loss 0.0036. Batch 10: 500 అడుగులు, loss 0.0027. లైన్ వారీగా: range(0, 1000, b) గుంపుల మొదళ్లు; x[s:s + b] ఒక గుంపు; ప్రతి గుంపుకీ ఒక update. చిన్న batch ఒక epoch లో ఎక్కువ నేర్చుకుంటుంది, కానీ ప్రతి అడుగు నెమ్మది (GPU పూర్తిగా వాడదు) మరియు శబ్దంతో. ఆచరణలో 32 నుంచి 256 మధ్య batch సాధారణం: UPI fraud, crop photo models అన్నింటిలోనూ.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "rng = np.random.default_rng(0)",
+    "x = rng.uniform(0.6, 2.0, 1000)",
+    "y = 0.55 * x + 0.1 + rng.normal(0, 0.05, 1000)",
+    "for b in [1000, 100, 10]:",
+    "    w, c, updates = 0.0, 0.0, 0",
+    "    for epoch in range(5):",
+    "        for s in range(0, 1000, b):",
+    "            xb, yb = x[s:s + b], y[s:s + b]",
+    "            err = w * xb + c - yb",
+    "            w, c = w - 0.1 * 2 * np.mean(err * xb), c - 0.1 * 2 * np.mean(err)",
+    "            updates += 1",
+    "    loss = np.mean((w * x + c - y) ** 2)",
+    "    print(\"batch\", b, \"updates\", updates, \"loss after 5 epochs\", round(float(loss), 4))"
+   ],
+   "newLine": 9,
+   "answer": [
+    "batch 1000 updates 5 loss after 5 epochs 0.0056",
+    "batch 100 updates 50 loss after 5 epochs 0.0036",
+    "batch 10 updates 500 loss after 5 epochs 0.0027"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "rng = np.random.default_rng(0)",
+        "x = rng.uniform(0.6, 2.0, 1000)",
+        "y = 0.55 * x + 0.1 + rng.normal(0, 0.05, 1000)",
+        "for b in [1000, 100, 10]:",
+        "    w, c, updates = 0.0, 0.0, 0",
+        "    for epoch in range(5):",
+        "        for s in range(0, 1000, b):",
+        "            xb, yb = x[s:s + b], y[s:s + b]",
+        "            err = w * xb + c - yb",
+        "            w, c = w - 0.1 * 2 * np.mean(err * xb), c - 0.1 * 2 * np.mean(err)",
+        "            updates += 1",
+        "    loss = np.mean((w * x + c - y) ** 2)",
+        "    print(\"batch\", b, \"updates\", updates, \"loss after 5 epochs\", round(float(loss), 4))"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "batch 1000 updates 5 loss after 5 epochs 0.0056",
+        "batch 100 updates 50 loss after 5 epochs 0.0036",
+        "batch 10 updates 500 loss after 5 epochs 0.0027"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "How many updates?",
+   "text": "ఇప్పుడు మీరు ఊహించండి. Ravi దగ్గర 50 వరుసల data ఉంది, batch 16, 10 epochs. మొత్తం ఎన్ని updates (అడుగులు)? చివరి గుంపు చిన్నదైనా అది కూడా ఒక అడుగే అని గుర్తుంచుకోండి. కోడ్ చదివి ఊహించండి.",
+   "program": true,
+   "prompt": [
+    "import math",
+    "",
+    "n, batch, epochs = 50, 16, 10",
+    "per_epoch = math.ceil(n / batch)",
+    "print(\"steps per epoch:\", per_epoch, \"last batch:\", n - (per_epoch - 1) * batch)",
+    "print(\"total updates:\", per_epoch * epochs)"
+   ],
+   "newLine": 3,
+   "answer": [
+    "steps per epoch: 4 last batch: 2",
+    "total updates: 40"
+   ],
+   "guess": {
+    "question": "50 rows, batch 16, 10 epochs: how many updates in all?",
+    "options": [
+     "30",
+     "31.25",
+     "40",
+     "160"
+    ],
+    "answer": 2,
+    "explain": "ceil(50 / 16) = 4 steps per epoch (16 + 16 + 16 + 2 rows), and 4 x 10 epochs = 40 updates."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import math",
+        "",
+        "n, batch, epochs = 50, 16, 10",
+        "per_epoch = math.ceil(n / batch)",
+        "print(\"steps per epoch:\", per_epoch, \"last batch:\", n - (per_epoch - 1) * batch)",
+        "print(\"total updates:\", per_epoch * epochs)"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import math",
+        "",
+        "n, batch, epochs = 50, 16, 10",
+        "per_epoch = math.ceil(n / batch)",
+        "print(\"steps per epoch:\", per_epoch, \"last batch:\", n - (per_epoch - 1) * batch)",
+        "print(\"total updates:\", per_epoch * epochs)"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "steps per epoch: 4 last batch: 2",
+        "total updates: 40"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: n // batch drops rows",
+   "text": "చాలామంది చేసే తప్పు: గుంపుల సంఖ్యకు n // batch వాడటం. Sneha for k in range(n // batch) అని రాసింది: 1000 // 32 = 31 గుంపులు, అంటే 992 వరుసలే; చివరి 8 వరుసలు ఏ epoch లోనూ model చూడదు. కలపడం (shuffle) లేకపోతే అవే 8 వరుసలు ఎప్పటికీ నేర్చుకోబడవు. ఏ error రాదు. సరిదిద్దడం: range(0, n, batch) తో మొదళ్లు తీసుకోండి (చివరి చిన్న గుంపు కూడా వస్తుంది), లేదా వదలాలనుకుంటే తెలిసే వదలండి (PyTorch లో drop_last=True).",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "n, batch = 1000, 32",
+    "x = np.arange(n)",
+    "wrong = [x[k * batch:(k + 1) * batch] for k in range(n // batch)]",
+    "right = [x[s:s + batch] for s in range(0, n, batch)]",
+    "print(\"wrong: batches\", len(wrong), \"rows seen\", sum(len(b) for b in wrong))",
+    "print(\"right: batches\", len(right), \"rows seen\", sum(len(b) for b in right))"
+   ],
+   "newLine": 4,
+   "answer": [
+    "wrong: batches 31 rows seen 992",
+    "right: batches 32 rows seen 1000"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "n, batch = 1000, 32",
+        "x = np.arange(n)",
+        "wrong = [x[k * batch:(k + 1) * batch] for k in range(n // batch)]",
+        "right = [x[s:s + batch] for s in range(0, n, batch)]",
+        "print(\"wrong: batches\", len(wrong), \"rows seen\", sum(len(b) for b in wrong))",
+        "print(\"right: batches\", len(right), \"rows seen\", sum(len(b) for b in right))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "wrong: batches 31 rows seen 992",
+        "right: batches 32 rows seen 1000"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Batch size and epochs, and the DataLoader",
+   "text": "ఇవే బ్యాచ్ పరిమాణం (batch size) మరియు epochs: batch ఒక అడుగులో ఎన్ని వరుసలో, epochs data ని ఎన్నిసార్లు చూస్తామో. మొత్తం updates = ceil(n / batch) x epochs. పెద్ద batch: నిశ్శబ్దమైన gradients, తక్కువ అడుగులు, ఎక్కువ memory; చిన్న batch: ఎక్కువ అడుగులు, శబ్దం. క్రింది numpy function ఒక epoch గుంపులను ఇస్తుంది. PyTorch లో 5.5 లోని DataLoader(ds, batch_size=32, shuffle=True) ఇదే చేస్తుంది: len(loader) 32, చివరి గుంపు 8; drop_last=True తో 31. ఆ lines comments: Google Colab లో ప్రయత్నించండి.",
+   "program": true,
+   "prompt": [
+    "import math",
+    "import numpy as np",
+    "",
+    "def epoch_batches(n, batch, rng):",
+    "    order = rng.permutation(n)",
+    "    return [order[s:s + batch] for s in range(0, n, batch)]",
+    "",
+    "rng = np.random.default_rng(0)",
+    "batches = epoch_batches(1000, 32, rng)",
+    "print(\"batches\", len(batches), \"first\", len(batches[0]), \"last\", len(batches[-1]))",
+    "print(\"updates in 20 epochs:\", math.ceil(1000 / 32) * 20)",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import torch",
+    "# from torch.utils.data import TensorDataset, DataLoader",
+    "# ds = TensorDataset(torch.randn(1000, 3), torch.randn(1000, 1))",
+    "# loader = DataLoader(ds, batch_size=32, shuffle=True)",
+    "# print(len(loader))                                   # 32",
+    "# sizes = [xb.shape[0] for xb, yb in loader]",
+    "# print(sizes[0], sizes[-1], sum(sizes))               # 32 8 1000",
+    "# loader = DataLoader(ds, batch_size=32, shuffle=True, drop_last=True)",
+    "# print(len(loader))                                   # 31"
+   ],
+   "newLine": 5,
+   "answer": [
+    "batches 32 first 32 last 8",
+    "updates in 20 epochs: 640"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import math",
+        "import numpy as np",
+        "",
+        "def epoch_batches(n, batch, rng):",
+        "    order = rng.permutation(n)",
+        "    return [order[s:s + batch] for s in range(0, n, batch)]",
+        "",
+        "rng = np.random.default_rng(0)",
+        "batches = epoch_batches(1000, 32, rng)",
+        "print(\"batches\", len(batches), \"first\", len(batches[0]), \"last\", len(batches[-1]))",
+        "print(\"updates in 20 epochs:\", math.ceil(1000 / 32) * 20)",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import torch",
+        "# from torch.utils.data import TensorDataset, DataLoader",
+        "# ds = TensorDataset(torch.randn(1000, 3), torch.randn(1000, 1))",
+        "# loader = DataLoader(ds, batch_size=32, shuffle=True)",
+        "# print(len(loader))                                   # 32",
+        "# sizes = [xb.shape[0] for xb, yb in loader]",
+        "# print(sizes[0], sizes[-1], sum(sizes))               # 32 8 1000",
+        "# loader = DataLoader(ds, batch_size=32, shuffle=True, drop_last=True)",
+        "# print(len(loader))                                   # 31"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "batches 32 first 32 last 8",
+        "updates in 20 epochs: 640"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "An epoch is one pass over all training rows; a step is one update on one batch.",
+  "Steps per epoch = ceil(n / batch); the last batch has the leftover rows. Total updates = steps per epoch x epochs.",
+  "Full batch: smooth but few updates. Batch 1: many updates but very noisy. Mini-batches of 32 to 256 are the usual middle.",
+  "The noise of a batch gradient falls like 1 / sqrt(batch): 64 times the rows, about 8 times less noise.",
+  "Shuffle every epoch as in 5.5 (rng.permutation) and slice with range(0, n, batch) so no row is left out; with drop_last the left-out rows change every epoch."
+ ],
+ "recap": [
+  "Batch size sets how many rows make one update; epochs set how many times the data is seen.",
+  "Smaller batches learn more per epoch but more noisily; bigger batches are smoother and use the GPU better.",
+  "In PyTorch DataLoader(ds, batch_size, shuffle=True) makes the batches; len(loader) is the steps per epoch. Try it in Google Colab."
+ ]
+}

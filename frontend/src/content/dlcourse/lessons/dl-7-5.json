@@ -1,0 +1,933 @@
+{
+ "lesson": "dl-7-5",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A batch of flats with area in the thousands and bedrooms in ones; after batch norm every column sits around 0 with a spread of 1, then gamma and beta set the size the network wants."
+  },
+  "example": "Arjun's deep crop-photo network trains slowly and blows up at lr 0.1. With a batch norm layer after each hidden layer it trains steadily at that lr.",
+  "name": "Batch normalisation",
+  "definition": "Inside the network, each feature is normalised over the batch to mean 0 and spread 1, then scaled by a learned gamma and shifted by a learned beta.",
+  "usedIn": "Most image networks: crop disease photos, reading handwritten PIN codes, face match at a counter; ResNet and most CNNs have batch norm after every convolution."
+ },
+ "questions": [
+  {
+   "id": "dl-7-5-q1",
+   "display": "7.5.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Normalise one feature",
+   "prompt": "One line gives the values of one feature across a batch. Normalise them: x_hat = (x - mean) / sqrt(var + 1e-5), with the mean and the variance (np.var, dividing by n) of these values. Print x_hat on one line, each with exactly 3 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "2 4 6 8\n",
+     "out": "-1.342 -0.447 0.447 1.342"
+    },
+    {
+     "in": "1200 800 1500 1000\n",
+     "out": "0.290 -1.257 1.450 -0.483"
+    },
+    {
+     "in": "26.8 16.3 38.3 21.1 48.2 54.1\n",
+     "out": "-0.528 -1.285 0.300 -0.939 1.014 1.439"
+    },
+    {
+     "in": "-12 35.4 54.2 40.6 2\n",
+     "out": "-1.448 0.456 1.212 0.665 -0.885"
+    },
+    {
+     "in": "28.5 18.9 12.7 10.3 23.3\n",
+     "out": "1.459 0.024 -0.903 -1.262 0.682"
+    },
+    {
+     "in": "54 -4.1 -4.3 -8.5 19.4 27.8\n",
+     "out": "1.790 -0.813 -0.822 -1.010 0.240 0.616"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "mean 5.00, variance 5.00; each value minus the mean, divided by sqrt(variance + 1e-5): -1.342 -0.447 0.447 1.342."
+    },
+    {
+     "test": 1,
+     "why": "mean 1125.00, variance 66875.00; each value minus the mean, divided by sqrt(variance + 1e-5): 0.290 -1.257 1.450 -0.483."
+    },
+    {
+     "test": 2,
+     "why": "mean 34.13, variance 192.60; each value minus the mean, divided by sqrt(variance + 1e-5): -0.528 -1.285 0.300 -0.939 1.014 1.439."
+    }
+   ],
+   "hints": {
+    "idea": "Batch norm on one feature is plain standardising: centre on the mean, divide by the spread.",
+    "approach": "x.mean() and x.var() on a numpy array; add 1e-5 before np.sqrt.",
+    "outline": "x = np.array(...); x_hat = (x - x.mean()) / np.sqrt(x.var() + 1e-5); print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the values into a numpy array.",
+     "Work out the mean and the variance.",
+     "x_hat = (x - mean) / np.sqrt(var + 1e-5).",
+     "Print x_hat with 3 decimals."
+    ],
+    "why": "After this the values have mean 0 and spread 1 whatever their units, so areas in the thousands and bedrooms in ones end up on the same scale. Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nx = np.array([float(v) for v in input().split()])\nx_hat = (x - x.mean()) / np.sqrt(x.var() + 1e-5)\nprint(\" \".join(f\"{v:.3f}\" for v in x_hat))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nx = np.array([float(v) for v in input().split()])\n# subtract the mean, divide by sqrt(variance + 1e-5)\nx_hat = x - x.mean()\nprint(\" \".join(f\"{v:.3f}\" for v in x_hat))\n"
+   },
+   "mistake": {
+    "text": "Dividing by the variance instead of its square root.",
+    "why": "Divide by the std, np.sqrt(var + eps), so the spread becomes 1."
+   }
+  },
+  {
+   "id": "dl-7-5-q2",
+   "display": "7.5.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Mean and variance per feature",
+   "prompt": "The first line is n d; then n rows of d numbers: a batch of n rows with d features. Print two lines: mean and then the mean of every column, and var and then the variance of every column (np.var, dividing by n), each with exactly 3 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "4 3\n1200 2 10\n800 1 3\n1500 3 20\n1000 2 7\n",
+     "out": "mean 1125.000 2.000 10.000\nvar 66875.000 0.500 39.500"
+    },
+    {
+     "in": "3 4\n6.2 -0.2 -0.1 -3.3\n-2 6.2 5.4 6.3\n7.2 -4.1 2.4 -4.2\n",
+     "out": "mean 3.800 0.633 2.567 -0.400\nvar 16.987 18.029 5.056 22.580"
+    },
+    {
+     "in": "5 2\n13.7 -2.8\n13.7 2.3\n8.3 14.8\n6.5 7.1\n10.6 13.3\n",
+     "out": "mean 10.560 6.940\nvar 8.262 43.730"
+    },
+    {
+     "in": "3 2\n-2 10.9\n2.7 3.7\n-1 12\n",
+     "out": "mean -0.100 8.867\nvar 4.087 13.549"
+    },
+    {
+     "in": "5 4\n11.7 -4.2 0 7.4\n8.7 10.5 -4.7 12.9\n7.8 6.3 13 14.6\n3.2 2.2 5 -4.6\n14.3 7.2 -4.9 4.8\n",
+     "out": "mean 9.140 4.400 1.680 7.020\nvar 14.090 25.492 45.198 46.426"
+    },
+    {
+     "in": "5 3\n7 10 14.7\n-1.4 -3.3 1.8\n8.3 -3.9 7.3\n0.7 3.5 -1.7\n1.9 -1.4 4.7\n",
+     "out": "mean 3.300 0.980 5.360\nvar 13.900 27.102 30.790"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "axis=0 goes down the rows, so there is one mean and one (n-divided) variance per column: mean 1125.000 2.000 10.000; var 66875.000 0.500 39.500."
+    },
+    {
+     "test": 1,
+     "why": "axis=0 goes down the rows, so there is one mean and one (n-divided) variance per column: mean 3.800 0.633 2.567 -0.400; var 16.987 18.029 5.056 22.580."
+    },
+    {
+     "test": 2,
+     "why": "axis=0 goes down the rows, so there is one mean and one (n-divided) variance per column: mean 10.560 6.940; var 8.262 43.730."
+    }
+   ],
+   "hints": {
+    "idea": "Batch norm works one column (feature) at a time, over the rows.",
+    "approach": "X.mean(axis=0) and X.var(axis=0) give one number per column.",
+    "outline": "Read X; print mean with X.mean(axis=0); print var with X.var(axis=0)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n, d and the rows into X.",
+     "X.mean(axis=0) gives d means.",
+     "X.var(axis=0) gives d variances.",
+     "Print each line with 3 decimals."
+    ],
+    "why": "These are the batch statistics batch norm uses in training mode: one mean and one variance per feature, worked out over the rows of the batch. Time O(n d)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn, d = map(int, input().split())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\nprint(\"mean\", \" \".join(f\"{v:.3f}\" for v in X.mean(axis=0)))\nprint(\"var\", \" \".join(f\"{v:.3f}\" for v in X.var(axis=0)))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn, d = map(int, input().split())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\n# one mean and one variance per column (feature), over the rows\nprint(\"mean\", \" \".join(f\"{v:.3f}\" for v in X.mean(axis=1)))\nprint(\"var\", \" \".join(f\"{v:.3f}\" for v in X.var(axis=1)))\n"
+   },
+   "mistake": {
+    "text": "Using axis=1, which gives one number per row.",
+    "why": "axis=0 runs down the rows and gives one number per column."
+   }
+  },
+  {
+   "id": "dl-7-5-q3",
+   "display": "7.5.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Gamma and beta",
+   "prompt": "The first line is n d; then n rows of d numbers: a batch of n rows with d features. This batch is already normalised. Then a line of d gammas and a line of d betas. Work out Y = gamma * X + beta (each column times its gamma plus its beta). Print Y row by row (3 decimals each), then means and the column means of Y.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "3 2\n1.363 -0.392\n-0.354 1.373\n-1.009 -0.981\n3 2.4\n-1.7 0.1\n",
+     "out": "2.389 -0.841\n-2.762 3.395\n-4.727 -2.254\nmeans -1.700 0.100"
+    },
+    {
+     "in": "3 3\n1.356 -0.539 -1.196\n-1.027 -0.863 -0.056\n-0.329 1.402 1.252\n1.6 1.9 1.6\n1.4 1.8 0.4\n",
+     "out": "3.570 0.776 -1.514\n-0.243 0.160 0.310\n0.874 4.464 2.403\nmeans 1.400 1.800 0.400"
+    },
+    {
+     "in": "4 2\n-1.249 0.97\n0.768 -1.671\n-0.691 0.456\n1.172 0.245\n0.8 1.1\n-1.2 -0.2\n",
+     "out": "-2.199 0.867\n-0.586 -2.038\n-1.753 0.302\n-0.262 0.070\nmeans -1.200 -0.200"
+    },
+    {
+     "in": "3 3\n-0.935 -0.638 1.307\n1.386 1.412 -1.122\n-0.451 -0.774 -0.185\n2.8 1.9 2.2\n0.9 0.2 -0.1\n",
+     "out": "-1.718 -1.012 2.775\n4.781 2.883 -2.568\n-0.363 -1.271 -0.507\nmeans 0.900 0.200 -0.100"
+    },
+    {
+     "in": "4 3\n-1.056 -0.191 -1.578\n-0.349 1.131 0.932\n1.645 -1.529 -0.141\n-0.24 0.589 0.787\n1.4 2.1 2.5\n0.4 0 -0.9\n",
+     "out": "-1.078 -0.401 -4.845\n-0.089 2.375 1.430\n2.703 -3.211 -1.252\n0.064 1.237 1.067\nmeans 0.400 0.000 -0.900"
+    },
+    {
+     "in": "5 2\n1.594 -0.674\n-0.064 1.024\n-0.555 -1.222\n-1.401 1.337\n0.427 -0.465\n2.6 2.1\n-1.5 0.7\n",
+     "out": "2.644 -0.715\n-1.666 2.850\n-2.943 -1.866\n-5.143 3.508\n-0.390 -0.277\nmeans -1.499 0.700"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each column of the normalised batch times its gamma, plus its beta; the column means become beta: means -1.700 0.100."
+    },
+    {
+     "test": 1,
+     "why": "Each column of the normalised batch times its gamma, plus its beta; the column means become beta: means 1.400 1.800 0.400."
+    },
+    {
+     "test": 2,
+     "why": "Each column of the normalised batch times its gamma, plus its beta; the column means become beta: means -1.200 -0.200."
+    }
+   ],
+   "hints": {
+    "idea": "Numpy matches a (d,) array with each row of an (n, d) array, so gamma * X scales every column.",
+    "approach": "Y = gamma * X + beta in one line; Y.mean(axis=0) for the means.",
+    "outline": "Read X, gamma, beta; Y = gamma * X + beta; print rows; print means."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the batch, gamma and beta.",
+     "Y = gamma * X + beta.",
+     "Print every row of Y with 3 decimals.",
+     "Print means and Y.mean(axis=0)."
+    ],
+    "why": "Gamma and beta give the network back the freedom that normalising took away: the column means become beta (the normalised columns had mean 0). Time O(n d)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn, d = map(int, input().split())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\ngamma = np.array([float(v) for v in input().split()])\nbeta = np.array([float(v) for v in input().split()])\nY = gamma * X + beta\nfor row in Y:\n    print(\" \".join(f\"{v:.3f}\" for v in row))\nprint(\"means\", \" \".join(f\"{v:.3f}\" for v in Y.mean(axis=0)))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn, d = map(int, input().split())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\ngamma = np.array([float(v) for v in input().split()])\nbeta = np.array([float(v) for v in input().split()])\n# scale each column by its gamma and shift it by its beta\nY = X\nfor row in Y:\n    print(\" \".join(f\"{v:.3f}\" for v in row))\nprint(\"means\", \" \".join(f\"{v:.3f}\" for v in Y.mean(axis=0)))\n"
+   },
+   "mistake": {
+    "text": "Multiplying rows by gamma (gamma as a column).",
+    "why": "gamma has one value per feature (column); keep it as shape (d,) so each column gets its own."
+   }
+  },
+  {
+   "id": "dl-7-5-q4",
+   "display": "7.5.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Running mean, batch by batch",
+   "prompt": "The first line is momentum; the second the starting running mean (one number per feature); the third k; then k lines, each a batch mean. After each batch update running = (1 - momentum) * running + momentum * batch_mean. Print one line per batch: the batch number (from 1) and the running mean, each number with exactly 3 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "0.1\n10\n2\n20\n20\n",
+     "out": "1 11.000\n2 11.900"
+    },
+    {
+     "in": "0.1\n1.6 1\n4\n7.1 8\n6.8 5.1\n4.7 -1.1\n-0.6 8.4\n",
+     "out": "1 2.150 1.700\n2 2.615 2.040\n3 2.824 1.726\n4 2.481 2.393"
+    },
+    {
+     "in": "0.5\n0 0 0\n4\n5.7 7.9 9.6\n7.1 4.5 -2\n2.2 4.9 3\n8.1 10 0.6\n",
+     "out": "1 2.850 3.950 4.800\n2 4.975 4.225 1.400\n3 3.587 4.562 2.200\n4 5.844 7.281 1.400"
+    },
+    {
+     "in": "0.2\n0 0 0\n3\n5.4 4.4 -1.2\n-3.7 -3.2 -3\n5.3 6.8 6.6\n",
+     "out": "1 1.080 0.880 -0.240\n2 0.124 0.064 -0.792\n3 1.159 1.411 0.686"
+    },
+    {
+     "in": "0.5\n-0.3 -0.1\n5\n5.6 1.4\n-3.3 4.1\n-0.1 -0.8\n-4.3 -4.6\n6.4 3\n",
+     "out": "1 2.650 0.650\n2 -0.325 2.375\n3 -0.212 0.787\n4 -2.256 -1.906\n5 2.072 0.547"
+    },
+    {
+     "in": "0.1\n0 -2\n5\n-4.6 3.7\n1.7 0.8\n5.8 -4.8\n-1.5 -0.4\n0.9 1.3\n",
+     "out": "1 -0.460 -1.430\n2 -0.244 -1.207\n3 0.360 -1.566\n4 0.174 -1.450\n5 0.247 -1.175"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "running = (1 - 0.1) x running + 0.1 x batch mean, batch by batch: 1 11.000; 2 11.900."
+    },
+    {
+     "test": 1,
+     "why": "running = (1 - 0.1) x running + 0.1 x batch mean, batch by batch: 1 2.150 1.700; 2 2.615 2.040; 3 2.824 1.726; 4 2.481 2.393."
+    },
+    {
+     "test": 2,
+     "why": "running = (1 - 0.5) x running + 0.5 x batch mean, batch by batch: 1 2.850 3.950 4.800; 2 4.975 4.225 1.400; 3 3.587 4.562 2.200; 4 5.844 7.281 1.400."
+    }
+   ],
+   "hints": {
+    "idea": "Each update moves the running mean a momentum share of the way to the batch mean.",
+    "approach": "Keep running as a numpy array and update it in the loop.",
+    "outline": "for step in 1..k: read batch_mean; running = (1 - momentum) * running + momentum * batch_mean; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read momentum, the start and k.",
+     "Loop k times and read each batch mean.",
+     "running = (1 - momentum) * running + momentum * batch_mean.",
+     "Print the step and running with 3 decimals."
+    ],
+    "why": "The running mean is a slow average of the batches, so it settles near the data's mean after many batches; eval mode uses it. With momentum 0.1 one batch moves it only a tenth of the way. Time O(k d)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nmomentum = float(input())\nrunning = np.array([float(v) for v in input().split()])\nk = int(input())\nfor step in range(1, k + 1):\n    batch_mean = np.array([float(v) for v in input().split()])\n    running = (1 - momentum) * running + momentum * batch_mean\n    print(step, \" \".join(f\"{v:.3f}\" for v in running))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nmomentum = float(input())\nrunning = np.array([float(v) for v in input().split()])\nk = int(input())\nfor step in range(1, k + 1):\n    batch_mean = np.array([float(v) for v in input().split()])\n    # move the running mean a momentum share of the way to batch_mean\n    print(step, \" \".join(f\"{v:.3f}\" for v in running))\n"
+   },
+   "mistake": {
+    "text": "Swapping the weights: 0.1 on the old value and 0.9 on the batch.",
+    "why": "PyTorch's momentum 0.1 means the new batch gets 0.1 and the old running value 0.9."
+   }
+  },
+  {
+   "id": "dl-7-5-q5",
+   "display": "7.5.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Batch norm forward, training mode",
+   "prompt": "The first line is n d; then n rows of d numbers: a batch of n rows with d features. Then a line of d gammas and a line of d betas. Apply batch norm in training mode: for each column, x_hat = (x - column mean) / sqrt(column variance + 1e-5) (np.var, dividing by n), then y = gamma * x_hat + beta. Print the output row by row, each number with exactly 3 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "4 3\n1200 2 10\n800 1 3\n1500 3 20\n1000 2 7\n1 1 1\n0 0 0\n",
+     "out": "0.290 0.000 0.000\n-1.257 -1.414 -1.114\n1.450 1.414 1.591\n-0.483 0.000 -0.477"
+    },
+    {
+     "in": "4 3\n33 -2.7 36.5\n22.3 32 36.8\n41.3 13.2 34.4\n45.7 25.2 47.6\n0.7 0.5 1.4\n-0.3 -0.9 -0.8\n",
+     "out": "-0.502 -1.645 -1.432\n-1.342 -0.328 -1.350\n0.149 -1.041 -2.003\n0.495 -0.586 1.585"
+    },
+    {
+     "in": "4 4\n39.4 -1.7 37.6 43.7\n44.5 33.6 -7.8 16.2\n22.3 9.6 36.7 0.8\n47.1 16.3 44.2 -3.5\n0.8 0.8 1 0.6\n-0.9 0.5 -0.5 -0.8\n",
+     "out": "-0.811 -0.510 -0.020 0.154\n-0.388 1.698 -2.215 -0.738\n-2.227 0.197 -0.064 -1.238\n-0.173 0.616 0.299 -1.378"
+    },
+    {
+     "in": "5 2\n46 36.2\n33.6 41.1\n47.4 3.7\n1.7 27.1\n28.3 -1.7\n1 1.9\n-0.9 0.8\n",
+     "out": "-0.017 2.444\n-0.767 2.984\n0.068 -1.137\n-2.697 1.441\n-1.088 -1.732"
+    },
+    {
+     "in": "5 4\n45.4 35.7 49.3 13.2\n-2.5 -7.5 -4.3 39.9\n41.7 11.3 27.1 36.4\n-3 27.3 4.5 9.8\n44.4 -6.1 8.1 11.7\n1.4 1.1 0.8 1.7\n-0.2 -0.3 -0.6 0.6\n",
+     "out": "1.037 1.194 0.752 -0.567\n-1.897 -1.546 -1.487 2.894\n0.811 -0.353 -0.176 2.441\n-1.928 0.661 -1.120 -1.007\n0.976 -1.457 -0.969 -0.761"
+    },
+    {
+     "in": "4 2\n27.2 30.8\n25.9 0.9\n34.4 13.1\n36.7 49.3\n0.6 1.7\n0 0.9\n",
+     "out": "-0.503 1.576\n-0.672 -1.203\n0.437 -0.069\n0.738 3.296"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each column: minus its mean, divided by sqrt(var + 1e-5), times gamma, plus beta: 0.290 0.000 0.000; -1.257 -1.414 -1.114; 1.450 1.414 1.591; -0.483 0.000 -0.477."
+    },
+    {
+     "test": 1,
+     "why": "Each column: minus its mean, divided by sqrt(var + 1e-5), times gamma, plus beta: -0.502 -1.645 -1.432; -1.342 -0.328 -1.350; 0.149 -1.041 -2.003; 0.495 -0.586 1.585."
+    },
+    {
+     "test": 2,
+     "why": "Each column: minus its mean, divided by sqrt(var + 1e-5), times gamma, plus beta: -0.811 -0.510 -0.020 0.154; -0.388 1.698 -2.215 -0.738; -2.227 0.197 -0.064 -1.238; -0.173 0.616 0.299 -1.378."
+    }
+   ],
+   "hints": {
+    "idea": "Two steps: normalise every column with its own batch statistics, then scale and shift.",
+    "approach": "X.mean(axis=0) and X.var(axis=0) have shape (d,), which numpy matches with every row.",
+    "outline": "X_hat = (X - X.mean(axis=0)) / np.sqrt(X.var(axis=0) + 1e-5); Y = gamma * X_hat + beta; print rows."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the batch, gamma and beta.",
+     "Work out the column means and variances.",
+     "X_hat = (X - mean) / np.sqrt(var + 1e-5).",
+     "Y = gamma * X_hat + beta; print each row with 3 decimals."
+    ],
+    "why": "This is what nn.BatchNorm1d does on a training batch. With gamma 1 and beta 0 (the start) the output columns have mean 0 and std close to 1. Time O(n d)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn, d = map(int, input().split())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\ngamma = np.array([float(v) for v in input().split()])\nbeta = np.array([float(v) for v in input().split()])\neps = 1e-5\nX_hat = (X - X.mean(axis=0)) / np.sqrt(X.var(axis=0) + eps)\nY = gamma * X_hat + beta\nfor row in Y:\n    print(\" \".join(f\"{v:.3f}\" for v in row))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn, d = map(int, input().split())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\ngamma = np.array([float(v) for v in input().split()])\nbeta = np.array([float(v) for v in input().split()])\n# normalise each column over the rows, then gamma and beta\nY = X\nfor row in Y:\n    print(\" \".join(f\"{v:.3f}\" for v in row))\n"
+   },
+   "mistake": {
+    "text": "Using np.var(X) without axis, one variance for the whole batch.",
+    "why": "Each feature needs its own variance: axis=0."
+   }
+  },
+  {
+   "id": "dl-7-5-q6",
+   "display": "7.5.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Running mean and variance",
+   "prompt": "The first line is momentum; the second k; then k batches, each as a line n d and n rows of d numbers. Start with running mean 0 and running variance 1 for every feature. After each batch: running_mean = (1 - momentum) * running_mean + momentum * batch mean; running_var = (1 - momentum) * running_var + momentum * batch variance with n - 1 (np.var with ddof=1, as PyTorch does). Print running mean and running var after all batches, each number with exactly 3 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "0.5\n3\n2 1\n0.5\n5.5\n5 1\n-1.2\n-1.2\n6.6\n6.1\n1.8\n3 1\n2\n0.4\n-2.9\n",
+     "out": "running mean 0.897\nrunning var 8.410"
+    },
+    {
+     "in": "0.5\n2\n2 2\n3.5 7.9\n4.2 -0.4\n4 2\n6.6 0.3\n-2.6 8.2\n5 2.9\n3.1 6.1\n",
+     "out": "running mean 2.475 3.125\nrunning var 8.366 14.926"
+    },
+    {
+     "in": "0.1\n2\n2 2\n-2.6 -1.1\n9 -2.9\n2 2\n5.2 1.2\n3.9 3.9\n",
+     "out": "running mean 0.743 0.075\nrunning var 6.950 1.320"
+    },
+    {
+     "in": "0.5\n2\n4 1\n4.7\n5.9\n4.9\n5.8\n5 1\n-2.4\n7.5\n8.5\n0.3\n-1.3\n",
+     "out": "running mean 2.591\nrunning var 13.380"
+    },
+    {
+     "in": "0.2\n2\n3 3\n4.4 5.1 -2.7\n2.7 8.8 3.4\n2.1 7.1 5.9\n4 3\n1.5 5.6 0\n-0.7 1.3 1.2\n6.5 3 -0.7\n5 -2.5 -1.7\n",
+     "out": "running mean 1.106 1.490 0.292\nrunning var 3.012 3.496 4.069"
+    },
+    {
+     "in": "0.2\n3\n2 2\n8.4 4.7\n6.2 6.9\n5 2\n-1.6 8.9\n6.7 5.6\n8.9 -0.2\n3.2 -3\n2.5 -0.4\n5 2\n3.6 4.4\n6.7 6.1\n0.9 -2.4\n-1.4 6.4\n1 -2.1\n",
+     "out": "running mean 1.997 1.587\nrunning var 5.358 8.509"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Start at mean 0 and variance 1, then after each of the 3 batches move a 0.5 share of the way to the batch mean and the batch variance (n - 1): running mean 0.897; running var 8.410."
+    },
+    {
+     "test": 1,
+     "why": "Start at mean 0 and variance 1, then after each of the 2 batches move a 0.5 share of the way to the batch mean and the batch variance (n - 1): running mean 2.475 3.125; running var 8.366 14.926."
+    },
+    {
+     "test": 2,
+     "why": "Start at mean 0 and variance 1, then after each of the 2 batches move a 0.1 share of the way to the batch mean and the batch variance (n - 1): running mean 0.743 0.075; running var 6.950 1.320."
+    }
+   ],
+   "hints": {
+    "idea": "Two running values per feature, updated the same way; only the variance uses ddof=1.",
+    "approach": "Create them once you know d (from the first batch).",
+    "outline": "for each batch: read; init if None; update both; at the end print both lines."
+   },
+   "tutorial": {
+    "steps": [
+     "Read momentum and k.",
+     "For each batch read n, d and the rows.",
+     "On the first batch set running_mean = zeros(d), running_var = ones(d).",
+     "Update both with the batch's mean and X.var(axis=0, ddof=1).",
+     "Print both lines with 3 decimals."
+    ],
+    "why": "PyTorch keeps these two buffers in every batch norm layer and updates them on each training batch. The n - 1 variance is a slightly bigger, fairer guess of the data's spread from a small batch. Time O(total rows x d)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nmomentum = float(input())\nk = int(input())\nrunning_mean, running_var = None, None\nfor b in range(k):\n    n, d = map(int, input().split())\n    X = np.array([[float(v) for v in input().split()] for _ in range(n)])\n    if running_mean is None:\n        running_mean, running_var = np.zeros(d), np.ones(d)\n    running_mean = (1 - momentum) * running_mean + momentum * X.mean(axis=0)\n    running_var = (1 - momentum) * running_var + momentum * X.var(axis=0, ddof=1)\nprint(\"running mean\", \" \".join(f\"{v:.3f}\" for v in running_mean))\nprint(\"running var\", \" \".join(f\"{v:.3f}\" for v in running_var))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nmomentum = float(input())\nk = int(input())\nrunning_mean, running_var = None, None\nfor b in range(k):\n    n, d = map(int, input().split())\n    X = np.array([[float(v) for v in input().split()] for _ in range(n)])\n    if running_mean is None:\n        running_mean, running_var = np.zeros(d), np.ones(d)\n    # update both running values with this batch (the variance with ddof=1)\nprint(\"running mean\", \" \".join(f\"{v:.3f}\" for v in running_mean))\nprint(\"running var\", \" \".join(f\"{v:.3f}\" for v in running_var))\n"
+   },
+   "mistake": {
+    "text": "Using ddof=1 also when normalising the training batch.",
+    "why": "Training-mode normalisation uses the n-divided variance; only the running variance uses n - 1."
+   }
+  },
+  {
+   "id": "dl-7-5-q7",
+   "display": "7.5.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Eval mode with running values",
+   "prompt": "The input gives four lines of d numbers: the running mean, the running variance, gamma and beta; then k; then k rows of d numbers arriving one at a time at prediction time. Normalise each row in eval mode: y = gamma * (row - running_mean) / sqrt(running_var + 1e-5) + beta. Print each output row with exactly 3 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "19 6 17.1\n4.6 14.1 23.9\n1.5 1.4 0.5\n0.7 0.7 -0.1\n4\n1.7 9.4 23.9\n20.7 1.4 11.8\n14.8 15.5 -4.9\n19.1 19.1 11.4\n",
+     "out": "-11.399 1.968 0.595\n1.889 -1.015 -0.642\n-2.237 4.242 -2.350\n0.770 5.584 -0.683"
+    },
+    {
+     "in": "15.8 3.3\n21.6 16.4\n0.7 0.9\n-0.3 0.5\n4\n6.3 -2.7\n2.1 13.6\n23.7 2.7\n8.6 7.2\n",
+     "out": "-1.731 -0.833\n-2.363 2.789\n0.890 0.367\n-1.384 1.367"
+    },
+    {
+     "in": "-0.2 19.7 16.1\n5.9 5.4 26.7\n1.7 1.6 1.7\n-1 0.8 0.8\n2\n3.3 18.4 1\n7.8 9.9 22.8\n",
+     "out": "1.450 -0.095 -4.168\n4.599 -5.948 3.004"
+    },
+    {
+     "in": "-2\n11.7\n0.7\n0.5\n4\n7.4\n17.5\n24.4\n8.3\n",
+     "out": "2.424\n4.491\n5.903\n2.608"
+    },
+    {
+     "in": "16.3 14.9\n10.6 5.6\n0.8 1.6\n0.6 -0.6\n4\n-1.9 8.7\n19.5 20.7\n14.5 12.8\n0.7 11.4\n",
+     "out": "-3.872 -4.792\n1.386 3.322\n0.158 -2.020\n-3.233 -2.966"
+    },
+    {
+     "in": "11 -4.9\n5.3 9\n1.2 1.1\n-0.1 0.2\n4\n21.4 20.2\n20.9 7.9\n14.1 9.5\n-1.1 21.1\n",
+     "out": "5.321 9.403\n5.060 4.893\n1.516 5.480\n-6.407 9.733"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each row is normalised alone with the running mean and variance from training, then gamma and beta: -11.399 1.968 0.595; 1.889 -1.015 -0.642; -2.237 4.242 -2.350; 0.770 5.584 -0.683. A single row works because no batch statistics are needed."
+    },
+    {
+     "test": 1,
+     "why": "Each row is normalised alone with the running mean and variance from training, then gamma and beta: -1.731 -0.833; -2.363 2.789; 0.890 0.367; -1.384 1.367. A single row works because no batch statistics are needed."
+    },
+    {
+     "test": 2,
+     "why": "Each row is normalised alone with the running mean and variance from training, then gamma and beta: 1.450 -0.095 -4.168; 4.599 -5.948 3.004. A single row works because no batch statistics are needed."
+    }
+   ],
+   "hints": {
+    "idea": "In eval mode the row is not compared with itself but with the running values from training.",
+    "approach": "The formula works on one row at a time, all features at once.",
+    "outline": "Read the four lines and k; for each row: y = gamma * (row - rm) / np.sqrt(rv + 1e-5) + beta; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the running mean, running variance, gamma and beta.",
+     "Read k.",
+     "For each row apply the eval formula.",
+     "Print the output with 3 decimals."
+    ],
+    "why": "A single flat or a single photo at prediction time has no batch to compare with; the running values stand in for the whole training data. This is what model.eval() switches on. Time O(k d)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nrunning_mean = np.array([float(v) for v in input().split()])\nrunning_var = np.array([float(v) for v in input().split()])\ngamma = np.array([float(v) for v in input().split()])\nbeta = np.array([float(v) for v in input().split()])\nk = int(input())\nfor _ in range(k):\n    row = np.array([float(v) for v in input().split()])\n    y = gamma * (row - running_mean) / np.sqrt(running_var + 1e-5) + beta\n    print(\" \".join(f\"{v:.3f}\" for v in y))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nrunning_mean = np.array([float(v) for v in input().split()])\nrunning_var = np.array([float(v) for v in input().split()])\ngamma = np.array([float(v) for v in input().split()])\nbeta = np.array([float(v) for v in input().split()])\nk = int(input())\nfor _ in range(k):\n    row = np.array([float(v) for v in input().split()])\n    # eval mode: normalise with the running values, then gamma and beta\n    print(\" \".join(f\"{v:.3f}\" for v in row))\n"
+   },
+   "mistake": {
+    "text": "Normalising each row with its own mean and variance.",
+    "why": "One row's own variance is 0 (or about a single example); eval mode must use the running values."
+   }
+  },
+  {
+   "id": "dl-7-5-q8",
+   "display": "7.5.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "A bias before batch norm does nothing",
+   "prompt": "The first line is n d; then n rows of d numbers: a batch of n rows with d features. Then h; then d rows of h numbers (W); then one line of h numbers (b).\nWork out Z = X @ W + b, batch norm each column of Z (training mode, gamma 1, beta 0, eps 1e-5), then ReLU. Print the result row by row (3 decimals). Then do the same without b and print largest difference without the bias <m>, the largest absolute difference between the two results, with exactly 3 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "4 2\n1.3 0.2\n0.2 1.6\n1.1 -0.3\n1.1 0.5\n2\n-1.2 0.4\n-1 -0.3\n-2.1 -1.1\n",
+     "out": "0.000 0.651\n0.000 0.000\n1.726 0.841\n0.000 0.190\nlargest difference without the bias 0.000"
+    },
+    {
+     "in": "3 3\n1.3 0.9 0.9\n0.9 -0.7 1.9\n-0.8 -1.5 -2\n3\n-1.2 -0.1 0.9\n1 -0.8 -1.1\n1.4 0.2 0.4\n1.6 0.6 3\n",
+     "out": "0.633 0.000 0.000\n0.779 0.686 1.393\n0.000 0.728 0.000\nlargest difference without the bias 0.000"
+    },
+    {
+     "in": "3 2\n1.5 0\n0.9 -2\n-0.6 -0.5\n4\n1.2 1.1 -0.4 -1.1\n-0.8 -0.1 1.2 -0.6\n-0.2 -0.6 2.3 -2.5\n",
+     "out": "0.328 0.930 0.593 0.000\n1.027 0.458 0.000 0.337\n0.000 0.000 0.815 1.021\nlargest difference without the bias 0.000"
+    },
+    {
+     "in": "4 3\n-0.2 1.7 0.2\n-1.5 -0.8 -1.3\n1.7 -0.7 -1\n0.8 1 -0.7\n2\n-1 0.2\n0.1 1.3\n-1.4 -1\n-2.7 2\n",
+     "out": "0.000 0.882\n1.708 0.000\n0.000 0.000\n0.000 1.082\nlargest difference without the bias 0.000"
+    },
+    {
+     "in": "5 2\n-1.2 -1.7\n1.2 -1.7\n-1.9 -2\n-0.6 0.8\n1.3 1.5\n2\n0.8 1.1\n0.1 -1.2\n-0.3 -0.6\n",
+     "out": "0.000 0.146\n0.944 1.752\n0.000 0.000\n0.000 0.000\n1.306 0.000\nlargest difference without the bias 0.000"
+    },
+    {
+     "in": "3 3\n1.3 -1.1 -0.3\n-1.5 1.2 -0.5\n-1.3 -0.9 -0.7\n2\n-0.5 0.1\n0.9 -1.5\n-0.4 1.1\n-2.7 0.9\n",
+     "out": "0.000 0.984\n1.255 0.000\n0.000 0.388\nlargest difference without the bias 0.000"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Z = X @ W + b, then batch norm per column and ReLU. The bias adds the same number to a whole column, and batch norm subtracts the column mean, so it cancels: largest difference without the bias 0.000."
+    },
+    {
+     "test": 1,
+     "why": "Z = X @ W + b, then batch norm per column and ReLU. The bias adds the same number to a whole column, and batch norm subtracts the column mean, so it cancels: largest difference without the bias 0.000."
+    },
+    {
+     "test": 2,
+     "why": "Z = X @ W + b, then batch norm per column and ReLU. The bias adds the same number to a whole column, and batch norm subtracts the column mean, so it cancels: largest difference without the bias 0.000."
+    }
+   ],
+   "hints": {
+    "idea": "b adds the same number to every row of a column; batch norm subtracts the column mean.",
+    "approach": "Write bn(Z) once and call it on X @ W + b and on X @ W.",
+    "outline": "def bn(Z); with_b = ReLU(bn(X @ W + b)); without = ReLU(bn(X @ W)); print rows; print the max difference."
+   },
+   "tutorial": {
+    "steps": [
+     "Read X, h, W and b.",
+     "Write bn(Z) that normalises each column.",
+     "with_b = np.maximum(0, bn(X @ W + b)).",
+     "without_b = np.maximum(0, bn(X @ W)).",
+     "Print with_b and the largest absolute difference."
+    ],
+    "why": "Because batch norm subtracts each column's mean, a bias in the layer before it is wasted (beta does its job). That is why PyTorch models write nn.Linear(..., bias=False) before nn.BatchNorm1d. Time O(n d h)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn, d = map(int, input().split())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\nh = int(input())\nW = np.array([[float(v) for v in input().split()] for _ in range(d)])\nb = np.array([float(v) for v in input().split()])\n\n\ndef bn(Z):\n    return (Z - Z.mean(axis=0)) / np.sqrt(Z.var(axis=0) + 1e-5)\n\n\nwith_b = np.maximum(0, bn(X @ W + b))\nwithout_b = np.maximum(0, bn(X @ W))\nfor row in with_b:\n    print(\" \".join(f\"{v:.3f}\" for v in row))\nprint(f\"largest difference without the bias {np.abs(with_b - without_b).max():.3f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn, d = map(int, input().split())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\nh = int(input())\nW = np.array([[float(v) for v in input().split()] for _ in range(d)])\nb = np.array([float(v) for v in input().split()])\n# Z = X @ W + b, batch norm per column, ReLU; then the same without b, and the largest difference\nout = np.maximum(0, X @ W + b)\nfor row in out:\n    print(\" \".join(f\"{v:.3f}\" for v in row))\nprint(f\"largest difference without the bias {1:.3f}\")\n"
+   },
+   "mistake": {
+    "text": "Expecting the bias to shift the output.",
+    "why": "Any constant added to a whole column is removed with the column mean; beta, after the normalisation, is the shift that counts."
+   }
+  },
+  {
+   "id": "dl-7-5-q9",
+   "display": "7.5.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Batch norm over flat prices",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Use the three numeric features area_sqft, bedrooms and age_years as X. The input line is batch and momentum.\nGo through the rows in order in batches of batch rows (the last may be smaller). For each batch: normalise it in training mode (column means and n-divided variances, eps 1e-5) and print batch <k> rows <r> first row <three numbers>, the batch's first normalised row with 2 decimals; then update running mean (start 0) and running var (start 1) with momentum (variance with ddof=1). Last print running mean and running var, each number with 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n870,1,12,Station Road,42.6\n1210,2,10,Mango Garden,75.6\n1630,3,25,Mango Garden,87.6\n1960,4,1,Station Road,115.5\n890,2,15,Mango Garden,49.9\n1950,4,10,Lake View,121.2\n1270,2,16,Lake View,72.3\n750,1,2,Kaveri Nagar,50.9\n"
+   },
+   "tests": [
+    {
+     "in": "5 0.1\n",
+     "out": "batch 1 rows 5 first row -1.04 -1.37 -0.08\nbatch 2 rows 3 first row 1.28 1.34 0.12\nrunning mean 250.41 0.45 2.07\nrunning var 56573.94 1.16 12.52",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n870,1,12,Station Road,42.6\n1210,2,10,Mango Garden,75.6\n1630,3,25,Mango Garden,87.6\n1960,4,1,Station Road,115.5\n890,2,15,Mango Garden,49.9\n1950,4,10,Lake View,121.2\n1270,2,16,Lake View,72.3\n750,1,2,Kaveri Nagar,50.9\n"
+     }
+    },
+    {
+     "in": "5 0.2\n",
+     "out": "batch 1 rows 5 first row -0.99 -1.22 1.34\nbatch 2 rows 5 first row -0.79 -0.82 -0.67\nrunning mean 510.48 1.02 3.30\nrunning var 88593.84 1.23 28.95",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1490,3,18,Mango Garden,88.8\n1600,4,1,Kaveri Nagar,111.2\n1730,4,3,Lake View,109.4\n1840,4,0,Mango Garden,116.4\n1480,3,16,Mango Garden,84.2\n790,1,5,Mango Garden,51.8\n850,1,15,Station Road,38.1\n1980,4,2,Lake View,127.1\n1940,4,24,Station Road,103.4\n690,1,6,Lake View,39.3\n"
+     }
+    },
+    {
+     "in": "5 0.2\n",
+     "out": "batch 1 rows 5 first row -1.25 -1.22 -0.95\nbatch 2 rows 4 first row -1.03 -0.82 0.19\nrunning mean 433.98 0.82 4.72\nrunning var 46163.51 1.09 19.68",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1080,2,9,Mango Garden,68.1\n1760,3,15,Kaveri Nagar,101.8\n1340,3,22,Lake View,74.8\n1210,2,21,Mango Garden,62.8\n1750,3,7,Lake View,98.9\n680,1,13,Mango Garden,37.4\n1120,2,7,Lake View,72.2\n770,1,5,Mango Garden,49.3\n1540,4,22,Lake View,87.6\n"
+     }
+    },
+    {
+     "in": "5 0.5\n",
+     "out": "batch 1 rows 5 first row -0.54 -0.75 -1.09\nbatch 2 rows 4 first row -1.02 -1.35 1.14\nrunning mean 911.50 2.02 9.30\nrunning var 210307.75 1.57 26.76",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n920,2,10,Lake View,52.5\n1530,4,21,Station Road,82.0\n1570,3,14,Lake View,87.3\n720,2,15,Lake View,36.2\n840,2,11,Mango Garden,53.5\n750,1,18,Kaveri Nagar,44.0\n1670,4,8,Station Road,94.8\n1860,4,4,Kaveri Nagar,120.5\n780,2,16,Mango Garden,47.6\n"
+     }
+    },
+    {
+     "in": "4 0.1\n",
+     "out": "batch 1 rows 4 first row 1.42 0.90 -1.25\nbatch 2 rows 4 first row 1.65 0.58 -1.70\nbatch 3 rows 3 first row 1.38 1.41 -0.98\nrunning mean 293.07 0.57 2.46\nrunning var 24598.34 0.86 8.13",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1630,3,3,Mango Garden,101.1\n1270,3,7,Station Road,73.2\n720,1,18,Lake View,38.6\n810,2,12,Station Road,38.4\n1180,2,5,Kaveri Nagar,71.7\n600,1,17,Kaveri Nagar,34.2\n720,2,16,Station Road,39.3\n790,2,19,Mango Garden,46.9\n1530,3,2,Mango Garden,99.2\n1220,2,3,Kaveri Nagar,76.0\n1130,2,6,Lake View,70.2\n"
+     }
+    },
+    {
+     "in": "3 0.1\n",
+     "out": "batch 1 rows 3 first row 1.28 0.71 1.30\nbatch 2 rows 3 first row 0.00 -1.41 0.71\nbatch 3 rows 3 first row -0.15 -0.27 0.20\nrunning mean 371.76 0.77 3.05\nrunning var 33414.83 1.02 17.32",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1870,4,23,Kaveri Nagar,105.5\n1660,4,3,Lake View,99.5\n1750,3,11,Kaveri Nagar,108.1\n1080,2,23,Lake View,57.3\n1130,3,8,Lake View,72.2\n1030,3,23,Kaveri Nagar,61.4\n1250,2,5,Station Road,75.3\n790,1,0,Station Road,50.2\n1920,4,8,Lake View,117.6\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Batches of 5 rows in order; each is normalised with its own means, and the running values move a 0.1 share towards each batch: running mean 250.41 0.45 2.07; running var 56573.94 1.16 12.52."
+    },
+    {
+     "test": 1,
+     "why": "Batches of 5 rows in order; each is normalised with its own means, and the running values move a 0.2 share towards each batch: running mean 510.48 1.02 3.30; running var 88593.84 1.23 28.95."
+    },
+    {
+     "test": 2,
+     "why": "Batches of 5 rows in order; each is normalised with its own means, and the running values move a 0.2 share towards each batch: running mean 433.98 0.82 4.72; running var 46163.51 1.09 19.68."
+    }
+   ],
+   "hints": {
+    "idea": "Each batch is normalised with its own statistics; the running values carry information from batch to batch.",
+    "approach": "enumerate(range(0, n, batch), start=1) gives the batch number and its first row.",
+    "outline": "Read; X; running zeros and ones; for k, s: B; out; update; print; print the running values."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv; X = the three numeric columns as floats.",
+     "Read batch and momentum; running_mean = zeros(3), running_var = ones(3).",
+     "For each batch B: out = (B - mean) / sqrt(var + 1e-5); print its first row.",
+     "Update the running values (ddof=1 for the variance).",
+     "Print the running mean and variance."
+    ],
+    "why": "Small batches give jumpy statistics, so the same flat can be normalised differently in different batches; the running values smooth this out for prediction. Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\", \"bedrooms\", \"age_years\"]].to_numpy(dtype=float)\nbatch, momentum = input().split()\nbatch, momentum = int(batch), float(momentum)\nrunning_mean, running_var = np.zeros(3), np.ones(3)\nfor k, s in enumerate(range(0, len(X), batch), start=1):\n    B = X[s:s + batch]\n    out = (B - B.mean(axis=0)) / np.sqrt(B.var(axis=0) + 1e-5)\n    running_mean = (1 - momentum) * running_mean + momentum * B.mean(axis=0)\n    running_var = (1 - momentum) * running_var + momentum * B.var(axis=0, ddof=1)\n    print(\"batch\", k, \"rows\", len(B), \"first row\", \" \".join(f\"{v:.2f}\" for v in out[0]))\nprint(\"running mean\", \" \".join(f\"{v:.2f}\" for v in running_mean))\nprint(\"running var\", \" \".join(f\"{v:.2f}\" for v in running_var))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\", \"bedrooms\", \"age_years\"]].to_numpy(dtype=float)\nbatch, momentum = input().split()\nbatch, momentum = int(batch), float(momentum)\nrunning_mean, running_var = np.zeros(3), np.ones(3)\n# for each batch in order: batch norm, print its first normalised row, update the running values\nprint(\"running mean\", \" \".join(f\"{v:.2f}\" for v in running_mean))\nprint(\"running var\", \" \".join(f\"{v:.2f}\" for v in running_var))\n"
+   },
+   "mistake": {
+    "text": "Normalising the whole file at once instead of batch by batch.",
+    "why": "Training-mode batch norm only sees the current batch; each batch has its own mean and variance."
+   }
+  },
+  {
+   "id": "dl-7-5-q10",
+   "display": "7.5.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Eval mode on power demand",
+   "prompt": "power.csv has the columns time, demand_mw, temp_c and holiday. Use X = the columns demand_mw and temp_c. The input line is batch, momentum and passes.\nStart running mean 0 and running var 1. Do passes passes over the rows in order in batches of batch rows (the last may be smaller), updating running mean and running var after every batch (momentum; variance with ddof=1). Then take the last row of the file and print: running mean <2 numbers>; eval <2 numbers>, the last row normalised with the running values; and all rows <2 numbers>, the last row normalised with the mean and n-divided variance of all rows (eps 1e-5 in both). All numbers with exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-02 06:00,36.2,22.2,0\n2025-06-02 07:00,43.7,22.9,0\n2025-06-02 08:00,47.7,24.6,0\n2025-06-02 09:00,49.1,26.9,0\n2025-06-02 10:00,53.5,28.6,0\n2025-06-02 11:00,59.7,30.9,0\n2025-06-02 12:00,62.1,32.3,0\n2025-06-02 13:00,60.9,32.5,0\n2025-06-02 14:00,62.7,33.7,0\n2025-06-02 15:00,61.3,33.6,0\n2025-06-02 16:00,57.6,34.3,0\n2025-06-02 17:00,56.9,32.8,0\n2025-06-02 18:00,62.1,31.3,0\n2025-06-02 19:00,56.5,29.8,0\n2025-06-02 20:00,49.8,27.8,0\n2025-06-02 21:00,48.7,27.8,0\n2025-06-02 22:00,42.1,24.6,0\n2025-06-02 23:00,29.8,23.3,0\n2025-06-03 00:00,29.3,22.4,0\n2025-06-03 01:00,26.5,21.9,0\n2025-06-03 02:00,26.1,19.9,0\n"
+   },
+   "tests": [
+    {
+     "in": "6 0.1 2\n",
+     "out": "running mean 25.62 15.23\neval 0.09 2.48\nall rows -1.84 -1.75",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-02 06:00,36.2,22.2,0\n2025-06-02 07:00,43.7,22.9,0\n2025-06-02 08:00,47.7,24.6,0\n2025-06-02 09:00,49.1,26.9,0\n2025-06-02 10:00,53.5,28.6,0\n2025-06-02 11:00,59.7,30.9,0\n2025-06-02 12:00,62.1,32.3,0\n2025-06-02 13:00,60.9,32.5,0\n2025-06-02 14:00,62.7,33.7,0\n2025-06-02 15:00,61.3,33.6,0\n2025-06-02 16:00,57.6,34.3,0\n2025-06-02 17:00,56.9,32.8,0\n2025-06-02 18:00,62.1,31.3,0\n2025-06-02 19:00,56.5,29.8,0\n2025-06-02 20:00,49.8,27.8,0\n2025-06-02 21:00,48.7,27.8,0\n2025-06-02 22:00,42.1,24.6,0\n2025-06-02 23:00,29.8,23.3,0\n2025-06-03 00:00,29.3,22.4,0\n2025-06-03 01:00,26.5,21.9,0\n2025-06-03 02:00,26.1,19.9,0\n"
+     }
+    },
+    {
+     "in": "4 0.1 10\n",
+     "out": "running mean 45.34 25.74\neval 4.55 5.29\nall rows 1.56 1.73",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-02 00:00,26.9,21.8,0\n2025-06-02 01:00,27.4,21.2,0\n2025-06-02 02:00,28.8,20.5,0\n2025-06-02 03:00,28.3,19.7,0\n2025-06-02 04:00,32.7,21.0,0\n2025-06-02 05:00,31.1,20.6,0\n2025-06-02 06:00,36.2,21.2,0\n2025-06-02 07:00,43.3,22.5,0\n2025-06-02 08:00,45.1,24.3,0\n2025-06-02 09:00,52.7,26.8,0\n2025-06-02 10:00,55.0,27.8,0\n2025-06-02 11:00,58.6,30.4,0\n2025-06-02 12:00,59.1,32.0,0\n2025-06-02 13:00,60.6,33.0,0\n2025-06-02 14:00,64.4,33.5,0\n"
+     }
+    },
+    {
+     "in": "6 0.1 2\n",
+     "out": "running mean 24.71 14.69\neval 4.76 5.31\nall rows -0.14 -0.45",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-02 11:00,56.6,29.7,0\n2025-06-02 12:00,60.0,31.5,0\n2025-06-02 13:00,60.1,32.7,0\n2025-06-02 14:00,61.7,34.3,0\n2025-06-02 15:00,62.1,33.3,0\n2025-06-02 16:00,59.7,34.8,0\n2025-06-02 17:00,56.0,32.3,0\n2025-06-02 18:00,62.1,31.3,0\n2025-06-02 19:00,55.3,31.3,0\n2025-06-02 20:00,53.6,29.7,0\n2025-06-02 21:00,46.2,26.9,0\n2025-06-02 22:00,40.5,24.5,0\n2025-06-02 23:00,30.3,24.2,0\n2025-06-03 00:00,30.6,22.6,0\n2025-06-03 01:00,24.7,20.1,0\n2025-06-03 02:00,27.6,20.0,0\n2025-06-03 03:00,29.9,19.1,0\n2025-06-03 04:00,29.7,19.9,0\n2025-06-03 05:00,31.4,20.3,0\n2025-06-03 06:00,36.3,21.9,0\n2025-06-03 07:00,43.8,24.5,0\n"
+     }
+    },
+    {
+     "in": "4 0.1 2\n",
+     "out": "running mean 26.35 15.63\neval -0.28 2.66\nall rows -1.57 -1.64",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-02 12:00,63.1,32.9,0\n2025-06-02 13:00,60.7,33.2,0\n2025-06-02 14:00,63.3,34.3,0\n2025-06-02 15:00,62.7,33.4,0\n2025-06-02 16:00,59.2,32.9,0\n2025-06-02 17:00,57.6,32.2,0\n2025-06-02 18:00,59.8,32.9,0\n2025-06-02 19:00,56.7,31.1,0\n2025-06-02 20:00,50.5,29.3,0\n2025-06-02 21:00,47.7,26.4,0\n2025-06-02 22:00,42.3,25.0,0\n2025-06-02 23:00,32.2,23.6,0\n2025-06-03 00:00,30.3,22.5,0\n2025-06-03 01:00,28.5,20.0,0\n2025-06-03 02:00,25.8,19.9,0\n2025-06-03 03:00,25.4,19.2,0\n"
+     }
+    },
+    {
+     "in": "6 0.3 10\n",
+     "out": "running mean 46.68 27.82\neval -3.25 -2.69\nall rows -2.18 -1.87",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-02 10:00,57.3,29.6,0\n2025-06-02 11:00,55.9,30.1,0\n2025-06-02 12:00,59.9,32.6,0\n2025-06-02 13:00,64.3,32.4,0\n2025-06-02 14:00,64.6,34.4,0\n2025-06-02 15:00,64.1,34.1,0\n2025-06-02 16:00,57.2,33.7,0\n2025-06-02 17:00,56.8,32.3,0\n2025-06-02 18:00,57.9,31.4,0\n2025-06-02 19:00,54.8,31.1,0\n2025-06-02 20:00,49.6,29.3,0\n2025-06-02 21:00,48.9,26.7,0\n2025-06-02 22:00,41.6,24.7,0\n2025-06-02 23:00,31.6,23.2,0\n2025-06-03 00:00,30.0,23.0,0\n"
+     }
+    },
+    {
+     "in": "4 0.2 1\n",
+     "out": "running mean 32.46 19.06\neval 6.11 5.86\nall rows 0.83 0.49",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-02 11:00,60.3,30.0,0\n2025-06-02 12:00,62.1,31.9,0\n2025-06-02 13:00,62.8,33.6,0\n2025-06-02 14:00,62.3,33.4,0\n2025-06-02 15:00,62.5,33.2,0\n2025-06-02 16:00,60.3,34.3,0\n2025-06-02 17:00,57.2,33.7,0\n2025-06-02 18:00,59.1,32.9,0\n2025-06-02 19:00,55.7,30.7,0\n2025-06-02 20:00,49.9,28.6,0\n2025-06-02 21:00,46.4,27.2,0\n2025-06-02 22:00,44.3,25.0,0\n2025-06-02 23:00,29.5,24.0,0\n2025-06-03 00:00,26.3,21.2,0\n2025-06-03 01:00,27.8,20.7,0\n2025-06-03 02:00,28.4,20.7,0\n2025-06-03 03:00,27.8,19.7,0\n2025-06-03 04:00,29.3,20.7,0\n2025-06-03 05:00,31.8,21.6,0\n2025-06-03 06:00,37.2,21.8,0\n2025-06-03 07:00,40.4,22.7,0\n2025-06-03 08:00,47.0,25.2,0\n2025-06-03 09:00,52.0,27.0,0\n2025-06-03 10:00,57.7,29.5,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "2 passes over batches of 6 hours update the running values; the last hour is then normalised with them (eval) and with all rows' statistics: running mean 25.62 15.23; eval 0.09 2.48; all rows -1.84 -1.75."
+    },
+    {
+     "test": 1,
+     "why": "10 passes over batches of 4 hours update the running values; the last hour is then normalised with them (eval) and with all rows' statistics: running mean 45.34 25.74; eval 4.55 5.29; all rows 1.56 1.73."
+    },
+    {
+     "test": 2,
+     "why": "2 passes over batches of 6 hours update the running values; the last hour is then normalised with them (eval) and with all rows' statistics: running mean 24.71 14.69; eval 4.76 5.31; all rows -0.14 -0.45."
+    }
+   ],
+   "hints": {
+    "idea": "The running values start far from the data (mean 0) and need many batches to catch up.",
+    "approach": "Loop passes times over range(0, n, batch); after that compare the two ways of normalising one row.",
+    "outline": "running zeros, ones; for p: for s: B; update; row = X[-1]; eval with running; all rows with X.mean, X.var; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read power.csv; X = demand_mw and temp_c as floats.",
+     "Read batch, momentum and passes; start the running values.",
+     "Update them after every batch, for every pass.",
+     "Normalise the last row with the running values and with all rows' statistics.",
+     "Print the three lines with 2 decimals."
+    ],
+    "why": "With few batches the running mean is still far from the real mean (it started at 0), so eval outputs are off; with more passes they match the all-rows answer closely. In a real model thousands of batches make them settle. Time O(passes x n)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\npower = pd.read_csv(\"power.csv\")\nX = power[[\"demand_mw\", \"temp_c\"]].to_numpy(dtype=float)\nbatch, momentum, passes = input().split()\nbatch, momentum, passes = int(batch), float(momentum), int(passes)\nrunning_mean, running_var = np.zeros(2), np.ones(2)\nfor p in range(passes):\n    for s in range(0, len(X), batch):\n        B = X[s:s + batch]\n        running_mean = (1 - momentum) * running_mean + momentum * B.mean(axis=0)\n        running_var = (1 - momentum) * running_var + momentum * B.var(axis=0, ddof=1)\nrow = X[-1]\neval_out = (row - running_mean) / np.sqrt(running_var + 1e-5)\nfull_out = (row - X.mean(axis=0)) / np.sqrt(X.var(axis=0) + 1e-5)\nprint(\"running mean\", \" \".join(f\"{v:.2f}\" for v in running_mean))\nprint(\"eval\", \" \".join(f\"{v:.2f}\" for v in eval_out))\nprint(\"all rows\", \" \".join(f\"{v:.2f}\" for v in full_out))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\npower = pd.read_csv(\"power.csv\")\nX = power[[\"demand_mw\", \"temp_c\"]].to_numpy(dtype=float)\nbatch, momentum, passes = input().split()\nbatch, momentum, passes = int(batch), float(momentum), int(passes)\nrunning_mean, running_var = np.zeros(2), np.ones(2)\n# passes times over the batches in order: update the running values; then normalise the last row two ways\nrow = X[-1]\nprint(\"running mean\", \" \".join(f\"{v:.2f}\" for v in running_mean))\nprint(\"eval\", \" \".join(f\"{v:.2f}\" for v in row))\nprint(\"all rows\", \" \".join(f\"{v:.2f}\" for v in row))\n"
+   },
+   "mistake": {
+    "text": "Starting the running variance at 0.",
+    "why": "PyTorch starts it at 1 (and the mean at 0); starting at 0 changes every later value."
+   }
+  },
+  {
+   "id": "dl-7-5-q11",
+   "display": "Assignment 7.5",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Running statistics in a digits layer",
+   "prompt": "digits.csv has p0 to p63 and digit; X = pixels / 16. The input line is h, batch and epochs.\nMake rng = np.random.default_rng(0) and a He layer W = rng.normal(0, sqrt(2 / 64), (64, h)) (no bias: batch norm follows). Running mean starts at 0 and running var at 1 (h each). For each epoch take order = rng.permutation(n) (the same rng) and for each batch of order: Z = X_batch @ W, then update running mean and var with momentum 0.1 (variance with ddof=1). After training, with Z = X @ W for all rows, print running mean <first 3>, true mean <first 3> (Z's column means), and largest gap <g>: the largest absolute difference between ReLU(eval-mode batch norm of Z with the running values) and ReLU(batch norm of Z with all rows' mean and n-divided variance). eps 1e-5; 3 decimals everywhere.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.001,
+   "files": {
+    "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,2,10,14,13,10,0,0,0,12,12,0,0,9,11,0,0,11,0,0,0,0,11,1,0,11,0,0,0,0,14,0,0,11,0,0,0,0,10,0,0,14,0,0,0,0,16,0,0,10,16,0,0,12,16,0,0,0,13,8,9,12,0,0,0\n0,2,0,0,12,10,0,0,0,0,0,12,14,16,2,0,0,0,12,0,15,16,0,0,0,16,0,0,16,13,0,0,0,16,15,13,15,16,14,0,0,0,0,0,12,14,0,0,0,0,0,0,11,8,0,0,1,0,0,2,11,16,3,0,4\n0,16,10,16,11,11,11,1,3,0,0,0,0,12,14,0,1,2,0,1,13,12,0,0,0,1,0,0,10,13,0,0,0,0,0,12,12,0,0,3,1,0,0,16,10,0,0,0,0,0,13,16,0,0,0,0,0,0,13,12,0,0,0,0,7\n0,11,11,13,15,13,16,0,0,14,13,3,0,0,0,0,0,13,15,0,0,0,3,0,0,13,16,11,12,8,0,0,2,0,0,0,0,13,16,0,0,0,0,0,0,13,10,0,0,14,14,2,0,13,9,0,0,0,13,14,16,15,0,0,5\n0,0,0,13,16,0,0,0,0,5,12,14,12,0,4,0,0,15,0,16,16,0,0,0,0,0,0,13,16,0,0,3,0,0,0,11,13,0,0,1,0,2,0,15,14,0,0,0,0,0,0,12,12,0,0,0,0,15,8,16,12,12,14,0,1\n0,5,12,15,12,10,0,0,0,10,13,0,0,12,12,0,0,9,0,0,2,0,12,1,0,10,0,0,0,0,14,0,1,12,0,0,0,0,10,0,0,13,0,0,0,0,14,2,0,11,16,0,0,10,14,0,0,0,12,8,11,15,0,0,0\n0,5,16,14,11,15,0,0,0,13,13,1,0,10,16,0,0,12,13,0,0,16,16,0,0,0,12,15,15,15,0,0,0,14,15,0,0,9,11,0,0,14,16,0,0,12,15,0,0,11,10,0,0,9,16,0,0,0,14,16,13,16,0,0,8\n0,0,14,11,16,15,0,0,0,16,13,0,0,13,12,0,0,12,15,0,0,10,12,0,0,0,16,15,11,11,10,0,0,0,0,0,0,11,14,5,5,0,5,0,0,13,13,0,0,0,0,0,12,15,0,4,0,0,16,9,11,0,0,0,9\n2,1,0,1,15,16,0,0,0,3,0,12,12,10,0,0,0,0,15,0,13,13,0,0,0,10,2,0,16,16,0,0,0,12,15,12,9,10,15,0,0,3,0,0,13,14,0,0,0,2,1,0,12,8,0,0,0,0,0,0,15,9,0,0,4\n0,0,8,16,12,12,0,0,0,16,16,0,0,14,11,0,0,11,15,0,0,16,14,0,5,0,13,14,8,14,16,0,0,0,2,0,0,8,16,0,0,0,0,5,2,13,13,0,2,0,0,0,11,13,0,0,0,0,14,15,11,0,0,0,9\n0,6,16,16,13,16,0,0,0,16,14,0,0,11,16,0,0,14,13,0,0,15,16,0,0,0,12,15,16,15,0,0,0,16,16,0,0,13,13,0,0,13,16,0,0,12,13,0,0,9,13,0,0,9,16,0,0,0,10,16,14,13,0,0,8\n0,0,9,15,16,16,0,0,4,14,15,0,0,10,14,0,0,0,0,0,0,13,12,0,0,0,0,0,16,16,0,0,0,0,0,14,10,0,0,0,0,0,16,15,0,0,4,0,0,15,14,0,0,0,0,0,0,15,13,15,16,15,15,0,2\n0,0,14,16,9,14,0,0,0,11,13,0,0,12,14,0,0,15,0,0,2,0,12,0,0,8,0,3,0,0,16,4,0,13,0,0,0,0,15,0,0,9,0,2,0,0,12,0,0,14,13,0,0,9,15,0,0,0,12,9,13,12,0,0,0\n0,2,10,10,12,16,0,0,0,14,11,0,0,0,0,0,0,16,15,0,0,0,0,0,0,15,11,16,16,10,0,0,1,11,14,0,0,9,14,0,0,15,10,0,0,14,15,5,0,16,12,0,0,12,15,0,0,0,12,16,13,16,0,0,6\n0,0,9,16,13,15,0,0,0,15,15,0,0,15,12,0,0,12,15,0,0,12,16,0,5,0,12,15,9,15,15,0,0,0,0,0,0,9,15,0,0,2,0,5,2,14,10,0,3,0,0,0,12,10,0,1,0,0,16,14,12,0,0,0,9\n0,5,10,15,11,11,0,0,0,12,14,0,0,12,12,1,0,13,0,0,0,0,10,3,2,9,0,0,0,0,14,0,0,12,0,0,0,0,8,0,0,11,0,0,0,1,16,0,0,8,16,0,0,9,14,0,0,0,16,11,9,16,0,0,0\n2,1,0,0,9,8,0,0,0,0,0,12,11,16,0,0,0,0,15,0,14,15,0,0,0,16,1,0,15,12,0,0,0,13,16,14,16,14,15,0,0,0,0,0,10,14,0,0,0,0,0,0,11,8,0,0,0,0,1,5,11,14,5,0,4\n0,0,10,10,10,16,0,0,0,16,11,0,0,0,0,0,0,16,14,1,0,0,1,0,0,13,13,16,13,10,0,0,0,8,16,0,0,11,12,0,0,16,9,0,0,15,15,2,0,16,12,2,0,10,15,0,0,0,10,16,13,16,0,0,6\n0,10,11,14,13,13,14,0,0,13,12,2,0,0,0,0,0,16,16,3,0,0,4,0,0,13,16,12,11,8,0,0,2,0,0,0,0,15,14,0,0,0,0,0,0,15,12,0,0,13,15,0,0,11,10,0,0,0,10,13,14,15,0,0,5\n0,0,0,10,13,0,0,0,0,3,12,16,11,0,0,0,4,13,0,13,13,0,0,0,1,0,0,11,12,0,0,0,0,0,0,16,9,0,0,0,0,0,0,9,13,0,0,0,0,0,3,13,9,4,0,4,0,12,13,10,16,16,16,0,1\n0,5,15,16,12,15,0,0,0,16,14,0,0,13,16,0,0,11,14,0,0,16,16,0,0,0,15,16,16,16,0,0,0,14,12,0,0,12,13,0,0,11,15,0,0,12,11,0,0,8,14,0,1,9,16,0,0,0,13,16,13,14,0,0,8\n0,0,14,9,10,14,0,0,0,16,15,0,0,0,0,0,0,16,11,0,0,0,0,0,0,16,9,15,13,12,2,0,0,8,16,0,0,12,13,0,0,15,11,0,0,14,16,5,0,14,13,0,0,12,13,0,0,0,10,16,10,16,0,0,6\n0,0,0,12,12,0,0,0,0,1,15,16,9,0,0,0,1,14,0,14,16,0,0,0,0,0,0,11,14,0,0,0,0,0,0,16,10,0,0,0,0,0,0,8,15,0,0,0,0,0,2,11,11,4,0,2,0,11,14,10,16,13,16,0,1\n0,16,10,14,10,8,11,0,5,0,0,0,2,13,12,0,0,2,0,3,16,11,0,0,0,0,0,0,10,11,0,0,0,0,0,11,10,0,0,2,0,0,0,16,10,0,0,0,0,0,15,16,0,0,0,0,0,0,9,12,0,0,0,0,7\n0,2,11,16,12,13,0,0,0,12,13,0,0,16,12,0,0,12,15,0,0,16,16,0,4,0,13,13,11,12,16,0,0,0,0,0,0,8,15,0,0,0,0,6,1,11,10,0,1,0,0,0,9,10,0,2,1,0,14,16,11,0,0,0,9\n0,0,15,15,8,13,3,0,1,11,16,0,0,16,16,0,0,16,0,0,0,0,14,0,0,9,0,5,0,0,12,3,0,15,0,0,0,0,11,0,0,12,1,3,0,0,12,0,0,13,11,0,0,11,16,2,0,0,11,8,15,11,0,0,0\n0,0,0,0,13,10,0,0,0,0,0,11,11,16,0,0,1,0,12,0,16,14,0,0,0,14,1,0,16,13,0,0,0,14,15,16,16,16,14,0,0,0,0,0,10,16,0,0,0,0,0,0,13,12,0,0,0,0,0,6,11,16,6,0,4\n0,0,0,0,13,9,0,0,0,0,0,10,10,16,0,0,0,0,14,0,15,13,0,0,0,16,0,0,12,10,0,0,0,14,15,16,15,14,15,0,2,0,0,0,12,14,0,0,0,0,0,0,11,10,0,0,1,0,3,3,12,15,5,0,4\n"
+   },
+   "tests": [
+    {
+     "in": "8 8 30\n",
+     "out": "running mean 0.605 1.204 -0.935\ntrue mean 0.603 1.205 -0.949\nlargest gap 0.158",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,2,10,14,13,10,0,0,0,12,12,0,0,9,11,0,0,11,0,0,0,0,11,1,0,11,0,0,0,0,14,0,0,11,0,0,0,0,10,0,0,14,0,0,0,0,16,0,0,10,16,0,0,12,16,0,0,0,13,8,9,12,0,0,0\n0,2,0,0,12,10,0,0,0,0,0,12,14,16,2,0,0,0,12,0,15,16,0,0,0,16,0,0,16,13,0,0,0,16,15,13,15,16,14,0,0,0,0,0,12,14,0,0,0,0,0,0,11,8,0,0,1,0,0,2,11,16,3,0,4\n0,16,10,16,11,11,11,1,3,0,0,0,0,12,14,0,1,2,0,1,13,12,0,0,0,1,0,0,10,13,0,0,0,0,0,12,12,0,0,3,1,0,0,16,10,0,0,0,0,0,13,16,0,0,0,0,0,0,13,12,0,0,0,0,7\n0,11,11,13,15,13,16,0,0,14,13,3,0,0,0,0,0,13,15,0,0,0,3,0,0,13,16,11,12,8,0,0,2,0,0,0,0,13,16,0,0,0,0,0,0,13,10,0,0,14,14,2,0,13,9,0,0,0,13,14,16,15,0,0,5\n0,0,0,13,16,0,0,0,0,5,12,14,12,0,4,0,0,15,0,16,16,0,0,0,0,0,0,13,16,0,0,3,0,0,0,11,13,0,0,1,0,2,0,15,14,0,0,0,0,0,0,12,12,0,0,0,0,15,8,16,12,12,14,0,1\n0,5,12,15,12,10,0,0,0,10,13,0,0,12,12,0,0,9,0,0,2,0,12,1,0,10,0,0,0,0,14,0,1,12,0,0,0,0,10,0,0,13,0,0,0,0,14,2,0,11,16,0,0,10,14,0,0,0,12,8,11,15,0,0,0\n0,5,16,14,11,15,0,0,0,13,13,1,0,10,16,0,0,12,13,0,0,16,16,0,0,0,12,15,15,15,0,0,0,14,15,0,0,9,11,0,0,14,16,0,0,12,15,0,0,11,10,0,0,9,16,0,0,0,14,16,13,16,0,0,8\n0,0,14,11,16,15,0,0,0,16,13,0,0,13,12,0,0,12,15,0,0,10,12,0,0,0,16,15,11,11,10,0,0,0,0,0,0,11,14,5,5,0,5,0,0,13,13,0,0,0,0,0,12,15,0,4,0,0,16,9,11,0,0,0,9\n2,1,0,1,15,16,0,0,0,3,0,12,12,10,0,0,0,0,15,0,13,13,0,0,0,10,2,0,16,16,0,0,0,12,15,12,9,10,15,0,0,3,0,0,13,14,0,0,0,2,1,0,12,8,0,0,0,0,0,0,15,9,0,0,4\n0,0,8,16,12,12,0,0,0,16,16,0,0,14,11,0,0,11,15,0,0,16,14,0,5,0,13,14,8,14,16,0,0,0,2,0,0,8,16,0,0,0,0,5,2,13,13,0,2,0,0,0,11,13,0,0,0,0,14,15,11,0,0,0,9\n0,6,16,16,13,16,0,0,0,16,14,0,0,11,16,0,0,14,13,0,0,15,16,0,0,0,12,15,16,15,0,0,0,16,16,0,0,13,13,0,0,13,16,0,0,12,13,0,0,9,13,0,0,9,16,0,0,0,10,16,14,13,0,0,8\n0,0,9,15,16,16,0,0,4,14,15,0,0,10,14,0,0,0,0,0,0,13,12,0,0,0,0,0,16,16,0,0,0,0,0,14,10,0,0,0,0,0,16,15,0,0,4,0,0,15,14,0,0,0,0,0,0,15,13,15,16,15,15,0,2\n0,0,14,16,9,14,0,0,0,11,13,0,0,12,14,0,0,15,0,0,2,0,12,0,0,8,0,3,0,0,16,4,0,13,0,0,0,0,15,0,0,9,0,2,0,0,12,0,0,14,13,0,0,9,15,0,0,0,12,9,13,12,0,0,0\n0,2,10,10,12,16,0,0,0,14,11,0,0,0,0,0,0,16,15,0,0,0,0,0,0,15,11,16,16,10,0,0,1,11,14,0,0,9,14,0,0,15,10,0,0,14,15,5,0,16,12,0,0,12,15,0,0,0,12,16,13,16,0,0,6\n0,0,9,16,13,15,0,0,0,15,15,0,0,15,12,0,0,12,15,0,0,12,16,0,5,0,12,15,9,15,15,0,0,0,0,0,0,9,15,0,0,2,0,5,2,14,10,0,3,0,0,0,12,10,0,1,0,0,16,14,12,0,0,0,9\n0,5,10,15,11,11,0,0,0,12,14,0,0,12,12,1,0,13,0,0,0,0,10,3,2,9,0,0,0,0,14,0,0,12,0,0,0,0,8,0,0,11,0,0,0,1,16,0,0,8,16,0,0,9,14,0,0,0,16,11,9,16,0,0,0\n2,1,0,0,9,8,0,0,0,0,0,12,11,16,0,0,0,0,15,0,14,15,0,0,0,16,1,0,15,12,0,0,0,13,16,14,16,14,15,0,0,0,0,0,10,14,0,0,0,0,0,0,11,8,0,0,0,0,1,5,11,14,5,0,4\n0,0,10,10,10,16,0,0,0,16,11,0,0,0,0,0,0,16,14,1,0,0,1,0,0,13,13,16,13,10,0,0,0,8,16,0,0,11,12,0,0,16,9,0,0,15,15,2,0,16,12,2,0,10,15,0,0,0,10,16,13,16,0,0,6\n0,10,11,14,13,13,14,0,0,13,12,2,0,0,0,0,0,16,16,3,0,0,4,0,0,13,16,12,11,8,0,0,2,0,0,0,0,15,14,0,0,0,0,0,0,15,12,0,0,13,15,0,0,11,10,0,0,0,10,13,14,15,0,0,5\n0,0,0,10,13,0,0,0,0,3,12,16,11,0,0,0,4,13,0,13,13,0,0,0,1,0,0,11,12,0,0,0,0,0,0,16,9,0,0,0,0,0,0,9,13,0,0,0,0,0,3,13,9,4,0,4,0,12,13,10,16,16,16,0,1\n0,5,15,16,12,15,0,0,0,16,14,0,0,13,16,0,0,11,14,0,0,16,16,0,0,0,15,16,16,16,0,0,0,14,12,0,0,12,13,0,0,11,15,0,0,12,11,0,0,8,14,0,1,9,16,0,0,0,13,16,13,14,0,0,8\n0,0,14,9,10,14,0,0,0,16,15,0,0,0,0,0,0,16,11,0,0,0,0,0,0,16,9,15,13,12,2,0,0,8,16,0,0,12,13,0,0,15,11,0,0,14,16,5,0,14,13,0,0,12,13,0,0,0,10,16,10,16,0,0,6\n0,0,0,12,12,0,0,0,0,1,15,16,9,0,0,0,1,14,0,14,16,0,0,0,0,0,0,11,14,0,0,0,0,0,0,16,10,0,0,0,0,0,0,8,15,0,0,0,0,0,2,11,11,4,0,2,0,11,14,10,16,13,16,0,1\n0,16,10,14,10,8,11,0,5,0,0,0,2,13,12,0,0,2,0,3,16,11,0,0,0,0,0,0,10,11,0,0,0,0,0,11,10,0,0,2,0,0,0,16,10,0,0,0,0,0,15,16,0,0,0,0,0,0,9,12,0,0,0,0,7\n0,2,11,16,12,13,0,0,0,12,13,0,0,16,12,0,0,12,15,0,0,16,16,0,4,0,13,13,11,12,16,0,0,0,0,0,0,8,15,0,0,0,0,6,1,11,10,0,1,0,0,0,9,10,0,2,1,0,14,16,11,0,0,0,9\n0,0,15,15,8,13,3,0,1,11,16,0,0,16,16,0,0,16,0,0,0,0,14,0,0,9,0,5,0,0,12,3,0,15,0,0,0,0,11,0,0,12,1,3,0,0,12,0,0,13,11,0,0,11,16,2,0,0,11,8,15,11,0,0,0\n0,0,0,0,13,10,0,0,0,0,0,11,11,16,0,0,1,0,12,0,16,14,0,0,0,14,1,0,16,13,0,0,0,14,15,16,16,16,14,0,0,0,0,0,10,16,0,0,0,0,0,0,13,12,0,0,0,0,0,6,11,16,6,0,4\n0,0,0,0,13,9,0,0,0,0,0,10,10,16,0,0,0,0,14,0,15,13,0,0,0,16,0,0,12,10,0,0,0,14,15,16,15,14,15,0,2,0,0,0,12,14,0,0,0,0,0,0,11,10,0,0,1,0,3,3,12,15,5,0,4\n"
+     }
+    },
+    {
+     "in": "8 4 3\n",
+     "out": "running mean 0.482 1.159 -0.748\ntrue mean 0.574 1.366 -0.871\nlargest gap 0.956",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,0,0,9,8,0,0,0,0,0,10,14,16,0,0,0,0,11,0,16,14,0,0,0,15,0,0,12,13,0,0,0,15,16,16,16,14,13,0,0,0,0,0,10,16,0,0,0,0,0,0,10,12,0,2,0,0,2,6,12,13,3,0,4\n0,5,16,15,15,15,0,0,0,13,16,0,0,13,14,0,0,11,16,0,0,15,14,0,0,0,12,15,16,16,0,0,0,16,15,0,0,9,14,0,0,10,14,0,0,13,12,0,0,8,12,0,0,12,14,0,0,0,11,14,15,16,0,0,8\n0,13,16,11,8,11,16,0,0,0,1,0,0,12,10,0,0,0,0,1,12,16,0,0,0,0,0,0,14,13,0,0,0,0,0,16,11,0,0,0,0,0,0,13,15,0,6,0,0,0,13,10,0,0,0,4,0,0,11,13,0,0,0,0,7\n0,10,9,12,13,11,14,0,0,15,16,2,0,0,2,0,0,14,16,1,0,0,0,0,0,14,16,10,14,9,0,0,4,0,0,0,0,13,14,0,0,0,0,0,0,16,13,0,2,12,13,0,0,15,13,0,1,0,10,11,12,16,0,0,5\n0,0,16,14,10,16,0,0,3,14,8,1,0,0,0,0,0,9,16,3,0,0,0,0,0,16,12,12,14,10,0,0,0,10,15,0,0,12,14,0,0,16,11,0,0,15,14,4,0,11,15,0,4,11,9,0,0,0,16,13,16,10,0,0,6\n0,0,12,10,11,11,0,0,3,16,10,0,4,11,11,2,0,9,12,0,0,12,12,0,0,0,14,14,16,14,0,0,0,16,16,0,0,16,15,0,0,11,16,2,0,15,9,0,0,12,16,0,0,15,12,0,0,1,9,13,16,15,0,0,8\n0,16,9,16,14,9,12,0,4,0,0,0,0,13,14,0,0,4,0,2,14,12,0,0,0,0,0,0,13,15,0,0,0,0,0,13,10,0,0,0,2,0,0,14,10,0,0,0,0,0,15,16,0,0,0,0,0,0,12,9,0,0,0,1,7\n0,0,11,16,13,13,0,0,0,13,10,0,0,12,12,0,0,0,0,0,1,11,15,0,0,0,0,13,16,13,0,0,2,0,0,0,0,15,9,0,0,0,0,0,0,14,13,0,0,14,9,0,0,16,16,0,0,2,13,9,16,9,0,0,3\n0,12,16,10,15,13,14,0,0,11,10,4,0,0,0,0,0,8,14,0,0,1,0,0,0,14,14,12,12,16,0,0,0,0,0,0,0,12,13,0,0,6,0,0,0,11,16,2,0,10,13,2,7,15,9,0,0,0,14,8,14,9,0,3,5\n0,10,16,12,16,15,10,0,0,12,11,4,0,0,0,0,0,9,13,0,0,0,0,0,0,11,12,13,11,15,0,0,0,0,0,0,2,12,16,0,0,2,0,0,2,11,15,0,0,9,11,0,7,16,9,0,0,0,13,8,15,10,0,2,5\n0,0,11,12,16,16,1,0,1,15,13,0,0,11,16,0,0,0,0,0,0,11,15,0,0,0,0,0,16,14,0,0,1,0,0,16,10,0,0,0,0,0,16,13,0,0,5,0,0,14,11,0,1,0,0,0,0,11,13,14,16,13,11,0,2\n0,5,11,13,13,13,0,0,0,10,13,0,0,9,11,0,0,11,0,0,0,0,12,4,0,12,0,0,1,0,16,0,0,11,0,0,0,0,12,0,0,14,0,0,0,0,14,0,0,9,14,0,0,9,16,0,0,1,15,9,8,15,0,2,0\n1,0,0,0,16,13,0,0,0,4,0,10,15,9,0,0,0,0,12,0,16,16,0,0,0,11,6,0,14,16,0,0,0,14,16,12,10,9,15,0,0,3,0,0,12,12,0,0,0,0,2,0,12,8,0,0,0,0,0,0,13,12,0,0,4\n0,0,13,16,11,14,0,0,0,8,14,0,0,15,14,0,0,16,0,0,0,0,14,0,0,9,0,4,2,0,12,6,0,15,0,0,0,0,15,0,0,10,0,3,0,0,11,0,0,13,13,0,0,11,15,0,0,0,12,11,13,11,0,0,0\n0,12,15,9,16,15,10,0,0,9,12,6,0,0,0,0,0,9,10,0,0,0,0,0,1,15,10,14,10,16,0,2,0,0,0,2,0,11,13,0,0,2,0,0,0,14,13,0,0,9,10,0,4,15,12,0,0,0,11,11,12,10,0,2,5\n0,11,13,11,12,13,16,0,0,13,14,1,0,0,0,0,0,16,16,0,0,0,0,0,0,15,13,12,12,9,0,0,4,0,0,0,0,14,14,0,0,0,0,0,0,16,10,0,0,12,13,0,0,11,11,0,0,0,12,11,12,16,0,0,5\n0,0,0,0,16,16,0,0,0,5,0,12,15,11,0,0,0,0,12,0,13,15,0,0,0,9,5,0,16,14,1,0,0,13,16,8,8,11,14,0,0,1,0,0,9,10,0,0,0,0,0,0,13,12,0,0,0,0,0,0,16,8,0,0,4\n0,2,14,13,14,16,2,0,2,12,15,0,0,12,12,0,0,2,0,0,0,12,12,0,0,2,0,10,14,12,0,0,0,0,0,0,0,9,14,0,0,0,0,0,0,9,16,0,0,10,15,0,5,15,13,2,0,0,16,16,15,16,0,0,3\n0,2,16,16,12,15,0,0,0,16,16,0,0,12,16,0,0,12,15,0,0,16,16,0,1,0,13,15,15,14,0,0,0,16,16,0,0,13,10,0,0,10,16,0,0,14,12,0,0,10,12,0,0,8,16,0,0,0,11,14,14,14,0,0,8\n0,0,16,13,12,16,0,0,5,16,10,0,0,0,1,0,0,11,16,4,0,0,0,0,0,13,12,12,15,10,0,0,0,12,14,0,0,11,11,2,0,14,12,0,0,16,15,4,0,11,12,2,0,9,11,0,0,0,15,14,14,11,0,0,6\n0,0,12,16,16,16,0,0,5,13,13,0,0,13,16,0,0,0,0,0,0,10,12,0,0,0,0,0,16,14,0,0,2,0,0,16,14,0,3,0,0,0,14,11,0,0,2,0,0,16,14,0,0,0,0,0,0,14,13,16,14,15,15,0,2\n0,0,12,12,10,15,0,0,6,16,11,0,0,0,0,0,0,11,14,1,0,2,1,0,0,15,14,14,14,12,1,0,0,11,15,0,0,13,11,0,0,13,10,0,0,16,16,3,0,13,12,0,1,9,11,0,0,0,14,16,13,10,0,0,6\n0,5,16,16,14,14,0,0,0,15,16,0,0,14,14,0,0,12,16,0,0,15,15,0,0,0,13,16,14,16,0,0,0,16,13,0,0,11,10,0,0,12,14,0,0,12,12,0,0,10,13,0,0,10,14,0,2,0,11,15,14,16,0,0,8\n0,0,0,10,15,0,0,0,1,3,8,15,10,0,1,0,0,14,0,14,16,0,0,0,0,0,0,16,15,0,0,2,0,0,0,10,11,0,0,0,0,0,0,15,16,1,0,0,0,0,1,13,9,0,0,0,0,16,9,15,13,12,13,0,1\n"
+     }
+    },
+    {
+     "in": "8 5 30\n",
+     "out": "running mean 0.636 1.127 -0.827\ntrue mean 0.636 1.191 -0.871\nlargest gap 0.330",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n2,0,0,0,16,15,0,0,0,6,0,10,12,11,0,0,0,0,13,0,16,15,0,0,0,12,2,0,15,16,0,0,0,13,14,12,11,9,16,0,0,5,0,0,11,10,0,0,0,0,0,0,14,9,0,0,1,0,0,0,13,12,0,0,4\n0,0,13,11,16,11,0,0,0,14,11,0,3,15,11,0,0,14,15,0,0,10,16,0,0,0,16,15,14,12,11,0,0,0,0,0,0,9,12,7,5,0,4,0,0,9,13,0,0,2,0,0,12,14,0,6,0,2,16,11,15,0,0,0,9\n0,10,9,11,13,11,15,0,0,13,15,3,0,0,0,0,0,14,16,2,0,0,2,0,0,15,14,11,13,11,0,0,4,0,0,0,0,15,14,0,0,0,0,0,0,14,9,0,0,14,16,0,0,12,13,0,0,0,10,13,15,16,1,0,5\n0,0,14,10,11,12,0,0,2,15,11,0,0,12,14,2,0,12,10,0,0,11,9,0,0,0,12,14,15,16,0,0,0,15,14,0,0,14,16,0,0,8,16,0,0,15,10,0,0,13,16,0,0,15,13,0,0,2,8,12,14,16,0,0,8\n0,2,8,14,11,13,0,0,0,12,15,0,0,10,10,0,0,9,1,0,0,0,11,4,0,10,0,0,0,0,14,0,0,10,0,0,0,0,11,0,0,14,0,0,2,0,16,0,0,8,16,0,0,11,16,0,0,0,15,8,10,16,0,0,0\n0,3,11,14,15,16,0,0,0,16,15,0,0,16,11,0,0,0,0,1,0,12,14,0,0,0,0,0,11,8,0,0,0,0,0,13,16,0,0,1,0,1,13,10,0,0,0,0,5,15,9,0,0,0,0,0,0,10,14,14,16,16,13,0,2\n0,14,16,9,10,11,14,0,0,0,1,0,0,10,9,0,0,0,0,0,13,14,0,0,0,0,0,2,14,11,0,0,0,0,0,15,11,2,0,0,0,0,0,11,16,0,4,0,0,0,12,13,0,0,0,2,0,0,12,13,0,0,0,0,7\n0,1,11,12,12,13,0,0,0,12,15,0,0,10,12,0,2,10,0,0,0,0,9,0,2,11,0,0,0,1,15,0,0,9,0,0,0,0,11,0,0,15,0,0,2,0,16,0,0,12,16,0,0,9,14,0,0,0,16,9,11,15,0,0,0\n0,12,11,14,11,10,15,0,0,12,16,2,0,0,0,0,0,13,16,3,0,0,2,0,0,15,13,9,13,12,0,0,6,0,0,0,0,13,16,0,0,0,0,0,0,16,12,0,0,14,15,0,0,13,13,0,0,0,12,11,15,16,0,0,5\n0,2,9,16,11,14,0,0,0,10,12,0,0,12,12,0,0,13,0,0,0,0,9,2,0,10,0,0,0,0,15,0,0,13,0,0,0,0,8,0,0,13,0,0,0,0,15,0,0,11,16,0,0,8,14,0,0,0,15,12,9,13,0,0,0\n0,0,12,12,11,13,0,0,0,16,11,0,0,0,0,0,0,16,15,0,0,0,0,0,0,12,9,14,16,14,0,0,0,8,16,0,0,8,15,0,0,14,12,0,0,13,15,2,0,15,14,0,0,12,16,0,0,0,13,16,12,16,0,0,6\n0,0,14,16,12,15,2,0,0,11,12,0,0,11,13,1,0,0,0,0,0,13,16,0,0,0,1,14,16,14,0,0,0,0,0,0,0,15,9,0,0,0,0,0,0,12,15,0,0,11,13,1,0,16,15,0,0,4,9,12,14,12,0,0,3\n0,0,13,10,13,16,0,0,0,15,12,0,0,0,0,0,0,16,13,0,0,0,0,0,0,13,11,12,16,10,0,0,0,11,16,2,0,12,15,0,0,16,10,0,0,15,16,1,0,16,13,0,0,11,15,0,0,0,13,14,11,16,0,0,6\n0,14,10,16,10,12,9,2,2,0,0,0,0,10,16,0,0,1,0,3,13,13,0,0,0,0,0,0,10,11,0,0,0,0,0,10,8,0,0,3,0,0,0,16,12,0,0,0,0,0,16,16,0,0,0,0,0,0,12,12,0,0,0,2,7\n0,0,14,15,8,16,2,0,0,8,16,0,0,16,14,0,0,15,0,0,0,0,15,0,0,8,0,1,2,0,13,2,0,11,0,0,0,0,13,0,0,11,0,0,0,0,10,0,0,16,12,0,0,8,14,0,0,0,13,9,13,12,0,0,0\n0,2,8,12,12,14,0,2,0,10,12,1,0,13,13,0,0,12,0,0,0,0,11,2,0,11,0,0,0,0,13,0,0,12,0,0,0,0,8,0,0,12,0,0,0,0,14,0,0,11,16,0,0,8,16,0,0,0,16,12,8,15,0,1,0\n0,0,13,11,11,16,0,1,0,15,13,0,0,0,0,0,0,14,14,0,0,0,0,0,0,15,13,12,14,14,0,0,0,9,16,0,0,10,13,0,0,16,10,0,0,16,16,3,0,14,14,0,0,12,14,0,0,0,12,14,11,14,0,0,6\n0,2,0,0,11,9,0,0,0,0,0,12,13,16,0,0,0,0,12,0,16,14,0,0,0,14,0,1,12,10,0,0,0,16,13,13,16,16,16,0,0,0,0,0,11,16,1,0,0,0,0,0,14,9,0,0,0,0,1,4,11,14,3,0,4\n0,3,9,12,9,14,2,0,0,8,11,0,0,11,14,0,0,13,0,0,0,0,13,4,0,12,0,0,0,0,15,0,0,9,0,0,0,0,9,0,0,11,0,0,1,0,16,0,0,10,16,0,0,10,14,0,0,0,14,10,12,16,0,0,0\n0,0,12,16,14,11,0,0,0,12,11,0,0,13,9,0,0,0,0,0,0,9,16,0,0,0,0,10,16,15,0,0,0,0,0,0,1,16,12,0,0,0,0,0,0,13,15,0,0,14,13,0,0,16,16,0,0,5,9,11,14,13,0,0,3\n0,0,10,16,14,16,0,0,5,13,16,0,0,12,14,0,0,0,0,0,0,10,15,0,0,0,0,0,15,16,0,0,0,0,0,12,14,0,0,0,0,0,15,13,0,0,3,0,0,16,14,0,0,0,0,0,0,13,14,15,15,15,11,0,2\n0,0,0,12,15,0,0,0,0,0,12,16,10,0,0,0,3,14,1,14,13,0,0,0,0,0,0,11,14,0,0,0,0,2,0,16,11,0,0,0,0,0,0,12,13,0,0,0,0,0,1,14,12,6,0,6,0,14,16,8,16,14,14,0,1\n"
+     }
+    },
+    {
+     "in": "4 5 30\n",
+     "out": "running mean -0.358 0.774 -0.837\ntrue mean -0.391 0.751 -0.870\nlargest gap 0.230",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,16,16,10,14,0,0,0,8,16,0,2,14,16,0,0,15,0,0,0,0,12,0,0,12,0,3,0,0,12,2,0,15,0,0,0,0,15,0,0,11,2,1,0,0,10,1,0,14,14,0,0,11,16,0,0,0,13,11,16,10,0,0,0\n0,0,13,13,11,16,2,0,0,13,13,0,0,10,13,0,0,2,0,0,0,11,12,0,0,2,0,12,16,12,0,0,0,0,0,0,0,11,16,0,0,0,0,0,0,12,16,0,0,9,16,0,3,13,12,3,0,0,16,15,15,16,0,1,3\n2,3,11,16,13,16,0,0,0,16,16,0,0,14,11,0,0,0,0,0,0,10,11,0,0,0,0,0,10,8,0,0,0,0,0,14,14,0,0,0,0,0,13,9,0,1,0,0,3,13,11,0,0,0,0,0,0,9,16,14,13,15,16,0,2\n0,16,13,12,10,12,16,0,0,0,0,0,0,12,12,0,0,0,0,0,9,16,0,0,0,0,0,0,10,15,0,0,0,0,1,14,10,0,0,0,0,1,0,10,16,0,3,0,0,0,11,11,0,1,0,2,0,0,14,12,0,0,0,0,7\n0,0,0,0,16,13,0,0,0,5,0,12,14,10,0,0,0,0,15,0,15,15,0,0,0,9,2,0,16,16,0,2,0,14,16,12,10,9,16,0,0,4,0,0,13,11,0,0,0,0,0,0,12,8,0,0,0,0,0,0,15,12,0,0,4\n0,0,0,0,12,11,0,0,0,0,0,14,14,16,0,0,0,2,12,0,16,12,0,0,0,16,0,0,14,14,0,0,0,16,13,15,16,15,16,0,0,0,0,0,12,16,0,0,0,0,0,0,11,10,0,0,0,0,3,2,10,15,4,0,4\n0,0,0,13,11,0,0,0,0,0,11,16,8,0,0,0,2,16,0,12,16,0,0,0,0,0,0,12,12,1,0,0,0,0,0,16,9,0,0,0,0,0,0,12,11,0,0,0,0,0,3,11,9,4,0,5,0,10,13,11,16,16,14,0,1\n0,0,2,0,10,8,0,0,0,0,0,13,12,16,0,0,0,1,13,0,16,12,0,0,0,16,0,0,16,11,0,0,0,16,16,15,14,16,13,0,0,0,0,0,9,16,0,0,0,0,0,0,11,12,0,0,0,0,0,4,11,16,3,0,4\n0,0,10,10,15,15,0,0,0,13,14,0,0,10,14,0,0,0,0,0,0,12,8,0,0,3,0,11,15,15,0,0,0,0,0,0,0,13,16,0,0,0,0,0,0,10,14,0,0,9,16,0,4,14,9,3,0,0,15,16,16,14,0,3,3\n1,0,0,0,16,16,0,0,0,6,0,14,13,11,0,0,0,0,12,0,14,13,0,0,0,9,5,0,13,14,0,0,0,10,16,11,12,10,16,0,0,2,2,0,11,11,0,0,0,0,0,2,12,11,0,0,0,0,0,0,15,9,0,0,4\n0,0,11,14,12,12,0,0,0,14,12,0,0,16,11,0,0,12,15,0,0,15,13,1,2,0,12,12,10,15,14,0,0,0,0,0,0,12,13,0,2,0,0,5,3,10,14,0,1,0,2,0,12,12,0,0,0,0,14,16,11,0,0,0,9\n0,0,12,13,16,16,0,0,4,15,16,0,0,9,16,0,0,0,0,0,0,12,14,0,0,0,0,0,13,16,0,0,0,0,0,12,11,0,0,0,0,0,16,11,0,0,5,0,0,14,11,0,0,0,0,0,0,12,12,14,16,14,12,0,2\n1,0,10,14,16,14,0,0,4,12,16,0,0,9,16,0,0,0,0,0,0,10,11,0,0,0,0,0,13,16,0,0,0,0,0,14,14,0,2,0,0,0,16,15,0,0,5,0,0,14,11,0,0,0,0,0,0,11,14,16,13,16,13,0,2\n0,0,12,16,12,15,1,0,0,12,8,0,0,15,12,0,0,1,0,0,0,11,13,0,0,0,0,10,16,16,0,0,0,0,0,0,0,15,8,0,0,0,0,0,0,16,11,0,0,14,9,0,0,14,14,0,0,4,9,8,16,13,0,0,3\n0,0,9,12,16,16,0,0,1,13,16,0,0,9,16,0,0,0,0,0,0,14,11,0,0,0,0,0,13,16,0,0,0,0,0,13,12,0,0,0,0,0,16,13,0,0,3,0,0,15,14,0,0,0,0,0,0,13,15,16,16,13,12,0,2\n0,0,12,16,12,11,0,0,0,14,11,0,0,15,9,0,0,0,0,0,0,12,16,0,0,0,0,13,15,12,0,0,0,0,0,0,0,15,11,0,0,0,0,0,0,13,14,0,0,14,12,0,0,14,15,0,0,2,10,10,16,11,0,0,3\n0,2,15,16,15,15,0,2,0,14,16,0,0,14,16,0,0,15,13,0,0,16,15,0,0,0,12,14,16,16,0,0,0,16,15,0,0,11,11,0,0,11,15,0,0,13,12,0,0,12,10,0,0,10,14,0,0,0,13,15,15,16,0,0,8\n0,0,13,15,14,14,0,0,7,16,9,1,0,0,0,0,0,12,15,5,0,0,0,0,0,14,11,14,16,13,0,2,0,11,13,0,1,10,13,0,0,16,11,0,0,13,15,2,0,12,15,0,2,13,9,0,0,0,16,13,13,10,0,0,6\n1,0,0,0,16,14,0,0,0,3,0,11,12,9,0,1,0,0,15,0,16,16,0,0,0,11,4,0,15,16,0,0,0,11,14,10,12,9,15,0,0,2,0,0,11,10,2,0,0,0,1,0,12,9,0,0,0,0,0,0,16,9,0,2,4\n0,0,11,16,10,13,0,0,0,12,9,0,0,14,11,0,0,0,0,0,0,12,16,0,0,0,0,11,14,12,0,0,0,0,0,0,0,14,12,0,0,0,0,0,0,12,12,0,0,14,9,0,0,14,13,0,0,2,12,8,16,9,0,0,3\n0,2,9,15,16,16,0,0,0,16,16,0,1,16,12,0,0,0,0,0,0,13,12,0,0,0,0,0,10,11,0,1,0,0,0,14,16,0,0,2,0,0,15,9,0,0,0,0,7,16,10,0,0,0,2,0,0,10,16,10,14,16,16,0,2\n0,0,11,14,16,16,0,0,5,14,13,0,0,13,14,0,0,0,0,0,0,13,13,0,0,0,0,0,14,15,0,0,0,0,0,13,13,0,3,0,0,0,15,14,0,0,5,0,0,14,13,0,0,0,0,0,0,14,14,16,16,16,12,0,2\n"
+     }
+    },
+    {
+     "in": "8 5 30\n",
+     "out": "running mean 0.625 1.225 -0.671\ntrue mean 0.625 1.232 -0.676\nlargest gap 0.110",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,14,16,12,16,1,0,0,11,13,0,0,16,16,0,0,16,0,0,0,0,11,0,0,11,0,1,0,0,16,4,0,11,0,0,0,0,13,0,0,13,0,4,0,0,14,0,0,13,10,2,0,10,14,0,0,0,13,12,13,13,0,0,0\n0,0,11,12,15,16,0,2,0,14,13,0,0,10,14,0,0,0,0,0,0,14,11,0,0,2,0,12,16,11,0,0,0,0,0,0,0,9,16,0,2,0,0,0,0,12,14,0,0,10,14,0,3,12,12,2,0,0,16,16,16,15,1,4,3\n0,0,11,15,15,16,0,0,2,15,14,0,0,12,16,0,0,0,0,0,0,12,11,0,0,0,0,0,14,14,0,0,0,0,0,14,14,0,0,0,0,0,16,15,0,0,6,0,0,14,12,0,0,0,0,0,0,11,13,16,16,16,12,0,2\n0,0,12,14,16,13,0,0,0,14,12,0,0,15,10,0,0,13,12,0,0,11,14,0,0,0,16,16,13,10,13,0,2,0,0,0,0,8,16,7,5,0,5,0,0,13,11,0,0,0,0,0,14,12,0,7,0,0,16,10,15,0,2,0,9\n0,2,10,14,16,16,0,0,0,16,16,2,0,16,11,0,2,0,0,0,0,9,11,0,0,0,0,0,11,12,1,0,0,0,0,13,14,0,0,0,0,0,14,12,0,0,2,0,5,16,11,0,0,0,0,0,0,10,16,11,16,15,15,0,2\n0,3,9,16,10,11,0,0,0,12,14,0,2,13,13,0,0,10,0,0,0,0,11,4,0,11,0,2,0,0,16,0,0,11,0,0,0,0,9,0,0,14,0,0,0,0,15,0,0,12,16,0,0,12,16,0,0,0,13,11,9,13,0,0,0\n0,0,14,10,12,14,0,0,0,16,11,0,0,0,0,0,0,16,15,0,0,0,0,0,0,13,13,12,14,13,0,1,0,12,14,0,0,8,12,0,0,16,9,0,0,13,16,3,0,13,10,0,0,12,14,0,0,0,13,14,12,14,0,0,6\n0,1,10,15,10,10,0,0,0,9,12,0,0,10,11,0,0,9,0,0,2,0,12,2,0,9,0,0,0,0,13,0,0,11,0,0,0,0,12,0,0,11,1,0,2,0,16,0,0,10,15,0,0,10,16,0,0,0,15,9,11,13,0,0,0\n0,4,16,16,15,15,0,0,0,15,15,0,0,12,16,0,0,14,16,0,0,16,14,0,0,0,13,15,15,16,0,0,0,16,13,0,0,13,11,0,0,10,16,0,0,15,14,0,0,11,11,0,0,10,16,0,0,0,12,16,15,16,0,0,8\n0,16,11,16,11,10,11,0,1,0,0,0,0,13,13,0,0,1,0,0,16,12,0,0,0,0,0,0,11,12,0,0,0,0,0,13,10,0,0,2,0,0,0,15,9,0,0,0,0,0,14,15,0,0,0,0,0,0,12,9,0,0,0,0,7\n0,6,14,16,14,16,0,0,0,14,14,0,0,11,14,0,0,13,15,0,0,14,16,0,0,0,13,16,16,16,0,0,0,16,15,1,0,10,10,0,0,11,16,0,0,15,11,2,0,12,14,0,0,10,16,0,0,0,12,16,15,14,0,0,8\n0,0,13,10,11,16,0,0,0,16,15,0,0,0,0,0,0,15,14,0,0,0,0,0,0,12,10,13,16,12,0,0,0,9,14,0,0,12,12,1,0,16,13,0,0,13,14,4,0,16,12,0,0,9,13,0,0,1,13,14,12,16,0,0,6\n0,0,14,13,13,15,0,0,4,16,9,0,0,0,0,0,0,8,13,2,0,0,0,0,0,16,13,15,13,9,0,0,0,12,16,0,0,9,14,1,0,15,11,0,0,16,16,4,0,12,14,0,0,10,11,0,0,0,16,13,13,11,0,0,6\n0,0,11,16,16,16,0,0,4,12,15,0,0,12,14,0,0,0,0,0,0,12,15,0,0,0,0,0,16,16,0,0,0,0,0,13,12,0,3,0,0,0,15,15,0,0,6,0,0,16,13,0,0,0,0,0,0,14,16,16,13,16,13,0,2\n0,0,8,15,16,15,0,2,1,12,16,0,0,9,14,0,0,0,0,0,0,11,11,0,0,0,0,0,16,15,0,0,0,0,0,15,13,0,3,1,0,0,16,15,0,0,4,0,0,14,12,0,0,0,0,0,0,12,15,16,15,14,13,0,2\n0,11,13,14,12,11,16,0,0,16,12,3,0,2,0,0,0,13,16,0,0,0,3,0,0,16,16,11,13,9,0,0,4,0,0,0,0,15,14,0,0,0,0,0,0,14,13,0,0,10,14,0,0,12,9,0,0,0,11,14,13,16,0,0,5\n0,12,11,15,10,9,12,0,3,0,0,0,0,12,13,0,0,1,0,3,15,13,0,0,0,0,0,0,9,11,0,0,0,0,0,13,11,0,0,2,0,0,0,16,9,0,1,0,0,1,14,16,2,0,0,0,0,0,12,11,0,0,0,0,7\n0,0,10,13,16,16,0,0,3,11,13,0,0,13,16,0,0,0,0,0,0,11,13,0,0,0,0,0,15,16,0,0,0,0,0,14,13,2,3,0,0,0,16,14,0,0,4,0,0,16,10,0,0,0,0,0,1,13,12,16,15,13,14,0,2\n0,0,12,9,12,16,1,0,0,13,12,0,0,10,11,0,0,0,0,0,0,14,9,0,0,4,0,13,16,13,0,0,0,0,0,0,0,12,16,0,0,0,0,0,0,10,16,0,0,12,16,0,1,12,11,1,0,0,16,15,15,16,0,2,3\n0,4,11,14,16,16,0,0,0,16,15,0,0,15,12,0,0,0,0,0,0,11,13,0,0,0,0,0,10,9,0,0,0,0,0,13,16,0,0,3,0,0,13,10,2,0,0,0,6,15,13,0,0,0,0,0,0,9,16,10,12,14,15,0,2\n"
+     }
+    },
+    {
+     "in": "8 8 1\n",
+     "out": "running mean 0.165 0.380 -0.243\ntrue mean 0.588 1.406 -0.908\nlargest gap 2.278",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,12,16,11,12,3,0,0,12,12,0,0,12,13,0,0,0,0,0,0,11,16,0,0,0,0,14,16,16,0,0,0,0,0,0,0,15,12,0,0,0,0,0,0,12,13,0,0,11,10,0,0,16,14,0,0,5,9,9,15,10,1,0,3\n0,11,16,13,13,16,11,1,0,11,10,6,0,0,0,0,0,9,13,0,0,0,1,0,0,12,10,13,10,15,0,0,0,0,0,0,0,12,16,0,0,6,0,0,0,11,15,0,0,9,12,0,3,12,9,0,0,0,12,11,12,9,0,2,5\n2,3,14,16,11,14,0,0,0,14,14,0,0,11,16,0,0,14,16,0,0,16,16,0,0,0,15,16,15,16,0,0,0,14,16,0,0,10,12,0,0,11,15,0,0,12,13,0,0,10,10,0,0,9,16,0,0,0,13,15,16,14,0,0,8\n0,15,16,10,8,11,15,0,0,0,2,0,0,10,13,2,0,0,0,0,10,16,0,0,0,0,0,0,14,12,0,0,0,0,2,16,10,0,0,0,0,0,0,11,16,0,3,0,0,2,15,11,0,0,0,0,0,0,10,12,0,0,0,0,7\n0,0,0,0,16,13,0,0,0,4,0,10,16,11,0,0,0,0,12,0,13,16,0,0,0,12,4,0,16,14,0,0,0,10,15,12,12,11,14,0,0,1,0,0,12,12,0,0,0,0,0,0,11,12,0,0,0,0,0,0,16,10,0,0,4\n0,0,0,12,16,0,0,0,0,5,10,16,11,0,4,0,0,16,0,16,16,0,0,0,0,0,0,13,15,0,0,2,0,0,0,12,13,0,0,0,0,0,0,14,16,0,0,0,2,0,0,10,12,0,0,0,0,16,9,16,13,9,14,0,1\n0,0,0,0,11,9,0,0,0,0,0,14,11,16,0,0,0,0,15,0,14,12,0,0,0,15,0,0,16,11,0,0,0,15,16,12,16,16,16,0,0,0,0,0,12,16,0,0,0,0,0,0,11,12,0,0,0,0,0,4,14,16,6,0,4\n0,14,10,16,11,11,12,0,5,0,0,0,0,10,12,0,0,1,0,3,13,13,0,0,0,0,0,0,10,12,0,0,0,0,0,12,11,0,0,0,0,0,0,16,9,0,0,0,0,0,16,16,0,0,1,0,0,0,9,13,0,0,0,0,7\n0,0,14,13,14,12,0,0,6,15,13,0,0,12,12,0,1,11,11,0,0,11,12,0,0,1,12,13,16,16,0,1,0,13,14,0,0,14,13,0,0,9,16,0,0,14,11,0,0,16,16,0,0,15,16,0,0,3,12,12,16,16,0,0,8\n0,0,16,16,11,13,2,0,0,9,16,0,0,15,15,0,0,15,0,0,0,0,15,0,0,10,0,5,0,0,12,2,0,12,0,0,0,0,15,0,0,12,0,1,0,0,14,0,0,13,13,0,0,9,14,0,0,0,12,10,16,12,0,0,0\n0,10,15,11,15,13,10,0,0,10,12,4,0,0,0,0,0,10,11,1,2,0,1,0,0,12,13,13,8,16,0,0,0,0,0,0,0,9,16,0,2,2,0,0,0,11,16,0,0,12,11,0,4,13,10,0,0,2,15,12,13,10,0,3,5\n0,2,12,12,16,15,0,0,3,12,14,0,0,13,16,0,0,0,0,0,0,13,12,0,0,0,0,0,13,15,0,0,0,0,0,16,12,0,0,0,0,0,14,12,0,0,2,2,0,16,10,0,0,0,0,0,0,15,12,16,16,15,12,0,2\n0,4,16,16,14,14,0,0,0,13,14,0,0,11,14,0,0,11,16,0,0,15,15,0,0,0,12,16,16,15,0,0,0,15,13,0,0,10,11,0,0,10,14,0,1,12,15,0,0,11,14,0,0,12,14,0,0,0,10,16,16,14,0,0,8\n0,0,10,13,13,14,0,0,4,16,10,0,2,9,13,0,2,10,11,0,0,10,10,0,0,0,16,13,16,16,2,0,0,14,15,0,0,16,15,0,2,12,16,0,0,15,10,0,0,15,16,1,0,13,15,0,0,2,12,14,16,15,0,0,8\n0,14,12,14,13,12,16,0,0,14,15,2,0,0,0,0,0,16,14,0,0,0,4,0,0,14,15,10,14,8,0,0,6,0,0,0,0,12,16,0,0,0,0,0,0,13,10,0,0,12,12,0,0,12,13,0,0,2,11,14,14,16,0,1,5\n0,1,10,13,12,14,0,0,3,15,10,0,3,10,10,0,0,12,9,0,0,11,13,0,0,0,13,13,14,15,0,0,0,16,16,0,0,13,16,0,0,11,16,0,0,16,10,0,0,15,16,0,0,13,13,0,0,0,12,15,16,14,0,0,8\n0,2,15,16,14,14,0,0,0,16,14,0,0,10,14,0,0,12,16,2,0,16,14,0,1,0,14,14,16,16,0,0,0,16,14,0,0,11,14,0,0,10,16,0,0,14,15,2,0,8,12,0,0,12,15,0,0,0,12,15,16,15,0,0,8\n0,0,0,0,16,13,0,0,0,3,0,13,16,10,1,0,0,0,13,0,16,15,0,0,0,11,4,0,15,15,0,0,0,10,14,10,10,8,13,0,0,4,0,0,11,12,1,2,0,0,0,0,12,12,0,0,0,0,0,0,15,8,0,0,4\n0,0,11,8,12,15,0,0,0,14,12,0,0,0,0,0,0,14,13,0,0,0,0,0,0,15,12,16,16,11,0,0,0,12,14,0,0,8,14,0,0,15,12,0,0,15,14,5,0,16,11,0,0,13,14,0,0,0,12,16,14,15,0,0,6\n0,0,0,0,16,13,0,0,0,7,0,14,16,11,0,0,0,0,14,0,16,16,0,0,0,10,5,0,16,15,0,0,0,14,14,10,9,10,15,0,0,4,0,0,10,12,0,0,0,1,0,0,11,12,0,0,0,0,0,0,14,11,0,0,4\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "He weights from seed 0; 30 shuffled epochs of batches of 8 update the running values. The more batches, the closer they get to the true values: running mean 0.605 1.204 -0.935; true mean 0.603 1.205 -0.949; largest gap 0.158."
+    },
+    {
+     "test": 1,
+     "why": "He weights from seed 0; 3 shuffled epochs of batches of 4 update the running values. The more batches, the closer they get to the true values: running mean 0.482 1.159 -0.748; true mean 0.574 1.366 -0.871; largest gap 0.956."
+    },
+    {
+     "test": 2,
+     "why": "He weights from seed 0; 30 shuffled epochs of batches of 5 update the running values. The more batches, the closer they get to the true values: running mean 0.636 1.127 -0.827; true mean 0.636 1.191 -0.871; largest gap 0.330."
+    }
+   ],
+   "hints": {
+    "idea": "This joins 7.3 (shuffled batches), 7.4 (a seeded He layer) and 7.5 (running values).",
+    "approach": "Draw W first, then the permutations, from the same rng.",
+    "outline": "rng; W; running; for epoch: order; for s: Z; update; Z all; eval_out; full_out; print three lines."
+   },
+   "tutorial": {
+    "steps": [
+     "Read digits.csv and scale X; read h, batch, epochs.",
+     "rng = np.random.default_rng(0); W with the He std.",
+     "Each epoch: order = rng.permutation(n); for each batch update the running values with Z = X[idx] @ W.",
+     "Work out both ReLU outputs for all rows.",
+     "Print the first 3 running means, the first 3 true means and the largest gap."
+    ],
+    "why": "The running values are what a deployed digits reader would use for every new form it reads. After one short epoch they are still close to their start; after many epochs they match the real statistics and the eval and all-rows outputs agree. Time O(epochs x n x 64 x h)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\ndigits = pd.read_csv(\"digits.csv\")\nX = digits[[f\"p{k}\" for k in range(64)]].to_numpy() / 16\nh, batch, epochs = map(int, input().split())\nrng = np.random.default_rng(0)\nW = rng.normal(0, np.sqrt(2 / 64), (64, h))\nrunning_mean, running_var = np.zeros(h), np.ones(h)\nn = len(X)\nfor epoch in range(epochs):\n    order = rng.permutation(n)\n    for s in range(0, n, batch):\n        Z = X[order[s:s + batch]] @ W\n        running_mean = 0.9 * running_mean + 0.1 * Z.mean(axis=0)\n        running_var = 0.9 * running_var + 0.1 * Z.var(axis=0, ddof=1)\nZ = X @ W\neval_out = np.maximum(0, (Z - running_mean) / np.sqrt(running_var + 1e-5))\nfull_out = np.maximum(0, (Z - Z.mean(axis=0)) / np.sqrt(Z.var(axis=0) + 1e-5))\nprint(\"running mean\", \" \".join(f\"{v:.3f}\" for v in running_mean[:3]))\nprint(\"true mean\", \" \".join(f\"{v:.3f}\" for v in Z.mean(axis=0)[:3]))\nprint(f\"largest gap {np.abs(eval_out - full_out).max():.3f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\ndigits = pd.read_csv(\"digits.csv\")\nX = digits[[f\"p{k}\" for k in range(64)]].to_numpy() / 16\nh, batch, epochs = map(int, input().split())\nrng = np.random.default_rng(0)\nW = rng.normal(0, np.sqrt(2 / 64), (64, h))\nrunning_mean, running_var = np.zeros(h), np.ones(h)\n# shuffled batches each epoch: Z = X_batch @ W, update the running values (momentum 0.1, var with ddof=1)\nZ = X @ W\nprint(\"running mean\", \" \".join(f\"{v:.3f}\" for v in running_mean[:3]))\nprint(\"true mean\", \" \".join(f\"{v:.3f}\" for v in Z.mean(axis=0)[:3]))\nprint(f\"largest gap {0:.3f}\")\n"
+   },
+   "mistake": {
+    "text": "Making the rng again for the permutations.",
+    "why": "Use the one rng: first W, then every epoch's permutation, so the numbers match."
+   }
+  }
+ ]
+}

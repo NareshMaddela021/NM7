@@ -1,0 +1,492 @@
+{
+ "id": "dl-8-3",
+ "course": "dl",
+ "chapter": 8,
+ "n": 3,
+ "title": "Weight decay",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student adds an L2 penalty lam x sum of squared weights to the loss, uses the gradient dw + 2 x lam x w in numpy, chooses lam by validation, and reads PyTorch's weight_decay.",
+ "words": [
+  {
+   "te": "బరువుల క్షీణత",
+   "en": "weight decay",
+   "meaning": "Every step pulls each weight a little towards 0, by adding 2 x lam x w to its gradient."
+  },
+  {
+   "te": "L2 జరిమానా",
+   "en": "L2 penalty",
+   "meaning": "lam times the sum of the squared weights, added to the loss: big weights cost more."
+  },
+  {
+   "te": "జరిమానా బలం",
+   "en": "regularisation strength",
+   "meaning": "lam: how much the penalty counts against the data loss. Chosen with the validation loss."
+  },
+  {
+   "te": "నియంత్రణ",
+   "en": "regularisation",
+   "meaning": "Any method that stops a model from fitting the noise of its training rows: weight decay, dropout, early stopping."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A penalty for big weights",
+   "text": "పెద్ద బరువులతో model శిక్షణ rows లోని శబ్దాన్ని (noise) కూడా పట్టుకుంటుంది; అందుకే నష్టానికి ఒక జరిమానా కలుపుతాం: L2 జరిమానా (L2 penalty). మొత్తం నష్టం = data loss + lam x (బరువుల వర్గాల మొత్తం). జరిమానా బలం (regularisation strength) lam, దాన్ని మనం ఎంత పట్టించుకుంటామో చెబుతుంది. లైన్ వారీగా: w లో మూడు బరువులు; w ** 2 ప్రతిదాన్ని వర్గం చేస్తుంది; .sum() వాటిని కలుపుతుంది (13.25); lam = 0.01 తో గుణిస్తే జరిమానా 0.1325; data loss 0.42 (ఉదాహరణ) కి జరిమానా కలిపితే మొత్తం 0.5525. చిన్న బరువుల model తక్కువ చెల్లిస్తుంది.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "w = np.array([3.0, -2.0, 0.5])",
+    "lam = 0.01",
+    "data_loss = 0.42                       # an example MSE",
+    "penalty = lam * np.sum(w ** 2)",
+    "print(\"sum of squares:\", np.sum(w ** 2))",
+    "print(\"penalty:\", round(float(penalty), 4))",
+    "print(\"total loss:\", round(float(data_loss + penalty), 4))"
+   ],
+   "newLine": 5,
+   "answer": [
+    "sum of squares: 13.25",
+    "penalty: 0.1325",
+    "total loss: 0.5525"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "w = np.array([3.0, -2.0, 0.5])",
+        "lam = 0.01",
+        "data_loss = 0.42                       # an example MSE",
+        "penalty = lam * np.sum(w ** 2)",
+        "print(\"sum of squares:\", np.sum(w ** 2))",
+        "print(\"penalty:\", round(float(penalty), 4))",
+        "print(\"total loss:\", round(float(data_loss + penalty), 4))"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "sum of squares: 13.25",
+        "penalty: 0.1325",
+        "total loss: 0.5525"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "The gradient gets 2 x lam x w",
+   "text": "జరిమానాకు కూడా వాలు (slope) ఉంది: lam x w ** 2 యొక్క derivative 2 x lam x w (1.3). కాబట్టి gradient అడుగు w -= lr x (dw + 2 x lam x w) అవుతుంది. లైన్ వారీగా: dw data gradient (ఉదాహరణ); grad దానికి 2 x lam x w కలుపుతుంది; lr = 0.1 తో ఒక అడుగు. తర్వాత loop జరిమానా లాగుడును మాత్రమే చూపిస్తుంది (dw = 0): ప్రతి అడుగు w ను (1 - 2 x lr x lam) = 0.99 తో గుణిస్తుంది, కాబట్టి బరువులు ప్రతి అడుగుకు కొంచెం 0 వైపు క్షీణిస్తాయి. అందుకే దీన్ని బరువుల క్షీణత (weight decay) అంటారు. పెద్ద బరువులకు అతి పెద్ద లాగుడు.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "w = np.array([3.0, -2.0, 0.5])",
+    "dw = np.array([0.2, -0.1, 0.0])        # data gradient (an example)",
+    "lam, lr = 0.05, 0.1",
+    "grad = dw + 2 * lam * w",
+    "print(\"grad:\", np.round(grad, 3))",
+    "print(\"after one step:\", np.round(w - lr * grad, 3))",
+    "v = w.copy()",
+    "for step in range(3):",
+    "    v = v - lr * 2 * lam * v           # the pull alone",
+    "    print(\"step\", step + 1, np.round(v, 4))",
+    "print(\"factor per step:\", 1 - 2 * lr * lam)"
+   ],
+   "newLine": 5,
+   "answer": [
+    "grad: [ 0.5  -0.3   0.05]",
+    "after one step: [ 2.95  -1.97   0.495]",
+    "step 1 [ 2.97  -1.98   0.495]",
+    "step 2 [ 2.9403 -1.9602  0.49  ]",
+    "step 3 [ 2.9109 -1.9406  0.4851]",
+    "factor per step: 0.99"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "w = np.array([3.0, -2.0, 0.5])",
+        "dw = np.array([0.2, -0.1, 0.0])        # data gradient (an example)",
+        "lam, lr = 0.05, 0.1",
+        "grad = dw + 2 * lam * w",
+        "print(\"grad:\", np.round(grad, 3))",
+        "print(\"after one step:\", np.round(w - lr * grad, 3))",
+        "v = w.copy()",
+        "for step in range(3):",
+        "    v = v - lr * 2 * lam * v           # the pull alone",
+        "    print(\"step\", step + 1, np.round(v, 4))",
+        "print(\"factor per step:\", 1 - 2 * lr * lam)"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "grad: [ 0.5  -0.3   0.05]",
+        "after one step: [ 2.95  -1.97   0.495]",
+        "step 1 [ 2.97  -1.98   0.495]",
+        "step 2 [ 2.9403 -1.9602  0.49  ]",
+        "step 3 [ 2.9109 -1.9406  0.4851]",
+        "factor per step: 0.99"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Weight decay on an overfitting model",
+   "text": "పాఠం 8.1 లోని అదే data మీద weight decay ప్రయత్నిద్దాం: 10 features, 12 training rows. లైన్ వారీగా: ఇక్కడ fit() decay పదంతో MSE కి 300 gradient descent అడుగులు వేస్తుంది; mse() ఒక set ను కొలుస్తుంది; lam = 0, lam = 0.3 ప్రయత్నిస్తాం. ఫలితం: lam = 0.3 తో training loss కొంచెం పెరుగుతుంది (0.358 నుంచి 0.797), కానీ validation loss తగ్గుతుంది (2.828 నుంచి 2.045), బరువులు చిన్నవవుతాయి (వర్గాల మొత్తం 5.685 నుంచి 1.846). భారతదేశంలో: కొన్ని వేల rows మీద train చేసిన విద్యుత్ సంస్థ demand model, review classifier శబ్దం వెంట పడకుండా weight decay వాడతాయి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "rng = np.random.default_rng(0)",
+    "X = rng.normal(size=(24, 10))",
+    "y = 2 * X[:, 0] - X[:, 1] + rng.normal(0, 1.0, 24)",
+    "Xtr, ytr, Xva, yva = X[:12], y[:12], X[12:], y[12:]",
+    "",
+    "def fit(lam):",
+    "    w = np.zeros(10)",
+    "    for _ in range(300):",
+    "        w -= 0.02 * (2 * Xtr.T @ (Xtr @ w - ytr) / 12 + 2 * lam * w)",
+    "    return w",
+    "",
+    "def mse(X, y, w):",
+    "    return np.mean((X @ w - y) ** 2)",
+    "",
+    "for lam in [0.0, 0.3]:",
+    "    w = fit(lam)",
+    "    print(f\"lam {lam} train {mse(Xtr, ytr, w):.3f} val {mse(Xva, yva, w):.3f} sum of squares {np.sum(w ** 2):.3f}\")"
+   ],
+   "newLine": 7,
+   "answer": [
+    "lam 0.0 train 0.358 val 2.828 sum of squares 5.685",
+    "lam 0.3 train 0.797 val 2.045 sum of squares 1.846"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "rng = np.random.default_rng(0)",
+        "X = rng.normal(size=(24, 10))",
+        "y = 2 * X[:, 0] - X[:, 1] + rng.normal(0, 1.0, 24)",
+        "Xtr, ytr, Xva, yva = X[:12], y[:12], X[12:], y[12:]",
+        "",
+        "def fit(lam):",
+        "    w = np.zeros(10)",
+        "    for _ in range(300):",
+        "        w -= 0.02 * (2 * Xtr.T @ (Xtr @ w - ytr) / 12 + 2 * lam * w)",
+        "    return w",
+        "",
+        "def mse(X, y, w):",
+        "    return np.mean((X @ w - y) ** 2)",
+        "",
+        "for lam in [0.0, 0.3]:",
+        "    w = fit(lam)",
+        "    print(f\"lam {lam} train {mse(Xtr, ytr, w):.3f} val {mse(Xva, yva, w):.3f} sum of squares {np.sum(w ** 2):.3f}\")"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "lam 0.0 train 0.358 val 2.828 sum of squares 5.685",
+        "lam 0.3 train 0.797 val 2.045 sum of squares 1.846"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Which weight shrinks more?",
+   "text": "ఇప్పుడు మీరు ఊహించండి. రెండు బరువులు, 10.0, 0.1; data gradient లేకుండా weight decay ఒక అడుగు (lr = 0.1, lam = 0.5). సాదా సంఖ్యల్లో ఏది ఎక్కువ కోల్పోతుంది? ఫలితం (output) చూసే ముందు ఊహించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "w = np.array([10.0, 0.1])",
+    "lr, lam = 0.1, 0.5",
+    "new = w - lr * 2 * lam * w",
+    "print(\"new w:\", new)",
+    "print(\"change:\", np.round(w - new, 3))"
+   ],
+   "newLine": 4,
+   "answer": [
+    "new w: [9.   0.09]",
+    "change: [1.   0.01]"
+   ],
+   "guess": {
+    "question": "Which weight loses more in one step?",
+    "options": [
+     "0.1, because small weights are punished",
+     "10.0, because the pull is 2 x lam x w",
+     "Both lose the same amount",
+     "Neither changes without a data gradient"
+    ],
+    "answer": 1,
+    "explain": "Both are multiplied by 1 - 2 x 0.1 x 0.5 = 0.9, so 10.0 loses 1.0 and 0.1 loses only 0.01. The pull grows with the weight: big weights are cut the most."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "w = np.array([10.0, 0.1])",
+        "lr, lam = 0.1, 0.5",
+        "new = w - lr * 2 * lam * w",
+        "print(\"new w:\", new)",
+        "print(\"change:\", np.round(w - new, 3))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "w = np.array([10.0, 0.1])",
+        "lr, lam = 0.1, 0.5",
+        "new = w - lr * 2 * lam * w",
+        "print(\"new w:\", new)",
+        "print(\"change:\", np.round(w - new, 3))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "new w: [9.   0.09]",
+        "change: [1.   0.01]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: lam far too big",
+   "text": "చాలామంది చేసే తప్పు: lam ఎంత పెద్దదైతే అంత మంచిదని అనుకోవడం. Arjun lam = 10 పెడతాడు. ఇప్పుడు data కంటే జరిమానాకే ఎక్కువ బరువు: బరువులు దాదాపు 0 కి నెట్టబడతాయి (అతిపెద్దది 0.082), training loss 2.815 కి పెరుగుతుంది, validation loss మళ్లీ చెడిపోతుంది (2.255; lam = 1 తో 1.864): తక్కువగా నేర్చుకోవడం (underfitting). సరిదిద్దడం: కొన్ని విలువలు (0.01, 0.1, 1 లాంటివి) ప్రయత్నించి, validation loss అతి తక్కువ ఉన్న lam ఉంచుకోండి; training loss తో ఎప్పుడూ ఎంచుకోకండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "rng = np.random.default_rng(0)",
+    "X = rng.normal(size=(24, 10))",
+    "y = 2 * X[:, 0] - X[:, 1] + rng.normal(0, 1.0, 24)",
+    "Xtr, ytr, Xva, yva = X[:12], y[:12], X[12:], y[12:]",
+    "",
+    "def fit(lam):",
+    "    w = np.zeros(10)",
+    "    for _ in range(300):",
+    "        w -= 0.02 * (2 * Xtr.T @ (Xtr @ w - ytr) / 12 + 2 * lam * w)",
+    "    return w",
+    "",
+    "for lam in [0.0, 1.0, 10.0]:",
+    "    w = fit(lam)",
+    "    tr = np.mean((Xtr @ w - ytr) ** 2)",
+    "    va = np.mean((Xva @ w - yva) ** 2)",
+    "    print(f\"lam {lam} train {tr:.3f} val {va:.3f} biggest weight {np.abs(w).max():.3f}\")"
+   ],
+   "newLine": 10,
+   "answer": [
+    "lam 0.0 train 0.358 val 2.828 biggest weight 1.953",
+    "lam 1.0 train 1.474 val 1.864 biggest weight 0.466",
+    "lam 10.0 train 2.815 val 2.255 biggest weight 0.082"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "rng = np.random.default_rng(0)",
+        "X = rng.normal(size=(24, 10))",
+        "y = 2 * X[:, 0] - X[:, 1] + rng.normal(0, 1.0, 24)",
+        "Xtr, ytr, Xva, yva = X[:12], y[:12], X[12:], y[12:]",
+        "",
+        "def fit(lam):",
+        "    w = np.zeros(10)",
+        "    for _ in range(300):",
+        "        w -= 0.02 * (2 * Xtr.T @ (Xtr @ w - ytr) / 12 + 2 * lam * w)",
+        "    return w",
+        "",
+        "for lam in [0.0, 1.0, 10.0]:",
+        "    w = fit(lam)",
+        "    tr = np.mean((Xtr @ w - ytr) ** 2)",
+        "    va = np.mean((Xva @ w - yva) ** 2)",
+        "    print(f\"lam {lam} train {tr:.3f} val {va:.3f} biggest weight {np.abs(w).max():.3f}\")"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "lam 0.0 train 0.358 val 2.828 biggest weight 1.953",
+        "lam 1.0 train 1.474 val 1.864 biggest weight 0.466",
+        "lam 10.0 train 2.815 val 2.255 biggest weight 0.082"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Weight decay: loss + lam x sum of w squared",
+   "text": "ఇదే బరువుల క్షీణత (weight decay), L2 regularisation: loss + lam x sum(w ** 2), gradient dw + 2 x lam x w. సాధారణంగా bias ను క్షీణింపజేయరు. వీడియోలో PyTorch run లో, digits మీద test loss weight decay లేకుండా 0.403, దానితో 0.350. PyTorch లో జరిమానాను మీరు రాయరు: optimiser weight_decay=wd తీసుకుని ప్రతి gradient కి wd x w కలుపుతుంది, కాబట్టి wd అనేది 2 x lam పాత్ర పోషిస్తుంది. కింది లైన్లు comments: PyTorch ఈ browser లో నడవదు, కాబట్టి వాటిని Google Colab లో ప్రయత్నించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def step(w, dw, lr, lam):",
+    "    return w - lr * (dw + 2 * lam * w)",
+    "",
+    "w = np.array([1.0, -2.0])",
+    "print(\"numpy, lam 0.005:\", step(w, np.zeros(2), 0.1, 0.005))",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import torch",
+    "# w = torch.tensor([1.0, -2.0], requires_grad=True)",
+    "# opt = torch.optim.SGD([w], lr=0.1, weight_decay=0.01)",
+    "# loss = (w * 0).sum()          # no data gradient, only the decay",
+    "# opt.zero_grad()",
+    "# loss.backward()",
+    "# opt.step()",
+    "# print([round(v, 4) for v in w.tolist()])   # [0.999, -1.998]"
+   ],
+   "newLine": 3,
+   "answer": [
+    "numpy, lam 0.005: [ 0.999 -1.998]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def step(w, dw, lr, lam):",
+        "    return w - lr * (dw + 2 * lam * w)",
+        "",
+        "w = np.array([1.0, -2.0])",
+        "print(\"numpy, lam 0.005:\", step(w, np.zeros(2), 0.1, 0.005))",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import torch",
+        "# w = torch.tensor([1.0, -2.0], requires_grad=True)",
+        "# opt = torch.optim.SGD([w], lr=0.1, weight_decay=0.01)",
+        "# loss = (w * 0).sum()          # no data gradient, only the decay",
+        "# opt.zero_grad()",
+        "# loss.backward()",
+        "# opt.step()",
+        "# print([round(v, 4) for v in w.tolist()])   # [0.999, -1.998]"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "numpy, lam 0.005: [ 0.999 -1.998]"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Weight decay (L2 regularisation): total loss = data loss + lam x sum(w ** 2).",
+  "Its gradient adds 2 x lam x w: w -= lr x (dw + 2 x lam x w). Alone, it multiplies w by 1 - 2 x lr x lam each step.",
+  "Big weights are pulled hardest; the model gets smoother and overfits less. The bias is usually left out.",
+  "Too big a lam underfits: choose lam with the validation loss.",
+  "PyTorch: torch.optim.SGD(params, lr, weight_decay=wd) adds wd x w to the gradient (wd works like 2 x lam).",
+  "The video's PyTorch run on the digits: test loss 0.403 without weight decay, 0.350 with it."
+ ],
+ "recap": [
+  "Weight decay adds lam x sum of squared weights to the loss, so every step pulls the weights towards 0.",
+  "In numpy the update is w -= lr * (dw + 2 * lam * w); try a few lam values and keep the best on validation.",
+  "In PyTorch pass weight_decay= to the optimiser; try it in Google Colab."
+ ]
+}

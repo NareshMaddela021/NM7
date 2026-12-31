@@ -1,0 +1,581 @@
+{
+ "id": "dl-6-3",
+ "course": "dl",
+ "chapter": 6,
+ "n": 3,
+ "title": "Saving and loading a model",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student saves a trained network's weights with np.savez and as JSON, loads them into a fresh model that gives the same answers, checks shapes, keeps the scaling numbers, and reads PyTorch's state_dict.",
+ "words": [
+  {
+   "te": "మోడల్ దాచడం",
+   "en": "saving a model",
+   "meaning": "Writing a trained model's weights (and the numbers it needs, like scaling) to a file, to use later without training again."
+  },
+  {
+   "te": "స్థితి నిఘంటువు",
+   "en": "state_dict",
+   "meaning": "PyTorch's dict from each weight's name (like 0.weight) to its tensor: what torch.save writes."
+  },
+  {
+   "te": "తిరిగి తెరవడం",
+   "en": "loading",
+   "meaning": "Reading saved weights into a model built with the same sizes, so it predicts exactly as before."
+  },
+  {
+   "te": "అంచనా దశ",
+   "en": "inference mode",
+   "meaning": "Using a trained model only to predict: model.eval() and torch.no_grad() in PyTorch."
+  },
+  {
+   "te": "తనిఖీ కేంద్రం",
+   "en": "checkpoint",
+   "meaning": "A saved copy of the weights during training, with the epoch number, to go on training later."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "The model is its numbers",
+   "text": "శిక్షణ పూర్తయిన network అంటే ఏమిటి? కోడ్ మారదు; మారేవి weights మాత్రమే. అందుకే model ను దాచడం (saving) అంటే ఆ సంఖ్యలను పేర్లతో సహా ఫైల్ లో పెట్టడం. ఇక్కడ params అనే dict లో 6.1 digit network యొక్క నాలుగు arrays: పేరు నుంచి array కు. PyTorch లో దీనినే స్థితి నిఘంటువు (state_dict) అంటారు. కోడ్ లో for loop ప్రతి పేరు, దాని shape, అందులోని సంఖ్యలు (size) చూపిస్తుంది. మొత్తం 1210 సంఖ్యలు; float64 లో ఒక్కొక్కటి 8 bytes, float32 లో 4 bytes. ఎందుకు దాచాలి? శిక్షణ (training) కు నిమిషాలు, గంటలు పడుతుంది; post office లో PIN code చదివే యంత్రం ప్రతిరోజూ మళ్లీ train చేయదు, దాచిన ఫైల్ ను తెరుస్తుంది.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "# the 6.1 digit network's four arrays (here fresh random numbers)",
+    "rng = np.random.default_rng(0)",
+    "params = {\"W1\": rng.normal(0, 0.1, (64, 16)), \"b1\": np.zeros(16),",
+    "          \"W2\": rng.normal(0, 0.1, (16, 10)), \"b2\": np.zeros(10)}",
+    "total = 0",
+    "for name, arr in params.items():",
+    "    print(name, arr.shape, arr.size)",
+    "    total += arr.size",
+    "print(\"total numbers:\", total)",
+    "print(\"bytes as float64:\", total * 8, \"as float32:\", total * 4)"
+   ],
+   "newLine": 7,
+   "answer": [
+    "W1 (64, 16) 1024",
+    "b1 (16,) 16",
+    "W2 (16, 10) 160",
+    "b2 (10,) 10",
+    "total numbers: 1210",
+    "bytes as float64: 9680 as float32: 4840"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "# the 6.1 digit network's four arrays (here fresh random numbers)",
+        "rng = np.random.default_rng(0)",
+        "params = {\"W1\": rng.normal(0, 0.1, (64, 16)), \"b1\": np.zeros(16),",
+        "          \"W2\": rng.normal(0, 0.1, (16, 10)), \"b2\": np.zeros(10)}",
+        "total = 0",
+        "for name, arr in params.items():",
+        "    print(name, arr.shape, arr.size)",
+        "    total += arr.size",
+        "print(\"total numbers:\", total)",
+        "print(\"bytes as float64:\", total * 8, \"as float32:\", total * 4)"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "W1 (64, 16) 1024",
+        "b1 (16,) 16",
+        "W2 (16, 10) 160",
+        "b2 (10,) 10",
+        "total numbers: 1210",
+        "bytes as float64: 9680 as float32: 4840"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Save and load with np.savez",
+   "text": "నంపై లో దాచడానికి np.savez: ప్రతి array ను దాని పేరుతో ఒకే ఫైల్ లో పెడుతుంది. ఇక్కడ io.BytesIO అంటే memory లో ఒక ఫైల్; మీ laptop లో లేదా Colab లో buf బదులు \"digits_model.npz\" అనే ఫైల్ పేరు ఇవ్వండి. కోడ్ లో np.savez(buf, **params) నాలుగు arrays ను W1, b1, W2, b2 పేర్లతో రాస్తుంది. తర్వాత buf.seek(0) ఫైల్ ను మొదటి నుంచి మళ్లీ తెరిచినట్టు. చివరగా np.load(buf) చదువుతుంది; loaded.files లో పేర్లు, loaded[\"W1\"] తో array. ప్రతి సంఖ్య bit కు bit అదే: np.array_equal అన్నింటికీ True.",
+   "program": true,
+   "prompt": [
+    "import io",
+    "import numpy as np",
+    "",
+    "rng = np.random.default_rng(0)",
+    "params = {\"W1\": rng.normal(0, 0.1, (64, 16)), \"b1\": np.zeros(16),",
+    "          \"W2\": rng.normal(0, 0.1, (16, 10)), \"b2\": np.zeros(10)}",
+    "buf = io.BytesIO()                   # a file in memory; on a laptop: \"digits_model.npz\"",
+    "np.savez(buf, **params)              # every array under its name",
+    "buf.seek(0)                          # back to the start, like opening the file again",
+    "loaded = np.load(buf)",
+    "print(\"names:\", loaded.files)",
+    "print(\"same:\", all(np.array_equal(params[k], loaded[k]) for k in params))",
+    "print(\"W1[0, :3]:\", np.round(loaded[\"W1\"][0, :3], 4))"
+   ],
+   "newLine": 7,
+   "answer": [
+    "names: ['W1', 'b1', 'W2', 'b2']",
+    "same: True",
+    "W1[0, :3]: [ 0.0126 -0.0132  0.064 ]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import io",
+        "import numpy as np",
+        "",
+        "rng = np.random.default_rng(0)",
+        "params = {\"W1\": rng.normal(0, 0.1, (64, 16)), \"b1\": np.zeros(16),",
+        "          \"W2\": rng.normal(0, 0.1, (16, 10)), \"b2\": np.zeros(10)}",
+        "buf = io.BytesIO()                   # a file in memory; on a laptop: \"digits_model.npz\"",
+        "np.savez(buf, **params)              # every array under its name",
+        "buf.seek(0)                          # back to the start, like opening the file again",
+        "loaded = np.load(buf)",
+        "print(\"names:\", loaded.files)",
+        "print(\"same:\", all(np.array_equal(params[k], loaded[k]) for k in params))",
+        "print(\"W1[0, :3]:\", np.round(loaded[\"W1\"][0, :3], 4))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "names: ['W1', 'b1', 'W2', 'b2']",
+        "same: True",
+        "W1[0, :3]: [ 0.0126 -0.0132  0.064 ]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Or as JSON text",
+   "text": "రెండో మార్గం JSON: సంఖ్యలను అక్షరాలుగా రాయడం. ప్రతి భాష, ఉదాహరణకు JavaScript లో రాసిన web app, దానిని చదవగలదు; మనిషి కూడా తెరిచి చూడగలడు. కోడ్ లో v.tolist() array ను Python lists గా మారుస్తుంది, json.dumps వాటిని ఒక text గా రాస్తుంది. తర్వాత json.loads, np.array తో arrays మళ్లీ వస్తాయి. ఫలితం: 25984 అక్షరాలు, అంటే ఒక్కో సంఖ్యకు సుమారు 21.5 అక్షరాలు; npz లో ఒక్కో సంఖ్యకు 8 bytes మాత్రమే. ఈ JSON చదవడానికి సులభం కానీ పెద్దది; Python repr పూర్తి అంకెలు రాస్తుంది కాబట్టి సంఖ్యలు మారవు.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "import numpy as np",
+    "",
+    "rng = np.random.default_rng(0)",
+    "params = {\"W1\": rng.normal(0, 0.1, (64, 16)), \"b1\": np.zeros(16),",
+    "          \"W2\": rng.normal(0, 0.1, (16, 10)), \"b2\": np.zeros(10)}",
+    "text = json.dumps({k: v.tolist() for k, v in params.items()})",
+    "print(\"characters:\", len(text))",
+    "print(text[:46])",
+    "back = {k: np.array(v) for k, v in json.loads(text).items()}",
+    "print(\"same:\", all(np.array_equal(params[k], back[k]) for k in params))",
+    "print(\"characters per number:\", round(len(text) / 1210, 1))"
+   ],
+   "newLine": 6,
+   "answer": [
+    "characters: 25984",
+    "{\"W1\": [[0.01257302210933933, -0.0132104863291",
+    "same: True",
+    "characters per number: 21.5"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "import numpy as np",
+        "",
+        "rng = np.random.default_rng(0)",
+        "params = {\"W1\": rng.normal(0, 0.1, (64, 16)), \"b1\": np.zeros(16),",
+        "          \"W2\": rng.normal(0, 0.1, (16, 10)), \"b2\": np.zeros(10)}",
+        "text = json.dumps({k: v.tolist() for k, v in params.items()})",
+        "print(\"characters:\", len(text))",
+        "print(text[:46])",
+        "back = {k: np.array(v) for k, v in json.loads(text).items()}",
+        "print(\"same:\", all(np.array_equal(params[k], back[k]) for k in params))",
+        "print(\"characters per number:\", round(len(text) / 1210, 1))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "characters: 25984",
+        "{\"W1\": [[0.01257302210933933, -0.0132104863291",
+        "same: True",
+        "characters per number: 21.5"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "A fresh model gives the same answers",
+   "text": "దాచడం సరిగా జరిగిందో ఎలా తెలుస్తుంది? దాచే ముందు, తెరిచిన తర్వాత అవే inputs కు అవే జవాబులు రావాలి. కోడ్ లో predict 6.1 forward pass. ఇక్కడ X ఉదాహరణకు ఐదు యాదృచ్ఛిక బొమ్మలు (scaled). తర్వాత fresh అనే కొత్త dict లోకి ఫైల్ నుంచి weights నింపుతాం (load). ఫలితం: before, after ఒకటే, max తేడా 0.0. ఇదే PyTorch లో model.load_state_dict, తర్వాత model.eval(): ఇది predict చేసే స్థితి (inference mode), 8.2 లో dropout వంటి layers కు ఇది ముఖ్యం. జవాబులకు gradients అక్కర్లేదు కాబట్టి torch.no_grad() కూడా వాడతాం.",
+   "program": true,
+   "prompt": [
+    "import io",
+    "import numpy as np",
+    "",
+    "rng = np.random.default_rng(0)",
+    "params = {\"W1\": rng.normal(0, 0.1, (64, 16)), \"b1\": np.zeros(16),",
+    "          \"W2\": rng.normal(0, 0.1, (16, 10)), \"b2\": np.zeros(10)}",
+    "def predict(p, X):",
+    "    H = np.maximum(0, X @ p[\"W1\"] + p[\"b1\"])",
+    "    return H @ p[\"W2\"] + p[\"b2\"]",
+    "X = rng.random((5, 64))                       # an example: five scaled pictures",
+    "before = predict(params, X)",
+    "buf = io.BytesIO()",
+    "np.savez(buf, **params)",
+    "buf.seek(0)",
+    "fresh = dict(np.load(buf))                    # a new model, filled from the file",
+    "after = predict(fresh, X)",
+    "print(\"before:\", before.argmax(axis=1))",
+    "print(\"after: \", after.argmax(axis=1))",
+    "print(\"max difference:\", float(np.abs(before - after).max()))"
+   ],
+   "newLine": 15,
+   "answer": [
+    "before: [4 1 4 1 4]",
+    "after:  [4 1 4 1 4]",
+    "max difference: 0.0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import io",
+        "import numpy as np",
+        "",
+        "rng = np.random.default_rng(0)",
+        "params = {\"W1\": rng.normal(0, 0.1, (64, 16)), \"b1\": np.zeros(16),",
+        "          \"W2\": rng.normal(0, 0.1, (16, 10)), \"b2\": np.zeros(10)}",
+        "def predict(p, X):",
+        "    H = np.maximum(0, X @ p[\"W1\"] + p[\"b1\"])",
+        "    return H @ p[\"W2\"] + p[\"b2\"]",
+        "X = rng.random((5, 64))                       # an example: five scaled pictures",
+        "before = predict(params, X)",
+        "buf = io.BytesIO()",
+        "np.savez(buf, **params)",
+        "buf.seek(0)",
+        "fresh = dict(np.load(buf))                    # a new model, filled from the file",
+        "after = predict(fresh, X)",
+        "print(\"before:\", before.argmax(axis=1))",
+        "print(\"after: \", after.argmax(axis=1))",
+        "print(\"max difference:\", float(np.abs(before - after).max()))"
+       ],
+       "cur": 15
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "before: [4 1 4 1 4]",
+        "after:  [4 1 4 1 4]",
+        "max difference: 0.0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Weights of 16 into a model of 32?",
+   "text": "ఇప్పుడు మీరు ఊహించండి. ఇక్కడ Asha 16 hidden neurons తో train చేసి దాచింది. అప్పుడు Ravi తన కోడ్ లో 32 hidden neurons తో network చేసి, ఆ ఫైల్ ను load చేయాలనుకుంటున్నాడు. కోడ్ ప్రతి పేరుకు దాచిన shape, model shape పోలుస్తుంది. సంఖ్యలు చూసే ముందు ఊహించండి: load అవుతుందా?",
+   "program": true,
+   "prompt": [
+    "saved = {\"W1\": (64, 16), \"b1\": (16,), \"W2\": (16, 10), \"b2\": (10,)}",
+    "model = {\"W1\": (64, 32), \"b1\": (32,), \"W2\": (32, 10), \"b2\": (10,)}",
+    "bad = 0",
+    "for name in model:",
+    "    same = saved[name] == model[name]",
+    "    bad += not same",
+    "    print(name, \"saved\", saved[name], \"model\", model[name], \"ok\" if same else \"MISMATCH\")",
+    "print(\"can load:\", bad == 0)"
+   ],
+   "newLine": 4,
+   "answer": [
+    "W1 saved (64, 16) model (64, 32) MISMATCH",
+    "b1 saved (16,) model (32,) MISMATCH",
+    "W2 saved (16, 10) model (32, 10) MISMATCH",
+    "b2 saved (10,) model (10,) ok",
+    "can load: False"
+   ],
+   "guess": {
+    "question": "What happens when Ravi loads Asha's 16-neuron weights into his 32-neuron network?",
+    "options": [
+     "It works: the first 16 neurons are filled",
+     "It stops with a size mismatch error",
+     "It works after a reshape",
+     "Only the biases load"
+    ],
+    "answer": 1,
+    "explain": "W1, b1 and W2 have different shapes, so the numbers cannot fit. PyTorch's load_state_dict stops with size mismatch for 0.weight: the model must be built with the same sizes before loading."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "saved = {\"W1\": (64, 16), \"b1\": (16,), \"W2\": (16, 10), \"b2\": (10,)}",
+        "model = {\"W1\": (64, 32), \"b1\": (32,), \"W2\": (32, 10), \"b2\": (10,)}",
+        "bad = 0",
+        "for name in model:",
+        "    same = saved[name] == model[name]",
+        "    bad += not same",
+        "    print(name, \"saved\", saved[name], \"model\", model[name], \"ok\" if same else \"MISMATCH\")",
+        "print(\"can load:\", bad == 0)"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "saved = {\"W1\": (64, 16), \"b1\": (16,), \"W2\": (16, 10), \"b2\": (10,)}",
+        "model = {\"W1\": (64, 32), \"b1\": (32,), \"W2\": (32, 10), \"b2\": (10,)}",
+        "bad = 0",
+        "for name in model:",
+        "    same = saved[name] == model[name]",
+        "    bad += not same",
+        "    print(name, \"saved\", saved[name], \"model\", model[name], \"ok\" if same else \"MISMATCH\")",
+        "print(\"can load:\", bad == 0)"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "W1 saved (64, 16) model (64, 32) MISMATCH",
+        "b1 saved (16,) model (32,) MISMATCH",
+        "W2 saved (16, 10) model (32, 10) MISMATCH",
+        "b2 saved (10,) model (10,) ok",
+        "can load: False"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: saving the weights but not the scaling",
+   "text": "చాలామంది చేసే తప్పు: weights మాత్రమే దాచి, స్కేలింగ్ సంఖ్యలు (xm, xs, ym, ys) మర్చిపోవడం. మన 6.2 flats network స్కేల్ చేసిన inputs మీదే నేర్చుకుంది. ఇక్కడ w, b ఉదాహరణకు రాసిన దాచిన weights; xm, xs, ym, ys training నుంచి వచ్చినవి. తర్వాత ఎవరో కొత్త రెండు flats ను వాటి సొంత mean, std తో స్కేల్ చేశారు: ధరలు 57.8, 109.9 లక్షలు వచ్చాయి, సరైనవి 77.5, 88.9 లక్షలు. ఏ error రాదు. సరిచేయడం: weights తో పాటు ఆ నాలుగు స్కేలింగ్ సంఖ్యలను అదే ఫైల్ లో దాచండి: np.savez(buf, w=w, b=b, xm=xm, xs=xs, ym=ym, ys=ys).",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "w, b = np.array([0.8, 0.15, -0.2]), 0.0                # an example: saved weights",
+    "xm, xs = np.array([1322.0, 2.2, 5.4]), np.array([559.9, 1.0, 4.0])   # from training",
+    "ym, ys = 83.88, 34.75",
+    "new = np.array([[1200.0, 2, 5], [1500.0, 3, 10]])      # two new flats",
+    "right = (((new - xm) / xs) @ w + b) * ys + ym",
+    "own = (new - new.mean(axis=0)) / new.std(axis=0)       # their own mean and std",
+    "wrong = (own @ w + b) * ys + ym",
+    "print(\"right:\", \" \".join(f\"{v:.1f}\" for v in right), \"lakh\")",
+    "print(\"wrong:\", \" \".join(f\"{v:.1f}\" for v in wrong), \"lakh\")"
+   ],
+   "newLine": 7,
+   "answer": [
+    "right: 77.5 88.9 lakh",
+    "wrong: 57.8 109.9 lakh"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "w, b = np.array([0.8, 0.15, -0.2]), 0.0                # an example: saved weights",
+        "xm, xs = np.array([1322.0, 2.2, 5.4]), np.array([559.9, 1.0, 4.0])   # from training",
+        "ym, ys = 83.88, 34.75",
+        "new = np.array([[1200.0, 2, 5], [1500.0, 3, 10]])      # two new flats",
+        "right = (((new - xm) / xs) @ w + b) * ys + ym",
+        "own = (new - new.mean(axis=0)) / new.std(axis=0)       # their own mean and std",
+        "wrong = (own @ w + b) * ys + ym",
+        "print(\"right:\", \" \".join(f\"{v:.1f}\" for v in right), \"lakh\")",
+        "print(\"wrong:\", \" \".join(f\"{v:.1f}\" for v in wrong), \"lakh\")"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "right: 77.5 88.9 lakh",
+        "wrong: 57.8 109.9 lakh"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Saving and loading a model",
+   "text": "ఇదే model ను దాచడం, తెరవడం (saving and loading). నంపై (numpy) లో: పేర్ల dict, np.savez, np.load, స్కేలింగ్ సంఖ్యలతో సహా. అదే పని PyTorch లో: model.state_dict() పేర్ల నుంచి tensors, torch.save ఫైల్ లో రాస్తుంది, అదే ఆకారంలో కొత్త model చేసి load_state_dict(torch.load(...)), తర్వాత model.eval(). గమనించండి: nn.Linear weight ను (out, in) గా దాస్తుంది, అందుకే 0.weight shape (16, 64). కింది comment లైన్లు browser లో నడవవు: Google Colab లో ప్రయత్నించండి. మేము torch 2.16 లో నడిపినప్పుడు అన్ని keys సరిపోయాయి, అవే inputs కు అవే outputs వచ్చాయి (True).",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def save_model(buf, params, **scaling):",
+    "    np.savez(buf, **params, **scaling)        # weights and scaling numbers together",
+    "",
+    "print(\"to save: W1 b1 W2 b2, and the scaling numbers\")",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import io",
+    "# import torch",
+    "# import torch.nn as nn",
+    "# torch.manual_seed(0)",
+    "# model = nn.Sequential(nn.Linear(64, 16), nn.ReLU(), nn.Linear(16, 10))",
+    "# sd = model.state_dict()                          # names to tensors",
+    "# print(list(sd.keys()))                           # ['0.weight', '0.bias', '2.weight', '2.bias']",
+    "# print(tuple(sd[\"0.weight\"].shape))               # (16, 64)",
+    "# buf = io.BytesIO()                               # in Colab: torch.save(sd, \"digits_model.pt\")",
+    "# torch.save(sd, buf)",
+    "# buf.seek(0)",
+    "# new = nn.Sequential(nn.Linear(64, 16), nn.ReLU(), nn.Linear(16, 10))",
+    "# print(new.load_state_dict(torch.load(buf)))      # <All keys matched successfully>",
+    "# new.eval()                                       # prediction mode",
+    "# x = torch.rand(3, 64)",
+    "# with torch.no_grad():",
+    "#     same = torch.equal(model(x), new(x))",
+    "# print(same)                                      # True"
+   ],
+   "newLine": 3,
+   "answer": [
+    "to save: W1 b1 W2 b2, and the scaling numbers"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def save_model(buf, params, **scaling):",
+        "    np.savez(buf, **params, **scaling)        # weights and scaling numbers together",
+        "",
+        "print(\"to save: W1 b1 W2 b2, and the scaling numbers\")",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import io",
+        "# import torch",
+        "# import torch.nn as nn",
+        "# torch.manual_seed(0)",
+        "# model = nn.Sequential(nn.Linear(64, 16), nn.ReLU(), nn.Linear(16, 10))",
+        "# sd = model.state_dict()                          # names to tensors",
+        "# print(list(sd.keys()))                           # ['0.weight', '0.bias', '2.weight', '2.bias']",
+        "# print(tuple(sd[\"0.weight\"].shape))               # (16, 64)",
+        "# buf = io.BytesIO()                               # in Colab: torch.save(sd, \"digits_model.pt\")",
+        "# torch.save(sd, buf)",
+        "# buf.seek(0)",
+        "# new = nn.Sequential(nn.Linear(64, 16), nn.ReLU(), nn.Linear(16, 10))",
+        "# print(new.load_state_dict(torch.load(buf)))      # <All keys matched successfully>",
+        "# new.eval()                                       # prediction mode",
+        "# x = torch.rand(3, 64)",
+        "# with torch.no_grad():",
+        "#     same = torch.equal(model(x), new(x))",
+        "# print(same)                                      # True"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "to save: W1 b1 W2 b2, and the scaling numbers"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A trained model is its numbers: a dict from names to arrays (PyTorch's state_dict). The code that uses them does not change.",
+  "np.savez(file, **params) saves every array under its name; np.load(file) reads them back exactly. JSON (tolist, json.dumps) is readable text but bigger.",
+  "Load into a model built with the same sizes; check that it gives the same outputs as before saving.",
+  "Save the scaling numbers (mean and std) with the weights: without them new inputs are scaled wrongly and the predictions are wrong.",
+  "PyTorch: torch.save(model.state_dict(), path), then model.load_state_dict(torch.load(path)) and model.eval() before predicting."
+ ],
+ "recap": [
+  "Save once after training, load many times: an app, a server or a phone only loads and predicts.",
+  "The model's sizes must match the file, and the file must hold everything the prediction needs: weights and scaling.",
+  "In PyTorch: state_dict, torch.save, load_state_dict, eval, no_grad; try it in Google Colab."
+ ]
+}

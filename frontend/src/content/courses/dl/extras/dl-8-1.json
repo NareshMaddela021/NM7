@@ -1,0 +1,101 @@
+{
+ "lesson": "dl-8-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "Learning curves: one training loss and one validation loss per epoch.",
+   "Gap = validation loss - training loss; a growing gap means overfitting.",
+   "Both high and close: underfitting. Both low and close: a good fit.",
+   "Best epoch = np.argmin(val) + 1 when epochs are counted from 1.",
+   "Choose with the validation loss, never the training loss; test once at the end."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\nhist_t = np.array([0.9, 0.5, 0.3])\nhist_v = np.array([1.0, 0.7, 0.8])\nprint(hist_v - hist_t)\n",
+    "note": "The gap, epoch by epoch, from two numpy arrays."
+   },
+   {
+    "code": "k = int(np.argmin(hist_v))\nprint(\"epoch\", k + 1)\n",
+    "note": "np.argmin gives the position of the smallest loss; add 1 for the epoch number."
+   },
+   {
+    "code": "ups = [e + 1 for e in range(1, len(hist_v)) if hist_v[e] > hist_v[e - 1]]\n",
+    "note": "Epochs where the validation loss went up from the epoch before."
+   },
+   {
+    "code": "# PyTorch, to read (try it in Google Colab)\n# model.eval()\n# with torch.no_grad():\n#     val_loss = loss_fn(model(Xv), yv).item()\n# model.train()\n",
+    "note": "The validation loss is measured in eval mode without gradients, then training goes on."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Choosing the epoch with the lowest training loss.",
+    "fix": "Training loss nearly always falls; choose by the validation loss."
+   },
+   {
+    "mistake": "Reading np.argmin's position as the epoch number.",
+    "fix": "Positions start at 0: the epoch is np.argmin(val) + 1."
+   },
+   {
+    "mistake": "Using the test rows to choose the epoch, then reporting the test score.",
+    "fix": "Choose on validation rows; look at the test rows once at the very end."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Training loss falls from 1.0 to 0.1 over 30 epochs. Validation loss falls to 0.5 at epoch 12, then rises to 0.9. What is happening?",
+   "options": [
+    "Underfitting",
+    "Overfitting after epoch 12",
+    "A good fit",
+    "The learning rate is too small"
+   ],
+   "answer": 1,
+   "explain": "Validation loss turning up while training loss keeps falling is overfitting; the gap grows after epoch 12."
+  },
+  {
+   "q": "Validation losses are 0.9, 0.6, 0.5, 0.55, 0.7. What does int(np.argmin(val)) + 1 give?",
+   "options": [
+    "2",
+    "3",
+    "4",
+    "5"
+   ],
+   "answer": 1,
+   "explain": "The smallest value 0.5 is at position 2; adding 1 gives epoch 3."
+  },
+  {
+   "q": "After 50 epochs training loss is 1.8 and validation loss is 1.9, both still high and close. What is it?",
+   "options": [
+    "Overfitting",
+    "A good fit",
+    "Underfitting",
+    "Too much data"
+   ],
+   "answer": 2,
+   "explain": "Both losses high and close means the model has not learned the pattern yet: underfitting."
+  },
+  {
+   "q": "Which loss should choose the epoch to keep?",
+   "options": [
+    "The training loss",
+    "The test loss",
+    "The validation loss",
+    "The loss of the first batch"
+   ],
+   "answer": 2,
+   "explain": "Validation rows are never used for updates, so their loss shows how the model does on new data; the test set is kept for one final check."
+  },
+  {
+   "q": "At the best epoch train is 0.30 and validation 0.42; at the last epoch train is 0.05 and validation 0.80. How much did the gap grow?",
+   "options": [
+    "0.12",
+    "0.63",
+    "0.75",
+    "0.38"
+   ],
+   "answer": 1,
+   "explain": "The gap is 0.42 - 0.30 = 0.12 at the best epoch and 0.80 - 0.05 = 0.75 at the end: it grew by 0.63."
+  }
+ ]
+}

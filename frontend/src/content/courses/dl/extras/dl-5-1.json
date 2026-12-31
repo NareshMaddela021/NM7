@@ -1,0 +1,105 @@
+{
+ "lesson": "dl-5-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "Tensor = numbers + shape + dtype + device. ndim is the number of axes.",
+   "Rows are examples: (n, d) for a table, (n, 1, 8, 8) for n grey 8 x 8 pictures.",
+   "reshape keeps the numbers and their order; -1 means work it out.",
+   "PyTorch layers want float32; astype(np.float32) in numpy, .float() in PyTorch.",
+   "Broadcasting: compare shapes from the right; equal sizes or a 1 fit, anything else is an error."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\nv = np.array([2.0, 4.0, 6.0])\nprint(v.ndim, v.shape, v.dtype)\n",
+    "note": "ndim, shape and dtype of a 1-D array: 1 (3,) float64."
+   },
+   {
+    "code": "img = np.arange(16).reshape(1, 1, 4, 4)\nprint(img.shape)\n",
+    "note": "One 4 x 4 picture as a batch of one with one channel: (1, 1, 4, 4)."
+   },
+   {
+    "code": "half = np.array([3, 5], dtype=np.int64) / 2\nprint(half.astype(np.float32).dtype)\n",
+    "note": "Division gives float64; astype makes float32, half the bytes."
+   },
+   {
+    "code": "grid = np.array([[1.0], [2.0]]) * np.array([10.0, 100.0])\nprint(grid.shape)\n",
+    "note": "A (2, 1) column times a (2,) row broadcasts to a (2, 2) table."
+   },
+   {
+    "code": "# PyTorch, to read (try it in Google Colab)\n# import torch\n# t = torch.from_numpy(arr.astype('float32'))   # numpy to tensor\n# a = t.numpy()                                 # tensor to numpy\n# device = 'cuda' if torch.cuda.is_available() else 'cpu'\n# t = t.to(device)\n",
+    "note": "Moving data between numpy and PyTorch and onto the GPU. PyTorch does not run in the browser practice."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Feeding float64 numpy data into a PyTorch layer: RuntimeError, mat1 and mat2 must have the same dtype.",
+    "fix": "Convert with X.astype(np.float32) before torch.from_numpy, or call .float() on the tensor."
+   },
+   {
+    "mistake": "Reshaping 64 pixels to (8, 8) when the rows are a batch: the pictures get mixed.",
+    "fix": "Keep the batch axis first: reshape(n, 8, 8) or reshape(-1, 1, 8, 8)."
+   },
+   {
+    "mistake": "Adding a (3,) vector to a (3, 4) table and expecting one number per row: it is an error.",
+    "fix": "Make it a column with reshape(-1, 1) (shape (3, 1)) so it broadcasts along the rows."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "A batch has 32 digit pictures, each 8 x 8 with one channel, the way a CNN wants it. What is its shape?",
+   "options": [
+    "(8, 8, 32)",
+    "(32, 64)",
+    "(32, 1, 8, 8)",
+    "(1, 32, 8, 8)"
+   ],
+   "answer": 2,
+   "explain": "PyTorch CNNs want (batch, channels, height, width): 32 pictures, 1 channel, 8 by 8. (32, 64) is the flat table straight from the CSV."
+  },
+  {
+   "q": "What is the dtype of np.array([4, 8]) / 16, and what do PyTorch layers use?",
+   "options": [
+    "float64; PyTorch layers use float32",
+    "int64; PyTorch layers use int64",
+    "float32; PyTorch layers use float64",
+    "float16 in both"
+   ],
+   "answer": 0,
+   "explain": "Division in numpy gives float64. nn.Linear and the other layers keep float32 weights, so convert the data with astype(np.float32)."
+  },
+  {
+   "q": "X has shape (4, 3) and b has shape (3,). What is the shape of X + b?",
+   "options": [
+    "(3,)",
+    "(4, 3)",
+    "An error",
+    "(4,)"
+   ],
+   "answer": 1,
+   "explain": "From the right, 3 matches 3; the missing axis is stretched to 4. b is added to every row, like a layer's bias."
+  },
+  {
+   "q": "rows has shape (10, 64). What does rows.reshape(-1, 8, 8) give?",
+   "options": [
+    "(64, 8, 8)",
+    "An error",
+    "(8, 8, 10)",
+    "(10, 8, 8)"
+   ],
+   "answer": 3,
+   "explain": "10 x 64 = 640 numbers; with 8 x 8 per picture, -1 works out to 640 / 64 = 10 pictures."
+  },
+  {
+   "q": "In Google Colab with a GPU runtime, what does torch.cuda.is_available() return, and what should device be?",
+   "options": [
+    "False, and device should be cpu",
+    "True, and device should be cuda",
+    "True, and device should be cpu",
+    "It always raises an error in Colab"
+   ],
+   "answer": 1,
+   "explain": "With a GPU runtime CUDA is available, so device = 'cuda' and t.to(device) moves tensors to the GPU. Without one it is cpu."
+  }
+ ]
+}

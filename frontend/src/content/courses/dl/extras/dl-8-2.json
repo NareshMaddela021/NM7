@@ -1,0 +1,101 @@
+{
+ "lesson": "dl-8-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "Keep each unit with probability keep; drop the rest to 0, with a new mask at every training step.",
+   "Inverted dropout: divide the kept units by keep, so nothing changes at prediction time.",
+   "The backward pass uses the same mask: the gradient is multiplied by mask / keep.",
+   "Eval mode: no mask, no scaling. In PyTorch, model.eval() before predicting.",
+   "nn.Dropout(p): p is the DROP rate, keep = 1 - p. Typical p is 0.1 to 0.5."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\nrng = np.random.default_rng(42)\nunits = np.array([1.0, 3.0, 2.0])\nm = rng.random(units.shape) < 0.75\n",
+    "note": "A seeded mask: True where the random number is below keep (here 0.75)."
+   },
+   {
+    "code": "scaled = units * m / 0.75\n",
+    "note": "Inverted dropout: dropped units become 0, kept ones are divided by keep."
+   },
+   {
+    "code": "def layer(units, keep, training):\n    if not training:\n        return units\n    return units * (rng.random(units.shape) < keep) / keep\n",
+    "note": "Dropout is only for training; in eval the units pass through unchanged."
+   },
+   {
+    "code": "# PyTorch, to read (try it in Google Colab)\n# net = nn.Sequential(nn.Linear(64, 32), nn.ReLU(), nn.Dropout(p=0.2), nn.Linear(32, 10))\n# net.train()   # dropout on\n# net.eval()    # dropout off\n",
+    "note": "Put nn.Dropout after a hidden layer's activation; train() and eval() switch it."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Leaving dropout on when predicting: the same input gives different answers.",
+    "fix": "Switch it off at prediction time: train=False in numpy, model.eval() in PyTorch."
+   },
+   {
+    "mistake": "Dropping units but not dividing by keep: the next layer gets smaller sums in training than in eval.",
+    "fix": "Divide the kept units by keep (inverted dropout)."
+   },
+   {
+    "mistake": "Reading nn.Dropout(p=0.2) as keep 0.2.",
+    "fix": "PyTorch's p is the drop rate: p = 0.2 keeps 80 percent of the units."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "keep = 0.5 and a kept unit is 3.0. What is it after inverted dropout?",
+   "options": [
+    "1.5",
+    "3.0",
+    "6.0",
+    "0"
+   ],
+   "answer": 2,
+   "explain": "Kept units are divided by keep: 3.0 / 0.5 = 6.0. Dropped units are 0."
+  },
+  {
+   "q": "What does nn.Dropout(p=0.3) do in training?",
+   "options": [
+    "Keeps 30 percent of the units",
+    "Drops about 30 percent of the units and scales the rest by 1 / 0.7",
+    "Multiplies every unit by 0.3",
+    "Drops 30 percent of the weights for good"
+   ],
+   "answer": 1,
+   "explain": "p is the drop rate: about 30 percent are set to 0 and the kept ones are divided by keep = 0.7. A new mask is drawn every step."
+  },
+  {
+   "q": "What does dropout do when the model is in eval mode?",
+   "options": [
+    "Drops half the units",
+    "Nothing: every unit passes through unchanged",
+    "Divides every unit by keep",
+    "Draws one mask and keeps it"
+   ],
+   "answer": 1,
+   "explain": "With inverted dropout the scaling happened in training, so in eval the layer passes its input through unchanged."
+  },
+  {
+   "q": "Forward: out = h * mask / keep with keep = 0.5 and mask [1, 0]. The gradient from the next layer is [2, 2]. What is dh?",
+   "options": [
+    "[2, 2]",
+    "[1, 0]",
+    "[4, 0]",
+    "[4, 4]"
+   ],
+   "answer": 2,
+   "explain": "The local slope is mask / keep = [2, 0], so dh = [2, 2] * [2, 0] = [4, 0]. The dropped unit gets no gradient."
+  },
+  {
+   "q": "What were the video's digits test accuracies without and with dropout?",
+   "options": [
+    "88.4 percent and 89.2 percent",
+    "89.2 percent and 88.4 percent",
+    "45 percent and 90 percent",
+    "97 percent and 98 percent"
+   ],
+   "answer": 0,
+   "explain": "In the video's PyTorch run, dropout raised test accuracy from 88.4 percent to 89.2 percent: a small, honest gain."
+  }
+ ]
+}

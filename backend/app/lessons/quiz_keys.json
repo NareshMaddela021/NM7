@@ -8229,6 +8229,94 @@
         "answer": 3,
         "why": "The norm is 10, more than 5, so g * 5 / 10 = [3, 4]: same direction, length 5. np.clip cuts each number to 5 and gives [5, 5], which changes the direction."
       }
+    ],
+    "dl-q5": [
+      {
+        "answer": 3,
+        "why": "-1 is worked out from the other sizes: 4 x 64 = 256 numbers, so 256 / (1 x 8 x 8) = 4. The order is (batch, channels, height, width): (4, 1, 8, 8). No number changes, only the shape."
+      },
+      {
+        "answer": 1,
+        "why": "y = 6, so the loss's slope at y is 2 x (6 - 10) = -8 and dw = -8 x 4 = -32. PyTorch adds new gradients to .grad, so a second backward gives -64. Zero the grads before every backward."
+      },
+      {
+        "answer": 0,
+        "why": "64 x 16 + 16 = 1,040 and 16 x 10 + 10 = 170, together 1,210 (ReLU has none). PyTorch keeps a Linear weight as (out, in), so (16, 64). 1,184 forgets the biases."
+      },
+      {
+        "answer": 1,
+        "why": "The loss must exist before backward, the old grads must be cleared before backward fills them, and step uses the fresh grads. Stepping before backward uses the last step's gradients."
+      },
+      {
+        "answer": 0,
+        "why": "ceil(50 / 8) = 7: six batches of 8 and a last one of 2 rows. drop_last=True leaves that short batch out, so 6. With shuffle=True different rows are left out each epoch."
+      }
+    ],
+    "dl-q6": [
+      {
+        "answer": 1,
+        "why": "Equal scores give each digit a softmax share of about 1/10, and -ln(0.1) = ln 10 = 2.30. A first loss far from 2.3 usually means a bug, such as pixels not divided by 16."
+      },
+      {
+        "answer": 0,
+        "why": "Pictures 1, 4 and 5 are right: 3 of 5 = 60 percent. The second picture is an 8 read as 3 (C[8, 3] = 1) and the third a 3 read as 8 (C[3, 8] = 1)."
+      },
+      {
+        "answer": 2,
+        "why": "Undo the scaling: 0.5 x 30 + 80 = 95 lakh. 0.5 is half a std above the mean, not a price. 65 subtracts instead of adding."
+      },
+      {
+        "answer": 1,
+        "why": "Lower RMSE is better, so the straight line wins slightly. A network shines on pictures, words and sound; on a small table always try the simple ML model next to it."
+      },
+      {
+        "answer": 3,
+        "why": "The network learned on scaled inputs and a scaled price. Without the training mean and std a new flat is scaled differently and the price is wrong, with no error message."
+      }
+    ],
+    "dl-q7": [
+      {
+        "answer": 0,
+        "why": "With bias correction m_hat / sqrt(v_hat) is the sign of g on the first step, so the step is lr = 0.01 up: 1.01. Without it m / sqrt(v) = 0.1 / sqrt(0.001) = 3.16, a step of 0.0316. Plain SGD would jump to 1.40."
+      },
+      {
+        "answer": 2,
+        "why": "9 // 4 = 2, so 0.2 x 0.25 = 0.050: the lr halves every 4 epochs, in steps. 9 / 4 = 2.25 gives 0.2 x 0.5 ** 2.25 = 0.042, a smooth slide that is not the schedule you meant."
+      },
+      {
+        "answer": 1,
+        "why": "ceil(1000 / 64) = 16 steps per epoch; 15 full batches hold 960 rows, so the last has 40. 16 x 5 = 80 updates. 75 uses 1000 // 64 and forgets the short batch."
+      },
+      {
+        "answer": 0,
+        "why": "He's scale sqrt(2 / n_in) suits ReLU, which zeroes about half its inputs. Xavier suits tanh and sigmoid. All-zero weights keep every unit the same, and 0.016 is the variance, not the std rng.normal wants."
+      },
+      {
+        "answer": 3,
+        "why": "Mean 30, variance (400 + 100 + 0 + 900) / 4 = 350, so x_hat = 30 / sqrt(350) = 1.60. Then gamma x x_hat + beta = 2 x 1.60 + 1 = 4.21. 1.60 forgets gamma and beta."
+      }
+    ],
+    "dl-q8": [
+      {
+        "answer": 2,
+        "why": "np.argmin(val) gives position 2, so epoch 3 (val 0.48). After it training keeps falling while validation rises: at the end the gap is 0.66 - 0.18 = 0.48, a clear sign of overfitting. Epoch 6 is chosen by the training loss."
+      },
+      {
+        "answer": 0,
+        "why": "Kept units are divided by keep: 4 / 0.75 = 5.33, 8 / 0.75 = 10.67, 6 / 0.75 = 8; the dropped one is 0. In eval dropout is off and h passes unchanged, which matches the training average."
+      },
+      {
+        "answer": 3,
+        "why": "The gradient is 0.5 + 2 x 0.25 x 2 = 1.5, so w = 2 - 0.1 x 1.5 = 1.85. PyTorch's weight_decay=wd adds wd x w to the gradient, so wd = 2 x lam = 0.5."
+      },
+      {
+        "answer": 2,
+        "why": "Without min_delta 0.69 at epoch 5 is a new best; epochs 6 and 7 are not, so it stops at 7 and restores epoch 5. With min_delta 0.02, 0.72 and 0.69 are not below 0.7 - 0.02, so it stops at epoch 5 and restores epoch 3."
+      },
+      {
+        "answer": 2,
+        "why": "Each training digit gives itself plus 5 copies: 200 x 6 = 1,200 rows. Test rows are never augmented, so 50 stay. 1,000 forgets the original pictures."
+      }
     ]
   }
 }

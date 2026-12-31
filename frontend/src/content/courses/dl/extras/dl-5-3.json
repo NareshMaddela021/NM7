@@ -1,0 +1,96 @@
+{
+ "lesson": "dl-5-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "class Net(nn.Module): super().__init__(); layers in __init__; maths in forward(self, x).",
+   "nn.Linear(in, out): weight (out, in), bias (out,), in x out + out parameters.",
+   "nn.Sequential(a, b, c) runs a, then b, then c. ReLU has no parameters.",
+   "sum(p.numel() for p in model.parameters()) counts what the model learns."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\nclass Scale:\n    def __init__(self, k):\n        self.k = k\n    def forward(self, X):\n        return X * self.k\n\nprint(Scale(3).forward(np.array([1.0, 2.0])))\n",
+    "note": "The module pattern in plain Python: keep what you need in __init__, compute in forward."
+   },
+   {
+    "code": "shapes = [(5, 8), (8,), (8, 2), (2,)]\nprint(sum(int(np.prod(s)) for s in shapes))\n",
+    "note": "Counting parameters from the weight and bias shapes: 40 + 8 + 16 + 2 = 66."
+   },
+   {
+    "code": "# PyTorch, to read (try it in Google Colab)\n# class Net(nn.Module):\n#     def __init__(self):\n#         super().__init__()\n#         self.body = nn.Sequential(nn.Linear(5, 8), nn.ReLU(), nn.Linear(8, 2))\n#     def forward(self, x):\n#         return self.body(x)\n",
+    "note": "A class that wraps a Sequential. PyTorch does not run in the browser practice."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Forgetting super().__init__() in an nn.Module: PyTorch stops with an error when you add a layer.",
+    "fix": "Call super().__init__() as the first line of __init__."
+   },
+   {
+    "mistake": "Copying numpy weights of shape (in, out) into nn.Linear's weight without a transpose.",
+    "fix": "PyTorch's weight is (out, in): copy W.T, and check one output by hand."
+   },
+   {
+    "mistake": "Keeping layers in a plain Python list inside a class: parameters() does not find them.",
+    "fix": "Use attributes, nn.Sequential or nn.ModuleList so PyTorch sees every layer."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "How many parameters does nn.Sequential(nn.Linear(64, 32), nn.ReLU(), nn.Linear(32, 10)) have?",
+   "options": [
+    "2,048",
+    "2,410",
+    "2,400",
+    "106"
+   ],
+   "answer": 1,
+   "explain": "64 x 32 + 32 = 2,080 and 32 x 10 + 10 = 330; ReLU has none: 2,410. 2,400 forgets the biases."
+  },
+  {
+   "q": "What is the shape of nn.Linear(64, 32).weight?",
+   "options": [
+    "(64, 32)",
+    "(32,)",
+    "(32, 64)",
+    "(64,)"
+   ],
+   "answer": 2,
+   "explain": "PyTorch stores a Linear weight as (out, in) and computes x @ weight.T + bias."
+  },
+  {
+   "q": "Which method of an nn.Module says what the model computes, and runs when you write model(x)?",
+   "options": [
+    "forward",
+    "__init__",
+    "parameters",
+    "backward"
+   ],
+   "answer": 0,
+   "explain": "forward holds the computation. __init__ only makes the layers; backward comes from autograd, not from you."
+  },
+  {
+   "q": "A model takes a batch of 16 flats with 3 features and has nn.Linear(3, 8), nn.ReLU(), nn.Linear(8, 1). What shape comes out?",
+   "options": [
+    "(3, 1)",
+    "(16, 8)",
+    "(1, 16)",
+    "(16, 1)"
+   ],
+   "answer": 3,
+   "explain": "Each layer keeps the batch: (16, 3) to (16, 8) to (16, 8) to (16, 1), one prediction per flat."
+  },
+  {
+   "q": "Why must the first line of an nn.Module's __init__ be super().__init__()?",
+   "options": [
+    "It sets up the module so PyTorch can register its layers and parameters",
+    "It makes the model run on the GPU",
+    "It starts the training",
+    "It counts the parameters"
+   ],
+   "answer": 0,
+   "explain": "nn.Module's own setup must run before you add layers; otherwise PyTorch cannot track them and stops with an error."
+  }
+ ]
+}

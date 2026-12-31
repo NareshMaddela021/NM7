@@ -1,0 +1,565 @@
+{
+ "id": "dl-7-1",
+ "course": "dl",
+ "chapter": 7,
+ "n": 1,
+ "title": "Optimisers - SGD, momentum, Adam",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student works out SGD, momentum and Adam updates by hand in numpy, sees why momentum helps in a ravine and why Adam gives every weight its own step, and reads torch.optim.",
+ "words": [
+  {
+   "te": "మెరుగుపరిచే పద్ధతి",
+   "en": "optimiser",
+   "meaning": "The rule that turns gradients into a change of the weights at every step: SGD, momentum, Adam."
+  },
+  {
+   "te": "జోరు",
+   "en": "momentum",
+   "meaning": "Keeping part of the last step (the velocity) so steps in a steady direction grow and zigzags cancel."
+  },
+  {
+   "te": "వేగం",
+   "en": "velocity",
+   "meaning": "The running mix of past gradients in momentum: v = beta x v + g."
+  },
+  {
+   "te": "లోయ",
+   "en": "ravine",
+   "meaning": "A loss surface that is steep in one direction and almost flat in another, where plain SGD zigzags."
+  },
+  {
+   "te": "బయాస్ సవరణ",
+   "en": "bias correction",
+   "meaning": "Adam divides m by 1 - b1 ** t and v by 1 - b2 ** t so the first steps are not pulled towards 0."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A ball rolling down the loss",
+   "text": "నష్టం (loss) వంపు మీద బంతి కిందికి దొర్లుతున్నట్టు బరువులు కదులుతాయి; ప్రతి అడుగు ఎలా వేయాలో చెప్పే నియమమే ఆప్టిమైజర్ (optimiser). 4.1 లో చూసిన నియమమే మొదటిది: SGD, w = w - lr x gradient. ఇక్కడ loss = (w - 3) squared, కాబట్టి gradient = 2 x (w - 3). లైన్ వారీగా: w మొదలు 0, lr 0.1; ప్రతి సారి g ని లెక్కించి w నుంచి lr x g తీసేస్తాం. w 3 వైపు కదులుతుంది, కానీ ప్రతి అడుగు ముందు అడుగు కంటే చిన్నది, ఎందుకంటే అడుగు gradient కి సమానంగా ఉంటుంది.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "w = 0.0                    # start",
+    "lr = 0.1                   # learning rate",
+    "for step in range(1, 6):",
+    "    g = 2 * (w - 3)        # slope of (w - 3) squared",
+    "    w = w - lr * g         # the SGD rule",
+    "    print(\"step\", step, \"w\", round(w, 4), \"loss\", round((w - 3) ** 2, 4))"
+   ],
+   "newLine": 6,
+   "answer": [
+    "step 1 w 0.6 loss 5.76",
+    "step 2 w 1.08 loss 3.6864",
+    "step 3 w 1.464 loss 2.3593",
+    "step 4 w 1.7712 loss 1.5099",
+    "step 5 w 2.017 loss 0.9664"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "w = 0.0                    # start",
+        "lr = 0.1                   # learning rate",
+        "for step in range(1, 6):",
+        "    g = 2 * (w - 3)        # slope of (w - 3) squared",
+        "    w = w - lr * g         # the SGD rule",
+        "    print(\"step\", step, \"w\", round(w, 4), \"loss\", round((w - 3) ** 2, 4))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "step 1 w 0.6 loss 5.76",
+        "step 2 w 1.08 loss 3.6864",
+        "step 3 w 1.464 loss 2.3593",
+        "step 4 w 1.7712 loss 1.5099",
+        "step 5 w 2.017 loss 0.9664"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "A ravine: why plain SGD struggles",
+   "text": "నిజమైన network లో loss ఒక గిన్నెలా కాకుండా ఒక సన్నని లోయ (ravine) లా ఉంటుంది: ఒక దిశలో ఏటవాలుగా, మరో దిశలో దాదాపు చదునుగా. ఇక్కడ loss = w1 squared + 10 x w2 squared, gradient = [2 x w1, 20 x w2]. lr 0.09 తో w2 ప్రతి అడుగుకీ గుర్తు మారుస్తుంది (1, -0.8, 0.64): అటూ ఇటూ ఊగుతుంది (zigzag). ఊగకూడదని lr ని 0.02 కి తగ్గిస్తే w2 బాగుంటుంది, కానీ w1 చాలా నెమ్మదిగా 5 నుంచి 4.8, 4.61 కి పాకుతుంది. ఒకే lr రెండు దిశలకూ సరిపోదు: ఇదే SGD సమస్య.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "c = np.array([1.0, 10.0])           # loss = w1^2 + 10 * w2^2",
+    "for lr in [0.09, 0.02]:",
+    "    w = np.array([5.0, 1.0])",
+    "    path = []",
+    "    for step in range(3):",
+    "        g = 2 * c * w                # gradient of each part",
+    "        w = w - lr * g",
+    "        path.append(f\"({w[0]:.2f}, {w[1]:.2f})\")",
+    "    print(\"lr\", lr, \" \".join(path))"
+   ],
+   "newLine": 7,
+   "answer": [
+    "lr 0.09 (4.10, -0.80) (3.36, 0.64) (2.76, -0.51)",
+    "lr 0.02 (4.80, 0.60) (4.61, 0.36) (4.42, 0.22)"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "c = np.array([1.0, 10.0])           # loss = w1^2 + 10 * w2^2",
+        "for lr in [0.09, 0.02]:",
+        "    w = np.array([5.0, 1.0])",
+        "    path = []",
+        "    for step in range(3):",
+        "        g = 2 * c * w                # gradient of each part",
+        "        w = w - lr * g",
+        "        path.append(f\"({w[0]:.2f}, {w[1]:.2f})\")",
+        "    print(\"lr\", lr, \" \".join(path))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "lr 0.09 (4.10, -0.80) (3.36, 0.64) (2.76, -0.51)",
+        "lr 0.02 (4.80, 0.60) (4.61, 0.36) (4.42, 0.22)"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Momentum: keep some of the last step",
+   "text": "జోరు (momentum) అంటే బంతి వేగాన్ని గుర్తుంచుకోవడం. వేగం (velocity) v = beta x v + g, తర్వాత w = w - lr x v. ఒకే దిశలో వచ్చే gradients కలిసి పెద్దవవుతాయి (w1 వేగంగా కదులుతుంది), అటూ ఇటూ మారేవి ఒకదాన్ని ఒకటి రద్దు చేస్తాయి (w2 ఊగడం తగ్గుతుంది). లైన్ వారీగా: v సున్నాతో మొదలు; beta = 0.8 అంటే పాత వేగంలో 80 శాతం ఉంచుతాం. ఒకే lr 0.02, ఒకే 30 అడుగులు: SGD loss 2.1588, momentum loss 0.0019. అదే అడుగుల్లో momentum చాలా కిందికి చేరింది.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "c = np.array([1.0, 10.0])",
+    "lr, beta = 0.02, 0.8",
+    "w_sgd = np.array([5.0, 1.0])",
+    "w_mom = np.array([5.0, 1.0])",
+    "v = np.zeros(2)                       # velocity starts at 0",
+    "for step in range(30):",
+    "    w_sgd = w_sgd - lr * 2 * c * w_sgd",
+    "    g = 2 * c * w_mom",
+    "    v = beta * v + g                  # keep 80 percent of the old velocity",
+    "    w_mom = w_mom - lr * v",
+    "print(\"SGD loss after 30 steps:\", round(float((c * w_sgd ** 2).sum()), 4))",
+    "print(\"momentum loss after 30 steps:\", round(float((c * w_mom ** 2).sum()), 4))"
+   ],
+   "newLine": 10,
+   "answer": [
+    "SGD loss after 30 steps: 2.1588",
+    "momentum loss after 30 steps: 0.0019"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "c = np.array([1.0, 10.0])",
+        "lr, beta = 0.02, 0.8",
+        "w_sgd = np.array([5.0, 1.0])",
+        "w_mom = np.array([5.0, 1.0])",
+        "v = np.zeros(2)                       # velocity starts at 0",
+        "for step in range(30):",
+        "    w_sgd = w_sgd - lr * 2 * c * w_sgd",
+        "    g = 2 * c * w_mom",
+        "    v = beta * v + g                  # keep 80 percent of the old velocity",
+        "    w_mom = w_mom - lr * v",
+        "print(\"SGD loss after 30 steps:\", round(float((c * w_sgd ** 2).sum()), 4))",
+        "print(\"momentum loss after 30 steps:\", round(float((c * w_mom ** 2).sum()), 4))"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "SGD loss after 30 steps: 2.1588",
+        "momentum loss after 30 steps: 0.0019"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Adam: a step size for every weight",
+   "text": "ప్రతి బరువుకీ దాని సొంత అడుగు పరిమాణం ఇచ్చే పద్ధతి Adam. m = gradients సగటు (momentum లాంటిది, b1 = 0.9), v = gradients వర్గాల సగటు (b2 = 0.999). ప్రారంభంలో m, v సున్నాకి దగ్గరగా ఉంటాయి, అందుకే బయాస్ సవరణ (bias correction): m_hat = m / (1 - b1 ** t), v_hat = v / (1 - b2 ** t). అడుగు = lr x m_hat / (sqrt(v_hat) + eps). ఇక్కడ ఒక బరువు gradient 0.001, మరొకటి 100: SGD అడుగులు 0.00001 మరియు 1.0 (లక్ష రెట్లు తేడా). Adam మొదటి అడుగు రెండింటికీ 0.01 = lr. అందుకే చిన్న gradients ఉన్న బరువులు కూడా నేర్చుకుంటాయి; UPI fraud, Telugu voice typing లాంటి models చాలావరకు Adam తోనే train అవుతాయి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "g = np.array([0.001, 100.0])          # two very different gradients",
+    "lr, b1, b2, eps = 0.01, 0.9, 0.999, 1e-8",
+    "m = np.zeros(2)",
+    "v = np.zeros(2)",
+    "t = 1                                  # the first step",
+    "m = b1 * m + (1 - b1) * g",
+    "v = b2 * v + (1 - b2) * g ** 2",
+    "m_hat = m / (1 - b1 ** t)",
+    "v_hat = v / (1 - b2 ** t)",
+    "step = lr * m_hat / (np.sqrt(v_hat) + eps)",
+    "print(\"SGD steps: \", \" \".join(f\"{s:.5f}\" for s in lr * g))",
+    "print(\"Adam steps:\", \" \".join(f\"{s:.5f}\" for s in step))"
+   ],
+   "newLine": 11,
+   "answer": [
+    "SGD steps:  0.00001 1.00000",
+    "Adam steps: 0.01000 0.01000"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "g = np.array([0.001, 100.0])          # two very different gradients",
+        "lr, b1, b2, eps = 0.01, 0.9, 0.999, 1e-8",
+        "m = np.zeros(2)",
+        "v = np.zeros(2)",
+        "t = 1                                  # the first step",
+        "m = b1 * m + (1 - b1) * g",
+        "v = b2 * v + (1 - b2) * g ** 2",
+        "m_hat = m / (1 - b1 ** t)",
+        "v_hat = v / (1 - b2 ** t)",
+        "step = lr * m_hat / (np.sqrt(v_hat) + eps)",
+        "print(\"SGD steps: \", \" \".join(f\"{s:.5f}\" for s in lr * g))",
+        "print(\"Adam steps:\", \" \".join(f\"{s:.5f}\" for s in step))"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "SGD steps:  0.00001 1.00000",
+        "Adam steps: 0.01000 0.01000"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Adam's first step on a big gradient",
+   "text": "ఇప్పుడు మీరు ఊహించండి. ఒక బరువు w = 2, దాని gradient 50, Adam lr = 0.1. SGD అయితే w = 2 - 0.1 x 50 = -3 కి ఎగిరిపోతుంది. Adam మొదటి అడుగు తర్వాత w ఎంత? కోడ్ చదివి, సంఖ్యలు చూడక ముందే ఊహించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "w, g = 2.0, 50.0",
+    "lr, b1, b2, eps = 0.1, 0.9, 0.999, 1e-8",
+    "m = (1 - b1) * g                 # m and v start at 0",
+    "v = (1 - b2) * g ** 2",
+    "m_hat = m / (1 - b1)",
+    "v_hat = v / (1 - b2)",
+    "w = w - lr * m_hat / (np.sqrt(v_hat) + eps)",
+    "print(\"w after one Adam step:\", round(float(w), 4))"
+   ],
+   "newLine": 8,
+   "answer": [
+    "w after one Adam step: 1.9"
+   ],
+   "guess": {
+    "question": "After one Adam step with lr = 0.1, where is w (it started at 2, gradient 50)?",
+    "options": [
+     "-3.0, like SGD",
+     "1.9",
+     "1.995",
+     "2.1"
+    ],
+    "answer": 1,
+    "explain": "On the first step m_hat = g and v_hat = g squared, so the step is lr x g / |g| = lr = 0.1, whatever the size of g. w moves from 2 to 1.9. Adam's step is set by lr, not by how big the gradient is."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "w, g = 2.0, 50.0",
+        "lr, b1, b2, eps = 0.1, 0.9, 0.999, 1e-8",
+        "m = (1 - b1) * g                 # m and v start at 0",
+        "v = (1 - b2) * g ** 2",
+        "m_hat = m / (1 - b1)",
+        "v_hat = v / (1 - b2)",
+        "w = w - lr * m_hat / (np.sqrt(v_hat) + eps)",
+        "print(\"w after one Adam step:\", round(float(w), 4))"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "w, g = 2.0, 50.0",
+        "lr, b1, b2, eps = 0.1, 0.9, 0.999, 1e-8",
+        "m = (1 - b1) * g                 # m and v start at 0",
+        "v = (1 - b2) * g ** 2",
+        "m_hat = m / (1 - b1)",
+        "v_hat = v / (1 - b2)",
+        "w = w - lr * m_hat / (np.sqrt(v_hat) + eps)",
+        "print(\"w after one Adam step:\", round(float(w), 4))"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "w after one Adam step: 1.9"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: no bias correction",
+   "text": "చాలామంది చేసే తప్పు: Adam రాసేటప్పుడు బయాస్ సవరణ (bias correction) వదిలేయడం. Ravi m / (sqrt(v) + eps) నేరుగా వాడాడు. మొదటి అడుగులో m = 0.1 x g, v = 0.001 x g squared, కాబట్టి m / sqrt(v) = 0.1 / 0.0316 = 3.16: అడుగు lr కంటే మూడు రెట్లు పెద్దది (ఇక్కడ 0.01 కి బదులు 0.0316). ఏ error message రాదు, మొదటి అడుగులు మాత్రం తప్పుగా ఉంటాయి. సరిదిద్దడం: m / (1 - b1 ** t) మరియు v / (1 - b2 ** t) తో భాగించి, t ని 1 నుంచి లెక్కించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "g, lr, b1, b2, eps = 100.0, 0.01, 0.9, 0.999, 1e-8",
+    "m = (1 - b1) * g",
+    "v = (1 - b2) * g ** 2",
+    "wrong = lr * m / (np.sqrt(v) + eps)                              # no correction",
+    "right = lr * (m / (1 - b1)) / (np.sqrt(v / (1 - b2)) + eps)     # t = 1",
+    "print(\"first step without correction:\", round(float(wrong), 4))",
+    "print(\"first step with correction:\", round(float(right), 4))"
+   ],
+   "newLine": 5,
+   "answer": [
+    "first step without correction: 0.0316",
+    "first step with correction: 0.01"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "g, lr, b1, b2, eps = 100.0, 0.01, 0.9, 0.999, 1e-8",
+        "m = (1 - b1) * g",
+        "v = (1 - b2) * g ** 2",
+        "wrong = lr * m / (np.sqrt(v) + eps)                              # no correction",
+        "right = lr * (m / (1 - b1)) / (np.sqrt(v / (1 - b2)) + eps)     # t = 1",
+        "print(\"first step without correction:\", round(float(wrong), 4))",
+        "print(\"first step with correction:\", round(float(right), 4))"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "first step without correction: 0.0316",
+        "first step with correction: 0.01"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "SGD, momentum and Adam in torch.optim",
+   "text": "ఇవే మూడు ఆప్టిమైజర్లు (optimisers): SGD (lr x g), momentum (వేగం v తో), Adam (m, v, బయాస్ సవరణతో ప్రతి బరువుకీ సొంత అడుగు). క్రింది numpy loop మూడింటినీ (w - 3) squared మీద 3 అడుగులు నడుపుతుంది. PyTorch లో ఇవి torch.optim.SGD(params, lr, momentum=0.9) మరియు torch.optim.Adam(params, lr): 5.4 లోని loop లో optimizer మాత్రమే మారుతుంది. ఆ lines comments గా ఉన్నాయి: PyTorch ఈ browser లో నడవదు, Google Colab లో ప్రయత్నించండి. అవి numpy లాగే చివరి w ని 1.464, 2.814, 0.2996 గా ఇస్తాయి: 3 అడుగుల్లో momentum అందరికంటే ముందుంది. చాలా బృందాలు Adam తో మొదలుపెడతాయి; పెద్ద image models లో momentum తో SGD కూడా వాడతారు.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def train(rule, steps=3, lr=0.1):",
+    "    w, v, m, s = 0.0, 0.0, 0.0, 0.0",
+    "    for t in range(1, steps + 1):",
+    "        g = 2 * (w - 3)",
+    "        if rule == \"sgd\":",
+    "            w -= lr * g",
+    "        elif rule == \"momentum\":",
+    "            v = 0.9 * v + g",
+    "            w -= lr * v",
+    "        else:",
+    "            m = 0.9 * m + 0.1 * g",
+    "            s = 0.999 * s + 0.001 * g * g",
+    "            w -= lr * (m / (1 - 0.9 ** t)) / (np.sqrt(s / (1 - 0.999 ** t)) + 1e-8)",
+    "    return w",
+    "",
+    "print(\"sgd\", round(train(\"sgd\"), 4), \"momentum\", round(train(\"momentum\"), 4), \"adam\", round(float(train(\"adam\")), 4))",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import torch",
+    "# last = []",
+    "# for name in [\"sgd\", \"momentum\", \"adam\"]:",
+    "#     w = torch.tensor([0.0], requires_grad=True)",
+    "#     if name == \"adam\":",
+    "#         opt = torch.optim.Adam([w], lr=0.1)",
+    "#     else:",
+    "#         opt = torch.optim.SGD([w], lr=0.1, momentum=0.9 if name == \"momentum\" else 0.0)",
+    "#     for step in range(3):",
+    "#         opt.zero_grad()",
+    "#         loss = ((w - 3) ** 2).sum()",
+    "#         loss.backward()",
+    "#         opt.step()",
+    "#     last.append(round(w.item(), 4))",
+    "# print(last)                     # [1.464, 2.814, 0.2996]"
+   ],
+   "newLine": 12,
+   "answer": [
+    "sgd 1.464 momentum 2.814 adam 0.2996"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def train(rule, steps=3, lr=0.1):",
+        "    w, v, m, s = 0.0, 0.0, 0.0, 0.0",
+        "    for t in range(1, steps + 1):",
+        "        g = 2 * (w - 3)",
+        "        if rule == \"sgd\":",
+        "            w -= lr * g",
+        "        elif rule == \"momentum\":",
+        "            v = 0.9 * v + g",
+        "            w -= lr * v",
+        "        else:",
+        "            m = 0.9 * m + 0.1 * g",
+        "            s = 0.999 * s + 0.001 * g * g",
+        "            w -= lr * (m / (1 - 0.9 ** t)) / (np.sqrt(s / (1 - 0.999 ** t)) + 1e-8)",
+        "    return w",
+        "",
+        "print(\"sgd\", round(train(\"sgd\"), 4), \"momentum\", round(train(\"momentum\"), 4), \"adam\", round(float(train(\"adam\")), 4))",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import torch",
+        "# last = []",
+        "# for name in [\"sgd\", \"momentum\", \"adam\"]:",
+        "#     w = torch.tensor([0.0], requires_grad=True)",
+        "#     if name == \"adam\":",
+        "#         opt = torch.optim.Adam([w], lr=0.1)",
+        "#     else:",
+        "#         opt = torch.optim.SGD([w], lr=0.1, momentum=0.9 if name == \"momentum\" else 0.0)",
+        "#     for step in range(3):",
+        "#         opt.zero_grad()",
+        "#         loss = ((w - 3) ** 2).sum()",
+        "#         loss.backward()",
+        "#         opt.step()",
+        "#     last.append(round(w.item(), 4))",
+        "# print(last)                     # [1.464, 2.814, 0.2996]"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "sgd 1.464 momentum 2.814 adam 0.2996"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "SGD: w = w - lr x g. One learning rate for every weight; in a ravine it zigzags or crawls.",
+  "Momentum: v = beta x v + g, then w = w - lr x v. Steady directions speed up, zigzags cancel (beta is often 0.9).",
+  "Adam: m = average of g (b1 = 0.9), v = average of g squared (b2 = 0.999), bias correction, step = lr x m_hat / (sqrt(v_hat) + eps).",
+  "Adam's first step is about lr for every weight, whatever the size of its gradient.",
+  "In PyTorch only the optimiser line changes: torch.optim.SGD(params, lr, momentum=0.9) or torch.optim.Adam(params, lr)."
+ ],
+ "recap": [
+  "An optimiser is the rule for the step: SGD uses the gradient, momentum adds a velocity, Adam scales each weight's step by its own gradient history.",
+  "Write the update rules by hand once, with the bias correction counted from t = 1, and compare their losses after the same number of steps.",
+  "Adam is the usual first choice; SGD with momentum is still used for many image models. Try both in Google Colab with torch.optim."
+ ]
+}

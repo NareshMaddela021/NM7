@@ -1,0 +1,101 @@
+{
+ "lesson": "dl-8-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "Penalty: lam * np.sum(w ** 2), added to the data loss.",
+   "Gradient: dw + 2 * lam * w; the update pulls every weight towards 0.",
+   "Do not decay the bias; decay the weight matrices.",
+   "lam too small does nothing; lam too big underfits. Choose it on validation rows.",
+   "PyTorch's weight_decay=wd adds wd * w to the gradient: wd is 2 * lam in our formula."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\ntheta = np.array([0.8, -1.5, 2.0])\nreg = 0.02 * (theta ** 2).sum()\n",
+    "note": "The L2 penalty for lam = 0.02: the sum of the squared weights times lam."
+   },
+   {
+    "code": "g = np.array([0.1, 0.0, -0.3])\ng_total = g + 2 * 0.02 * theta\n",
+    "note": "The decay term 2 * lam * w is added to the data gradient before the update."
+   },
+   {
+    "code": "for lam in [0.0, 0.01, 0.1, 1.0]:\n    pass  # train with lam, keep the lowest validation loss\n",
+    "note": "Try a few values on a log scale and choose by validation."
+   },
+   {
+    "code": "# PyTorch, to read (try it in Google Colab)\n# opt = torch.optim.SGD(model.parameters(), lr=0.1, weight_decay=1e-4)\n# opt = torch.optim.AdamW(model.parameters(), lr=1e-3, weight_decay=0.01)\n",
+    "note": "The optimiser applies the decay; AdamW is Adam (7.1) with the decay applied straight to the weights."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "A very big lam: the weights go to 0 and the model underfits.",
+    "fix": "Try lam on a log scale and keep the one with the lowest validation loss."
+   },
+   {
+    "mistake": "Writing dw + lam * w and calling it lam: the pull is half of what the penalty says.",
+    "fix": "The derivative of lam * w ** 2 is 2 * lam * w."
+   },
+   {
+    "mistake": "Choosing lam with the training loss: lam = 0 always wins there.",
+    "fix": "The penalty always raises the training loss a little; judge lam on validation rows."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "w = [2, -1] and lam = 0.1. What is the L2 penalty?",
+   "options": [
+    "0.1",
+    "0.5",
+    "0.3",
+    "5"
+   ],
+   "answer": 1,
+   "explain": "Sum of squares 4 + 1 = 5, times lam 0.1 gives 0.5."
+  },
+  {
+   "q": "With lr = 0.1 and lam = 0.5 and no data gradient, what is a weight multiplied by each step?",
+   "options": [
+    "0.95",
+    "0.5",
+    "0.9",
+    "1.1"
+   ],
+   "answer": 2,
+   "explain": "w -= lr * 2 * lam * w multiplies w by 1 - 2 * 0.1 * 0.5 = 0.9."
+  },
+  {
+   "q": "Weight decay with a very big lam usually gives what?",
+   "options": [
+    "Overfitting",
+    "Underfitting: both losses high",
+    "Exactly zero training loss",
+    "Faster overfitting"
+   ],
+   "answer": 1,
+   "explain": "The penalty outweighs the data and pushes the weights near 0, so the model cannot even fit the training rows."
+  },
+  {
+   "q": "torch.optim.SGD(params, lr=0.1, weight_decay=0.02) adds what to each gradient?",
+   "options": [
+    "0.02 * w",
+    "0.04 * w",
+    "0.01 * w",
+    "0.02 * w ** 2"
+   ],
+   "answer": 0,
+   "explain": "PyTorch adds weight_decay * w to the gradient: 0.02 * w. In our formula that is 2 * lam * w with lam = 0.01."
+  },
+  {
+   "q": "In the video's PyTorch run on the digits, what did weight decay do to the test loss?",
+   "options": [
+    "0.350 to 0.403",
+    "0.403 to 0.350",
+    "88.4 to 89.2",
+    "No change"
+   ],
+   "answer": 1,
+   "explain": "The test loss went down from 0.403 without weight decay to 0.350 with it."
+  }
+ ]
+}

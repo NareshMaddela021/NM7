@@ -1,0 +1,927 @@
+{
+ "lesson": "dl-5-1",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Three boxes of numbers: one number (0-D), a row of power readings (1-D), a table of flats (2-D), and a stack of 8 x 8 digit pictures (4-D batch)."
+  },
+  "example": "A farmer's leaf photo is a tensor of shape (3, height, width): three colour layers of pixel numbers. A batch of 32 such photos is (32, 3, height, width).",
+  "name": "Tensor",
+  "definition": "PyTorch's array: numbers with a shape, a dtype (like float32) and a device (cpu or GPU); it works like a numpy array.",
+  "usedIn": "Every PyTorch model: crop photo apps, Telugu voice typing, review sorting on shopping sites and demand forecasts all pass tensors from layer to layer."
+ },
+ "questions": [
+  {
+   "id": "dl-5-1-q1",
+   "display": "5.1.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Rows are examples",
+   "prompt": "The first line is n d; then n lines of d numbers: a batch of n examples (rows) with d features each (columns).\nRead it into a numpy array X and print four lines: examples <n>, features <d>, size <n times d> (X.size), and first feature: followed by column 0 of every example, each number printed with :g (like 660 or 36.2), separated by spaces.",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "3 4\n660 1 3 36.2\n650 1 7 49.1\n1530 3 12 97.5\n",
+     "out": "examples 3\nfeatures 4\nsize 12\nfirst feature: 660 650 1530"
+    },
+    {
+     "in": "3 3\n7 7 17\n8 12 17\n14 17 16\n",
+     "out": "examples 3\nfeatures 3\nsize 9\nfirst feature: 7 8 14"
+    },
+    {
+     "in": "4 4\n12 8 12 0\n3 0 17 8\n1 15 5 11\n19 9 11 14\n",
+     "out": "examples 4\nfeatures 4\nsize 16\nfirst feature: 12 3 1 19"
+    },
+    {
+     "in": "3 2\n14 5\n15 0\n1 3\n",
+     "out": "examples 3\nfeatures 2\nsize 6\nfirst feature: 14 15 1"
+    },
+    {
+     "in": "6 2\n5 17\n14 0\n13 13\n6 11\n3 15\n17 5\n",
+     "out": "examples 6\nfeatures 2\nsize 12\nfirst feature: 5 14 13 6 3 17"
+    },
+    {
+     "in": "6 4\n14 15 3 16\n14 20 0 13\n17 1 15 16\n20 17 3 16\n9 17 14 0\n10 13 16 2\n",
+     "out": "examples 6\nfeatures 4\nsize 24\nfirst feature: 14 14 17 20 9 10"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Rows are examples and columns are features, so the shape (3, 4) gives 3 examples, 4 features and 12 numbers in all. Column 0 is X[:, 0]."
+    },
+    {
+     "test": 1,
+     "why": "Rows are examples and columns are features, so the shape (3, 3) gives 3 examples, 3 features and 9 numbers in all. Column 0 is X[:, 0]."
+    },
+    {
+     "test": 2,
+     "why": "Rows are examples and columns are features, so the shape (4, 4) gives 4 examples, 4 features and 16 numbers in all. Column 0 is X[:, 0]."
+    }
+   ],
+   "hints": {
+    "idea": "A 2-D array's shape is (rows, columns): rows are examples, columns are features.",
+    "approach": "X.shape[0], X.shape[1] and X.size; X[:, 0] is the first column (every row, column 0).",
+    "outline": "Read n, d and the rows; X = np.array(rows); print the three numbers; print X[:, 0] joined with spaces."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n and d from the first line.",
+     "Read n lines of numbers into X with np.array.",
+     "Print X.shape[0], X.shape[1] and X.size with their words.",
+     "Print X[:, 0], each with :g."
+    ],
+    "why": "Every PyTorch model expects a batch shaped (examples, features). Reading the shape first catches most bugs before training. Time O(n d)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn, d = map(int, input().split())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\n\nprint(\"examples\", X.shape[0])\nprint(\"features\", X.shape[1])\nprint(\"size\", X.size)\nprint(\"first feature:\", \" \".join(f\"{v:g}\" for v in X[:, 0]))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn, d = map(int, input().split())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\n\n# print examples, features, size and the first feature (column 0) of every example\nprint(\"examples\", 0)\n"
+   },
+   "mistake": {
+    "text": "Printing X[0] (the first example) for the first feature.",
+    "why": "X[0] is row 0, one example. The first feature of every example is column 0: X[:, 0]."
+   }
+  },
+  {
+   "id": "dl-5-1-q2",
+   "display": "5.1.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Pixels into a picture",
+   "prompt": "The first line is h w; the second line has h times w pixel values (0 to 16), read row by row from the top left, like one row of digits.csv.\nReshape them into an h by w picture. Print the picture, one row per line, the values separated by spaces. Then print darkest row <r>: the index of the row with the biggest sum of ink (the tests have no ties).",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "4 4\n8 16 8 4 8 16 0 0 12 4 8 4 0 16 8 0\n",
+     "out": "8 16 8 4\n8 16 0 0\n12 4 8 4\n0 16 8 0\ndarkest row 0"
+    },
+    {
+     "in": "4 5\n12 0 12 12 0 12 4 12 0 8 8 8 16 0 8 12 8 12 4 12\n",
+     "out": "12 0 12 12 0\n12 4 12 0 8\n8 8 16 0 8\n12 8 12 4 12\ndarkest row 3"
+    },
+    {
+     "in": "5 3\n12 16 16 0 8 12 12 0 8 8 8 12 16 16 0\n",
+     "out": "12 16 16\n0 8 12\n12 0 8\n8 8 12\n16 16 0\ndarkest row 0"
+    },
+    {
+     "in": "5 3\n8 0 0 0 16 8 0 16 4 12 16 4 8 0 0\n",
+     "out": "8 0 0\n0 16 8\n0 16 4\n12 16 4\n8 0 0\ndarkest row 3"
+    },
+    {
+     "in": "3 2\n0 16 0 0 0 0\n",
+     "out": "0 16\n0 0\n0 0\ndarkest row 0"
+    },
+    {
+     "in": "6 4\n0 0 0 0 0 4 12 16 0 0 0 16 16 12 16 8 12 4 0 0 12 8 16 4\n",
+     "out": "0 0 0 0\n0 4 12 16\n0 0 0 16\n16 12 16 8\n12 4 0 0\n12 8 16 4\ndarkest row 3"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "reshape(4, 4) cuts the 16 pixels into rows of 4, in order. The row with the biggest sum has the most ink: darkest row 0."
+    },
+    {
+     "test": 1,
+     "why": "reshape(4, 5) cuts the 20 pixels into rows of 5, in order. The row with the biggest sum has the most ink: darkest row 3."
+    },
+    {
+     "test": 2,
+     "why": "reshape(5, 3) cuts the 15 pixels into rows of 3, in order. The row with the biggest sum has the most ink: darkest row 0."
+    }
+   ],
+   "hints": {
+    "idea": "reshape(h, w) cuts the flat list into h rows of w, in order. No number moves.",
+    "approach": "pic = pixels.reshape(h, w); pic.sum(axis=1) has one sum per row; np.argmax gives the biggest one's index.",
+    "outline": "pixels = np.array(...); pic = pixels.reshape(h, w); print each row; print darkest row np.argmax(pic.sum(axis=1))."
+   },
+   "tutorial": {
+    "steps": [
+     "Read h, w and the pixel line into a numpy array.",
+     "pic = pixels.reshape(h, w).",
+     "Print each row of pic joined with spaces.",
+     "Sum each row with axis=1 and print the index of the biggest with np.argmax."
+    ],
+    "why": "A digit picture is stored as one row of 64 numbers in the CSV, but a CNN needs it as 8 x 8. reshape gives that view without changing any pixel. Time O(h w)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nh, w = map(int, input().split())\npixels = np.array([int(v) for v in input().split()])\npic = pixels.reshape(h, w)\nfor row in pic:\n    print(\" \".join(str(int(v)) for v in row))\nprint(\"darkest row\", int(np.argmax(pic.sum(axis=1))))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nh, w = map(int, input().split())\npixels = np.array([int(v) for v in input().split()])\n# reshape the pixels into h rows of w, print each row, then the row with the most ink\nprint(\" \".join(str(int(v)) for v in pixels))\n"
+   },
+   "mistake": {
+    "text": "reshape(w, h) instead of reshape(h, w).",
+    "why": "The first number is the number of rows. With h != w the picture comes out with the wrong rows."
+   }
+  },
+  {
+   "id": "dl-5-1-q3",
+   "display": "5.1.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Scale pixels to float32",
+   "prompt": "One line of whole-number pixel values (0 to 16).\nMake them an int64 array (dtype=np.int64), then scale to 0 to 1 by dividing by 16 and convert to float32. Print int64 bytes <b1> and float32 bytes <b2> (the arrays' nbytes), then the scaled values on one line, each with exactly 4 decimals, separated by spaces.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "0 8 16 4 12\n",
+     "out": "int64 bytes 40\nfloat32 bytes 20\n0.0000 0.5000 1.0000 0.2500 0.7500"
+    },
+    {
+     "in": "1 14 5 1 0\n",
+     "out": "int64 bytes 40\nfloat32 bytes 20\n0.0625 0.8750 0.3125 0.0625 0.0000"
+    },
+    {
+     "in": "15 10 1 1 13\n",
+     "out": "int64 bytes 40\nfloat32 bytes 20\n0.9375 0.6250 0.0625 0.0625 0.8125"
+    },
+    {
+     "in": "10 6 10 15 3 13 15 1\n",
+     "out": "int64 bytes 64\nfloat32 bytes 32\n0.6250 0.3750 0.6250 0.9375 0.1875 0.8125 0.9375 0.0625"
+    },
+    {
+     "in": "1 6 0 14 12\n",
+     "out": "int64 bytes 40\nfloat32 bytes 20\n0.0625 0.3750 0.0000 0.8750 0.7500"
+    },
+    {
+     "in": "16 5 5 15 15 2 13 9\n",
+     "out": "int64 bytes 64\nfloat32 bytes 32\n1.0000 0.3125 0.3125 0.9375 0.9375 0.1250 0.8125 0.5625"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "5 pixels take 8 bytes each as int64 (40) and 4 each as float32 (20). Each value is pixel / 16: 0.0000 0.5000 1.0000 0.2500 0.7500."
+    },
+    {
+     "test": 1,
+     "why": "5 pixels take 8 bytes each as int64 (40) and 4 each as float32 (20). Each value is pixel / 16: 0.0625 0.8750 0.3125 0.0625 0.0000."
+    },
+    {
+     "test": 2,
+     "why": "5 pixels take 8 bytes each as int64 (40) and 4 each as float32 (20). Each value is pixel / 16: 0.9375 0.6250 0.0625 0.0625 0.8125."
+    }
+   ],
+   "hints": {
+    "idea": "Every int64 takes 8 bytes and every float32 takes 4. nbytes is the size of the whole array.",
+    "approach": "X = np.array(vals, dtype=np.int64); X32 = (X / 16).astype(np.float32).",
+    "outline": "X; X32; print X.nbytes; print X32.nbytes; print the values with :.4f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the line into a list of ints.",
+     "X = np.array(vals, dtype=np.int64).",
+     "X32 = (X / 16).astype(np.float32).",
+     "Print both nbytes, then the values with 4 decimals."
+    ],
+    "why": "PyTorch layers keep float32 weights, so data must be float32 too; it also takes half the memory of float64, which matters for millions of pixels. Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nvals = [int(v) for v in input().split()]\nX = np.array(vals, dtype=np.int64)\nX32 = (X / 16).astype(np.float32)\nprint(\"int64 bytes\", X.nbytes)\nprint(\"float32 bytes\", X32.nbytes)\nprint(\" \".join(f\"{v:.4f}\" for v in X32))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nvals = [int(v) for v in input().split()]\nX = np.array(vals, dtype=np.int64)\n# scale to 0 to 1 by dividing by 16, make it float32, print both byte counts and the values\nprint(\"int64 bytes\", X.nbytes)\n"
+   },
+   "mistake": {
+    "text": "Converting to float32 before dividing: X.astype(np.float32) / 16 is fine, but X / 16 alone is float64.",
+    "why": "Division gives float64. Call astype(np.float32) on the result you keep."
+   }
+  },
+  {
+   "id": "dl-5-1-q4",
+   "display": "5.1.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Add a bias to every row",
+   "prompt": "The first line is n d; then n lines of d numbers (a batch X); then one line of d numbers, a bias b.\nAdd b to every row of X with broadcasting (no loop over rows needed). Print the result, one row per line, each number with exactly 2 decimals, separated by spaces.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "2 3\n1 2 3\n4 5 6\n0.5 -1 10\n",
+     "out": "1.50 1.00 13.00\n4.50 4.00 16.00"
+    },
+    {
+     "in": "2 2\n-3 1\n6 -1\n3 -0.5\n",
+     "out": "0.00 0.50\n9.00 -1.50"
+    },
+    {
+     "in": "4 3\n7 5 5\n4 2 5\n-5 -5 -2\n-4 7 9\n2.5 -1.5 -3.5\n",
+     "out": "9.50 3.50 1.50\n6.50 0.50 1.50\n-2.50 -6.50 -5.50\n-1.50 5.50 5.50"
+    },
+    {
+     "in": "4 4\n-2 -3 9 6\n7 -1 8 0\n7 5 -2 -2\n1 -4 1 5\n1.5 0.5 -4 0.5\n",
+     "out": "-0.50 -2.50 5.00 6.50\n8.50 -0.50 4.00 0.50\n8.50 5.50 -6.00 -1.50\n2.50 -3.50 -3.00 5.50"
+    },
+    {
+     "in": "3 2\n-2 -1\n-3 0\n6 -4\n-2.5 3.5\n",
+     "out": "-4.50 2.50\n-5.50 3.50\n3.50 -0.50"
+    },
+    {
+     "in": "4 2\n2 -2\n4 -3\n6 -4\n8 -2\n0 2.5\n",
+     "out": "2.00 0.50\n4.00 -0.50\n6.00 -1.50\n8.00 0.50"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "b has one number per column, so X + b adds b to every row: the first row becomes 1.50 1.00 13.00."
+    },
+    {
+     "test": 1,
+     "why": "b has one number per column, so X + b adds b to every row: the first row becomes 0.00 0.50."
+    },
+    {
+     "test": 2,
+     "why": "b has one number per column, so X + b adds b to every row: the first row becomes 9.50 3.50 1.50."
+    }
+   ],
+   "hints": {
+    "idea": "X has shape (n, d) and b (d,). From the right, d matches d, so b is added to every row.",
+    "approach": "out = X + b. This is exactly the + b of a layer.",
+    "outline": "Read X and b; out = X + b; print each row with :.2f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n, d and the n rows into X.",
+     "Read b as a numpy array.",
+     "out = X + b.",
+     "Print every row of out with 2 decimals."
+    ],
+    "why": "Every layer adds its bias this way: X @ W gives (n, out) and + b adds the same out numbers to each example. Time O(n d)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn, d = map(int, input().split())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\nb = np.array([float(v) for v in input().split()])\nout = X + b\nfor row in out:\n    print(\" \".join(f\"{v:.2f}\" for v in row))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn, d = map(int, input().split())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\nb = np.array([float(v) for v in input().split()])\n# add b to every row of X (broadcasting) and print the rows\nfor row in X:\n    print(\" \".join(f\"{v:.2f}\" for v in row))\n"
+   },
+   "mistake": {
+    "text": "Writing a loop that adds b[i] to row i.",
+    "why": "b has one number per column, not per row. X + b adds the whole b to every row."
+   }
+  },
+  {
+   "id": "dl-5-1-q5",
+   "display": "5.1.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Can these shapes be added?",
+   "prompt": "The first line is k; then k lines, each two shapes separated by |, like 3 1 | 4 (a (3, 1) array and a (4,) array).\nFor each line, print the shape of array A + array B as numbers separated by spaces (like 3 4), or error if numpy cannot broadcast them. Hint: build arrays of zeros with those shapes and try.",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "4\n3 1 | 4\n2 3 | 3\n4 3 | 4\n2 1 3 | 5 1\n",
+     "out": "3 4\n2 3\nerror\n2 5 3"
+    },
+    {
+     "in": "6\n3 | 4\n1 1 3 | 3 2\n3 3 | 3 1 3\n2 2 | 3 2 3\n2 4 3 | 3 1 1\n3 3 4 | 2 4 1\n",
+     "out": "error\nerror\n3 3 3\nerror\nerror\nerror"
+    },
+    {
+     "in": "6\n3 3 | 3\n5 1 5 | 1\n1 5 3 | 1 2\n3 5 1 | 5 4 1\n5 | 3 2\n4 | 1 1\n",
+     "out": "3 3\n5 1 5\nerror\nerror\nerror\n1 4"
+    },
+    {
+     "in": "4\n5 4 | 1\n1 5 | 5\n4 2 | 3\n5 | 3 5\n",
+     "out": "5 4\n1 5\nerror\n3 5"
+    },
+    {
+     "in": "6\n1 1 | 1 1 1\n1 2 5 | 5\n3 | 1\n4 5 | 5\n2 | 2 4 1\n2 | 2 5 1\n",
+     "out": "1 1 1\n1 2 5\n3\n4 5\n2 4 2\n2 5 2"
+    },
+    {
+     "in": "4\n3 3 1 | 1 1 1\n4 1 3 | 1\n1 3 3 | 3\n1 5 | 4 4 1\n",
+     "out": "3 3 1\n4 1 3\n1 3 3\n4 4 5"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "3 1 | 4: 3 4; 2 3 | 3: 2 3; 4 3 | 4: error; 2 1 3 | 5 1: 2 5 3. From the right each pair must be equal or one of them 1."
+    },
+    {
+     "test": 1,
+     "why": "3 | 4: error; 1 1 3 | 3 2: error; 3 3 | 3 1 3: 3 3 3; 2 2 | 3 2 3: error; 2 4 3 | 3 1 1: error; 3 3 4 | 2 4 1: error. From the right each pair must be equal or one of them 1."
+    },
+    {
+     "test": 2,
+     "why": "3 3 | 3: 3 3; 5 1 5 | 1: 5 1 5; 1 5 3 | 1 2: error; 3 5 1 | 5 4 1: error; 5 | 3 2: error; 4 | 1 1: 1 4. From the right each pair must be equal or one of them 1."
+    }
+   ],
+   "hints": {
+    "idea": "Broadcasting compares shapes from the right: equal sizes fit, a 1 stretches, a missing axis counts as 1.",
+    "approach": "np.zeros(a) + np.zeros(b) raises ValueError when the shapes do not fit. Use try and except ValueError.",
+    "outline": "For each line: split at |, make two tuples, try the sum and print its shape, except ValueError: print error."
+   },
+   "tutorial": {
+    "steps": [
+     "Read k.",
+     "Split each line at | and turn both sides into tuples of ints.",
+     "Try (np.zeros(a) + np.zeros(b)).shape.",
+     "Print it joined with spaces, or error on ValueError."
+    ],
+    "why": "Shape errors are the most common bug in deep learning code. Knowing the broadcast rule lets you predict them before you run, and the same rule holds for PyTorch tensors. Time O(size of the arrays)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nk = int(input())\nfor _ in range(k):\n    left, right = input().split(\"|\")\n    a = tuple(int(v) for v in left.split())\n    b = tuple(int(v) for v in right.split())\n    try:\n        shape = (np.zeros(a) + np.zeros(b)).shape\n        print(\" \".join(str(s) for s in shape))\n    except ValueError:\n        print(\"error\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nk = int(input())\nfor _ in range(k):\n    left, right = input().split(\"|\")\n    a = tuple(int(v) for v in left.split())\n    b = tuple(int(v) for v in right.split())\n    # print the shape of an array of shape a plus one of shape b, or error\n    print(\" \".join(str(s) for s in a))\n"
+   },
+   "mistake": {
+    "text": "Comparing shapes from the left: (2, 3) and (3,) look wrong but they fit.",
+    "why": "Line the shapes up on the right: 3 meets 3, and the 2 has nothing to meet, so the result is (2, 3)."
+   }
+  },
+  {
+   "id": "dl-5-1-q6",
+   "display": "5.1.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Scale every column",
+   "prompt": "The first line is n d; then n lines of d numbers (n examples, d features). No column has all values equal.\nScale each column: subtract the column's mean and divide by the column's standard deviation (np.std, which divides by n). Print mean and then the d means, std and then the d stds, then the n scaled rows; every number with exactly 2 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "3 2\n660 3\n1530 12\n1870 5\n",
+     "out": "mean 1353.33 6.67\nstd 509.53 3.86\n-1.36 -0.95\n0.35 1.38\n1.01 -0.43"
+    },
+    {
+     "in": "5 3\n2 12 16\n19 26 29\n27 19 18\n25 6 27\n4 3 6\n",
+     "out": "mean 15.40 13.20 19.20\nstd 10.48 8.42 8.28\n-1.28 -0.14 -0.39\n0.34 1.52 1.18\n1.11 0.69 -0.14\n0.92 -0.85 0.94\n-1.09 -1.21 -1.59"
+    },
+    {
+     "in": "3 2\n25 15\n8 26\n15 10\n",
+     "out": "mean 16.00 17.00\nstd 6.98 6.68\n1.29 -0.30\n-1.15 1.35\n-0.14 -1.05"
+    },
+    {
+     "in": "4 2\n12 12\n8 15\n26 21\n7 20\n",
+     "out": "mean 13.25 17.00\nstd 7.60 3.67\n-0.16 -1.36\n-0.69 -0.54\n1.68 1.09\n-0.82 0.82"
+    },
+    {
+     "in": "3 3\n19 27 27\n9 13 27\n9 0 28\n",
+     "out": "mean 12.33 13.33 27.33\nstd 4.71 11.03 0.47\n1.41 1.24 -0.71\n-0.71 -0.03 -0.71\n-0.71 -1.21 1.41"
+    },
+    {
+     "in": "4 3\n1 19 3\n9 18 12\n2 15 24\n13 2 3\n",
+     "out": "mean 6.25 13.50 10.50\nstd 4.97 6.80 8.62\n-1.06 0.81 -0.87\n0.55 0.66 0.17\n-0.86 0.22 1.57\n1.36 -1.69 -0.87"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "X.mean(axis=0) and X.std(axis=0) have one number per column; (X - mean) / std broadcasts them over every row. mean 1353.33 6.67; std 509.53 3.86; first row -1.36 -0.95."
+    },
+    {
+     "test": 1,
+     "why": "X.mean(axis=0) and X.std(axis=0) have one number per column; (X - mean) / std broadcasts them over every row. mean 15.40 13.20 19.20; std 10.48 8.42 8.28; first row -1.28 -0.14 -0.39."
+    },
+    {
+     "test": 2,
+     "why": "X.mean(axis=0) and X.std(axis=0) have one number per column; (X - mean) / std broadcasts them over every row. mean 16.00 17.00; std 6.98 6.68; first row 1.29 -0.30."
+    }
+   ],
+   "hints": {
+    "idea": "axis=0 goes down the rows: X.mean(axis=0) has one number per column.",
+    "approach": "(X - mean) / std broadcasts the (d,) means and stds over every row of the (n, d) table.",
+    "outline": "mean = X.mean(axis=0); std = X.std(axis=0); Z = (X - mean) / std; print mean, std, then Z's rows."
+   },
+   "tutorial": {
+    "steps": [
+     "Read X.",
+     "mean = X.mean(axis=0) and std = X.std(axis=0).",
+     "Z = (X - mean) / std.",
+     "Print the means, the stds and every row of Z with 2 decimals."
+    ],
+    "why": "Networks train much better when every input feature is on the same scale: area in thousands and bedrooms in ones would otherwise pull the weights very differently. Broadcasting does it for the whole batch at once. Time O(n d)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn, d = map(int, input().split())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\nmean = X.mean(axis=0)\nstd = X.std(axis=0)\nZ = (X - mean) / std\nprint(\"mean\", \" \".join(f\"{v:.2f}\" for v in mean))\nprint(\"std\", \" \".join(f\"{v:.2f}\" for v in std))\nfor row in Z:\n    print(\" \".join(f\"{v:.2f}\" for v in row))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn, d = map(int, input().split())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\n# work out each column's mean and std, then (X - mean) / std for every row\nprint(\"mean\", \" \".join(f\"{v:.2f}\" for v in X[0]))\n"
+   },
+   "mistake": {
+    "text": "Using axis=1 (per row) for the mean.",
+    "why": "A feature is a column. axis=0 averages down the rows and gives one mean per column."
+   }
+  },
+  {
+   "id": "dl-5-1-q7",
+   "display": "5.1.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "One pixel from a batch",
+   "prompt": "The first line is n h w; then n lines, each one picture's h times w pixels in a row; then q; then q lines i r c.\nReshape the pictures into a batch of shape (n, 1, h, w) (batch, channel, height, width). Print batch followed by the four sizes. Then for each query print the pixel of picture i, channel 0, row r, column c. Indexes may be negative (-1 is the last).",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "2 3 3\n6 9 13 6 9 3 9 13 7\n4 5 1 10 8 12 11 2 11\n3\n1 0 2\n0 2 1\n-1 -1 -1\n",
+     "out": "batch 2 1 3 3\n1\n13\n11"
+    },
+    {
+     "in": "3 3 2\n7 14 11 4 16 14\n11 0 5 0 4 11\n2 12 7 5 6 11\n2\n-2 -3 -1\n1 -1 0\n",
+     "out": "batch 3 1 3 2\n0\n4"
+    },
+    {
+     "in": "3 2 2\n9 13 1 11\n8 3 2 13\n16 12 1 0\n3\n1 1 1\n-2 -1 -2\n0 1 -2\n",
+     "out": "batch 3 1 2 2\n13\n2\n1"
+    },
+    {
+     "in": "2 3 3\n1 7 1 6 8 13 1 3 3\n7 5 15 2 14 0 1 5 6\n3\n1 -2 -2\n1 -3 2\n0 2 0\n",
+     "out": "batch 2 1 3 3\n14\n15\n1"
+    },
+    {
+     "in": "4 3 2\n2 8 8 1 16 13\n15 11 0 0 5 10\n10 1 13 6 8 15\n10 15 8 6 8 16\n4\n-1 -2 1\n0 0 1\n-3 1 -1\n0 -3 -2\n",
+     "out": "batch 4 1 3 2\n6\n8\n0\n2"
+    },
+    {
+     "in": "2 2 2\n14 15 1 5\n7 9 0 4\n4\n0 0 1\n0 0 -1\n-2 1 0\n-2 -2 1\n",
+     "out": "batch 2 1 2 2\n15\n15\n1\n15"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each input row is one picture; reshape(-1, 1, h, w) gives batch 2 1 3 3. batch[i, 0, r, c] is picture i, channel 0, row r, column c; -1 counts from the end. Answers: 1, 13, 11."
+    },
+    {
+     "test": 1,
+     "why": "Each input row is one picture; reshape(-1, 1, h, w) gives batch 3 1 3 2. batch[i, 0, r, c] is picture i, channel 0, row r, column c; -1 counts from the end. Answers: 0, 4."
+    },
+    {
+     "test": 2,
+     "why": "Each input row is one picture; reshape(-1, 1, h, w) gives batch 3 1 2 2. batch[i, 0, r, c] is picture i, channel 0, row r, column c; -1 counts from the end. Answers: 13, 2, 1."
+    }
+   ],
+   "hints": {
+    "idea": "The batch axis comes first, then the channel, then rows and columns.",
+    "approach": "batch = rows.reshape(-1, 1, h, w); batch[i, 0, r, c] reads one pixel; negative indexes count from the end.",
+    "outline": "Read the rows; batch = rows.reshape(-1, 1, h, w); print its shape; read q queries and print batch[i, 0, r, c]."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n, h, w and the n picture rows.",
+     "batch = rows.reshape(-1, 1, h, w).",
+     "Print batch and the shape.",
+     "For each query print int(batch[i, 0, r, c])."
+    ],
+    "why": "PyTorch's CNN layers want (batch, channels, height, width). Reading a single pixel back is a quick way to check you did not mix up the axes. Time O(n h w + q)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn, h, w = map(int, input().split())\nrows = np.array([[int(v) for v in input().split()] for _ in range(n)])\nbatch = rows.reshape(-1, 1, h, w)\nprint(\"batch\", \" \".join(str(s) for s in batch.shape))\nq = int(input())\nfor _ in range(q):\n    i, r, c = map(int, input().split())\n    print(int(batch[i, 0, r, c]))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn, h, w = map(int, input().split())\nrows = np.array([[int(v) for v in input().split()] for _ in range(n)])\n# reshape into (n, 1, h, w), print its shape, then answer each query i r c\nprint(\"batch\", n, h, w)\n"
+   },
+   "mistake": {
+    "text": "Reading batch[i, r, c] and forgetting the channel axis.",
+    "why": "The batch has four axes now. The channel index 0 comes second: batch[i, 0, r, c]."
+   }
+  },
+  {
+   "id": "dl-5-1-q8",
+   "display": "5.1.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "A discount table with broadcasting",
+   "prompt": "A shopping site's price list: the first line has n prices in rupees; the second line has m discount percents.\nMake a table with one row per discount and one column per price: price times (1 - percent / 100). Use broadcasting: turn the discounts into a column of shape (m, 1). Print each row as <percent> percent off: followed by the prices, each with exactly 2 decimals, the percent printed with :g.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "499 1299 250\n10 25\n",
+     "out": "10 percent off: 449.10 1169.10 225.00\n25 percent off: 374.25 974.25 187.50"
+    },
+    {
+     "in": "2499.5 399.5 249\n5 40\n",
+     "out": "5 percent off: 2374.53 379.52 236.55\n40 percent off: 1499.70 239.70 149.40"
+    },
+    {
+     "in": "499.5 199 249\n10 20 5\n",
+     "out": "10 percent off: 449.55 179.10 224.10\n20 percent off: 399.60 159.20 199.20\n5 percent off: 474.52 189.05 236.55"
+    },
+    {
+     "in": "99.5 99.5 2499.5 199.5 499.5\n50 20 12 40\n",
+     "out": "50 percent off: 49.75 49.75 1249.75 99.75 249.75\n20 percent off: 79.60 79.60 1999.60 159.60 399.60\n12 percent off: 87.56 87.56 2199.56 175.56 439.56\n40 percent off: 59.70 59.70 1499.70 119.70 299.70"
+    },
+    {
+     "in": "1299.5 1299.5 799.5\n50 10 15\n",
+     "out": "50 percent off: 649.75 649.75 399.75\n10 percent off: 1169.55 1169.55 719.55\n15 percent off: 1104.58 1104.58 679.57"
+    },
+    {
+     "in": "199 399 799 399.5\n15 5 20\n",
+     "out": "15 percent off: 169.15 339.15 679.15 339.57\n5 percent off: 189.05 379.05 759.05 379.52\n20 percent off: 159.20 319.20 639.20 319.60"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "off.reshape(-1, 1) is a column of shape (m, 1) and prices a row of shape (n,), so the table is (m, n): every price times (1 - percent / 100). 10 percent off: 449.10 1169.10 225.00."
+    },
+    {
+     "test": 1,
+     "why": "off.reshape(-1, 1) is a column of shape (m, 1) and prices a row of shape (n,), so the table is (m, n): every price times (1 - percent / 100). 5 percent off: 2374.53 379.52 236.55."
+    },
+    {
+     "test": 2,
+     "why": "off.reshape(-1, 1) is a column of shape (m, 1) and prices a row of shape (n,), so the table is (m, n): every price times (1 - percent / 100). 10 percent off: 449.55 179.10 224.10."
+    }
+   ],
+   "hints": {
+    "idea": "A (m, 1) column times a (n,) row broadcasts to an (m, n) table.",
+    "approach": "off = np.array(...).reshape(-1, 1); table = prices * (1 - off / 100).",
+    "outline": "prices; off as a column; table; for pct, row in zip(off[:, 0], table): print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read prices as a numpy array.",
+     "Read the discounts and reshape(-1, 1) them into a column.",
+     "table = prices * (1 - off / 100).",
+     "Print each row with its percent."
+    ],
+    "why": "The same trick builds every pair of things at once without loops: in attention (Chapter 13) every word meets every word this way. Time O(n m)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nprices = np.array([float(v) for v in input().split()])\noff = np.array([float(v) for v in input().split()]).reshape(-1, 1)\ntable = prices * (1 - off / 100)\nfor pct, row in zip(off[:, 0], table):\n    print(f\"{pct:g} percent off:\", \" \".join(f\"{v:.2f}\" for v in row))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nprices = np.array([float(v) for v in input().split()])\noff = np.array([float(v) for v in input().split()])\n# make off a column so every discount meets every price, then print one row per discount\nfor pct in off:\n    print(f\"{pct:g} percent off:\", \" \".join(f\"{v:.2f}\" for v in prices))\n"
+   },
+   "mistake": {
+    "text": "Multiplying prices (n,) by off (m,) directly.",
+    "why": "Two 1-D arrays of different lengths do not broadcast. Make one of them a column first."
+   }
+  },
+  {
+   "id": "dl-5-1-q9",
+   "display": "5.1.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Digits into a batch tensor",
+   "prompt": "digits.csv has 64 pixel columns p0 to p63 (0 to 16, row by row) and the digit. The input is one digit k.\nBuild X: the pixels divided by 16 as float32, reshaped into a batch of shape (n, 1, 8, 8). Print batch and the four sizes, then dtype float32 (print the array's dtype), then pictures of <k> <count>. Then print the mean picture of all the pictures of digit k (pixel by pixel): 8 lines of 8 numbers, each with exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,0,13,10,0,5,0,3,0,11,16,12,0,0,0,0,14,0,10,13,0,0,0,0,0,0,15,12,0,0,0,0,0,0,14,13,0,0,0,0,0,0,10,10,0,1,0,3,0,0,15,15,4,0,3,0,16,14,13,10,12,13,0,1\n3,0,13,10,15,13,2,0,0,15,15,0,0,11,14,0,0,11,15,0,0,16,13,3,0,0,12,10,10,15,11,0,0,0,0,0,0,11,16,0,0,0,0,0,0,10,16,0,0,0,0,0,16,11,0,0,0,0,16,15,11,2,0,0,9\n0,0,13,10,14,12,0,0,0,16,10,0,0,10,15,0,0,11,0,0,1,0,16,0,0,14,0,0,0,0,13,4,1,13,0,0,0,0,16,0,0,16,0,0,0,0,14,0,0,14,16,0,0,12,13,0,0,0,10,16,15,11,0,0,0\n0,0,0,0,15,13,1,0,0,0,0,16,14,16,0,0,0,0,12,2,16,11,0,0,0,12,0,0,13,13,0,0,0,13,11,10,15,15,16,0,0,0,0,0,12,15,0,0,2,0,0,0,12,16,0,0,0,1,0,0,16,10,0,0,4\n0,12,12,12,16,13,16,0,0,15,10,3,0,0,0,0,0,12,14,0,0,0,0,0,0,10,16,14,11,15,0,0,0,0,0,0,3,16,15,0,0,2,0,0,0,15,11,0,0,11,16,0,0,14,12,4,0,1,13,10,16,10,0,0,5\n0,0,16,13,11,10,0,4,0,13,13,0,0,10,15,0,0,5,0,0,0,16,12,0,0,0,0,14,14,10,0,0,0,0,0,0,0,10,16,0,0,0,0,0,3,15,15,0,0,12,11,0,0,11,11,0,0,0,10,14,16,14,0,0,3\n0,0,10,14,14,13,0,0,0,15,13,0,2,10,15,0,0,5,0,0,0,14,15,0,0,0,0,11,11,10,0,0,0,0,0,5,0,12,11,0,0,0,0,0,0,16,15,0,0,15,14,0,0,10,12,4,0,0,15,13,16,10,0,0,3\n0,14,11,14,16,14,11,0,0,0,0,0,0,14,12,0,0,5,0,0,16,15,0,0,0,0,0,0,11,16,0,0,0,0,1,13,10,0,0,0,0,0,0,14,12,0,0,0,0,0,16,16,0,3,0,0,0,0,12,10,0,0,0,0,7\n0,13,10,13,16,15,15,0,0,12,14,0,0,0,0,4,0,11,16,0,0,0,0,0,0,13,12,14,12,15,0,0,0,5,0,0,0,16,16,0,0,0,0,0,0,11,15,0,0,10,15,0,0,14,16,0,0,0,13,15,10,14,0,0,5\n0,0,15,10,14,14,0,0,0,12,12,3,0,0,0,0,0,10,15,0,0,0,0,5,0,14,14,16,13,11,0,3,0,15,10,0,0,10,10,0,0,13,16,0,0,15,14,0,0,15,15,0,0,12,14,0,0,0,13,14,15,11,0,3,6\n0,0,15,11,10,11,0,2,0,15,16,0,0,14,12,0,0,15,11,0,0,14,10,0,0,0,13,16,15,13,0,0,0,15,16,0,0,15,13,0,0,14,16,0,0,14,16,0,0,15,13,0,0,13,10,0,0,0,13,10,13,15,1,0,8\n0,0,13,16,12,12,5,0,0,14,13,0,0,15,16,0,0,12,0,0,2,0,16,0,0,10,0,0,0,0,11,0,0,13,0,0,0,0,15,0,0,10,0,0,0,0,12,0,0,13,10,0,0,13,10,0,0,0,11,13,12,13,0,0,0\n0,0,14,11,10,14,0,0,2,12,14,0,0,14,16,0,0,0,0,0,0,16,12,0,0,0,0,0,16,13,0,0,0,0,0,12,11,4,0,0,0,0,16,10,3,0,0,0,1,10,16,0,0,0,0,0,0,16,10,10,14,15,14,0,2\n0,12,14,12,16,13,16,0,0,0,0,0,0,11,11,0,0,2,0,0,13,16,0,0,0,0,0,0,14,15,0,0,0,0,0,13,14,0,3,0,0,0,0,15,14,0,0,1,0,0,16,10,0,0,0,0,0,0,11,11,0,0,0,0,7\n0,0,13,15,14,15,0,0,0,13,13,0,0,15,13,0,0,0,0,0,0,11,16,1,0,0,0,0,14,14,0,0,0,0,0,16,10,5,0,4,0,0,13,15,0,0,0,0,0,11,16,2,0,0,0,0,0,15,15,16,11,15,10,0,2\n0,0,13,16,11,13,0,0,0,16,11,0,0,0,0,0,0,16,16,0,0,0,0,0,0,11,15,14,11,15,0,0,0,13,13,0,0,15,16,0,0,13,10,0,4,15,14,0,0,13,16,0,0,10,12,0,0,0,11,14,16,16,5,0,6\n0,0,16,14,10,11,0,0,0,16,10,0,0,15,12,0,0,12,10,0,0,10,11,0,5,0,13,10,10,16,15,0,0,0,0,2,0,11,16,0,0,0,0,0,0,10,12,0,0,0,0,0,13,14,0,0,2,0,16,13,13,3,0,0,9\n0,0,0,0,10,16,0,0,0,0,0,10,16,15,0,0,0,0,15,3,12,13,0,0,0,14,0,0,13,14,0,0,0,13,13,15,12,14,11,0,0,0,0,0,11,16,0,0,4,0,0,0,16,11,0,0,0,0,0,0,15,16,0,0,4\n0,0,15,12,10,12,0,0,0,11,11,0,0,16,11,2,0,11,12,0,0,16,12,0,1,0,14,11,15,11,0,0,2,13,16,0,4,12,11,0,0,16,13,0,0,11,14,0,0,16,12,0,0,14,12,0,0,0,10,16,12,14,0,0,8\n1,0,3,10,11,0,1,0,0,0,12,13,10,0,0,0,0,16,0,11,14,0,0,5,0,3,0,13,14,0,0,0,0,0,0,10,15,0,0,1,0,0,0,14,11,0,0,0,0,0,0,11,16,0,0,0,0,13,13,12,13,10,16,0,1\n"
+   },
+   "tests": [
+    {
+     "in": "1\n",
+     "out": "batch 20 1 8 8\ndtype float32\npictures of 1 2\n0.03 0.00 0.09 0.72 0.66 0.00 0.19 0.00\n0.09 0.00 0.72 0.91 0.69 0.00 0.00 0.00\n0.00 0.94 0.00 0.66 0.84 0.00 0.00 0.16\n0.00 0.09 0.00 0.88 0.81 0.00 0.00 0.00\n0.00 0.00 0.00 0.75 0.88 0.00 0.00 0.03\n0.00 0.00 0.00 0.75 0.66 0.00 0.03 0.00\n0.09 0.00 0.00 0.81 0.97 0.12 0.00 0.09\n0.00 0.91 0.84 0.78 0.72 0.69 0.91 0.00",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,0,13,10,0,5,0,3,0,11,16,12,0,0,0,0,14,0,10,13,0,0,0,0,0,0,15,12,0,0,0,0,0,0,14,13,0,0,0,0,0,0,10,10,0,1,0,3,0,0,15,15,4,0,3,0,16,14,13,10,12,13,0,1\n3,0,13,10,15,13,2,0,0,15,15,0,0,11,14,0,0,11,15,0,0,16,13,3,0,0,12,10,10,15,11,0,0,0,0,0,0,11,16,0,0,0,0,0,0,10,16,0,0,0,0,0,16,11,0,0,0,0,16,15,11,2,0,0,9\n0,0,13,10,14,12,0,0,0,16,10,0,0,10,15,0,0,11,0,0,1,0,16,0,0,14,0,0,0,0,13,4,1,13,0,0,0,0,16,0,0,16,0,0,0,0,14,0,0,14,16,0,0,12,13,0,0,0,10,16,15,11,0,0,0\n0,0,0,0,15,13,1,0,0,0,0,16,14,16,0,0,0,0,12,2,16,11,0,0,0,12,0,0,13,13,0,0,0,13,11,10,15,15,16,0,0,0,0,0,12,15,0,0,2,0,0,0,12,16,0,0,0,1,0,0,16,10,0,0,4\n0,12,12,12,16,13,16,0,0,15,10,3,0,0,0,0,0,12,14,0,0,0,0,0,0,10,16,14,11,15,0,0,0,0,0,0,3,16,15,0,0,2,0,0,0,15,11,0,0,11,16,0,0,14,12,4,0,1,13,10,16,10,0,0,5\n0,0,16,13,11,10,0,4,0,13,13,0,0,10,15,0,0,5,0,0,0,16,12,0,0,0,0,14,14,10,0,0,0,0,0,0,0,10,16,0,0,0,0,0,3,15,15,0,0,12,11,0,0,11,11,0,0,0,10,14,16,14,0,0,3\n0,0,10,14,14,13,0,0,0,15,13,0,2,10,15,0,0,5,0,0,0,14,15,0,0,0,0,11,11,10,0,0,0,0,0,5,0,12,11,0,0,0,0,0,0,16,15,0,0,15,14,0,0,10,12,4,0,0,15,13,16,10,0,0,3\n0,14,11,14,16,14,11,0,0,0,0,0,0,14,12,0,0,5,0,0,16,15,0,0,0,0,0,0,11,16,0,0,0,0,1,13,10,0,0,0,0,0,0,14,12,0,0,0,0,0,16,16,0,3,0,0,0,0,12,10,0,0,0,0,7\n0,13,10,13,16,15,15,0,0,12,14,0,0,0,0,4,0,11,16,0,0,0,0,0,0,13,12,14,12,15,0,0,0,5,0,0,0,16,16,0,0,0,0,0,0,11,15,0,0,10,15,0,0,14,16,0,0,0,13,15,10,14,0,0,5\n0,0,15,10,14,14,0,0,0,12,12,3,0,0,0,0,0,10,15,0,0,0,0,5,0,14,14,16,13,11,0,3,0,15,10,0,0,10,10,0,0,13,16,0,0,15,14,0,0,15,15,0,0,12,14,0,0,0,13,14,15,11,0,3,6\n0,0,15,11,10,11,0,2,0,15,16,0,0,14,12,0,0,15,11,0,0,14,10,0,0,0,13,16,15,13,0,0,0,15,16,0,0,15,13,0,0,14,16,0,0,14,16,0,0,15,13,0,0,13,10,0,0,0,13,10,13,15,1,0,8\n0,0,13,16,12,12,5,0,0,14,13,0,0,15,16,0,0,12,0,0,2,0,16,0,0,10,0,0,0,0,11,0,0,13,0,0,0,0,15,0,0,10,0,0,0,0,12,0,0,13,10,0,0,13,10,0,0,0,11,13,12,13,0,0,0\n0,0,14,11,10,14,0,0,2,12,14,0,0,14,16,0,0,0,0,0,0,16,12,0,0,0,0,0,16,13,0,0,0,0,0,12,11,4,0,0,0,0,16,10,3,0,0,0,1,10,16,0,0,0,0,0,0,16,10,10,14,15,14,0,2\n0,12,14,12,16,13,16,0,0,0,0,0,0,11,11,0,0,2,0,0,13,16,0,0,0,0,0,0,14,15,0,0,0,0,0,13,14,0,3,0,0,0,0,15,14,0,0,1,0,0,16,10,0,0,0,0,0,0,11,11,0,0,0,0,7\n0,0,13,15,14,15,0,0,0,13,13,0,0,15,13,0,0,0,0,0,0,11,16,1,0,0,0,0,14,14,0,0,0,0,0,16,10,5,0,4,0,0,13,15,0,0,0,0,0,11,16,2,0,0,0,0,0,15,15,16,11,15,10,0,2\n0,0,13,16,11,13,0,0,0,16,11,0,0,0,0,0,0,16,16,0,0,0,0,0,0,11,15,14,11,15,0,0,0,13,13,0,0,15,16,0,0,13,10,0,4,15,14,0,0,13,16,0,0,10,12,0,0,0,11,14,16,16,5,0,6\n0,0,16,14,10,11,0,0,0,16,10,0,0,15,12,0,0,12,10,0,0,10,11,0,5,0,13,10,10,16,15,0,0,0,0,2,0,11,16,0,0,0,0,0,0,10,12,0,0,0,0,0,13,14,0,0,2,0,16,13,13,3,0,0,9\n0,0,0,0,10,16,0,0,0,0,0,10,16,15,0,0,0,0,15,3,12,13,0,0,0,14,0,0,13,14,0,0,0,13,13,15,12,14,11,0,0,0,0,0,11,16,0,0,4,0,0,0,16,11,0,0,0,0,0,0,15,16,0,0,4\n0,0,15,12,10,12,0,0,0,11,11,0,0,16,11,2,0,11,12,0,0,16,12,0,1,0,14,11,15,11,0,0,2,13,16,0,4,12,11,0,0,16,13,0,0,11,14,0,0,16,12,0,0,14,12,0,0,0,10,16,12,14,0,0,8\n1,0,3,10,11,0,1,0,0,0,12,13,10,0,0,0,0,16,0,11,14,0,0,5,0,3,0,13,14,0,0,0,0,0,0,10,15,0,0,1,0,0,0,14,11,0,0,0,0,0,0,11,16,0,0,0,0,13,13,12,13,10,16,0,1\n"
+     }
+    },
+    {
+     "in": "7\n",
+     "out": "batch 10 1 8 8\ndtype float32\npictures of 7 1\n0.00 0.69 0.62 0.81 0.69 0.75 0.75 0.19\n0.00 0.00 0.00 0.00 0.00 1.00 1.00 0.00\n0.00 0.19 0.00 0.25 1.00 0.75 0.00 0.00\n0.00 0.19 0.00 0.00 0.81 0.62 0.00 0.06\n0.00 0.00 0.00 0.81 0.94 0.00 0.19 0.00\n0.00 0.00 0.00 0.75 0.81 0.00 0.00 0.00\n0.12 0.00 0.88 0.88 0.00 0.00 0.00 0.00\n0.00 0.00 1.00 0.69 0.00 0.00 0.00 0.25",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,13,12,13,14,0,4,0,11,15,0,0,15,16,0,0,0,0,0,0,11,15,2,0,0,0,0,10,10,0,0,4,0,0,16,16,0,0,0,0,0,11,15,0,0,0,0,0,11,13,0,0,0,0,0,0,15,12,11,12,10,15,0,2\n0,11,10,13,11,12,12,3,0,0,0,0,0,16,16,0,0,3,0,4,16,12,0,0,0,3,0,0,13,10,0,1,0,0,0,13,15,0,3,0,0,0,0,12,13,0,0,0,2,0,14,14,0,0,0,0,0,0,16,11,0,0,0,4,7\n1,3,13,15,15,10,0,0,0,12,16,0,2,0,3,5,0,14,13,0,5,5,0,2,0,10,10,12,15,16,0,0,0,15,12,4,0,13,16,0,0,10,12,0,0,13,14,0,0,11,14,0,0,14,11,0,0,0,11,16,12,15,0,5,6\n0,15,15,11,13,14,16,0,0,16,15,0,0,0,0,0,0,15,12,0,0,0,0,0,0,12,12,16,16,13,0,0,0,0,0,0,0,10,16,0,0,0,0,0,0,16,14,0,0,14,10,0,0,11,11,0,0,0,11,13,12,10,0,0,5\n2,0,14,11,12,12,0,0,0,15,14,0,0,11,12,0,0,10,13,0,0,10,15,0,0,0,14,16,13,15,12,0,0,0,0,0,0,13,14,0,0,0,0,0,0,10,16,0,0,3,0,4,13,13,0,0,0,0,15,13,16,0,0,0,9\n0,0,16,12,11,12,0,0,0,11,10,0,0,16,14,0,0,0,0,0,0,10,14,0,0,2,3,12,12,14,0,0,0,0,0,0,0,11,10,2,0,0,0,0,0,11,11,0,0,13,14,0,0,14,12,0,0,0,14,10,11,14,5,0,3\n0,0,0,0,12,10,0,0,0,0,0,11,10,13,0,0,0,0,14,0,15,12,0,0,0,15,0,0,16,16,0,0,0,16,11,12,14,15,16,4,0,0,0,0,15,10,0,0,0,0,0,0,15,13,0,0,0,0,0,0,15,15,0,0,4\n0,0,15,16,10,15,0,0,0,10,14,0,0,11,16,0,0,14,0,0,4,0,12,4,1,15,0,0,0,0,15,0,0,16,0,0,0,3,15,0,0,13,0,0,5,0,13,0,0,13,14,0,0,13,13,0,0,0,16,13,16,16,3,0,0\n0,0,15,15,16,16,0,3,4,10,11,0,0,16,12,0,0,15,15,0,0,16,10,0,0,5,14,11,10,14,0,0,0,14,16,0,0,10,15,0,0,15,12,0,0,16,13,0,0,10,14,0,5,14,16,0,0,0,12,15,10,14,0,0,8\n2,0,0,11,12,0,0,1,0,0,16,16,13,0,0,0,0,16,0,16,11,0,0,0,0,0,0,13,11,0,0,0,0,0,0,16,16,1,0,0,0,0,0,12,13,0,2,0,0,2,0,10,16,0,0,0,0,13,10,10,10,14,14,0,1\n"
+     }
+    },
+    {
+     "in": "0\n",
+     "out": "batch 20 1 8 8\ndtype float32\npictures of 0 2\n0.16 0.00 0.81 0.91 0.91 0.94 0.00 0.00\n0.00 0.88 0.78 0.00 0.00 0.62 0.75 0.00\n0.00 0.72 0.00 0.00 0.00 0.00 0.84 0.22\n0.00 0.84 0.00 0.00 0.00 0.00 0.75 0.00\n0.00 0.94 0.00 0.00 0.00 0.00 0.69 0.00\n0.03 0.84 0.00 0.00 0.00 0.00 0.91 0.00\n0.00 0.78 0.78 0.00 0.00 0.78 0.94 0.00\n0.00 0.00 1.00 0.84 0.81 0.91 0.00 0.00",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,10,16,12,14,11,10,0,0,0,0,0,0,14,15,5,0,0,0,0,13,10,1,0,0,0,0,0,13,13,0,0,0,0,0,10,14,0,0,0,0,4,0,15,16,0,0,0,0,0,12,16,0,0,0,0,0,0,16,16,0,0,0,5,7\n0,0,12,11,14,10,0,0,0,11,15,0,0,16,14,0,1,12,11,0,0,15,16,0,0,0,12,14,13,13,13,0,0,0,5,0,0,12,14,0,0,1,0,0,0,12,16,0,0,0,0,5,10,14,0,0,0,0,16,16,15,0,0,0,9\n0,0,10,16,10,13,0,0,0,12,12,0,0,0,0,0,5,15,13,0,0,0,0,0,0,14,10,14,15,11,2,0,0,14,14,0,0,16,16,0,3,16,16,0,0,16,13,0,0,16,16,0,0,14,15,0,0,0,10,14,14,11,0,0,6\n0,0,16,11,13,13,0,0,0,10,13,0,0,15,12,0,0,0,0,0,0,13,10,0,0,0,0,0,12,10,0,0,2,5,0,11,13,0,2,0,0,0,12,11,2,0,0,0,0,13,12,0,0,0,0,0,0,10,10,16,15,15,14,0,2\n0,0,0,10,15,3,0,0,0,0,15,11,14,0,0,0,0,12,0,12,13,0,0,0,2,0,0,13,15,0,2,0,0,0,0,15,14,0,0,0,0,0,0,14,15,0,0,5,0,0,0,16,14,0,0,5,0,11,12,13,15,15,11,3,1\n0,14,15,15,12,14,15,0,0,14,12,0,0,0,0,0,0,11,14,0,0,0,0,0,0,14,14,11,10,13,4,0,0,0,0,0,0,13,13,0,0,0,0,0,0,16,10,1,0,12,15,0,0,10,11,0,0,0,12,13,13,10,4,5,5\n0,0,15,14,10,15,0,0,0,14,14,0,0,0,0,0,0,14,15,0,0,0,0,0,0,12,12,12,15,12,0,0,0,14,10,0,0,13,16,0,0,12,12,0,0,15,16,0,0,15,14,0,0,15,10,0,0,3,11,14,14,15,0,0,6\n0,0,11,14,13,13,0,0,0,14,14,0,0,14,14,2,0,13,15,0,0,16,15,0,0,0,14,16,16,10,4,0,0,15,11,0,0,14,13,0,0,15,16,0,0,14,13,0,0,12,13,0,0,10,16,0,0,0,14,11,12,16,0,0,8\n0,0,12,10,13,12,0,0,0,16,16,0,0,11,10,5,0,11,14,0,0,10,14,0,0,0,14,16,11,14,0,0,0,15,14,0,0,15,13,0,0,12,15,0,0,14,14,0,0,10,16,4,0,15,10,0,0,0,10,10,15,10,0,0,8\n5,0,15,14,13,14,0,0,0,16,10,0,0,10,10,0,0,13,0,0,0,0,13,4,0,16,0,0,0,0,14,0,0,14,0,0,0,0,10,0,1,13,0,0,0,0,15,0,0,14,15,0,0,11,14,0,0,0,16,14,15,14,0,0,0\n0,0,15,13,11,15,0,0,0,14,10,0,0,11,14,0,5,0,5,0,0,12,15,0,0,0,0,10,15,15,0,3,0,0,1,0,0,16,16,0,4,0,0,0,3,15,11,0,0,16,11,0,0,12,16,0,0,0,14,10,16,15,0,0,3\n0,12,14,10,14,12,16,0,0,15,13,0,0,1,0,0,0,15,15,0,0,0,0,0,0,15,10,15,10,14,0,0,1,0,0,0,0,14,12,0,0,0,0,0,0,15,15,0,0,16,12,0,0,13,16,0,0,0,12,10,14,10,5,0,5\n0,0,10,14,11,12,0,0,0,12,12,0,0,15,16,0,0,13,15,5,0,16,12,3,0,0,11,14,12,14,12,0,0,0,0,0,0,12,10,0,0,0,0,0,0,10,10,2,0,0,0,0,12,11,0,0,0,0,10,11,10,0,0,0,9\n5,0,10,15,12,16,0,0,0,16,15,0,0,10,12,0,0,0,0,0,0,16,16,0,0,0,0,11,12,15,0,0,0,1,0,0,0,14,12,0,0,0,0,0,0,15,16,0,0,11,16,0,0,16,14,0,0,0,13,13,15,16,0,0,3\n0,0,14,13,16,15,0,0,0,13,14,0,0,10,14,0,0,0,0,0,1,15,12,0,0,0,0,0,13,15,0,1,0,0,0,13,16,0,0,0,0,0,11,15,0,0,0,0,0,15,10,0,0,0,0,0,0,13,16,12,11,15,10,0,2\n0,0,0,13,14,0,0,0,0,0,13,16,16,0,0,0,0,11,0,11,12,0,0,0,0,0,0,15,13,0,0,0,0,0,0,12,11,0,0,0,4,0,0,11,12,0,0,0,0,0,0,16,14,0,0,0,0,12,15,13,14,10,10,0,1\n0,3,0,0,14,15,0,1,0,0,0,15,10,11,0,0,2,0,11,0,10,12,1,0,0,16,0,0,13,16,0,0,0,10,12,12,16,10,10,0,0,0,0,0,10,15,5,0,0,0,0,0,16,16,0,0,0,0,0,0,12,12,0,4,4\n0,0,11,15,16,16,0,0,0,12,15,0,0,10,14,0,0,10,0,0,0,0,14,3,0,11,0,0,0,0,10,0,0,16,0,0,0,0,12,0,0,14,0,0,0,0,14,0,0,11,10,0,0,14,16,0,0,0,16,13,11,15,0,0,0\n0,12,13,11,16,14,11,0,0,0,0,0,0,10,10,0,0,0,0,0,10,12,0,0,0,0,0,0,12,13,0,5,0,0,0,16,15,0,0,0,0,0,0,13,15,0,0,5,0,0,10,16,4,0,4,0,0,5,10,11,0,2,0,5,7\n0,0,0,0,12,16,0,0,3,0,0,12,14,14,0,0,0,0,14,0,12,12,0,0,0,12,0,0,10,15,0,0,0,13,11,16,10,11,16,0,0,0,0,0,14,11,0,0,0,0,0,0,14,12,0,0,0,1,0,0,13,13,5,0,4\n"
+     }
+    },
+    {
+     "in": "4\n",
+     "out": "batch 10 1 8 8\ndtype float32\npictures of 4 1\n0.00 0.00 0.00 0.12 0.69 0.88 0.00 0.00\n0.00 0.00 0.00 0.69 0.88 1.00 0.00 0.00\n0.19 0.00 0.69 0.00 1.00 0.81 0.00 0.00\n0.00 0.62 0.00 0.00 1.00 1.00 0.00 0.00\n0.00 0.88 0.62 0.94 0.62 0.75 0.88 0.00\n0.00 0.00 0.00 0.00 0.81 0.62 0.00 0.00\n0.00 0.00 0.00 0.00 0.94 1.00 0.00 0.00\n0.00 0.00 0.00 0.00 0.81 0.94 0.19 0.00",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,16,13,10,14,13,12,0,0,14,10,0,0,0,4,0,0,15,14,0,0,0,0,4,0,11,15,16,12,14,3,0,0,0,0,0,0,14,15,2,0,3,0,0,0,15,12,0,0,16,15,0,0,16,12,3,0,5,12,13,12,16,5,0,5\n0,0,14,13,12,11,0,0,0,14,15,0,0,1,0,0,0,10,10,2,0,0,0,0,0,15,13,11,15,15,0,0,0,14,16,0,0,12,12,0,0,12,15,0,0,15,16,0,0,16,13,0,0,11,13,0,0,0,11,13,12,11,0,0,6\n0,0,15,10,15,12,0,0,0,16,14,0,0,16,15,0,0,10,12,0,0,10,11,0,0,0,15,16,11,13,15,1,0,0,0,0,4,11,14,0,0,0,0,0,2,15,16,0,0,0,0,0,15,15,0,0,0,0,11,10,12,0,0,0,9\n4,0,0,11,11,0,0,0,0,0,16,13,14,0,0,0,0,11,0,11,10,0,0,0,0,0,0,14,16,0,0,0,0,0,0,14,16,0,0,0,0,2,0,16,10,0,0,0,0,0,0,16,15,0,0,0,0,10,16,12,14,13,10,0,1\n0,0,13,10,13,11,0,0,0,10,11,0,0,15,10,0,1,13,16,0,5,13,10,0,0,0,14,11,15,16,0,0,0,14,10,0,0,16,12,0,0,14,14,0,0,13,12,0,0,11,13,0,0,11,11,0,0,0,12,14,15,14,0,0,8\n0,0,0,2,11,14,0,0,0,0,0,11,14,16,0,0,3,0,11,0,16,13,0,0,0,10,0,0,16,16,0,0,0,14,10,15,10,12,14,0,0,0,0,0,13,10,0,0,0,0,0,0,15,16,0,0,0,0,0,0,13,15,3,0,4\n0,3,11,16,15,13,0,0,0,12,14,0,3,14,10,5,0,0,2,0,0,16,15,0,0,0,0,14,13,15,0,3,0,0,0,0,0,16,15,0,0,0,0,0,0,12,16,0,0,11,12,0,0,11,15,0,0,0,13,15,14,12,0,0,3\n0,0,16,11,13,11,0,0,0,16,14,2,0,13,14,0,0,0,0,0,0,16,10,0,0,0,0,0,15,16,0,0,0,0,0,15,14,0,0,0,0,0,16,10,5,0,0,0,0,10,10,0,0,0,0,0,0,14,16,11,15,12,15,0,2\n0,13,11,13,10,16,16,0,0,0,0,1,0,11,16,5,0,0,0,0,16,12,0,0,0,0,0,0,10,14,0,0,0,0,3,12,10,0,0,4,0,0,0,11,12,0,0,0,2,0,12,15,0,0,0,0,0,0,13,15,0,0,0,0,7\n0,0,12,14,16,13,0,0,0,13,11,0,0,11,11,0,0,12,0,0,0,0,10,0,0,16,0,0,0,0,13,0,0,10,0,0,0,0,11,0,0,13,0,0,0,0,12,0,0,11,11,0,0,14,15,0,0,0,11,12,11,14,0,0,0\n"
+     }
+    },
+    {
+     "in": "8\n",
+     "out": "batch 20 1 8 8\ndtype float32\npictures of 8 2\n0.00 0.00 0.91 0.88 0.81 0.72 0.00 0.00\n0.00 0.91 0.88 0.00 0.00 0.94 0.78 0.00\n0.00 0.94 0.72 0.03 0.00 0.84 0.88 0.00\n0.00 0.06 0.75 0.78 0.78 0.88 0.06 0.00\n0.00 0.75 0.88 0.00 0.03 0.88 0.75 0.00\n0.03 1.00 0.88 0.00 0.00 0.78 0.78 0.00\n0.00 0.78 0.78 0.00 0.00 0.81 0.75 0.12\n0.00 0.00 0.78 0.78 0.81 0.72 0.00 0.00",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,0,16,16,1,2,0,0,0,11,14,16,0,0,4,0,15,0,10,16,0,0,0,0,0,0,13,11,0,0,0,0,0,0,16,14,0,0,0,0,0,0,13,11,0,0,0,0,0,0,13,11,0,0,0,0,12,16,12,13,15,14,0,1\n0,14,16,10,16,11,12,0,0,12,13,0,0,0,0,0,0,16,12,0,0,0,0,0,0,14,15,10,14,16,0,0,0,0,0,0,1,13,10,0,0,0,0,0,0,15,14,0,0,13,15,0,0,16,15,0,0,0,13,10,14,11,0,0,5\n0,0,0,14,13,0,0,0,0,0,11,16,13,0,0,0,0,11,0,16,16,0,0,0,0,0,0,16,11,2,4,0,0,0,0,10,10,0,0,2,0,0,2,15,16,0,0,0,0,0,0,15,13,0,0,0,0,10,15,15,14,12,16,3,1\n0,5,11,16,16,16,0,0,0,16,16,0,0,11,13,0,0,16,10,0,0,12,11,0,0,0,10,11,16,16,13,0,0,0,0,0,0,16,14,0,0,2,0,0,0,10,15,0,0,0,0,0,14,15,0,0,0,0,13,15,12,1,0,0,9\n0,11,16,14,16,10,16,0,0,0,0,0,0,14,14,0,4,0,2,0,16,16,0,0,0,0,0,0,16,14,0,0,0,0,0,14,15,3,0,0,0,0,0,11,14,0,0,0,0,0,15,15,5,0,0,0,0,0,15,16,0,0,0,0,7\n0,0,13,16,16,12,0,0,0,13,14,0,0,16,14,0,0,16,13,1,0,14,16,0,0,0,11,12,12,14,0,0,0,14,16,0,0,15,14,0,1,16,13,0,0,10,10,0,0,10,11,0,0,13,11,4,0,0,12,13,10,13,0,0,8\n0,11,15,14,16,10,12,0,0,0,0,0,0,13,15,4,0,0,4,0,14,10,0,0,0,0,0,0,15,12,0,0,0,0,0,14,14,0,0,0,0,0,0,15,16,0,0,5,0,0,11,10,0,0,0,0,0,0,14,14,0,5,0,0,7\n0,0,0,0,12,10,0,0,0,0,0,16,14,16,0,0,0,0,13,0,13,15,0,0,5,11,0,0,11,11,0,5,0,14,10,10,14,13,11,4,0,0,0,0,13,12,5,0,0,5,0,0,12,10,0,0,0,0,0,0,12,15,0,0,4\n0,0,0,0,16,16,0,0,0,0,0,16,15,15,0,0,1,0,11,0,16,10,0,0,0,15,0,0,16,10,0,0,0,10,11,11,15,16,11,0,0,0,0,0,13,13,0,0,0,0,4,0,11,14,0,0,0,0,1,0,12,15,0,0,4\n0,0,14,15,14,12,0,0,0,15,14,0,0,0,0,0,0,12,12,0,0,0,0,0,0,15,16,16,10,16,0,0,0,11,15,0,0,10,16,0,0,12,11,5,0,11,12,0,0,16,16,0,0,15,11,0,0,0,12,10,13,12,0,0,6\n0,0,11,11,15,12,3,0,0,14,10,0,0,5,2,0,0,14,11,0,0,0,0,0,0,10,13,15,10,16,0,0,4,15,11,0,0,11,15,0,0,14,11,0,0,14,10,0,0,11,10,0,0,15,12,0,0,0,14,15,16,10,4,0,6\n0,0,15,12,16,13,0,0,0,11,13,0,0,16,16,0,0,0,0,0,0,16,15,0,0,0,0,16,16,13,4,0,0,0,0,0,0,15,13,0,0,0,0,0,0,10,15,0,0,16,12,0,0,14,15,0,0,0,13,11,12,16,0,0,3\n0,15,10,14,14,13,14,0,4,14,16,0,2,0,0,0,0,15,16,3,0,0,0,0,0,15,12,12,16,16,0,0,0,0,0,0,0,16,12,0,0,0,0,0,0,13,11,0,2,11,15,0,0,13,10,0,0,0,13,10,15,10,0,0,5\n0,0,15,10,15,15,0,0,0,16,11,0,2,15,15,1,0,15,12,0,0,14,15,0,0,0,10,14,16,12,11,0,0,0,0,0,0,16,16,0,0,0,0,0,0,11,12,2,0,0,0,0,13,16,0,0,0,0,14,13,14,0,0,0,9\n0,0,15,13,12,12,0,0,0,16,10,0,0,16,12,0,0,0,0,0,0,13,15,0,0,0,0,10,13,11,0,0,0,0,0,0,2,10,13,0,0,0,0,0,0,16,10,0,0,11,12,0,0,14,10,0,0,0,16,13,16,14,0,0,3\n0,0,11,16,14,15,0,0,0,12,13,0,0,12,11,0,4,0,0,0,0,10,14,0,0,0,0,4,11,11,0,0,0,0,0,15,14,0,0,0,0,0,11,16,5,0,1,0,0,13,13,3,4,0,0,0,0,14,16,13,10,14,16,0,2\n0,0,16,12,10,11,0,0,0,16,14,0,0,14,11,0,0,14,10,0,0,13,12,0,0,2,13,13,13,14,2,0,0,10,12,0,1,13,10,0,0,16,15,0,0,15,15,0,0,15,14,0,0,13,13,0,0,0,13,12,16,10,0,0,8\n0,0,12,10,16,12,0,0,0,12,14,3,0,13,10,0,0,1,0,0,0,13,15,0,0,0,0,0,14,12,0,0,0,5,0,13,10,0,2,0,0,4,10,12,0,0,0,0,0,16,11,0,0,0,5,0,0,14,12,12,10,10,12,0,2\n4,0,14,15,13,11,0,0,0,12,15,0,0,11,16,0,0,15,0,0,0,0,12,0,0,16,0,0,0,0,10,3,0,11,0,0,0,0,13,0,3,14,0,0,0,0,13,0,0,14,14,0,0,13,10,0,0,0,11,11,11,15,0,0,0\n0,0,15,15,12,15,0,1,0,15,12,0,0,13,15,0,0,15,0,0,0,0,13,0,0,14,4,2,0,0,12,0,4,16,0,0,0,0,16,0,3,10,0,1,0,0,11,0,0,14,10,0,0,16,12,0,0,0,14,10,14,11,0,0,0\n"
+     }
+    },
+    {
+     "in": "3\n",
+     "out": "batch 10 1 8 8\ndtype float32\npictures of 3 1\n0.00 0.00 0.94 1.00 0.94 0.62 0.00 0.00\n0.00 0.62 0.62 0.00 0.00 1.00 0.88 0.00\n0.00 0.00 0.00 0.00 0.00 0.94 0.69 0.00\n0.00 0.00 0.00 0.75 0.75 0.69 0.31 0.00\n0.00 0.00 0.00 0.00 0.00 0.81 0.88 0.00\n0.00 0.00 0.06 0.00 0.00 0.69 0.75 0.00\n0.19 0.69 0.62 0.00 0.00 0.75 0.94 0.19\n0.00 0.00 1.00 1.00 1.00 0.62 0.00 0.00",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n2,0,15,15,15,11,0,0,0,12,15,0,0,12,13,0,0,14,16,0,0,15,14,0,0,2,10,13,12,14,16,0,0,0,0,0,0,16,12,0,0,0,0,0,0,15,11,0,0,0,0,0,10,10,0,0,0,0,10,14,16,0,0,0,9\n4,0,14,16,12,13,5,0,0,11,10,0,0,12,14,0,4,0,0,0,0,10,14,0,0,0,0,0,12,11,0,0,0,0,0,11,11,0,0,0,0,0,16,16,0,0,0,0,0,16,16,0,0,0,0,0,0,15,15,14,12,16,14,0,2\n0,0,16,10,15,13,0,0,0,10,11,0,0,11,15,0,0,16,0,0,0,0,13,0,0,15,0,0,0,0,10,0,0,12,0,0,0,0,10,0,0,14,0,0,0,0,16,0,0,13,13,0,0,11,16,0,0,0,16,11,15,14,0,0,0\n0,0,13,14,14,15,0,0,0,15,16,0,0,0,0,0,0,10,14,0,0,0,0,2,0,13,16,10,11,13,0,0,0,16,13,0,0,10,11,0,0,13,16,2,0,16,16,0,5,11,12,0,0,14,14,0,0,0,12,12,11,16,0,0,6\n2,1,16,13,12,14,0,0,0,16,15,0,0,12,14,0,0,11,10,0,0,11,15,0,0,0,13,14,12,11,0,0,0,14,13,0,0,16,16,0,0,12,12,0,0,11,12,0,0,13,13,0,0,11,10,0,0,0,16,10,13,10,0,0,8\n0,10,13,16,14,15,10,0,0,0,0,0,0,11,13,0,0,0,0,0,13,14,0,0,0,0,0,0,16,16,0,0,0,0,0,12,14,0,0,0,0,0,0,10,14,0,0,0,0,0,12,10,0,3,0,0,0,0,13,10,0,0,0,0,7\n0,0,0,0,15,13,1,0,0,0,0,16,11,11,0,0,0,0,12,0,15,13,0,0,5,13,0,0,15,16,0,0,0,12,15,13,16,16,16,0,0,0,0,5,12,10,0,0,0,0,0,0,14,16,0,0,0,0,0,0,13,15,0,0,4\n3,0,0,14,16,5,2,0,0,0,14,10,11,0,0,0,0,10,0,13,14,0,0,0,0,0,0,15,12,0,0,1,0,0,0,12,14,0,0,0,0,0,0,15,15,0,0,0,0,0,0,13,16,0,0,0,2,13,16,10,14,11,15,0,1\n0,12,12,10,15,10,15,0,0,16,16,0,0,0,0,0,0,14,16,0,0,0,0,0,0,13,12,11,10,16,0,0,0,0,0,0,0,13,13,0,0,0,0,0,3,15,12,0,0,15,11,0,0,14,10,0,0,0,16,15,12,15,0,0,5\n0,0,15,16,15,10,0,0,0,10,10,0,0,16,14,0,0,0,0,0,0,15,11,0,0,0,0,12,12,11,5,0,0,0,0,0,0,13,14,0,0,0,1,0,0,11,12,0,3,11,10,0,0,12,15,3,0,0,16,16,16,10,0,0,3\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Every row becomes one 1 x 8 x 8 picture: batch 20 1 8 8, dtype float32. There are 2 pictures of 1; their mean, pixel by pixel, starts 0.03 0.00 0.09 0.72 0.66 0.00 0.19 0.00."
+    },
+    {
+     "test": 1,
+     "why": "Every row becomes one 1 x 8 x 8 picture: batch 10 1 8 8, dtype float32. There are 1 pictures of 7; their mean, pixel by pixel, starts 0.00 0.69 0.62 0.81 0.69 0.75 0.75 0.19."
+    },
+    {
+     "test": 2,
+     "why": "Every row becomes one 1 x 8 x 8 picture: batch 20 1 8 8, dtype float32. There are 2 pictures of 0; their mean, pixel by pixel, starts 0.16 0.00 0.81 0.91 0.91 0.94 0.00 0.00."
+    }
+   ],
+   "hints": {
+    "idea": "y == k is a True / False mask; batch[mask] keeps those pictures.",
+    "approach": "X = (pixels / 16).astype(np.float32); batch = X.reshape(-1, 1, 8, 8); mine = batch[y == k]; mine.mean(axis=0) has shape (1, 8, 8).",
+    "outline": "Read k and the CSV; split pixels and digit; X; batch; print shape and dtype; mine; count; mean = mine.mean(axis=0)[0]; print 8 rows."
+   },
+   "tutorial": {
+    "steps": [
+     "Read k, then digits.csv with pandas.",
+     "X = the 64 pixel columns / 16 as float32; y = the digit column.",
+     "batch = X.reshape(-1, 1, 8, 8); print its shape and dtype.",
+     "mine = batch[y == k]; print how many.",
+     "Average mine over axis 0 and print the 8 x 8 picture with 2 decimals."
+    ],
+    "why": "This is exactly how the digits reach a PyTorch CNN: float32, scaled to 0 to 1, shaped (batch, 1, 8, 8). The mean picture of a digit shows the shape the network will have to recognise. Time O(n * 64)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nk = int(input())\ndf = pd.read_csv(\"digits.csv\")\nX = (df.drop(columns=\"digit\").to_numpy() / 16).astype(np.float32)\ny = df[\"digit\"].to_numpy()\nbatch = X.reshape(-1, 1, 8, 8)\nprint(\"batch\", \" \".join(str(s) for s in batch.shape))\nprint(\"dtype\", batch.dtype)\nmine = batch[y == k]\nprint(\"pictures of\", k, len(mine))\nmean = mine.mean(axis=0)[0]\nfor row in mean:\n    print(\" \".join(f\"{v:.2f}\" for v in row))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nk = int(input())\ndf = pd.read_csv(\"digits.csv\")\n# pixels / 16 as float32, reshape to (n, 1, 8, 8); keep the pictures of digit k and print their mean picture\nprint(\"batch\", len(df), 64)\n"
+   },
+   "mistake": {
+    "text": "Averaging over axis 1 or 2, which mixes rows of the picture.",
+    "why": "Average over the batch axis only: mine.mean(axis=0) keeps the 1 x 8 x 8 picture."
+   }
+  },
+  {
+   "id": "dl-5-1-q10",
+   "display": "5.1.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Flats into scaled tensors",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. The input is one new flat: area bedrooms age.\nMake X from the three number columns as float32, shape (n, 3), and y from price_lakh as a float32 column, shape (n, 1). Print X <n> 3 float32 and y <n> 1 float32 (from the arrays' shapes and dtypes). Then print mean and std of X's columns (np.std divides by n) and new flat with the new flat scaled by those means and stds. Every decimal number with exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n2020,4,21,Kaveri Nagar,115.2\n2110,4,4,Kaveri Nagar,134.5\n1260,2,2,Kaveri Nagar,82.7\n700,1,24,Kaveri Nagar,40.2\n1320,2,10,Lake View,80.1\n1850,4,7,Lake View,112.6\n1040,2,16,Kaveri Nagar,60.2\n1770,3,25,Station Road,91.7\n1740,3,2,Lake View,111.4\n1420,3,2,Lake View,84.5\n1160,2,9,Lake View,67.5\n"
+   },
+   "tests": [
+    {
+     "in": "1200 2 5\n",
+     "out": "X 11 3 float32\ny 11 1 float32\nmean 1490.00 2.73 11.09\nstd 421.90 0.96 8.54\nnew flat -0.69 -0.76 -0.71",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n2020,4,21,Kaveri Nagar,115.2\n2110,4,4,Kaveri Nagar,134.5\n1260,2,2,Kaveri Nagar,82.7\n700,1,24,Kaveri Nagar,40.2\n1320,2,10,Lake View,80.1\n1850,4,7,Lake View,112.6\n1040,2,16,Kaveri Nagar,60.2\n1770,3,25,Station Road,91.7\n1740,3,2,Lake View,111.4\n1420,3,2,Lake View,84.5\n1160,2,9,Lake View,67.5\n"
+     }
+    },
+    {
+     "in": "900 2 10\n",
+     "out": "X 9 3 float32\ny 9 1 float32\nmean 1467.78 2.89 13.56\nstd 363.16 0.99 6.11\nnew flat -1.56 -0.89 -0.58",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1540,3,20,Lake View,88.3\n1540,3,19,Lake View,88.5\n1080,2,22,Kaveri Nagar,62.6\n1930,4,12,Station Road,110.7\n1920,4,14,Station Road,104.7\n1400,3,2,Kaveri Nagar,91.4\n1830,4,16,Kaveri Nagar,110.8\n930,1,9,Lake View,53.2\n1040,2,8,Mango Garden,58.2\n"
+     }
+    },
+    {
+     "in": "1650 3 1\n",
+     "out": "X 11 3 float32\ny 11 1 float32\nmean 1267.27 2.18 15.27\nstd 421.86 0.94 6.12\nnew flat 0.91 0.87 -2.33",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1080,2,15,Lake View,54.9\n2030,4,20,Station Road,113.2\n770,1,16,Mango Garden,37.1\n1290,2,23,Kaveri Nagar,69.9\n1670,3,5,Station Road,97.2\n680,1,15,Mango Garden,32.3\n1340,2,15,Kaveri Nagar,74.1\n1670,3,6,Kaveri Nagar,109.0\n1200,2,9,Mango Garden,67.6\n680,1,24,Station Road,22.9\n1530,3,20,Mango Garden,76.3\n"
+     }
+    },
+    {
+     "in": "2000 4 20\n",
+     "out": "X 12 3 float32\ny 12 1 float32\nmean 1464.17 2.75 13.58\nstd 434.17 1.16 6.02\nnew flat 1.23 1.07 1.07",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1390,3,3,Kaveri Nagar,93.3\n1920,4,9,Mango Garden,117.3\n1060,2,21,Mango Garden,52.1\n1340,2,12,Mango Garden,70.3\n1030,2,12,Lake View,55.9\n1400,2,17,Station Road,70.1\n1030,1,11,Station Road,50.8\n1970,4,25,Lake View,101.7\n1780,4,21,Station Road,96.5\n1950,4,8,Kaveri Nagar,126.2\n690,1,13,Station Road,31.6\n2010,4,11,Lake View,121.4\n"
+     }
+    },
+    {
+     "in": "750 1 8\n",
+     "out": "X 9 3 float32\ny 9 1 float32\nmean 1385.56 2.56 15.22\nstd 481.46 0.96 7.25\nnew flat -1.32 -1.63 -1.00",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1040,2,24,Station Road,42.8\n1260,2,22,Station Road,56.8\n1070,2,20,Lake View,49.0\n1530,3,8,Station Road,84.6\n1660,3,24,Lake View,82.7\n2150,4,3,Mango Garden,131.5\n2090,4,15,Station Road,115.2\n1020,2,12,Station Road,53.1\n650,1,9,Station Road,32.0\n"
+     }
+    },
+    {
+     "in": "1400 3 15\n",
+     "out": "X 10 3 float32\ny 10 1 float32\nmean 1418.00 2.70 14.00\nstd 276.04 0.64 8.72\nnew flat -0.07 0.47 0.11",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1520,3,5,Mango Garden,93.3\n1100,2,14,Station Road,59.4\n1170,2,1,Lake View,73.0\n1960,4,12,Station Road,109.3\n1040,2,24,Lake View,48.4\n1400,3,22,Lake View,75.1\n1230,2,23,Station Road,55.8\n1710,3,0,Station Road,95.4\n1590,3,18,Lake View,87.9\n1460,3,21,Kaveri Nagar,82.5\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "X is (n, 3) float32 and y is a (n, 1) column. The new flat is scaled with the training columns' mean and std, never its own: new flat -0.69 -0.76 -0.71."
+    },
+    {
+     "test": 1,
+     "why": "X is (n, 3) float32 and y is a (n, 1) column. The new flat is scaled with the training columns' mean and std, never its own: new flat -1.56 -0.89 -0.58."
+    },
+    {
+     "test": 2,
+     "why": "X is (n, 3) float32 and y is a (n, 1) column. The new flat is scaled with the training columns' mean and std, never its own: new flat 0.91 0.87 -2.33."
+    }
+   ],
+   "hints": {
+    "idea": "A target for a PyTorch regression model is a column (n, 1), the same shape as the model's output.",
+    "approach": "y = ...to_numpy().astype(np.float32).reshape(-1, 1). The new flat is scaled with X's mean and std (broadcasting).",
+    "outline": "Read the flat; df; X; y; mean, std; print shapes and dtypes; print mean, std; print (new - mean) / std."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the new flat into a float32 array.",
+     "Read flats.csv; X = the three number columns as float32.",
+     "y = price_lakh as float32, reshape(-1, 1).",
+     "mean and std with axis=0; print the shapes, dtypes, means and stds.",
+     "Scale the new flat with those numbers and print it."
+    ],
+    "why": "A model only understands inputs scaled the way its training data was, so a new flat is scaled with the training mean and std, never its own. Keeping y as (n, 1) avoids a broadcasting bug in the loss later. Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nnew = np.array([float(v) for v in input().split()], dtype=np.float32)\ndf = pd.read_csv(\"flats.csv\")\nX = df[[\"area_sqft\", \"bedrooms\", \"age_years\"]].to_numpy().astype(np.float32)\ny = df[\"price_lakh\"].to_numpy().astype(np.float32).reshape(-1, 1)\nmean = X.mean(axis=0)\nstd = X.std(axis=0)\nprint(\"X\", X.shape[0], X.shape[1], X.dtype)\nprint(\"y\", y.shape[0], y.shape[1], y.dtype)\nprint(\"mean\", \" \".join(f\"{v:.2f}\" for v in mean))\nprint(\"std\", \" \".join(f\"{v:.2f}\" for v in std))\nprint(\"new flat\", \" \".join(f\"{v:.2f}\" for v in (new - mean) / std))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nnew = np.array([float(v) for v in input().split()], dtype=np.float32)\ndf = pd.read_csv(\"flats.csv\")\n# X: the three number columns as float32, y: price_lakh as a (n, 1) column; scale the new flat with X's mean and std\nprint(\"X\", len(df), 3, \"float32\")\n"
+   },
+   "mistake": {
+    "text": "Scaling the new flat with its own numbers (one row has std 0).",
+    "why": "Use the training columns' mean and std, the ones the model learned with."
+   }
+  },
+  {
+   "id": "dl-5-1-q11",
+   "display": "Assignment 5.1",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Leaves: from CSV to class scores",
+   "prompt": "leaves.csv has crop, green_mean, yellow_share, spot_count, spot_size_mm, dry_edge and label (blight, healthy or leaf_spot). The input is a weight matrix W of 5 lines of 3 numbers, then a bias b of 3 numbers: one column per class in the order blight, healthy, leaf_spot.\nMake X from the five number columns as float32 and scale each column (subtract its mean, divide by its np.std). Scores Z = Xs @ W + b; softmax on each row (subtract the row max first). Print X <n> 5 scores <n> 3, then for each row row <i>: <class> <p>, the class with the biggest share and that share with exactly 2 decimals. Last print correct <k> of <n> (predictions equal to label). Only for learning: a real diagnosis comes from the local agriculture office.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\ntomato,194,0.03,1,0.9,0,healthy\ntomato,114,0.22,5,8.4,1,blight\ntomato,145,0.09,14,2.1,1,leaf_spot\nchilli,171,0.06,2,0.1,0,healthy\npaddy,158,0.15,15,2.8,0,leaf_spot\npaddy,175,0.03,0,0.1,0,healthy\npaddy,164,0.17,18,1.8,0,leaf_spot\npaddy,83,0.31,7,5.2,1,blight\npaddy,124,0.33,4,7.3,1,blight\n"
+   },
+   "tests": [
+    {
+     "in": "-1 1.5 0\n1.5 -1 0\n0 -1 1.5\n1.5 -1 -0.5\n1 -0.5 -0.5\n0 0 0\n",
+     "out": "X 9 5 scores 9 3\nrow 0: healthy 1.00\nrow 1: blight 1.00\nrow 2: leaf_spot 0.73\nrow 3: healthy 0.99\nrow 4: leaf_spot 0.90\nrow 5: healthy 1.00\nrow 6: leaf_spot 0.96\nrow 7: blight 1.00\nrow 8: blight 1.00\ncorrect 9 of 9",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\ntomato,194,0.03,1,0.9,0,healthy\ntomato,114,0.22,5,8.4,1,blight\ntomato,145,0.09,14,2.1,1,leaf_spot\nchilli,171,0.06,2,0.1,0,healthy\npaddy,158,0.15,15,2.8,0,leaf_spot\npaddy,175,0.03,0,0.1,0,healthy\npaddy,164,0.17,18,1.8,0,leaf_spot\npaddy,83,0.31,7,5.2,1,blight\npaddy,124,0.33,4,7.3,1,blight\n"
+     }
+    },
+    {
+     "in": "-1 1.5 0\n2 -1.5 0\n-0.5 -1 1\n2 -1 -0.5\n1 -1 -0.5\n0 0 0\n",
+     "out": "X 9 5 scores 9 3\nrow 0: healthy 1.00\nrow 1: healthy 1.00\nrow 2: blight 1.00\nrow 3: leaf_spot 0.88\nrow 4: healthy 0.72\nrow 5: healthy 0.99\nrow 6: blight 1.00\nrow 7: blight 1.00\nrow 8: leaf_spot 0.82\ncorrect 8 of 9",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\nchilli,177,0.02,0,0.3,0,healthy\nchilli,163,0.06,0,1.0,0,healthy\nchilli,121,0.35,4,4.3,1,blight\npaddy,136,0.1,14,2.5,1,leaf_spot\nchilli,168,0.15,6,2.0,1,leaf_spot\npaddy,152,0.09,1,0.9,0,healthy\npaddy,85,0.33,7,5.9,1,blight\npaddy,81,0.35,2,5.0,1,blight\nchilli,142,0.09,14,2.6,0,leaf_spot\n"
+     }
+    },
+    {
+     "in": "-1 1.5 0.5\n1.5 -0.5 -0.5\n0.5 -1 1\n2 -1 -0.5\n1 0 -0.5\n0.5 -0.5 0.5\n",
+     "out": "X 10 5 scores 10 3\nrow 0: blight 1.00\nrow 1: leaf_spot 0.96\nrow 2: leaf_spot 0.96\nrow 3: healthy 0.75\nrow 4: leaf_spot 0.96\nrow 5: blight 1.00\nrow 6: healthy 0.86\nrow 7: healthy 0.75\nrow 8: healthy 0.87\nrow 9: blight 1.00\ncorrect 10 of 10",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\npaddy,116,0.37,7,7.0,1,blight\ntomato,141,0.1,21,1.1,0,leaf_spot\nchilli,163,0.11,24,2.7,0,leaf_spot\nchilli,161,0.08,1,0.2,0,healthy\nchilli,165,0.14,22,1.2,0,leaf_spot\nchilli,86,0.31,2,8.4,1,blight\ntomato,195,0.04,2,0.7,0,healthy\ntomato,173,0.07,2,0.9,0,healthy\ntomato,193,0.07,1,0.9,0,healthy\npaddy,120,0.33,4,5.9,1,blight\n"
+     }
+    },
+    {
+     "in": "-1 1.5 0.5\n1.5 -1 0\n0 -1 1.5\n1.5 -0.5 0\n1.5 0 0\n-0.5 0 -0.5\n",
+     "out": "X 8 5 scores 8 3\nrow 0: healthy 1.00\nrow 1: healthy 0.97\nrow 2: blight 1.00\nrow 3: healthy 0.99\nrow 4: blight 1.00\nrow 5: healthy 0.79\nrow 6: leaf_spot 0.83\nrow 7: leaf_spot 0.98\ncorrect 7 of 8",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\ntomato,198,0.02,1,0.1,0,healthy\npaddy,157,0.07,2,0.7,0,healthy\npaddy,96,0.3,2,8.0,1,blight\npaddy,153,0.02,1,0.7,0,healthy\ntomato,88,0.44,8,7.9,1,blight\npaddy,168,0.09,7,1.9,1,leaf_spot\nchilli,134,0.08,15,1.3,0,leaf_spot\npaddy,126,0.09,22,2.0,0,leaf_spot\n"
+     }
+    },
+    {
+     "in": "-1 1.5 0\n2 -1 0\n0 -1 1.5\n1 -1 -0.5\n0.5 0 -0.5\n-0.5 0 0.5\n",
+     "out": "X 11 5 scores 11 3\nrow 0: leaf_spot 0.59\nrow 1: healthy 0.99\nrow 2: healthy 0.99\nrow 3: blight 0.99\nrow 4: healthy 0.99\nrow 5: leaf_spot 0.98\nrow 6: blight 1.00\nrow 7: blight 1.00\nrow 8: leaf_spot 0.84\nrow 9: healthy 0.99\nrow 10: leaf_spot 0.93\ncorrect 11 of 11",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\npaddy,141,0.18,8,3.3,0,leaf_spot\npaddy,160,0.02,0,0.8,0,healthy\ntomato,199,0.09,1,0.3,0,healthy\npaddy,103,0.3,8,7.5,0,blight\ntomato,188,0.08,2,0.2,0,healthy\nchilli,169,0.14,20,1.2,0,leaf_spot\ntomato,94,0.29,6,7.8,1,blight\nchilli,101,0.33,6,4.6,1,blight\ntomato,163,0.14,13,1.8,0,leaf_spot\npaddy,182,0.06,1,0.4,0,healthy\nchilli,150,0.13,20,2.3,1,leaf_spot\n"
+     }
+    },
+    {
+     "in": "-1.5 1 0\n1.5 -1 0\n0 -1 1.5\n1.5 -1 -1\n1 -0.5 -0.5\n0.5 0 0\n",
+     "out": "X 11 5 scores 11 3\nrow 0: leaf_spot 0.66\nrow 1: healthy 0.98\nrow 2: leaf_spot 0.98\nrow 3: blight 1.00\nrow 4: healthy 0.97\nrow 5: healthy 0.97\nrow 6: blight 1.00\nrow 7: leaf_spot 0.87\nrow 8: blight 1.00\nrow 9: healthy 0.99\nrow 10: leaf_spot 0.55\ncorrect 11 of 11",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\ntomato,140,0.14,11,3.0,0,leaf_spot\npaddy,164,0.09,1,0.3,0,healthy\npaddy,132,0.08,23,2.8,0,leaf_spot\npaddy,118,0.43,2,7.6,1,blight\npaddy,152,0.07,1,0.0,0,healthy\npaddy,153,0.09,0,0.5,0,healthy\npaddy,127,0.39,7,6.7,0,blight\ntomato,137,0.2,17,2.9,0,leaf_spot\ntomato,105,0.37,2,7.5,1,blight\ntomato,189,0.09,2,0.4,0,healthy\ntomato,149,0.19,9,2.4,0,leaf_spot\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each leaf's five numbers are scaled by column, multiplied by W (5, 3) and shifted by b, giving three scores; softmax turns them into shares and the biggest wins. row 0: healthy 1.00; correct 9 of 9."
+    },
+    {
+     "test": 1,
+     "why": "Each leaf's five numbers are scaled by column, multiplied by W (5, 3) and shifted by b, giving three scores; softmax turns them into shares and the biggest wins. row 0: healthy 1.00; correct 8 of 9."
+    },
+    {
+     "test": 2,
+     "why": "Each leaf's five numbers are scaled by column, multiplied by W (5, 3) and shifted by b, giving three scores; softmax turns them into shares and the biggest wins. row 0: blight 1.00; correct 10 of 10."
+    }
+   ],
+   "hints": {
+    "idea": "Shapes: Xs (n, 5) @ W (5, 3) gives (n, 3), plus b (3,) by broadcasting: one score per class.",
+    "approach": "Softmax: Z - Z.max(axis=1, keepdims=True), then np.exp(Z) / np.exp(Z).sum(axis=1, keepdims=True). argmax(axis=1) picks the class.",
+    "outline": "W, b; df; X float32; Xs; Z; P; pred; print shapes; for each row print the class and P[i, k]; count correct."
+   },
+   "tutorial": {
+    "steps": [
+     "Read W (5 lines) and b as float32 arrays.",
+     "Read leaves.csv; X = the five number columns as float32; scale each column.",
+     "Z = Xs @ W + b, then the row softmax P.",
+     "pred = P.argmax(axis=1); print each row's class name and share.",
+     "Count the rows where the name equals label and print correct k of n."
+    ],
+    "why": "This is one PyTorch linear layer by hand: float32 data in the right shape, X @ W + b, softmax. The model only sorts photos for learning; a farmer takes the leaf to the local agriculture office for a real diagnosis and treatment. Time O(n * 5 * 3)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nW = np.array([[float(v) for v in input().split()] for _ in range(5)], dtype=np.float32)\nb = np.array([float(v) for v in input().split()], dtype=np.float32)\ndf = pd.read_csv(\"leaves.csv\")\nnames = [\"blight\", \"healthy\", \"leaf_spot\"]\nX = df[[\"green_mean\", \"yellow_share\", \"spot_count\", \"spot_size_mm\", \"dry_edge\"]].to_numpy().astype(np.float32)\nXs = (X - X.mean(axis=0)) / X.std(axis=0)\nZ = Xs @ W + b\nZ = Z - Z.max(axis=1, keepdims=True)\nP = np.exp(Z) / np.exp(Z).sum(axis=1, keepdims=True)\npred = P.argmax(axis=1)\nprint(\"X\", X.shape[0], X.shape[1], \"scores\", Z.shape[0], Z.shape[1])\ncorrect = 0\nfor i, (k, label) in enumerate(zip(pred, df[\"label\"])):\n    print(f\"row {i}: {names[k]} {P[i, k]:.2f}\")\n    correct += int(names[k] == label)\nprint(\"correct\", correct, \"of\", len(df))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nW = np.array([[float(v) for v in input().split()] for _ in range(5)], dtype=np.float32)\nb = np.array([float(v) for v in input().split()], dtype=np.float32)\ndf = pd.read_csv(\"leaves.csv\")\nnames = [\"blight\", \"healthy\", \"leaf_spot\"]\n# X: the five feature columns as float32, scaled per column; scores Xs @ W + b; softmax per row; predict and count\nprint(\"X\", len(df), 5, \"scores\", len(df), 3)\n"
+   },
+   "mistake": {
+    "text": "Softmax over the whole table instead of each row.",
+    "why": "Each leaf's three shares must add up to 1: sum with axis=1 and keepdims=True."
+   }
+  }
+ ]
+}
