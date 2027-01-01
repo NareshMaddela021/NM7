@@ -1,6 +1,8 @@
 """Multiple campuses under one college group: admin sets the group up; owners see roll-up numbers by campus (never
 student data); campus coordinators stay isolated; shared format, drive schedule and recruiter invite; Campus only."""
 
+from datetime import date, timedelta
+
 import pytest
 
 from app.core.db import DRIVES, OFFERS, ORGANIZATIONS, RECRUITER_INVITES
@@ -111,7 +113,7 @@ async def test_shared_format_drive_and_invite(owner, make_client, outbox, db):
                 "recruiterName": "Ravi",
                 "email": "ravi@acme.example",
                 "groupIds": [ga["id"]],
-                "expiresOn": "2026-12-31",
+                "expiresOn": (date.today() + timedelta(days=60)).isoformat(),
             },
         )
     ).json()
