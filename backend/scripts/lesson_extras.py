@@ -32,6 +32,7 @@ EXCEL_COURSE = ROOT / "frontend" / "src" / "content" / "excelcourse" / "lessons"
 APT_COURSE = ROOT / "frontend" / "src" / "content" / "aptitudecourse" / "lessons"  # the Aptitude course's (PR APT-L)
 ML_COURSE = ROOT / "frontend" / "src" / "content" / "mlcourse" / "lessons"  # the Machine learning course's files
 DL_COURSE = ROOT / "frontend" / "src" / "content" / "dlcourse" / "lessons"  # the Deep learning course's files
+NL_COURSE = ROOT / "frontend" / "src" / "content" / "nlcourse" / "lessons"  # the NLP course's files
 OUT = ROOT / "backend" / "app" / "lessons" / "lesson_extras.json"
 TESTS_OUT = ROOT / "backend" / "app" / "lessons" / "course_tests.json"
 TESTS_NOTE = (
@@ -56,6 +57,7 @@ REVEALED_BY_SERVER = (
     "aptitude",
     "ml",
     "dl",
+    "nl",
 )
 ENGINES = ("sql",)  # the Assignment engines the lesson page can check (frontend lib/lessons/extras ASSIGNMENT_ENGINES)
 NOTE = (
@@ -116,6 +118,7 @@ def build() -> dict:
         APT_COURSE,
         ML_COURSE,
         DL_COURSE,
+        NL_COURSE,
     )
     for f in [x for d in code_courses for x in sorted(d.glob("*.json"))]:
         x = json.loads(f.read_text(encoding="utf-8"))

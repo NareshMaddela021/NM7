@@ -18,7 +18,8 @@
 // The Statistics course (lib/stcourse/check.js) keeps the same rules too. So does the Machine learning course
 // (lib/mlcourse/check.js): "packages": ["numpy", "pandas", "scikit-learn"] (its programs import numpy, pandas and
 // sklearn) and "tolerance" (a printed number this close to the expected one passes, lib/coding/stdio.js). And the
-// Deep learning course (lib/dlcourse/check.js): numpy, and pandas where a problem reads a course CSV.
+// Deep learning course (lib/dlcourse/check.js): numpy, and pandas where a problem reads a course CSV. The NLP course
+// (lib/nlcourse/check.js): plain Python with re, numpy or scikit-learn where needed, course CSVs read with csv.
 import { lessonEntry } from './order';
 import { framesOf } from './frames';
 import { PACKAGE_MODULES, RUN_PACKAGES } from '../coding/harnessStdio';

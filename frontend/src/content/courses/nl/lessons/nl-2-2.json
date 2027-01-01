@@ -1,0 +1,536 @@
+{
+ "id": "nl-2-2",
+ "course": "nl",
+ "chapter": 2,
+ "n": 2,
+ "title": "TF-IDF",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student scores words with TF-IDF by hand (TF, df, IDF with a natural log, TF x IDF), reads scikit-learn's numbers, fits on old texts and transforms new ones, and keeps Telugu words whole.",
+ "words": [
+  {
+   "te": "పద పౌనఃపున్యం",
+   "en": "term frequency (TF)",
+   "meaning": "How common a word is in one text: the times it appears divided by the words in that text."
+  },
+  {
+   "te": "పత్రాల సంఖ్య",
+   "en": "document frequency (df)",
+   "meaning": "How many texts have the word at least once."
+  },
+  {
+   "te": "అరుదుతనం",
+   "en": "inverse document frequency (IDF)",
+   "meaning": "log(all texts / texts with the word): 0 for a word in every text, bigger for a rarer word."
+  },
+  {
+   "te": "పదాల జాబితా",
+   "en": "vocabulary",
+   "meaning": "Every different word the vectorizer learned in fit; each word is one column."
+  },
+  {
+   "te": "వెక్టరైజర్",
+   "en": "vectorizer",
+   "meaning": "The scikit-learn tool that learns the words (fit) and turns texts into rows of numbers (transform)."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "The rare word tells you the most",
+   "text": "ఒక వాక్యంలో ఏ పదం ముఖ్యం? జనంలో మామయ్యని వెతకాలంటే \"తెల్ల shirt\" అని చెబితే దొరకడు, అందరూ అదే వేసుకున్నారు; \"ఎర్ర తలపాగా\" అంటే వెంటనే దొరుకుతాడు. అరుదైనదే ఉపయోగపడుతుంది. TF-IDF అదే ఆలోచన: ఒక పదం ఈ text లో ఎక్కువగా ఉండి, మిగతా texts లో అరుదుగా ఉంటే దానికి ఎక్కువ మార్కు. ఎందుకు కావాలి? 2.1 లో పదాలు లెక్కపెట్టాం (Counter). కానీ కోడ్ చూడండి: the, is కే 3 మార్కులు, అవి review గురించి ఏమీ చెప్పవు. ఎక్కడ వాడతారు? College website search box లో, shopping app లో ఒకేలాంటి complaints కనుక్కోవడంలో, resume ని job post తో పోల్చడంలో, తెలుగు వార్తల్లో ముఖ్య పదాలు తీయడంలో.",
+   "program": true,
+   "prompt": [
+    "from collections import Counter",
+    "",
+    "reviews = [\"the food is good\",",
+    "           \"the food is cold\",",
+    "           \"the delivery is late\"]",
+    "counts = Counter()",
+    "for r in reviews:",
+    "    counts.update(r.split())      # count every word of every review",
+    "for word, c in counts.most_common(4):",
+    "    print(word, c)"
+   ],
+   "newLine": 7,
+   "answer": [
+    "the 3",
+    "is 3",
+    "food 2",
+    "good 1"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from collections import Counter",
+        "",
+        "reviews = [\"the food is good\",",
+        "           \"the food is cold\",",
+        "           \"the delivery is late\"]",
+        "counts = Counter()",
+        "for r in reviews:",
+        "    counts.update(r.split())      # count every word of every review",
+        "for word, c in counts.most_common(4):",
+        "    print(word, c)"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "the 3",
+        "is 3",
+        "food 2",
+        "good 1"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Step 1 and 2: TF and df, by hand",
+   "text": "మొదటి step, పద పౌనఃపున్యం (term frequency, TF): ఈ review లో ఆ పదం ఎన్నిసార్లు ఉంది, భాగించు review లోని మొత్తం పదాలు. \"the food is good\" లో good ఒక్కసారి, మొత్తం 4 పదాలు: 1 / 4 = 0.25. కోడ్ లో first.count(\"good\") లెక్కపెడుతుంది, len(first) మొత్తం పదాలు. రెండో step, పత్రాల సంఖ్య (document frequency, df): ఆ పదం ఎన్ని reviews లో ఉంది? sum(1 for d in docs if w in d) ప్రతి review ని ఒకసారే లెక్కపెడుతుంది. the, is మూడిటిలోనూ ఉన్నాయి, food రెండిటిలో, good ఒక్కదానిలోనే. అంటే good అరుదైనది.",
+   "program": true,
+   "prompt": [
+    "reviews = [\"the food is good\",",
+    "           \"the food is cold\",",
+    "           \"the delivery is late\"]",
+    "docs = [r.split() for r in reviews]",
+    "first = docs[0]",
+    "",
+    "tf = first.count(\"good\") / len(first)",
+    "print(\"TF of good:\", first.count(\"good\"), \"/\", len(first), \"=\", tf)",
+    "for w in [\"the\", \"is\", \"food\", \"good\"]:",
+    "    df = sum(1 for d in docs if w in d)     # reviews that have w",
+    "    print(w, \"is in\", df, \"of\", len(docs), \"reviews\")"
+   ],
+   "newLine": 7,
+   "answer": [
+    "TF of good: 1 / 4 = 0.25",
+    "the is in 3 of 3 reviews",
+    "is is in 3 of 3 reviews",
+    "food is in 2 of 3 reviews",
+    "good is in 1 of 3 reviews"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "reviews = [\"the food is good\",",
+        "           \"the food is cold\",",
+        "           \"the delivery is late\"]",
+        "docs = [r.split() for r in reviews]",
+        "first = docs[0]",
+        "",
+        "tf = first.count(\"good\") / len(first)",
+        "print(\"TF of good:\", first.count(\"good\"), \"/\", len(first), \"=\", tf)",
+        "for w in [\"the\", \"is\", \"food\", \"good\"]:",
+        "    df = sum(1 for d in docs if w in d)     # reviews that have w",
+        "    print(w, \"is in\", df, \"of\", len(docs), \"reviews\")"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "TF of good: 1 / 4 = 0.25",
+        "the is in 3 of 3 reviews",
+        "is is in 3 of 3 reviews",
+        "food is in 2 of 3 reviews",
+        "good is in 1 of 3 reviews"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Step 3 and 4: IDF with a log, then TF x IDF",
+   "text": "మూడో step, అరుదుతనం (inverse document frequency, IDF) = log(మొత్తం reviews / ఆ పదం ఉన్న reviews). ఇక్కడ numpy తో చేత్తో: counts లో ప్రతి review ఒక row, ప్రతి పదం ఒక column. (counts > 0).sum(axis=0) df ఇస్తుంది, np.log natural log. the కి log(3 / 3) = 0, food కి 0.41, good కి 1.10. Log ఎందుకు? అది లేకపోతే పది లక్షల్లో ఒకసారి వచ్చే పదానికి పది లక్షల మార్కులు; log దాన్ని 13.8 కి తగ్గిస్తుంది. నాలుగో step, TF x IDF: the 0, food 0.10, good 0.27. గెలిచింది good: ఈ review దేని గురించో computer కి తెలిసింది.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "reviews = [\"the food is good\",",
+    "           \"the food is cold\",",
+    "           \"the delivery is late\"]",
+    "docs = [r.split() for r in reviews]",
+    "vocab = [\"the\", \"food\", \"is\", \"good\"]       # the words of review 1",
+    "counts = np.array([[d.count(w) for w in vocab] for d in docs])",
+    "tf = counts[0] / len(docs[0])               # review 1: 0.25 each",
+    "df = (counts > 0).sum(axis=0)                # reviews that have each word",
+    "idf = np.log(len(docs) / df)                 # natural log",
+    "for w, t, i, s in zip(vocab, tf, idf, tf * idf):",
+    "    print(f\"{w:4} TF {t:.2f} IDF {i:.2f} TF x IDF {s:.2f}\")",
+    "print(f\"1 of 10: {np.log(10):.1f}  1 of 1,000,000: {np.log(1e6):.1f}\")"
+   ],
+   "newLine": 9,
+   "answer": [
+    "the  TF 0.25 IDF 0.00 TF x IDF 0.00",
+    "food TF 0.25 IDF 0.41 TF x IDF 0.10",
+    "is   TF 0.25 IDF 0.00 TF x IDF 0.00",
+    "good TF 0.25 IDF 1.10 TF x IDF 0.27",
+    "1 of 10: 2.3  1 of 1,000,000: 13.8"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "reviews = [\"the food is good\",",
+        "           \"the food is cold\",",
+        "           \"the delivery is late\"]",
+        "docs = [r.split() for r in reviews]",
+        "vocab = [\"the\", \"food\", \"is\", \"good\"]       # the words of review 1",
+        "counts = np.array([[d.count(w) for w in vocab] for d in docs])",
+        "tf = counts[0] / len(docs[0])               # review 1: 0.25 each",
+        "df = (counts > 0).sum(axis=0)                # reviews that have each word",
+        "idf = np.log(len(docs) / df)                 # natural log",
+        "for w, t, i, s in zip(vocab, tf, idf, tf * idf):",
+        "    print(f\"{w:4} TF {t:.2f} IDF {i:.2f} TF x IDF {s:.2f}\")",
+        "print(f\"1 of 10: {np.log(10):.1f}  1 of 1,000,000: {np.log(1e6):.1f}\")"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "the  TF 0.25 IDF 0.00 TF x IDF 0.00",
+        "food TF 0.25 IDF 0.41 TF x IDF 0.10",
+        "is   TF 0.25 IDF 0.00 TF x IDF 0.00",
+        "good TF 0.25 IDF 1.10 TF x IDF 0.27",
+        "1 of 10: 2.3  1 of 1,000,000: 13.8"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Fit on old messages, transform the new one",
+   "text": "రెండో example, Tenglish లో. ఒక shop దగ్గర 5 పాత messages ఉన్నాయి; కొత్తది \"naa refund raledu\" వచ్చింది. scikit-learn లో TfidfVectorizer: fit_transform పాత messages నుంచి పదాల జాబితా (vocabulary) నేర్చుకుని మార్కులు వేస్తుంది. కొత్తదానికి transform మాత్రమే; naa జాబితాలో లేదు కాబట్టి వదిలేస్తుంది. X @ q.T ప్రతి పాత message తో పోలిక మార్కు ఇస్తుంది (rows పొడవు 1, 2.4 లో దీని పేరు cosine). వీడియోలో నిజంగా నడిపినట్టే: 5వ దానికి 0.85, 1వ దానికి 0.33 (raledu రెండిటిలో ఉంది), మిగతావి 0. అరుదైన refund గెలిపించింది; పాత జవాబునే మళ్ళీ పంపొచ్చు. నియమం: fit పాతవాటి మీదే; కొత్తవాటి మీద మళ్ళీ fit చేస్తే జాబితా మారి పోలిక పాడవుతుంది.",
+   "program": true,
+   "prompt": [
+    "from sklearn.feature_extraction.text import TfidfVectorizer",
+    "",
+    "messages = [\"order inka raledu\", \"food chala bagundi\", \"food cold ga vachindi\",",
+    "            \"delivery fast\", \"refund inka raledu\"]",
+    "v = TfidfVectorizer()",
+    "X = v.fit_transform(messages)             # learn the words + score the old ones",
+    "q = v.transform([\"naa refund raledu\"])    # the new one: transform only",
+    "scores = (X @ q.T).toarray().ravel()      # one match score per old message",
+    "for k, (m, s) in enumerate(zip(messages, scores), start=1):",
+    "    print(k, m, f\"{s:.2f}\")"
+   ],
+   "newLine": 5,
+   "answer": [
+    "1 order inka raledu 0.33",
+    "2 food chala bagundi 0.00",
+    "3 food cold ga vachindi 0.00",
+    "4 delivery fast 0.00",
+    "5 refund inka raledu 0.85"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from sklearn.feature_extraction.text import TfidfVectorizer",
+        "",
+        "messages = [\"order inka raledu\", \"food chala bagundi\", \"food cold ga vachindi\",",
+        "            \"delivery fast\", \"refund inka raledu\"]",
+        "v = TfidfVectorizer()",
+        "X = v.fit_transform(messages)             # learn the words + score the old ones",
+        "q = v.transform([\"naa refund raledu\"])    # the new one: transform only",
+        "scores = (X @ q.T).toarray().ravel()      # one match score per old message",
+        "for k, (m, s) in enumerate(zip(messages, scores), start=1):",
+        "    print(k, m, f\"{s:.2f}\")"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "1 order inka raledu 0.33",
+        "2 food chala bagundi 0.00",
+        "3 food cold ga vachindi 0.00",
+        "4 delivery fast 0.00",
+        "5 refund inka raledu 0.85"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Check: a word in every review",
+   "text": "ఇప్పుడు మీరు ఊహించండి. 100 reviews ఉన్నాయి, \"order\" అనే పదం 100 లోనూ ఉంది. దాని IDF = log(100 / 100) ఎంత? కోడ్ మూడు పదాలకు IDF లెక్కిస్తుంది: అన్నిటిలో ఉన్నది, 10 లో ఉన్నది, ఒక్కదానిలో ఉన్నది.",
+   "program": true,
+   "prompt": [
+    "import math",
+    "",
+    "n = 100                                    # reviews",
+    "print(\"order, in 100 of 100:\", math.log(n / 100))",
+    "print(\"refund, in 10 of 100:\", round(math.log(n / 10), 2))",
+    "print(\"cracked, in 1 of 100:\", round(math.log(n / 1), 2))"
+   ],
+   "newLine": 3,
+   "answer": [
+    "order, in 100 of 100: 0.0",
+    "refund, in 10 of 100: 2.3",
+    "cracked, in 1 of 100: 4.61"
+   ],
+   "guess": {
+    "question": "100 reviews. The word order is in all 100. What is its IDF, log(100 / 100)?",
+    "options": [
+     "100",
+     "1",
+     "0",
+     "4.61"
+    ],
+    "answer": 2,
+    "explain": "log(100 / 100) = log(1) = 0. A word that is in every review cannot tell one review from another, so it scores 0. A word in only 1 of 100 gets log(100) = 4.61."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import math",
+        "",
+        "n = 100                                    # reviews",
+        "print(\"order, in 100 of 100:\", math.log(n / 100))",
+        "print(\"refund, in 10 of 100:\", round(math.log(n / 10), 2))",
+        "print(\"cracked, in 1 of 100:\", round(math.log(n / 1), 2))"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import math",
+        "",
+        "n = 100                                    # reviews",
+        "print(\"order, in 100 of 100:\", math.log(n / 100))",
+        "print(\"refund, in 10 of 100:\", round(math.log(n / 10), 2))",
+        "print(\"cracked, in 1 of 100:\", round(math.log(n / 1), 2))"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "order, in 100 of 100: 0.0",
+        "refund, in 10 of 100: 2.3",
+        "cracked, in 1 of 100: 4.61"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: Telugu words get cut",
+   "text": "ఒక common mistake, ఇది చాలామందికి తెలియదు. తెలుగు అక్షరాల text ఇస్తే, TfidfVectorizer default గా పదాన్ని మధ్యలో కోసేస్తుంది: వర్షం అనే పదం వర అయిపోతుంది, పడింది పడ అవుతుంది. Error రాదు! కారణం: default token_pattern లోని \\w కి ్ (హల్లు గుర్తు), ం లాంటి అక్షర గుర్తులు పదంలో భాగం కావు (1.4 లో చూసినట్టు). పరిష్కారం: token_pattern=r\"\\S+\" ఇవ్వండి, అంటే space లేని ప్రతి ముక్క ఒక పదం. ఇప్పుడు పూర్తి పదాలు వర్షం, పడింది, లేదు వస్తాయి. తెలుగు text వాడే ప్రతిసారీ get_feature_names_out() తో పదాల జాబితా ఒకసారి చూడండి.",
+   "program": true,
+   "prompt": [
+    "from sklearn.feature_extraction.text import TfidfVectorizer",
+    "",
+    "texts = [\"వర్షం పడింది\", \"వర్షం లేదు\"]",
+    "cut = TfidfVectorizer().fit(texts)                      # default settings",
+    "print(\"default:\", \" \".join(cut.get_feature_names_out()))",
+    "whole = TfidfVectorizer(token_pattern=r\"\\S+\").fit(texts)  # any run of non-spaces is a word",
+    "print(\"token_pattern:\", \" \".join(whole.get_feature_names_out()))"
+   ],
+   "newLine": 3,
+   "answer": [
+    "default: పడ వర",
+    "token_pattern: పడింది లేదు వర్షం"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from sklearn.feature_extraction.text import TfidfVectorizer",
+        "",
+        "texts = [\"వర్షం పడింది\", \"వర్షం లేదు\"]",
+        "cut = TfidfVectorizer().fit(texts)                      # default settings",
+        "print(\"default:\", \" \".join(cut.get_feature_names_out()))",
+        "whole = TfidfVectorizer(token_pattern=r\"\\S+\").fit(texts)  # any run of non-spaces is a word",
+        "print(\"token_pattern:\", \" \".join(whole.get_feature_names_out()))"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "default: పడ వర",
+        "token_pattern: పడింది లేదు వర్షం"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "TF-IDF = TF x IDF",
+   "text": "ఈ lesson లో పేర్లు: TF, IDF, vectorizer. TF-IDF = TF x IDF: ఇక్కడ ఎక్కువ, మిగతా చోట అరుదు. Python numbers వేరేగా ఎందుకు? scikit-learn IDF ని కొంచెం మారుస్తుంది, log((1 + n) / (1 + df)) + 1, కాబట్టి the కి 0 రాదు; చివర్లో ప్రతి row ని దాని పొడవుతో భాగించి ఒకే scale కి తెస్తుంది. కానీ వరుస అదే: good మొదట, food తర్వాత, the చివర. ఇది చేయలేనివి: bagundi, super ఒకటే అని తెలియదు; \"not good\", \"good not\" ఒకటే; refnd లాంటి spelling తప్పు కొత్త పదం. వీటికి మందు 2.3, 2.4 లో, అర్థం కోసం embeddings 6.2 లో.",
+   "program": true,
+   "prompt": [
+    "import math",
+    "from sklearn.feature_extraction.text import TfidfVectorizer",
+    "",
+    "reviews = [\"the food is good\",",
+    "           \"the food is cold\",",
+    "           \"the delivery is late\"]",
+    "docs = [r.split() for r in reviews]",
+    "",
+    "def tf_idf(word, doc):",
+    "    tf = doc.count(word) / len(doc)",
+    "    df = sum(1 for d in docs if word in d)",
+    "    return tf * math.log(len(docs) / df)",
+    "",
+    "v = TfidfVectorizer()",
+    "row = v.fit_transform(reviews).toarray()[0]     # review 1, the scikit-learn way",
+    "sk = dict(zip(v.get_feature_names_out(), row))",
+    "for w in [\"good\", \"food\", \"the\"]:",
+    "    print(f\"{w:4} by hand {tf_idf(w, docs[0]):.2f}  sklearn {sk[w]:.2f}\")"
+   ],
+   "newLine": 14,
+   "answer": [
+    "good by hand 0.27  sklearn 0.66",
+    "food by hand 0.10  sklearn 0.50",
+    "the  by hand 0.00  sklearn 0.39"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import math",
+        "from sklearn.feature_extraction.text import TfidfVectorizer",
+        "",
+        "reviews = [\"the food is good\",",
+        "           \"the food is cold\",",
+        "           \"the delivery is late\"]",
+        "docs = [r.split() for r in reviews]",
+        "",
+        "def tf_idf(word, doc):",
+        "    tf = doc.count(word) / len(doc)",
+        "    df = sum(1 for d in docs if word in d)",
+        "    return tf * math.log(len(docs) / df)",
+        "",
+        "v = TfidfVectorizer()",
+        "row = v.fit_transform(reviews).toarray()[0]     # review 1, the scikit-learn way",
+        "sk = dict(zip(v.get_feature_names_out(), row))",
+        "for w in [\"good\", \"food\", \"the\"]:",
+        "    print(f\"{w:4} by hand {tf_idf(w, docs[0]):.2f}  sklearn {sk[w]:.2f}\")"
+       ],
+       "cur": 14
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "good by hand 0.27  sklearn 0.66",
+        "food by hand 0.10  sklearn 0.50",
+        "the  by hand 0.00  sklearn 0.39"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "TF-IDF gives each word of a text a score: high if the word is common in this text but rare in the other texts.",
+  "TF = times in the text / words in the text; df = texts that have the word; IDF = log(n / df) with the natural log.",
+  "In the video's reviews, review 1 the food is good scores the 0, food 0.10 and good 0.27: good tells what the review is about.",
+  "scikit-learn uses log((1 + n) / (1 + df)) + 1 and makes every row length 1, so its numbers differ (the 0.39, food 0.50, good 0.66) but the order is the same.",
+  "fit_transform on the old texts, transform only on new ones: naa refund raledu matches refund inka raledu at 0.85 and order inka raledu at 0.33.",
+  "For Telugu letters give token_pattern=r\"\\S+\", or వర్షం is silently cut to వర."
+ ],
+ "recap": [
+  "TF-IDF = TF x IDF: common here, rare everywhere else; a word in every text gets IDF 0.",
+  "Fit on old messages, only transform new ones, and check the vocabulary once when the text has Telugu letters.",
+  "TF-IDF does not know that bagundi and super mean the same, does not see word order and treats a misspelling as a new word."
+ ]
+}

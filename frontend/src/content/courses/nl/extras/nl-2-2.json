@@ -1,0 +1,104 @@
+{
+ "lesson": "nl-2-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "TF = count of the word in the text / words in the text.",
+   "df = number of texts that have the word; IDF = math.log(n / df), 0 for a word in every text.",
+   "TF-IDF = TF x IDF: the highest word of a text is its key word.",
+   "scikit-learn: IDF = log((1 + n) / (1 + df)) + 1, raw counts x IDF, then each row divided by its length.",
+   "fit_transform on old texts, transform on new texts; never fit again on the new ones."
+  ],
+  "syntax": [
+   {
+    "code": "import math\n\nn, df = 10, 1\nprint(round(math.log(n / df), 2))   # 2.3: rare words score high\n",
+    "note": "IDF with the natural log: a word in 1 of 10 texts gets 2.3, a word in all 10 gets 0."
+   },
+   {
+    "code": "from sklearn.feature_extraction.text import TfidfVectorizer\n\nold = [\"bus late today\", \"exam fee last date\"]\nv = TfidfVectorizer()\nX = v.fit_transform(old)\nprint(v.get_feature_names_out())\n",
+    "note": "fit_transform learns the vocabulary (sorted words) and scores the old texts. X is a sparse table: one row per text."
+   },
+   {
+    "code": "new = v.transform([\"when is the bus\"])\nprint((X @ new.T).toarray().ravel())\n",
+    "note": "A new text is only transformed (unknown words are ignored). X @ new.T gives one match score per old text."
+   },
+   {
+    "code": "te = TfidfVectorizer(token_pattern=r\"\\S+\")\nte.fit([\"ఫోన్ బాగుంది\"])\nprint(te.get_feature_names_out())\n",
+    "note": "For Telugu letters: token_pattern=r\"\\S+\" keeps whole words like బాగుంది."
+   },
+   {
+    "code": "print(v.idf_.round(3))\n",
+    "note": "The smoothed IDF scikit-learn learned for each vocabulary word, in the same order as get_feature_names_out()."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Calling fit_transform on new messages, so the word list changes and the scores no longer compare.",
+    "fix": "Fit once on the old texts; use transform for every new text."
+   },
+   {
+    "mistake": "Leaving the default token_pattern on Telugu text: వర్షం becomes వర with no error.",
+    "fix": "Use TfidfVectorizer(token_pattern=r\"\\S+\") and look at get_feature_names_out() once."
+   },
+   {
+    "mistake": "Counting df once per appearance instead of once per text.",
+    "fix": "Use set(words) of each text, or sum(1 for d in docs if w in d)."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "In the review the food is good (4 words), what is the TF of good?",
+   "options": [
+    "1",
+    "0.25",
+    "4",
+    "0.5"
+   ],
+   "answer": 1,
+   "explain": "TF = times in the review / words in the review = 1 / 4 = 0.25."
+  },
+  {
+   "q": "Three reviews; food is in 2 of them. What is its IDF with the natural log?",
+   "options": [
+    "log(3 / 2) = 0.41",
+    "log(2 / 3) = -0.41",
+    "3 / 2 = 1.5",
+    "log(3) = 1.10"
+   ],
+   "answer": 0,
+   "explain": "IDF = log(all reviews / reviews with the word) = log(3 / 2) = 0.41."
+  },
+  {
+   "q": "Why does IDF use a log?",
+   "options": [
+    "To make every score 0",
+    "To keep rare words high but under control: 1 in a million gives 13.8, not a million",
+    "Because scikit-learn cannot divide",
+    "To count the words faster"
+   ],
+   "answer": 1,
+   "explain": "Without the log a word in 1 of 1,000,000 texts would get 1,000,000; log brings it to about 13.8. Rare still scores higher, but in control."
+  },
+  {
+   "q": "A shop fits TfidfVectorizer on old messages. A new message arrives. What should the code call?",
+   "options": [
+    "fit_transform on the new message",
+    "fit on the new message, then transform",
+    "transform on the new message"
+   ],
+   "answer": 2,
+   "explain": "Only transform: it uses the old word list, so the new row lines up with the old rows. Fitting again makes a different word list and breaks the scores."
+  },
+  {
+   "q": "TfidfVectorizer() with default settings is given వర్షం పడింది. What does it keep?",
+   "options": [
+    "వర్షం and పడింది",
+    "Nothing, it raises an error",
+    "One word, వర్షంపడింది",
+    "Cut pieces like వర and పడ, with no error"
+   ],
+   "answer": 3,
+   "explain": "The default token pattern breaks Telugu words at signs like ్ and ం, silently. token_pattern=r\"\\S+\" keeps the whole words."
+  }
+ ]
+}

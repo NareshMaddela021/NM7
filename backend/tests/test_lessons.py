@@ -72,7 +72,23 @@ def test_the_practice_problems_are_the_lesson_files():
                 # course questions (PR APT-L: a long-format Aptitude lesson's; a new Excel lesson, chapters 12 to 18)
                 assert (
                     course
-                    in ("dsa", "py", "js", "pe", "ge", "ag", "pm", "da", "st", "pb", "aptitude", "excel", "ml", "dl")
+                    in (
+                        "dsa",
+                        "py",
+                        "js",
+                        "pe",
+                        "ge",
+                        "ag",
+                        "pm",
+                        "da",
+                        "st",
+                        "pb",
+                        "aptitude",
+                        "excel",
+                        "ml",
+                        "dl",
+                        "nl",
+                    )
                     and lid not in C.PRACTICE
                 ), lid
                 continue

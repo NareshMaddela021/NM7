@@ -4,11 +4,12 @@
 //   load           its files (lib/dsacourse/load.js, lib/pycourse/load.js, lib/jscourse/load.js, lib/pecourse/load.js,
 //                  lib/gecourse/load.js, lib/agcourse/load.js, lib/pmcourse/load.js, lib/dacourse/load.js,
 //                  lib/stcourse/load.js, lib/pbcourse/load.js, lib/excelcourse/load.js,
-//                  lib/aptitudecourse/load.js, lib/mlcourse/load.js, lib/dlcourse/load.js)
+//                  lib/aptitudecourse/load.js, lib/mlcourse/load.js, lib/dlcourse/load.js,
+//                  lib/nlcourse/load.js)
 //   api            its server calls (/api/me/dsacourse, /api/me/pycourse, /api/me/jscourse, /api/me/pecourse,
 //                  /api/me/gecourse, /api/me/agcourse, /api/me/pmcourse, /api/me/dacourse,
 //                  /api/me/stcourse, /api/me/pbcourse, /api/me/excelcourse,
-//                  /api/me/aptitudecourse, /api/me/mlcourse, /api/me/dlcourse)
+//                  /api/me/aptitudecourse, /api/me/mlcourse, /api/me/dlcourse, /api/me/nlcourse)
 //   quickCheckId   the Start here quick check; skipChapter: the chapter a pass counts as done (DSA 1, Python 0);
 //                  both null in a course with no quick check (Prompt engineering, GenAI engineering, Agentic AI,
 //                  AI product management, Data analysis)
@@ -18,7 +19,7 @@
 //   listName       the Practise list's name in a question's back link (Prompt engineering: Prompt challenges; AI product
 //                  management: Practice tasks)
 //   kind           the prefix of its Discuss threads and My notes ('dsa:<id>', 'py:<id>', 'js:<id>', 'pe:<id>', 'ge:<id>',
-//                  'ag:<id>', 'pm:<id>', 'da:<id>', 'st:<id>', 'pb:<id>', 'excel:<id>', 'aptitude:<id>', 'ml:<id>', 'dl:<id>')
+//                  'ag:<id>', 'pm:<id>', 'da:<id>', 'st:<id>', 'pb:<id>', 'excel:<id>', 'aptitude:<id>', 'ml:<id>', 'dl:<id>', 'nl:<id>')
 //   downloads      files a student downloads to try the lesson on their own computer ([{ href, label }]; the Power BI
 //                  course's sample dataset), shown above a lesson's Practise list and on its assignment card
 import { loadCourseFile, loadDsaOrder, loadGrand, hasCourseFile, loadStartItem } from './load';
@@ -38,6 +39,7 @@ import { EXCEL_LOAD } from '../excelcourse/load';
 import { APT_LOAD } from '../aptitudecourse/load';
 import { ML_LOAD } from '../mlcourse/load';
 import { DL_LOAD } from '../dlcourse/load';
+import { NL_LOAD } from '../nlcourse/load';
 
 const PY_API = apiOf('pycourse');
 const JS_API = apiOf('jscourse');
@@ -52,6 +54,7 @@ const EXCEL_API = apiOf('excelcourse');
 const APT_API = apiOf('aptitudecourse');
 const ML_API = apiOf('mlcourse');
 const DL_API = apiOf('dlcourse');
+const NL_API = apiOf('nlcourse');
 
 export const KITS = {
   dsa: {
@@ -159,6 +162,13 @@ export const KITS = {
     id: 'dl', brand: 'Deep learning, step by step', kind: 'dl', quickCheckId: null, skipChapter: null, pythonOnly: true, onlyLang: 'python',
     load: DL_LOAD,
     api: DL_API,
+  },
+  // the NLP course: built like Deep learning; every practice item is plain Python (re, numpy or scikit-learn where a
+  // lesson needs them) in the browser, an NLP step worked out by hand; spaCy and Hugging Face are shown to read
+  nl: {
+    id: 'nl', brand: 'NLP, step by step', kind: 'nl', quickCheckId: null, skipChapter: null, pythonOnly: true, onlyLang: 'python',
+    load: NL_LOAD,
+    api: NL_API,
   },
 };
 /** The kit of a code course ('dsa' for anything else, as before). */

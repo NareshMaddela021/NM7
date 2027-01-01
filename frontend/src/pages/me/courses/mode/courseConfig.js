@@ -112,6 +112,12 @@ const loadDl = () => {
   if (!dlOrder) dlOrder = import('../../../../lib/dlcourse/load').then((m) => m.DL_LOAD.loadOrder()).then(dsaOrderOf, () => { dlOrder = null; return null; });
   return dlOrder;
 };
+// the NLP course's order the same way (content/nlcourse/order.json)
+let nlOrder = null;
+const loadNl = () => {
+  if (!nlOrder) nlOrder = import('../../../../lib/nlcourse/load').then((m) => m.NL_LOAD.loadOrder()).then(dsaOrderOf, () => { nlOrder = null; return null; });
+  return nlOrder;
+};
 
 export const COURSE_MODES = {
   sql: {
@@ -210,7 +216,14 @@ export const COURSE_MODES = {
     sideKey: 'nm7-dlcourse-side', narrowKey: 'nm7-dlcourse-side-narrow', rowsKey: 'nm7-dlcourse-rows', loadOrder: loadDl,
     noGrand: true,
   },
+  // the NLP course: the same as Deep learning (plain Python practice, no quick check, no grand assignments); Start
+  // here is three videos, 0.1 to 0.3
+  nl: {
+    id: 'nl', base: '/me/courses/nl', brand: 'NLP, step by step', topics: false, startLabel: 'Start here · What is NLP',
+    sideKey: 'nm7-nlcourse-side', narrowKey: 'nm7-nlcourse-side-narrow', rowsKey: 'nm7-nlcourse-rows', loadOrder: loadNl,
+    noGrand: true,
+  },
 };
 /** The course mode courses' addresses (MeLayout: no site menu there). */
-export const COURSE_MODE_PATH = /^\/me\/courses\/(sql|dsa|py|js|pe|ge|ag|pm|da|st|pb|excel|aptitude|ml|dl)(\/|$)/;
+export const COURSE_MODE_PATH = /^\/me\/courses\/(sql|dsa|py|js|pe|ge|ag|pm|da|st|pb|excel|aptitude|ml|dl|nl)(\/|$)/;
 export const modeOf = (courseId) => COURSE_MODES[courseId] || COURSE_MODES.sql;
