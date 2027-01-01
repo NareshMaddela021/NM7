@@ -1,0 +1,524 @@
+{
+ "id": "nl-1-4",
+ "course": "nl",
+ "chapter": 1,
+ "n": 4,
+ "title": "Cleaning Telugu and Tenglish",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student keeps Telugu words whole with the Telugu range, tells the script of a message, cleans Tenglish spellings with five lines of rules and a small dictionary, and keeps the original text.",
+ "words": [
+  {
+   "te": "తెలుగు అక్షరాల పరిధి",
+   "en": "Unicode range",
+   "meaning": "The codes from 0C00 to 0C7F where every Telugu letter and sign lives; the pattern [\\u0C00-\\u0C7F]+ finds whole Telugu words."
+  },
+  {
+   "te": "ఒకేలా మార్చడం",
+   "en": "normalise",
+   "meaning": "Cleaning so that the same word looks the same every time: baagundi, bagundhi and bagundiii all become bagundi."
+  },
+  {
+   "te": "అక్షర దోషాల నిఘంటువు",
+   "en": "spelling dictionary",
+   "meaning": "A small dict of common wrong spellings and the right ones (gud: good), used after the rules."
+  },
+  {
+   "te": "తెంగ్లీష్",
+   "en": "Tenglish",
+   "meaning": "Telugu words typed in English letters, like phone chala bagundi."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "One word, many spellings",
+   "text": "ఆవకాయ ఒకటే, కానీ ప్రతి ఇంట్లో రుచి వేరు. బాగుంది కూడా ఒకటే పదం, కానీ ప్రతి phone లో spelling వేరు. ఈ lesson వేరే courses లో దొరకదు: మన భాషని, తెలుగు అక్షరాలూ Tenglish (English అక్షరాల్లో తెలుగు) రెండూ, ఎలా శుభ్రం చేయాలో చూస్తాం. శుభ్రం చేయడం (normalise) అంటే ఒకే పదం ప్రతిసారీ ఒకేలా కనిపించేలా చేయడం. ఎందుకు? కోడ్ చూడండి: నలుగురు బాగుంది అన్నారు, కానీ కోడ్ లోని లెక్కల dict (counts.get(w, 0) + 1) నాలుగు వేరు పదాలు, ఒక్కొక్కటి ఒక్కసారి అంటుంది. నిజానికి ఒకే పదం నాలుగు సార్లు రావాలి. ఎక్కడ? ఒక shopping app reviews, chat లాంటి complaints, తెలుగు వార్తల comments: మన వాళ్ళు రాసే ప్రతి చోటా.",
+   "program": true,
+   "prompt": [
+    "typed = [\"bagundi\", \"baagundi\", \"bagundhi\", \"bagundiii\"]   # four people, one word",
+    "counts = {}",
+    "for w in typed:",
+    "    counts[w] = counts.get(w, 0) + 1      # one box per different spelling",
+    "for word, c in counts.items():",
+    "    print(word, c)",
+    "print(\"different words:\", len(counts))"
+   ],
+   "newLine": 3,
+   "answer": [
+    "bagundi 1",
+    "baagundi 1",
+    "bagundhi 1",
+    "bagundiii 1",
+    "different words: 4"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "typed = [\"bagundi\", \"baagundi\", \"bagundhi\", \"bagundiii\"]   # four people, one word",
+        "counts = {}",
+        "for w in typed:",
+        "    counts[w] = counts.get(w, 0) + 1      # one box per different spelling",
+        "for word, c in counts.items():",
+        "    print(word, c)",
+        "print(\"different words:\", len(counts))"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "bagundi 1",
+        "baagundi 1",
+        "bagundhi 1",
+        "bagundiii 1",
+        "different words: 4"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Telugu letters: \\w cuts them, the Telugu range keeps them",
+   "text": "మొదటి example, పెద్ద ఆశ్చర్యం. \"వర్షం పడింది\" రెండు పదాలు. కానీ re.findall(r\"\\w+\") వాడితే వర, ష, పడ, ద అని ముక్కలైపోయింది! కారణం: ్, ం, ి లాంటి గుణింతాల గుర్తుల్ని Python \\w అక్షరాలుగా లెక్కపెట్టదు. మందు: తెలుగు అక్షరాల పరిధి (Unicode range). ప్రతి తెలుగు అక్షరం, గుర్తు \\u0C00 నుంచి \\u0C7F codes మధ్యలో ఉంటాయి; [\\u0C00-\\u0C7F]+ పూర్తి పదాలు ఇస్తుంది. రెండో example: ఇదే pattern తో message తెలుగు అక్షరాల్లో ఉందో తెలుస్తుంది; Tenglish లో ఏమీ దొరకదు. చివరి line course word rule: ముందు తెలుగు పరిధి, లేకపోతే \\w+. ఇక నుంచి punctuation, తెలుగు ఉన్న text కి ఇదే వాడతాం.",
+   "program": true,
+   "prompt": [
+    "import re",
+    "",
+    "print(re.findall(r\"\\w+\", \"వర్షం పడింది\"))                # cut into pieces",
+    "te = r\"[\\u0C00-\\u0C7F]+\"                  # every Telugu letter and sign",
+    "print(re.findall(te, \"వర్షం పడింది\"))",
+    "for msg in [\"ఫోన్ battery బాగుంది\", \"phone battery bagundi\"]:",
+    "    print(msg, \"| Telugu:\", re.findall(te, msg) or \"nothing\")",
+    "print(re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", \"ఫోన్ Battery బాగుంది!\".lower()))"
+   ],
+   "newLine": 3,
+   "answer": [
+    "['వర', 'ష', 'పడ', 'ద']",
+    "['వర్షం', 'పడింది']",
+    "ఫోన్ battery బాగుంది | Telugu: ['ఫోన్', 'బాగుంది']",
+    "phone battery bagundi | Telugu: nothing",
+    "['ఫోన్', 'battery', 'బాగుంది']"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import re",
+        "",
+        "print(re.findall(r\"\\w+\", \"వర్షం పడింది\"))                # cut into pieces",
+        "te = r\"[\\u0C00-\\u0C7F]+\"                  # every Telugu letter and sign",
+        "print(re.findall(te, \"వర్షం పడింది\"))",
+        "for msg in [\"ఫోన్ battery బాగుంది\", \"phone battery bagundi\"]:",
+        "    print(msg, \"| Telugu:\", re.findall(te, msg) or \"nothing\")",
+        "print(re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", \"ఫోన్ Battery బాగుంది!\".lower()))"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "['వర', 'ష', 'పడ', 'ద']",
+        "['వర్షం', 'పడింది']",
+        "ఫోన్ battery బాగుంది | Telugu: ['ఫోన్', 'బాగుంది']",
+        "phone battery bagundi | Telugu: nothing",
+        "['ఫోన్', 'battery', 'బాగుంది']"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Tenglish: five lines of rules",
+   "text": "మూడో example, Tenglish. clean function line by line: lower().strip() చిన్న అక్షరాలు చేసి చివర్ల ఖాళీలు తీస్తుంది. re.sub(r\"(.)\\1{2,}\", r\"\\1\", t): (.) ఒక అక్షరం పట్టుకుంటుంది, \\1 అంటే అదే అక్షరం మళ్ళీ, {2,} అంటే ఇంకా రెండు లేదా ఎక్కువ సార్లు; మొత్తం మూడు లేదా ఎక్కువ ఉంటే ఒకటి చేస్తుంది. తర్వాత aa ని a, dh ని d. చివరగా ఎక్కువ ఖాళీలు ఒకటి. ఇప్పుడు చూడండి: నాలుగూ bagundi అయ్యాయి, లెక్క 4. ఇదే మనకి కావాల్సింది.",
+   "program": true,
+   "prompt": [
+    "import re",
+    "",
+    "def clean(t):",
+    "    t = t.lower().strip()",
+    "    t = re.sub(r\"(.)\\1{2,}\", r\"\\1\", t)     # 3 or more of a letter become 1",
+    "    t = t.replace(\"aa\", \"a\").replace(\"dh\", \"d\")",
+    "    return re.sub(r\"\\s+\", \" \", t)           # many spaces become one",
+    "",
+    "typed = [\"bagundi\", \"baagundi\", \"bagundhi\", \"bagundiii\"]",
+    "counts = {}",
+    "for w in typed:",
+    "    print(w, \"gives\", clean(w))",
+    "    counts[clean(w)] = counts.get(clean(w), 0) + 1",
+    "print(counts)"
+   ],
+   "newLine": 2,
+   "answer": [
+    "bagundi gives bagundi",
+    "baagundi gives bagundi",
+    "bagundhi gives bagundi",
+    "bagundiii gives bagundi",
+    "{'bagundi': 4}"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import re",
+        "",
+        "def clean(t):",
+        "    t = t.lower().strip()",
+        "    t = re.sub(r\"(.)\\1{2,}\", r\"\\1\", t)     # 3 or more of a letter become 1",
+        "    t = t.replace(\"aa\", \"a\").replace(\"dh\", \"d\")",
+        "    return re.sub(r\"\\s+\", \" \", t)           # many spaces become one",
+        "",
+        "typed = [\"bagundi\", \"baagundi\", \"bagundhi\", \"bagundiii\"]",
+        "counts = {}",
+        "for w in typed:",
+        "    print(w, \"gives\", clean(w))",
+        "    counts[clean(w)] = counts.get(clean(w), 0) + 1",
+        "print(counts)"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "bagundi gives bagundi",
+        "baagundi gives bagundi",
+        "bagundhi gives bagundi",
+        "bagundiii gives bagundi",
+        "{'bagundi': 4}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "A small dictionary, and keep the original",
+   "text": "నియమాలు అన్నీ పట్టుకోలేవు: gud, plz లాంటివి. అందుకే ఒక చిన్న అక్షర దోషాల నిఘంటువు (spelling dictionary) పెట్టుకోండి. మీ messages లో ఎక్కువగా వచ్చే యాభై పదాలతో మొదలుపెట్టండి, చాలా తేడా వస్తుంది. కోడ్ లో ముందు clean, తర్వాత ప్రతి పదానికి SARI.get(w, w). జాగ్రత్త: శుభ్రం చేస్తే నష్టం కూడా ఉంటుంది. ఉదాహరణకు Aadi అనే పేరు adi (అది) అయిపోతుంది! అందుకే rows లో అసలు text, శుభ్రం చేసిన text రెండూ దాచుకుంటాం; తప్పు కనిపిస్తే అసలుకి వెనక్కి వెళ్ళొచ్చు.",
+   "program": true,
+   "prompt": [
+    "import re",
+    "",
+    "def clean(t):",
+    "    t = t.lower().strip()",
+    "    t = re.sub(r\"(.)\\1{2,}\", r\"\\1\", t)     # 3 or more of a letter become 1",
+    "    t = t.replace(\"aa\", \"a\").replace(\"dh\", \"d\")",
+    "    return re.sub(r\"\\s+\", \" \", t)           # many spaces become one",
+    "",
+    "SARI = {\"chaala\": \"chala\", \"gud\": \"good\", \"ayipoindi\": \"ayipoyindi\"}",
+    "",
+    "rows = []",
+    "for msg in [\"Chaala gud\", \"order cancel ayipoindi\", \"Aadi ki parcel raledu\"]:",
+    "    fixed = \" \".join(SARI.get(w, w) for w in clean(msg).split())",
+    "    rows.append((msg, fixed))          # keep the original too",
+    "for original, fixed in rows:",
+    "    print(original, \"|\", fixed)"
+   ],
+   "newLine": 8,
+   "answer": [
+    "Chaala gud | chala good",
+    "order cancel ayipoindi | order cancel ayipoyindi",
+    "Aadi ki parcel raledu | adi ki parcel raledu"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import re",
+        "",
+        "def clean(t):",
+        "    t = t.lower().strip()",
+        "    t = re.sub(r\"(.)\\1{2,}\", r\"\\1\", t)     # 3 or more of a letter become 1",
+        "    t = t.replace(\"aa\", \"a\").replace(\"dh\", \"d\")",
+        "    return re.sub(r\"\\s+\", \" \", t)           # many spaces become one",
+        "",
+        "SARI = {\"chaala\": \"chala\", \"gud\": \"good\", \"ayipoindi\": \"ayipoyindi\"}",
+        "",
+        "rows = []",
+        "for msg in [\"Chaala gud\", \"order cancel ayipoindi\", \"Aadi ki parcel raledu\"]:",
+        "    fixed = \" \".join(SARI.get(w, w) for w in clean(msg).split())",
+        "    rows.append((msg, fixed))          # keep the original too",
+        "for original, fixed in rows:",
+        "    print(original, \"|\", fixed)"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Chaala gud | chala good",
+        "order cancel ayipoindi | order cancel ayipoyindi",
+        "Aadi ki parcel raledu | adi ki parcel raledu"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Check: clean this",
+   "text": "ఇప్పుడు మీరు ఊహించండి. clean(\"Chaalaaa  bagundhi\") ఎంత? నియమాలు వరుసగా వేసుకోండి: చిన్న అక్షరాలు, మూడు లేదా ఎక్కువ ఒకటి, aa ని a, dh ని d, ఖాళీలు ఒకటి.",
+   "program": true,
+   "prompt": [
+    "import re",
+    "",
+    "def clean(t):",
+    "    t = t.lower().strip()",
+    "    t = re.sub(r\"(.)\\1{2,}\", r\"\\1\", t)     # 3 or more of a letter become 1",
+    "    t = t.replace(\"aa\", \"a\").replace(\"dh\", \"d\")",
+    "    return re.sub(r\"\\s+\", \" \", t)           # many spaces become one",
+    "",
+    "print(clean(\"Chaalaaa  bagundhi\"))"
+   ],
+   "newLine": 7,
+   "answer": [
+    "chala bagundi"
+   ],
+   "guess": {
+    "question": "What does clean(\"Chaalaaa  bagundhi\") give?",
+    "options": [
+     "chaala bagundhi",
+     "chala bagundi",
+     "chalaa bagundi",
+     "chla bagndi"
+    ],
+    "answer": 1,
+    "explain": "lower gives chaalaaa; the aaa run becomes a (chaala); aa becomes a (chala); dh becomes d (bagundi); the two spaces become one: chala bagundi."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import re",
+        "",
+        "def clean(t):",
+        "    t = t.lower().strip()",
+        "    t = re.sub(r\"(.)\\1{2,}\", r\"\\1\", t)     # 3 or more of a letter become 1",
+        "    t = t.replace(\"aa\", \"a\").replace(\"dh\", \"d\")",
+        "    return re.sub(r\"\\s+\", \" \", t)           # many spaces become one",
+        "",
+        "print(clean(\"Chaalaaa  bagundhi\"))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import re",
+        "",
+        "def clean(t):",
+        "    t = t.lower().strip()",
+        "    t = re.sub(r\"(.)\\1{2,}\", r\"\\1\", t)     # 3 or more of a letter become 1",
+        "    t = t.replace(\"aa\", \"a\").replace(\"dh\", \"d\")",
+        "    return re.sub(r\"\\s+\", \" \", t)           # many spaces become one",
+        "",
+        "print(clean(\"Chaalaaa  bagundhi\"))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "chala bagundi"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: every double letter made single",
+   "text": "ఒక common mistake: ప్రతి జంట అక్షరాన్నీ ఒకటి చేయడం. \\1+ అంటే రెండు లేదా ఎక్కువ; అప్పుడు good నుంచి god, coffee నుంచి cofe, ekkada నుంచి ekada అయిపోతాయి! అర్థమే మారిపోయింది. మందు: మూడు లేదా ఎక్కువ ఉంటేనే మార్చండి, అంటే \\1{2,}. రెండు అక్షరాల్లో aa ఒక్కటే మార్చండి, ఎందుకంటే Tenglish లో అది దీర్ఘం కోసం మాత్రమే వస్తుంది. పది ఫలితాలు కళ్ళతో చూడండి.",
+   "program": true,
+   "prompt": [
+    "import re",
+    "",
+    "for w in [\"good\", \"coffee\", \"ekkada\", \"superrr\"]:",
+    "    every = re.sub(r\"(.)\\1+\", r\"\\1\", w)        # 2 or more: wrong",
+    "    safe = re.sub(r\"(.)\\1{2,}\", r\"\\1\", w)    # 3 or more: right",
+    "    print(w, \"| every double:\", every, \"| 3 or more:\", safe)"
+   ],
+   "newLine": 3,
+   "answer": [
+    "good | every double: god | 3 or more: good",
+    "coffee | every double: cofe | 3 or more: coffee",
+    "ekkada | every double: ekada | 3 or more: ekkada",
+    "superrr | every double: super | 3 or more: super"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import re",
+        "",
+        "for w in [\"good\", \"coffee\", \"ekkada\", \"superrr\"]:",
+        "    every = re.sub(r\"(.)\\1+\", r\"\\1\", w)        # 2 or more: wrong",
+        "    safe = re.sub(r\"(.)\\1{2,}\", r\"\\1\", w)    # 3 or more: right",
+        "    print(w, \"| every double:\", every, \"| 3 or more:\", safe)"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "good | every double: god | 3 or more: good",
+        "coffee | every double: cofe | 3 or more: coffee",
+        "ekkada | every double: ekada | 3 or more: ekkada",
+        "superrr | every double: super | 3 or more: super"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Unicode range, normalise, dictionary",
+   "text": "ఈ lesson లో పేర్లు: Unicode range, normalise, dictionary. మొత్తం దారి ఒకే program లో: ముందు script చూడండి, తెలుగు అక్షరాలకు range, Tenglish కి clean, ఆ తర్వాత dictionary, అసలు text పక్కనే దాచండి. చివర course word rule తో పదాలు. ఇక్కడ తెలుగు పదాలు అలాగే ఉన్నాయి, Tenglish పదాలు ఒకే spelling కి వచ్చాయి. ఈ పదాలే 2.1 లో లెక్కపెడతాం. గుర్తుంచుకోండి: ఒకే పదం, ఎప్పుడూ ఒకేలా.",
+   "program": true,
+   "prompt": [
+    "import re",
+    "",
+    "def clean(t):",
+    "    t = t.lower().strip()",
+    "    t = re.sub(r\"(.)\\1{2,}\", r\"\\1\", t)     # 3 or more of a letter become 1",
+    "    t = t.replace(\"aa\", \"a\").replace(\"dh\", \"d\")",
+    "    return re.sub(r\"\\s+\", \" \", t)           # many spaces become one",
+    "SARI = {\"gud\": \"good\"}",
+    "",
+    "for msg in [\"ఫోన్ బాగుంది!\", \"Phone  baagundhi, gud!!!\"]:",
+    "    words = re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", msg.lower())",
+    "    words = [SARI.get(clean(w), clean(w)) for w in words]",
+    "    print(msg, \"|\", \" \".join(words))"
+   ],
+   "newLine": 9,
+   "answer": [
+    "ఫోన్ బాగుంది! | ఫోన్ బాగుంది",
+    "Phone  baagundhi, gud!!! | phone bagundi good"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import re",
+        "",
+        "def clean(t):",
+        "    t = t.lower().strip()",
+        "    t = re.sub(r\"(.)\\1{2,}\", r\"\\1\", t)     # 3 or more of a letter become 1",
+        "    t = t.replace(\"aa\", \"a\").replace(\"dh\", \"d\")",
+        "    return re.sub(r\"\\s+\", \" \", t)           # many spaces become one",
+        "SARI = {\"gud\": \"good\"}",
+        "",
+        "for msg in [\"ఫోన్ బాగుంది!\", \"Phone  baagundhi, gud!!!\"]:",
+        "    words = re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", msg.lower())",
+        "    words = [SARI.get(clean(w), clean(w)) for w in words]",
+        "    print(msg, \"|\", \" \".join(words))"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "ఫోన్ బాగుంది! | ఫోన్ బాగుంది",
+        "Phone  baagundhi, gud!!! | phone bagundi good"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Cleaning means the same word looks the same every time, so bagundi typed four ways is counted 4 times, not 1 time each.",
+  "Python's \\w+ cuts Telugu words at the signs (వర్షం పడింది gives వర, ష, పడ, ద); the Telugu range [\\u0C00-\\u0C7F]+ keeps them whole.",
+  "The course word rule from now on: re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower()).",
+  "The Tenglish clean: lower and strip, 3 or more of a letter become 1, aa becomes a, dh becomes d, many spaces become one.",
+  "Rules cannot catch everything: add a small spelling dictionary of your own most common words.",
+  "Cleaning can hurt (the name aadi becomes adi, good must not become god): keep the original text too."
+ ],
+ "recap": [
+  "Use the Telugu range for Telugu letters and the clean rules for Tenglish.",
+  "Only squeeze 3 or more of a letter, plus aa; check the results by eye.",
+  "Keep the original next to the cleaned text: one word, always the same, and a way back."
+ ]
+}

@@ -1,0 +1,539 @@
+{
+ "id": "nl-1-3",
+ "course": "nl",
+ "chapter": 1,
+ "n": 3,
+ "title": "Stop words, stemming and lemmatisation",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student removes stop words but keeps not, no and never, writes a rule stemmer and sees its mistakes, finds lemmas with a small dictionary, and knows when not to clean.",
+ "words": [
+  {
+   "te": "తరచు వచ్చే చిన్న పదం",
+   "en": "stop word",
+   "meaning": "A very common word that says little on its own (the, is, at); often removed before counting words."
+  },
+  {
+   "te": "పద మూలం",
+   "en": "stem",
+   "meaning": "What is left after cutting the ending off a word by rules: playing gives play, studies gives studi (not always a real word)."
+  },
+  {
+   "te": "నిఘంటువు రూపం",
+   "en": "lemma",
+   "meaning": "The dictionary form of a word: were gives be, feet gives foot. Always a real word."
+  },
+  {
+   "te": "వ్యతిరేక పదాలు",
+   "en": "negation words",
+   "meaning": "not, no and never: they flip the meaning of a sentence, so they are never removed from reviews."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Take out the stones, not the rice",
+   "text": "బియ్యం చెరుగుతున్నప్పుడు రాళ్ళు తీసేస్తాం, బియ్యం ఉంచుతాం. ఈ lesson లో మూడు పనులు: తరచు వచ్చే చిన్న పదం (stop word) అంటే the, is, at లాంటివి, ఎక్కువసార్లు వచ్చి తక్కువ చెప్పేవి. పద మూలం (stem) అంటే పదం తోక కత్తిరించడం. నిఘంటువు రూపం (lemma) అంటే dictionary లోని అసలు రూపం. ఎక్కడ వాడతారు? ఒక shopping site search లో shoes అని వెతికితే shoe కూడా రావాలి; complaints లో topics వెతకడంలో; చిన్న word-count models లో. కోడ్: STOP ఒక set, comprehension లో STOP లో లేని పదాలే ఉంచుతాం. వీడియోలో spaCy నిజంగా నడిపినప్పుడు (ఆ code comments లో ఉంది: ఇది browser లో నడవదు, Google Colab లో try చేయండి) కూడా ఇదే జరిగింది: this, is, not, at, all పోయి \"phone good\" మిగిలింది. బాలేదు అన్న review బాగుంది అయిపోయింది!",
+   "program": true,
+   "prompt": [
+    "# spaCy, to read (try it in Google Colab):",
+    "# import spacy",
+    "# nlp = spacy.load(\"en_core_web_sm\")",
+    "# doc = nlp(\"this phone is not good at all\")",
+    "# print([t.text for t in doc if not t.is_stop])",
+    "",
+    "STOP = {\"this\", \"is\", \"not\", \"at\", \"all\", \"the\", \"a\", \"it\", \"will\", \"never\", \"no\"}",
+    "review = \"this phone is not good at all\"",
+    "words = review.split()",
+    "removed = [w for w in words if w in STOP]",
+    "kept = [w for w in words if w not in STOP]    # the stones go",
+    "print(\"removed:\", \" \".join(removed))",
+    "print(\"left:\", \" \".join(kept))"
+   ],
+   "newLine": 10,
+   "answer": [
+    "removed: this is not at all",
+    "left: phone good"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# spaCy, to read (try it in Google Colab):",
+        "# import spacy",
+        "# nlp = spacy.load(\"en_core_web_sm\")",
+        "# doc = nlp(\"this phone is not good at all\")",
+        "# print([t.text for t in doc if not t.is_stop])",
+        "",
+        "STOP = {\"this\", \"is\", \"not\", \"at\", \"all\", \"the\", \"a\", \"it\", \"will\", \"never\", \"no\"}",
+        "review = \"this phone is not good at all\"",
+        "words = review.split()",
+        "removed = [w for w in words if w in STOP]",
+        "kept = [w for w in words if w not in STOP]    # the stones go",
+        "print(\"removed:\", \" \".join(removed))",
+        "print(\"left:\", \" \".join(kept))"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "removed: this is not at all",
+        "left: phone good"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "The fix: not, no and never stay",
+   "text": "మందు చాలా సులభం: not, no, never ని stop list నుంచి తీసేయండి. కోడ్ లో KEEP ఒక set; STOP - KEEP అంటే STOP లో ఉండి KEEP లో లేనివి మాత్రమే. ఇప్పుడు \"phone not good\" మిగులుతుంది, అర్థం సరిగ్గా ఉంది. అదే spaCy లో అయితే nlp.vocab[\"not\"].is_stop = False అని ఒక్కో పదానికి రాస్తారు (comment లో ఉంది, Google Colab లో try చేయండి). ముఖ్యంగా reviews, complaints చదివేటప్పుడు ఇది తప్పనిసరి. ఎందుకు stop words తీయడం? కోడ్ చివరి line చూడండి: పదాల సంఖ్య సగానికి తగ్గింది. తర్వాత 2.1 లో ప్రతి వేరే పదం ఒక column అవుతుంది, కాబట్టి తక్కువ పదాలు అంటే తక్కువ columns, తక్కువ data తో నేర్చుకోవచ్చు.",
+   "program": true,
+   "prompt": [
+    "# spaCy, to read (try it in Google Colab):",
+    "# nlp.vocab[\"not\"].is_stop = False",
+    "",
+    "STOP = {\"this\", \"is\", \"not\", \"at\", \"all\", \"the\", \"a\", \"it\", \"will\", \"never\", \"no\", \"in\"}",
+    "KEEP = {\"not\", \"no\", \"never\"}",
+    "STOP = STOP - KEEP                  # the set without not, no, never",
+    "",
+    "reviews = [\"this phone is not good at all\", \"no bill in the box\"]",
+    "before = after = 0",
+    "for r in reviews:",
+    "    kept = [w for w in r.split() if w not in STOP]",
+    "    before, after = before + len(r.split()), after + len(kept)",
+    "    print(\" \".join(kept))",
+    "print(\"words:\", before, \"then\", after)"
+   ],
+   "newLine": 4,
+   "answer": [
+    "phone not good",
+    "no bill box",
+    "words: 12 then 6"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# spaCy, to read (try it in Google Colab):",
+        "# nlp.vocab[\"not\"].is_stop = False",
+        "",
+        "STOP = {\"this\", \"is\", \"not\", \"at\", \"all\", \"the\", \"a\", \"it\", \"will\", \"never\", \"no\", \"in\"}",
+        "KEEP = {\"not\", \"no\", \"never\"}",
+        "STOP = STOP - KEEP                  # the set without not, no, never",
+        "",
+        "reviews = [\"this phone is not good at all\", \"no bill in the box\"]",
+        "before = after = 0",
+        "for r in reviews:",
+        "    kept = [w for w in r.split() if w not in STOP]",
+        "    before, after = before + len(r.split()), after + len(kept)",
+        "    print(\" \".join(kept))",
+        "print(\"words:\", before, \"then\", after)"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "phone not good",
+        "no bill box",
+        "words: 12 then 6"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Stemming: cut the ending off",
+   "text": "రెండో పని, పద మూలం (stem). ఉదాహరణకు play, plays, played, playing ఒకే అర్థం, కానీ computer కి నాలుగు వేరు పదాలు, నాలుగు columns. తోక కత్తిరిస్తే ఒకటే. కోడ్ line by line: ENDINGS లో తోకలు వరుసగా (ies ముందు, s తర్వాత, లేదంటే studies నుంచి studie వస్తుంది). for loop మొదట సరిపోయిన తోకనే కత్తిరిస్తుంది. len(...) >= 3 కాపలా: మూడు అక్షరాల కంటే తక్కువ మిగిలితే ఆ తోక వదిలేస్తుంది. వీడియోలో NLTK నిజంగా నడిపినప్పుడు (code comments లో, Google Colab లో try చేయండి) వచ్చిన stems ఇవే: playing play, studies studi, university univers, universe univers. అసలు studi అనే పదమే లేదు! పైగా university, universe ఒకటైపోయాయి! ఇది గుడ్డిగా కత్తిరిస్తుంది: వేగం ఎక్కువ, తెలివి తక్కువ.",
+   "program": true,
+   "prompt": [
+    "# NLTK, to read (try it in Google Colab):",
+    "# from nltk.stem import PorterStemmer",
+    "# print(PorterStemmer().stem(\"studies\"))",
+    "",
+    "ENDINGS = [(\"ies\", \"i\"), (\"ing\", \"\"), (\"ity\", \"\"), (\"ed\", \"\"), (\"es\", \"\"), (\"s\", \"\"), (\"e\", \"\")]",
+    "",
+    "def stem(w):",
+    "    for end, new in ENDINGS:                 # the first ending that fits wins",
+    "        if w.endswith(end) and len(w) - len(end) + len(new) >= 3:",
+    "            return w[:-len(end)] + new",
+    "    return w",
+    "",
+    "for w in [\"playing\", \"plays\", \"studies\", \"university\", \"universe\"]:",
+    "    print(w, stem(w))",
+    "forms = [\"play\", \"plays\", \"played\", \"playing\"]",
+    "print(len(set(forms)), \"columns then\", len({stem(w) for w in forms}))"
+   ],
+   "newLine": 6,
+   "answer": [
+    "playing play",
+    "plays play",
+    "studies studi",
+    "university univers",
+    "universe univers",
+    "4 columns then 1"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# NLTK, to read (try it in Google Colab):",
+        "# from nltk.stem import PorterStemmer",
+        "# print(PorterStemmer().stem(\"studies\"))",
+        "",
+        "ENDINGS = [(\"ies\", \"i\"), (\"ing\", \"\"), (\"ity\", \"\"), (\"ed\", \"\"), (\"es\", \"\"), (\"s\", \"\"), (\"e\", \"\")]",
+        "",
+        "def stem(w):",
+        "    for end, new in ENDINGS:                 # the first ending that fits wins",
+        "        if w.endswith(end) and len(w) - len(end) + len(new) >= 3:",
+        "            return w[:-len(end)] + new",
+        "    return w",
+        "",
+        "for w in [\"playing\", \"plays\", \"studies\", \"university\", \"universe\"]:",
+        "    print(w, stem(w))",
+        "forms = [\"play\", \"plays\", \"played\", \"playing\"]",
+        "print(len(set(forms)), \"columns then\", len({stem(w) for w in forms}))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "playing play",
+        "plays play",
+        "studies studi",
+        "university univers",
+        "universe univers",
+        "4 columns then 1"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Lemmas: the dictionary form",
+   "text": "మూడో పని, నిఘంటువు రూపం (lemma). ఉదాహరణకు were కి కత్తిరించడానికి తోకే లేదు, కానీ దాని అసలు రూపం be. అలాగే feet అసలు రూపం foot. ఇవి తెలియాలంటే dictionary కావాలి. కోడ్ లో LEMMA ఒక చిన్న dict; LEMMA.get(w, w) dictionary లో ఉంటే lemma ఇస్తుంది, లేకపోతే పదాన్నే. వీడియోలో spaCy నిజంగా నడిపినప్పుడు (code comments లో, Google Colab లో try చేయండి) boys boy, were be, playing play, feet foot సరిగ్గా వచ్చాయి, కానీ better కి well అంది; ఇక్కడ good రావాలి. తెలివైన tool కూడా నూటికి నూరు కాదు. చివరి line: studies కి stem studi, lemma study. అంటే lemma ఎప్పుడూ నిజమైన పదం; దానికి grammar model లేదా dictionary కావాలి, అందుకే నెమ్మది.",
+   "program": true,
+   "prompt": [
+    "# spaCy, to read (try it in Google Colab):",
+    "# doc = nlp(\"the boys were playing\")",
+    "# print([t.lemma_ for t in doc])   # the video: better gave well",
+    "",
+    "LEMMA = {\"boys\": \"boy\", \"were\": \"be\", \"playing\": \"play\", \"feet\": \"foot\",",
+    "         \"better\": \"good\", \"studies\": \"study\"}",
+    "for w in [\"boys\", \"were\", \"playing\", \"feet\", \"better\"]:",
+    "    print(w, LEMMA.get(w, w))",
+    "print(\"studies: stem studi, lemma\", LEMMA[\"studies\"])"
+   ],
+   "newLine": 4,
+   "answer": [
+    "boys boy",
+    "were be",
+    "playing play",
+    "feet foot",
+    "better good",
+    "studies: stem studi, lemma study"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# spaCy, to read (try it in Google Colab):",
+        "# doc = nlp(\"the boys were playing\")",
+        "# print([t.lemma_ for t in doc])   # the video: better gave well",
+        "",
+        "LEMMA = {\"boys\": \"boy\", \"were\": \"be\", \"playing\": \"play\", \"feet\": \"foot\",",
+        "         \"better\": \"good\", \"studies\": \"study\"}",
+        "for w in [\"boys\", \"were\", \"playing\", \"feet\", \"better\"]:",
+        "    print(w, LEMMA.get(w, w))",
+        "print(\"studies: stem studi, lemma\", LEMMA[\"studies\"])"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "boys boy",
+        "were be",
+        "playing play",
+        "feet foot",
+        "better good",
+        "studies: stem studi, lemma study"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Check: which word must stay?",
+   "text": "ఇప్పుడు మీరు ఊహించండి. Review: \"I will never buy this again\". మామూలు stop list లో never కూడా ఉంది. ఏ పదం ఎట్టి పరిస్థితిలోనూ తీయకూడదు? కోడ్ రెండు సార్లు శుభ్రం చేస్తుంది: మొదట పూర్తి list తో, తర్వాత not, no, never ఉంచి.",
+   "program": true,
+   "prompt": [
+    "STOP = {\"i\", \"will\", \"never\", \"this\", \"again\", \"not\", \"no\"}",
+    "KEEP = {\"not\", \"no\", \"never\"}",
+    "words = \"i will never buy this again\".split()",
+    "",
+    "print(\"full list:\", \" \".join(w for w in words if w not in STOP))",
+    "print(\"keep list:\", \" \".join(w for w in words if w not in STOP - KEEP))"
+   ],
+   "newLine": 4,
+   "answer": [
+    "full list: buy",
+    "keep list: never buy"
+   ],
+   "guess": {
+    "question": "Review: \"I will never buy this again\". Which word must NOT be removed as a stop word?",
+    "options": [
+     "will",
+     "never",
+     "this",
+     "again"
+    ],
+    "answer": 1,
+    "explain": "never. Without it only \"buy\" is left, which sounds like the person will buy again. not, no and never flip the meaning, so they always stay."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "STOP = {\"i\", \"will\", \"never\", \"this\", \"again\", \"not\", \"no\"}",
+        "KEEP = {\"not\", \"no\", \"never\"}",
+        "words = \"i will never buy this again\".split()",
+        "",
+        "print(\"full list:\", \" \".join(w for w in words if w not in STOP))",
+        "print(\"keep list:\", \" \".join(w for w in words if w not in STOP - KEEP))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "STOP = {\"i\", \"will\", \"never\", \"this\", \"again\", \"not\", \"no\"}",
+        "KEEP = {\"not\", \"no\", \"never\"}",
+        "words = \"i will never buy this again\".split()",
+        "",
+        "print(\"full list:\", \" \".join(w for w in words if w not in STOP))",
+        "print(\"keep list:\", \" \".join(w for w in words if w not in STOP - KEEP))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "full list: buy",
+        "keep list: never buy"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: English rules on Tenglish",
+   "text": "ఒక common mistake: English నియమాలు Tenglish మీద వాడడం. చివర s ఉన్న ప్రతి పదాన్నీ కోస్తే bus నుంచి bu, class నుంచి clas, pls నుంచి pl వస్తాయి; vastunde నుంచి vastund. ఏ error రాదు, నిశ్శబ్దంగా పాడవుతుంది. కోడ్ లో naive() కాపలా లేని నియమం. మందు మూడు: మూడు అక్షరాల కాపలా (bus అలాగే ఉంటుంది), Tenglish పదాల్ని అసలు కోయకూడదనే ఒక keep list, చివరగా పది ఫలితాలు కళ్ళతో చూడడం. నియమం: stemming ఇంగ్లీష్ పదాలకే; Tenglish శుభ్రం చేయడం 1.4 లో వేరే నియమాలతో.",
+   "program": true,
+   "prompt": [
+    "def naive(w):                         # cut s or e, no guard at all",
+    "    return w[:-1] if w.endswith((\"s\", \"e\")) else w",
+    "",
+    "NO_CUT = {\"class\", \"pls\", \"vastunde\"}   # Tenglish words we never cut",
+    "def safe(w):",
+    "    if w in NO_CUT or len(w) - 1 < 3:",
+    "        return w",
+    "    return naive(w)",
+    "",
+    "for w in [\"bus\", \"class\", \"pls\", \"vastunde\", \"tickets\"]:",
+    "    print(w, \"naive\", naive(w), \"safe\", safe(w))"
+   ],
+   "newLine": 0,
+   "answer": [
+    "bus naive bu safe bus",
+    "class naive clas safe class",
+    "pls naive pl safe pls",
+    "vastunde naive vastund safe vastunde",
+    "tickets naive ticket safe ticket"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "def naive(w):                         # cut s or e, no guard at all",
+        "    return w[:-1] if w.endswith((\"s\", \"e\")) else w",
+        "",
+        "NO_CUT = {\"class\", \"pls\", \"vastunde\"}   # Tenglish words we never cut",
+        "def safe(w):",
+        "    if w in NO_CUT or len(w) - 1 < 3:",
+        "        return w",
+        "    return naive(w)",
+        "",
+        "for w in [\"bus\", \"class\", \"pls\", \"vastunde\", \"tickets\"]:",
+        "    print(w, \"naive\", naive(w), \"safe\", safe(w))"
+       ],
+       "cur": 0
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "bus naive bu safe bus",
+        "class naive clas safe class",
+        "pls naive pl safe pls",
+        "vastunde naive vastund safe vastunde",
+        "tickets naive ticket safe ticket"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Stop word, stem, lemma",
+   "text": "ఈ lesson లో పేర్లు: stop word, stem, lemma. ఏది ఎప్పుడు? లక్షల pages search అయితే stem, ఎందుకంటే చాలా వేగం. మనుషులు చదివే report అయితే lemma, ఎందుకంటే నిజమైన పదం వస్తుంది. ఎప్పుడూ చేయాలా? కాదు. ముఖ్యంగా BERT, GPT లాంటి models కి ఇవేవీ చేయకండి: వాటికి ప్రతి చిన్న పదం కావాలి (అవి Deep learning course 14.1 BERT and GPT families లో). కానీ TF-IDF లాంటి word-count పద్ధతులకు (2.2) మాత్రం చాలాసార్లు ఉపయోగం. గుర్తుంచుకోండి: రాళ్ళు తీయండి, బియ్యం కాదు.",
+   "program": true,
+   "prompt": [
+    "rows = [(\"speed\", \"very fast\", \"slower\"),",
+    "        (\"result\", \"may be no word (studi)\", \"a real word (study)\"),",
+    "        (\"needs\", \"only rules\", \"a dictionary or grammar model\"),",
+    "        (\"use for\", \"search over many pages\", \"reports people read\")]",
+    "print(f\"{'':8}{'stem':25}lemma\")",
+    "for name, stem, lemma in rows:",
+    "    print(f\"{name:8}{stem:25}{lemma}\")",
+    "print(\"BERT or GPT: do not remove or cut anything\")"
+   ],
+   "newLine": 5,
+   "answer": [
+    "        stem                     lemma",
+    "speed   very fast                slower",
+    "result  may be no word (studi)   a real word (study)",
+    "needs   only rules               a dictionary or grammar model",
+    "use for search over many pages   reports people read",
+    "BERT or GPT: do not remove or cut anything"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "rows = [(\"speed\", \"very fast\", \"slower\"),",
+        "        (\"result\", \"may be no word (studi)\", \"a real word (study)\"),",
+        "        (\"needs\", \"only rules\", \"a dictionary or grammar model\"),",
+        "        (\"use for\", \"search over many pages\", \"reports people read\")]",
+        "print(f\"{'':8}{'stem':25}lemma\")",
+        "for name, stem, lemma in rows:",
+        "    print(f\"{name:8}{stem:25}{lemma}\")",
+        "print(\"BERT or GPT: do not remove or cut anything\")"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "        stem                     lemma",
+        "speed   very fast                slower",
+        "result  may be no word (studi)   a real word (study)",
+        "needs   only rules               a dictionary or grammar model",
+        "use for search over many pages   reports people read",
+        "BERT or GPT: do not remove or cut anything"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Stop words are common words that say little (the, is, at); remove them with a set and a list comprehension.",
+  "Always keep not, no and never: spaCy's list turned \"this phone is not good at all\" into \"phone good\" in the video.",
+  "A stemmer cuts endings by rules: playing play, studies studi, and it joins university and universe (univers).",
+  "A lemma is the dictionary form (were be, feet foot); it needs a dictionary or a grammar model, and even spaCy gave better well instead of good.",
+  "Stem for fast search over many pages, lemma for text people read; never remove or cut words before BERT or GPT.",
+  "English rules break Tenglish (bus becomes bu): check ten results by eye."
+ ],
+ "recap": [
+  "Take out the stones, not the rice: remove stop words but keep not, no and never.",
+  "Stemming is fast and blind (studi, univers); lemmas are real words but need a dictionary.",
+  "Clean for word counts and TF-IDF, not for BERT or GPT, and look at the results by eye."
+ ]
+}

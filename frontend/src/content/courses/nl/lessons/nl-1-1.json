@@ -1,0 +1,519 @@
+{
+ "id": "nl-1-1",
+ "course": "nl",
+ "chapter": 1,
+ "n": 1,
+ "title": "Finding patterns with regular expressions",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student writes regex patterns from two questions (what kind of letter, how many), finds, pulls out and hides phone numbers, PIN codes, dates, amounts and emails, and tests a pattern on many examples.",
+ "words": [
+  {
+   "te": "నమూనా వ్యక్తీకరణ",
+   "en": "regular expression (regex)",
+   "meaning": "A short code that describes the shape of text, like ten digits in a row, so Python can find every piece with that shape."
+  },
+  {
+   "te": "ముడి స్ట్రింగ్",
+   "en": "raw string",
+   "meaning": "A string written r\"...\": Python keeps every backslash as it is, so the pattern reaches re unchanged."
+  },
+  {
+   "te": "అక్షర రకం",
+   "en": "character class",
+   "meaning": "Which kind of letter: \\d a digit, \\w a letter, digit or _, \\s a space, . anything, [6-9] one of 6 to 9."
+  },
+  {
+   "te": "ఎన్నిసార్లు గుర్తు",
+   "en": "quantifier",
+   "meaning": "How many: + one or more, * zero or more, ? maybe one, {10} exactly 10, {2,4} 2 to 4."
+  },
+  {
+   "te": "గుంపు",
+   "en": "group",
+   "meaning": "The part of a pattern in round brackets ( ): findall and group(1) give back only that part."
+  },
+  {
+   "te": "ఆశపోతు పట్టు",
+   "en": "greedy match",
+   "meaning": ".* takes as much text as it can; with a question mark, .*? (lazy), it takes as little as it can."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Regex looks at the shape, not the meaning",
+   "text": "వేల messages లో phone numbers అన్నీ బయటకి తీయాలంటే, చేత్తో చేస్తే రోజులు పడుతుంది. నమూనా వ్యక్తీకరణ (regular expression, regex) అంటే text ఆకారాన్ని చెప్పే చిన్న code: \"ఏ number\" అని కాదు, \"వరుసగా పది అంకెలు\" అని చెప్తాం. Post office లో ఉత్తరం మొత్తం ఎవరూ చదవరు, ఆరు అంకెల PIN మాత్రమే చూస్తారు; regex కూడా అర్థం చూడదు, ఆకారం చూస్తుంది. ఎందుకు? Training, model అక్కర్లేదు, వెంటనే పనిచేస్తుంది, ఎందుకు దొరికిందో చెప్పగలం. ఎక్కడ? Customer messages లో phone numbers దాచడంలో, college form లో email సరిగ్గా ఉందా చూడడంలో, SMS లో order numbers చదవడంలో. మొదటి example: \\d+ అంటే అంకెల వరుస. అన్నీ వచ్చాయి, కానీ తేదీ మూడు ముక్కలైంది, 1,250 కూడా 1, 250 అయింది.",
+   "program": true,
+   "prompt": [
+    "import re",
+    "",
+    "t = \"Order 45821 delivered on 12-03-2026. Call 9876543210. Paid Rs. 1,250\"",
+    "nums = re.findall(r\"\\d+\", t)      # \\d one digit, + one or more",
+    "print(nums)",
+    "print(len(nums), \"pieces\")"
+   ],
+   "newLine": 3,
+   "answer": [
+    "['45821', '12', '03', '2026', '9876543210', '1', '250']",
+    "7 pieces"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import re",
+        "",
+        "t = \"Order 45821 delivered on 12-03-2026. Call 9876543210. Paid Rs. 1,250\"",
+        "nums = re.findall(r\"\\d+\", t)      # \\d one digit, + one or more",
+        "print(nums)",
+        "print(len(nums), \"pieces\")"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "['45821', '12', '03', '2026', '9876543210', '1', '250']",
+        "7 pieces"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Two questions: what kind, and how many",
+   "text": "ప్రతి pattern కి రెండే ప్రశ్నలు. మొదటిది, ఏ రకం అక్షరం (character class): \\d ఒక అంకె, \\w అక్షరం లేదా అంకె లేదా _, \\s ఒక ఖాళీ, . (dot) ఏదైనా ఒకటి, [AB] బ్రాకెట్ లోని వాటిలో ఒకటి. రెండోది, ఎన్ని (quantifier): + ఒకటి లేదా ఎక్కువ, * సున్నా లేదా ఎక్కువ, ? ఉండొచ్చు లేకపోవచ్చు, {2} సరిగ్గా రెండు, {2,4} రెండు నుంచి నాలుగు. కోడ్ లో ప్రతి line ఒక గుర్తుని చూపిస్తుంది: \\d ఒక్కో అంకెను విడిగా ఇస్తుంది, \\d+ కలిపి 9, 45 ఇస్తుంది; ok!* ఆశ్చర్యార్థకాలు ఎన్ని ఉన్నా తీసుకుంటుంది; colou?r రెండు spellings నీ పట్టుకుంటుంది. ప్రతి pattern ముందు r ఉంది: ఇది ముడి స్ట్రింగ్ (raw string), Python backslash ని మార్చకుండా re కి పంపుతుంది.",
+   "program": true,
+   "prompt": [
+    "import re",
+    "",
+    "s = \"Bus 5 at 9:45, seat A12\"",
+    "print(re.findall(r\"\\d\", s))          # \\d: one digit at a time",
+    "print(re.findall(r\"\\d+\", s))         # +: one or more digits together",
+    "print(re.findall(r\"\\w+\", s))         # \\w: a letter, a digit or _",
+    "print(len(re.findall(r\"\\s\", s)))     # \\s: a space (how many spaces)",
+    "print(re.findall(r\"9.45\", s))        # .: any one letter between 9 and 45",
+    "print(re.findall(r\"[AB]\\d{2}\", s))   # [AB]: A or B, then exactly 2 digits",
+    "print(re.findall(r\"ok!*\", \"ok ok! ok!!!\"))          # *: zero or more",
+    "print(re.findall(r\"colou?r\", \"color or colour\"))    # ?: maybe one u",
+    "print(re.findall(r\"\\d{2,4}\", \"Rs 5, Rs 45, Rs 2026\"))  # {2,4}: 2 to 4 digits"
+   ],
+   "newLine": 3,
+   "answer": [
+    "['5', '9', '4', '5', '1', '2']",
+    "['5', '9', '45', '12']",
+    "['Bus', '5', 'at', '9', '45', 'seat', 'A12']",
+    "5",
+    "['9:45']",
+    "['A12']",
+    "['ok', 'ok!', 'ok!!!']",
+    "['color', 'colour']",
+    "['45', '2026']"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import re",
+        "",
+        "s = \"Bus 5 at 9:45, seat A12\"",
+        "print(re.findall(r\"\\d\", s))          # \\d: one digit at a time",
+        "print(re.findall(r\"\\d+\", s))         # +: one or more digits together",
+        "print(re.findall(r\"\\w+\", s))         # \\w: a letter, a digit or _",
+        "print(len(re.findall(r\"\\s\", s)))     # \\s: a space (how many spaces)",
+        "print(re.findall(r\"9.45\", s))        # .: any one letter between 9 and 45",
+        "print(re.findall(r\"[AB]\\d{2}\", s))   # [AB]: A or B, then exactly 2 digits",
+        "print(re.findall(r\"ok!*\", \"ok ok! ok!!!\"))          # *: zero or more",
+        "print(re.findall(r\"colou?r\", \"color or colour\"))    # ?: maybe one u",
+        "print(re.findall(r\"\\d{2,4}\", \"Rs 5, Rs 45, Rs 2026\"))  # {2,4}: 2 to 4 digits"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "['5', '9', '4', '5', '1', '2']",
+        "['5', '9', '45', '12']",
+        "['Bus', '5', 'at', '9', '45', 'seat', 'A12']",
+        "5",
+        "['9:45']",
+        "['A12']",
+        "['ok', 'ok!', 'ok!!!']",
+        "['color', 'colour']",
+        "['45', '2026']"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Exact shapes: mobile number, date and amount",
+   "text": "రెండో example, మన mobile number. [6-9] అంటే మొదటి అంకె 6 నుంచి 9, \\d{9} అంటే తర్వాత సరిగ్గా తొమ్మిది అంకెలు; ఇప్పుడు 9876543210 ఒక్కటే వచ్చింది. మూడో example, తేదీ: రెండు అంకెలు, గీత, రెండు, గీత, నాలుగు, అందుకే 12-03-2026 ముక్కలు కాలేదు. ధర కోసం Rs\\.? ?([\\d,]+): \\. అంటే నిజమైన చుక్క, ? వల్ల చుక్క, ఖాళీ ఉండొచ్చు లేకపోవచ్చు, [\\d,]+ అంకెలు, commas. గుండ్రని బ్రాకెట్ ( ) ఒక గుంపు (group): findall ఆ భాగం మాత్రమే ఇస్తుంది, 1,250. re.search మొదటి match మాత్రమే ఇస్తుంది (ఏమీ లేకపోతే None); group() మొత్తం match, group(1) బ్రాకెట్ లోది మాత్రమే.",
+   "program": true,
+   "prompt": [
+    "import re",
+    "",
+    "t = \"Order 45821 delivered on 12-03-2026. Call 9876543210. Paid Rs. 1,250\"",
+    "print(re.findall(r\"[6-9]\\d{9}\", t))         # first digit 6 to 9, then nine more",
+    "print(re.findall(r\"\\d{2}-\\d{2}-\\d{4}\", t))  # 2 digits, dash, 2 digits, dash, 4 digits",
+    "print(re.findall(r\"Rs\\.? ?([\\d,]+)\", t))     # ( ) gives back only this part",
+    "m = re.search(r\"Rs\\.? ?([\\d,]+)\", t)         # the first match, or None",
+    "print(m.group(), \"|\", m.group(1))",
+    "print(int(m.group(1).replace(\",\", \"\")) + 100)  # as a number: commas out first"
+   ],
+   "newLine": 3,
+   "answer": [
+    "['9876543210']",
+    "['12-03-2026']",
+    "['1,250']",
+    "Rs. 1,250 | 1,250",
+    "1350"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import re",
+        "",
+        "t = \"Order 45821 delivered on 12-03-2026. Call 9876543210. Paid Rs. 1,250\"",
+        "print(re.findall(r\"[6-9]\\d{9}\", t))         # first digit 6 to 9, then nine more",
+        "print(re.findall(r\"\\d{2}-\\d{2}-\\d{4}\", t))  # 2 digits, dash, 2 digits, dash, 4 digits",
+        "print(re.findall(r\"Rs\\.? ?([\\d,]+)\", t))     # ( ) gives back only this part",
+        "m = re.search(r\"Rs\\.? ?([\\d,]+)\", t)         # the first match, or None",
+        "print(m.group(), \"|\", m.group(1))",
+        "print(int(m.group(1).replace(\",\", \"\")) + 100)  # as a number: commas out first"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "['9876543210']",
+        "['12-03-2026']",
+        "['1,250']",
+        "Rs. 1,250 | 1,250",
+        "1350"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Replace with re.sub, and the greedy star",
+   "text": "వెతకడమే కాదు, మార్చొచ్చు. re.sub(pattern, కొత్తది, text) ప్రతి match స్థానంలో కొత్త text పెడుతుంది: phone number బదులు [PHONE]. Data ఎవరికైనా ఇచ్చేముందు (trainer కి, vendor కి, class కి) ఇలా దాచండి; messages సొంత విషయాలు. ఒక ఆశ్చర్యం: * చాలా ఆశపోతు (greedy). a.*b అంటే a తో మొదలై b తో ముగిసే వీలైనంత పెద్ద ముక్క, అందుకే \"a1b a2b\" మొత్తం ఒకటే ముక్కగా వచ్చింది. ? కలిపితే a.*?b సోమరి (lazy) అవుతుంది, వీలైనంత చిన్న ముక్కలు: a1b, a2b విడిగా. Quotes లోని పదాలు తీసేటప్పుడు ఇదే తేడా: \"(.*)\" మొదటి quote నుంచి చివరి quote వరకు అంతా తీసుకుంటుంది, \"(.*?)\" ఒక్కో పదం.",
+   "program": true,
+   "prompt": [
+    "import re",
+    "",
+    "t = \"Order 45821 delivered on 12-03-2026. Call 9876543210. Paid Rs. 1,250\"",
+    "print(re.sub(r\"[6-9]\\d{9}\", \"[PHONE]\", t))   # every match gets the new text",
+    "",
+    "s = \"a1b a2b\"",
+    "print(re.findall(r\"a.*b\", s))     # greedy: as much as it can",
+    "print(re.findall(r\"a.*?b\", s))    # lazy: as little as it can",
+    "said = 'He said \"refund\" and then \"cancel\"'",
+    "print(re.findall(r'\"(.*?)\"', said))"
+   ],
+   "newLine": 3,
+   "answer": [
+    "Order 45821 delivered on 12-03-2026. Call [PHONE]. Paid Rs. 1,250",
+    "['a1b a2b']",
+    "['a1b', 'a2b']",
+    "['refund', 'cancel']"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import re",
+        "",
+        "t = \"Order 45821 delivered on 12-03-2026. Call 9876543210. Paid Rs. 1,250\"",
+        "print(re.sub(r\"[6-9]\\d{9}\", \"[PHONE]\", t))   # every match gets the new text",
+        "",
+        "s = \"a1b a2b\"",
+        "print(re.findall(r\"a.*b\", s))     # greedy: as much as it can",
+        "print(re.findall(r\"a.*?b\", s))    # lazy: as little as it can",
+        "said = 'He said \"refund\" and then \"cancel\"'",
+        "print(re.findall(r'\"(.*?)\"', said))"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Order 45821 delivered on 12-03-2026. Call [PHONE]. Paid Rs. 1,250",
+        "['a1b a2b']",
+        "['a1b', 'a2b']",
+        "['refund', 'cancel']"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Check: the PIN code pattern",
+   "text": "ఇప్పుడు మీరు ఊహించండి. మన PIN code ఆరు అంకెలు, మొదటిది 0 కాదు. Pattern [1-9]\\d{ ? }: braces లో ఎంత రావాలి? కోడ్ ఒక shop చిరునామాలో PIN వెతుకుతుంది, తర్వాత 0 తో మొదలయ్యే number ని, ఖాళీ ఉన్న 500 032 ని పరీక్షిస్తుంది. ఆకారం సరిపోకపోతే regex ఏమీ ఇవ్వదు, ఖాళీ list [] ఇస్తుంది.",
+   "program": true,
+   "prompt": [
+    "import re",
+    "",
+    "address = \"Sri Balaji Electricals, Main Road, Guntur 522002\"",
+    "print(re.findall(r\"[1-9]\\d{5}\", address))",
+    "print(re.findall(r\"[1-9]\\d{5}\", \"PIN 012345\"))         # starts with 0: not a PIN",
+    "print(re.findall(r\"[1-9]\\d{5}\", \"Hyderabad 500 032\"))  # a space inside: no match"
+   ],
+   "newLine": 3,
+   "answer": [
+    "['522002']",
+    "[]",
+    "[]"
+   ],
+   "guess": {
+    "question": "An Indian PIN code is 6 digits and the first is not 0. In the pattern [1-9]\\d{ ? }, what number goes in the braces?",
+    "options": [
+     "6",
+     "5",
+     "4",
+     "10"
+    ],
+    "answer": 1,
+    "explain": "[1-9] is already 1 digit, so \\d{5} adds the other 5: 1 + 5 = 6. With {6} the pattern would need 7 digits."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import re",
+        "",
+        "address = \"Sri Balaji Electricals, Main Road, Guntur 522002\"",
+        "print(re.findall(r\"[1-9]\\d{5}\", address))",
+        "print(re.findall(r\"[1-9]\\d{5}\", \"PIN 012345\"))         # starts with 0: not a PIN",
+        "print(re.findall(r\"[1-9]\\d{5}\", \"Hyderabad 500 032\"))  # a space inside: no match"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import re",
+        "",
+        "address = \"Sri Balaji Electricals, Main Road, Guntur 522002\"",
+        "print(re.findall(r\"[1-9]\\d{5}\", address))",
+        "print(re.findall(r\"[1-9]\\d{5}\", \"PIN 012345\"))         # starts with 0: not a PIN",
+        "print(re.findall(r\"[1-9]\\d{5}\", \"Hyderabad 500 032\"))  # a space inside: no match"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "['522002']",
+        "[]",
+        "[]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: testing on one example",
+   "text": "ఒక common mistake: ఒక్క ఉదాహరణ మీద పరీక్షించి వదిలేయడం. \\S అంటే ఖాళీ కానిది ఏదైనా, కాబట్టి \\S+@\\S+ email తర్వాతి full stop, comma ని కూడా తీసుకుంది: ravi@shop.in. చివర అదనపు చుక్కతో ఆ mail ఎప్పటికీ చేరదు. \\w+@\\w+\\.\\w+ లో \\w అక్షరాలు, అంకెలే, \\. మధ్యలో ఒక నిజమైన చుక్క: సరిగ్గా ravi@shop.in వచ్చింది, kiran@shop లో చుక్క లేదు కాబట్టి ఏమీ రాలేదు. ఈ careful pattern కి కూడా హద్దులున్నాయి: sneha.k@mail.in లో k@mail.in మాత్రమే ఇస్తుంది. నియమం: ఎప్పుడూ పది వేరు వేరు నిజమైన ఉదాహరణల మీద పరీక్షించండి, ఏది రావాలో ముందే రాసుకోండి.",
+   "program": true,
+   "prompt": [
+    "import re",
+    "",
+    "lines = [\"Write to ravi@shop.in.\",",
+    "         \"mail asha@mail.in, thanks\",",
+    "         \"send to kiran@shop\"]",
+    "for line in lines:",
+    "    loose = re.findall(r\"\\S+@\\S+\", line)       # \\S: anything but a space",
+    "    good = re.findall(r\"\\w+@\\w+\\.\\w+\", line)  # letters, @, letters, a real dot, letters",
+    "    print(loose, good)"
+   ],
+   "newLine": 6,
+   "answer": [
+    "['ravi@shop.in.'] ['ravi@shop.in']",
+    "['asha@mail.in,'] ['asha@mail.in']",
+    "['kiran@shop'] []"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import re",
+        "",
+        "lines = [\"Write to ravi@shop.in.\",",
+        "         \"mail asha@mail.in, thanks\",",
+        "         \"send to kiran@shop\"]",
+        "for line in lines:",
+        "    loose = re.findall(r\"\\S+@\\S+\", line)       # \\S: anything but a space",
+        "    good = re.findall(r\"\\w+@\\w+\\.\\w+\", line)  # letters, @, letters, a real dot, letters",
+        "    print(loose, good)"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "['ravi@shop.in.'] ['ravi@shop.in']",
+        "['asha@mail.in,'] ['asha@mail.in']",
+        "['kiran@shop'] []"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Regex: what kind of letter, and how many",
+   "text": "ఈ lesson లో పేర్లు: regex, findall, search, sub, group, greedy. గుర్తుంచుకోండి: ఏ రకం అక్షరం, ఎన్ని, ఈ రెండే ప్రశ్నలు. కోడ్ లోని hide() రెండు re.sub లు: ముందు email, తర్వాత phone. రెండు messages లోనూ ఒక్కో phone దాచబడింది. కానీ ఇది చేయలేనిది చూడండి: మొదటి మనిషి కోపంగా ఉన్నాడు, రెండో మనిషి సంతోషంగా ఉన్నాడు; regex కి రెండూ ఒకటే ఆకారం, ఒక్కో phone. ఎవరు call చేశారు, ఎందుకు కోపం, ఇవి అర్థానికి సంబంధించినవి; దానికి model కావాలి (Chapter 3). ఆకారం స్థిరంగా ఉండే పనులకు (phone, PIN, date, amount, email) మాత్రం regex వేగమైన, చవకైన, వివరించగలిగే tool.",
+   "program": true,
+   "prompt": [
+    "import re",
+    "",
+    "def hide(t):",
+    "    t = re.sub(r\"\\w+@\\w+\\.\\w+\", \"[EMAIL]\", t)",
+    "    return re.sub(r\"[6-9]\\d{9}\", \"[PHONE]\", t)",
+    "",
+    "msgs = [\"I am very angry, call 9876543210\",",
+    "        \"thank you so much, call 9988776655 or mail ravi@shop.in\"]",
+    "for m in msgs:",
+    "    print(hide(m))",
+    "print(\"phones:\", [len(re.findall(r\"[6-9]\\d{9}\", m)) for m in msgs])   # same shape, opposite moods"
+   ],
+   "newLine": 2,
+   "answer": [
+    "I am very angry, call [PHONE]",
+    "thank you so much, call [PHONE] or mail [EMAIL]",
+    "phones: [1, 1]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import re",
+        "",
+        "def hide(t):",
+        "    t = re.sub(r\"\\w+@\\w+\\.\\w+\", \"[EMAIL]\", t)",
+        "    return re.sub(r\"[6-9]\\d{9}\", \"[PHONE]\", t)",
+        "",
+        "msgs = [\"I am very angry, call 9876543210\",",
+        "        \"thank you so much, call 9988776655 or mail ravi@shop.in\"]",
+        "for m in msgs:",
+        "    print(hide(m))",
+        "print(\"phones:\", [len(re.findall(r\"[6-9]\\d{9}\", m)) for m in msgs])   # same shape, opposite moods"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "I am very angry, call [PHONE]",
+        "thank you so much, call [PHONE] or mail [EMAIL]",
+        "phones: [1, 1]"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A regex describes the shape of text, not its meaning: it needs no training, works at once and you can say exactly why it matched.",
+  "Every pattern answers two questions: what kind of letter (\\d, \\w, \\s, ., [6-9]) and how many (+, *, ?, {10}, {2,4}). Write patterns as raw strings r\"...\".",
+  "The video's message: \\d+ gives 45821, 12, 03, 2026, 9876543210, 1, 250; [6-9]\\d{9} gives only 9876543210; the date and amount patterns give 12-03-2026 and 1,250.",
+  "re.findall gives every match, re.search the first (or None) with group() and group(1), re.sub replaces: hide phone numbers as [PHONE] before sharing data.",
+  ".* is greedy (as much as it can), .*? is lazy (as little as it can).",
+  "Test every pattern on about ten real examples: \\S+@\\S+ takes ravi@shop.in. with the full stop; \\w+@\\w+\\.\\w+ gives ravi@shop.in."
+ ],
+ "recap": [
+  "Two questions make every pattern: what kind of letter, and how many.",
+  "findall finds, search and group(1) pull one part out, sub replaces; the order of replacements matters when shapes overlap.",
+  "Regex knows shape only: it cannot tell who called or whether they are angry. Meaning needs a model."
+ ]
+}

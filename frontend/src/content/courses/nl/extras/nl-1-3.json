@@ -1,0 +1,104 @@
+{
+ "lesson": "nl-1-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "Stop word: a common word that says little; keep a set of them and test \"w in STOP\".",
+   "Remove stop words with a list comprehension; never remove not, no or never (STOP - KEEP).",
+   "Stem: cut the ending by rules, longest ending first (ies before s); fast, may not be a real word.",
+   "Lemma: the dictionary form (were be, feet foot); dict.get(w, w) keeps unknown words.",
+   "Same cleaning for the question and the documents; none of it for BERT or GPT."
+  ],
+  "syntax": [
+   {
+    "code": "STOP = {\"the\", \"is\", \"at\", \"not\"}\nKEEP = {\"not\", \"no\", \"never\"}\nprint(sorted(STOP - KEEP))   # ['at', 'is', 'the']\n",
+    "note": "Set difference: the stop list without the negation words."
+   },
+   {
+    "code": "msg = \"the fan is not working\"\nprint([w for w in msg.split() if w not in {\"the\", \"is\"}])\n",
+    "note": "A list comprehension keeps the words that are not stop words, in their order."
+   },
+   {
+    "code": "w = \"booking\"\nif w.endswith(\"ing\") and len(w) - 3 >= 3:\n    w = w[:-3]\nprint(w)   # book\n",
+    "note": "One stemming rule: cut ing when at least 3 letters stay. A stemmer is a list of such rules, tried in order."
+   },
+   {
+    "code": "forms = {\"went\": \"go\", \"mice\": \"mouse\"}\nprint(forms.get(\"mice\", \"mice\"), forms.get(\"cats\", \"cats\"))\n",
+    "note": "A lemma dictionary: get(word, word) gives the lemma, or the word itself when the dictionary does not know it."
+   },
+   {
+    "code": "# spaCy, to read (try it in Google Colab):\n# import spacy\n# nlp = spacy.load(\"en_core_web_sm\")\n# nlp.vocab[\"not\"].is_stop = False\n# doc = nlp(\"the boys were playing\")\n# print([t.lemma_ for t in doc if not t.is_stop])\n",
+    "note": "spaCy's own stop list (is_stop) and lemmas (lemma_). In the video it gave better well, so check its output too."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Using a ready-made stop list on reviews, so not good becomes good.",
+    "fix": "Take not, no and never out of the list: STOP - {\"not\", \"no\", \"never\"}."
+   },
+   {
+    "mistake": "Running an English stemmer on Tenglish: bus becomes bu, class becomes clas.",
+    "fix": "Stem English words only, add a 3-letter guard and a no-cut list, and check ten results by eye."
+   },
+   {
+    "mistake": "Removing stop words or stemming before BERT or GPT.",
+    "fix": "Give those models the full text; cleaning helps word counts and TF-IDF only."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "spaCy's stop words are removed from \"this phone is not good at all\". What is left, as in the video?",
+   "options": [
+    "phone not good",
+    "phone good",
+    "good at all",
+    "this phone"
+   ],
+   "answer": 1,
+   "explain": "this, is, not, at and all are all on spaCy's list, so only phone good is left: the meaning flipped. Keep not, no and never."
+  },
+  {
+   "q": "A rule stemmer cuts studies. What does it give, as in the video?",
+   "options": [
+    "study",
+    "studie",
+    "studi",
+    "stud"
+   ],
+   "answer": 2,
+   "explain": "ies becomes i: studi. It is not a real word; a stemmer only cuts, it does not know the dictionary."
+  },
+  {
+   "q": "Which needs a dictionary or a grammar model: were gives be?",
+   "options": [
+    "A lemmatiser",
+    "A stemmer",
+    "A stop word list"
+   ],
+   "answer": 0,
+   "explain": "were has no ending to cut. Only a lemmatiser, which knows the dictionary forms, can give be."
+  },
+  {
+   "q": "You will send reviews to a BERT model. Should you remove stop words and stem first?",
+   "options": [
+    "Yes, always",
+    "Only the stop words",
+    "Only stemming",
+    "No, give BERT the full text"
+   ],
+   "answer": 3,
+   "explain": "BERT and GPT use every small word (not, the, is) to understand the sentence. Cleaning helps word counts and TF-IDF, not them."
+  },
+  {
+   "q": "A search box over lakhs of college pages should match fees with fee. Which is the usual choice?",
+   "options": [
+    "Stemming, because it is very fast",
+    "Lemmatisation, because it is faster",
+    "Removing every word ending in s",
+    "Nothing can match them"
+   ],
+   "answer": 0,
+   "explain": "Stemming needs only rules, so it is very fast over many pages; lemmas are better for text people read."
+  }
+ ]
+}

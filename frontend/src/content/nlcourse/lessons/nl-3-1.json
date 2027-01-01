@@ -1,0 +1,953 @@
+{
+ "lesson": "nl-3-1",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Grandfather splits the newspaper into four piles with one look at each page: cricket, films, politics, business. A topic classifier does the same, thousands of headlines a second."
+  },
+  "example": "bank shares fall after the profit report goes to business (0.91 sure in the video). But honest numbers matter: the video's model scored 100 percent on its own headlines and only 9 of 12 on fresh ones.",
+  "name": "News topic classifier",
+  "definition": "Text classification: put one label (a topic) on each text, learned from labelled examples, here with TF-IDF and logistic regression.",
+  "usedIn": "Telugu news apps sorting headlines into sections, email folders, complaint desks of shopping and food apps, and college notice boards sorting notices."
+ },
+ "questions": [
+  {
+   "id": "nl-3-1-q1",
+   "display": "3.1.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Repeats out first",
+   "prompt": "The first line is n. Then n headlines, one per line; some lines repeat exactly.\nRemove the repeats, keeping the first copy of each headline in its original order (list(dict.fromkeys(...))). Print three lines:\n<n> headlines, <k> different\nfirst different: <the first headline>\nlast different: <the last headline of the list without repeats>",
+   "tests": [
+    {
+     "in": "6\nRavi hits a century in the final\nthe election date is announced\nRavi hits a century in the final\ngold price falls today\nthe election date is announced\nnew movie trailer released\n",
+     "out": "6 headlines, 4 different\nfirst different: Ravi hits a century in the final\nlast different: new movie trailer released"
+    },
+    {
+     "in": "4\nbank cuts the loan rate\nbank cuts the loan rate\nbank cuts the loan rate\nthe movie is a hit\n",
+     "out": "4 headlines, 2 different\nfirst different: bank cuts the loan rate\nlast different: the movie is a hit"
+    },
+    {
+     "in": "5\nthe match ends in a draw\nminister meets farmers\npetrol price goes up\nthe sequel starts shooting\nthe match ends in a draw\n",
+     "out": "5 headlines, 4 different\nfirst different: the match ends in a draw\nlast different: the sequel starts shooting"
+    },
+    {
+     "in": "9\na young bowler joins the squad\nminister Anil opens a new road\nfans fill the stadium for the match\nfans fill the stadium for the match\nminister Anil opens a new road\nminister Anil opens a new road\na young bowler joins the squad\na new mall opens in the city\nthe movie is a hit\n",
+     "out": "9 headlines, 5 different\nfirst different: a young bowler joins the squad\nlast different: the movie is a hit"
+    },
+    {
+     "in": "9\nthe umpire stops play for bad light\nbank cuts the loan rate\nbank cuts the loan rate\na star cast for the new film\nthe party names its candidates\nrain stops the match at the stadium\nthe director starts a new film\nopposition walks out of the assembly\nrain stops the match at the stadium\n",
+     "out": "9 headlines, 7 different\nfirst different: the umpire stops play for bad light\nlast different: opposition walks out of the assembly"
+    },
+    {
+     "in": "9\nbank cuts the loan rate\nbank cuts the loan rate\na star cast for the new film\nthe party releases its manifesto\nbank cuts the loan rate\nthe umpire stops play for bad light\nthe umpire stops play for bad light\nopposition walks out of the assembly\na star cast for the new film\n",
+     "out": "9 headlines, 5 different\nfirst different: bank cuts the loan rate\nlast different: opposition walks out of the assembly"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "2 lines are repeats of earlier ones. dict.fromkeys keeps the first copy of each in order, so 4 are left; the last new line is \"new movie trailer released\"."
+    },
+    {
+     "test": 1,
+     "why": "2 lines are repeats of earlier ones. dict.fromkeys keeps the first copy of each in order, so 2 are left; the last new line is \"the movie is a hit\"."
+    },
+    {
+     "test": 2,
+     "why": "1 lines are repeats of earlier ones. dict.fromkeys keeps the first copy of each in order, so 4 are left; the last new line is \"the sequel starts shooting\"."
+    }
+   ],
+   "hints": {
+    "idea": "Before any split into training and testing, the same line must not be there twice: that is how the video's 100 percent became a lie.",
+    "approach": "dict.fromkeys(list) makes a dict whose keys are the items in first-seen order, with no repeats; list() of it gives them back.",
+    "outline": "Read n lines; different = list(dict.fromkeys(headlines)); print the counts and the first and last item."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n and the n headlines (strip each).",
+     "different = list(dict.fromkeys(headlines)).",
+     "Print n and len(different).",
+     "Print different[0] and different[-1]."
+    ],
+    "why": "A set would also remove repeats but loses the order; dict.fromkeys keeps the order, so the split you make next is the same every time. In the video 240 headlines had only 109 different ones. Time O(n)."
+   },
+   "solution": {
+    "python": "n = int(input())\nheadlines = [input().strip() for _ in range(n)]\n\ndifferent = list(dict.fromkeys(headlines))    # keeps the first of each, in order\nprint(f\"{n} headlines, {len(different)} different\")\nprint(f\"first different: {different[0]}\")\nprint(f\"last different: {different[-1]}\")\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nheadlines = [input().strip() for _ in range(n)]\n\n# remove the repeats, keeping the order\ndifferent = headlines\nprint(f\"{n} headlines, {len(different)} different\")\nprint(f\"first different: {different[0]}\")\nprint(f\"last different: {different[-1]}\")\n"
+   },
+   "mistake": {
+    "text": "Using set(headlines) and printing the first item of the set.",
+    "why": "A set has no order you can rely on; the first and last items can change from run to run."
+   }
+  },
+  {
+   "id": "nl-3-1-q2",
+   "display": "3.1.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Right out of all",
+   "prompt": "Two lines of topics separated by spaces, the same length: the first line is the true topic of each headline, the second the topic a model said.\nCount the places where the two are equal. Print right <k> of <n> = <k / n with 2 decimals>, like right 9 of 12 = 0.75.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "politics business films cricket politics politics films films cricket cricket business business\npolitics business films films films cricket films cricket cricket cricket business business\n",
+     "out": "right 8 of 12 = 0.67"
+    },
+    {
+     "in": "cricket films politics business\ncricket films politics business\n",
+     "out": "right 4 of 4 = 1.00"
+    },
+    {
+     "in": "films films cricket business politics\nfilms cricket cricket politics politics\n",
+     "out": "right 3 of 5 = 0.60"
+    },
+    {
+     "in": "business cricket films politics business cricket films politics\nbusiness cricket films films business cricket cricket politics\n",
+     "out": "right 6 of 8 = 0.75"
+    },
+    {
+     "in": "politics politics politics cricket cricket films\npolitics films cricket cricket films films\n",
+     "out": "right 3 of 6 = 0.50"
+    },
+    {
+     "in": "cricket cricket cricket cricket cricket cricket cricket\ncricket cricket films cricket cricket business cricket\n",
+     "out": "right 5 of 7 = 0.71"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "8 of the 12 guesses equal the truth in the same place: 8 / 12 = 0.67."
+    },
+    {
+     "test": 1,
+     "why": "4 of the 4 guesses equal the truth in the same place: 4 / 4 = 1.00."
+    },
+    {
+     "test": 2,
+     "why": "3 of the 5 guesses equal the truth in the same place: 3 / 5 = 0.60."
+    }
+   ],
+   "hints": {
+    "idea": "Accuracy is right answers out of all answers, compared place by place.",
+    "approach": "zip(truth, guess) walks both lists together; count the equal pairs.",
+    "outline": "truth, guess = two split lines; right = number of equal pairs; print with k / n to 2 decimals."
+   },
+   "tutorial": {
+    "steps": [
+     "Read both lines and split them.",
+     "zip them and count the pairs that are equal.",
+     "Print right k of n and k / n with 2 decimals."
+    ],
+    "why": "This is the number the video showed twice: 100 percent on its own headlines and 9 / 12 = 0.75 on fresh ones. The formula is the same; which headlines you test on changes everything. Time O(n)."
+   },
+   "solution": {
+    "python": "truth = input().split()\nguess = input().split()\n\nright = sum(1 for t, g in zip(truth, guess) if t == g)\nprint(f\"right {right} of {len(truth)} = {right / len(truth):.2f}\")\n"
+   },
+   "starter": {
+    "python": "truth = input().split()\nguess = input().split()\n\n# count the places where the guess equals the truth\nright = 0\nprint(f\"right {right} of {len(truth)} = {right / len(truth):.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Comparing the two lines as sets of words.",
+    "why": "Accuracy is place by place: headline 5 must be compared with guess 5, not with any guess."
+   }
+  },
+  {
+   "id": "nl-3-1-q3",
+   "display": "3.1.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Are the topics balanced?",
+   "prompt": "One line: the topic of every training headline, separated by spaces.\nCount each topic and print one line per topic in alphabetical order: the topic and its count. Then, if the biggest count is more than 2 times the smallest, print not balanced: <biggest topic> <count> vs <smallest topic> <count>; otherwise print balanced. (If counts are equal, take the topic that comes first alphabetically.)",
+   "tests": [
+    {
+     "in": "films politics politics cricket business cricket politics cricket business cricket business business cricket business cricket business films films cricket films politics cricket politics cricket business politics films politics politics films films politics films cricket business films business cricket business cricket business cricket business films films politics films politics politics cricket films business cricket cricket business cricket business films films cricket films politics films cricket politics films films business cricket business politics films business films business cricket politics cricket cricket cricket films cricket films cricket cricket politics cricket business business cricket films films films business business business cricket politics cricket politics films politics politics cricket films politics politics politics business cricket business films cricket cricket politics politics politics films films business films films cricket cricket films politics business business films business cricket business politics politics cricket films business cricket business business films politics films business cricket cricket politics films films politics politics films politics politics films business cricket cricket films business films business cricket business business cricket cricket business business politics politics business cricket cricket business films films business business politics politics films cricket business films politics business business politics cricket films cricket cricket business business cricket cricket films politics business politics films films films politics business politics business cricket politics politics films films films cricket politics politics films films politics business politics films politics politics business cricket politics politics business business politics politics films business business cricket politics cricket politics\n",
+     "out": "business 60\ncricket 60\nfilms 60\npolitics 60\nbalanced"
+    },
+    {
+     "in": "business cricket politics films cricket cricket cricket films cricket films business business cricket politics cricket cricket cricket films\n",
+     "out": "business 3\ncricket 9\nfilms 4\npolitics 2\nnot balanced: cricket 9 vs politics 2"
+    },
+    {
+     "in": "business cricket cricket films business films cricket business business politics cricket cricket cricket business politics films films politics films politics\n",
+     "out": "business 5\ncricket 6\nfilms 5\npolitics 4\nbalanced"
+    },
+    {
+     "in": "cricket cricket cricket cricket cricket cricket cricket cricket cricket politics films cricket cricket films politics films politics cricket politics politics\n",
+     "out": "cricket 12\nfilms 3\npolitics 5\nnot balanced: cricket 12 vs films 3"
+    },
+    {
+     "in": "politics cricket cricket business cricket politics business politics films films films films business politics films politics films cricket cricket business business politics business politics politics business\n",
+     "out": "business 7\ncricket 5\nfilms 6\npolitics 8\nbalanced"
+    },
+    {
+     "in": "cricket cricket politics politics films politics business politics politics politics politics cricket films politics cricket politics politics films films cricket cricket\n",
+     "out": "business 1\ncricket 6\nfilms 4\npolitics 10\nnot balanced: politics 10 vs business 1"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Counts per topic: business 60; cricket 60; films 60; politics 60. No topic has more than twice the smallest: balanced."
+    },
+    {
+     "test": 1,
+     "why": "Counts per topic: business 3; cricket 9; films 4; politics 2. The biggest is more than twice the smallest, so not balanced: cricket 9 vs politics 2."
+    },
+    {
+     "test": 2,
+     "why": "Counts per topic: business 5; cricket 6; films 5; politics 4. No topic has more than twice the smallest: balanced."
+    }
+   ],
+   "hints": {
+    "idea": "With 900 cricket headlines and 20 politics ones, a model learns to say cricket for everything. Check the counts first.",
+    "approach": "collections.Counter counts the topics; max and min over the sorted topics with key counts[t] find the biggest and smallest.",
+    "outline": "counts = Counter(words); print sorted counts; big and small; compare counts[big] with 2 * counts[small]; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Count the topics with Counter.",
+     "Print each topic and its count in sorted order.",
+     "Find the biggest and the smallest topic.",
+     "Print not balanced with both, or balanced."
+    ],
+    "why": "This is the video's common mistake, checked before training: the video used 60 headlines for each of its four topics on purpose. The two-times rule is only a simple alarm; what to do next is to collect more of the small topic. Time O(n)."
+   },
+   "solution": {
+    "python": "from collections import Counter\n\ncounts = Counter(input().split())\nfor topic in sorted(counts):\n    print(topic, counts[topic])\n\nbig = max(sorted(counts), key=lambda t: counts[t])\nsmall = min(sorted(counts), key=lambda t: counts[t])\nif counts[big] > 2 * counts[small]:\n    print(f\"not balanced: {big} {counts[big]} vs {small} {counts[small]}\")\nelse:\n    print(\"balanced\")\n"
+   },
+   "starter": {
+    "python": "from collections import Counter\n\ncounts = Counter(input().split())\nfor topic in sorted(counts):\n    print(topic, counts[topic])\n\n# compare the biggest topic with the smallest\nprint(\"balanced\")\n"
+   },
+   "mistake": {
+    "text": "Looking only at the total number of headlines.",
+    "why": "240 headlines sounds like plenty, but 220 cricket and 20 politics still teaches the model that almost everything is cricket."
+   }
+  },
+  {
+   "id": "nl-3-1-q4",
+   "display": "3.1.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "A sorter from word lists",
+   "prompt": "Four lines, one per topic: <topic>: <words separated by spaces>. The fifth line is a headline.\nSplit the headline with lower().split(). A topic's score is how many of the headline's words are in that topic's list. Print the best topic and its score, like films 2. If two topics tie, the one listed first wins. If every score is 0, print none 0.",
+   "tests": [
+    {
+     "in": "cricket: match wicket century toss\nfilms: movie film sequel song\npolitics: minister election party voters\nbusiness: bank shares company factory\nbank shares fall after the profit report\n",
+     "out": "business 2"
+    },
+    {
+     "in": "cricket: match wicket century toss\nfilms: movie film sequel song\npolitics: minister election party voters\nbusiness: bank shares company factory\nnew song from the movie is out\n",
+     "out": "films 2"
+    },
+    {
+     "in": "cricket: match wicket century toss\nfilms: movie film sequel song\npolitics: minister election party voters\nbusiness: bank shares company factory\nthe hero thanks fans after the release\n",
+     "out": "none 0"
+    },
+    {
+     "in": "politics: minister assembly bill\ncricket: match final squad\nbusiness: price gold market\nfilms: actor trailer film\nminister watches the final match\n",
+     "out": "cricket 2"
+    },
+    {
+     "in": "films: movie star film\nbusiness: company startup funds\ncricket: bowler wickets team\npolitics: party political election\nfilm star joins a political party\n",
+     "out": "films 2"
+    },
+    {
+     "in": "business: factory shift company\ncricket: team over wins\npolitics: minister vote\nfilms: hero release\nthe home team wins in the last over\n",
+     "out": "cricket 3"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Words of the headline found in each list: cricket 0, films 0, politics 0, business 2. Answer: business 2."
+    },
+    {
+     "test": 1,
+     "why": "Words of the headline found in each list: cricket 0, films 2, politics 0, business 0. Answer: films 2."
+    },
+    {
+     "test": 2,
+     "why": "Words of the headline found in each list: cricket 0, films 0, politics 0, business 0. Answer: none 0."
+    }
+   ],
+   "hints": {
+    "idea": "Before any model, a sorter can be a few word lists, like the grandfather sorting the paper into four piles by a glance.",
+    "approach": "input().split(\":\") cuts \"films: movie film\" into the topic and its words; a set makes the lookups fast.",
+    "outline": "Read 4 lists into a dict of sets; split the headline; scores dict; best = max(scores, key=scores.get); print it, or none 0."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the four topic lines; split each at \":\" into the topic and a set of words.",
+     "Read the headline and split it in lowercase.",
+     "For each topic count the headline words in its set.",
+     "Take the best (max keeps the first listed on a tie); print it with its score, or none 0."
+    ],
+    "why": "Hand-written lists are quick but break on new words (the hero thanks fans scores 0 with the first lists) and on headlines with two topics. That is why 3.1 learns the words from examples instead. max over a dict keeps the first key on a tie, because dicts keep their order. Time O(words)."
+   },
+   "solution": {
+    "python": "lists = {}\nfor _ in range(4):\n    topic, words = input().split(\":\")\n    lists[topic] = set(words.split())\nheadline = input().lower().split()\n\nscores = {t: sum(1 for w in headline if w in ws) for t, ws in lists.items()}\nbest = max(scores, key=lambda t: scores[t])      # the first listed wins a tie\nprint(best, scores[best]) if scores[best] > 0 else print(\"none 0\")\n"
+   },
+   "starter": {
+    "python": "lists = {}\nfor _ in range(4):\n    topic, words = input().split(\":\")\n    lists[topic] = set(words.split())\nheadline = input().lower().split()\n\n# count the headline's words in each topic's list; print the best topic and its count\nprint(\"none 0\")\n"
+   },
+   "mistake": {
+    "text": "Forgetting lower(), so Bank or Minister at the start of a headline is not found.",
+    "why": "The word lists are lowercase; compare lowercase with lowercase."
+   }
+  },
+  {
+   "id": "nl-3-1-q5",
+   "display": "3.1.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Learn the words from examples",
+   "prompt": "headlines.csv has the columns headline_id, text, topic and split; every row is a training headline. The input is n, then n new headlines, one per line.\nFor each topic count every word (lower().split()) of its training headlines. A new headline's score for a topic is the sum of those counts over the headline's words (a word the topic never had adds 0). The topic with the biggest score wins (a tie goes to the alphabetically first topic); if every score is 0 the answer is unknown.\nPrint the answer for each new headline, one per line.",
+   "files": {
+    "headlines.csv": "headline_id,text,topic,split\n1,the team wins the series,cricket,train\n2,the captain wins the toss,cricket,train\n3,the bank opens new branches,business,train\n4,fans fill the stadium for the match,cricket,train\n5,the film songs are out,films,train\n6,the batsman hits six sixes,cricket,train\n7,the director starts a new film,films,train\n8,the chief minister meets voters,politics,train\n9,film festival opens in the city,films,train\n10,the heroine signs two movies,films,train\n11,shares rise after good results,business,train\n12,minister Anil opens a new road,politics,train\n13,the startup hires 50 engineers,business,train\n14,the election date is announced,politics,train\n15,the party releases its manifesto,politics,train\n16,onion prices go up in the market,business,train\n17,voters demand better roads,politics,train\n18,Ravi hits a century in the final,cricket,train\n19,the minister visits the district,politics,train\n20,the final match is on sunday,cricket,train\n21,movie songs top the charts,films,train\n22,the company reports a profit,business,train\n23,petrol price goes up,business,train\n24,the movie is a hit,films,train\n"
+   },
+   "tests": [
+    {
+     "in": "4\nthe startup gets new funds\nthe film trailer crosses a crore views\nthe team practises before the final\nthe minister opens a new hospital\n",
+     "out": "cricket\nfilms\ncricket\npolitics",
+     "files": {
+      "headlines.csv": "headline_id,text,topic,split\n1,the team wins the series,cricket,train\n2,the captain wins the toss,cricket,train\n3,the bank opens new branches,business,train\n4,fans fill the stadium for the match,cricket,train\n5,the film songs are out,films,train\n6,the batsman hits six sixes,cricket,train\n7,the director starts a new film,films,train\n8,the chief minister meets voters,politics,train\n9,film festival opens in the city,films,train\n10,the heroine signs two movies,films,train\n11,shares rise after good results,business,train\n12,minister Anil opens a new road,politics,train\n13,the startup hires 50 engineers,business,train\n14,the election date is announced,politics,train\n15,the party releases its manifesto,politics,train\n16,onion prices go up in the market,business,train\n17,voters demand better roads,politics,train\n18,Ravi hits a century in the final,cricket,train\n19,the minister visits the district,politics,train\n20,the final match is on sunday,cricket,train\n21,movie songs top the charts,films,train\n22,the company reports a profit,business,train\n23,petrol price goes up,business,train\n24,the movie is a hit,films,train\n"
+     }
+    },
+    {
+     "in": "5\nthe captain scores a century\nthe hero thanks fans after the release\nvoters wait for the election result\nbank shares fall after the profit report\na phone shop chain opens ten stores\n",
+     "out": "cricket\ncricket\npolitics\ncricket\nbusiness",
+     "files": {
+      "headlines.csv": "headline_id,text,topic,split\n1,startup raises new funds,business,train\n2,the election date is announced,politics,train\n3,the film songs are out,films,train\n4,the squad reaches the final,cricket,train\n5,the batsman hits six sixes,cricket,train\n6,film festival opens in the city,films,train\n7,audio launch of the movie today,films,train\n8,the team wins the series,cricket,train\n9,the minister speaks in the assembly,politics,train\n10,the final match is on sunday,cricket,train\n11,fans fill the stadium for the match,cricket,train\n12,company Kiran opens a factory,business,train\n13,the party wins the election,politics,train\n14,the company reports a profit,business,train\n15,the company opens a new factory,business,train\n16,the actor wins an award,films,train\n17,the minister visits the district,politics,train\n18,the company hires 500 freshers,business,train\n19,film star launches a movie trailer,films,train\n20,new movie trailer released,films,train\n21,the captain wins the toss,cricket,train\n22,voters queue at the polling booth,politics,train\n23,opposition walks out of the assembly,politics,train\n24,gold price falls today,business,train\n"
+     }
+    },
+    {
+     "in": "4\nthe captain scores a century\nfilm star joins a political party\nthe hero thanks fans after the release\nthe company plans a new factory\n",
+     "out": "cricket\nfilms\ncricket\nfilms",
+     "files": {
+      "headlines.csv": "headline_id,text,topic,split\n1,minister Anil opens a new road,politics,train\n2,the squad for the test match is out,cricket,train\n3,the film songs are out,films,train\n4,the sequel starts shooting,films,train\n5,gold price falls today,business,train\n6,fans fill the stadium for the match,cricket,train\n7,bank shares rise today,business,train\n8,the company opens a new factory,business,train\n9,minister Sita starts a new scheme,politics,train\n10,onion prices go up in the market,business,train\n11,film star launches a movie trailer,films,train\n12,the actor signs a new film,films,train\n13,rain stops the match at the stadium,cricket,train\n14,a star cast for the new film,films,train\n15,Arjun takes five wickets,cricket,train\n16,the election date is announced,politics,train\n17,opposition walks out of the assembly,politics,train\n18,Kiran scores fifty in the match,cricket,train\n19,the bank opens new branches,business,train\n20,the party wins the election,politics,train\n"
+     }
+    },
+    {
+     "in": "5\nwicket keeper retires from test cricket\nthe company plans a new factory\nthe actor starts a new movie\nvoters wait for the election result\na phone shop chain opens ten stores\n",
+     "out": "unknown\nbusiness\ncricket\ncricket\nbusiness",
+     "files": {
+      "headlines.csv": "headline_id,text,topic,split\n1,the bank opens new branches,business,train\n2,a new mall opens in the city,business,train\n3,a young bowler joins the squad,cricket,train\n4,the party names its candidates,politics,train\n5,the party releases its manifesto,politics,train\n6,the squad reaches the final,cricket,train\n7,the heroine signs two movies,films,train\n8,petrol price goes up,business,train\n9,gold price falls today,business,train\n10,the film crosses 100 crore,films,train\n11,minister Anil opens a new road,politics,train\n12,the bowler takes a hat trick,cricket,train\n13,the film songs are out,films,train\n14,opposition walks out of the assembly,politics,train\n15,the company opens a new factory,business,train\n16,the match ends in a draw,cricket,train\n17,director Meena announces a sequel,films,train\n18,the assembly passes a new bill,politics,train\n19,the actor wins an award,films,train\n20,the umpire stops play for bad light,cricket,train\n"
+     }
+    },
+    {
+     "in": "4\nfilm star joins a political party\nthe home team wins in the last over\nprices of gold rise again\nmovie on a cricket captain announced\n",
+     "out": "films\ncricket\nbusiness\nfilms",
+     "files": {
+      "headlines.csv": "headline_id,text,topic,split\n1,the match ends in a draw,cricket,train\n2,the squad for the test match is out,cricket,train\n3,film festival opens in the city,films,train\n4,Kiran scores fifty in the match,cricket,train\n5,the final match is on sunday,cricket,train\n6,the film songs are out,films,train\n7,the election date is announced,politics,train\n8,voters demand better roads,politics,train\n9,bank shares rise today,business,train\n10,the captain wins the toss,cricket,train\n11,the party names its candidates,politics,train\n12,the director starts a new film,films,train\n13,the minister visits the district,politics,train\n14,bank cuts the loan rate,business,train\n15,new movie trailer released,films,train\n16,the bank opens new branches,business,train\n17,the heroine signs two movies,films,train\n18,the company reports a profit,business,train\n19,minister Sita starts a new scheme,politics,train\n20,gold price falls today,business,train\n21,the party releases its manifesto,politics,train\n22,film star launches a movie trailer,films,train\n23,shares rise after good results,business,train\n24,the batsman hits six sixes,cricket,train\n"
+     }
+    },
+    {
+     "in": "5\nvoters wait for the election result\nthe home team wins in the last over\nthe startup gets new funds\nthe hero thanks fans after the release\na phone shop chain opens ten stores\n",
+     "out": "cricket\ncricket\ncricket\ncricket\nfilms",
+     "files": {
+      "headlines.csv": "headline_id,text,topic,split\n1,a star cast for the new film,films,train\n2,the startup hires 50 engineers,business,train\n3,gold price falls today,business,train\n4,the bank opens new branches,business,train\n5,the chief minister meets voters,politics,train\n6,shares rise after good results,business,train\n7,the assembly passes a new bill,politics,train\n8,the actor signs a new film,films,train\n9,Kiran scores fifty in the match,cricket,train\n10,the squad reaches the final,cricket,train\n11,the umpire stops play for bad light,cricket,train\n12,the bowler takes a hat trick,cricket,train\n13,audio launch of the movie today,films,train\n14,the election date is announced,politics,train\n15,the minister speaks in the assembly,politics,train\n16,the movie is a hit,films,train\n17,the company hires 500 freshers,business,train\n18,the team wins the series,cricket,train\n19,director Meena announces a sequel,films,train\n20,the actor wins an award,films,train\n21,opposition walks out of the assembly,politics,train\n22,the party releases its manifesto,politics,train\n23,the squad for the test match is out,cricket,train\n24,a new mall opens in the city,business,train\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Best topic and its score: \"the startup gets ...\" cricket 9; \"the film trailer ...\" films 11; \"the team practises ...\" cricket 21; \"the minister opens ...\" politics 11."
+    },
+    {
+     "test": 1,
+     "why": "Best topic and its score: \"the captain scores ...\" cricket 11; \"the hero thanks ...\" cricket 21; \"voters wait for ...\" politics 12; \"bank shares fall ...\" cricket 10; \"a phone shop ...\" business 5."
+    },
+    {
+     "test": 2,
+     "why": "Best topic and its score: \"the captain scores ...\" cricket 8; \"film star joins ...\" films 9; \"the hero thanks ...\" cricket 15; \"the company plans ...\" films 9."
+    }
+   ],
+   "hints": {
+    "idea": "Instead of writing word lists by hand, learn them: every word of a cricket headline is a small vote for cricket.",
+    "approach": "One Counter per topic; a headline's score is a sum of Counter lookups (a missing word gives 0).",
+    "outline": "rows from csv.DictReader; fit: counts[topic].update(words); predict: scores over sorted topics, max, unknown when 0; print for each input line."
+   },
+   "tutorial": {
+    "steps": [
+     "Read headlines.csv into (text, topic) pairs.",
+     "fit: one Counter per topic with every lowercase word of its headlines.",
+     "predict: for each topic add up counts[topic][w] over the new headline's words.",
+     "Take the best topic (sorted first so ties go alphabetical); unknown when the best is 0.",
+     "Print the answer for each of the n new headlines."
+    ],
+    "why": "This is text classification in its simplest form: learn from labelled examples, then sort new text. The video's TF-IDF and logistic regression do the same with better weights (a rare word counts more, the counts are learned). Counter returns 0 for a missing word, so unseen words need no special case. Time O(words)."
+   },
+   "solution": {
+    "python": "import csv\nfrom collections import Counter\n\ndef fit(rows):\n    counts = {}\n    for text, topic in rows:\n        counts.setdefault(topic, Counter()).update(text.lower().split())\n    return counts\n\ndef predict(counts, text):\n    words = text.lower().split()\n    scores = {t: sum(counts[t][w] for w in words) for t in sorted(counts)}\n    best = max(scores, key=lambda t: scores[t])\n    return best if scores[best] > 0 else \"unknown\"\n\nrows = [(r[\"text\"], r[\"topic\"]) for r in csv.DictReader(open(\"headlines.csv\", encoding=\"utf-8\"))]\ncounts = fit(rows)\nn = int(input())\nfor _ in range(n):\n    text = input().strip()\n    print(predict(counts, text))\n"
+   },
+   "starter": {
+    "python": "import csv\nfrom collections import Counter\n\nrows = [(r[\"text\"], r[\"topic\"]) for r in csv.DictReader(open(\"headlines.csv\", encoding=\"utf-8\"))]\n\n# 1. count the words of each topic  2. score every new headline  3. print the best topic or unknown\nn = int(input())\nfor _ in range(n):\n    text = input().strip()\n    print(\"unknown\")\n"
+   },
+   "mistake": {
+    "text": "Scoring with the headline's words as a set, so a repeated word counts once, or forgetting lower().",
+    "why": "The rule sums over every word of the headline in lowercase; Bank and bank must be the same word."
+   }
+  },
+  {
+   "id": "nl-3-1-q6",
+   "display": "3.1.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Own score vs fresh score",
+   "prompt": "headlines.csv has the columns headline_id, text, topic and split (train or fresh). There is no input.\nFit the word-count sorter on the train rows only. For each topic count every word (lower().split()) of its training headlines. A new headline's score for a topic is the sum of those counts over the headline's words (a word the topic never had adds 0). The topic with the biggest score wins (a tie goes to the alphabetically first topic); if every score is 0 the answer is unknown.\nThen score it twice and print:\nown right <a> of <n> = <a / n with 2 decimals>   (on the train headlines)\nfresh right <b> of <m> = <b / m with 2 decimals>   (on the fresh headlines)",
+   "tolerance": 0.01,
+   "files": {
+    "headlines.csv": "headline_id,text,topic,split\n1,the company reports a profit,business,train\n2,onion prices go up in the market,business,train\n3,the director starts a new film,films,train\n4,Arjun takes five wickets,cricket,train\n5,minister meets farmers,politics,train\n6,the squad reaches the final,cricket,train\n7,the film crosses 100 crore,films,train\n8,new movie trailer released,films,train\n9,minister Anil opens a new road,politics,train\n10,voters queue at the polling booth,politics,train\n11,the sequel starts shooting,films,train\n12,the startup hires 50 engineers,business,train\n13,the match ends in a draw,cricket,train\n14,the party wins the election,politics,train\n15,the company opens a new factory,business,train\n16,the heroine signs two movies,films,train\n17,the captain wins the toss,cricket,train\n18,the team wins the series,cricket,train\n19,shares rise after good results,business,train\n20,the party releases its manifesto,politics,train\n21,the minister opens a new hospital,politics,fresh\n22,the party meets in the assembly hall,politics,fresh\n23,the factory adds a night shift,business,fresh\n24,the director signs a new heroine,films,fresh\n25,the actor starts a new movie,films,fresh\n26,the company plans a new factory,business,fresh\n27,the team practises before the final,cricket,fresh\n28,the captain scores a century,cricket,fresh\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "own right 19 of 20 = 0.95\nfresh right 6 of 8 = 0.75",
+     "files": {
+      "headlines.csv": "headline_id,text,topic,split\n1,the company reports a profit,business,train\n2,onion prices go up in the market,business,train\n3,the director starts a new film,films,train\n4,Arjun takes five wickets,cricket,train\n5,minister meets farmers,politics,train\n6,the squad reaches the final,cricket,train\n7,the film crosses 100 crore,films,train\n8,new movie trailer released,films,train\n9,minister Anil opens a new road,politics,train\n10,voters queue at the polling booth,politics,train\n11,the sequel starts shooting,films,train\n12,the startup hires 50 engineers,business,train\n13,the match ends in a draw,cricket,train\n14,the party wins the election,politics,train\n15,the company opens a new factory,business,train\n16,the heroine signs two movies,films,train\n17,the captain wins the toss,cricket,train\n18,the team wins the series,cricket,train\n19,shares rise after good results,business,train\n20,the party releases its manifesto,politics,train\n21,the minister opens a new hospital,politics,fresh\n22,the party meets in the assembly hall,politics,fresh\n23,the factory adds a night shift,business,fresh\n24,the director signs a new heroine,films,fresh\n25,the actor starts a new movie,films,fresh\n26,the company plans a new factory,business,fresh\n27,the team practises before the final,cricket,fresh\n28,the captain scores a century,cricket,fresh\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "own right 16 of 20 = 0.80\nfresh right 2 of 8 = 0.25",
+     "files": {
+      "headlines.csv": "headline_id,text,topic,split\n1,the minister visits the district,politics,train\n2,petrol price goes up,business,train\n3,the squad for the test match is out,cricket,train\n4,the sequel starts shooting,films,train\n5,company Kiran opens a factory,business,train\n6,minister meets farmers,politics,train\n7,film festival opens in the city,films,train\n8,the team wins the series,cricket,train\n9,the film songs are out,films,train\n10,the actor wins an award,films,train\n11,minister Sita starts a new scheme,politics,train\n12,minister Anil opens a new road,politics,train\n13,film star launches a movie trailer,films,train\n14,the assembly passes a new bill,politics,train\n15,startup raises new funds,business,train\n16,gold price falls today,business,train\n17,the company hires 500 freshers,business,train\n18,the squad reaches the final,cricket,train\n19,the batsman hits six sixes,cricket,train\n20,Kiran scores fifty in the match,cricket,train\n21,the bowler takes four wickets,cricket,fresh\n22,new song from the movie is out,films,fresh\n23,bank shares fall after the profit report,business,fresh\n24,the company plans a new factory,business,fresh\n25,minister watches the final match,politics,fresh\n26,minister promises jobs before the election,politics,fresh\n27,the team practises before the final,cricket,fresh\n28,movie on a cricket captain announced,films,fresh\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "own right 20 of 20 = 1.00\nfresh right 4 of 8 = 0.50",
+     "files": {
+      "headlines.csv": "headline_id,text,topic,split\n1,the assembly passes a new bill,politics,train\n2,rain stops the match at the stadium,cricket,train\n3,the batsman hits six sixes,cricket,train\n4,the match ends in a draw,cricket,train\n5,Arjun takes five wickets,cricket,train\n6,minister Sita starts a new scheme,politics,train\n7,the company hires 500 freshers,business,train\n8,the party wins the election,politics,train\n9,the company reports a profit,business,train\n10,the actor wins an award,films,train\n11,bank cuts the loan rate,business,train\n12,the final match is on sunday,cricket,train\n13,shares rise after good results,business,train\n14,minister meets farmers,politics,train\n15,movie songs top the charts,films,train\n16,a star cast for the new film,films,train\n17,the heroine signs two movies,films,train\n18,new movie trailer released,films,train\n19,the chief minister meets voters,politics,train\n20,startup raises new funds,business,train\n21,the home team wins in the last over,cricket,fresh\n22,a phone shop chain opens ten stores,business,fresh\n23,the minister opens a new hospital,politics,fresh\n24,the company plans a new factory,business,fresh\n25,wicket keeper retires from test cricket,cricket,fresh\n26,minister watches the final match,politics,fresh\n27,movie on a cricket captain announced,films,fresh\n28,new song from the movie is out,films,fresh\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "own right 16 of 16 = 1.00\nfresh right 6 of 8 = 0.75",
+     "files": {
+      "headlines.csv": "headline_id,text,topic,split\n1,the party releases its manifesto,politics,train\n2,movie songs top the charts,films,train\n3,the company hires 500 freshers,business,train\n4,director Meena announces a sequel,films,train\n5,onion prices go up in the market,business,train\n6,audio launch of the movie today,films,train\n7,the batsman hits six sixes,cricket,train\n8,fans fill the stadium for the match,cricket,train\n9,voters queue at the polling booth,politics,train\n10,minister Sita starts a new scheme,politics,train\n11,Ravi hits a century in the final,cricket,train\n12,the party wins the election,politics,train\n13,bank shares rise today,business,train\n14,a star cast for the new film,films,train\n15,startup raises new funds,business,train\n16,the umpire stops play for bad light,cricket,train\n17,prices of gold rise again,business,fresh\n18,the minister opens a new hospital,politics,fresh\n19,the party meets in the assembly hall,politics,fresh\n20,the actor starts a new movie,films,fresh\n21,a phone shop chain opens ten stores,business,fresh\n22,the home team wins in the last over,cricket,fresh\n23,rain stops the final match,cricket,fresh\n24,movie on a cricket captain announced,films,fresh\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "own right 12 of 20 = 0.60\nfresh right 4 of 12 = 0.33",
+     "files": {
+      "headlines.csv": "headline_id,text,topic,split\n1,the movie is a hit,films,train\n2,the minister visits the district,politics,train\n3,shares rise after good results,business,train\n4,the actor wins an award,films,train\n5,new movie trailer released,films,train\n6,fans fill the stadium for the match,cricket,train\n7,a new mall opens in the city,business,train\n8,the captain wins the toss,cricket,train\n9,startup raises new funds,business,train\n10,the chief minister meets voters,politics,train\n11,the factory hires new workers,business,train\n12,the party names its candidates,politics,train\n13,rain stops the match at the stadium,cricket,train\n14,gold price falls today,business,train\n15,Ravi hits a century in the final,cricket,train\n16,the heroine signs two movies,films,train\n17,minister meets farmers,politics,train\n18,the film crosses 100 crore,films,train\n19,the party wins the election,politics,train\n20,the squad for the test match is out,cricket,train\n21,voters wait for the election result,politics,fresh\n22,the home team wins in the last over,cricket,fresh\n23,the film trailer crosses a crore views,films,fresh\n24,minister watches the final match,politics,fresh\n25,the minister opens a new hospital,politics,fresh\n26,a phone shop chain opens ten stores,business,fresh\n27,the company plans a new factory,business,fresh\n28,the factory adds a night shift,business,fresh\n29,the captain scores a century,cricket,fresh\n30,the actor starts a new movie,films,fresh\n31,wicket keeper retires from test cricket,cricket,fresh\n32,the hero thanks fans after the release,films,fresh\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "own right 15 of 16 = 0.94\nfresh right 2 of 8 = 0.25",
+     "files": {
+      "headlines.csv": "headline_id,text,topic,split\n1,the bank opens new branches,business,train\n2,opposition walks out of the assembly,politics,train\n3,the heroine signs two movies,films,train\n4,onion prices go up in the market,business,train\n5,the squad reaches the final,cricket,train\n6,voters demand better roads,politics,train\n7,Ravi hits a century in the final,cricket,train\n8,the startup hires 50 engineers,business,train\n9,the sequel starts shooting,films,train\n10,fans fill the stadium for the match,cricket,train\n11,the match ends in a draw,cricket,train\n12,petrol price goes up,business,train\n13,director Meena announces a sequel,films,train\n14,the actor wins an award,films,train\n15,the party releases its manifesto,politics,train\n16,the minister speaks in the assembly,politics,train\n17,the team practises before the final,cricket,fresh\n18,the minister opens a new hospital,politics,fresh\n19,a phone shop chain opens ten stores,business,fresh\n20,the company plans a new factory,business,fresh\n21,the hero thanks fans after the release,films,fresh\n22,the actor starts a new movie,films,fresh\n23,voters wait for the election result,politics,fresh\n24,the bowler takes four wickets,cricket,fresh\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Fit on the train rows, then tested twice: own right 19 of 20 = 0.95 (it has seen these lines) but fresh right 6 of 8 = 0.75 (new lines). Only the fresh score tells the truth."
+    },
+    {
+     "test": 1,
+     "why": "Fit on the train rows, then tested twice: own right 16 of 20 = 0.80 (it has seen these lines) but fresh right 2 of 8 = 0.25 (new lines). Only the fresh score tells the truth."
+    },
+    {
+     "test": 2,
+     "why": "Fit on the train rows, then tested twice: own right 20 of 20 = 1.00 (it has seen these lines) but fresh right 4 of 8 = 0.50 (new lines). Only the fresh score tells the truth."
+    }
+   ],
+   "hints": {
+    "idea": "A model tested on the lines it learned from looks much better than it is; fresh lines give the real score.",
+    "approach": "Split the rows by the split column; fit on train; use one loop over the two parts.",
+    "outline": "rows; train and fresh lists; counts = fit(train); for each part count predict(...) == topic; print both lines."
+   },
+   "tutorial": {
+    "steps": [
+     "Read headlines.csv with csv.DictReader.",
+     "Make the train and fresh lists of (text, topic).",
+     "Fit the word counts on train only.",
+     "Count the right answers on train (own) and on fresh; print both lines with 2 decimals."
+    ],
+    "why": "This is the video's example 3 in small: 100 percent on its own headlines, but 9 of 12 on fresh ones. Which model do you trust, one with 100 percent on its own data or 85 percent on fresh data? The second. Time O(words x topics)."
+   },
+   "solution": {
+    "python": "import csv\nfrom collections import Counter\n\ndef fit(rows):\n    counts = {}\n    for text, topic in rows:\n        counts.setdefault(topic, Counter()).update(text.lower().split())\n    return counts\n\ndef predict(counts, text):\n    words = text.lower().split()\n    scores = {t: sum(counts[t][w] for w in words) for t in sorted(counts)}\n    best = max(scores, key=lambda t: scores[t])\n    return best if scores[best] > 0 else \"unknown\"\n\nrows = list(csv.DictReader(open(\"headlines.csv\", encoding=\"utf-8\")))\ntrain = [(r[\"text\"], r[\"topic\"]) for r in rows if r[\"split\"] == \"train\"]\nfresh = [(r[\"text\"], r[\"topic\"]) for r in rows if r[\"split\"] == \"fresh\"]\ncounts = fit(train)\n\nfor name, part in [(\"own\", train), (\"fresh\", fresh)]:\n    right = sum(1 for text, topic in part if predict(counts, text) == topic)\n    print(f\"{name} right {right} of {len(part)} = {right / len(part):.2f}\")\n"
+   },
+   "starter": {
+    "python": "import csv\nfrom collections import Counter\n\nrows = list(csv.DictReader(open(\"headlines.csv\", encoding=\"utf-8\")))\ntrain = [(r[\"text\"], r[\"topic\"]) for r in rows if r[\"split\"] == \"train\"]\nfresh = [(r[\"text\"], r[\"topic\"]) for r in rows if r[\"split\"] == \"fresh\"]\n\n# fit on train, then score the train headlines (own) and the fresh ones\nprint(f\"own right 0 of {len(train)} = 0.00\")\nprint(f\"fresh right 0 of {len(fresh)} = 0.00\")\n"
+   },
+   "mistake": {
+    "text": "Reporting only the own score because it is higher.",
+    "why": "It has seen every one of those lines; the score says how well it remembers, not how well it sorts new news."
+   }
+  },
+  {
+   "id": "nl-3-1-q7",
+   "display": "3.1.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Did the exam paper leak?",
+   "prompt": "headlines.csv has the columns headline_id, text, topic and split (train or fresh). There is no input.\nPrint train <n> lines, <k> different for the train rows (k = different texts). Then, in file order, print leaked: <headline_id> <text> for every fresh row whose text (compared in lowercase) is also the text of a train row. Last print leaked <j> of <m>, with m the number of fresh rows.",
+   "files": {
+    "headlines.csv": "headline_id,text,topic,split\n1,Ravi hits a century in the final,cricket,train\n2,director Meena announces a sequel,films,train\n3,minister Anil opens a new road,politics,train\n4,company Kiran opens a factory,business,train\n5,the captain wins the toss,cricket,train\n6,the captain wins the toss,cricket,train\n7,new movie trailer released,films,train\n8,minister promises jobs before the election,politics,fresh\n9,the captain wins the toss,cricket,fresh\n10,new song from the movie is out,films,fresh\n11,company Kiran opens a factory,business,fresh\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "train 7 lines, 6 different\nleaked: 9 the captain wins the toss\nleaked: 11 company Kiran opens a factory\nleaked 2 of 4",
+     "files": {
+      "headlines.csv": "headline_id,text,topic,split\n1,Ravi hits a century in the final,cricket,train\n2,director Meena announces a sequel,films,train\n3,minister Anil opens a new road,politics,train\n4,company Kiran opens a factory,business,train\n5,the captain wins the toss,cricket,train\n6,the captain wins the toss,cricket,train\n7,new movie trailer released,films,train\n8,minister promises jobs before the election,politics,fresh\n9,the captain wins the toss,cricket,fresh\n10,new song from the movie is out,films,fresh\n11,company Kiran opens a factory,business,fresh\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "train 11 lines, 8 different\nleaked: 12 the party wins the election\nleaked: 16 the startup hires 50 engineers\nleaked 2 of 6",
+     "files": {
+      "headlines.csv": "headline_id,text,topic,split\n1,film star launches a movie trailer,films,train\n2,the squad reaches the final,cricket,train\n3,the factory hires new workers,business,train\n4,the startup hires 50 engineers,business,train\n5,the party wins the election,politics,train\n6,the umpire stops play for bad light,cricket,train\n7,film star launches a movie trailer,films,train\n8,minister Anil opens a new road,politics,train\n9,the movie is a hit,films,train\n10,the party wins the election,politics,train\n11,the startup hires 50 engineers,business,train\n12,the party wins the election,politics,fresh\n13,the film trailer crosses a crore views,films,fresh\n14,minister watches the final match,politics,fresh\n15,wicket keeper retires from test cricket,cricket,fresh\n16,the startup hires 50 engineers,business,fresh\n17,the company plans a new factory,business,fresh\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "train 9 lines, 8 different\nleaked: 12 voters demand better roads\nleaked: 13 company Kiran opens a factory\nleaked 2 of 6",
+     "files": {
+      "headlines.csv": "headline_id,text,topic,split\n1,the final match is on sunday,cricket,train\n2,the party names its candidates,politics,train\n3,rain stops the match at the stadium,cricket,train\n4,voters demand better roads,politics,train\n5,company Kiran opens a factory,business,train\n6,the factory hires new workers,business,train\n7,the film crosses 100 crore,films,train\n8,company Kiran opens a factory,business,train\n9,a star cast for the new film,films,train\n10,the minister opens a new hospital,politics,fresh\n11,the team practises before the final,cricket,fresh\n12,voters demand better roads,politics,fresh\n13,company Kiran opens a factory,business,fresh\n14,the startup gets new funds,business,fresh\n15,the film trailer crosses a crore views,films,fresh\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "train 14 lines, 12 different\nleaked: 17 the factory hires new workers\nleaked: 18 the bowler takes a hat trick\nleaked: 21 audio launch of the movie today\nleaked 3 of 7",
+     "files": {
+      "headlines.csv": "headline_id,text,topic,split\n1,the minister visits the district,politics,train\n2,the bowler takes a hat trick,cricket,train\n3,bank cuts the loan rate,business,train\n4,the film crosses 100 crore,films,train\n5,the assembly passes a new bill,politics,train\n6,the captain wins the toss,cricket,train\n7,the actor signs a new film,films,train\n8,Ravi hits a century in the final,cricket,train\n9,audio launch of the movie today,films,train\n10,the bowler takes a hat trick,cricket,train\n11,the party wins the election,politics,train\n12,bank cuts the loan rate,business,train\n13,the factory hires new workers,business,train\n14,the company opens a new factory,business,train\n15,film star joins a political party,politics,fresh\n16,prices of gold rise again,business,fresh\n17,the factory hires new workers,business,fresh\n18,the bowler takes a hat trick,cricket,fresh\n19,movie on a cricket captain announced,films,fresh\n20,the home team wins in the last over,cricket,fresh\n21,audio launch of the movie today,films,fresh\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "train 9 lines, 8 different\nleaked 0 of 4",
+     "files": {
+      "headlines.csv": "headline_id,text,topic,split\n1,startup raises new funds,business,train\n2,gold price falls today,business,train\n3,voters queue at the polling booth,politics,train\n4,rain stops the match at the stadium,cricket,train\n5,the squad for the test match is out,cricket,train\n6,the film crosses 100 crore,films,train\n7,the actor signs a new film,films,train\n8,minister Anil opens a new road,politics,train\n9,the squad for the test match is out,cricket,train\n10,the minister opens a new hospital,politics,fresh\n11,prices of gold rise again,business,fresh\n12,wicket keeper retires from test cricket,cricket,fresh\n13,the film trailer crosses a crore views,films,fresh\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "train 15 lines, 12 different\nleaked: 17 fans fill the stadium for the match\nleaked 1 of 5",
+     "files": {
+      "headlines.csv": "headline_id,text,topic,split\n1,the minister visits the district,politics,train\n2,film festival opens in the city,films,train\n3,the actor signs a new film,films,train\n4,Kiran scores fifty in the match,cricket,train\n5,gold price falls today,business,train\n6,the election date is announced,politics,train\n7,fans fill the stadium for the match,cricket,train\n8,the umpire stops play for bad light,cricket,train\n9,a new mall opens in the city,business,train\n10,petrol price goes up,business,train\n11,the movie is a hit,films,train\n12,fans fill the stadium for the match,cricket,train\n13,minister Sita starts a new scheme,politics,train\n14,the actor signs a new film,films,train\n15,a new mall opens in the city,business,train\n16,the startup gets new funds,business,fresh\n17,fans fill the stadium for the match,cricket,fresh\n18,the hero thanks fans after the release,films,fresh\n19,voters wait for the election result,politics,fresh\n20,rain stops the final match,cricket,fresh\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "train 7 lines, 6 different. Fresh rows whose text is also a train line: 9, 11. leaked 2 of 4."
+    },
+    {
+     "test": 1,
+     "why": "train 11 lines, 8 different. Fresh rows whose text is also a train line: 12, 16. leaked 2 of 6."
+    },
+    {
+     "test": 2,
+     "why": "train 9 lines, 8 different. Fresh rows whose text is also a train line: 12, 13. leaked 2 of 6."
+    }
+   ],
+   "hints": {
+    "idea": "A test line that is also a training line is a leaked exam paper: the model has seen the answer.",
+    "approach": "Put the train texts (lowercase) in a set; \"text in seen\" checks each fresh row fast.",
+    "outline": "rows; train texts; fresh rows; seen = set of lowercase train texts; print counts; loop the fresh rows; print the leaked ones and the total."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the rows and split them into train texts and fresh rows.",
+     "Print the number of train lines and len(set(train)).",
+     "seen = the set of lowercase train texts.",
+     "Print every fresh row whose lowercase text is in seen, then leaked j of m."
+    ],
+    "why": "In the video 240 headlines had only 109 different ones, so the same line sat in training and testing and the score was 100 percent. Checking for leaks takes one set and one loop, so do it every time before you believe a score. Time O(n)."
+   },
+   "solution": {
+    "python": "import csv\n\nrows = list(csv.DictReader(open(\"headlines.csv\", encoding=\"utf-8\")))\ntrain = [r[\"text\"] for r in rows if r[\"split\"] == \"train\"]\nfresh = [r for r in rows if r[\"split\"] == \"fresh\"]\n\nseen = set(t.lower() for t in train)\nprint(f\"train {len(train)} lines, {len(set(train))} different\")\nleaked = [r for r in fresh if r[\"text\"].lower() in seen]\nfor r in leaked:\n    print(\"leaked:\", r[\"headline_id\"], r[\"text\"])\nprint(f\"leaked {len(leaked)} of {len(fresh)}\")\n"
+   },
+   "starter": {
+    "python": "import csv\n\nrows = list(csv.DictReader(open(\"headlines.csv\", encoding=\"utf-8\")))\ntrain = [r[\"text\"] for r in rows if r[\"split\"] == \"train\"]\nfresh = [r for r in rows if r[\"split\"] == \"fresh\"]\n\n# count the different train lines, then find the fresh rows whose text is also in train\nprint(f\"train {len(train)} lines, {len(train)} different\")\nprint(f\"leaked 0 of {len(fresh)}\")\n"
+   },
+   "mistake": {
+    "text": "Comparing with ==, line by line, only against the train row in the same position.",
+    "why": "A leak can be anywhere in the train part; a set of all train texts checks against every one of them."
+   }
+  },
+  {
+   "id": "nl-3-1-q8",
+   "display": "3.1.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "How sure is it?",
+   "prompt": "Four lines, each a topic and the raw score a model gave it, like politics 2.1.\nTurn the scores into chances: chance = math.exp(score) / (sum of math.exp of all four scores). Print the topic with the biggest chance and the chance with 2 decimals, like politics 0.67. Then print a person checks it if that chance is below 0.5, else sure enough.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "politics 2.1\nbusiness 0.3\nfilms -0.4\ncricket 0.2\n",
+     "out": "politics 0.72\nsure enough"
+    },
+    {
+     "in": "business 1.2\npolitics -0.6\ncricket 3.5\nfilms 0.1\n",
+     "out": "cricket 0.87\nsure enough"
+    },
+    {
+     "in": "films 0.9\ncricket 0.7\npolitics -0.2\nbusiness -0.1\n",
+     "out": "films 0.40\na person checks it"
+    },
+    {
+     "in": "cricket -1.0\nfilms -1.2\npolitics 0.5\nbusiness 2.0\n",
+     "out": "business 0.76\nsure enough"
+    },
+    {
+     "in": "films 4.0\ncricket 1.0\nbusiness 0.0\npolitics 0.5\n",
+     "out": "films 0.91\nsure enough"
+    },
+    {
+     "in": "politics 0.3\nbusiness 0.2\nfilms 0.25\ncricket 1.4\n",
+     "out": "cricket 0.51\nsure enough"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "exp of each score divided by the sum of all four exps gives chances that add up to 1; the biggest is politics 0.72, so: sure enough."
+    },
+    {
+     "test": 1,
+     "why": "exp of each score divided by the sum of all four exps gives chances that add up to 1; the biggest is cricket 0.87, so: sure enough."
+    },
+    {
+     "test": 2,
+     "why": "exp of each score divided by the sum of all four exps gives chances that add up to 1; the biggest is films 0.40, so: a person checks it."
+    }
+   ],
+   "hints": {
+    "idea": "predict_proba gives a chance for every topic; this is how multi-class logistic regression makes them (the Machine learning course, 5.4).",
+    "approach": "math.exp makes every score positive and keeps the order; dividing by the total makes the chances add up to 1.",
+    "outline": "Read 4 pairs; total = sum of exps; chance per topic; best; print it and the 0.5 check."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the four topics and their scores (float).",
+     "total = sum(math.exp(s)).",
+     "chance[t] = math.exp(s) / total; best = the biggest.",
+     "Print the best topic with 2 decimals, then the 0.5 check."
+    ],
+    "why": "In the video the model said politics 0.83, business 0.91 and films 0.61 for three new headlines: the same word (films) can be right but less sure. A low chance is a good reason to let a person look, as the 9.1 project does with its 0.5 line. Time O(topics)."
+   },
+   "solution": {
+    "python": "import math\n\nscores = {}\nfor _ in range(4):\n    topic, s = input().split()\n    scores[topic] = float(s)\n\ntotal = sum(math.exp(s) for s in scores.values())\nchance = {t: math.exp(s) / total for t, s in scores.items()}\nbest = max(chance, key=lambda t: chance[t])\nprint(best, f\"{chance[best]:.2f}\")\nprint(\"a person checks it\" if chance[best] < 0.5 else \"sure enough\")\n"
+   },
+   "starter": {
+    "python": "import math\n\nscores = {}\nfor _ in range(4):\n    topic, s = input().split()\n    scores[topic] = float(s)\n\n# chance of a topic = exp(its score) / sum of exp(all scores)\nprint(\"politics\", f\"{0:.2f}\")\nprint(\"sure enough\")\n"
+   },
+   "mistake": {
+    "text": "Printing the biggest raw score instead of the chance.",
+    "why": "Raw scores can be negative or above 1; only after exp and dividing by the total do they read as chances."
+   }
+  },
+  {
+   "id": "nl-3-1-q9",
+   "display": "3.1.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "A nearest-average TF-IDF sorter",
+   "prompt": "headlines.csv has the columns headline_id, text, topic and split (train or fresh). There is no input.\n1. Take the train rows as (text, topic) pairs and remove exact repeats (list(dict.fromkeys(...))).\n2. Words are text.lower().split(). IDF by hand from these n train texts: idf = math.log(n / df).\n3. A text's row: for each word that has an idf, TF x IDF, with TF = times in the text / words in the text (all words count in the length).\n4. The average row of a topic: add its texts' rows word by word and divide by its number of texts.\n5. For each fresh row, in file order: score = dot product of its row with each topic's average; print <headline_id> <best topic> (alphabetically first on a tie; unknown if the best is 0).\nLast print fresh right <k> of <m>.",
+   "files": {
+    "headlines.csv": "headline_id,text,topic,split\n1,the batsman hits six sixes,cricket,train\n2,a star cast for the new film,films,train\n3,the captain wins the toss,cricket,train\n4,the chief minister meets voters,politics,train\n5,Kiran scores fifty in the match,cricket,train\n6,the company hires 500 freshers,business,train\n7,the film crosses 100 crore,films,train\n8,shares rise after good results,business,train\n9,the minister speaks in the assembly,politics,train\n10,the bowler takes a hat trick,cricket,train\n11,the heroine signs two movies,films,train\n12,the director starts a new film,films,train\n13,minister meets farmers,politics,train\n14,Arjun takes five wickets,cricket,train\n15,the party releases its manifesto,politics,train\n16,opposition walks out of the assembly,politics,train\n17,the company opens a new factory,business,train\n18,startup raises new funds,business,train\n19,the film songs are out,films,train\n20,bank cuts the loan rate,business,train\n21,minister watches the final match,politics,fresh\n22,wicket keeper retires from test cricket,cricket,fresh\n23,the factory adds a night shift,business,fresh\n24,the hero thanks fans after the release,films,fresh\n25,prices of gold rise again,business,fresh\n26,the actor starts a new movie,films,fresh\n27,the party meets in the assembly hall,politics,fresh\n28,the bowler takes four wickets,cricket,fresh\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "21 politics\n22 unknown\n23 business\n24 business\n25 business\n26 films\n27 politics\n28 cricket\nfresh right 6 of 8",
+     "files": {
+      "headlines.csv": "headline_id,text,topic,split\n1,the batsman hits six sixes,cricket,train\n2,a star cast for the new film,films,train\n3,the captain wins the toss,cricket,train\n4,the chief minister meets voters,politics,train\n5,Kiran scores fifty in the match,cricket,train\n6,the company hires 500 freshers,business,train\n7,the film crosses 100 crore,films,train\n8,shares rise after good results,business,train\n9,the minister speaks in the assembly,politics,train\n10,the bowler takes a hat trick,cricket,train\n11,the heroine signs two movies,films,train\n12,the director starts a new film,films,train\n13,minister meets farmers,politics,train\n14,Arjun takes five wickets,cricket,train\n15,the party releases its manifesto,politics,train\n16,opposition walks out of the assembly,politics,train\n17,the company opens a new factory,business,train\n18,startup raises new funds,business,train\n19,the film songs are out,films,train\n20,bank cuts the loan rate,business,train\n21,minister watches the final match,politics,fresh\n22,wicket keeper retires from test cricket,cricket,fresh\n23,the factory adds a night shift,business,fresh\n24,the hero thanks fans after the release,films,fresh\n25,prices of gold rise again,business,fresh\n26,the actor starts a new movie,films,fresh\n27,the party meets in the assembly hall,politics,fresh\n28,the bowler takes four wickets,cricket,fresh\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "23 films\n24 cricket\n25 films\n26 business\n27 politics\n28 cricket\n29 business\n30 politics\nfresh right 6 of 8",
+     "files": {
+      "headlines.csv": "headline_id,text,topic,split\n1,the party wins the election,politics,train\n2,the director starts a new film,films,train\n3,audio launch of the movie today,films,train\n4,Arjun takes five wickets,cricket,train\n5,the film crosses 100 crore,films,train\n6,the squad for the test match is out,cricket,train\n7,a new mall opens in the city,business,train\n8,the squad for the test match is out,cricket,train\n9,bank cuts the loan rate,business,train\n10,minister Sita starts a new scheme,politics,train\n11,opposition walks out of the assembly,politics,train\n12,Ravi hits a century in the final,cricket,train\n13,the company hires 500 freshers,business,train\n14,a new mall opens in the city,business,train\n15,shares rise after good results,business,train\n16,film star launches a movie trailer,films,train\n17,voters queue at the polling booth,politics,train\n18,company Kiran opens a factory,business,train\n19,the minister visits the district,politics,train\n20,the umpire stops play for bad light,cricket,train\n21,fans fill the stadium for the match,cricket,train\n22,the movie is a hit,films,train\n23,the actor starts a new movie,films,fresh\n24,minister watches the final match,politics,fresh\n25,the film trailer crosses a crore views,films,fresh\n26,the company plans a new factory,business,fresh\n27,the home team wins in the last over,cricket,fresh\n28,rain stops the final match,cricket,fresh\n29,the factory adds a night shift,business,fresh\n30,minister promises jobs before the election,politics,fresh\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "28 films\n29 business\n30 films\n31 cricket\n32 politics\n33 unknown\n34 business\n35 cricket\nfresh right 6 of 8",
+     "files": {
+      "headlines.csv": "headline_id,text,topic,split\n1,audio launch of the movie today,films,train\n2,the factory hires new workers,business,train\n3,a star cast for the new film,films,train\n4,director Meena announces a sequel,films,train\n5,Arjun takes five wickets,cricket,train\n6,the heroine signs two movies,films,train\n7,rain stops the match at the stadium,cricket,train\n8,bank cuts the loan rate,business,train\n9,a new mall opens in the city,business,train\n10,voters queue at the polling booth,politics,train\n11,the assembly passes a new bill,politics,train\n12,Ravi hits a century in the final,cricket,train\n13,a new mall opens in the city,business,train\n14,the chief minister meets voters,politics,train\n15,the film crosses 100 crore,films,train\n16,the party wins the election,politics,train\n17,the minister speaks in the assembly,politics,train\n18,the batsman hits six sixes,cricket,train\n19,the umpire stops play for bad light,cricket,train\n20,the team wins the series,cricket,train\n21,the company opens a new factory,business,train\n22,company Kiran opens a factory,business,train\n23,minister Anil opens a new road,politics,train\n24,the company hires 500 freshers,business,train\n25,the assembly passes a new bill,politics,train\n26,Ravi hits a century in the final,cricket,train\n27,the actor wins an award,films,train\n28,new song from the movie is out,films,fresh\n29,a phone shop chain opens ten stores,business,fresh\n30,the director signs a new heroine,films,fresh\n31,the bowler takes four wickets,cricket,fresh\n32,the party meets in the assembly hall,politics,fresh\n33,wicket keeper retires from test cricket,cricket,fresh\n34,the company plans a new factory,business,fresh\n35,minister watches the final match,politics,fresh\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "23 films\n24 politics\n25 politics\n26 films\n27 films\n28 cricket\n29 politics\n30 politics\n31 politics\n32 unknown\n33 cricket\n34 films\nfresh right 8 of 12",
+     "files": {
+      "headlines.csv": "headline_id,text,topic,split\n1,the movie is a hit,films,train\n2,a young bowler joins the squad,cricket,train\n3,audio launch of the movie today,films,train\n4,audio launch of the movie today,films,train\n5,opposition walks out of the assembly,politics,train\n6,petrol price goes up,business,train\n7,a young bowler joins the squad,cricket,train\n8,fans fill the stadium for the match,cricket,train\n9,onion prices go up in the market,business,train\n10,minister meets farmers,politics,train\n11,the squad reaches the final,cricket,train\n12,Ravi hits a century in the final,cricket,train\n13,gold price falls today,business,train\n14,the director starts a new film,films,train\n15,the captain wins the toss,cricket,train\n16,director Meena announces a sequel,films,train\n17,minister Sita starts a new scheme,politics,train\n18,bank cuts the loan rate,business,train\n19,a new mall opens in the city,business,train\n20,the sequel starts shooting,films,train\n21,minister Anil opens a new road,politics,train\n22,the minister visits the district,politics,train\n23,the actor starts a new movie,films,fresh\n24,the company plans a new factory,business,fresh\n25,the startup gets new funds,business,fresh\n26,movie on a cricket captain announced,films,fresh\n27,the factory adds a night shift,business,fresh\n28,rain stops the final match,cricket,fresh\n29,the minister opens a new hospital,politics,fresh\n30,the party meets in the assembly hall,politics,fresh\n31,minister promises jobs before the election,politics,fresh\n32,wicket keeper retires from test cricket,cricket,fresh\n33,the captain scores a century,cricket,fresh\n34,the film trailer crosses a crore views,films,fresh\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "20 business\n21 business\n22 politics\n23 films\n24 cricket\n25 unknown\n26 cricket\n27 cricket\nfresh right 5 of 8",
+     "files": {
+      "headlines.csv": "headline_id,text,topic,split\n1,Ravi hits a century in the final,cricket,train\n2,the heroine signs two movies,films,train\n3,the election campaign ends today,politics,train\n4,the company hires 500 freshers,business,train\n5,the bank opens new branches,business,train\n6,the chief minister meets voters,politics,train\n7,film star launches a movie trailer,films,train\n8,the final match is on sunday,cricket,train\n9,the company reports a profit,business,train\n10,the election date is announced,politics,train\n11,the film crosses 100 crore,films,train\n12,Ravi hits a century in the final,cricket,train\n13,the factory hires new workers,business,train\n14,Arjun takes five wickets,cricket,train\n15,the election campaign ends today,politics,train\n16,the party releases its manifesto,politics,train\n17,the factory hires new workers,business,train\n18,the film songs are out,films,train\n19,the captain wins the toss,cricket,train\n20,the actor starts a new movie,films,fresh\n21,bank shares fall after the profit report,business,fresh\n22,voters wait for the election result,politics,fresh\n23,new song from the movie is out,films,fresh\n24,the captain scores a century,cricket,fresh\n25,prices of gold rise again,business,fresh\n26,the bowler takes four wickets,cricket,fresh\n27,minister watches the final match,politics,fresh\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "21 cricket\n22 politics\n23 business\n24 politics\n25 films\n26 films\n27 business\n28 cricket\nfresh right 8 of 8",
+     "files": {
+      "headlines.csv": "headline_id,text,topic,split\n1,gold price falls today,business,train\n2,Arjun takes five wickets,cricket,train\n3,the chief minister meets voters,politics,train\n4,the party names its candidates,politics,train\n5,movie songs top the charts,films,train\n6,the film songs are out,films,train\n7,the actor signs a new film,films,train\n8,the factory hires new workers,business,train\n9,the company reports a profit,business,train\n10,the umpire stops play for bad light,cricket,train\n11,the movie is a hit,films,train\n12,voters queue at the polling booth,politics,train\n13,the election campaign ends today,politics,train\n14,film star launches a movie trailer,films,train\n15,a young bowler joins the squad,cricket,train\n16,the party releases its manifesto,politics,train\n17,company Kiran opens a factory,business,train\n18,the captain wins the toss,cricket,train\n19,the batsman hits six sixes,cricket,train\n20,shares rise after good results,business,train\n21,rain stops the final match,cricket,fresh\n22,the party meets in the assembly hall,politics,fresh\n23,the company plans a new factory,business,fresh\n24,minister watches the final match,politics,fresh\n25,new song from the movie is out,films,fresh\n26,movie on a cricket captain announced,films,fresh\n27,prices of gold rise again,business,fresh\n28,the bowler takes four wickets,cricket,fresh\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Repeats removed, IDF from the train texts, one average TF-IDF row per topic; each fresh headline takes the topic with the biggest dot product: 21 politics, 22 unknown, 23 business, 24 business, 25 business, 26 films, 27 politics, 28 cricket. fresh right 6 of 8."
+    },
+    {
+     "test": 1,
+     "why": "Repeats removed, IDF from the train texts, one average TF-IDF row per topic; each fresh headline takes the topic with the biggest dot product: 23 films, 24 cricket, 25 films, 26 business, 27 politics, 28 cricket, 29 business, 30 politics. fresh right 6 of 8."
+    },
+    {
+     "test": 2,
+     "why": "Repeats removed, IDF from the train texts, one average TF-IDF row per topic; each fresh headline takes the topic with the biggest dot product: 28 films, 29 business, 30 films, 31 cricket, 32 politics, 33 unknown, 34 business, 35 cricket. fresh right 6 of 8."
+    }
+   ],
+   "hints": {
+    "idea": "Average the TF-IDF rows of each topic into one typical row; a new headline goes to the topic whose typical row it matches best.",
+    "approach": "Keep rows as dicts word: value (most words are missing from a row). Counter.update on dicts adds the values word by word.",
+    "outline": "train without repeats; docs; df; idf; row(words); average per topic; for each fresh: q = row(...); scores = dot with each average; best or unknown; count right; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the CSV; train = list(dict.fromkeys(pairs)) of the train rows; fresh rows.",
+     "docs, df (once per text with set) and idf = math.log(n / df).",
+     "row(words): TF x IDF for the known words, TF over all the words of the text.",
+     "average[topic]: add the rows with a Counter and divide by their number.",
+     "For each fresh row: dot product with every average, best topic or unknown; print; count right; print the last line."
+    ],
+    "why": "This is a sorter the browser runs by hand with the ideas of 2.2: TF-IDF makes a rare word like sequel count more than the. The video's logistic regression learns its weights instead of averaging, which is usually a bit better, but both only count if tested on fresh headlines after the repeats are out. Time O(words x topics)."
+   },
+   "solution": {
+    "python": "import csv\nimport math\nfrom collections import Counter\n\nrows = list(csv.DictReader(open(\"headlines.csv\", encoding=\"utf-8\")))\ntrain = list(dict.fromkeys((r[\"text\"], r[\"topic\"]) for r in rows if r[\"split\"] == \"train\"))   # repeats out first\nfresh = [r for r in rows if r[\"split\"] == \"fresh\"]\n\ndocs = [text.lower().split() for text, _ in train]\nn = len(docs)\ndf = Counter(w for d in docs for w in set(d))\nidf = {w: math.log(n / k) for w, k in df.items()}\n\ndef row(words):\n    tf = Counter(w for w in words if w in idf)\n    return {w: c / len(words) * idf[w] for w, c in tf.items()}\n\naverage = {}\nfor topic in sorted({t for _, t in train}):\n    rs = [row(d) for d, (_, t) in zip(docs, train) if t == topic]\n    total = Counter()\n    for r in rs:\n        total.update(r)\n    average[topic] = {w: v / len(rs) for w, v in total.items()}\n\nright = 0\nfor r in fresh:\n    q = row(r[\"text\"].lower().split())\n    scores = {t: sum(v * a.get(w, 0) for w, v in q.items()) for t, a in average.items()}\n    best = max(scores, key=lambda t: scores[t])\n    guess = best if scores[best] > 0 else \"unknown\"\n    right += guess == r[\"topic\"]\n    print(r[\"headline_id\"], guess)\nprint(f\"fresh right {right} of {len(fresh)}\")\n"
+   },
+   "starter": {
+    "python": "import csv\nimport math\nfrom collections import Counter\n\nrows = list(csv.DictReader(open(\"headlines.csv\", encoding=\"utf-8\")))\ntrain = list(dict.fromkeys((r[\"text\"], r[\"topic\"]) for r in rows if r[\"split\"] == \"train\"))\nfresh = [r for r in rows if r[\"split\"] == \"fresh\"]\n\n# 1. idf from the train texts  2. a TF-IDF row per train text  3. the average row of each topic\n# 4. each fresh row goes to the topic whose average gives the biggest dot product\nfor r in fresh:\n    print(r[\"headline_id\"], \"unknown\")\nprint(f\"fresh right 0 of {len(fresh)}\")\n"
+   },
+   "mistake": {
+    "text": "Computing df and idf over train and fresh rows together.",
+    "why": "The fresh headlines are the final exam: nothing about them may be used to build the sorter, not even their words."
+   }
+  },
+  {
+   "id": "nl-3-1-q10",
+   "display": "3.1.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Remove repeats before splitting",
+   "prompt": "headlines.csv has the columns headline_id, text, topic and split; use every row as a (text, topic) pair, in file order. Some rows repeat. There is no input.\nSplit a list of pairs like this: the pairs at positions 3, 7, 11, ... (i % 4 == 3, counting from 0) are the test part, the rest the train part. Fit the word-count sorter on the train part. For each topic count every word (lower().split()) of its training headlines. A new headline's score for a topic is the sum of those counts over the headline's words (a word the topic never had adds 0). The topic with the biggest score wins (a tie goes to the alphabetically first topic); if every score is 0 the answer is unknown.\nDo it twice and print one line each:\nsplit first: test right <a> of <b> leaked <c>   (split the rows as they are)\nrepeats out first: test right <d> of <e> leaked <f>   (split list(dict.fromkeys(rows)))\nleaked = test pairs that are also in the train part.",
+   "files": {
+    "headlines.csv": "headline_id,text,topic,split\n1,the chief minister meets voters,politics,train\n2,the final match is on sunday,cricket,train\n3,director Meena announces a sequel,films,train\n4,the election date is announced,politics,train\n5,the minister visits the district,politics,train\n6,minister Sita starts a new scheme,politics,train\n7,the final match is on sunday,cricket,train\n8,the film crosses 100 crore,films,train\n9,the minister visits the district,politics,train\n10,fans fill the stadium for the match,cricket,train\n11,a new mall opens in the city,business,train\n12,the team wins the series,cricket,train\n13,rain stops the match at the stadium,cricket,train\n14,the actor wins an award,films,train\n15,the captain wins the toss,cricket,train\n16,audio launch of the movie today,films,train\n17,the team wins the series,cricket,train\n18,the final match is on sunday,cricket,train\n19,the company opens a new factory,business,train\n20,onion prices go up in the market,business,train\n21,the party releases its manifesto,politics,train\n22,company Kiran opens a factory,business,train\n23,the company hires 500 freshers,business,train\n24,the squad reaches the final,cricket,train\n25,the heroine signs two movies,films,train\n26,the movie is a hit,films,train\n27,bank cuts the loan rate,business,train\n28,rain stops the match at the stadium,cricket,train\n29,minister Sita starts a new scheme,politics,train\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "split first: test right 3 of 7 leaked 2\nrepeats out first: test right 2 of 5 leaked 0",
+     "files": {
+      "headlines.csv": "headline_id,text,topic,split\n1,the chief minister meets voters,politics,train\n2,the final match is on sunday,cricket,train\n3,director Meena announces a sequel,films,train\n4,the election date is announced,politics,train\n5,the minister visits the district,politics,train\n6,minister Sita starts a new scheme,politics,train\n7,the final match is on sunday,cricket,train\n8,the film crosses 100 crore,films,train\n9,the minister visits the district,politics,train\n10,fans fill the stadium for the match,cricket,train\n11,a new mall opens in the city,business,train\n12,the team wins the series,cricket,train\n13,rain stops the match at the stadium,cricket,train\n14,the actor wins an award,films,train\n15,the captain wins the toss,cricket,train\n16,audio launch of the movie today,films,train\n17,the team wins the series,cricket,train\n18,the final match is on sunday,cricket,train\n19,the company opens a new factory,business,train\n20,onion prices go up in the market,business,train\n21,the party releases its manifesto,politics,train\n22,company Kiran opens a factory,business,train\n23,the company hires 500 freshers,business,train\n24,the squad reaches the final,cricket,train\n25,the heroine signs two movies,films,train\n26,the movie is a hit,films,train\n27,bank cuts the loan rate,business,train\n28,rain stops the match at the stadium,cricket,train\n29,minister Sita starts a new scheme,politics,train\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "split first: test right 7 of 7 leaked 7\nrepeats out first: test right 3 of 5 leaked 0",
+     "files": {
+      "headlines.csv": "headline_id,text,topic,split\n1,shares rise after good results,business,train\n2,the company opens a new factory,business,train\n3,Ravi hits a century in the final,cricket,train\n4,Ravi hits a century in the final,cricket,train\n5,the squad for the test match is out,cricket,train\n6,the company hires 500 freshers,business,train\n7,the umpire stops play for bad light,cricket,train\n8,the umpire stops play for bad light,cricket,train\n9,minister meets farmers,politics,train\n10,director Meena announces a sequel,films,train\n11,the batsman hits six sixes,cricket,train\n12,the squad for the test match is out,cricket,train\n13,the director starts a new film,films,train\n14,movie songs top the charts,films,train\n15,Arjun takes five wickets,cricket,train\n16,the minister speaks in the assembly,politics,train\n17,gold price falls today,business,train\n18,the company opens a new factory,business,train\n19,voters queue at the polling booth,politics,train\n20,the company hires 500 freshers,business,train\n21,the company hires 500 freshers,business,train\n22,the movie is a hit,films,train\n23,the party releases its manifesto,politics,train\n24,the squad for the test match is out,cricket,train\n25,the minister speaks in the assembly,politics,train\n26,gold price falls today,business,train\n27,the chief minister meets voters,politics,train\n28,startup raises new funds,business,train\n29,startup raises new funds,business,train\n30,the election campaign ends today,politics,train\n31,film star launches a movie trailer,films,train\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "split first: test right 3 of 7 leaked 2\nrepeats out first: test right 1 of 5 leaked 0",
+     "files": {
+      "headlines.csv": "headline_id,text,topic,split\n1,Arjun takes five wickets,cricket,train\n2,minister Anil opens a new road,politics,train\n3,the actor wins an award,films,train\n4,the batsman hits six sixes,cricket,train\n5,bank cuts the loan rate,business,train\n6,petrol price goes up,business,train\n7,the captain wins the toss,cricket,train\n8,the movie is a hit,films,train\n9,the minister visits the district,politics,train\n10,the captain wins the toss,cricket,train\n11,the film crosses 100 crore,films,train\n12,minister Anil opens a new road,politics,train\n13,bank cuts the loan rate,business,train\n14,the match ends in a draw,cricket,train\n15,startup raises new funds,business,train\n16,gold price falls today,business,train\n17,a young bowler joins the squad,cricket,train\n18,shares rise after good results,business,train\n19,opposition walks out of the assembly,politics,train\n20,a young bowler joins the squad,cricket,train\n21,film star launches a movie trailer,films,train\n22,a young bowler joins the squad,cricket,train\n23,startup raises new funds,business,train\n24,company Kiran opens a factory,business,train\n25,the party releases its manifesto,politics,train\n26,the minister speaks in the assembly,politics,train\n27,film festival opens in the city,films,train\n28,company Kiran opens a factory,business,train\n29,the minister visits the district,politics,train\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "split first: test right 4 of 7 leaked 1\nrepeats out first: test right 1 of 5 leaked 0",
+     "files": {
+      "headlines.csv": "headline_id,text,topic,split\n1,the minister visits the district,politics,train\n2,the match ends in a draw,cricket,train\n3,voters demand better roads,politics,train\n4,bank cuts the loan rate,business,train\n5,startup raises new funds,business,train\n6,fans fill the stadium for the match,cricket,train\n7,voters demand better roads,politics,train\n8,minister meets farmers,politics,train\n9,the heroine signs two movies,films,train\n10,a star cast for the new film,films,train\n11,Arjun takes five wickets,cricket,train\n12,the election date is announced,politics,train\n13,the startup hires 50 engineers,business,train\n14,shares rise after good results,business,train\n15,a star cast for the new film,films,train\n16,the sequel starts shooting,films,train\n17,a star cast for the new film,films,train\n18,film festival opens in the city,films,train\n19,the team wins the series,cricket,train\n20,minister Anil opens a new road,politics,train\n21,startup raises new funds,business,train\n22,the heroine signs two movies,films,train\n23,the bank opens new branches,business,train\n24,the captain wins the toss,cricket,train\n25,shares rise after good results,business,train\n26,the film crosses 100 crore,films,train\n27,the minister visits the district,politics,train\n28,the sequel starts shooting,films,train\n29,bank cuts the loan rate,business,train\n30,startup raises new funds,business,train\n31,Ravi hits a century in the final,cricket,train\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "split first: test right 1 of 7 leaked 2\nrepeats out first: test right 0 of 5 leaked 0",
+     "files": {
+      "headlines.csv": "headline_id,text,topic,split\n1,bank shares rise today,business,train\n2,a young bowler joins the squad,cricket,train\n3,Kiran scores fifty in the match,cricket,train\n4,bank cuts the loan rate,business,train\n5,the election campaign ends today,politics,train\n6,movie songs top the charts,films,train\n7,minister meets farmers,politics,train\n8,the company hires 500 freshers,business,train\n9,shares rise after good results,business,train\n10,minister Sita starts a new scheme,politics,train\n11,the sequel starts shooting,films,train\n12,the heroine signs two movies,films,train\n13,the squad reaches the final,cricket,train\n14,fans fill the stadium for the match,cricket,train\n15,movie songs top the charts,films,train\n16,the movie is a hit,films,train\n17,audio launch of the movie today,films,train\n18,the party releases its manifesto,politics,train\n19,the umpire stops play for bad light,cricket,train\n20,the party wins the election,politics,train\n21,the bank opens new branches,business,train\n22,the squad reaches the final,cricket,train\n23,the umpire stops play for bad light,cricket,train\n24,the movie is a hit,films,train\n25,rain stops the match at the stadium,cricket,train\n26,petrol price goes up,business,train\n27,the director starts a new film,films,train\n28,minister Sita starts a new scheme,politics,train\n29,the heroine signs two movies,films,train\n30,the director starts a new film,films,train\n31,minister meets farmers,politics,train\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "split first: test right 3 of 6 leaked 2\nrepeats out first: test right 1 of 5 leaked 0",
+     "files": {
+      "headlines.csv": "headline_id,text,topic,split\n1,film festival opens in the city,films,train\n2,the election date is announced,politics,train\n3,the bank opens new branches,business,train\n4,minister meets farmers,politics,train\n5,fans fill the stadium for the match,cricket,train\n6,film festival opens in the city,films,train\n7,the party releases its manifesto,politics,train\n8,audio launch of the movie today,films,train\n9,a new mall opens in the city,business,train\n10,the squad for the test match is out,cricket,train\n11,the batsman hits six sixes,cricket,train\n12,company Kiran opens a factory,business,train\n13,the party releases its manifesto,politics,train\n14,opposition walks out of the assembly,politics,train\n15,movie songs top the charts,films,train\n16,the film crosses 100 crore,films,train\n17,minister meets farmers,politics,train\n18,bank cuts the loan rate,business,train\n19,petrol price goes up,business,train\n20,the party releases its manifesto,politics,train\n21,a new mall opens in the city,business,train\n22,shares rise after good results,business,train\n23,the captain wins the toss,cricket,train\n24,the film crosses 100 crore,films,train\n25,minister Sita starts a new scheme,politics,train\n26,the movie is a hit,films,train\n27,rain stops the match at the stadium,cricket,train\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "split first: test right 3 of 7 leaked 2: the leaked lines are answered from memory. repeats out first: test right 2 of 5 leaked 0: every test line is new, so the score is lower and honest."
+    },
+    {
+     "test": 1,
+     "why": "split first: test right 7 of 7 leaked 7: the leaked lines are answered from memory. repeats out first: test right 3 of 5 leaked 0: every test line is new, so the score is lower and honest."
+    },
+    {
+     "test": 2,
+     "why": "split first: test right 3 of 7 leaked 2: the leaked lines are answered from memory. repeats out first: test right 1 of 5 leaked 0: every test line is new, so the score is lower and honest."
+    }
+   ],
+   "hints": {
+    "idea": "Splitting first lets a line sit in both parts; removing repeats first makes every test line new.",
+    "approach": "Write check(name, rows) once and call it with the rows and with list(dict.fromkeys(rows)).",
+    "outline": "rows as pairs; check: split by i % 4, fit, count right, count leaked; print; call twice."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the rows as (text, topic) pairs in file order.",
+     "Write check(name, rows): test = every 4th pair (i % 4 == 3), train = the rest.",
+     "Fit the word counts on train and count the right test answers.",
+     "Count the test pairs that are also in train; print the line.",
+     "Call check on the rows, then on list(dict.fromkeys(rows))."
+    ],
+    "why": "This is the video's reason for X = list(dict.fromkeys(X)): with 240 rows but only 109 different ones, lines leak into the test part and the score goes up for the wrong reason. The leak count shows it directly. Time O(words)."
+   },
+   "solution": {
+    "python": "import csv\nfrom collections import Counter\n\ndef fit(rows):\n    counts = {}\n    for text, topic in rows:\n        counts.setdefault(topic, Counter()).update(text.lower().split())\n    return counts\n\ndef predict(counts, text):\n    words = text.lower().split()\n    scores = {t: sum(counts[t][w] for w in words) for t in sorted(counts)}\n    best = max(scores, key=lambda t: scores[t])\n    return best if scores[best] > 0 else \"unknown\"\n\nrows = [(r[\"text\"], r[\"topic\"]) for r in csv.DictReader(open(\"headlines.csv\", encoding=\"utf-8\"))]\n\ndef check(name, rows):\n    test = [r for i, r in enumerate(rows) if i % 4 == 3]\n    train = [r for i, r in enumerate(rows) if i % 4 != 3]\n    counts = fit(train)\n    right = sum(1 for text, topic in test if predict(counts, text) == topic)\n    leaked = sum(1 for r in test if r in set(train))\n    print(f\"{name}: test right {right} of {len(test)} leaked {leaked}\")\n\ncheck(\"split first\", rows)\ncheck(\"repeats out first\", list(dict.fromkeys(rows)))\n"
+   },
+   "starter": {
+    "python": "import csv\nfrom collections import Counter\n\nrows = [(r[\"text\"], r[\"topic\"]) for r in csv.DictReader(open(\"headlines.csv\", encoding=\"utf-8\"))]\n\n# split the rows as they are, then split again after list(dict.fromkeys(rows)); fit, test and count the leaks each time\nprint(f\"split first: test right 0 of 0 leaked 0\")\nprint(f\"repeats out first: test right 0 of 0 leaked 0\")\n"
+   },
+   "mistake": {
+    "text": "Removing repeats only from the test part after the split.",
+    "why": "The leak is a line that is in both parts; remove repeats from the whole list before splitting."
+   }
+  },
+  {
+   "id": "nl-3-1-q11",
+   "display": "Assignment 3.1",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "The honest score card",
+   "prompt": "headlines.csv has the columns headline_id, text, topic and split (train or fresh). There is no input.\nTake the train rows as (text, topic) pairs and remove exact repeats with list(dict.fromkeys(...)). Fit the video's model, make_pipeline(TfidfVectorizer(), LogisticRegression(C=10)), on the texts and topics without repeats. Print:\ntrain <n> headlines, <k> different\nown right <a> of <k>   (predict the k training texts)\nfresh right <b> of <m>   (predict the fresh texts)\nThen for every wrong fresh row, in file order: <headline_id> said <guess>, truth <topic>: <text>",
+   "packages": [
+    "scikit-learn"
+   ],
+   "files": {
+    "headlines.csv": "headline_id,text,topic,split\n1,Ravi hits a century in the final,cricket,train\n2,director Meena announces a sequel,films,train\n3,minister Anil opens a new road,politics,train\n4,company Kiran opens a factory,business,train\n5,the squad for the test match is out,cricket,train\n6,the film crosses 100 crore,films,train\n7,the election date is announced,politics,train\n8,bank cuts the loan rate,business,train\n9,the match ends in a draw,cricket,train\n10,new movie trailer released,films,train\n11,the assembly passes a new bill,politics,train\n12,shares rise after good results,business,train\n13,Arjun takes five wickets,cricket,train\n14,the actor signs a new film,films,train\n15,the party names its candidates,politics,train\n16,a new mall opens in the city,business,train\n17,the captain wins the toss,cricket,train\n18,movie songs top the charts,films,train\n19,voters queue at the polling booth,politics,train\n20,the company hires 500 freshers,business,train\n21,rain stops the match at the stadium,cricket,train\n22,film festival opens in the city,films,train\n23,the minister visits the district,politics,train\n24,petrol price goes up,business,train\n25,the team wins the series,cricket,train\n26,the sequel starts shooting,films,train\n27,minister meets farmers,politics,train\n28,startup raises new funds,business,train\n29,a young bowler joins the squad,cricket,train\n30,audio launch of the movie today,films,train\n31,opposition walks out of the assembly,politics,train\n32,gold price falls today,business,train\n33,Ravi hits a century in the final,cricket,train\n34,the captain wins the toss,cricket,train\n35,director Meena announces a sequel,films,train\n36,new movie trailer released,films,train\n37,minister Anil opens a new road,politics,train\n38,the election date is announced,politics,train\n39,company Kiran opens a factory,business,train\n40,a new mall opens in the city,business,train\n41,minister promises jobs before the election,politics,fresh\n42,bank shares fall after the profit report,business,fresh\n43,new song from the movie is out,films,fresh\n44,wicket keeper retires from test cricket,cricket,fresh\n45,film star joins a political party,politics,fresh\n46,minister watches the final match,politics,fresh\n47,movie on a cricket captain announced,films,fresh\n48,the hero thanks fans after the release,films,fresh\n49,the team practises before the final,cricket,fresh\n50,the home team wins in the last over,cricket,fresh\n51,the factory adds a night shift,business,fresh\n52,a phone shop chain opens ten stores,business,fresh\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "train 40 headlines, 32 different\nown right 32 of 32\nfresh right 9 of 12\n45 said films, truth politics: film star joins a political party\n46 said cricket, truth politics: minister watches the final match\n48 said cricket, truth films: the hero thanks fans after the release",
+     "files": {
+      "headlines.csv": "headline_id,text,topic,split\n1,Ravi hits a century in the final,cricket,train\n2,director Meena announces a sequel,films,train\n3,minister Anil opens a new road,politics,train\n4,company Kiran opens a factory,business,train\n5,the squad for the test match is out,cricket,train\n6,the film crosses 100 crore,films,train\n7,the election date is announced,politics,train\n8,bank cuts the loan rate,business,train\n9,the match ends in a draw,cricket,train\n10,new movie trailer released,films,train\n11,the assembly passes a new bill,politics,train\n12,shares rise after good results,business,train\n13,Arjun takes five wickets,cricket,train\n14,the actor signs a new film,films,train\n15,the party names its candidates,politics,train\n16,a new mall opens in the city,business,train\n17,the captain wins the toss,cricket,train\n18,movie songs top the charts,films,train\n19,voters queue at the polling booth,politics,train\n20,the company hires 500 freshers,business,train\n21,rain stops the match at the stadium,cricket,train\n22,film festival opens in the city,films,train\n23,the minister visits the district,politics,train\n24,petrol price goes up,business,train\n25,the team wins the series,cricket,train\n26,the sequel starts shooting,films,train\n27,minister meets farmers,politics,train\n28,startup raises new funds,business,train\n29,a young bowler joins the squad,cricket,train\n30,audio launch of the movie today,films,train\n31,opposition walks out of the assembly,politics,train\n32,gold price falls today,business,train\n33,Ravi hits a century in the final,cricket,train\n34,the captain wins the toss,cricket,train\n35,director Meena announces a sequel,films,train\n36,new movie trailer released,films,train\n37,minister Anil opens a new road,politics,train\n38,the election date is announced,politics,train\n39,company Kiran opens a factory,business,train\n40,a new mall opens in the city,business,train\n41,minister promises jobs before the election,politics,fresh\n42,bank shares fall after the profit report,business,fresh\n43,new song from the movie is out,films,fresh\n44,wicket keeper retires from test cricket,cricket,fresh\n45,film star joins a political party,politics,fresh\n46,minister watches the final match,politics,fresh\n47,movie on a cricket captain announced,films,fresh\n48,the hero thanks fans after the release,films,fresh\n49,the team practises before the final,cricket,fresh\n50,the home team wins in the last over,cricket,fresh\n51,the factory adds a night shift,business,fresh\n52,a phone shop chain opens ten stores,business,fresh\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "train 32 headlines, 28 different\nown right 28 of 28\nfresh right 11 of 12\n43 said cricket, truth politics: minister watches the final match",
+     "files": {
+      "headlines.csv": "headline_id,text,topic,split\n1,the squad for the test match is out,cricket,train\n2,new movie trailer released,films,train\n3,the minister visits the district,politics,train\n4,the company hires 500 freshers,business,train\n5,gold price falls today,business,train\n6,voters demand better roads,politics,train\n7,the actor wins an award,films,train\n8,the final match is on sunday,cricket,train\n9,Ravi hits a century in the final,cricket,train\n10,the final match is on sunday,cricket,train\n11,Arjun takes five wickets,cricket,train\n12,rain stops the match at the stadium,cricket,train\n13,the party wins the election,politics,train\n14,the captain wins the toss,cricket,train\n15,the actor signs a new film,films,train\n16,minister Anil opens a new road,politics,train\n17,startup raises new funds,business,train\n18,minister Sita starts a new scheme,politics,train\n19,the company reports a profit,business,train\n20,the film crosses 100 crore,films,train\n21,the team wins the series,cricket,train\n22,opposition walks out of the assembly,politics,train\n23,minister Sita starts a new scheme,politics,train\n24,shares rise after good results,business,train\n25,the company opens a new factory,business,train\n26,a star cast for the new film,films,train\n27,gold price falls today,business,train\n28,voters queue at the polling booth,politics,train\n29,minister Sita starts a new scheme,politics,train\n30,the film songs are out,films,train\n31,movie songs top the charts,films,train\n32,bank cuts the loan rate,business,train\n33,the film trailer crosses a crore views,films,fresh\n34,a phone shop chain opens ten stores,business,fresh\n35,the director signs a new heroine,films,fresh\n36,the factory adds a night shift,business,fresh\n37,new song from the movie is out,films,fresh\n38,rain stops the final match,cricket,fresh\n39,prices of gold rise again,business,fresh\n40,the team practises before the final,cricket,fresh\n41,the minister opens a new hospital,politics,fresh\n42,wicket keeper retires from test cricket,cricket,fresh\n43,minister watches the final match,politics,fresh\n44,the party meets in the assembly hall,politics,fresh\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "train 32 headlines, 28 different\nown right 28 of 28\nfresh right 7 of 8\n33 said cricket, truth politics: minister watches the final match",
+     "files": {
+      "headlines.csv": "headline_id,text,topic,split\n1,the sequel starts shooting,films,train\n2,rain stops the match at the stadium,cricket,train\n3,company Kiran opens a factory,business,train\n4,minister Anil opens a new road,politics,train\n5,film festival opens in the city,films,train\n6,Kiran scores fifty in the match,cricket,train\n7,movie songs top the charts,films,train\n8,minister Anil opens a new road,politics,train\n9,the bowler takes a hat trick,cricket,train\n10,the party releases its manifesto,politics,train\n11,the party wins the election,politics,train\n12,the party names its candidates,politics,train\n13,a star cast for the new film,films,train\n14,the chief minister meets voters,politics,train\n15,rain stops the match at the stadium,cricket,train\n16,the company opens a new factory,business,train\n17,fans fill the stadium for the match,cricket,train\n18,the election date is announced,politics,train\n19,director Meena announces a sequel,films,train\n20,the film songs are out,films,train\n21,startup raises new funds,business,train\n22,the umpire stops play for bad light,cricket,train\n23,the bank opens new branches,business,train\n24,onion prices go up in the market,business,train\n25,Ravi hits a century in the final,cricket,train\n26,the director starts a new film,films,train\n27,the film songs are out,films,train\n28,the company hires 500 freshers,business,train\n29,gold price falls today,business,train\n30,Arjun takes five wickets,cricket,train\n31,the company opens a new factory,business,train\n32,opposition walks out of the assembly,politics,train\n33,minister watches the final match,politics,fresh\n34,the film trailer crosses a crore views,films,fresh\n35,the minister opens a new hospital,politics,fresh\n36,the captain scores a century,cricket,fresh\n37,the actor starts a new movie,films,fresh\n38,the factory adds a night shift,business,fresh\n39,the team practises before the final,cricket,fresh\n40,the company plans a new factory,business,fresh\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "train 28 headlines, 24 different\nown right 24 of 24\nfresh right 4 of 8\n31 said cricket, truth business: the factory adds a night shift\n32 said cricket, truth politics: minister watches the final match\n33 said politics, truth business: the startup gets new funds\n36 said films, truth politics: film star joins a political party",
+     "files": {
+      "headlines.csv": "headline_id,text,topic,split\n1,the minister visits the district,politics,train\n2,the election date is announced,politics,train\n3,the squad for the test match is out,cricket,train\n4,the company reports a profit,business,train\n5,the company reports a profit,business,train\n6,gold price falls today,business,train\n7,Ravi hits a century in the final,cricket,train\n8,the umpire stops play for bad light,cricket,train\n9,bank shares rise today,business,train\n10,the chief minister meets voters,politics,train\n11,Kiran scores fifty in the match,cricket,train\n12,the final match is on sunday,cricket,train\n13,movie songs top the charts,films,train\n14,the director starts a new film,films,train\n15,director Meena announces a sequel,films,train\n16,opposition walks out of the assembly,politics,train\n17,the heroine signs two movies,films,train\n18,the assembly passes a new bill,politics,train\n19,the company hires 500 freshers,business,train\n20,the chief minister meets voters,politics,train\n21,the chief minister meets voters,politics,train\n22,petrol price goes up,business,train\n23,the film songs are out,films,train\n24,onion prices go up in the market,business,train\n25,bank shares rise today,business,train\n26,minister Anil opens a new road,politics,train\n27,the team wins the series,cricket,train\n28,a star cast for the new film,films,train\n29,the film trailer crosses a crore views,films,fresh\n30,the bowler takes four wickets,cricket,fresh\n31,the factory adds a night shift,business,fresh\n32,minister watches the final match,politics,fresh\n33,the startup gets new funds,business,fresh\n34,the actor starts a new movie,films,fresh\n35,rain stops the final match,cricket,fresh\n36,film star joins a political party,politics,fresh\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "train 38 headlines, 32 different\nown right 32 of 32\nfresh right 7 of 8\n40 said cricket, truth politics: minister watches the final match",
+     "files": {
+      "headlines.csv": "headline_id,text,topic,split\n1,company Kiran opens a factory,business,train\n2,opposition walks out of the assembly,politics,train\n3,onion prices go up in the market,business,train\n4,the startup hires 50 engineers,business,train\n5,the bowler takes a hat trick,cricket,train\n6,a star cast for the new film,films,train\n7,company Kiran opens a factory,business,train\n8,the film crosses 100 crore,films,train\n9,the minister visits the district,politics,train\n10,voters queue at the polling booth,politics,train\n11,gold price falls today,business,train\n12,bank cuts the loan rate,business,train\n13,director Meena announces a sequel,films,train\n14,fans fill the stadium for the match,cricket,train\n15,the election campaign ends today,politics,train\n16,a new mall opens in the city,business,train\n17,fans fill the stadium for the match,cricket,train\n18,the chief minister meets voters,politics,train\n19,the heroine signs two movies,films,train\n20,bank shares rise today,business,train\n21,the actor signs a new film,films,train\n22,the bowler takes a hat trick,cricket,train\n23,the minister speaks in the assembly,politics,train\n24,rain stops the match at the stadium,cricket,train\n25,the assembly passes a new bill,politics,train\n26,the chief minister meets voters,politics,train\n27,the movie is a hit,films,train\n28,director Meena announces a sequel,films,train\n29,the party releases its manifesto,politics,train\n30,the match ends in a draw,cricket,train\n31,bank cuts the loan rate,business,train\n32,Ravi hits a century in the final,cricket,train\n33,petrol price goes up,business,train\n34,the final match is on sunday,cricket,train\n35,the squad reaches the final,cricket,train\n36,the director starts a new film,films,train\n37,film festival opens in the city,films,train\n38,the batsman hits six sixes,cricket,train\n39,rain stops the final match,cricket,fresh\n40,minister watches the final match,politics,fresh\n41,prices of gold rise again,business,fresh\n42,new song from the movie is out,films,fresh\n43,the captain scores a century,cricket,fresh\n44,the party meets in the assembly hall,politics,fresh\n45,the director signs a new heroine,films,fresh\n46,bank shares fall after the profit report,business,fresh\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "train 28 headlines, 24 different\nown right 24 of 24\nfresh right 11 of 12\n40 said cricket, truth politics: minister watches the final match",
+     "files": {
+      "headlines.csv": "headline_id,text,topic,split\n1,the chief minister meets voters,politics,train\n2,shares rise after good results,business,train\n3,the heroine signs two movies,films,train\n4,minister Anil opens a new road,politics,train\n5,the minister speaks in the assembly,politics,train\n6,the company opens a new factory,business,train\n7,the batsman hits six sixes,cricket,train\n8,the election campaign ends today,politics,train\n9,the umpire stops play for bad light,cricket,train\n10,a star cast for the new film,films,train\n11,minister Anil opens a new road,politics,train\n12,Kiran scores fifty in the match,cricket,train\n13,the party names its candidates,politics,train\n14,the final match is on sunday,cricket,train\n15,the election campaign ends today,politics,train\n16,the actor wins an award,films,train\n17,the team wins the series,cricket,train\n18,the bank opens new branches,business,train\n19,the company reports a profit,business,train\n20,the bank opens new branches,business,train\n21,the minister visits the district,politics,train\n22,onion prices go up in the market,business,train\n23,Arjun takes five wickets,cricket,train\n24,film star launches a movie trailer,films,train\n25,bank shares rise today,business,train\n26,the final match is on sunday,cricket,train\n27,audio launch of the movie today,films,train\n28,the movie is a hit,films,train\n29,the startup gets new funds,business,fresh\n30,rain stops the final match,cricket,fresh\n31,prices of gold rise again,business,fresh\n32,the minister opens a new hospital,politics,fresh\n33,wicket keeper retires from test cricket,cricket,fresh\n34,the film trailer crosses a crore views,films,fresh\n35,the factory adds a night shift,business,fresh\n36,minister promises jobs before the election,politics,fresh\n37,the home team wins in the last over,cricket,fresh\n38,new song from the movie is out,films,fresh\n39,the director signs a new heroine,films,fresh\n40,minister watches the final match,politics,fresh\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "train 40 headlines, 32 different; own right 32 of 32, but fresh right 9 of 12. Wrong: 45 said films, truth politics; 46 said cricket, truth politics; 48 said cricket, truth films."
+    },
+    {
+     "test": 1,
+     "why": "train 32 headlines, 28 different; own right 28 of 28, but fresh right 11 of 12. Wrong: 43 said cricket, truth politics."
+    },
+    {
+     "test": 2,
+     "why": "train 32 headlines, 28 different; own right 28 of 28, but fresh right 7 of 8. Wrong: 33 said cricket, truth politics."
+    }
+   ],
+   "hints": {
+    "idea": "Everything of 3.1 in one program: repeats out, the pipeline, and two honest numbers, own and fresh, plus the wrong ones to read in 3.2.",
+    "approach": "make_pipeline chains TfidfVectorizer and LogisticRegression, so fit and predict take plain texts. zip the guesses with the rows to compare.",
+    "outline": "rows; train pairs; different = list(dict.fromkeys(train)); X, y; m.fit; own score; fresh guesses and score; print the wrong ones."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the rows; train pairs (text, topic) and the fresh rows.",
+     "different = list(dict.fromkeys(train)); print the two counts.",
+     "X and y from different; m = make_pipeline(TfidfVectorizer(), LogisticRegression(C=10)); m.fit(X, y).",
+     "Own score: m.predict(X) against y. Fresh score: m.predict on the fresh texts against their topics.",
+     "Print each wrong fresh row with its guess and truth."
+    ],
+    "why": "This is the video's model and its habit: the own score is almost always perfect and says little; the fresh score and the list of wrong headlines are what you report and read next (3.2). It trains in a second and is free, so it is the line any bigger model (the Deep learning course's 14.1 BERT and GPT families) must beat. Time: a second."
+   },
+   "solution": {
+    "python": "import csv\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.feature_extraction.text import TfidfVectorizer\nfrom sklearn.linear_model import LogisticRegression\n\nrows = list(csv.DictReader(open(\"headlines.csv\", encoding=\"utf-8\")))\ntrain = [(r[\"text\"], r[\"topic\"]) for r in rows if r[\"split\"] == \"train\"]\nfresh = [r for r in rows if r[\"split\"] == \"fresh\"]\n\ndifferent = list(dict.fromkeys(train))          # repeats out first\nprint(f\"train {len(train)} headlines, {len(different)} different\")\nX = [text for text, _ in different]\ny = [topic for _, topic in different]\n\nm = make_pipeline(TfidfVectorizer(), LogisticRegression(C=10))\nm.fit(X, y)\n\nown = sum(1 for g, t in zip(m.predict(X), y) if g == t)\nprint(f\"own right {own} of {len(y)}\")\nguess = m.predict([r[\"text\"] for r in fresh])\nright = sum(1 for g, r in zip(guess, fresh) if g == r[\"topic\"])\nprint(f\"fresh right {right} of {len(fresh)}\")\nfor g, r in zip(guess, fresh):\n    if g != r[\"topic\"]:\n        print(f\"{r['headline_id']} said {g}, truth {r['topic']}: {r['text']}\")\n"
+   },
+   "starter": {
+    "python": "import csv\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.feature_extraction.text import TfidfVectorizer\nfrom sklearn.linear_model import LogisticRegression\n\nrows = list(csv.DictReader(open(\"headlines.csv\", encoding=\"utf-8\")))\ntrain = [(r[\"text\"], r[\"topic\"]) for r in rows if r[\"split\"] == \"train\"]\nfresh = [r for r in rows if r[\"split\"] == \"fresh\"]\n\n# 1. repeats out  2. fit the pipeline  3. own score  4. fresh score  5. the wrong fresh ones\nprint(f\"train {len(train)} headlines, {len(train)} different\")\n"
+   },
+   "mistake": {
+    "text": "Fitting on the train rows with their repeats and calling the own score the result.",
+    "why": "Repeats make the model remember lines, and the own score tests remembering; only fresh headlines test sorting."
+   }
+  }
+ ]
+}

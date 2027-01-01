@@ -1,0 +1,550 @@
+{
+ "id": "nl-3-1",
+ "course": "nl",
+ "chapter": 3,
+ "n": 1,
+ "title": "News topic classifier",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student builds a topic classifier with make_pipeline(TfidfVectorizer(), LogisticRegression(C=10)), removes repeats before splitting, keeps topics balanced and trusts only the fresh score.",
+ "words": [
+  {
+   "te": "వచన వర్గీకరణ",
+   "en": "text classification",
+   "meaning": "Putting one label (a topic, a team, spam or not) on each text, learned from labelled examples."
+  },
+  {
+   "te": "గొలుసు",
+   "en": "pipeline",
+   "meaning": "Two or more steps chained into one model: TF-IDF, then logistic regression; fit and predict take plain text."
+  },
+  {
+   "te": "కొత్త పరీక్ష",
+   "en": "fresh test",
+   "meaning": "Texts the model has never seen, kept aside for the last check; only this score tells the truth."
+  },
+  {
+   "te": "పునరావృతాలు",
+   "en": "repeats (duplicates)",
+   "meaning": "The same line more than once; remove them before splitting so no line is in both training and testing."
+  },
+  {
+   "te": "నమ్మకం",
+   "en": "confidence (predict_proba)",
+   "meaning": "The chance the model gives to its answer, from 0 to 1."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Put a label on a text",
+   "text": "ఒక వార్త headline వస్తుంది: cricket ఆ, films ఆ, politics ఆ, business ఆ? Computer తనే చెప్పాలి. దీని పేరు వచన వర్గీకరణ (text classification): ఒక text కి ఒక పేరు చీటీ (label) అంటించడం. తాతగారు paper విడదీసి నాలుగు కుప్పలు పెడతారు, ప్రతి పేజీ ఒక్కసారి చూస్తే చాలు; మన model కూడా అదే, క్షణంలో వేల పేజీలు. ఎందుకు? రోజుకి పదివేల headlines ఎవరూ చదవలేరు. ఎక్కడ? తెలుగు news apps లో sections, email folders, shopping app complaint విభాగాలు. కోడ్ లో course data (headlines.csv) లోని 32 వేరు వేరు headlines: ప్రతి topic కి 8. X లో headlines, y లో వాటి topics; y.count(t) ప్రతి కుప్పలో ఎన్నో లెక్కిస్తుంది.",
+   "program": true,
+   "prompt": [
+    "cricket = [\"Ravi hits a century in the final\", \"the squad for the test match is out\", \"the match ends in a draw\", \"Arjun takes five wickets\", \"the captain wins the toss\", \"rain stops the match at the stadium\", \"the team wins the series\", \"a young bowler joins the squad\"]",
+    "films = [\"director Meena announces a sequel\", \"the film crosses 100 crore\", \"new movie trailer released\", \"the actor signs a new film\", \"movie songs top the charts\", \"film festival opens in the city\", \"the sequel starts shooting\", \"audio launch of the movie today\"]",
+    "politics = [\"minister Anil opens a new road\", \"the election date is announced\", \"the assembly passes a new bill\", \"the party names its candidates\", \"voters queue at the polling booth\", \"the minister visits the district\", \"minister meets farmers\", \"opposition walks out of the assembly\"]",
+    "business = [\"company Kiran opens a factory\", \"bank cuts the loan rate\", \"shares rise after good results\", \"a new mall opens in the city\", \"the company hires 500 freshers\", \"petrol price goes up\", \"startup raises new funds\", \"gold price falls today\"]",
+    "X = cricket + films + politics + business          # 32 different training headlines",
+    "y = [\"cricket\"] * 8 + [\"films\"] * 8 + [\"politics\"] * 8 + [\"business\"] * 8",
+    "",
+    "for t in [\"cricket\", \"films\", \"politics\", \"business\"]:",
+    "    print(t, y.count(t), \"e.g.\", X[y.index(t)])"
+   ],
+   "newLine": 7,
+   "answer": [
+    "cricket 8 e.g. Ravi hits a century in the final",
+    "films 8 e.g. director Meena announces a sequel",
+    "politics 8 e.g. minister Anil opens a new road",
+    "business 8 e.g. company Kiran opens a factory"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "cricket = [\"Ravi hits a century in the final\", \"the squad for the test match is out\", \"the match ends in a draw\", \"Arjun takes five wickets\", \"the captain wins the toss\", \"rain stops the match at the stadium\", \"the team wins the series\", \"a young bowler joins the squad\"]",
+        "films = [\"director Meena announces a sequel\", \"the film crosses 100 crore\", \"new movie trailer released\", \"the actor signs a new film\", \"movie songs top the charts\", \"film festival opens in the city\", \"the sequel starts shooting\", \"audio launch of the movie today\"]",
+        "politics = [\"minister Anil opens a new road\", \"the election date is announced\", \"the assembly passes a new bill\", \"the party names its candidates\", \"voters queue at the polling booth\", \"the minister visits the district\", \"minister meets farmers\", \"opposition walks out of the assembly\"]",
+        "business = [\"company Kiran opens a factory\", \"bank cuts the loan rate\", \"shares rise after good results\", \"a new mall opens in the city\", \"the company hires 500 freshers\", \"petrol price goes up\", \"startup raises new funds\", \"gold price falls today\"]",
+        "X = cricket + films + politics + business          # 32 different training headlines",
+        "y = [\"cricket\"] * 8 + [\"films\"] * 8 + [\"politics\"] * 8 + [\"business\"] * 8",
+        "",
+        "for t in [\"cricket\", \"films\", \"politics\", \"business\"]:",
+        "    print(t, y.count(t), \"e.g.\", X[y.index(t)])"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "cricket 8 e.g. Ravi hits a century in the final",
+        "films 8 e.g. director Meena announces a sequel",
+        "politics 8 e.g. minister Anil opens a new road",
+        "business 8 e.g. company Kiran opens a factory"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Example 1: the whole model in five lines",
+   "text": "మొదటి example, మొత్తం model. Plan: headline తీసుకో, TF-IDF (2.2) తో numbers చేయి, logistic regression కి ఇవ్వు, topic వస్తుంది. రెండు ముక్కలూ మీకు తెలుసు; logistic regression ఒకటి కంటే ఎక్కువ labels కి Machine learning course 5.4 Multi-class classification లో నేర్చుకున్నాం. గొలుసు (pipeline) అంటే రెండు పనులు ఒకే గొలుసులో: make_pipeline(TfidfVectorizer(), LogisticRegression(C=10)). m.fit(X, y) ఒకేసారి పదాల జాబితా నేర్చుకుని, weights నేర్చుకుంటుంది. m.predict కి మామూలు text ఇస్తే చాలు; TF-IDF లోపలే జరుగుతుంది. \"voters demand better roads\" ఎప్పుడూ చూడలేదు, కానీ voters అనే పదం politics headlines లో ఉంది.",
+   "program": true,
+   "prompt": [
+    "from sklearn.pipeline import make_pipeline",
+    "from sklearn.feature_extraction.text import TfidfVectorizer",
+    "from sklearn.linear_model import LogisticRegression",
+    "",
+    "cricket = [\"Ravi hits a century in the final\", \"the squad for the test match is out\", \"the match ends in a draw\", \"Arjun takes five wickets\", \"the captain wins the toss\", \"rain stops the match at the stadium\", \"the team wins the series\", \"a young bowler joins the squad\"]",
+    "films = [\"director Meena announces a sequel\", \"the film crosses 100 crore\", \"new movie trailer released\", \"the actor signs a new film\", \"movie songs top the charts\", \"film festival opens in the city\", \"the sequel starts shooting\", \"audio launch of the movie today\"]",
+    "politics = [\"minister Anil opens a new road\", \"the election date is announced\", \"the assembly passes a new bill\", \"the party names its candidates\", \"voters queue at the polling booth\", \"the minister visits the district\", \"minister meets farmers\", \"opposition walks out of the assembly\"]",
+    "business = [\"company Kiran opens a factory\", \"bank cuts the loan rate\", \"shares rise after good results\", \"a new mall opens in the city\", \"the company hires 500 freshers\", \"petrol price goes up\", \"startup raises new funds\", \"gold price falls today\"]",
+    "X = cricket + films + politics + business          # 32 different training headlines",
+    "y = [\"cricket\"] * 8 + [\"films\"] * 8 + [\"politics\"] * 8 + [\"business\"] * 8",
+    "",
+    "m = make_pipeline(TfidfVectorizer(), LogisticRegression(C=10))",
+    "m.fit(X, y)                      # learn the words, then the weights",
+    "print(m.predict([\"voters demand better roads\", \"the bowler takes five wickets\"]).tolist())"
+   ],
+   "newLine": 11,
+   "answer": [
+    "['politics', 'cricket']"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from sklearn.pipeline import make_pipeline",
+        "from sklearn.feature_extraction.text import TfidfVectorizer",
+        "from sklearn.linear_model import LogisticRegression",
+        "",
+        "cricket = [\"Ravi hits a century in the final\", \"the squad for the test match is out\", \"the match ends in a draw\", \"Arjun takes five wickets\", \"the captain wins the toss\", \"rain stops the match at the stadium\", \"the team wins the series\", \"a young bowler joins the squad\"]",
+        "films = [\"director Meena announces a sequel\", \"the film crosses 100 crore\", \"new movie trailer released\", \"the actor signs a new film\", \"movie songs top the charts\", \"film festival opens in the city\", \"the sequel starts shooting\", \"audio launch of the movie today\"]",
+        "politics = [\"minister Anil opens a new road\", \"the election date is announced\", \"the assembly passes a new bill\", \"the party names its candidates\", \"voters queue at the polling booth\", \"the minister visits the district\", \"minister meets farmers\", \"opposition walks out of the assembly\"]",
+        "business = [\"company Kiran opens a factory\", \"bank cuts the loan rate\", \"shares rise after good results\", \"a new mall opens in the city\", \"the company hires 500 freshers\", \"petrol price goes up\", \"startup raises new funds\", \"gold price falls today\"]",
+        "X = cricket + films + politics + business          # 32 different training headlines",
+        "y = [\"cricket\"] * 8 + [\"films\"] * 8 + [\"politics\"] * 8 + [\"business\"] * 8",
+        "",
+        "m = make_pipeline(TfidfVectorizer(), LogisticRegression(C=10))",
+        "m.fit(X, y)                      # learn the words, then the weights",
+        "print(m.predict([\"voters demand better roads\", \"the bowler takes five wickets\"]).tolist())"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "['politics', 'cricket']"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Example 2: new headlines, and how sure",
+   "text": "రెండో example: ఎప్పుడూ చూడని కొత్త headlines. మంత్రి, ఎన్నికలు: politics. Bank shares: business. కొత్త పాట: films. మూడూ సరైనవే. predict_proba ప్రతి topic కి ఒక నమ్మకం (chance) ఇస్తుంది; max() పెద్దది. m.classes_ లో topics alphabetical గా ఉంటాయి, predict దాని నుంచే ఒకటి ఇస్తుంది. వీడియోలో నిజంగా నడిపినప్పుడు (240 headlines మీద) నమ్మకం politics 0.83, business 0.91, films 0.61. మన 32 headlines మీద అంకెలు వేరు (0.85, 0.68, 0.39), కానీ topics అవే. అంకె data బట్టి మారుతుంది; films కి నమ్మకం తక్కువ: song అనే పదం దానికి ఎప్పుడూ కనబడలేదు, movie ఒక్కటే సాయం.",
+   "program": true,
+   "prompt": [
+    "from sklearn.pipeline import make_pipeline",
+    "from sklearn.feature_extraction.text import TfidfVectorizer",
+    "from sklearn.linear_model import LogisticRegression",
+    "",
+    "cricket = [\"Ravi hits a century in the final\", \"the squad for the test match is out\", \"the match ends in a draw\", \"Arjun takes five wickets\", \"the captain wins the toss\", \"rain stops the match at the stadium\", \"the team wins the series\", \"a young bowler joins the squad\"]",
+    "films = [\"director Meena announces a sequel\", \"the film crosses 100 crore\", \"new movie trailer released\", \"the actor signs a new film\", \"movie songs top the charts\", \"film festival opens in the city\", \"the sequel starts shooting\", \"audio launch of the movie today\"]",
+    "politics = [\"minister Anil opens a new road\", \"the election date is announced\", \"the assembly passes a new bill\", \"the party names its candidates\", \"voters queue at the polling booth\", \"the minister visits the district\", \"minister meets farmers\", \"opposition walks out of the assembly\"]",
+    "business = [\"company Kiran opens a factory\", \"bank cuts the loan rate\", \"shares rise after good results\", \"a new mall opens in the city\", \"the company hires 500 freshers\", \"petrol price goes up\", \"startup raises new funds\", \"gold price falls today\"]",
+    "X = cricket + films + politics + business          # 32 different training headlines",
+    "y = [\"cricket\"] * 8 + [\"films\"] * 8 + [\"politics\"] * 8 + [\"business\"] * 8",
+    "m = make_pipeline(TfidfVectorizer(), LogisticRegression(C=10)).fit(X, y)",
+    "",
+    "new = [\"minister promises jobs before the election\",",
+    "       \"bank shares fall after the profit report\",",
+    "       \"new song from the movie is out\"]",
+    "print(m.classes_.tolist())",
+    "for h, topic, p in zip(new, m.predict(new), m.predict_proba(new)):",
+    "    print(topic, f\"{p.max():.2f}\", h)"
+   ],
+   "newLine": 14,
+   "answer": [
+    "['business', 'cricket', 'films', 'politics']",
+    "politics 0.85 minister promises jobs before the election",
+    "business 0.68 bank shares fall after the profit report",
+    "films 0.39 new song from the movie is out"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from sklearn.pipeline import make_pipeline",
+        "from sklearn.feature_extraction.text import TfidfVectorizer",
+        "from sklearn.linear_model import LogisticRegression",
+        "",
+        "cricket = [\"Ravi hits a century in the final\", \"the squad for the test match is out\", \"the match ends in a draw\", \"Arjun takes five wickets\", \"the captain wins the toss\", \"rain stops the match at the stadium\", \"the team wins the series\", \"a young bowler joins the squad\"]",
+        "films = [\"director Meena announces a sequel\", \"the film crosses 100 crore\", \"new movie trailer released\", \"the actor signs a new film\", \"movie songs top the charts\", \"film festival opens in the city\", \"the sequel starts shooting\", \"audio launch of the movie today\"]",
+        "politics = [\"minister Anil opens a new road\", \"the election date is announced\", \"the assembly passes a new bill\", \"the party names its candidates\", \"voters queue at the polling booth\", \"the minister visits the district\", \"minister meets farmers\", \"opposition walks out of the assembly\"]",
+        "business = [\"company Kiran opens a factory\", \"bank cuts the loan rate\", \"shares rise after good results\", \"a new mall opens in the city\", \"the company hires 500 freshers\", \"petrol price goes up\", \"startup raises new funds\", \"gold price falls today\"]",
+        "X = cricket + films + politics + business          # 32 different training headlines",
+        "y = [\"cricket\"] * 8 + [\"films\"] * 8 + [\"politics\"] * 8 + [\"business\"] * 8",
+        "m = make_pipeline(TfidfVectorizer(), LogisticRegression(C=10)).fit(X, y)",
+        "",
+        "new = [\"minister promises jobs before the election\",",
+        "       \"bank shares fall after the profit report\",",
+        "       \"new song from the movie is out\"]",
+        "print(m.classes_.tolist())",
+        "for h, topic, p in zip(new, m.predict(new), m.predict_proba(new)):",
+        "    print(topic, f\"{p.max():.2f}\", h)"
+       ],
+       "cur": 14
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "['business', 'cricket', 'films', 'politics']",
+        "politics 0.85 minister promises jobs before the election",
+        "business 0.68 bank shares fall after the profit report",
+        "films 0.39 new song from the movie is out"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Example 3: own score vs fresh score",
+   "text": "మూడో example, చాలా ముఖ్యం. మన data లోనే పరీక్షిస్తే m.score(X, y) = 1.0, నూటికి నూరు! సంబరపడకండి. కొత్తగా రాసిన 12 headlines (fresh) మీద 9 మాత్రమే సరి, 75 percent; వీడియోలో కూడా సరిగ్గా ఇదే, 9 of 12. నూరు ఎందుకు అబద్ధం? వీడియోలో 240 headlines లో వేరు వేరువి 109 మాత్రమే: అదే line training లో, పరీక్షలో రెండిటిలో ఉంది; question paper ముందే దొరికినట్టు. Course file లో 40 rows, 32 వేరు. అందుకే నియమం: విడగొట్టే ముందే repeats తీసేయండి, list(dict.fromkeys(rows)) వరుస మార్చకుండా మొదటి copy ఉంచుతుంది. చివరి పరీక్షకి నిజమైన కొత్త text పక్కన పెట్టండి.",
+   "program": true,
+   "prompt": [
+    "from sklearn.pipeline import make_pipeline",
+    "from sklearn.feature_extraction.text import TfidfVectorizer",
+    "from sklearn.linear_model import LogisticRegression",
+    "",
+    "cricket = [\"Ravi hits a century in the final\", \"the squad for the test match is out\", \"the match ends in a draw\", \"Arjun takes five wickets\", \"the captain wins the toss\", \"rain stops the match at the stadium\", \"the team wins the series\", \"a young bowler joins the squad\"]",
+    "films = [\"director Meena announces a sequel\", \"the film crosses 100 crore\", \"new movie trailer released\", \"the actor signs a new film\", \"movie songs top the charts\", \"film festival opens in the city\", \"the sequel starts shooting\", \"audio launch of the movie today\"]",
+    "politics = [\"minister Anil opens a new road\", \"the election date is announced\", \"the assembly passes a new bill\", \"the party names its candidates\", \"voters queue at the polling booth\", \"the minister visits the district\", \"minister meets farmers\", \"opposition walks out of the assembly\"]",
+    "business = [\"company Kiran opens a factory\", \"bank cuts the loan rate\", \"shares rise after good results\", \"a new mall opens in the city\", \"the company hires 500 freshers\", \"petrol price goes up\", \"startup raises new funds\", \"gold price falls today\"]",
+    "X = cricket + films + politics + business          # 32 different training headlines",
+    "y = [\"cricket\"] * 8 + [\"films\"] * 8 + [\"politics\"] * 8 + [\"business\"] * 8",
+    "fresh = [\"minister promises jobs before the election\", \"bank shares fall after the profit report\", \"new song from the movie is out\", \"wicket keeper retires from test cricket\", \"film star joins a political party\", \"minister watches the final match\",",
+    "         \"movie on a cricket captain announced\", \"the hero thanks fans after the release\", \"the team practises before the final\", \"the home team wins in the last over\", \"the factory adds a night shift\", \"a phone shop chain opens ten stores\"]",
+    "truth = [\"politics\", \"business\", \"films\", \"cricket\", \"politics\", \"politics\", \"films\", \"films\", \"cricket\", \"cricket\", \"business\", \"business\"]",
+    "repeats = X[0:1] + X[5:6] + X[8:10] + X[16:18] + X[24:25] + X[29:30]   # 8 lines again",
+    "rows = X + repeats",
+    "print(len(rows), \"rows,\", len(list(dict.fromkeys(rows))), \"different\")",
+    "",
+    "m = make_pipeline(TfidfVectorizer(), LogisticRegression(C=10)).fit(X, y)",
+    "print(\"own headlines:\", m.score(X, y))",
+    "right = sum(1 for g, t in zip(m.predict(fresh), truth) if g == t)",
+    "print(f\"fresh headlines: {right} of {len(truth)} = {100 * right / len(truth):.0f} percent\")"
+   ],
+   "newLine": 13,
+   "answer": [
+    "40 rows, 32 different",
+    "own headlines: 1.0",
+    "fresh headlines: 9 of 12 = 75 percent"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from sklearn.pipeline import make_pipeline",
+        "from sklearn.feature_extraction.text import TfidfVectorizer",
+        "from sklearn.linear_model import LogisticRegression",
+        "",
+        "cricket = [\"Ravi hits a century in the final\", \"the squad for the test match is out\", \"the match ends in a draw\", \"Arjun takes five wickets\", \"the captain wins the toss\", \"rain stops the match at the stadium\", \"the team wins the series\", \"a young bowler joins the squad\"]",
+        "films = [\"director Meena announces a sequel\", \"the film crosses 100 crore\", \"new movie trailer released\", \"the actor signs a new film\", \"movie songs top the charts\", \"film festival opens in the city\", \"the sequel starts shooting\", \"audio launch of the movie today\"]",
+        "politics = [\"minister Anil opens a new road\", \"the election date is announced\", \"the assembly passes a new bill\", \"the party names its candidates\", \"voters queue at the polling booth\", \"the minister visits the district\", \"minister meets farmers\", \"opposition walks out of the assembly\"]",
+        "business = [\"company Kiran opens a factory\", \"bank cuts the loan rate\", \"shares rise after good results\", \"a new mall opens in the city\", \"the company hires 500 freshers\", \"petrol price goes up\", \"startup raises new funds\", \"gold price falls today\"]",
+        "X = cricket + films + politics + business          # 32 different training headlines",
+        "y = [\"cricket\"] * 8 + [\"films\"] * 8 + [\"politics\"] * 8 + [\"business\"] * 8",
+        "fresh = [\"minister promises jobs before the election\", \"bank shares fall after the profit report\", \"new song from the movie is out\", \"wicket keeper retires from test cricket\", \"film star joins a political party\", \"minister watches the final match\",",
+        "         \"movie on a cricket captain announced\", \"the hero thanks fans after the release\", \"the team practises before the final\", \"the home team wins in the last over\", \"the factory adds a night shift\", \"a phone shop chain opens ten stores\"]",
+        "truth = [\"politics\", \"business\", \"films\", \"cricket\", \"politics\", \"politics\", \"films\", \"films\", \"cricket\", \"cricket\", \"business\", \"business\"]",
+        "repeats = X[0:1] + X[5:6] + X[8:10] + X[16:18] + X[24:25] + X[29:30]   # 8 lines again",
+        "rows = X + repeats",
+        "print(len(rows), \"rows,\", len(list(dict.fromkeys(rows))), \"different\")",
+        "",
+        "m = make_pipeline(TfidfVectorizer(), LogisticRegression(C=10)).fit(X, y)",
+        "print(\"own headlines:\", m.score(X, y))",
+        "right = sum(1 for g, t in zip(m.predict(fresh), truth) if g == t)",
+        "print(f\"fresh headlines: {right} of {len(truth)} = {100 * right / len(truth):.0f} percent\")"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "40 rows, 32 different",
+        "own headlines: 1.0",
+        "fresh headlines: 9 of 12 = 75 percent"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Check: which model do you trust?",
+   "text": "ఇప్పుడు మీరు ఊహించండి. Model A తన data మీద 100 percent. Model B కొత్త data మీద 85 percent. ఏది నమ్ముతారు? కోడ్ లో వీడియో నిజమైన ఫలితాలు ఒక dictionary లో ఉన్నాయి: తన headlines మీద 240 కి 240, కొత్త 12 మీద 9. ప్రతిదానికి right / n ని percent గా print చేస్తాం. రెండు అంకెలు ఒకే model వి; ఏ data మీద పరీక్షించామో అదే తేడా.",
+   "program": true,
+   "prompt": [
+    "video = {\"own headlines\": (240, 240),            # the video's real run",
+    "         \"12 fresh headlines\": (9, 12)}",
+    "",
+    "for name, (right, n) in video.items():",
+    "    print(f\"{name}: {right} of {n} = {100 * right / n:.0f} percent\")"
+   ],
+   "newLine": 3,
+   "answer": [
+    "own headlines: 240 of 240 = 100 percent",
+    "12 fresh headlines: 9 of 12 = 75 percent"
+   ],
+   "guess": {
+    "question": "Model A scores 100 percent on its own data. Model B scores 85 percent on fresh data. Which one do you trust?",
+    "options": [
+     "Model A",
+     "Model B",
+     "Both the same"
+    ],
+    "answer": 1,
+    "explain": "B. Only fresh data tells the truth: 100 percent on lines it has already seen only shows it remembers. In the video the same model was 100 percent on its own headlines and 9 of 12 on fresh ones."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "video = {\"own headlines\": (240, 240),            # the video's real run",
+        "         \"12 fresh headlines\": (9, 12)}",
+        "",
+        "for name, (right, n) in video.items():",
+        "    print(f\"{name}: {right} of {n} = {100 * right / n:.0f} percent\")"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "video = {\"own headlines\": (240, 240),            # the video's real run",
+        "         \"12 fresh headlines\": (9, 12)}",
+        "",
+        "for name, (right, n) in video.items():",
+        "    print(f\"{name}: {right} of {n} = {100 * right / n:.0f} percent\")"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "own headlines: 240 of 240 = 100 percent",
+        "12 fresh headlines: 9 of 12 = 75 percent"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: 900 cricket, 20 politics",
+   "text": "ఒక common mistake: cricket headlines 900, politics 20. అప్పుడు model అన్నిటికీ cricket అనే చెప్తుంది, ఎందుకంటే అలా చెప్పినా దాదాపు ఎప్పుడూ సరే. కోడ్ లో ఒక సోమరి model: ప్రతిదానికీ \"cricket\". right = 900 of 920, 97.8 percent! కానీ politics ఒక్కటి కూడా దొరకలేదు. అంటే పెద్ద score కూడా మోసం చేయొచ్చు. పరిష్కారం: ప్రతి topic కి సమానంగా headlines ఇవ్వండి; వీడియోలో ప్రతి topic కి 60, course file లో 8. Train చేసే ముందు Counter(y) ఒకసారి చూడండి.",
+   "program": true,
+   "prompt": [
+    "from collections import Counter",
+    "",
+    "y = [\"cricket\"] * 900 + [\"politics\"] * 20",
+    "print(Counter(y))",
+    "guess = [\"cricket\"] * len(y)                  # a lazy model",
+    "right = sum(1 for g, t in zip(guess, y) if g == t)",
+    "print(f\"always cricket: {right} of {len(y)} = {100 * right / len(y):.1f} percent\")",
+    "found = sum(1 for g, t in zip(guess, y) if g == t == \"politics\")",
+    "print(\"politics headlines found:\", found, \"of\", y.count(\"politics\"))"
+   ],
+   "newLine": 4,
+   "answer": [
+    "Counter({'cricket': 900, 'politics': 20})",
+    "always cricket: 900 of 920 = 97.8 percent",
+    "politics headlines found: 0 of 20"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from collections import Counter",
+        "",
+        "y = [\"cricket\"] * 900 + [\"politics\"] * 20",
+        "print(Counter(y))",
+        "guess = [\"cricket\"] * len(y)                  # a lazy model",
+        "right = sum(1 for g, t in zip(guess, y) if g == t)",
+        "print(f\"always cricket: {right} of {len(y)} = {100 * right / len(y):.1f} percent\")",
+        "found = sum(1 for g, t in zip(guess, y) if g == t == \"politics\")",
+        "print(\"politics headlines found:\", found, \"of\", y.count(\"politics\"))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Counter({'cricket': 900, 'politics': 20})",
+        "always cricket: 900 of 920 = 97.8 percent",
+        "politics headlines found: 0 of 20"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Text classification, pipeline, fresh test",
+   "text": "ఈ lesson లో పేర్లు: text classification, pipeline, fresh test. BERT ఉండగా ఇది ఎందుకు? ఇది ఒక్క second లో train అవుతుంది, ఉచితం, మామూలు computer చాలు. తర్వాత పెద్ద model తెస్తే (Deep learning course 14.1 BERT and GPT families), ఇంతకంటే ఎంత మెరుగో చూడడానికి ఒక గీత ఉంటుంది. కోడ్ లో m.steps గొలుసులో రెండు పనుల పేర్లు చూపిస్తుంది, m[0] vocabulary_ పదాల సంఖ్య. గుర్తుంచుకోండి: తెలిసిన ప్రశ్నలకి నూరు మార్కులు, మార్కులు కావు. Repeats ముందే తీసేయండి, topics సమానంగా ఉంచండి, కొత్త headlines మీదే నమ్మండి. తప్పుల్ని చదవడం 3.2 లో.",
+   "program": true,
+   "prompt": [
+    "from sklearn.pipeline import make_pipeline",
+    "from sklearn.feature_extraction.text import TfidfVectorizer",
+    "from sklearn.linear_model import LogisticRegression",
+    "",
+    "cricket = [\"Ravi hits a century in the final\", \"the squad for the test match is out\", \"the match ends in a draw\", \"Arjun takes five wickets\", \"the captain wins the toss\", \"rain stops the match at the stadium\", \"the team wins the series\", \"a young bowler joins the squad\"]",
+    "films = [\"director Meena announces a sequel\", \"the film crosses 100 crore\", \"new movie trailer released\", \"the actor signs a new film\", \"movie songs top the charts\", \"film festival opens in the city\", \"the sequel starts shooting\", \"audio launch of the movie today\"]",
+    "politics = [\"minister Anil opens a new road\", \"the election date is announced\", \"the assembly passes a new bill\", \"the party names its candidates\", \"voters queue at the polling booth\", \"the minister visits the district\", \"minister meets farmers\", \"opposition walks out of the assembly\"]",
+    "business = [\"company Kiran opens a factory\", \"bank cuts the loan rate\", \"shares rise after good results\", \"a new mall opens in the city\", \"the company hires 500 freshers\", \"petrol price goes up\", \"startup raises new funds\", \"gold price falls today\"]",
+    "X = cricket + films + politics + business          # 32 different training headlines",
+    "y = [\"cricket\"] * 8 + [\"films\"] * 8 + [\"politics\"] * 8 + [\"business\"] * 8",
+    "m = make_pipeline(TfidfVectorizer(), LogisticRegression(C=10)).fit(X, y)",
+    "",
+    "print([name for name, _ in m.steps])",
+    "print(\"words learned:\", len(m[0].vocabulary_))",
+    "print(\"topics:\", m[1].classes_.tolist())"
+   ],
+   "newLine": 12,
+   "answer": [
+    "['tfidfvectorizer', 'logisticregression']",
+    "words learned: 104",
+    "topics: ['business', 'cricket', 'films', 'politics']"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from sklearn.pipeline import make_pipeline",
+        "from sklearn.feature_extraction.text import TfidfVectorizer",
+        "from sklearn.linear_model import LogisticRegression",
+        "",
+        "cricket = [\"Ravi hits a century in the final\", \"the squad for the test match is out\", \"the match ends in a draw\", \"Arjun takes five wickets\", \"the captain wins the toss\", \"rain stops the match at the stadium\", \"the team wins the series\", \"a young bowler joins the squad\"]",
+        "films = [\"director Meena announces a sequel\", \"the film crosses 100 crore\", \"new movie trailer released\", \"the actor signs a new film\", \"movie songs top the charts\", \"film festival opens in the city\", \"the sequel starts shooting\", \"audio launch of the movie today\"]",
+        "politics = [\"minister Anil opens a new road\", \"the election date is announced\", \"the assembly passes a new bill\", \"the party names its candidates\", \"voters queue at the polling booth\", \"the minister visits the district\", \"minister meets farmers\", \"opposition walks out of the assembly\"]",
+        "business = [\"company Kiran opens a factory\", \"bank cuts the loan rate\", \"shares rise after good results\", \"a new mall opens in the city\", \"the company hires 500 freshers\", \"petrol price goes up\", \"startup raises new funds\", \"gold price falls today\"]",
+        "X = cricket + films + politics + business          # 32 different training headlines",
+        "y = [\"cricket\"] * 8 + [\"films\"] * 8 + [\"politics\"] * 8 + [\"business\"] * 8",
+        "m = make_pipeline(TfidfVectorizer(), LogisticRegression(C=10)).fit(X, y)",
+        "",
+        "print([name for name, _ in m.steps])",
+        "print(\"words learned:\", len(m[0].vocabulary_))",
+        "print(\"topics:\", m[1].classes_.tolist())"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "['tfidfvectorizer', 'logisticregression']",
+        "words learned: 104",
+        "topics: ['business', 'cricket', 'films', 'politics']"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Text classification puts one label on each text; a topic classifier sorts headlines into cricket, films, politics and business.",
+  "The whole model: make_pipeline(TfidfVectorizer(), LogisticRegression(C=10)), then fit(X, y) and predict(texts); predict_proba says how sure.",
+  "In the video: politics 0.83, business 0.91, films 0.61 on three new headlines, all right.",
+  "In the video the model scored 100 percent on its own headlines but only 9 of 12 (75 percent) on 12 fresh ones: 240 headlines had only 109 different lines.",
+  "Remove repeats before splitting (list(dict.fromkeys(X))), keep fresh text for the last test, and give every topic about the same number of examples.",
+  "Start with this model before any big one: it trains in a second, is free, and gives a score to beat."
+ ],
+ "recap": [
+  "Headline, then TF-IDF, then logistic regression, then a topic: a pipeline of two known pieces.",
+  "Own data gives 100 percent and means little; only fresh headlines tell the truth (9 of 12 in the video).",
+  "Repeats out before the split, topics balanced, and the fresh set used only for the last check."
+ ]
+}

@@ -1,0 +1,101 @@
+{
+ "lesson": "nl-1-4",
+ "cheatSheet": {
+  "keyPoints": [
+   "Telugu letters and signs live between \\u0C00 and \\u0C7F: [\\u0C00-\\u0C7F]+ is one Telugu word.",
+   "The course word rule: re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower()), Telugu range first.",
+   "Tenglish clean: lower, strip, squeeze 3 or more of a letter, aa to a, dh to d, one space.",
+   "After the rules, a small spelling dictionary: fix.get(w, w).",
+   "Keep the original text; protect names that the rules would change."
+  ],
+  "syntax": [
+   {
+    "code": "import re\n\nprint(re.findall(r\"[\\u0C00-\\u0C7F]+\", \"చీర రంగు super\"))   # ['చీర', 'రంగు']\n",
+    "note": "The Telugu range finds whole Telugu words; English letters are skipped."
+   },
+   {
+    "code": "import re\n\nprint(bool(re.search(r\"[\\u0C00-\\u0C7F]\", \"saree colour\")))   # False: no Telugu letters\n",
+    "note": "re.search with the range tells you whether a text has any Telugu letter."
+   },
+   {
+    "code": "import re\n\nprint(re.sub(r\"(.)\\1{2,}\", r\"\\1\", \"yesss sirrr, good\"))   # yes sir, good\n",
+    "note": "(.) catches a letter, \\1{2,} needs it 2 more times: only runs of 3 or more are squeezed, good stays."
+   },
+   {
+    "code": "word = \"raaledhu\"\nprint(word.replace(\"aa\", \"a\").replace(\"dh\", \"d\"))   # raledu\n",
+    "note": "Two str.replace calls join the common long-vowel and dh spellings."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Cutting Telugu text with \\w+ (or a default tokenizer) and getting pieces like వర and ష with no error.",
+    "fix": "Use the Telugu range, or the course word rule with the range first."
+   },
+   {
+    "mistake": "Squeezing every double letter: good becomes god, ekkada becomes ekada.",
+    "fix": "Squeeze only 3 or more ((.)\\1{2,}); of the doubles change only aa."
+   },
+   {
+    "mistake": "Throwing away the original text after cleaning.",
+    "fix": "Keep both: cleaning can hurt (aadi becomes adi), and you may need to go back."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "In the video, what did re.findall(r\"\\w+\", \"వర్షం పడింది\") give?",
+   "options": [
+    "వర్షం, పడింది",
+    "Nothing, an error",
+    "వర, ష, పడ, ద",
+    "వర్షంపడింది"
+   ],
+   "answer": 2,
+   "explain": "Python does not count the Telugu signs (like ్ and ం) as \\w, so each word is cut into pieces. The range [\\u0C00-\\u0C7F]+ keeps them whole."
+  },
+  {
+   "q": "Which pattern finds whole Telugu words?",
+   "options": [
+    "[\\u0C00-\\u0C7F]+",
+    "\\w+",
+    "[A-Za-z]+",
+    "\\S"
+   ],
+   "answer": 0,
+   "explain": "Every Telugu letter and sign has a code between \\u0C00 and \\u0C7F, so a run of them is a whole Telugu word."
+  },
+  {
+   "q": "What does the course clean give for bagundiii, baagundi and bagundhi?",
+   "options": [
+    "Three different words",
+    "bagundi for all three",
+    "bagndi for all three",
+    "bagundii, bagundi, bagundi"
+   ],
+   "answer": 1,
+   "explain": "iii is squeezed to i, aa becomes a, dh becomes d: all three become bagundi, so the word is counted every time."
+  },
+  {
+   "q": "Why does the clean squeeze only 3 or more of a letter, not every double letter?",
+   "options": [
+    "It is faster",
+    "Python cannot find double letters",
+    "Tenglish never has double letters",
+    "Real words have doubles: good would become god"
+   ],
+   "answer": 3,
+   "explain": "good, coffee and ekkada have real double letters. Squeezing them changes the word; only long stretched runs (superrr) are squeezed, plus aa."
+  },
+  {
+   "q": "After cleaning, the name Aadi became adi (that). What should you do?",
+   "options": [
+    "Keep the original text too, and protect known names",
+    "Stop cleaning Tenglish at all",
+    "Delete messages with names",
+    "Nothing, it cannot matter"
+   ],
+   "answer": 0,
+   "explain": "Cleaning can also hurt. Keep the original next to the cleaned text and add a list of words (names) the cleaner must not change."
+  }
+ ]
+}

@@ -1,0 +1,513 @@
+{
+ "id": "nl-1-2",
+ "course": "nl",
+ "chapter": 1,
+ "n": 2,
+ "title": "Splitting into words and sentences",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student cuts text into words (split, \\w+ with lower, strip) and into sentences without breaking at Dr. and Rs., reads spaCy's tokens, and uses one tokenizer for training and new text.",
+ "words": [
+  {
+   "te": "ముక్క",
+   "en": "token",
+   "meaning": "One piece of cut text: a word, a mark, a word piece or a letter, depending on the rule."
+  },
+  {
+   "te": "ముక్కలు చేయడం",
+   "en": "tokenising",
+   "meaning": "Cutting text into tokens, the first step of every NLP program."
+  },
+  {
+   "te": "వాక్యం",
+   "en": "sentence",
+   "meaning": "A group of words that ends with . ! or ? (but not at a short form like Dr. or Rs.)."
+  },
+  {
+   "te": "పొట్టి రూపం",
+   "en": "short form",
+   "meaning": "A shortened word with a full stop, like Dr., Mr. or Rs.: its full stop does not end a sentence."
+  },
+  {
+   "te": "పద భాగం",
+   "en": "word piece",
+   "meaning": "A part of a word that big models like BERT and GPT use as a token (Deep learning course, 12.1 Tokens)."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Cut in the right place",
+   "text": "మనకి వచ్చే text ఒక పొడవైన గీత లాంటిది; దానితో పని చేయాలంటే ముందు ముక్కలు చేయాలి, పదాలుగా, వాక్యాలుగా. ముక్కలు చేయడాన్ని (tokenising) అంటారు, ప్రతి ముక్క ఒక token. చెరుకు గడని కణుపుల దగ్గర కోస్తే తినొచ్చు, తప్పు చోట కోస్తే పాడవుతుంది; text కూడా అంతే. ఎందుకు? లెక్కపెట్టడం, వెతకడం, వేరు చేయడం, అన్నీ పదాల మీదే; తప్పుగా కోస్తే లెక్క తప్పు, error కూడా రాదు. ఎక్కడ? మీరు రాసే ప్రతి NLP program లో మొదటి అడుగు ఇదే: complaints, reviews, college notices, search box. మొదటి example, మామూలు split(): ఖాళీ దగ్గర మాత్రమే కోస్తుంది. చూడండి, it పక్కన comma అతుక్కుపోయింది, waste పక్కన ! ఉంది. Computer కి \"it,\" వేరు, \"it\" వేరు: చివరి line False.",
+   "program": true,
+   "prompt": [
+    "text = \"don't buy it, waste!\"",
+    "pieces = text.split()       # cut at the spaces only",
+    "print(pieces)",
+    "print(len(pieces), \"pieces\")",
+    "print(\"it,\" == \"it\")          # the comma is glued on"
+   ],
+   "newLine": 1,
+   "answer": [
+    "[\"don't\", 'buy', 'it,', 'waste!']",
+    "4 pieces",
+    "False"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "text = \"don't buy it, waste!\"",
+        "pieces = text.split()       # cut at the spaces only",
+        "print(pieces)",
+        "print(len(pieces), \"pieces\")",
+        "print(\"it,\" == \"it\")          # the comma is glued on"
+       ],
+       "cur": 1
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "[\"don't\", 'buy', 'it,', 'waste!']",
+        "4 pieces",
+        "False"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Cleaner words: \\w+ and strip",
+   "text": "రెండు శుభ్రమైన దారులు. మొదటిది, course లో English, Tenglish కి వాడే పద నియమం: re.findall(r\"\\w+\", text.lower()). lower() తో Good, good ఒకటవుతాయి; \\w+ అక్షరాలు, అంకెల వరుసలు మాత్రమే ఉంచుతుంది, గుర్తులు పోతాయి. కానీ don't ని don, t గా కోసింది, apostrophe \\w కాదు కాబట్టి. రెండోది, split() తర్వాత ప్రతి ముక్కకి strip(\".,!?\"): రెండు చివర్ల గుర్తులు మాత్రమే తీస్తుంది, don't అలాగే ఉంటుంది, 1,250 కూడా. చివరి రెండు lines చూడండి: \"Good, very good!\" లో split() కి good ఒక్కసారి కూడా దొరకలేదు (0), శుభ్రం చేశాక 2. ఏది సరైనది? మీ పనిని బట్టి ఒకటి ఎంచుకోండి, అన్నిటికీ అదే వాడండి. తెలుగు అక్షరాలకు \\w+ సరిపోదు; అది 1.4 లో.",
+   "program": true,
+   "prompt": [
+    "import re",
+    "",
+    "text = \"don't buy it, waste!\"",
+    "print(re.findall(r\"\\w+\", text.lower()))          # runs of letters and digits",
+    "print([p.strip(\".,!?\") for p in text.split()])    # marks off the two ends",
+    "",
+    "t2 = \"Good, very good!\"",
+    "print(t2.split().count(\"good\"))",
+    "print(re.findall(r\"\\w+\", t2.lower()).count(\"good\"))"
+   ],
+   "newLine": 3,
+   "answer": [
+    "['don', 't', 'buy', 'it', 'waste']",
+    "[\"don't\", 'buy', 'it', 'waste']",
+    "0",
+    "2"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import re",
+        "",
+        "text = \"don't buy it, waste!\"",
+        "print(re.findall(r\"\\w+\", text.lower()))          # runs of letters and digits",
+        "print([p.strip(\".,!?\") for p in text.split()])    # marks off the two ends",
+        "",
+        "t2 = \"Good, very good!\"",
+        "print(t2.split().count(\"good\"))",
+        "print(re.findall(r\"\\w+\", t2.lower()).count(\"good\"))"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "['don', 't', 'buy', 'it', 'waste']",
+        "[\"don't\", 'buy', 'it', 'waste']",
+        "0",
+        "2"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Even a smart tool cuts wrong sometimes",
+   "text": "రెండో example, spaCy. ఆ code comments లో ఉంది: ఇది browser లో నడవదు, Google Colab లో try చేయండి. వీడియోలో నిజంగా నడిపినప్పుడు spaCy \"Dr. Rao didn't like the 5G phone.\" ని పది tokens గా కోసింది: Dr. లో చుక్కని ఉంచింది, ఎందుకంటే అది పేరులో భాగం; didn't ని did, n't గా విడదీసింది, అర్థం ఉన్న రెండు భాగాలు. కానీ 5G ని కూడా 5, G గా విడదీసింది! మన \\w+ నియమం మొదటి line: dr లో చుక్క పోయింది, didn't ని didn, t గా కోసింది, కానీ 5g ఒక్కటిగా ఉంచింది. పాఠం: ఏ tokenizer పూర్తిగా సరైనది కాదు, తెలివైనదైనా. మీ నిజమైన messages మీద ఒకసారి ముక్కల్ని కళ్ళతో చూడండి.",
+   "program": true,
+   "prompt": [
+    "import re",
+    "",
+    "text = \"Dr. Rao didn't like the 5G phone.\"",
+    "print(\" | \".join(re.findall(r\"\\w+\", text.lower())))",
+    "",
+    "# spaCy, to read (try it in Google Colab):",
+    "# import spacy",
+    "# nlp = spacy.load(\"en_core_web_sm\")",
+    "# print(\" | \".join(t.text for t in nlp(text)))",
+    "",
+    "spacy_video = [\"Dr.\", \"Rao\", \"did\", \"n't\", \"like\", \"the\", \"5\", \"G\", \"phone\", \".\"]   # what spaCy gave in the video",
+    "print(\" | \".join(spacy_video))",
+    "print(len(spacy_video), \"tokens from spaCy\")"
+   ],
+   "newLine": 3,
+   "answer": [
+    "dr | rao | didn | t | like | the | 5g | phone",
+    "Dr. | Rao | did | n't | like | the | 5 | G | phone | .",
+    "10 tokens from spaCy"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import re",
+        "",
+        "text = \"Dr. Rao didn't like the 5G phone.\"",
+        "print(\" | \".join(re.findall(r\"\\w+\", text.lower())))",
+        "",
+        "# spaCy, to read (try it in Google Colab):",
+        "# import spacy",
+        "# nlp = spacy.load(\"en_core_web_sm\")",
+        "# print(\" | \".join(t.text for t in nlp(text)))",
+        "",
+        "spacy_video = [\"Dr.\", \"Rao\", \"did\", \"n't\", \"like\", \"the\", \"5\", \"G\", \"phone\", \".\"]   # what spaCy gave in the video",
+        "print(\" | \".join(spacy_video))",
+        "print(len(spacy_video), \"tokens from spaCy\")"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "dr | rao | didn | t | like | the | 5g | phone",
+        "Dr. | Rao | did | n't | like | the | 5 | G | phone | .",
+        "10 tokens from spaCy"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Sentences: do not cut at Dr. and Rs.",
+   "text": "మూడో example, వాక్యాలు. \". \" దగ్గర కోద్దాం అనుకుంటే, Dr దగ్గర కోసింది, Rs దగ్గర కోసింది: రెండు వాక్యాలు నాలుగు ముక్కలయ్యాయి (మొదటి line). సరైన దారి: పొట్టి రూపాల (short forms) చిన్న జాబితా. కోడ్ పదం పదం నడుస్తుంది: ప్రతి పదం cur లో చేరుతుంది; పదం చివర . ! ? ఉంటే వాక్యం ముగుస్తుంది, కానీ ఆ పదం Dr., Rs. లాంటి పొట్టి రూపం అయితే ముగియదు. rstrip(\".!?\") చివరి చుక్క తీసి, lower() తో జాబితాలో చూస్తుంది. చివర మిగిలిన పదాలు ఆఖరి వాక్యం. ఫలితం రెండు సరైన వాక్యాలు. వీడియోలో spaCy doc.sents కూడా రెండు సరైన వాక్యాలు ఇచ్చింది, దానికి ఇలాంటి పొట్టి రూపాలు తెలుసు (ఆ code comments లో, Google Colab లో try చేయండి).",
+   "program": true,
+   "prompt": [
+    "text = \"Dr. Rao paid Rs. 1,250. He was happy!\"",
+    "print(text.split(\". \"))                # cut at every \". \"",
+    "",
+    "SHORT = {\"dr\", \"mr\", \"mrs\", \"rs\", \"st\"}",
+    "out, cur = [], []",
+    "for w in text.split():",
+    "    cur.append(w)",
+    "    if w[-1] in \".!?\" and w.rstrip(\".!?\").lower() not in SHORT:",
+    "        out.append(\" \".join(cur))      # a sentence ends here",
+    "        cur = []",
+    "if cur:",
+    "    out.append(\" \".join(cur))",
+    "for s in out:",
+    "    print(s)",
+    "",
+    "# spaCy, to read (try it in Google Colab):",
+    "# d = nlp(\"Dr. Rao didn't like the phone. He returned it!\")",
+    "# for s in d.sents: print(s)    # the video: the two right sentences"
+   ],
+   "newLine": 3,
+   "answer": [
+    "['Dr', 'Rao paid Rs', '1,250', 'He was happy!']",
+    "Dr. Rao paid Rs. 1,250.",
+    "He was happy!"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "text = \"Dr. Rao paid Rs. 1,250. He was happy!\"",
+        "print(text.split(\". \"))                # cut at every \". \"",
+        "",
+        "SHORT = {\"dr\", \"mr\", \"mrs\", \"rs\", \"st\"}",
+        "out, cur = [], []",
+        "for w in text.split():",
+        "    cur.append(w)",
+        "    if w[-1] in \".!?\" and w.rstrip(\".!?\").lower() not in SHORT:",
+        "        out.append(\" \".join(cur))      # a sentence ends here",
+        "        cur = []",
+        "if cur:",
+        "    out.append(\" \".join(cur))",
+        "for s in out:",
+        "    print(s)",
+        "",
+        "# spaCy, to read (try it in Google Colab):",
+        "# d = nlp(\"Dr. Rao didn't like the phone. He returned it!\")",
+        "# for s in d.sents: print(s)    # the video: the two right sentences"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "['Dr', 'Rao paid Rs', '1,250', 'He was happy!']",
+        "Dr. Rao paid Rs. 1,250.",
+        "He was happy!"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Check: is \"good,\" equal to \"good\"?",
+   "text": "ఇప్పుడు మీరు ఊహించండి. \"good, very good\".split() చేస్తే మొదటి ముక్క \"good,\" అవుతుంది. అది \"good\" కి సమానమా? Good ని లెక్కపెడితే ఎంత వస్తుంది? కోడ్ ముక్కల్ని, పోలికని, లెక్కని చూపిస్తుంది.",
+   "program": true,
+   "prompt": [
+    "pieces = \"good, very good\".split()",
+    "print(pieces)",
+    "print(pieces[0] == \"good\")",
+    "print(\"count of good:\", pieces.count(\"good\"))"
+   ],
+   "newLine": 0,
+   "answer": [
+    "['good,', 'very', 'good']",
+    "False",
+    "count of good: 1"
+   ],
+   "guess": {
+    "question": "\"good, very good\".split() gives good, as the first piece. Is \"good,\" equal to \"good\"?",
+    "options": [
+     "Yes, the comma is ignored",
+     "No: \"good,\" still has its comma, so good is counted only once",
+     "Python raises an error"
+    ],
+    "answer": 1,
+    "explain": "split() cuts only at spaces, so the comma stays on the first piece. \"good,\" and \"good\" are different strings, and the count of good is 1, not 2."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "pieces = \"good, very good\".split()",
+        "print(pieces)",
+        "print(pieces[0] == \"good\")",
+        "print(\"count of good:\", pieces.count(\"good\"))"
+       ],
+       "cur": 0
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "pieces = \"good, very good\".split()",
+        "print(pieces)",
+        "print(pieces[0] == \"good\")",
+        "print(\"count of good:\", pieces.count(\"good\"))"
+       ],
+       "cur": 0
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "['good,', 'very', 'good']",
+        "False",
+        "count of good: 1"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: two different tokenizers",
+   "text": "ఒక common mistake: training లో ఒక పద్ధతి, కొత్త messages కి ఇంకో పద్ధతి. కోడ్ లో words() నియమంతో పాత messages నుంచి తెలిసిన పదాల set కట్టాం. కొత్త message \"Refund kavali!!\" ని split() తో కోస్తే Refund, kavali!! వస్తాయి; రెండూ set లో లేవు, 0 of 2. అదే words() వాడితే refund, kavali రెండూ దొరికాయి, 2 of 2. Error ఏమీ రాదు; model కి పదాలు కలవవు, అంతే, అది గుడ్డిగా ఊహిస్తుంది. పరిష్కారం: నియమాన్ని ఒకే function లో రాసి, training కీ, కొత్త messages కీ అదే పిలవండి. Lowercase, గుర్తులు, hashtags, అన్నీ రెండిటికీ ఒకేలా.",
+   "program": true,
+   "prompt": [
+    "import re",
+    "",
+    "def words(t):",
+    "    return re.findall(r\"\\w+\", t.lower())",
+    "",
+    "known = set()",
+    "for t in [\"refund kavali\", \"order inka raledu\"]:",
+    "    known.update(words(t))           # the training messages",
+    "",
+    "new = \"Refund kavali!!\"",
+    "a = [w for w in new.split() if w in known]    # another rule: split()",
+    "b = [w for w in words(new) if w in known]     # the same rule",
+    "print(\"different rules:\", len(a), \"of 2 words known\")",
+    "print(\"same rule:\", len(b), \"of 2 words known\")"
+   ],
+   "newLine": 9,
+   "answer": [
+    "different rules: 0 of 2 words known",
+    "same rule: 2 of 2 words known"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import re",
+        "",
+        "def words(t):",
+        "    return re.findall(r\"\\w+\", t.lower())",
+        "",
+        "known = set()",
+        "for t in [\"refund kavali\", \"order inka raledu\"]:",
+        "    known.update(words(t))           # the training messages",
+        "",
+        "new = \"Refund kavali!!\"",
+        "a = [w for w in new.split() if w in known]    # another rule: split()",
+        "b = [w for w in words(new) if w in known]     # the same rule",
+        "print(\"different rules:\", len(a), \"of 2 words known\")",
+        "print(\"same rule:\", len(b), \"of 2 words known\")"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "different rules: 0 of 2 words known",
+        "same rule: 2 of 2 words known"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Token, tokenising, sentence",
+   "text": "ఈ lesson లో పేర్లు: token, tokenising, sentence. మూడు సైజుల్లో కోయొచ్చు. పదాలు, లెక్కపెట్టడానికి, వేరు చేయడానికి. పద భాగాలు (word pieces), BERT, GPT లాంటి models కోసం: కోడ్ లోని bag, undi ఒక ఉదాహరణ మాత్రమే; ఇది Deep learning course లోని 12.1 Tokens lesson లో చూశాం. అక్షరాలు, spelling కోసం. Messages లో ఇంకా ఉంటాయి: emojis, hashtags, links. ముందే నిర్ణయించండి: ఉంచాలా, మార్చాలా, తీసేయాలా? Review లో emoji చాలా ముఖ్యం, తీసేయకండి. చివరి line లో #\\w+|\\w+ (| అంటే \"లేదా\") hashtag ని # తో సహా ఒక్క token గా ఉంచుతుంది. గుర్తుంచుకోండి: సరైన చోట కోయడమే సగం పని.",
+   "program": true,
+   "prompt": [
+    "import re",
+    "",
+    "print(re.findall(r\"\\w+\", \"phone bagundi\"))   # words: for counting and sorting",
+    "print([\"bag\", \"undi\"])                        # word pieces: an example, how big models cut",
+    "print(list(\"bagundi\"))                        # letters: for spelling",
+    "",
+    "post = \"super phone #worth #refund\"",
+    "print(re.findall(r\"#\\w+|\\w+\", post))       # decided first: keep hashtags whole"
+   ],
+   "newLine": 2,
+   "answer": [
+    "['phone', 'bagundi']",
+    "['bag', 'undi']",
+    "['b', 'a', 'g', 'u', 'n', 'd', 'i']",
+    "['super', 'phone', '#worth', '#refund']"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import re",
+        "",
+        "print(re.findall(r\"\\w+\", \"phone bagundi\"))   # words: for counting and sorting",
+        "print([\"bag\", \"undi\"])                        # word pieces: an example, how big models cut",
+        "print(list(\"bagundi\"))                        # letters: for spelling",
+        "",
+        "post = \"super phone #worth #refund\"",
+        "print(re.findall(r\"#\\w+|\\w+\", post))       # decided first: keep hashtags whole"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "['phone', 'bagundi']",
+        "['bag', 'undi']",
+        "['b', 'a', 'g', 'u', 'n', 'd', 'i']",
+        "['super', 'phone', '#worth', '#refund']"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Tokenising cuts text into tokens; counting, search and sorting all work on them, so wrong cuts give wrong counts with no error.",
+  "split() cuts only at spaces: \"don't buy it, waste!\" gives don't, buy, it, and waste!, and \"it,\" is not \"it\".",
+  "The course's word rule for English and Tenglish is re.findall(r\"\\w+\", text.lower()); strip(\".,!?\") is a gentler cleaner that keeps don't and 1,250.",
+  "Cutting sentences at \". \" turns \"Dr. Rao paid Rs. 1,250. He was happy!\" into four pieces; a small list of short forms gives the two right sentences.",
+  "In the video spaCy kept Dr. whole and split didn't into did and n't, but also split 5G: no tokenizer is perfect, so look at the tokens.",
+  "Decide first about emojis, hashtags and links, and use one tokenizer function for training and for new messages."
+ ],
+ "recap": [
+  "Cut in the right place first: words for counting, word pieces for big models, letters for spelling.",
+  "Sentences end at . ! ? unless the word is a short form like Dr. or Rs.",
+  "One rule, in one function, for every text: training and new messages must be cut the same way."
+ ]
+}
