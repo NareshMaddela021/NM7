@@ -1,0 +1,572 @@
+{
+ "id": "nl-9-2",
+ "course": "nl",
+ "chapter": 9,
+ "n": 2,
+ "title": "Project - resume and job matcher",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student builds a resume matcher that drops private fields first, scores with TF-IDF, reads the video's embeddings result, flags stuffed words, shows has and missing skills, and leaves the decision to a person.",
+ "words": [
+  {
+   "te": "సరిపోల్చడం",
+   "en": "matching",
+   "meaning": "Scoring how close each resume is to a job post, to put the pile in a useful order."
+  },
+  {
+   "te": "కారణం చూపడం",
+   "en": "explanation",
+   "meaning": "Showing why a resume got its place: the skills it has and the ones it is missing."
+  },
+  {
+   "te": "న్యాయం",
+   "en": "fairness",
+   "meaning": "The same work gets the same chance, whatever the name, age, gender, village, religion or caste."
+  },
+  {
+   "te": "పక్షపాతం",
+   "en": "bias",
+   "meaning": "An old unfair habit in the data, like past hiring choices, that a model copies and turns into a rule."
+  },
+  {
+   "te": "పదాలు నింపడం",
+   "en": "keyword stuffing",
+   "meaning": "Repeating the job's words again and again to climb a word-match score."
+  },
+  {
+   "te": "పునరావృత వాటా",
+   "en": "repeat share",
+   "meaning": "1 - different words / all words; above 0.4 the resume is flagged for a person to read."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "200 resumes, one person to read them",
+   "text": "ఒక ఉద్యోగానికి రెండు వందల resumes వచ్చాయి, చదివేది ఒక్క manager. అన్నీ ఒకేసారి చదవలేరు. ఈ project ఏం చేస్తుంది? ఉద్యోగ ప్రకటన (job post) తో ప్రతి resume ఎంత దగ్గరో మార్కు వేసి, కుప్పని ఒక వరుసలో పెడుతుంది; ప్రతి దాని పక్కన కారణం కూడా రాస్తుంది. ఎందుకు? దగ్గరివి ముందు చదవడానికి. ఇంకా మీ కోసం: apply చేసే ముందు మీ resume ఆ job కి ఎంత దగ్గరో చూసుకోవచ్చు. ఎక్కడ? Hyderabad, Vijayawada లో fresher hiring, college placement cell, మీ సొంత job search. కోడ్ లో ఉద్యోగం, నలుగురి resumes (కల్పితం): Asha కి సరైన అనుభవం, Ravi Python game చేశాడు, Meena అదే పని వేరే మాటల్లో రాసింది, Kiran పదాలు మళ్ళీ మళ్ళీ నింపాడు. మీరైతే ఎవరిని పిలుస్తారు? మొదటే ఒక నియమం: tool వరుస మాత్రమే ఇస్తుంది, నిర్ణయం మనిషిది.",
+   "program": true,
+   "prompt": [
+    "job = \"Data analyst fresher. Skills: Python, SQL, Excel, Power BI. Clean data and build dashboards.\"",
+    "pile = {\"Asha\": \"B.Com graduate. Built sales dashboards in Power BI and Excel. Knows SQL queries.\",",
+    "        \"Ravi\": \"B.Tech ECE. Made a Python game. Likes cricket and travel.\",",
+    "        \"Meena\": \"Worked with spreadsheets, wrote database queries, made visual reports for a shop.\",",
+    "        \"Kiran\": \"Python Python SQL SQL Excel Excel Power BI data analyst data analyst\"}",
+    "print(\"job:\", job.split(\".\")[0], \"|\", len(pile), \"resumes\")",
+    "for name, text in pile.items():",
+    "    print(f\"{name:6} {len(text.split()):2} words: {text}\")"
+   ],
+   "newLine": 5,
+   "answer": [
+    "job: Data analyst fresher | 4 resumes",
+    "Asha   13 words: B.Com graduate. Built sales dashboards in Power BI and Excel. Knows SQL queries.",
+    "Ravi   10 words: B.Tech ECE. Made a Python game. Likes cricket and travel.",
+    "Meena  12 words: Worked with spreadsheets, wrote database queries, made visual reports for a shop.",
+    "Kiran  12 words: Python Python SQL SQL Excel Excel Power BI data analyst data analyst"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "job = \"Data analyst fresher. Skills: Python, SQL, Excel, Power BI. Clean data and build dashboards.\"",
+        "pile = {\"Asha\": \"B.Com graduate. Built sales dashboards in Power BI and Excel. Knows SQL queries.\",",
+        "        \"Ravi\": \"B.Tech ECE. Made a Python game. Likes cricket and travel.\",",
+        "        \"Meena\": \"Worked with spreadsheets, wrote database queries, made visual reports for a shop.\",",
+        "        \"Kiran\": \"Python Python SQL SQL Excel Excel Power BI data analyst data analyst\"}",
+        "print(\"job:\", job.split(\".\")[0], \"|\", len(pile), \"resumes\")",
+        "for name, text in pile.items():",
+        "    print(f\"{name:6} {len(text.split()):2} words: {text}\")"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "job: Data analyst fresher | 4 resumes",
+        "Asha   13 words: B.Com graduate. Built sales dashboards in Power BI and Excel. Knows SQL queries.",
+        "Ravi   10 words: B.Tech ECE. Made a Python game. Likes cricket and travel.",
+        "Meena  12 words: Worked with spreadsheets, wrote database queries, made visual reports for a shop.",
+        "Kiran  12 words: Python Python SQL SQL Excel Excel Power BI data analyst data analyst"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "The most important step comes first: remove private fields",
+   "text": "అన్నిటికంటే ముఖ్యమైన అడుగు ముందే చేద్దాం. మార్కు వేసే ముందు పేరు, photo, వయసు, ఆడ మగ, ఊరు, మతం, కులం అన్నీ తీసేయాలి; model వీటిని ఎప్పుడూ చూడకూడదు. ఎందుకు? పేరు లేదా ఊరు చూసి మార్కు మారితే అది ఎవరికీ కనపడని అన్యాయం. కోడ్ లో PRIVATE అనే set లో ఆ పేర్లు ఉన్నాయి. {k: v for k, v in r.items() if k not in PRIVATE} ప్రతి resume నుంచి వాటిని వదిలి మిగతావి ఉంచుతుంది. ఇప్పుడు model కి కనపడేది resume_id, text మాత్రమే; ఏ resume ఎవరిదో manager కి id తో తెలుస్తుంది. గమనించండి: course లోని resumes.csv లో name, age, gender ఉన్నవి తీసేయడం practice చేయడానికి మాత్రమే; మతం, కులం అసలు సేకరించనే సేకరించం.",
+   "program": true,
+   "prompt": [
+    "rows = [",
+    "    {\"resume_id\": 1, \"name\": \"Asha\", \"age\": 22, \"gender\": \"female\",",
+    "     \"text\": \"B.Com graduate. Built sales dashboards in Power BI and Excel. Knows SQL queries.\"},",
+    "    {\"resume_id\": 3, \"name\": \"Meena\", \"age\": 23, \"gender\": \"female\",",
+    "     \"text\": \"Worked with spreadsheets, wrote database queries, made visual reports for a shop.\"},",
+    "]",
+    "PRIVATE = {\"name\", \"photo\", \"age\", \"gender\", \"village\", \"religion\", \"caste\"}",
+    "",
+    "pile = [{k: v for k, v in r.items() if k not in PRIVATE} for r in rows]",
+    "print(\"before:\", sorted(rows[0]))",
+    "print(\"the model sees:\", sorted(pile[0]))",
+    "for r in pile:",
+    "    print(r[\"resume_id\"], r[\"text\"])"
+   ],
+   "newLine": 8,
+   "answer": [
+    "before: ['age', 'gender', 'name', 'resume_id', 'text']",
+    "the model sees: ['resume_id', 'text']",
+    "1 B.Com graduate. Built sales dashboards in Power BI and Excel. Knows SQL queries.",
+    "3 Worked with spreadsheets, wrote database queries, made visual reports for a shop."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "rows = [",
+        "    {\"resume_id\": 1, \"name\": \"Asha\", \"age\": 22, \"gender\": \"female\",",
+        "     \"text\": \"B.Com graduate. Built sales dashboards in Power BI and Excel. Knows SQL queries.\"},",
+        "    {\"resume_id\": 3, \"name\": \"Meena\", \"age\": 23, \"gender\": \"female\",",
+        "     \"text\": \"Worked with spreadsheets, wrote database queries, made visual reports for a shop.\"},",
+        "]",
+        "PRIVATE = {\"name\", \"photo\", \"age\", \"gender\", \"village\", \"religion\", \"caste\"}",
+        "",
+        "pile = [{k: v for k, v in r.items() if k not in PRIVATE} for r in rows]",
+        "print(\"before:\", sorted(rows[0]))",
+        "print(\"the model sees:\", sorted(pile[0]))",
+        "for r in pile:",
+        "    print(r[\"resume_id\"], r[\"text\"])"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "before: ['age', 'gender', 'name', 'resume_id', 'text']",
+        "the model sees: ['resume_id', 'text']",
+        "1 B.Com graduate. Built sales dashboards in Power BI and Excel. Knows SQL queries.",
+        "3 Worked with spreadsheets, wrote database queries, made visual reports for a shop."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Try 1: word match with TF-IDF",
+   "text": "మొదటి ప్రయత్నం, TF-IDF (2.2) తో పోలిక, cosine (2.4). కోడ్ లో TfidfVectorizer(stop_words=\"english\") ఉద్యోగం, నాలుగు resumes మీద fit అవుతుంది; and, in లాంటి చిన్న పదాలు వదిలేస్తుంది. X[1:] @ X[0].T ప్రతి resume కి ఉద్యోగంతో పోలిక మార్కు ఇస్తుంది (rows పొడవు 1 కాబట్టి ఇదే cosine). వీడియోలో నిజంగా నడిపినప్పుడు Asha 0.27, Ravi 0.06, Meena 0.00, Kiran 0.69 వచ్చాయి. కోడ్ లో ఉన్నవి వీడియోలోని texts, అదే TfidfVectorizer: అందుకే ఇక్కడా సరిగ్గా అవే numbers వస్తాయి. అయ్యో: Meena కి సున్నా! అదే పని చేసింది, మాటలు వేరు (spreadsheets అంది, Excel అనలేదు), అంతే. పదాలు నింపిన Kiran మొదటి స్థానం. ఇది అన్యాయం.",
+   "program": true,
+   "prompt": [
+    "from sklearn.feature_extraction.text import TfidfVectorizer",
+    "",
+    "job = \"Data analyst fresher. Skills: Python, SQL, Excel, Power BI. Clean data and build dashboards.\"",
+    "names = [\"Asha\", \"Ravi\", \"Meena\", \"Kiran\"]",
+    "resumes = [\"B.Com graduate. Built sales dashboards in Power BI and Excel. Knows SQL queries.\",",
+    "           \"B.Tech ECE. Made a Python game. Likes cricket and travel.\",",
+    "           \"Worked with spreadsheets, wrote database queries, made visual reports for a shop.\",",
+    "           \"Python Python SQL SQL Excel Excel Power BI data analyst data analyst\"]",
+    "v = TfidfVectorizer(stop_words=\"english\")",
+    "X = v.fit_transform([job] + resumes)          # row 0 is the job",
+    "scores = (X[1:] @ X[0].T).toarray().ravel()   # rows have length 1: this is cosine",
+    "for name, s in sorted(zip(names, scores), key=lambda x: -x[1]):",
+    "    print(f\"{name:6} {s:.2f}\")"
+   ],
+   "newLine": 8,
+   "answer": [
+    "Kiran  0.69",
+    "Asha   0.27",
+    "Ravi   0.06",
+    "Meena  0.00"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from sklearn.feature_extraction.text import TfidfVectorizer",
+        "",
+        "job = \"Data analyst fresher. Skills: Python, SQL, Excel, Power BI. Clean data and build dashboards.\"",
+        "names = [\"Asha\", \"Ravi\", \"Meena\", \"Kiran\"]",
+        "resumes = [\"B.Com graduate. Built sales dashboards in Power BI and Excel. Knows SQL queries.\",",
+        "           \"B.Tech ECE. Made a Python game. Likes cricket and travel.\",",
+        "           \"Worked with spreadsheets, wrote database queries, made visual reports for a shop.\",",
+        "           \"Python Python SQL SQL Excel Excel Power BI data analyst data analyst\"]",
+        "v = TfidfVectorizer(stop_words=\"english\")",
+        "X = v.fit_transform([job] + resumes)          # row 0 is the job",
+        "scores = (X[1:] @ X[0].T).toarray().ravel()   # rows have length 1: this is cosine",
+        "for name, s in sorted(zip(names, scores), key=lambda x: -x[1]):",
+        "    print(f\"{name:6} {s:.2f}\")"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Kiran  0.69",
+        "Asha   0.27",
+        "Ravi   0.06",
+        "Meena  0.00"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Check: is Meena a bad candidate?",
+   "text": "ఇప్పుడు మీరు ఆలోచించండి. Meena కి TF-IDF లో 0.00 వచ్చింది. ఆమె బలహీనమైన candidate ఆ? కోడ్ ఆమె పదాలు, ఉద్యోగం పదాలు పోలుస్తుంది: words() ప్రతి text ని పదాల set గా చేసి, and, a, in, for లాంటి చిన్న పదాలు తీసేస్తుంది. job & meena రెండిటిలో ఉన్న పదాలు ఇస్తుంది: ఒక్కటి కూడా లేదు. తర్వాత ఒక చిన్న పర్యాయపదాల జాబితా (6.1 లో చూసిన synonym list) spreadsheets ని excel గా, queries ని sql గా మారుస్తుంది; same.get(w, w) జాబితాలో లేని పదాన్ని అలాగే ఉంచుతుంది. ఇప్పుడు రెండు పదాలు కలిశాయి. జవాబు ఊహించి, తర్వాత చూడండి.",
+   "program": true,
+   "prompt": [
+    "import re",
+    "",
+    "def words(t):",
+    "    return set(re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", t.lower())) - {\"and\", \"a\", \"in\", \"for\"}",
+    "",
+    "job = words(\"Data analyst fresher. Skills: Python, SQL, Excel, Power BI. Clean data and build dashboards.\")",
+    "meena = words(\"Worked with spreadsheets, wrote database queries, made visual reports for a shop.\")",
+    "print(\"shared words:\", sorted(job & meena))",
+    "same = {\"spreadsheets\": \"excel\", \"queries\": \"sql\"}      # the same work, the job's word",
+    "meena2 = {same.get(w, w) for w in meena}",
+    "print(\"with the job's words:\", sorted(job & meena2))"
+   ],
+   "newLine": 7,
+   "answer": [
+    "shared words: []",
+    "with the job's words: ['excel', 'sql']"
+   ],
+   "guess": {
+    "question": "Meena scored 0.00 with TF-IDF. Is she a bad candidate?",
+    "options": [
+     "Yes: 0.00 means she has none of the skills",
+     "No: she did the same work in other words; the tool was weak",
+     "Yes: the score is always right",
+     "We cannot tell without her age"
+    ],
+    "answer": 1,
+    "explain": "She made spreadsheets and wrote database queries: that is Excel and SQL work. Word match only sees the same letters. The weak one is the tool, not Meena, so a person must read the pile."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import re",
+        "",
+        "def words(t):",
+        "    return set(re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", t.lower())) - {\"and\", \"a\", \"in\", \"for\"}",
+        "",
+        "job = words(\"Data analyst fresher. Skills: Python, SQL, Excel, Power BI. Clean data and build dashboards.\")",
+        "meena = words(\"Worked with spreadsheets, wrote database queries, made visual reports for a shop.\")",
+        "print(\"shared words:\", sorted(job & meena))",
+        "same = {\"spreadsheets\": \"excel\", \"queries\": \"sql\"}      # the same work, the job's word",
+        "meena2 = {same.get(w, w) for w in meena}",
+        "print(\"with the job's words:\", sorted(job & meena2))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import re",
+        "",
+        "def words(t):",
+        "    return set(re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", t.lower())) - {\"and\", \"a\", \"in\", \"for\"}",
+        "",
+        "job = words(\"Data analyst fresher. Skills: Python, SQL, Excel, Power BI. Clean data and build dashboards.\")",
+        "meena = words(\"Worked with spreadsheets, wrote database queries, made visual reports for a shop.\")",
+        "print(\"shared words:\", sorted(job & meena))",
+        "same = {\"spreadsheets\": \"excel\", \"queries\": \"sql\"}      # the same work, the job's word",
+        "meena2 = {same.get(w, w) for w in meena}",
+        "print(\"with the job's words:\", sorted(job & meena2))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "shared words: []",
+        "with the job's words: ['excel', 'sql']"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Try 2 and 3: meaning, then catch the stuffing",
+   "text": "రెండో ప్రయత్నం, embeddings: అర్థం తెలిసిన model (6.2 లో వాడిన paraphrase-multilingual-MiniLM-L12-v2; embeddings అంటే ఏమిటో Deep learning course 12.2 Word embeddings లో ఉంది). ఆ code comments లో ఉంది: ఇది browser లో నడవదు, Google Colab లో try చేయండి. వీడియోలో నిజంగా నడిపినప్పుడు Asha 0.52, Ravi 0.26, Meena 0.54, Kiran 0.72. చూడండి, Meena సున్నా నుంచి Asha పక్కకి వచ్చింది, అర్థం దొరికింది! కానీ Kiran ఇంకా మొదటే; మోసం ఇంకా గెలుస్తోంది. మూడో ప్రయత్నం, పునరావృత వాటా (repeat share) = 1 - వేరు పదాలు / మొత్తం పదాలు. len(set(w)) వేరు పదాలు, len(w) మొత్తం. Kiran కి 12 పదాలు, 7 వేరు: 1 - 7 / 12 = 0.42. 0.4 కంటే ఎక్కువ కాబట్టి గుర్తు పెడతాం, మనిషి చదువుతాడు. తీసేయం.",
+   "program": true,
+   "prompt": [
+    "import re",
+    "",
+    "# sentence-transformers, to read (try it in Google Colab):",
+    "# from sentence_transformers import SentenceTransformer",
+    "# E = SentenceTransformer(\"paraphrase-multilingual-MiniLM-L12-v2\")",
+    "# v = E.encode([job] + resumes, normalize_embeddings=True)",
+    "# print(v[1:] @ v[0])",
+    "video = {\"Asha\": 0.52, \"Ravi\": 0.26, \"Meena\": 0.54, \"Kiran\": 0.72}   # the video's real run",
+    "for name, s in video.items():",
+    "    print(name, \"meaning\", s)",
+    "",
+    "pile = {\"Asha\": \"B.Com graduate. Built sales dashboards in Power BI and Excel. Knows SQL queries.\",",
+    "        \"Kiran\": \"Python Python SQL SQL Excel Excel Power BI data analyst data analyst\"}",
+    "for name, text in pile.items():",
+    "    w = re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower())",
+    "    repeat = 1 - len(set(w)) / len(w)",
+    "    print(name, \"repeat\", f\"{repeat:.2f}\", \"flag: a person reads it\" if repeat > 0.4 else \"ok\")"
+   ],
+   "newLine": 14,
+   "answer": [
+    "Asha meaning 0.52",
+    "Ravi meaning 0.26",
+    "Meena meaning 0.54",
+    "Kiran meaning 0.72",
+    "Asha repeat 0.00 ok",
+    "Kiran repeat 0.42 flag: a person reads it"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import re",
+        "",
+        "# sentence-transformers, to read (try it in Google Colab):",
+        "# from sentence_transformers import SentenceTransformer",
+        "# E = SentenceTransformer(\"paraphrase-multilingual-MiniLM-L12-v2\")",
+        "# v = E.encode([job] + resumes, normalize_embeddings=True)",
+        "# print(v[1:] @ v[0])",
+        "video = {\"Asha\": 0.52, \"Ravi\": 0.26, \"Meena\": 0.54, \"Kiran\": 0.72}   # the video's real run",
+        "for name, s in video.items():",
+        "    print(name, \"meaning\", s)",
+        "",
+        "pile = {\"Asha\": \"B.Com graduate. Built sales dashboards in Power BI and Excel. Knows SQL queries.\",",
+        "        \"Kiran\": \"Python Python SQL SQL Excel Excel Power BI data analyst data analyst\"}",
+        "for name, text in pile.items():",
+        "    w = re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower())",
+        "    repeat = 1 - len(set(w)) / len(w)",
+        "    print(name, \"repeat\", f\"{repeat:.2f}\", \"flag: a person reads it\" if repeat > 0.4 else \"ok\")"
+       ],
+       "cur": 14
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Asha meaning 0.52",
+        "Ravi meaning 0.26",
+        "Meena meaning 0.54",
+        "Kiran meaning 0.72",
+        "Asha repeat 0.00 ok",
+        "Kiran repeat 0.42 flag: a person reads it"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: learning from who was hired before",
+   "text": "ఒక common mistake, చాలా ప్రమాదకరమైనది: గతంలో ఎవరిని తీసుకున్నారో చూసి model కి నేర్పడం. కోడ్ లో ఐదు పాత resumes (కల్పితం): మూడు hired, రెండు not hired. పాత manager కి cricket ఆడేవాళ్ళంటే ఇష్టం అనుకోండి. Counter తో hired వాళ్ళ పదాలు, మిగతావాళ్ళ పదాలు వేరువేరుగా లెక్కపెడతాం; ఒక్కో resume లో ప్రతి పదం ఒకసారే (set). Not hired లో లేని పదాలు చూస్తే: cricket, plays. అంటే ఈ data మీద నేర్చిన model cricket అనే పదానికి మార్కులు ఇస్తుంది, Power BI, SQL కి కాదు. అప్పటి పక్షపాతం (bias) ఇప్పుడు నియమం అయిపోతుంది, ఎవరికీ కనపడదు కూడా. పరిష్కారం: గత నిర్ణయాల మీద ఎప్పుడూ train చేయకండి; ఉద్యోగం అడిగిన skills తోనే పోల్చండి, కారణం చూపించండి, మనిషి నిర్ణయిస్తాడు.",
+   "program": true,
+   "prompt": [
+    "import re",
+    "from collections import Counter",
+    "",
+    "past = [(\"Made a Python game, plays cricket\", \"hired\"),",
+    "        (\"Built Excel reports, plays cricket\", \"hired\"),",
+    "        (\"Cleaned data in SQL, plays cricket\", \"hired\"),",
+    "        (\"Built dashboards in Power BI and SQL\", \"not hired\"),",
+    "        (\"Wrote Python and SQL scripts for a shop\", \"not hired\")]",
+    "hired, rest = Counter(), Counter()",
+    "for text, result in past:",
+    "    w = set(re.findall(r\"\\w+\", text.lower()))",
+    "    (hired if result == \"hired\" else rest).update(w)",
+    "only = {w: c for w, c in hired.items() if w not in rest}",
+    "for w, c in sorted(only.items(), key=lambda x: (-x[1], x[0]))[:2]:",
+    "    print(w, \"is in\", c, \"of 3 past hires and in no one else's\")"
+   ],
+   "newLine": 12,
+   "answer": [
+    "cricket is in 3 of 3 past hires and in no one else's",
+    "plays is in 3 of 3 past hires and in no one else's"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import re",
+        "from collections import Counter",
+        "",
+        "past = [(\"Made a Python game, plays cricket\", \"hired\"),",
+        "        (\"Built Excel reports, plays cricket\", \"hired\"),",
+        "        (\"Cleaned data in SQL, plays cricket\", \"hired\"),",
+        "        (\"Built dashboards in Power BI and SQL\", \"not hired\"),",
+        "        (\"Wrote Python and SQL scripts for a shop\", \"not hired\")]",
+        "hired, rest = Counter(), Counter()",
+        "for text, result in past:",
+        "    w = set(re.findall(r\"\\w+\", text.lower()))",
+        "    (hired if result == \"hired\" else rest).update(w)",
+        "only = {w: c for w, c in hired.items() if w not in rest}",
+        "for w, c in sorted(only.items(), key=lambda x: (-x[1], x[0]))[:2]:",
+        "    print(w, \"is in\", c, \"of 3 past hires and in no one else's\")"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "cricket is in 3 of 3 past hires and in no one else's",
+        "plays is in 3 of 3 past hires and in no one else's"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Matching, explanation, fairness",
+   "text": "ఈ project లో పేర్లు: సరిపోల్చడం (matching), కారణం చూపడం (explanation), న్యాయం (fairness). నాలుగో ప్రయత్నం, కారణం: మార్కు మాత్రమే ఇస్తే ఎవరికీ ఉపయోగం లేదు. కోడ్ ఉద్యోగం skills ని ప్రతి resume పదాల్లో వెతుకుతుంది; words() పదాల ముందు, వెనక space పెడుతుంది కాబట్టి power bi పూర్తి పదాలుగా మాత్రమే దొరుకుతుంది. Asha దగ్గర SQL, Excel, Power BI ఉన్నాయి, Python లేదు; Ravi దగ్గర Python మాత్రమే. ఇది manager కీ, Asha కీ ఇద్దరికీ ఉపయోగం. మీ కోసం కూడా వాడండి: మీరు spreadsheets అని రాసి, job లో Excel ఉంటే, వాళ్ళు వాడిన పదమే రాయండి, నిజం అయితేనే. ఈ project నియమం ఒకటే: tool వరుస మాత్రమే ఇస్తుంది, ఎవరినీ తిరస్కరించదు; చదివి నిర్ణయించేది మనిషి.",
+   "program": true,
+   "prompt": [
+    "import re",
+    "",
+    "def words(t):",
+    "    return \" \" + \" \".join(re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", t.lower())) + \" \"",
+    "",
+    "skills = [\"Python\", \"SQL\", \"Excel\", \"Power BI\"]",
+    "pile = {\"Asha\": \"B.Com graduate. Built sales dashboards in Power BI and Excel. Knows SQL queries.\",",
+    "        \"Ravi\": \"B.Tech ECE. Made a Python game. Likes cricket and travel.\"}",
+    "for name, text in pile.items():",
+    "    has = [s for s in skills if words(s) in words(text)]",
+    "    missing = [s for s in skills if s not in has]",
+    "    print(f\"{name}: has {', '.join(has)} | missing {', '.join(missing)}\")",
+    "print(\"The tool sorts the pile. A person reads and decides.\")"
+   ],
+   "newLine": 9,
+   "answer": [
+    "Asha: has SQL, Excel, Power BI | missing Python",
+    "Ravi: has Python | missing SQL, Excel, Power BI",
+    "The tool sorts the pile. A person reads and decides."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import re",
+        "",
+        "def words(t):",
+        "    return \" \" + \" \".join(re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", t.lower())) + \" \"",
+        "",
+        "skills = [\"Python\", \"SQL\", \"Excel\", \"Power BI\"]",
+        "pile = {\"Asha\": \"B.Com graduate. Built sales dashboards in Power BI and Excel. Knows SQL queries.\",",
+        "        \"Ravi\": \"B.Tech ECE. Made a Python game. Likes cricket and travel.\"}",
+        "for name, text in pile.items():",
+        "    has = [s for s in skills if words(s) in words(text)]",
+        "    missing = [s for s in skills if s not in has]",
+        "    print(f\"{name}: has {', '.join(has)} | missing {', '.join(missing)}\")",
+        "print(\"The tool sorts the pile. A person reads and decides.\")"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Asha: has SQL, Excel, Power BI | missing Python",
+        "Ravi: has Python | missing SQL, Excel, Power BI",
+        "The tool sorts the pile. A person reads and decides."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Remove name, photo, age, gender, village, religion and caste before any score; the model never sees them.",
+  "Try 1, TF-IDF word match (the video's real run): Asha 0.27, Ravi 0.06, Meena 0.00, Kiran 0.69. Meena did the same work in other words.",
+  "Try 2, embeddings (the video's real run): Asha 0.52, Ravi 0.26, Meena 0.54, Kiran 0.72. Meaning helps Meena, but the stuffed resume still wins.",
+  "Try 3: repeat share = 1 - different words / all words; above 0.4 (Kiran 0.42) a person reads it.",
+  "Try 4: show the skills a resume has and misses next to the score; the reason helps the manager and the candidate.",
+  "Never train on who was hired in the past: old unfairness becomes a new rule."
+ ],
+ "recap": [
+  "The tool only sorts the pile and never says no to anyone; a person reads and decides.",
+  "Private fields go first, then a score, a repeat flag and a reason for every resume.",
+  "Use it on your own resume: write the job's word for work you really did, only if it is true."
+ ]
+}

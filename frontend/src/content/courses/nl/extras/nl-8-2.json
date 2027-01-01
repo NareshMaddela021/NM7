@@ -1,0 +1,101 @@
+{
+ "lesson": "nl-8-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "TTS: text, clean text, model, waveform. Seconds = numbers in the waveform / the rate (16,000 for MMS).",
+   "A Telugu voice model skips English letters and digits without an error (the video's real run).",
+   "Fix: English words into Telugu letters, numbers into words, times with the part of the day, then check for [A-Za-z0-9]+.",
+   "Telugu number words: వందల and వేల when more follows (వెయ్యి రెండు వందల యాభై), వందలు and వేలు at the end (ఐదు వందలు).",
+   "Three choices: a free model (plain), a paid service (natural, paid per letter), a recorded person (best feeling). Written permission for any real voice."
+  ],
+  "syntax": [
+   {
+    "code": "# Hugging Face, to read (try it in Google Colab):\n# from transformers import VitsModel, AutoTokenizer\n# t = AutoTokenizer.from_pretrained(\"facebook/mms-tts-tel\")\n# m = VitsModel.from_pretrained(\"facebook/mms-tts-tel\")\n# w = m(**t(s, return_tensors=\"pt\")).waveform\n# from scipy.io import wavfile\n# wavfile.write(\"out.wav\", 16000, w[0].detach().numpy())\n",
+    "note": "The MMS Telugu voice, to read: text to numbers, numbers to a waveform, saved as a wav file at 16,000 numbers a second."
+   },
+   {
+    "code": "import re\n\nmsg = \"Platform 4 ki raavali\"\nprint(re.findall(r\"[A-Za-z0-9]+\", msg))\n",
+    "note": "Everything this finds would be skipped by a Telugu voice: fix it or warn a person."
+   },
+   {
+    "code": "words = {\"ticket\": \"టికెట్\", \"train\": \"ట్రైన్\"}\nline = \"మీ ticket confirm అయింది\"\nprint(\" \".join(words.get(w, w) for w in line.split()))\n",
+    "note": "Swap whole words from a list with dict.get(word, word); words not in the list stay and the check finds them."
+   },
+   {
+    "code": "import re\n\nprint(re.sub(r\"\\d+\", lambda m: \"[\" + m.group() + \"]\", \"gate 7, seat 42\"))\n",
+    "note": "re.sub with a function: each match is passed in and the return value replaces it. Put a number-to-words function there."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Giving text with English words or digits straight to a Telugu voice.",
+    "fix": "Clean first, then check with re.findall(r\"[A-Za-z0-9]+\", text) and warn when anything is left."
+   },
+   {
+    "mistake": "Long sentences with many ideas, written for the eye.",
+    "fix": "Short sentences, one idea each; a comma for a small breath, a full stop for a longer one."
+   },
+   {
+    "mistake": "Copying a real person's voice without permission.",
+    "fix": "Written permission, always; otherwise use the model's own voice."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "The video's model got \"మీ order రేపు వస్తుంది\". What happened?",
+   "options": [
+    "It read order in English",
+    "It skipped order without any error",
+    "It stopped with an error",
+    "It read the whole text twice"
+   ],
+   "answer": 1,
+   "explain": "It silently skipped the English word. Written as ఆర్డర్ in Telugu letters, it was read in full."
+  },
+  {
+   "q": "A waveform has 48,000 numbers and the model makes 16,000 a second. How long is the sound?",
+   "options": [
+    "48 seconds",
+    "0.33 seconds",
+    "16 seconds",
+    "3 seconds"
+   ],
+   "answer": 3,
+   "explain": "Seconds = numbers / rate = 48,000 / 16,000 = 3."
+  },
+  {
+   "q": "How should 1250 be written before a Telugu voice reads a bill?",
+   "options": [
+    "వెయ్యి రెండు వందల యాభై",
+    "1250",
+    "1,250",
+    "one two five zero"
+   ],
+   "answer": 0,
+   "explain": "The video's model skipped the digits; in Telugu words it read the amount correctly."
+  },
+  {
+   "q": "After cleaning a message, what is the last step of the video's fix?",
+   "options": [
+    "Nothing, the model handles the rest",
+    "Translate it into English",
+    "re.findall(r\"[A-Za-z0-9]+\", text) and warn if anything is left",
+    "Make every word lowercase"
+   ],
+   "answer": 2,
+   "explain": "A word missing from your list or a new number can still slip through: the final check finds it before a customer hears a gap."
+  },
+  {
+   "q": "You want an announcement in the voice of a well-known actor. What is the rule?",
+   "options": [
+    "Copy it, it is only a few seconds",
+    "Use it only with the actor's written permission",
+    "Use it if you add a disclaimer",
+    "Use it only at night"
+   ],
+   "answer": 1,
+   "explain": "Copied voices are used to cheat people. Written permission always; otherwise use the model's own voice."
+  }
+ ]
+}

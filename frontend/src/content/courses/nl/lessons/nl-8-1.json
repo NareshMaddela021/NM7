@@ -1,0 +1,559 @@
+{
+ "id": "nl-8-1",
+ "course": "nl",
+ "chapter": 8,
+ "n": 1,
+ "title": "Speech to text",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student explains how speech to text works (sound, sound picture, model, text), reads Whisper code, measures a transcript with WER by word edit distance, and knows a small WER can hide a lost not.",
+ "words": [
+  {
+   "te": "వాక్కు నుంచి రాత",
+   "en": "speech to text (ASR)",
+   "meaning": "Turning spoken sound into written words; ASR means automatic speech recognition."
+  },
+  {
+   "te": "ధ్వని చిత్రం",
+   "en": "sound picture",
+   "meaning": "A table of how strong each pitch is in every 10 ms of sound; the model reads this picture, not the raw numbers."
+  },
+  {
+   "te": "పద దోష రేటు",
+   "en": "word error rate (WER)",
+   "meaning": "(changed + missing + extra words) / words really said; 0 is perfect."
+  },
+  {
+   "te": "అనువాదం",
+   "en": "translate task",
+   "meaning": "Whisper's task=\"translate\": it writes the speech straight in English instead of in the spoken language."
+  },
+  {
+   "te": "అనుమతి",
+   "en": "consent",
+   "meaning": "Asking a person before recording their voice, and deleting it when the work is done."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Sound in, written words out",
+   "text": "మన దగ్గర చాలామంది type చేయరు, మాట్లాడతారు. ఆ మాటని text గా మార్చడమే వాక్కు నుంచి రాత (speech to text), దీన్నే ASR అంటారు. ఎందుకు? చాలామందికి type కంటే మాట సులభం; ఆ మాట text అయితేనే ఇప్పటిదాకా నేర్చుకున్నదంతా పనిచేస్తుంది. ఎక్కడ? Videos కి captions, call centres, తెలుగులో voice search, meeting notes, రైతుల help line. ఎలా? శబ్దం అంటే ఒక second కి 16,000 numbers. కోడ్ ఒక second hum తయారు చేస్తుంది. తర్వాత 400 numbers కిటికీలుగా (25 ms), ప్రతి 160 numbers కి (10 ms) కొత్త కిటికీ కోస్తుంది: 98 columns. ప్రతి column లో ఏ pitch ఎంత బలంగా ఉందో np.fft.rfft చెబుతుంది. ఇదే ధ్వని చిత్రం (sound picture); model చదివేది ఈ బొమ్మనే. బస్సులు, band మేళం మధ్యలో ఈ బొమ్మ మసకబారుతుంది, అందుకే మంచి శబ్దం సగం పని.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "rate = 16000                          # numbers per second of sound",
+    "t = np.arange(rate) / rate            # one second",
+    "sound = np.sin(2 * np.pi * 440 * t)  # a plain 440 Hz hum (an example)",
+    "print(\"numbers in 1 second:\", len(sound))",
+    "",
+    "win, hop = 400, 160                   # 25 ms windows, a new one every 10 ms",
+    "cols = 1 + (len(sound) - win) // hop",
+    "print(\"columns in the sound picture:\", cols)",
+    "strength = np.abs(np.fft.rfft(sound[:win]))   # each pitch in window 1",
+    "print(\"strongest pitch:\", np.argmax(strength) * rate // win, \"Hz\")",
+    "print(\"30 seconds, the piece Whisper hears at once:\", 30 * 100, \"columns\")"
+   ],
+   "newLine": 7,
+   "answer": [
+    "numbers in 1 second: 16000",
+    "columns in the sound picture: 98",
+    "strongest pitch: 440 Hz",
+    "30 seconds, the piece Whisper hears at once: 3000 columns"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "rate = 16000                          # numbers per second of sound",
+        "t = np.arange(rate) / rate            # one second",
+        "sound = np.sin(2 * np.pi * 440 * t)  # a plain 440 Hz hum (an example)",
+        "print(\"numbers in 1 second:\", len(sound))",
+        "",
+        "win, hop = 400, 160                   # 25 ms windows, a new one every 10 ms",
+        "cols = 1 + (len(sound) - win) // hop",
+        "print(\"columns in the sound picture:\", cols)",
+        "strength = np.abs(np.fft.rfft(sound[:win]))   # each pitch in window 1",
+        "print(\"strongest pitch:\", np.argmax(strength) * rate // win, \"Hz\")",
+        "print(\"30 seconds, the piece Whisper hears at once:\", 30 * 100, \"columns\")"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "numbers in 1 second: 16000",
+        "columns in the sound picture: 98",
+        "strongest pitch: 440 Hz",
+        "30 seconds, the piece Whisper hears at once: 3000 columns"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Example 1: Whisper, to read in Google Colab",
+   "text": "మొదటి example, code. Whisper ఒక ఉచిత open model: ధ్వని చిత్రాన్ని Transformer చదివి మాటలు రాస్తుంది. ఆ code comments లో ఉంది: ఇది browser లో నడవదు, Google Colab లో try చేయండి. WhisperModel(\"medium\", compute_type=\"int8\") model ని load చేస్తుంది; int8 అంటే చిన్న numbers తో, తక్కువ memory. transcribe కి file ఇచ్చి language=\"te\", అంటే భాష తెలుగు అని చెప్పాలి. జవాబు ముక్కలు ముక్కలుగా (parts) వస్తుంది, ప్రతి ముక్కకి మొదలు, ముగింపు సమయం, text. కింద ఉన్న parts ఆ ఆకారానికి ఒక ఉదాహరణ మాత్రమే (వాటి text మూడో example లోని English అనువాదం): for loop ప్రతి ముక్కని సమయంతో చూపిస్తుంది, చివరి line strip() చేసి అన్నీ ఒక్క వాక్యంగా కలుపుతుంది. Captions కి సమయాలు, notes కి కలిపిన text.",
+   "program": true,
+   "prompt": [
+    "# Whisper, to read (try it in Google Colab):",
+    "# from faster_whisper import WhisperModel",
+    "# m = WhisperModel(\"medium\", compute_type=\"int8\")",
+    "# parts, info = m.transcribe(\"note.wav\", language=\"te\")",
+    "# print(\" \".join(p.text for p in parts))",
+    "",
+    "# parts come back piece by piece with their times (an example of the shape):",
+    "parts = [(0.0, 2.4, \" Hello, my payment got cut\"),",
+    "         (2.4, 4.1, \" but I didn't get the order.\"),",
+    "         (4.1, 6.0, \" Please give me my money back.\")]",
+    "for start, end, text in parts:",
+    "    print(f\"{start:.1f}s to {end:.1f}s:{text}\")",
+    "print(\" \".join(text.strip() for _, _, text in parts))"
+   ],
+   "newLine": 10,
+   "answer": [
+    "0.0s to 2.4s: Hello, my payment got cut",
+    "2.4s to 4.1s: but I didn't get the order.",
+    "4.1s to 6.0s: Please give me my money back.",
+    "Hello, my payment got cut but I didn't get the order. Please give me my money back."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# Whisper, to read (try it in Google Colab):",
+        "# from faster_whisper import WhisperModel",
+        "# m = WhisperModel(\"medium\", compute_type=\"int8\")",
+        "# parts, info = m.transcribe(\"note.wav\", language=\"te\")",
+        "# print(\" \".join(p.text for p in parts))",
+        "",
+        "# parts come back piece by piece with their times (an example of the shape):",
+        "parts = [(0.0, 2.4, \" Hello, my payment got cut\"),",
+        "         (2.4, 4.1, \" but I didn't get the order.\"),",
+        "         (4.1, 6.0, \" Please give me my money back.\")]",
+        "for start, end, text in parts:",
+        "    print(f\"{start:.1f}s to {end:.1f}s:{text}\")",
+        "print(\" \".join(text.strip() for _, _, text in parts))"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "0.0s to 2.4s: Hello, my payment got cut",
+        "2.4s to 4.1s: but I didn't get the order.",
+        "4.1s to 6.0s: Please give me my money back.",
+        "Hello, my payment got cut but I didn't get the order. Please give me my money back."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Example 2: how wrong is it? WER",
+   "text": "రెండో example, ఎంత తప్పు అని ఎలా కొలవాలి? పద దోష రేటు (word error rate, WER) = (మార్చిన పదాలు + వదిలిన పదాలు + కలిపిన పదాలు) / నిజంగా అన్న పదాలు. లెక్క 2.4 లోని edit distance table, అక్షరాలకి బదులు పదాలతో. d లో మొదటి row, column 0, 1, 2; ప్రతి cell పైది + 1 (పదం పోయింది), ఎడమది + 1 (అదనపు పదం), వికర్ణం + cost (ఒకటే లేదా మారింది) లో చిన్నది. refund kavali ని refund ka vali అని విన్నది: kavali మారింది, vali అదనం, 2 తప్పులు / 2 పదాలు = 1.00. జాగ్రత్త: \"my order has NOT come\" ని \"my order has come\" అని రాసింది. ఒక్క పదమే పోయింది, 1 / 5 = 0.20. తప్పు ఇరవై శాతమే, అర్థం మాత్రం పూర్తిగా తిరగబడింది.",
+   "program": true,
+   "prompt": [
+    "def wer(said, heard):",
+    "    s, h = said.split(), heard.split()",
+    "    d = [[i + j if i * j == 0 else 0 for j in range(len(h) + 1)]",
+    "         for i in range(len(s) + 1)]                # first row and column: 0, 1, 2 ...",
+    "    for i in range(1, len(s) + 1):",
+    "        for j in range(1, len(h) + 1):",
+    "            cost = 0 if s[i - 1] == h[j - 1] else 1",
+    "            d[i][j] = min(d[i - 1][j] + 1,           # a word missing",
+    "                          d[i][j - 1] + 1,           # an extra word",
+    "                          d[i - 1][j - 1] + cost)    # same or changed",
+    "    return d[len(s)][len(h)] / len(s)",
+    "",
+    "print(\"refund kavali:\", f\"{wer('refund kavali', 'refund ka vali'):.2f}\")",
+    "print(\"my order has not come:\", f\"{wer('my order has not come', 'my order has come'):.2f}\")"
+   ],
+   "newLine": 11,
+   "answer": [
+    "refund kavali: 1.00",
+    "my order has not come: 0.20"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "def wer(said, heard):",
+        "    s, h = said.split(), heard.split()",
+        "    d = [[i + j if i * j == 0 else 0 for j in range(len(h) + 1)]",
+        "         for i in range(len(s) + 1)]                # first row and column: 0, 1, 2 ...",
+        "    for i in range(1, len(s) + 1):",
+        "        for j in range(1, len(h) + 1):",
+        "            cost = 0 if s[i - 1] == h[j - 1] else 1",
+        "            d[i][j] = min(d[i - 1][j] + 1,           # a word missing",
+        "                          d[i][j - 1] + 1,           # an extra word",
+        "                          d[i - 1][j - 1] + cost)    # same or changed",
+        "    return d[len(s)][len(h)] / len(s)",
+        "",
+        "print(\"refund kavali:\", f\"{wer('refund kavali', 'refund ka vali'):.2f}\")",
+        "print(\"my order has not come:\", f\"{wer('my order has not come', 'my order has come'):.2f}\")"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "refund kavali: 1.00",
+        "my order has not come: 0.20"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Example 3: our Telugu voice, the honest result",
+   "text": "మూడో example, మన తెలుగు voice note. వీడియోలో నిజంగా నడిపినప్పుడు: tiny English అక్షరాల్లో, సగం సరిగ్గా రాసింది; small తెలుగు మాటని హిందీ అక్షరాల్లో రాసింది; medium కూడా పేలవమైన తెలుగు, అదే మాట మళ్ళీ మళ్ళీ. English లో Whisper గొప్పది, తెలుగు అక్షరాల్లో ఇంకా కాదు. కానీ ఒక చిట్కా: task=\"translate\" ఇస్తే తెలుగు రాయకుండా నేరుగా English లోకి మారుస్తుంది. అదే medium అద్భుతంగా చేసింది: payment కట్, order రాలేదు, డబ్బు కావాలి, అంతా పట్టుకుంది. Whisper code comments లో ఉంది: ఇది browser లో నడవదు, Google Colab లో try చేయండి; కోడ్ వీడియో ఫలితాలనే చూపిస్తుంది. తెలుగు అక్షరాలే కావాలంటే? Hugging Face లో తెలుగు కోసం మళ్ళీ నేర్పిన models, లేదా డబ్బు ఇచ్చే services. మీ 20 clips మీద WER కొలిచి ఎంచుకోండి.",
+   "program": true,
+   "prompt": [
+    "# Whisper, to read (try it in Google Colab):",
+    "# m.transcribe(\"note.wav\", language=\"te\", task=\"translate\")",
+    "",
+    "# what the video's real run gave on our Telugu voice note",
+    "wrote = {\"tiny\": \"English letters, half right\",",
+    "         \"small\": \"Hindi letters!\",",
+    "         \"medium\": \"poor Telugu, repeats itself\"}",
+    "for size, what in wrote.items():",
+    "    print(f\"{size:6} Telugu: {what}\")",
+    "print(\"medium, translate:\", \"Hello, my payment got cut but I didn't get the order.\",",
+    "      \"Please give me my money back.\")"
+   ],
+   "newLine": 9,
+   "answer": [
+    "tiny   Telugu: English letters, half right",
+    "small  Telugu: Hindi letters!",
+    "medium Telugu: poor Telugu, repeats itself",
+    "medium, translate: Hello, my payment got cut but I didn't get the order. Please give me my money back."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# Whisper, to read (try it in Google Colab):",
+        "# m.transcribe(\"note.wav\", language=\"te\", task=\"translate\")",
+        "",
+        "# what the video's real run gave on our Telugu voice note",
+        "wrote = {\"tiny\": \"English letters, half right\",",
+        "         \"small\": \"Hindi letters!\",",
+        "         \"medium\": \"poor Telugu, repeats itself\"}",
+        "for size, what in wrote.items():",
+        "    print(f\"{size:6} Telugu: {what}\")",
+        "print(\"medium, translate:\", \"Hello, my payment got cut but I didn't get the order.\",",
+        "      \"Please give me my money back.\")"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "tiny   Telugu: English letters, half right",
+        "small  Telugu: Hindi letters!",
+        "medium Telugu: poor Telugu, repeats itself",
+        "medium, translate: Hello, my payment got cut but I didn't get the order. Please give me my money back."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Check: one word missing at the end",
+   "text": "ఇప్పుడు మీరు ఊహించండి. అన్నది \"bus is late today\", model రాసింది \"bus is late\". WER ఎంత? ఒక పదం (today) పోయింది, మార్చినవి, కలిపినవి లేవు. భాగించాల్సింది నిజంగా అన్న పదాలతో, అంటే 4 తో. కోడ్ పై wer() నే వాడుతుంది.",
+   "program": true,
+   "prompt": [
+    "def wer(said, heard):",
+    "    s, h = said.split(), heard.split()",
+    "    d = [[i + j if i * j == 0 else 0 for j in range(len(h) + 1)]",
+    "         for i in range(len(s) + 1)]                # first row and column: 0, 1, 2 ...",
+    "    for i in range(1, len(s) + 1):",
+    "        for j in range(1, len(h) + 1):",
+    "            cost = 0 if s[i - 1] == h[j - 1] else 1",
+    "            d[i][j] = min(d[i - 1][j] + 1,           # a word missing",
+    "                          d[i][j - 1] + 1,           # an extra word",
+    "                          d[i - 1][j - 1] + cost)    # same or changed",
+    "    return d[len(s)][len(h)] / len(s)",
+    "",
+    "print(f\"{wer('bus is late today', 'bus is late'):.2f}\")"
+   ],
+   "newLine": 11,
+   "answer": [
+    "0.25"
+   ],
+   "guess": {
+    "question": "Said: bus is late today. Heard: bus is late. What is the WER?",
+    "options": [
+     "0.33",
+     "0.75",
+     "0.25",
+     "1.00"
+    ],
+    "answer": 2,
+    "explain": "One word (today) is missing and nothing else is wrong: 1 error / 4 words said = 0.25. Divide by the words said, not the 3 words heard."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "def wer(said, heard):",
+        "    s, h = said.split(), heard.split()",
+        "    d = [[i + j if i * j == 0 else 0 for j in range(len(h) + 1)]",
+        "         for i in range(len(s) + 1)]                # first row and column: 0, 1, 2 ...",
+        "    for i in range(1, len(s) + 1):",
+        "        for j in range(1, len(h) + 1):",
+        "            cost = 0 if s[i - 1] == h[j - 1] else 1",
+        "            d[i][j] = min(d[i - 1][j] + 1,           # a word missing",
+        "                          d[i][j - 1] + 1,           # an extra word",
+        "                          d[i - 1][j - 1] + cost)    # same or changed",
+        "    return d[len(s)][len(h)] / len(s)",
+        "",
+        "print(f\"{wer('bus is late today', 'bus is late'):.2f}\")"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "def wer(said, heard):",
+        "    s, h = said.split(), heard.split()",
+        "    d = [[i + j if i * j == 0 else 0 for j in range(len(h) + 1)]",
+        "         for i in range(len(s) + 1)]                # first row and column: 0, 1, 2 ...",
+        "    for i in range(1, len(s) + 1):",
+        "        for j in range(1, len(h) + 1):",
+        "            cost = 0 if s[i - 1] == h[j - 1] else 1",
+        "            d[i][j] = min(d[i - 1][j] + 1,           # a word missing",
+        "                          d[i][j - 1] + 1,           # an extra word",
+        "                          d[i - 1][j - 1] + cost)    # same or changed",
+        "    return d[len(s)][len(h)] / len(s)",
+        "",
+        "print(f\"{wer('bus is late today', 'bus is late'):.2f}\")"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "0.25"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: recording people without telling them",
+   "text": "ఒక common mistake: చెప్పకుండా record చేయడం. గొంతు ఒకరి సొంత విషయం; అందులో పేరు, ఊరు, డబ్బు సంగతులు ఉంటాయి. నియమం రెండే: ముందు అనుమతి (consent) అడగండి, పని అయ్యాక తీసేయండి. కోడ్ లో ప్రతి clip కి పేరు, అడిగామా (asked), ఎన్ని రోజుల క్రితం అనేవి ఉన్నాయి. అడగని clip ని వాడకూడదు. ముప్పై రోజులు దాటిన clip ని delete చేయాలి (ఈ 30 ఒక ఉదాహరణ నియమం, మీ shop నియమం రాసుకోండి). మిగతావే transcribe కి వెళ్తాయి. ఈ check model కి ముందు పెట్టండి, తర్వాత కాదు.",
+   "program": true,
+   "prompt": [
+    "clips = [(\"asha_note\", True, 3),      # (name, asked first?, days since recorded)",
+    "         (\"ravi_call\", False, 1),",
+    "         (\"meena_note\", True, 45)]",
+    "KEEP_DAYS = 30                          # an example rule: delete after 30 days",
+    "",
+    "for name, asked, days in clips:",
+    "    if not asked:",
+    "        print(name, \"do not use: nobody asked\")",
+    "    elif days > KEEP_DAYS:",
+    "        print(name, \"delete: the work is done\")",
+    "    else:",
+    "        print(name, \"ok to transcribe\")"
+   ],
+   "newLine": 5,
+   "answer": [
+    "asha_note ok to transcribe",
+    "ravi_call do not use: nobody asked",
+    "meena_note delete: the work is done"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "clips = [(\"asha_note\", True, 3),      # (name, asked first?, days since recorded)",
+        "         (\"ravi_call\", False, 1),",
+        "         (\"meena_note\", True, 45)]",
+        "KEEP_DAYS = 30                          # an example rule: delete after 30 days",
+        "",
+        "for name, asked, days in clips:",
+        "    if not asked:",
+        "        print(name, \"do not use: nobody asked\")",
+        "    elif days > KEEP_DAYS:",
+        "        print(name, \"delete: the work is done\")",
+        "    else:",
+        "        print(name, \"ok to transcribe\")"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "asha_note ok to transcribe",
+        "ravi_call do not use: nobody asked",
+        "meena_note delete: the work is done"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "ASR, Whisper, WER",
+   "text": "ఈ lesson లో పేర్లు: ASR, Whisper, WER. ఉచితంగా మెరుగుపరచడానికి నాలుగు: phone దగ్గరగా పెట్టండి, ఒక్కరే మాట్లాడండి, fan, TV ఆపండి, clips 30 seconds లోపు. Model మార్చే కంటే ఇవి ఎక్కువ పనిచేస్తాయి. కోడ్ పొడవైన voice note ని 30 seconds ముక్కలుగా ఎన్ని చేయాలో math.ceil తో లెక్కిస్తుంది: 75 seconds కి 3 ముక్కలు, 30 కి ఒక్కటే. గుర్తుంచుకోండి: మంచి శబ్దం, మీ సొంత clips మీద WER పరీక్ష, ఈ రెండే ముఖ్యం. తెలుగు రాతలో Whisper బలహీనం, English లోకి అనువాదంలో బలం. ఈ text ని 8.2 మాట్లాడిస్తుంది, 9.3 project sort చేస్తుంది.",
+   "program": true,
+   "prompt": [
+    "import math",
+    "",
+    "TIPS = [\"hold the phone close\", \"one person at a time\", \"fan and TV off\", \"keep clips under 30 seconds\"]",
+    "for k, tip in enumerate(TIPS, start=1):",
+    "    print(k, tip)",
+    "",
+    "notes = {\"asha\": 12, \"ravi\": 75, \"kiran\": 30}     # seconds",
+    "for name, sec in notes.items():",
+    "    pieces = math.ceil(sec / 30)",
+    "    print(name, sec, \"seconds:\", pieces, \"piece\" if pieces == 1 else \"pieces\")"
+   ],
+   "newLine": 8,
+   "answer": [
+    "1 hold the phone close",
+    "2 one person at a time",
+    "3 fan and TV off",
+    "4 keep clips under 30 seconds",
+    "asha 12 seconds: 1 piece",
+    "ravi 75 seconds: 3 pieces",
+    "kiran 30 seconds: 1 piece"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import math",
+        "",
+        "TIPS = [\"hold the phone close\", \"one person at a time\", \"fan and TV off\", \"keep clips under 30 seconds\"]",
+        "for k, tip in enumerate(TIPS, start=1):",
+        "    print(k, tip)",
+        "",
+        "notes = {\"asha\": 12, \"ravi\": 75, \"kiran\": 30}     # seconds",
+        "for name, sec in notes.items():",
+        "    pieces = math.ceil(sec / 30)",
+        "    print(name, sec, \"seconds:\", pieces, \"piece\" if pieces == 1 else \"pieces\")"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "1 hold the phone close",
+        "2 one person at a time",
+        "3 fan and TV off",
+        "4 keep clips under 30 seconds",
+        "asha 12 seconds: 1 piece",
+        "ravi 75 seconds: 3 pieces",
+        "kiran 30 seconds: 1 piece"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Speech to text (ASR) turns sound into words: 16,000 numbers a second become a sound picture, and a model reads the picture.",
+  "WER = (changed + missing + extra words) / words said, found with the word edit distance table of 2.4.",
+  "A small WER can hide a big mistake: my order has NOT come heard as my order has come is only 0.20, but the meaning is lost.",
+  "In the video Whisper wrote poor Telugu (tiny English letters, small Hindi letters, medium repeating itself) but with task=\"translate\" medium gave a good English text.",
+  "Four free improvements: phone close, one person at a time, fan and TV off, clips under 30 seconds.",
+  "A voice is private: ask first, delete when done."
+ ],
+ "recap": [
+  "Speech to text: sound, a sound picture, a model, text; Whisper runs in Google Colab, not in the browser.",
+  "Measure every model on your own clips with WER, and check not words on their own.",
+  "Good sound and your own test matter more than a bigger model."
+ ]
+}

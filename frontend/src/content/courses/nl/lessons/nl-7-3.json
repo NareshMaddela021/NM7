@@ -1,0 +1,474 @@
+{
+ "id": "nl-7-3",
+ "course": "nl",
+ "chapter": 7,
+ "n": 3,
+ "title": "Models for Telugu and Hindi",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student knows mBERT, XLM-R and MuRIL, runs the one-minute piece-count test (the video's counts), tells scripts apart by Unicode range, and picks a model by the real test on fresh labelled messages.",
+ "words": [
+  {
+   "te": "బహుభాషా మోడల్",
+   "en": "multilingual model",
+   "meaning": "One model trained on many languages together."
+  },
+  {
+   "te": "ముక్కలు",
+   "en": "word pieces",
+   "meaning": "The parts a tokenizer cuts a sentence into; fewer pieces for the same words hint that the model knows them."
+  },
+  {
+   "te": "లిపి",
+   "en": "script",
+   "meaning": "The letters a text is written in: Telugu, Devanagari (Hindi) or Latin (English and Tenglish)."
+  },
+  {
+   "te": "మోడల్ కార్డు",
+   "en": "model card",
+   "meaning": "The page of a model: its languages, licence, size, training data and last update."
+  },
+  {
+   "te": "కొత్త పరీక్ష messages",
+   "en": "fresh test set",
+   "meaning": "Your own labelled messages the model never saw, like 50 fresh ones: they decide which model wins."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "One model, many languages",
+   "text": "వేల models ఉన్నాయి; మన తెలుగుకి ఏది? పేరు చూసి కాదు, పరీక్షించి ఎంచుకుందాం. బహుభాషా మోడల్ (multilingual model) అంటే చాలా భాషలు కలిపి నేర్చుకున్న ఒకే model. ప్రతి వీధికీ తన కొట్టు: దూరం నుంచి వచ్చిన పెద్ద కొట్టు కంటే మన వీధి కొట్టుకి మన అవసరాలు తెలుసు; models కూడా అంతే. ఎందుకు కావాలి? English model కి తెలుగు ముక్కలు ముక్కలుగా కనిపిస్తుంది. ఎక్కడ? మన వాళ్ళ reviews, search, chat, ఏది చేసినా. మూడు ఉచిత models: mBERT పాతది; XLM-R అన్నిటిలో బాగుంటుంది; MuRIL పదిహేడు భాషలే, కానీ మనవి, English అక్షరాల్లో రాసిన మన భాష కూడా నేర్చుకుంది. ఇవన్నీ BERT కుటుంబం: Deep learning course 14.1 BERT and GPT families.",
+   "program": true,
+   "prompt": [
+    "models = [(\"mBERT\", \"about 100\", \"the oldest\"),",
+    "          (\"XLM-R\", \"100\", \"strong all-rounder\"),",
+    "          (\"MuRIL\", \"17\", \"Indian + typed in English letters\")]",
+    "",
+    "print(f\"{'Model':7}{'Languages':11}Known for\")",
+    "for name, langs, known in models:",
+    "    print(f\"{name:7}{langs:11}{known}\")"
+   ],
+   "newLine": 5,
+   "answer": [
+    "Model  Languages  Known for",
+    "mBERT  about 100  the oldest",
+    "XLM-R  100        strong all-rounder",
+    "MuRIL  17         Indian + typed in English letters"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "models = [(\"mBERT\", \"about 100\", \"the oldest\"),",
+        "          (\"XLM-R\", \"100\", \"strong all-rounder\"),",
+        "          (\"MuRIL\", \"17\", \"Indian + typed in English letters\")]",
+        "",
+        "print(f\"{'Model':7}{'Languages':11}Known for\")",
+        "for name, langs, known in models:",
+        "    print(f\"{name:7}{langs:11}{known}\")"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Model  Languages  Known for",
+        "mBERT  about 100  the oldest",
+        "XLM-R  100        strong all-rounder",
+        "MuRIL  17         Indian + typed in English letters"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Example 1 and 2: the one-minute test",
+   "text": "ఒక నిమిషం పరీక్ష: మన వాక్యాన్ని model ఎన్ని ముక్కలు (word pieces) చేస్తుంది? తక్కువ ముక్కలు అంటే ఆ పదాలు దానికి బాగా తెలుసు అని సూచన. ముక్కలు (tokens) గురించి Deep learning course 12.1 Tokens లో ఉంది. మొదటి example: మూడు models tokenizers మాత్రమే తెచ్చి ఒకే వాక్యం ఇస్తాం; మొత్తం model download అక్కర్లేదు. ఆ code comments లో ఉంది: ఇది browser లో నడవదు, Google Colab లో try చేయండి. రెండో example: వీడియోలో నిజంగా నడిపినప్పుడు వచ్చిన లెక్కలు కోడ్ ఒక dict లో ఉంచింది. min(c.values()) తక్కువ లెక్క, తర్వాత ఆ లెక్క ఉన్న models అన్నీ. తెలుగు లిపికి XLM-R మూడే ముక్కలు: మూడు పదాలు, మూడు ముక్కలు. Tenglish, హిందీ లకు MuRIL, XLM-R నాలుగు. mBERT అన్నిటికీ ఆరు, వెనకబడింది.",
+   "program": true,
+   "prompt": [
+    "# Hugging Face, to read (try it in Google Colab):",
+    "# from transformers import AutoTokenizer",
+    "# for n in [\"bert-base-multilingual-cased\", \"google/muril-base-cased\", \"xlm-roberta-base\"]:",
+    "#     t = AutoTokenizer.from_pretrained(n)",
+    "#     print(n, t.tokenize(s))",
+    "",
+    "pieces = {\"ఫోన్ చాలా బాగుంది\": {\"mBERT\": 6, \"MuRIL\": 6, \"XLM-R\": 3},     # the video's real counts",
+    "          \"phone chala bagundi\": {\"mBERT\": 6, \"MuRIL\": 4, \"XLM-R\": 4},",
+    "          \"फोन बहुत अच्छा है\": {\"mBERT\": 6, \"MuRIL\": 4, \"XLM-R\": 4}}",
+    "for s, c in pieces.items():",
+    "    low = min(c.values())",
+    "    fewest = \" \".join(m for m in c if c[m] == low)",
+    "    print(s, \"|\", c[\"mBERT\"], c[\"MuRIL\"], c[\"XLM-R\"], \"| fewest:\", fewest)"
+   ],
+   "newLine": 9,
+   "answer": [
+    "ఫోన్ చాలా బాగుంది | 6 6 3 | fewest: XLM-R",
+    "phone chala bagundi | 6 4 4 | fewest: MuRIL XLM-R",
+    "फोन बहुत अच्छा है | 6 4 4 | fewest: MuRIL XLM-R"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# Hugging Face, to read (try it in Google Colab):",
+        "# from transformers import AutoTokenizer",
+        "# for n in [\"bert-base-multilingual-cased\", \"google/muril-base-cased\", \"xlm-roberta-base\"]:",
+        "#     t = AutoTokenizer.from_pretrained(n)",
+        "#     print(n, t.tokenize(s))",
+        "",
+        "pieces = {\"ఫోన్ చాలా బాగుంది\": {\"mBERT\": 6, \"MuRIL\": 6, \"XLM-R\": 3},     # the video's real counts",
+        "          \"phone chala bagundi\": {\"mBERT\": 6, \"MuRIL\": 4, \"XLM-R\": 4},",
+        "          \"फोन बहुत अच्छा है\": {\"mBERT\": 6, \"MuRIL\": 4, \"XLM-R\": 4}}",
+        "for s, c in pieces.items():",
+        "    low = min(c.values())",
+        "    fewest = \" \".join(m for m in c if c[m] == low)",
+        "    print(s, \"|\", c[\"mBERT\"], c[\"MuRIL\"], c[\"XLM-R\"], \"| fewest:\", fewest)"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "ఫోన్ చాలా బాగుంది | 6 6 3 | fewest: XLM-R",
+        "phone chala bagundi | 6 4 4 | fewest: MuRIL XLM-R",
+        "फोन बहुत अच्छा है | 6 4 4 | fewest: MuRIL XLM-R"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Which letters is it written in?",
+   "text": "ఏ model వాడాలో తెలియాలంటే ముందు message ఏ లిపి (script) లో ఉందో తెలియాలి. ప్రతి లిపికి Unicode లో తన range ఉంది: తెలుగు \\u0C00 నుంచి \\u0C7F (1.4 లో చూశాం), హిందీ రాసే దేవనాగరి \\u0900 నుంచి \\u097F, English అక్షరాలు A-Z, a-z. కోడ్ లో re.findall ప్రతి range లో ఎన్ని అక్షరాలు ఉన్నాయో లెక్కపెడుతుంది; max(counts, key=counts.get) ఎక్కువ ఉన్న లిపి ఇస్తుంది. Tenglish లిపి latin, కానీ భాష తెలుగు: అందుకే MuRIL లాంటి model. ఎక్కడ మొదలుపెట్టాలి? తెలుగు reviews కి XLM-R లేదా MuRIL; Tenglish కి ముందు MuRIL; అర్థంతో search కి 6.2 లోని multilingual MiniLM; రాయడానికి, మాట్లాడడానికి పెద్ద GenAI model.",
+   "program": true,
+   "prompt": [
+    "import re",
+    "",
+    "ranges = {\"telugu\": r\"[\\u0C00-\\u0C7F]\", \"devanagari\": r\"[\\u0900-\\u097F]\", \"latin\": r\"[A-Za-z]\"}",
+    "start = {\"telugu\": \"XLM-R or MuRIL\", \"devanagari\": \"XLM-R or MuRIL\", \"latin\": \"MuRIL first if it is Tenglish\"}",
+    "",
+    "for s in [\"ఫోన్ చాలా బాగుంది\", \"phone chala bagundi\", \"फोन बहुत अच्छा है\"]:",
+    "    counts = {name: len(re.findall(r, s)) for name, r in ranges.items()}",
+    "    script = max(counts, key=counts.get)",
+    "    print(s, \"|\", script, counts[script], \"| start with:\", start[script])"
+   ],
+   "newLine": 6,
+   "answer": [
+    "ఫోన్ చాలా బాగుంది | telugu 15 | start with: XLM-R or MuRIL",
+    "phone chala bagundi | latin 17 | start with: MuRIL first if it is Tenglish",
+    "फोन बहुत अच्छा है | devanagari 14 | start with: XLM-R or MuRIL"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import re",
+        "",
+        "ranges = {\"telugu\": r\"[\\u0C00-\\u0C7F]\", \"devanagari\": r\"[\\u0900-\\u097F]\", \"latin\": r\"[A-Za-z]\"}",
+        "start = {\"telugu\": \"XLM-R or MuRIL\", \"devanagari\": \"XLM-R or MuRIL\", \"latin\": \"MuRIL first if it is Tenglish\"}",
+        "",
+        "for s in [\"ఫోన్ చాలా బాగుంది\", \"phone chala bagundi\", \"फोन बहुत अच्छा है\"]:",
+        "    counts = {name: len(re.findall(r, s)) for name, r in ranges.items()}",
+        "    script = max(counts, key=counts.get)",
+        "    print(s, \"|\", script, counts[script], \"| start with:\", start[script])"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "ఫోన్ చాలా బాగుంది | telugu 15 | start with: XLM-R or MuRIL",
+        "phone chala bagundi | latin 17 | start with: MuRIL first if it is Tenglish",
+        "फोन बहुत अच्छा है | devanagari 14 | start with: XLM-R or MuRIL"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Example 3: the only test that counts",
+   "text": "మూడో example, అసలు పరీక్ష: లెక్కలోకి వచ్చేది ఇదొక్కటే. మీ సొంత రెండు వందల messages కి labels పెట్టండి; ప్రతి model ని fine-tune చేయండి (Deep learning course 14.3 Fine-tuning for Telugu reviews); కొత్త యాభై messages మీద పరీక్షించండి; గెలిచినది ఉంచండి. కోడ్ లో truth అసలు labels, guesses ప్రతి model అంచనాలు. zip(truth, g) జతలు చేస్తుంది, sum(a == b ...) సరైనవి లెక్కపెడుతుంది. ఇక్కడ పది messages, అంచనాలు ఒక ఉదాహరణ (made up), వీడియో ఫలితాలు కావు. పది తో ఏమీ చెప్పలేం: ఒక్క message తేడా పది శాతం. అందుకే యాభై.",
+   "program": true,
+   "prompt": [
+    "truth = \"d r q d r q d r q d\".split()          # d delivery, r refund, q quality",
+    "guesses = {\"mBERT\": \"d r d d q q d r d d\".split(),     # an example, made up",
+    "           \"MuRIL\": \"d r q d r q d q q d\".split(),",
+    "           \"XLM-R\": \"d r q d r d d r q q\".split()}",
+    "",
+    "for name, g in guesses.items():",
+    "    right = sum(a == b for a, b in zip(truth, g))",
+    "    print(name, right, \"of\", len(truth))"
+   ],
+   "newLine": 6,
+   "answer": [
+    "mBERT 7 of 10",
+    "MuRIL 9 of 10",
+    "XLM-R 8 of 10"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "truth = \"d r q d r q d r q d\".split()          # d delivery, r refund, q quality",
+        "guesses = {\"mBERT\": \"d r d d q q d r d d\".split(),     # an example, made up",
+        "           \"MuRIL\": \"d r q d r q d q q d\".split(),",
+        "           \"XLM-R\": \"d r q d r d d r q q\".split()}",
+        "",
+        "for name, g in guesses.items():",
+        "    right = sum(a == b for a, b in zip(truth, g))",
+        "    print(name, right, \"of\", len(truth))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "mBERT 7 of 10",
+        "MuRIL 9 of 10",
+        "XLM-R 8 of 10"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Check: 12 pieces or 5?",
+   "text": "ఇప్పుడు మీరు ఊహించండి. Model A మీ వాక్యాన్ని 12 ముక్కలు చేసింది, model B 5 ముక్కలు. ముందు ఏది try చేయాలి? కోడ్ ఒక పదానికి ఎన్ని ముక్కలో లెక్కిస్తుంది: వాక్యంలో 4 పదాలు అనుకుందాం (ఒక ఉదాహరణ). pieces / words ఒక్కటికి దగ్గరగా ఉంటే, ఆ పదాలు model కి తెలుసు; మూడు అంటే ప్రతి పదాన్ని మూడు ముక్కలు చేసింది. ముందు B ని try చేయండి, తర్వాత అసలు పరీక్షతో నిర్ధారించుకోండి.",
+   "program": true,
+   "prompt": [
+    "words = 4                      # an example sentence of 4 words",
+    "for name, pieces in [(\"A\", 12), (\"B\", 5)]:",
+    "    print(name, pieces, \"pieces\", f\"{pieces / words:.2f}\", \"per word\")"
+   ],
+   "newLine": 2,
+   "answer": [
+    "A 12 pieces 3.00 per word",
+    "B 5 pieces 1.25 per word"
+   ],
+   "guess": {
+    "question": "Model A cuts your sentence into 12 pieces, model B into 5. Which one do you try first?",
+    "options": [
+     "A, more pieces means more detail",
+     "B, fewer pieces means it knows the words better",
+     "It makes no difference"
+    ],
+    "answer": 1,
+    "explain": "Fewer pieces is a sign that the model knows these words. Try B first, then prove it with the real test on your own labelled messages."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "words = 4                      # an example sentence of 4 words",
+        "for name, pieces in [(\"A\", 12), (\"B\", 5)]:",
+        "    print(name, pieces, \"pieces\", f\"{pieces / words:.2f}\", \"per word\")"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "words = 4                      # an example sentence of 4 words",
+        "for name, pieces in [(\"A\", 12), (\"B\", 5)]:",
+        "    print(name, pieces, \"pieces\", f\"{pieces / words:.2f}\", \"per word\")"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "A 12 pieces 3.00 per word",
+        "B 5 pieces 1.25 per word"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: the most downloads",
+   "text": "ఒక common mistake: ఎక్కువ downloads ఉన్నదే, లేదా కొత్త పేరున్నదే మంచిది అనుకోవడం. నిర్ణయించేది మీ యాభై test messages. కోడ్ లో ఒక ఉదాహరణ (made up) పట్టిక: ప్రతి model కి downloads, మీ 50 messages లో సరైనవి. key=lambda m: m[1] downloads తో ఎంచుకుంటుంది, key=lambda m: m[2] మీ పరీక్షతో. రెండూ వేరు జవాబులు ఇచ్చాయి! వాడే ముందు ప్రతి model కి Hugging Face లో ఉండే మోడల్ కార్డు (model card) ఐదు నిమిషాలు చదవండి: ఏ భాషలు, licence, size, ఏ data నుంచి నేర్చుకుంది, ఎప్పుడు update అయింది.",
+   "program": true,
+   "prompt": [
+    "models = [(\"model P\", 9000000, 31),      # an example: name, downloads, right of 50",
+    "          (\"model Q\", 400000, 44),",
+    "          (\"model R\", 2000000, 38)]",
+    "",
+    "by_downloads = max(models, key=lambda m: m[1])",
+    "by_test = max(models, key=lambda m: m[2])",
+    "print(\"most downloads:\", by_downloads[0], by_downloads[2], \"of 50\")",
+    "print(\"best on your 50:\", by_test[0], by_test[2], \"of 50\")"
+   ],
+   "newLine": 4,
+   "answer": [
+    "most downloads: model P 31 of 50",
+    "best on your 50: model Q 44 of 50"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "models = [(\"model P\", 9000000, 31),      # an example: name, downloads, right of 50",
+        "          (\"model Q\", 400000, 44),",
+        "          (\"model R\", 2000000, 38)]",
+        "",
+        "by_downloads = max(models, key=lambda m: m[1])",
+        "by_test = max(models, key=lambda m: m[2])",
+        "print(\"most downloads:\", by_downloads[0], by_downloads[2], \"of 50\")",
+        "print(\"best on your 50:\", by_test[0], by_test[2], \"of 50\")"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "most downloads: model P 31 of 50",
+        "best on your 50: model Q 44 of 50"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Multilingual, MuRIL, XLM-R, model card",
+   "text": "ఈ lesson లో పేర్లు: multilingual, MuRIL, XLM-R, model card. Model card అంటే Hugging Face లో ప్రతి model కి ఉండే page. కోడ్ ఒక ఉదాహరణ (made up) model card ని dict గా తీసుకుని, మన పనికి సరిపోతుందా చూస్తుంది: \"te\" in card[\"languages\"] తెలుగు ఉందా, licence \"research only\" కాకపోతేనే వ్యాపారానికి. ఈ card లో తెలుగు ఉంది, కానీ అమ్మే product లో వాడలేం. గుర్తుంచుకోండి: పేరు కాదు, మీ data మీద పరీక్ష.",
+   "program": true,
+   "prompt": [
+    "card = {\"languages\": [\"te\", \"hi\", \"en\"], \"licence\": \"research only\",     # an example card",
+    "        \"size_mb\": 900, \"updated\": 2025}",
+    "",
+    "print(\"Telugu:\", \"te\" in card[\"languages\"])",
+    "print(\"business use:\", card[\"licence\"] != \"research only\")",
+    "print(\"size:\", card[\"size_mb\"], \"MB\")"
+   ],
+   "newLine": 3,
+   "answer": [
+    "Telugu: True",
+    "business use: False",
+    "size: 900 MB"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "card = {\"languages\": [\"te\", \"hi\", \"en\"], \"licence\": \"research only\",     # an example card",
+        "        \"size_mb\": 900, \"updated\": 2025}",
+        "",
+        "print(\"Telugu:\", \"te\" in card[\"languages\"])",
+        "print(\"business use:\", card[\"licence\"] != \"research only\")",
+        "print(\"size:\", card[\"size_mb\"], \"MB\")"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Telugu: True",
+        "business use: False",
+        "size: 900 MB"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A multilingual model is one model trained on many languages: mBERT (about 100, the oldest), XLM-R (100, strong all-rounder), MuRIL (17 Indian languages, also typed in English letters).",
+  "The one-minute test counts pieces: in the video ఫోన్ చాలా బాగుంది was 6, 6 and 3 pieces for mBERT, MuRIL and XLM-R; phone chala bagundi and फोन बहुत अच्छा है were 6, 4 and 4.",
+  "Fewer pieces is only a hint; the real test is your own 200 labelled messages, fine-tuning each model and testing on 50 fresh ones.",
+  "Unicode ranges tell the script: Telugu \\u0C00 to \\u0C7F, Devanagari \\u0900 to \\u097F, Latin A to Z; Tenglish is Latin letters but the Telugu language.",
+  "Start with XLM-R or MuRIL for Telugu reviews, MuRIL first for Tenglish, multilingual MiniLM for search by meaning, a big GenAI model for writing and chat.",
+  "Read the model card (languages, licence, size, data, last update); never choose by downloads or the newest name."
+ ],
+ "recap": [
+  "Pick a model for Telugu and Hindi by testing, not by its name: piece counts first, then your own fresh messages.",
+  "XLM-R cut the Telugu sentence into 3 pieces, mBERT into 6; MuRIL and XLM-R tied at 4 on Tenglish and Hindi.",
+  "Your 50 fresh test messages decide, and the model card says whether you may use it at all."
+ ]
+}

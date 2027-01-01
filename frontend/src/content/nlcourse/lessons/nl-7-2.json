@@ -1,0 +1,848 @@
+{
+ "lesson": "nl-7-2",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Word by word, రేపు వర్షం పడుతుంది becomes tomorrow rain falls; a model that reads the meaning writes It's going to rain tomorrow."
+  },
+  "example": "NLLB turned నా డబ్బు ఇంకా రాలేదు into My money hasn't arrived yet., but changed the proverb తల ప్రాణం తోకకు వచ్చింది into head came to life on the tail.",
+  "name": "Translation",
+  "definition": "Machine translation reads the meaning of a sentence in one language and writes it in another, not word by word.",
+  "usedIn": "Customer messages on shopping apps, health information, government notices and railway announcements in Telugu and English."
+ },
+ "questions": [
+  {
+   "id": "nl-7-2-q1",
+   "display": "7.2.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Word by word with a dictionary",
+   "prompt": "The first line is n. Then n lines, each a Telugu word and its English word, separated by one space. The last line is a Telugu sentence (words separated by spaces).\nTranslate it word by word: print the English word of every Telugu word, in the same order, joined by one space. A word that is not in the dictionary stays as it is, inside square brackets, like [అన్న].",
+   "tests": [
+    {
+     "in": "3\nరేపు tomorrow\nవర్షం rain\nపడుతుంది falls\nరేపు వర్షం పడుతుంది\n",
+     "out": "tomorrow rain falls"
+    },
+    {
+     "in": "4\nనా my\nడబ్బు money\nఇంకా yet\nరాలేదు not came\nనా డబ్బు ఇంకా రాలేదు\n",
+     "out": "my money yet not came"
+    },
+    {
+     "in": "4\nనా my\nఆర్డర్ order\nఎక్కడ where\nఉంది is\nనా ఆర్డర్ ఎక్కడ ఉంది\n",
+     "out": "my order where is"
+    },
+    {
+     "in": "4\nపరీక్ష exam\nసోమవారం monday\nఉంది is\nబస్సు bus\nపరీక్ష సోమవారం ఉంది\n",
+     "out": "exam monday is"
+    },
+    {
+     "in": "3\nఫోన్ phone\nచాలా very\nబాగుంది good\nఫోన్ చాలా బాగుంది అన్న\n",
+     "out": "phone very good [అన్న]"
+    },
+    {
+     "in": "4\nబస్సు bus\nఆలస్యం late\nబడి school\nమూసి closed\nబస్సు ఆలస్యం బడి రేపు మూసి\n",
+     "out": "bus late school [రేపు] closed"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each Telugu word is looked up on its own: tomorrow rain falls. The words are right but the order is Telugu order."
+    },
+    {
+     "test": 1,
+     "why": "Each Telugu word is looked up on its own: my money yet not came. The words are right but the order is Telugu order."
+    },
+    {
+     "test": 2,
+     "why": "Each Telugu word is looked up on its own: my order where is. The words are right but the order is Telugu order."
+    }
+   ],
+   "hints": {
+    "idea": "This is the way translation does NOT work: every word right, the sentence still wrong.",
+    "approach": "A dict from Telugu to English; dict.get(w, default) gives the default when w is missing.",
+    "outline": "Read the pairs into a dict; split the sentence; join words.get(w, \"[\" + w + \"]\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n and the n pairs into a dict (split(maxsplit=1) keeps a two-word English side).",
+     "Split the sentence into words.",
+     "Look every word up with .get, with [word] as the default.",
+     "Join with one space and print."
+    ],
+    "why": "The video's example: రేపు వర్షం పడుతుంది gives tomorrow rain falls. Telugu puts the action at the end, English in the middle, so word by word keeps the Telugu order. A model that reads the meaning writes It will rain tomorrow. Time O(words)."
+   },
+   "solution": {
+    "python": "n = int(input())\nwords = {}\nfor _ in range(n):\n    te, en = input().split(maxsplit=1)\n    words[te] = en\nsentence = input().split()\n\nprint(\" \".join(words.get(w, \"[\" + w + \"]\") for w in sentence))\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nwords = {}\nfor _ in range(n):\n    te, en = input().split(maxsplit=1)\n    words[te] = en\nsentence = input().split()\n\n# swap every word for its English word; unknown words stay, in [ ]\nprint(\" \".join(sentence))\n"
+   },
+   "mistake": {
+    "text": "Using words[w], which stops with a KeyError on the first unknown word.",
+    "why": "Real text always has words your list does not know; .get with a default keeps going and shows them."
+   }
+  },
+  {
+   "id": "nl-7-2-q2",
+   "display": "7.2.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Did the numbers survive?",
+   "prompt": "Two input lines: a source sentence and its translation.\nTake the numbers out of each: remove commas first (so 1,250 is 1250), then re.findall(r\"\\d+\", ...). Print source: and the source's numbers in order, separated by spaces (or none); translation: and the translation's numbers the same way; then match if the two lists are equal once both are sorted, else check.",
+   "tests": [
+    {
+     "in": "బిల్లు 1250 రూపాయలు రేపు కట్టాలి\nThe bill of 1,250 rupees must be paid tomorrow.\n",
+     "out": "source: 1250\ntranslation: 1250\nmatch"
+    },
+    {
+     "in": "రైలు 6 గంటలకు 2వ platform కి వస్తుంది\nThe train comes to platform 2 at 9 o'clock.\n",
+     "out": "source: 6 2\ntranslation: 2 9\ncheck"
+    },
+    {
+     "in": "ఫీజు 1500 మార్చి 20 లోపు\nPay the fee by 20 March.\n",
+     "out": "source: 1500 20\ntranslation: 20\ncheck"
+    },
+    {
+     "in": "రోజుకు 2 మాత్రలు\nTake 12 tablets a day.\n",
+     "out": "source: 2\ntranslation: 12\ncheck"
+    },
+    {
+     "in": "Order 45821 will come on 14-02-2026\nఆర్డర్ 45821 14-02-2026 న వస్తుంది\n",
+     "out": "source: 45821 14 02 2026\ntranslation: 45821 14 02 2026\nmatch"
+    },
+    {
+     "in": "ఈ రోజు సెలవు\nToday is a holiday.\n",
+     "out": "source: none\ntranslation: none\nmatch"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "source: 1250; translation: 1250. Sorted, the two lists are the same: match. Commas are removed first, so 1,250 is 1250."
+    },
+    {
+     "test": 1,
+     "why": "source: 6 2; translation: 2 9. The lists differ, so a person checks it. Commas are removed first, so 1,250 is 1250."
+    },
+    {
+     "test": 2,
+     "why": "source: 1500 20; translation: 20. The lists differ, so a person checks it. Commas are removed first, so 1,250 is 1250."
+    }
+   ],
+   "hints": {
+    "idea": "Numbers must never change in translation, and code can check them in every language.",
+    "approach": "One function numbers(s): remove commas, findall digits. Compare sorted lists, since the order of words changes between languages.",
+    "outline": "a = numbers(line 1); b = numbers(line 2); print both; print match if sorted(a) == sorted(b) else check."
+   },
+   "tutorial": {
+    "steps": [
+     "Write numbers(s): s.replace(\",\", \"\") then re.findall(r\"\\d+\", ...).",
+     "Read both lines and take their numbers.",
+     "Print each list, or none.",
+     "Compare the sorted lists and print match or check."
+    ],
+    "why": "The video's third check: numbers and names by code. Sorting matters because Telugu and English put words in different orders. Removing commas keeps 1,250 and 1250 the same number. Time O(length)."
+   },
+   "solution": {
+    "python": "import re\n\ndef numbers(s):\n    return re.findall(r\"\\d+\", s.replace(\",\", \"\"))\n\na = numbers(input())\nb = numbers(input())\nprint(\"source:\", \" \".join(a) if a else \"none\")\nprint(\"translation:\", \" \".join(b) if b else \"none\")\nprint(\"match\" if sorted(a) == sorted(b) else \"check\")\n"
+   },
+   "starter": {
+    "python": "import re\n\nsource = input()\ntranslation = input()\n# take the numbers out of both (commas removed) and compare them\nprint(\"source: none\")\nprint(\"translation: none\")\nprint(\"match\")\n"
+   },
+   "mistake": {
+    "text": "Comparing the lists without sorting them.",
+    "why": "The translation may say the same numbers in another order (a date before an amount); sort both before comparing."
+   }
+  },
+  {
+   "id": "nl-7-2-q3",
+   "display": "7.2.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Not changed at all?",
+   "prompt": "The first line is n. Then n lines, each a source text and the translator's output, separated by \" | \" (space, bar, space).\nFor each line print its number (from 1) and not changed if the output is the same as the source once both are stripped of spaces at the ends and lowercased, else changed. Last print <k> of <n> not changed.",
+   "tests": [
+    {
+     "in": "3\nphone chala bagundi | phone chala bagundi\nఫోన్ చాలా బాగుంది | The phone is great.\nBreak a leg! | ఒక లెగ్ విచ్ఛిన్నం!\n",
+     "out": "1 not changed\n2 changed\n3 changed\n1 of 3 not changed"
+    },
+    {
+     "in": "4\norder inka raledu | Order inka raledu \nనా డబ్బు ఇంకా రాలేదు | My money hasn't arrived yet.\nrefund kavali | refund kavali\nWhere is my order? | నా ఆర్డర్ ఎక్కడ ఉంది?\n",
+     "out": "1 not changed\n2 changed\n3 not changed\n4 changed\n2 of 4 not changed"
+    },
+    {
+     "in": "2\nరేపు వర్షం పడుతుంది | It's going to rain tomorrow.\nThe exam is on Monday. | పరీక్ష సోమవారం ఉంది.\n",
+     "out": "1 changed\n2 changed\n0 of 2 not changed"
+    },
+    {
+     "in": "3\nbus late ayindi | bus late ayindi\ndelivery fast | delivery fast\nsize chinnadi | size is small\n",
+     "out": "1 not changed\n2 not changed\n3 changed\n2 of 3 not changed"
+    },
+    {
+     "in": "5\ntaste asalu baledu | taste asalu baledu\nచీర రంగు బాలేదు | The saree colour is not good.\nmixer pani cheyatledu | Mixer pani cheyatledu.\nmoney cut ayindi | Money was cut.\nnaa parcel ekkada | naa parcel ekkada\n",
+     "out": "1 not changed\n2 changed\n3 changed\n4 changed\n5 not changed\n2 of 5 not changed"
+    },
+    {
+     "in": "2\nఫోన్ బాగుంది | The phone is good.\nbagundi | BAGUNDI\n",
+     "out": "1 changed\n2 not changed\n1 of 2 not changed"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Compared after strip() and lower(): 1 not changed; 2 changed; 3 changed. 1 of 3 not changed: those go to a person."
+    },
+    {
+     "test": 1,
+     "why": "Compared after strip() and lower(): 1 not changed; 2 changed; 3 not changed; 4 changed. 2 of 4 not changed: those go to a person."
+    },
+    {
+     "test": 2,
+     "why": "Compared after strip() and lower(): 1 changed; 2 changed. 0 of 2 not changed: those go to a person."
+    }
+   ],
+   "hints": {
+    "idea": "In the video NLLB gave phone chala bagundi back unchanged. An unchanged output is the easiest failure to catch by code.",
+    "approach": "split(\" | \") gives the two sides; compare them after .strip().lower().",
+    "outline": "for each line: source, output = split(\" | \"); compare; print; count; print the total line."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n.",
+     "For each line split at \" | \".",
+     "Compare output.strip().lower() with source.strip().lower().",
+     "Print changed or not changed and count the unchanged.",
+     "Print k of n not changed."
+    ],
+    "why": "Tenglish often comes back untranslated: the model does not know these words in English letters. Catching it by code sends those messages to be changed to Telugu letters first. Time O(total length)."
+   },
+   "solution": {
+    "python": "n = int(input())\nsame = 0\nfor k in range(1, n + 1):\n    source, output = input().split(\" | \")\n    if output.strip().lower() == source.strip().lower():\n        same += 1\n        print(k, \"not changed\")\n    else:\n        print(k, \"changed\")\nprint(same, \"of\", n, \"not changed\")\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nfor k in range(1, n + 1):\n    source, output = input().split(\" | \")\n    # compare the two, ignoring capitals and spaces at the ends\n    print(k, \"changed\")\nprint(0, \"of\", n, \"not changed\")\n"
+   },
+   "mistake": {
+    "text": "Comparing the raw strings, so \"Order inka raledu \" counts as changed.",
+    "why": "A capital letter or a space at the end is not a translation. Compare after strip() and lower()."
+   }
+  },
+  {
+   "id": "nl-7-2-q4",
+   "display": "7.2.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Back translation overlap",
+   "prompt": "Two input lines: the original sentence and its back translation (the translation translated back into the first language).\nMake the set of words of each. Print their Jaccard score, words in both / different words in all, with exactly 2 decimals, then meaning kept if the score is at least 0.5, else a person checks.\nWords are found with the course word rule re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower()).",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "బిల్లు 1250 రూపాయలు రేపు కట్టాలి\nబిల్లు 1250 రూపాయలు రేపు చెల్లించాలి\n",
+     "out": "0.67\nmeaning kept"
+    },
+    {
+     "in": "నా డబ్బు ఇంకా రాలేదు\nనా డబ్బులు ఇప్పటికీ రాలేదు\n",
+     "out": "0.33\na person checks"
+    },
+    {
+     "in": "తల ప్రాణం తోకకు వచ్చింది\nతల తోక మీద ప్రాణం పొందింది\n",
+     "out": "0.29\na person checks"
+    },
+    {
+     "in": "the bus is late today\ntoday the bus is late\n",
+     "out": "1.00\nmeaning kept"
+    },
+    {
+     "in": "రేపు వర్షం పడుతుంది\nరేపు వర్షం పడబోతోంది\n",
+     "out": "0.50\nmeaning kept"
+    },
+    {
+     "in": "exam fee last date is monday\nthe last date for the exam fee is monday\n",
+     "out": "0.75\nmeaning kept"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "4 words in both, 6 different words in all: 4 / 6 = 0.67, so meaning kept."
+    },
+    {
+     "test": 1,
+     "why": "2 words in both, 6 different words in all: 2 / 6 = 0.33, so a person checks."
+    },
+    {
+     "test": 2,
+     "why": "2 words in both, 7 different words in all: 2 / 7 = 0.29, so a person checks."
+    }
+   ],
+   "hints": {
+    "idea": "If the meaning survived the trip there and back, most words come back too.",
+    "approach": "Jaccard from 2.4: len(a & b) / len(a | b) on two sets.",
+    "outline": "a, b = word sets; score; print with 2 decimals; print the decision."
+   },
+   "tutorial": {
+    "steps": [
+     "Write words(s) that returns the set of words (course rule).",
+     "Read both lines and make the sets.",
+     "score = len(a & b) / len(a | b).",
+     "Print the score and meaning kept or a person checks."
+    ],
+    "why": "Back translation is the video's first check. It is rough: a good translation back in other words (పడబోతోంది for పడుతుంది) scores low, and a wrong one can score high, so it only decides who reads first. Time O(words)."
+   },
+   "solution": {
+    "python": "import re\n\ndef words(s):\n    return set(re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", s.lower()))\n\na = words(input())\nb = words(input())\nscore = len(a & b) / len(a | b)\nprint(f\"{score:.2f}\")\nprint(\"meaning kept\" if score >= 0.5 else \"a person checks\")\n"
+   },
+   "starter": {
+    "python": "import re\n\noriginal = input()\nback = input()\n# Jaccard of the two word sets, then the 0.5 line\nprint(f\"{0:.2f}\")\nprint(\"a person checks\")\n"
+   },
+   "mistake": {
+    "text": "Dividing by the words of the original only.",
+    "why": "Jaccard divides by all the different words of both (the union), so extra words in the back translation also lower the score."
+   }
+  },
+  {
+   "id": "nl-7-2-q5",
+   "display": "7.2.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Tenglish to Telugu letters first",
+   "prompt": "The first line is n. Then n lines, each a clean Tenglish word and the same word in Telugu letters. Then m, then m Tenglish messages.\nClean each message first, in this order: lowercase and strip; any letter repeated 3 or more times becomes one (re.sub(r\"(.)\\1{2,}\", r\"\\1\", t)); replace aa with a, dh with d, th with t; many spaces become one. Then change every word found in the list to its Telugu letters; other words stay. Print the new message, then | unknown: and the number of words that stayed, like ఫోన్ చాలా బాగుంది | unknown: 0.",
+   "tests": [
+    {
+     "in": "6\nphone ఫోన్\nchala చాలా\nbagundi బాగుంది\norder ఆర్డర్\ninka ఇంకా\nraledu రాలేదు\n2\nPhone chaala bagundhi\norder inka raledu bro\n",
+     "out": "ఫోన్ చాలా బాగుంది | unknown: 0\nఆర్డర్ ఇంకా రాలేదు bro | unknown: 1"
+    },
+    {
+     "in": "6\nna నా\ndabbu డబ్బు\ninka ఇంకా\nraledu రాలేదు\nrefund రీఫండ్\nkavali కావాలి\n3\nnaa dabbu inka raaledhu\nRefund kavaliii\nmoney cut ayindi\n",
+     "out": "నా డబ్బు ఇంకా రాలేదు | unknown: 0\nరీఫండ్ కావాలి | unknown: 0\nmoney cut ayindi | unknown: 3"
+    },
+    {
+     "in": "4\ncheera చీర\nrangu రంగు\nbaledu బాలేదు\nchala చాలా\n1\ncheera rangu chaalaaa baledhu\n",
+     "out": "చీర రంగు చాలా బాలేదు | unknown: 0"
+    },
+    {
+     "in": "6\nparcel పార్సెల్\neppudu ఎప్పుడు\nvastundi వస్తుంది\nna నా\nekkada ఎక్కడ\nundi ఉంది\n3\nparcel eppudu vasthundi\nnaa  parcel   ekkada undi\nPARCEL eppudu\n",
+     "out": "పార్సెల్ ఎప్పుడు వస్తుంది | unknown: 0\nనా పార్సెల్ ఎక్కడ ఉంది | unknown: 0\nపార్సెల్ ఎప్పుడు | unknown: 0"
+    },
+    {
+     "in": "3\ntaste టేస్ట్\nasalu అసలు\nbaledu బాలేదు\n3\ntaste asalu baaledu\ntaste super\nasalu\n",
+     "out": "టేస్ట్ అసలు బాలేదు | unknown: 0\nటేస్ట్ super | unknown: 1\nఅసలు | unknown: 0"
+    },
+    {
+     "in": "3\norder ఆర్డర్\nraledu రాలేదు\ninka ఇంకా\n2\norder raledu\ndelivery boy raledu\n",
+     "out": "ఆర్డర్ రాలేదు | unknown: 0\ndelivery boy రాలేదు | unknown: 2"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "After cleaning (lower, 3 or more same letters to 1, aa to a, dh to d, th to t, one space), known words change to Telugu letters: ఫోన్ చాలా బాగుంది | unknown: 0; ఆర్డర్ ఇంకా రాలేదు bro | unknown: 1."
+    },
+    {
+     "test": 1,
+     "why": "After cleaning (lower, 3 or more same letters to 1, aa to a, dh to d, th to t, one space), known words change to Telugu letters: నా డబ్బు ఇంకా రాలేదు | unknown: 0; రీఫండ్ కావాలి | unknown: 0; money cut ayindi | unknown: 3."
+    },
+    {
+     "test": 2,
+     "why": "After cleaning (lower, 3 or more same letters to 1, aa to a, dh to d, th to t, one space), known words change to Telugu letters: చీర రంగు చాలా బాలేదు | unknown: 0."
+    }
+   ],
+   "hints": {
+    "idea": "A translator does not know Tenglish; Telugu letters it knows. So clean first, then change script, then translate.",
+    "approach": "The clean() of 1.4 with one more rule (th to t), then dict.get(w, w) for each word.",
+    "outline": "Read the list into a dict; clean each message; join to_te.get(w, w); count the words not in the dict."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the n pairs into a dict.",
+     "Write clean(t): lower and strip, 3+ repeats to 1, aa, dh, th, spaces.",
+     "For each message split the clean text into words.",
+     "Join to_te.get(w, w) and count the words not in the dict.",
+     "Print the message and the unknown count."
+    ],
+    "why": "The video's common mistake: phone chala bagundi went to NLLB and came back unchanged. Cleaning first makes chaala, bagundhi and vasthundi match the list. The unknown count tells which messages still need a person or a bigger list. Time O(total length)."
+   },
+   "solution": {
+    "python": "import re\n\nn = int(input())\nto_te = {}\nfor _ in range(n):\n    en, te = input().split()\n    to_te[en] = te\n\ndef clean(t):\n    t = t.lower().strip()\n    t = re.sub(r\"(.)\\1{2,}\", r\"\\1\", t)\n    t = t.replace(\"aa\", \"a\").replace(\"dh\", \"d\").replace(\"th\", \"t\")\n    return re.sub(r\"\\s+\", \" \", t)\n\nm = int(input())\nfor _ in range(m):\n    words = clean(input()).split()\n    print(\" \".join(to_te.get(w, w) for w in words), \"| unknown:\", sum(w not in to_te for w in words))\n"
+   },
+   "starter": {
+    "python": "import re\n\nn = int(input())\nto_te = {}\nfor _ in range(n):\n    en, te = input().split()\n    to_te[en] = te\n\nm = int(input())\nfor _ in range(m):\n    msg = input()\n    # clean it (1.4 rules), then change every known word to Telugu letters\n    print(msg, \"| unknown:\", 0)\n"
+   },
+   "mistake": {
+    "text": "Looking the raw words up before cleaning, so Chaala and bagundhi are not found.",
+    "why": "The list has one clean spelling per word; clean the message the same way first (1.4), then look up."
+   }
+  },
+  {
+   "id": "nl-7-2-q6",
+   "display": "7.2.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Send it to a person?",
+   "prompt": "The first line is the health words (separated by spaces). The next line is n. Then n lines, each a source and its translation separated by \" | \".\nFor each line, in order, find the reasons to send it to a person: health if any word of the source or the translation is a health word (course word rule, lowercase); numbers if the numbers of the two sides differ (commas removed, re.findall(r\"\\d+\", ...), both lists sorted). Print the line number (from 1) and person: with the reasons in that order separated by a space, like 1 person: health numbers, or auto if there is no reason.",
+   "tests": [
+    {
+     "in": "tablet tablets medicine dose doctor injection syrup మాత్రలు మందు డాక్టర్\n3\n2 tablets a day | రోజుకు 2 మాత్రలు\nShop opens at 9 am | దుకాణం ఉదయం 9 కి తెరుస్తారు\nFee is 1,500 rupees | ఫీజు 1000 రూపాయలు\n",
+     "out": "1 person: health\n2 auto\n3 person: numbers"
+    },
+    {
+     "in": "tablet tablets medicine dose doctor injection syrup మాత్రలు మందు డాక్టర్\n3\nBus 7 is late | బస్సు 7 ఆలస్యం\nTake the syrup at night | రాత్రి సిరప్ తాగండి\nExam on 20 March | పరీక్ష మార్చి 21 న\n",
+     "out": "1 auto\n2 person: health\n3 person: numbers"
+    },
+    {
+     "in": "tablet tablets medicine dose doctor injection syrup మాత్రలు మందు డాక్టర్\n2\nOrder 45821 is packed | ఆర్డర్ 45821 ప్యాక్ అయింది\nCall the doctor at 10 | డాక్టర్ కి 11 కి ఫోన్ చేయండి\n",
+     "out": "1 auto\n2 person: health numbers"
+    },
+    {
+     "in": "tablet tablets medicine dose doctor injection syrup మాత్రలు మందు డాక్టర్\n4\nWater supply stops at 6 pm | నీటి సరఫరా సాయంత్రం 6 కి ఆగుతుంది\nRoom 12 is free | గది 12 ఖాళీ\nPay 250 now | ఇప్పుడు 250 కట్టండి\nOne injection daily | రోజూ ఒక ఇంజెక్షన్\n",
+     "out": "1 auto\n2 auto\n3 auto\n4 person: health"
+    },
+    {
+     "in": "tablet tablets medicine dose doctor injection syrup మాత్రలు మందు డాక్టర్\n2\nTrain at 6 am | రైలు ఉదయం 7 కి\nFee 1,200 | ఫీజు 1200\n",
+     "out": "1 person: numbers\n2 auto"
+    },
+    {
+     "in": "tablet tablets medicine dose doctor injection syrup మాత్రలు మందు డాక్టర్\n3\nమందు భోజనం తర్వాత | Medicine after food\nపరీక్ష సోమవారం | Exam on Monday\nరోజుకు 3 సార్లు | 2 times a day\n",
+     "out": "1 person: health\n2 auto\n3 person: numbers"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "1 person: health; 2 auto; 3 person: numbers. A health word on either side sends it to a person; so do numbers that differ once commas are removed and both lists are sorted."
+    },
+    {
+     "test": 1,
+     "why": "1 auto; 2 person: health; 3 person: numbers. A health word on either side sends it to a person; so do numbers that differ once commas are removed and both lists are sorted."
+    },
+    {
+     "test": 2,
+     "why": "1 auto; 2 person: health numbers. A health word on either side sends it to a person; so do numbers that differ once commas are removed and both lists are sorted."
+    }
+   ],
+   "hints": {
+    "idea": "Two rules of the lesson in one place: health text always goes to a person, and so does a translation whose numbers changed.",
+    "approach": "A set of health words and & with the line's words; the numbers() function of 7.2.2.",
+    "outline": "health set; for each line: reasons list; health check; numbers check; print person: reasons or auto."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the health words into a set and n.",
+     "For each line split at \" | \".",
+     "If the words of both sides meet the health set, add health.",
+     "If the sorted numbers differ, add numbers.",
+     "Print the number and person: reasons, or auto."
+    ],
+    "why": "A wrong dose can put a life at risk, so health text goes to a person even when the numbers match. Both sides are checked because the health word may be in Telugu (మాత్రలు) or in English. Time O(total length)."
+   },
+   "solution": {
+    "python": "import re\n\nhealth = set(input().split())\nn = int(input())\n\ndef numbers(s):\n    return sorted(re.findall(r\"\\d+\", s.replace(\",\", \"\")))\n\nfor k in range(1, n + 1):\n    source, out = input().split(\" | \")\n    reasons = []\n    words = set(re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", (source + \" \" + out).lower()))\n    if words & health:\n        reasons.append(\"health\")\n    if numbers(source) != numbers(out):\n        reasons.append(\"numbers\")\n    print(k, \"person: \" + \" \".join(reasons) if reasons else \"auto\")\n"
+   },
+   "starter": {
+    "python": "import re\n\nhealth = set(input().split())\nn = int(input())\nfor k in range(1, n + 1):\n    source, out = input().split(\" | \")\n    # health words on either side, or numbers that do not match: a person\n    print(k, \"auto\")\n"
+   },
+   "mistake": {
+    "text": "Checking the health words only in the English side.",
+    "why": "The source may be Telugu and the health word too (మందు); check the words of both sides."
+   }
+  },
+  {
+   "id": "nl-7-2-q7",
+   "display": "7.2.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Back translations under the line",
+   "prompt": "The first line is the line (a number like 0.5). The next line is n. Then n lines, each an original sentence and its back translation separated by \" | \".\nScore each line with Jaccard on the two word sets (words in both / different words in all). Print the lines whose score is below the line, lowest score first (the smaller line number first on a tie), as <line number> <score with exactly 2 decimals>. Then print <k> of <n> need a person.\nWords are found with the course word rule re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower()).",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "0.55\n4\nబిల్లు 1250 రూపాయలు రేపు కట్టాలి | బిల్లు 1250 రూపాయలు రేపు చెల్లించాలి\nనా డబ్బు ఇంకా రాలేదు | నా డబ్బులు ఇప్పటికీ రాలేదు\nతల ప్రాణం తోకకు వచ్చింది | తల తోక మీద ప్రాణం పొందింది\nరేపు వర్షం పడుతుంది | రేపు వర్షం పడబోతోంది\n",
+     "out": "3 0.29\n2 0.33\n4 0.50\n3 of 4 need a person"
+    },
+    {
+     "in": "0.6\n4\nఫోన్ చాలా బాగుంది | ఫోన్ చాలా బాగుంది\nపరీక్ష సోమవారం ఉంది | పరీక్ష సోమవారం జరుగుతుంది\nthe bus is late today | today the bus is late\nతల ప్రాణం తోకకు వచ్చింది | తల తోక మీద ప్రాణం పొందింది\n",
+     "out": "4 0.29\n2 0.50\n2 of 4 need a person"
+    },
+    {
+     "in": "0.45\n5\nexam fee last date is monday | the last date for the exam fee is monday\nనా ఆర్డర్ ఎక్కడ ఉంది | నా ఆర్డర్ ఎక్కడ ఉంది\nచీర రంగు బాలేదు | చీర రంగు మంచిగా లేదు\nbreak a leg | a leg was broken\nhostel fee is paid at the office | pay the hostel fee in the office\n",
+     "out": "3 0.40\n4 0.40\n5 0.44\n3 of 5 need a person"
+    },
+    {
+     "in": "0.45\n4\nనా డబ్బు ఇంకా రాలేదు | నా డబ్బులు ఇప్పటికీ రాలేదు\nరేపు వర్షం పడుతుంది | రేపు వర్షం పడబోతోంది\nbreak a leg | a leg was broken\nబిల్లు 1250 రూపాయలు రేపు కట్టాలి | బిల్లు 1250 రూపాయలు రేపు చెల్లించాలి\n",
+     "out": "1 0.33\n3 0.40\n2 of 4 need a person"
+    },
+    {
+     "in": "0.7\n5\nthe bus is late today | today the bus is late\nచీర రంగు బాలేదు | చీర రంగు మంచిగా లేదు\nతల ప్రాణం తోకకు వచ్చింది | తల తోక మీద ప్రాణం పొందింది\nhostel fee is paid at the office | pay the hostel fee in the office\nపరీక్ష సోమవారం ఉంది | పరీక్ష సోమవారం జరుగుతుంది\n",
+     "out": "3 0.29\n2 0.40\n4 0.44\n5 0.50\n4 of 5 need a person"
+    },
+    {
+     "in": "0.3\n3\nనా ఆర్డర్ ఎక్కడ ఉంది | నా ఆర్డర్ ఎక్కడ ఉంది\nఫోన్ చాలా బాగుంది | ఫోన్ చాలా బాగుంది\nexam fee last date is monday | the last date for the exam fee is monday\n",
+     "out": "0 of 3 need a person"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The line is 0.55. Under it, lowest first: 3 0.29; 2 0.33; 4 0.50. 3 of 4 need a person."
+    },
+    {
+     "test": 1,
+     "why": "The line is 0.6. Under it, lowest first: 4 0.29; 2 0.50. 2 of 4 need a person."
+    },
+    {
+     "test": 2,
+     "why": "The line is 0.45. Under it, lowest first: 3 0.40; 4 0.40; 5 0.44. 3 of 5 need a person."
+    }
+   ],
+   "hints": {
+    "idea": "A person has little time: show the worst back translations first.",
+    "approach": "Keep (score, line number) pairs for the low ones; sorted() orders them by score.",
+    "outline": "line, n; for each line: Jaccard; keep if below; print sorted; print the count."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the line and n.",
+     "For each line split at \" | \" and make two word sets.",
+     "score = len(a & b) / len(a | b); keep (score, k) if score < line.",
+     "Print the kept ones sorted, then k of n need a person."
+    ],
+    "why": "The proverb comes back with few of its words (low score) and goes first to the person. A score is only a hint: a good translation in new words can score low too, which is why a person decides. Time O(n log n + words)."
+   },
+   "solution": {
+    "python": "import re\n\ndef words(s):\n    return set(re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", s.lower()))\n\nline = float(input())\nn = int(input())\nlow = []\nfor k in range(1, n + 1):\n    a, b = [words(x) for x in input().split(\" | \")]\n    score = len(a & b) / len(a | b)\n    if score < line:\n        low.append((score, k))\n\nfor score, k in sorted(low):\n    print(k, f\"{score:.2f}\")\nprint(len(low), \"of\", n, \"need a person\")\n"
+   },
+   "starter": {
+    "python": "import re\n\nline = float(input())\nn = int(input())\nfor k in range(1, n + 1):\n    original, back = input().split(\" | \")\n    # Jaccard of the word sets; keep those under the line\nprint(0, \"of\", n, \"need a person\")\n"
+   },
+   "mistake": {
+    "text": "Printing the low lines in input order.",
+    "why": "The task asks for the worst first, so the person sees the biggest problems before they run out of time; sort the pairs by score."
+   }
+  },
+  {
+   "id": "nl-7-2-q8",
+   "display": "7.2.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Check the glossary",
+   "prompt": "A shop keeps a glossary: the one Telugu word to use for each English word. The first line is n, then n lines, each an English word and its Telugu word. The next line is m, then m lines, each an English source and its Telugu translation separated by \" | \".\nFor each line (number from 1): the glossary words that are words of the source but whose Telugu word is not a word of the translation are missing. Print the line number and missing: with those English words in glossary order separated by spaces, or ok.\nWords are found with the course word rule re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower()).",
+   "tests": [
+    {
+     "in": "3\nrefund రీఫండ్\norder ఆర్డర్\ndelivery డెలివరీ\n3\nYour refund is on the way | మీ రీఫండ్ వస్తోంది\nYour order is late | మీ సరుకు ఆలస్యం\nDelivery of the order is today | ఆర్డర్ డెలివరీ ఈ రోజు\n",
+     "out": "1 ok\n2 missing: order\n3 ok"
+    },
+    {
+     "in": "3\nexam పరీక్ష\nfee ఫీజు\nhostel హాస్టల్\n2\nPay the exam fee | పరీక్ష రుసుము కట్టండి\nHostel fee is due | హాస్టల్ ఫీజు కట్టాలి\n",
+     "out": "1 missing: fee\n2 ok"
+    },
+    {
+     "in": "2\nbill బిల్లు\norder ఆర్డర్\n3\nThe bill is ready | బిల్లు సిద్ధం\nOrder and bill sent | ఆర్డర్ పంపాము\nThank you | ధన్యవాదాలు\n",
+     "out": "1 ok\n2 missing: bill\n3 ok"
+    },
+    {
+     "in": "3\nparcel పార్సెల్\ndelivery డెలివరీ\nrefund రీఫండ్\n1\nParcel delivery failed, refund soon | పార్సెల్ అందలేదు, డబ్బు త్వరలో\n",
+     "out": "1 missing: delivery refund"
+    },
+    {
+     "in": "2\nexam పరీక్ష\nhostel హాస్టల్\n2\nExam hall in the hostel | హాస్టల్ లో పరీక్ష హాల్\nHostel closed | హాస్టల్ మూసివేత\n",
+     "out": "1 ok\n2 ok"
+    },
+    {
+     "in": "3\nfee ఫీజు\nrefund రీఫండ్\norder ఆర్డర్\n2\nFee refund for the order | ఆర్డర్ కి ఫీజు వెనక్కి\nNo refund | రీఫండ్ లేదు\n",
+     "out": "1 missing: refund\n2 ok"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "1 ok; 2 missing: order; 3 ok. A glossary word in the English source needs its fixed Telugu word in the translation; the glossary order decides the order of the missing words."
+    },
+    {
+     "test": 1,
+     "why": "1 missing: fee; 2 ok. A glossary word in the English source needs its fixed Telugu word in the translation; the glossary order decides the order of the missing words."
+    },
+    {
+     "test": 2,
+     "why": "1 ok; 2 missing: bill; 3 ok. A glossary word in the English source needs its fixed Telugu word in the translation; the glossary order decides the order of the missing words."
+    }
+   ],
+   "hints": {
+    "idea": "Customers should see the same word for the same thing every time: a glossary check by code.",
+    "approach": "Word lists of both sides; a list comprehension over the glossary keeps the order.",
+    "outline": "Read the glossary dict; for each pair: src, tr words; missing = [en for en in glossary if en in src and glossary[en] not in tr]; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the glossary into a dict (it keeps the input order).",
+     "For each pair split at \" | \" and make both word lists.",
+     "Keep the glossary words in the source whose Telugu word is not in the translation.",
+     "Print missing: words, or ok."
+    ],
+    "why": "A model may write సరుకు for order one day and ఆర్డర్ the next; both can be right Telugu, but a shop app wants one word. The check is by whole words, so the course rule matters. Time O(glossary x words)."
+   },
+   "solution": {
+    "python": "import re\n\ndef words(s):\n    return re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", s.lower())\n\nn = int(input())\nglossary = {}\nfor _ in range(n):\n    en, te = input().split()\n    glossary[en] = te\n\nm = int(input())\nfor k in range(1, m + 1):\n    source, out = input().split(\" | \")\n    src, tr = words(source), words(out)\n    missing = [en for en in glossary if en in src and glossary[en] not in tr]\n    print(k, \"missing: \" + \" \".join(missing) if missing else \"ok\")\n"
+   },
+   "starter": {
+    "python": "import re\n\nn = int(input())\nglossary = {}\nfor _ in range(n):\n    en, te = input().split()\n    glossary[en] = te\n\nm = int(input())\nfor k in range(1, m + 1):\n    source, out = input().split(\" | \")\n    # a glossary word in the source needs its Telugu word in the translation\n    print(k, \"ok\")\n"
+   },
+   "mistake": {
+    "text": "Checking the Telugu word with \"in\" on the whole translation string.",
+    "why": "A short Telugu word can sit inside a longer one; compare whole words from the word list."
+   }
+  },
+  {
+   "id": "nl-7-2-q9",
+   "display": "7.2.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "A translation checker report",
+   "prompt": "Input: the health words on one line; n, then n glossary lines (an English word and its Telugu word); m, then m lines, each an English or Telugu source and its translation separated by \" | \".\nCheck each line in this order and print its number (from 1) and the FIRST check that fails: not changed (the two sides equal after strip and lower), numbers (the sorted numbers differ, commas removed), health (a health word on either side), glossary (a glossary word of the source whose Telugu word is not in the translation); else ok. Last print the totals, one per line in this order: ok <a>, not changed <b>, numbers <c>, health <d>, glossary <e> (each a name and a count, like ok 1).\nWords are found with the course word rule re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower()).",
+   "tests": [
+    {
+     "in": "tablet tablets medicine dose doctor మాత్రలు మందు డాక్టర్ డోస్\n2\nrefund రీఫండ్\norder ఆర్డర్\n5\nphone chala bagundi | phone chala bagundi\n2 tablets a day | రోజుకు 2 మాత్రలు\nYour refund of 500 rupees | మీ 500 రూపాయల రీఫండ్\nYour order of 2 shirts | మీ 3 చొక్కాల ఆర్డర్\nYour order is late | మీ సరుకు ఆలస్యం\n",
+     "out": "1 not changed\n2 health\n3 ok\n4 numbers\n5 glossary\nok 1\nnot changed 1\nnumbers 1\nhealth 1\nglossary 1"
+    },
+    {
+     "in": "tablet tablets medicine dose doctor మాత్రలు మందు డాక్టర్ డోస్\n2\nexam పరీక్ష\nfee ఫీజు\n3\nExam fee 1,500 | పరీక్ష ఫీజు 1500\nExam on 20 March | పరీక్ష మార్చి 21\ntake the medicine | మందు వేసుకోండి\n",
+     "out": "1 ok\n2 numbers\n3 health\nok 1\nnot changed 0\nnumbers 1\nhealth 1\nglossary 0"
+    },
+    {
+     "in": "tablet tablets medicine dose doctor మాత్రలు మందు డాక్టర్ డోస్\n1\nbill బిల్లు\n4\nbill ready | bill ready\nThe bill is 250 | బిల్లు 250\nBill 300 | లెక్క 300\ndoctor at 5 | డాక్టర్ 5 కి\n",
+     "out": "1 not changed\n2 ok\n3 glossary\n4 health\nok 1\nnot changed 1\nnumbers 0\nhealth 1\nglossary 1"
+    },
+    {
+     "in": "tablet tablets medicine dose doctor మాత్రలు మందు డాక్టర్ డోస్\n2\nparcel పార్సెల్\ndelivery డెలివరీ\n2\nParcel delivery today | పార్సెల్ డెలివరీ ఈ రోజు\nDelivery at 6 pm | డెలివరీ సాయంత్రం 7 కి\n",
+     "out": "1 ok\n2 numbers\nok 1\nnot changed 0\nnumbers 1\nhealth 0\nglossary 0"
+    },
+    {
+     "in": "tablet tablets medicine dose doctor మాత్రలు మందు డాక్టర్ డోస్\n1\norder ఆర్డర్\n4\nOrder 45821 | ఆర్డర్ 45821\norder inka raledu | Order inka raledu\nOne dose at night | రాత్రి ఒక డోస్\nOrder 12 packed | 12 ప్యాక్ అయింది\n",
+     "out": "1 ok\n2 not changed\n3 health\n4 glossary\nok 1\nnot changed 1\nnumbers 0\nhealth 1\nglossary 1"
+    },
+    {
+     "in": "tablet tablets medicine dose doctor మాత్రలు మందు డాక్టర్ డోస్\n2\nhostel హాస్టల్\nfee ఫీజు\n4\nHostel fee 2,000 due | హాస్టల్ ఫీజు 2000\nHostel closed Sunday | హాస్టల్ ఆదివారం మూసి\nFee 900 | రుసుము 900\nfee paid | fee paid\n",
+     "out": "1 ok\n2 ok\n3 glossary\n4 not changed\nok 2\nnot changed 1\nnumbers 0\nhealth 0\nglossary 1"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The first failing check wins: 1 not changed; 2 health; 3 ok; 4 numbers; 5 glossary. Totals: ok 1; not changed 1; numbers 1; health 1; glossary 1."
+    },
+    {
+     "test": 1,
+     "why": "The first failing check wins: 1 ok; 2 numbers; 3 health. Totals: ok 1; not changed 0; numbers 1; health 1; glossary 0."
+    },
+    {
+     "test": 2,
+     "why": "The first failing check wins: 1 not changed; 2 ok; 3 glossary; 4 health. Totals: ok 1; not changed 1; numbers 0; health 1; glossary 1."
+    }
+   ],
+   "hints": {
+    "idea": "A real team runs every automatic check before any person reads: one line per translation with the most serious problem.",
+    "approach": "An if, elif chain in the order of the task gives the first failing check. A dict of counts in a fixed order prints the totals.",
+    "outline": "read health, glossary, m; for each line: words, numbers; if/elif chain; count; print; print totals."
+   },
+   "tutorial": {
+    "steps": [
+     "Write words(s) and numbers(s).",
+     "Read the health set, the glossary dict and m.",
+     "For each line run the checks in order with if, elif and keep the first that fails.",
+     "Count it and print the line number and result.",
+     "Print the totals, one line each, in the fixed order."
+    ],
+    "why": "Cheap checks by code clear the easy cases and point the person at the right problem: an unchanged Tenglish message needs Telugu letters, a changed number needs a fix, a health line needs a careful read. None of them can say a proverb is right: that is still the person's job. Time O(total words)."
+   },
+   "solution": {
+    "python": "import re\n\ndef words(s):\n    return re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", s.lower())\n\ndef numbers(s):\n    return sorted(re.findall(r\"\\d+\", s.replace(\",\", \"\")))\n\nhealth = set(input().split())\nn = int(input())\nglossary = dict(input().split() for _ in range(n))\nm = int(input())\n\ncounts = {\"ok\": 0, \"not changed\": 0, \"numbers\": 0, \"health\": 0, \"glossary\": 0}\nfor k in range(1, m + 1):\n    source, out = input().split(\" | \")\n    src, tr = words(source), words(out)\n    if out.strip().lower() == source.strip().lower():\n        result = \"not changed\"\n    elif numbers(source) != numbers(out):\n        result = \"numbers\"\n    elif set(src + tr) & health:\n        result = \"health\"\n    elif any(en in src and glossary[en] not in tr for en in glossary):\n        result = \"glossary\"\n    else:\n        result = \"ok\"\n    counts[result] += 1\n    print(k, result)\nfor name, c in counts.items():\n    print(name, c)\n"
+   },
+   "starter": {
+    "python": "import re\n\nhealth = set(input().split())\nn = int(input())\nglossary = dict(input().split() for _ in range(n))\nm = int(input())\nfor k in range(1, m + 1):\n    source, out = input().split(\" | \")\n    # checks in order: not changed, numbers, health, glossary; else ok\n    print(k, \"ok\")\n"
+   },
+   "mistake": {
+    "text": "Printing every failing check, or the last one, instead of the first.",
+    "why": "The checks are in order of how they are fixed: an unchanged text has no numbers to compare yet. Stop at the first failure."
+   }
+  },
+  {
+   "id": "nl-7-2-q10",
+   "display": "7.2.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Get the messages ready for the translator",
+   "prompt": "messages.csv has the columns msg_id, lang, text, team and split; lang is te, en or tenglish. The input is n, then n lines, each a Tenglish word and its Telugu letters.\nThe messages go to a Telugu to English translator. For each row, in file order: en rows need no translation, print <msg_id> skip. te rows go as they are: <msg_id> ready <text>. tenglish rows: take the words (text.lower().split()); if every word is in the list, print <msg_id> ready and the words in Telugu letters joined by one space; else print <msg_id> person: and the unknown words in order separated by spaces. Last print ready <r> of <t>, where t counts the te and tenglish rows.",
+   "files": {
+    "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,order inka raledu,delivery,train\n2,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n3,en,delivery is late again,delivery,train\n4,tenglish,parcel eppudu vastundi,delivery,train\n5,tenglish,delivery late ayindi,delivery,train\n6,tenglish,naa order ekkada undi,delivery,train\n7,te,డబ్బు వెనక్కి ఇవ్వండి,refund,train\n8,tenglish,refund inka raledu,refund,train\n"
+   },
+   "tests": [
+    {
+     "in": "18\norder ఆర్డర్\ninka ఇంకా\nraledu రాలేదు\nparcel పార్సెల్\neppudu ఎప్పుడు\nvastundi వస్తుంది\nnaa నా\nekkada ఎక్కడ\nundi ఉంది\nrefund రీఫండ్\nkavali కావాలి\nmoney డబ్బు\ncut కట్\nayindi అయింది\ndelivery డెలివరీ\nlate ఆలస్యం\npani పని\ntaste టేస్ట్\n",
+     "out": "1 ready ఆర్డర్ ఇంకా రాలేదు\n2 ready నా ఆర్డర్ ఇంకా రాలేదు\n3 skip\n4 ready పార్సెల్ ఎప్పుడు వస్తుంది\n5 ready డెలివరీ ఆలస్యం అయింది\n6 ready నా ఆర్డర్ ఎక్కడ ఉంది\n7 ready డబ్బు వెనక్కి ఇవ్వండి\n8 ready రీఫండ్ ఇంకా రాలేదు\nready 7 of 7",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,order inka raledu,delivery,train\n2,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n3,en,delivery is late again,delivery,train\n4,tenglish,parcel eppudu vastundi,delivery,train\n5,tenglish,delivery late ayindi,delivery,train\n6,tenglish,naa order ekkada undi,delivery,train\n7,te,డబ్బు వెనక్కి ఇవ్వండి,refund,train\n8,tenglish,refund inka raledu,refund,train\n"
+     }
+    },
+    {
+     "in": "24\norder ఆర్డర్\ninka ఇంకా\nraledu రాలేదు\nparcel పార్సెల్\neppudu ఎప్పుడు\nvastundi వస్తుంది\nnaa నా\nekkada ఎక్కడ\nundi ఉంది\nrefund రీఫండ్\nkavali కావాలి\nmoney డబ్బు\ncut కట్\nayindi అయింది\ndelivery డెలివరీ\nlate ఆలస్యం\npani పని\ntaste టేస్ట్\nasalu అసలు\nbaledu బాలేదు\nfood ఫుడ్\ncold చల్ల\nga గా\nvachindi వచ్చింది\n",
+     "out": "1 ready నా ఆర్డర్ ఎక్కడ ఉంది\n2 ready ఫుడ్ చల్ల గా వచ్చింది\n3 person: boy\n4 ready డబ్బు కట్ అయింది రీఫండ్ కావాలి\n5 ready చీర రంగు బాలేదు\n6 ready టేస్ట్ అసలు బాలేదు\nready 5 of 6",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,naa order ekkada undi,delivery,train\n2,tenglish,food cold ga vachindi,quality,train\n3,tenglish,delivery boy raledu,delivery,train\n4,tenglish,money cut ayindi refund kavali,refund,train\n5,te,చీర రంగు బాలేదు,quality,train\n6,tenglish,taste asalu baledu,quality,train\n"
+     }
+    },
+    {
+     "in": "19\nvastundi వస్తుంది\nnaa నా\nekkada ఎక్కడ\nundi ఉంది\nrefund రీఫండ్\nkavali కావాలి\nmoney డబ్బు\ncut కట్\nayindi అయింది\ndelivery డెలివరీ\nlate ఆలస్యం\npani పని\ntaste టేస్ట్\nasalu అసలు\nbaledu బాలేదు\nfood ఫుడ్\ncold చల్ల\nga గా\nvachindi వచ్చింది\n",
+     "out": "1 person: mixer cheyatledu\n2 person: inka raledu\n3 skip\n4 ready డెలివరీ ఆలస్యం అయింది\n5 person: parcel\n6 person: order inka raledu\n7 ready ఫుడ్ చల్ల గా వచ్చింది\nready 2 of 6",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,mixer pani cheyatledu,quality,train\n2,tenglish,refund inka raledu,refund,train\n3,en,the cooker is broken,quality,train\n4,tenglish,delivery late ayindi,delivery,train\n5,tenglish,naa parcel ekkada,delivery,train\n6,tenglish,order inka raledu,delivery,train\n7,tenglish,food cold ga vachindi,quality,train\n"
+     }
+    },
+    {
+     "in": "12\norder ఆర్డర్\ninka ఇంకా\nraledu రాలేదు\nparcel పార్సెల్\neppudu ఎప్పుడు\nvastundi వస్తుంది\nnaa నా\nekkada ఎక్కడ\nundi ఉంది\nrefund రీఫండ్\nkavali కావాలి\nmoney డబ్బు\n",
+     "out": "1 person: taste asalu baledu\n2 ready ఆర్డర్ ఇంకా రాలేదు\n3 ready నా పార్సెల్ ఎక్కడ\n4 skip\n5 skip\n6 person: delivery late ayindi\n7 ready నా ఆర్డర్ ఇంకా రాలేదు\nready 3 of 5",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,taste asalu baledu,quality,train\n2,tenglish,order inka raledu,delivery,train\n3,tenglish,naa parcel ekkada,delivery,train\n4,en,delivery is late again,delivery,train\n5,en,the cooker is broken,quality,train\n6,tenglish,delivery late ayindi,delivery,train\n7,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n"
+     }
+    },
+    {
+     "in": "24\norder ఆర్డర్\ninka ఇంకా\nraledu రాలేదు\nparcel పార్సెల్\neppudu ఎప్పుడు\nvastundi వస్తుంది\nnaa నా\nekkada ఎక్కడ\nundi ఉంది\nrefund రీఫండ్\nkavali కావాలి\nmoney డబ్బు\ncut కట్\nayindi అయింది\ndelivery డెలివరీ\nlate ఆలస్యం\npani పని\ntaste టేస్ట్\nasalu అసలు\nbaledu బాలేదు\nfood ఫుడ్\ncold చల్ల\nga గా\nvachindi వచ్చింది\n",
+     "out": "1 ready ఆర్డర్ ఇంకా రాలేదు\n2 person: quality chala worst\n3 skip\n4 ready చీర రంగు బాలేదు\n5 ready నా ఆర్డర్ ఎక్కడ ఉంది\n6 ready టేస్ట్ అసలు బాలేదు\n7 ready పార్సెల్ ఎప్పుడు వస్తుంది\n8 person: boy\nready 5 of 7",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,order inka raledu,delivery,train\n2,tenglish,quality chala worst,quality,train\n3,en,payment cut but no order,refund,train\n4,te,చీర రంగు బాలేదు,quality,train\n5,tenglish,naa order ekkada undi,delivery,train\n6,tenglish,taste asalu baledu,quality,train\n7,tenglish,parcel eppudu vastundi,delivery,train\n8,tenglish,delivery boy raledu,delivery,train\n"
+     }
+    },
+    {
+     "in": "17\nparcel పార్సెల్\neppudu ఎప్పుడు\nvastundi వస్తుంది\nnaa నా\nekkada ఎక్కడ\nundi ఉంది\nrefund రీఫండ్\nkavali కావాలి\nmoney డబ్బు\ncut కట్\nayindi అయింది\ndelivery డెలివరీ\nlate ఆలస్యం\npani పని\ntaste టేస్ట్\nasalu అసలు\nbaledu బాలేదు\n",
+     "out": "1 person: inka raledu\n2 person: food cold ga vachindi\n3 person: payment failed kani\n4 person: order\n5 ready డెలివరీ ఆలస్యం అయింది\n6 ready డబ్బు వెనక్కి ఇవ్వండి\n7 ready డబ్బు కట్ అయింది రీఫండ్ కావాలి\n8 ready చీర రంగు బాలేదు\n9 skip\nready 4 of 8",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,refund inka raledu,refund,train\n2,tenglish,food cold ga vachindi,quality,train\n3,tenglish,payment failed kani money cut,refund,train\n4,tenglish,naa order ekkada undi,delivery,train\n5,tenglish,delivery late ayindi,delivery,train\n6,te,డబ్బు వెనక్కి ఇవ్వండి,refund,train\n7,tenglish,money cut ayindi refund kavali,refund,train\n8,te,చీర రంగు బాలేదు,quality,train\n9,en,delivery is late again,delivery,train\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "English rows are skipped, Telugu rows are ready as they are, Tenglish rows are changed only when every word is in the list: 1 ready ఆర్డర్ ఇంకా రాలేదు; 2 ready నా ఆర్డర్ ఇంకా రాలేదు; 3 skip; 4 ready పార్సెల్ ఎప్పుడు వస్తుంది; ... ready 7 of 7."
+    },
+    {
+     "test": 1,
+     "why": "English rows are skipped, Telugu rows are ready as they are, Tenglish rows are changed only when every word is in the list: 1 ready నా ఆర్డర్ ఎక్కడ ఉంది; 2 ready ఫుడ్ చల్ల గా వచ్చింది; 3 person: boy; 4 ready డబ్బు కట్ అయింది రీఫండ్ కావాలి; ... ready 5 of 6."
+    },
+    {
+     "test": 2,
+     "why": "English rows are skipped, Telugu rows are ready as they are, Tenglish rows are changed only when every word is in the list: 1 person: mixer cheyatledu; 2 person: inka raledu; 3 skip; 4 ready డెలివరీ ఆలస్యం అయింది; ... ready 2 of 6."
+    }
+   ],
+   "hints": {
+    "idea": "The lesson's common mistake, fixed for a whole file: Tenglish goes to Telugu letters before the translator, and half-changed text goes to a person.",
+    "approach": "Read the list into a dict; branch on the lang column.",
+    "outline": "to_te dict; rows with csv.DictReader; for each row: en skip, te ready, tenglish: unknown words? person : ready with the Telugu words; print ready r of t."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the word list into a dict and the CSV with csv.DictReader.",
+     "en rows: print skip and go on.",
+     "te rows: ready, with the text.",
+     "tenglish rows: list the unknown words; if none print ready with the Telugu words, else person: and the words.",
+     "Print ready r of t."
+    ],
+    "why": "Half-changed text (some words Telugu, some English letters) confuses a translator as much as Tenglish does, so it goes to a person with the exact words to add to the list. Next week the list is longer and more rows are ready. Time O(total words)."
+   },
+   "solution": {
+    "python": "import csv\n\nn = int(input())\nto_te = dict(input().split() for _ in range(n))\nrows = list(csv.DictReader(open(\"messages.csv\", encoding=\"utf-8\")))\n\nready = total = 0\nfor r in rows:\n    if r[\"lang\"] == \"en\":\n        print(r[\"msg_id\"], \"skip\")\n        continue\n    total += 1\n    if r[\"lang\"] == \"te\":\n        ready += 1\n        print(r[\"msg_id\"], \"ready\", r[\"text\"])\n        continue\n    words = r[\"text\"].lower().split()\n    unknown = [w for w in words if w not in to_te]\n    if unknown:\n        print(r[\"msg_id\"], \"person:\", \" \".join(unknown))\n    else:\n        ready += 1\n        print(r[\"msg_id\"], \"ready\", \" \".join(to_te[w] for w in words))\nprint(\"ready\", ready, \"of\", total)\n"
+   },
+   "starter": {
+    "python": "import csv\n\nn = int(input())\nto_te = dict(input().split() for _ in range(n))\nrows = list(csv.DictReader(open(\"messages.csv\", encoding=\"utf-8\")))\n\nfor r in rows:\n    # en: skip; te: ready; tenglish: change to Telugu letters if every word is known\n    print(r[\"msg_id\"], \"skip\")\n"
+   },
+   "mistake": {
+    "text": "Counting the en rows in the total.",
+    "why": "English rows are not sent to the Telugu to English translator at all; the total is the rows that need it, te and tenglish."
+   }
+  },
+  {
+   "id": "nl-7-2-q11",
+   "display": "Assignment 7.2",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "A translation memory",
+   "prompt": "Teams that translate every day keep a translation memory: old English sentences with their checked Telugu. The first line is n, then n lines, each an English sentence and its Telugu separated by \" | \". Then m, then m new English sentences.\nFor each new sentence, in order: if its word list (course word rule) equals the word list of an old English sentence, print reuse: and that Telugu (the first such one). Else find the old sentence with the highest Jaccard score on word sets (the first one on a tie); if the score is at least 0.6, print close <score with exactly 2 decimals> | <its Telugu> | a person edits it; else print new: send to the translator. Last print three lines: reuse <a>, close <b>, new <c>, like reuse 1.\nWords are found with the course word rule re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower()).",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "8\nwhere is my order | నా ఆర్డర్ ఎక్కడ ఉంది\nmy refund has not come | నా రీఫండ్ ఇంకా రాలేదు\nthe exam is on monday | పరీక్ష సోమవారం ఉంది\nthe bus is late today | ఈ రోజు బస్సు ఆలస్యం\nhostel fee is paid at the office | హాస్టల్ ఫీజు office లో కట్టాలి\nthe library opens at 8 am | library ఉదయం 8 కి తెరుస్తారు\nyour parcel is on the way | మీ పార్సెల్ దారిలో ఉంది\nthe shop is closed on sunday | ఆదివారం దుకాణం మూసి ఉంటుంది\n6\nWhere is my order?\nwhere is my parcel\nThe exam is on Tuesday.\nmy refund has not come yet\nIs the canteen open?\nthe bus is late today\n",
+     "out": "reuse: నా ఆర్డర్ ఎక్కడ ఉంది\nclose 0.60 | నా ఆర్డర్ ఎక్కడ ఉంది | a person edits it\nclose 0.67 | పరీక్ష సోమవారం ఉంది | a person edits it\nclose 0.83 | నా రీఫండ్ ఇంకా రాలేదు | a person edits it\nnew: send to the translator\nreuse: ఈ రోజు బస్సు ఆలస్యం\nreuse 2\nclose 3\nnew 1"
+    },
+    {
+     "in": "6\nwhere is my order | నా ఆర్డర్ ఎక్కడ ఉంది\nmy refund has not come | నా రీఫండ్ ఇంకా రాలేదు\nthe bus is late today | ఈ రోజు బస్సు ఆలస్యం\nhostel fee is paid at the office | హాస్టల్ ఫీజు office లో కట్టాలి\nthe library opens at 8 am | library ఉదయం 8 కి తెరుస్తారు\nthe shop is closed on sunday | ఆదివారం దుకాణం మూసి ఉంటుంది\n6\nHostel fee is paid at the office.\nbus pass forms\nyour order is on the way\nThe exam is on Tuesday.\nwhere is my parcel\nmy refund has not come yet\n",
+     "out": "reuse: హాస్టల్ ఫీజు office లో కట్టాలి\nnew: send to the translator\nnew: send to the translator\nnew: send to the translator\nclose 0.60 | నా ఆర్డర్ ఎక్కడ ఉంది | a person edits it\nclose 0.83 | నా రీఫండ్ ఇంకా రాలేదు | a person edits it\nreuse 1\nclose 2\nnew 3"
+    },
+    {
+     "in": "6\nwhere is my order | నా ఆర్డర్ ఎక్కడ ఉంది\nmy refund has not come | నా రీఫండ్ ఇంకా రాలేదు\nthe exam is on monday | పరీక్ష సోమవారం ఉంది\nthe bus is late today | ఈ రోజు బస్సు ఆలస్యం\nhostel fee is paid at the office | హాస్టల్ ఫీజు office లో కట్టాలి\nyour parcel is on the way | మీ పార్సెల్ దారిలో ఉంది\n6\nThe library opens at 9 am.\nyour order is on the way\nThe exam is on Tuesday.\nWhere is my order?\nwhere is my parcel\nwhen does the library open\n",
+     "out": "new: send to the translator\nclose 0.71 | మీ పార్సెల్ దారిలో ఉంది | a person edits it\nclose 0.67 | పరీక్ష సోమవారం ఉంది | a person edits it\nreuse: నా ఆర్డర్ ఎక్కడ ఉంది\nclose 0.60 | నా ఆర్డర్ ఎక్కడ ఉంది | a person edits it\nnew: send to the translator\nreuse 1\nclose 3\nnew 2"
+    },
+    {
+     "in": "5\nwhere is my order | నా ఆర్డర్ ఎక్కడ ఉంది\nmy refund has not come | నా రీఫండ్ ఇంకా రాలేదు\nthe bus is late today | ఈ రోజు బస్సు ఆలస్యం\nhostel fee is paid at the office | హాస్టల్ ఫీజు office లో కట్టాలి\nthe shop is closed on sunday | ఆదివారం దుకాణం మూసి ఉంటుంది\n5\nHostel fee is paid at the office.\nyour order is on the way\nmy refund has not come yet\nwhen does the library open\nbus pass forms\n",
+     "out": "reuse: హాస్టల్ ఫీజు office లో కట్టాలి\nnew: send to the translator\nclose 0.83 | నా రీఫండ్ ఇంకా రాలేదు | a person edits it\nnew: send to the translator\nnew: send to the translator\nreuse 1\nclose 1\nnew 3"
+    },
+    {
+     "in": "7\nwhere is my order | నా ఆర్డర్ ఎక్కడ ఉంది\nmy refund has not come | నా రీఫండ్ ఇంకా రాలేదు\nthe exam is on monday | పరీక్ష సోమవారం ఉంది\nthe bus is late today | ఈ రోజు బస్సు ఆలస్యం\nhostel fee is paid at the office | హాస్టల్ ఫీజు office లో కట్టాలి\nthe library opens at 8 am | library ఉదయం 8 కి తెరుస్తారు\nyour parcel is on the way | మీ పార్సెల్ దారిలో ఉంది\n5\nwhen does the library open\nwhere is my parcel\nIs the canteen open?\nthe bus is late today\nmy refund has not come yet\n",
+     "out": "new: send to the translator\nclose 0.60 | నా ఆర్డర్ ఎక్కడ ఉంది | a person edits it\nnew: send to the translator\nreuse: ఈ రోజు బస్సు ఆలస్యం\nclose 0.83 | నా రీఫండ్ ఇంకా రాలేదు | a person edits it\nreuse 1\nclose 2\nnew 2"
+    },
+    {
+     "in": "7\nwhere is my order | నా ఆర్డర్ ఎక్కడ ఉంది\nmy refund has not come | నా రీఫండ్ ఇంకా రాలేదు\nthe bus is late today | ఈ రోజు బస్సు ఆలస్యం\nhostel fee is paid at the office | హాస్టల్ ఫీజు office లో కట్టాలి\nthe library opens at 8 am | library ఉదయం 8 కి తెరుస్తారు\nyour parcel is on the way | మీ పార్సెల్ దారిలో ఉంది\nthe shop is closed on sunday | ఆదివారం దుకాణం మూసి ఉంటుంది\n5\nthe shop is open on sunday\nwhere is my parcel\nWhere is my order?\nyour order is on the way\nmy refund has not come yet\n",
+     "out": "close 0.71 | ఆదివారం దుకాణం మూసి ఉంటుంది | a person edits it\nclose 0.60 | నా ఆర్డర్ ఎక్కడ ఉంది | a person edits it\nreuse: నా ఆర్డర్ ఎక్కడ ఉంది\nclose 0.71 | మీ పార్సెల్ దారిలో ఉంది | a person edits it\nclose 0.83 | నా రీఫండ్ ఇంకా రాలేదు | a person edits it\nreuse 1\nclose 4\nnew 0"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "reuse: నా ఆర్డర్ ఎక్కడ ఉంది; close 0.60 | నా ఆర్డర్ ఎక్కడ ఉంది | a person edits it; close 0.67 | పరీక్ష సోమవారం ఉంది | a person edits it; close 0.83 | నా రీఫండ్ ఇంకా రాలేదు | a person edits it; new: send to the translator; reuse: ఈ రోజు బస్సు ఆలస్యం; reuse 2; close 3; new 1. Same words (capitals..."
+    },
+    {
+     "test": 1,
+     "why": "reuse: హాస్టల్ ఫీజు office లో కట్టాలి; new: send to the translator; new: send to the translator; new: send to the translator; close 0.60 | నా ఆర్డర్ ఎక్కడ ఉంది | a person edits it; close 0.83 | నా రీఫండ్ ఇంకా రాలేదు | a person edits it; reuse 1; close 2; new 3. Same words (capitals and punctuati..."
+    },
+    {
+     "test": 2,
+     "why": "new: send to the translator; close 0.71 | మీ పార్సెల్ దారిలో ఉంది | a person edits it; close 0.67 | పరీక్ష సోమవారం ఉంది | a person edits it; reuse: నా ఆర్డర్ ఎక్కడ ఉంది; close 0.60 | నా ఆర్డర్ ఎక్కడ ఉంది | a person edits it; new: send to the translator; reuse 1; close 3; new 2. Same words (capit..."
+    }
+   ],
+   "hints": {
+    "idea": "Checked translations are precious: reuse them exactly, start from a close one, and send only the truly new sentences to a model or a translator.",
+    "approach": "Compare word lists for an exact match (capitals and punctuation do not matter), then Jaccard from 2.4 for the nearest old sentence.",
+    "outline": "memory pairs; for each new sentence: exact? reuse : best Jaccard with score > best (keeps the first on a tie); close or new; print totals."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the memory as [english, telugu] pairs and m.",
+     "For each new sentence make its word list.",
+     "An old sentence with the same word list: print reuse: and its Telugu.",
+     "Else find the best Jaccard (only a higher score replaces the best, so the first wins a tie).",
+     "Print close with the score and Telugu if it is at least 0.6, else new; at the end the three totals."
+    ],
+    "why": "Every checked sentence reused is one a person never has to read again, and it never breaks a proverb or a number. A close match (The library opens at 9 am.) still needs a person: one changed word can be the time or the day. Time O(m x n x words)."
+   },
+   "solution": {
+    "python": "import re\n\ndef words(s):\n    return re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", s.lower())\n\nn = int(input())\nmemory = [input().split(\" | \") for _ in range(n)]\nm = int(input())\n\ncounts = {\"reuse\": 0, \"close\": 0, \"new\": 0}\nfor _ in range(m):\n    ws = words(input())\n    exact = [te for en, te in memory if words(en) == ws]\n    if exact:\n        counts[\"reuse\"] += 1\n        print(\"reuse:\", exact[0])\n        continue\n    best, best_te = -1, \"\"\n    for en, te in memory:\n        a, b = set(words(en)), set(ws)\n        score = len(a & b) / len(a | b)\n        if score > best:\n            best, best_te = score, te\n    if best >= 0.6:\n        counts[\"close\"] += 1\n        print(f\"close {best:.2f} |\", best_te, \"| a person edits it\")\n    else:\n        counts[\"new\"] += 1\n        print(\"new: send to the translator\")\nfor k, v in counts.items():\n    print(k, v)\n"
+   },
+   "starter": {
+    "python": "import re\n\nn = int(input())\nmemory = [input().split(\" | \") for _ in range(n)]\nm = int(input())\nfor _ in range(m):\n    sentence = input()\n    # same words as an old one: reuse; best Jaccard at least 0.6: close; else new\n    print(\"new: send to the translator\")\n"
+   },
+   "mistake": {
+    "text": "Reusing the close match without a person.",
+    "why": "Close is not the same: the exam is on Tuesday scores high against Monday but the day is wrong. Only an exact match is reused as it is."
+   }
+  }
+ ]
+}

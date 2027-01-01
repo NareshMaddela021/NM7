@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 import COURSE from '../../content/courses/nl/course.json';
 import ORDER from '../../content/nlcourse/order.json';
 import DATASETS from '../../content/nlcourse/datasets.json';
-import { DATASET_COLUMNS, courseFileProblems, extrasProblems, nlProblems, stepCodeProblems, stepsProblems, wordsProblems } from './check';
+import { DATASET_COLUMNS, NO_LINKS, courseFileProblems, extrasProblems, nlProblems, stepCodeProblems, stepsProblems, wordsProblems } from './check';
 import { fillSteps } from '../../../scripts/nl-steps.mjs';
 import { CHAPTERS, courseTotals, lessonEntry, lessonName, lessonsInOrder } from './order';
 
@@ -72,14 +72,16 @@ describe('the course shape', () => {
     expect(COURSE.title).toBe('NLP, step by step');
   });
 
-  it('every file belongs to a lesson in order.json; Chapters 1 to 6 (with the sample 2.2) are finished', () => {
+  it('every file belongs to a lesson in order.json, and all 27 lessons are finished, each with its three files', () => {
     for (const id of [...Object.keys(COURSE_FILES), ...Object.keys(STEPS), ...Object.keys(EXTRAS)]) expect(lessonEntry(id), id).not.toBeNull();
-    const done = CHAPTERS.filter((c) => c.n <= 6).flatMap((c) => c.lessons.map((l) => l.id));
-    expect([...FINISHED].sort()).toEqual([...done].sort());
+    const all = CHAPTERS.flatMap((c) => c.lessons.map((l) => l.id));
+    expect(all.length).toBe(27);
+    expect([...FINISHED].sort()).toEqual([...all].sort());
+    for (const id of all) expect([!!STEPS[id], !!EXTRAS[id]], id).toEqual([true, true]);
   });
 
-  it('a chapter lists its quiz only once its file is written (Chapters 1 to 6)', () => {
-    expect(COURSE.chapters.filter((c) => c.quiz).map((c) => [c.id, c.quiz])).toEqual([1, 2, 3, 4, 5, 6].map((n) => [`nl-ch${n}`, `nl-q${n}`]));
+  it('every chapter has its quiz', () => {
+    expect(COURSE.chapters.map((c) => c.quiz)).toEqual(CHAPTERS.map((c, k) => `nl-q${k + 1}`));
   });
 
   it('Start here has its three pages, with the same titles as order.json', () => {
@@ -104,7 +106,7 @@ describe('the nine course datasets', () => {
       expect(d.sample.length, d.id).toBeLessThan(8000); // small enough to show and to run in the browser
       if (d.target) expect(d.columns.map((c) => c.name), d.id).toContain(d.target);
     }
-    expect(JSON.stringify(DATASETS)).not.toMatch(/https?:|www\.|\.com\b/i);
+    expect(JSON.stringify(DATASETS)).not.toMatch(NO_LINKS); // B.Com (a degree, in the 9.2 resumes) is not a link
     expect(JSON.stringify(DATASETS)).not.toMatch(/\p{Extended_Pictographic}/u);
   });
   it('the 9.1 messages: 30 train (10 per team) and 12 test (4 per team), Telugu, English and Tenglish', () => {
@@ -123,6 +125,10 @@ describe('the nine course datasets', () => {
   it('resumes carry no religion or caste, and the rule says name, age and gender are dropped before scoring', () => {
     expect(JSON.stringify(DATASETS.datasets.find((d) => d.id === 'resumes').columns)).not.toMatch(/religion|caste/i);
     expect(JSON.stringify(DATASETS.datasets.find((d) => d.id === 'resumes'))).toContain('removed before scoring');
+    // the 9.2 video's four resumes, exactly the texts that gave its TF-IDF scores 0.27, 0.06, 0.00 and 0.69
+    expect(sample('resumes')).toContain('1,Asha,22,female,B.Com graduate. Built sales dashboards in Power BI and Excel. Knows SQL queries.');
+    expect(sample('resumes')).toContain('4,Kiran,22,male,Python Python SQL SQL Excel Excel Power BI data analyst data analyst');
+    expect(sample('jobs')).toContain('1,Data analyst fresher,"Data analyst fresher. Skills: Python, SQL, Excel, Power BI. Clean data and build dashboards."');
     expect(WRITING).toContain('The tool only sorts the pile');
   });
 });

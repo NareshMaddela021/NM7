@@ -1,0 +1,563 @@
+{
+ "id": "nl-8-2",
+ "course": "nl",
+ "chapter": 8,
+ "n": 2,
+ "title": "Text to speech",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student explains text to speech (text, clean text, model, a 16,000-a-second waveform), reads MMS code, and cleans text so nothing is skipped: English words and numbers into Telugu words, then a check.",
+ "words": [
+  {
+   "te": "రాత నుంచి మాట",
+   "en": "text to speech (TTS)",
+   "meaning": "Turning written words into a voice."
+  },
+  {
+   "te": "శబ్ద తరంగం",
+   "en": "waveform",
+   "meaning": "The sound as a list of numbers between -1 and 1; the video's model gives 16,000 of them for every second."
+  },
+  {
+   "te": "రాతను శుభ్రం చేయడం",
+   "en": "text cleaning",
+   "meaning": "Rewriting text so a voice can read all of it: English words in Telugu letters, numbers and times in words."
+  },
+  {
+   "te": "నిశ్శబ్ద దాటవేత",
+   "en": "silent skip",
+   "meaning": "A word the model leaves out without any error, like order in English letters or 1250 in digits."
+  },
+  {
+   "te": "రాతపూర్వక అనుమతి",
+   "en": "written permission",
+   "meaning": "A signed yes from a person before their voice is copied or used."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "One voice, a thousand people",
+   "text": "చదవడం రాని వాళ్ళకి కూడా మన app పనికి రావాలి, అంటే అది మాట్లాడాలి. రాసిన మాటని గొంతుగా మార్చడమే రాత నుంచి మాట (text to speech, TTS). Railway station లో \"platform మారింది\" అని ఒక్క గొంతు చెబితే వెయ్యి మందికి తెలుస్తుంది, ఎవరూ చదవక్కర్లేదు. ఎందుకు? చదవలేని వాళ్ళు, చూడలేని వాళ్ళు, బండి నడిపే వాళ్ళ కోసం. ఎక్కడ? Maps, stations, bank phone lines, audio పాఠాలు. Model ఇచ్చేది శబ్ద తరంగం (waveform): second కి 16,000 numbers, ప్రతిదీ -1 నుంచి 1 మధ్య. కోడ్ అర second \"బీప్\" తయారు చేస్తుంది: np.arange 8,000 సమయాలు, np.sin వాటి తరంగం. len / rate = seconds.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "rate = 16000                                # numbers a second, as the video's model",
+    "t = np.arange(rate // 2) / rate            # half a second of times",
+    "beep = 0.5 * np.sin(2 * np.pi * 440 * t)   # a 440 Hz beep (an example)",
+    "print(\"numbers:\", len(beep))",
+    "print(\"seconds:\", len(beep) / rate)",
+    "print(\"smallest and biggest:\", round(beep.min(), 2), round(beep.max(), 2))"
+   ],
+   "newLine": 3,
+   "answer": [
+    "numbers: 8000",
+    "seconds: 0.5",
+    "smallest and biggest: -0.5 0.5"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "rate = 16000                                # numbers a second, as the video's model",
+        "t = np.arange(rate // 2) / rate            # half a second of times",
+        "beep = 0.5 * np.sin(2 * np.pi * 440 * t)   # a 440 Hz beep (an example)",
+        "print(\"numbers:\", len(beep))",
+        "print(\"seconds:\", len(beep) / rate)",
+        "print(\"smallest and biggest:\", round(beep.min(), 2), round(beep.max(), 2))"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "numbers: 8000",
+        "seconds: 0.5",
+        "smallest and biggest: -0.5 0.5"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Example 1: the MMS voice, to read in Google Colab",
+   "text": "మొదటి example, code. ఎలా పనిచేస్తుంది? Text తీసుకో, చదవగలిగేలా శుభ్రం చేయి, model కి ఇవ్వు, శబ్ద తరంగం వస్తుంది. MMS అనేది వెయ్యికి పైగా భాషలు మాట్లాడే ఉచిత model; తెలుగుది \"facebook/mms-tts-tel\". AutoTokenizer text ని numbers గా మారుస్తుంది, VitsModel వాటి నుంచి waveform చేస్తుంది, wavfile.write దాన్ని 16,000 rate తో out.wav గా దాస్తుంది. ఆ code comments లో ఉంది: ఇది browser లో నడవదు, Google Colab లో try చేయండి. నడిచే భాగం: w లో 38,400 numbers ఉన్నాయనుకోండి (ఒక ఉదాహరణ). Seconds = 38,400 / 16,000 = 2.4. ప్రతి number ని 2 bytes గా దాస్తే, file కి సుమారు 76,800 bytes, పైన 44 bytes తల భాగం (header).",
+   "program": true,
+   "prompt": [
+    "# Hugging Face, to read (try it in Google Colab):",
+    "# from transformers import VitsModel, AutoTokenizer",
+    "# from scipy.io import wavfile",
+    "# n = \"facebook/mms-tts-tel\"",
+    "# t = AutoTokenizer.from_pretrained(n)",
+    "# m = VitsModel.from_pretrained(n)",
+    "# w = m(**t(s, return_tensors=\"pt\")).waveform    # the sound, 16,000 numbers a second",
+    "# wavfile.write(\"out.wav\", 16000, w[0].detach().numpy())",
+    "",
+    "numbers = 38400                 # an example length of w[0]",
+    "rate = 16000",
+    "print(\"seconds:\", numbers / rate)",
+    "print(\"bytes in a 16-bit wav file:\", numbers * 2 + 44)"
+   ],
+   "newLine": 9,
+   "answer": [
+    "seconds: 2.4",
+    "bytes in a 16-bit wav file: 76844"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# Hugging Face, to read (try it in Google Colab):",
+        "# from transformers import VitsModel, AutoTokenizer",
+        "# from scipy.io import wavfile",
+        "# n = \"facebook/mms-tts-tel\"",
+        "# t = AutoTokenizer.from_pretrained(n)",
+        "# m = VitsModel.from_pretrained(n)",
+        "# w = m(**t(s, return_tensors=\"pt\")).waveform    # the sound, 16,000 numbers a second",
+        "# wavfile.write(\"out.wav\", 16000, w[0].detach().numpy())",
+        "",
+        "numbers = 38400                 # an example length of w[0]",
+        "rate = 16000",
+        "print(\"seconds:\", numbers / rate)",
+        "print(\"bytes in a 16-bit wav file:\", numbers * 2 + 44)"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "seconds: 2.4",
+        "bytes in a 16-bit wav file: 76844"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Examples 2 and 3: the silent skips",
+   "text": "రెండో example, నిజంగా దొరికిన తప్పు. వీడియోలో నిజంగా నడిపినప్పుడు: \"మీ order రేపు వస్తుంది\" ఇస్తే model order అనే పదాన్ని మింగేసింది, error కూడా ఇవ్వలేదు. ఆర్డర్ అని తెలుగు అక్షరాల్లో రాస్తే పూర్తిగా చదివింది. మూడో example ఇంకా ప్రమాదం: \"బిల్లు 1250 రూపాయలు\" లో అంకెల number నే వదిలేసి \"బిల్లు రూపాయలు\" అని చదివింది; మాటల్లో \"వెయ్యి రెండు వందల యాభై\" రాస్తే సరిగ్గా చదివింది. కోడ్ re.findall(r\"[A-Za-z0-9]+\", text) తో ప్రతి text లో English అక్షరాలు, అంకెలు వెతుకుతుంది: అవే model దాటేసేవి. తెలుగు అక్షరాలు ఈ range లో లేవు, కాబట్టి ఎప్పుడూ దొరకవు.",
+   "program": true,
+   "prompt": [
+    "import re",
+    "",
+    "texts = [\"మీ order రేపు వస్తుంది\",",
+    "         \"మీ ఆర్డర్ రేపు వస్తుంది\",",
+    "         \"బిల్లు 1250 రూపాయలు\",",
+    "         \"బిల్లు వెయ్యి రెండు వందల యాభై రూపాయలు\"]",
+    "for t in texts:",
+    "    bad = re.findall(r\"[A-Za-z0-9]+\", t)   # what the voice would skip",
+    "    print(t, \"| skipped:\", bad if bad else \"nothing\")"
+   ],
+   "newLine": 7,
+   "answer": [
+    "మీ order రేపు వస్తుంది | skipped: ['order']",
+    "మీ ఆర్డర్ రేపు వస్తుంది | skipped: nothing",
+    "బిల్లు 1250 రూపాయలు | skipped: ['1250']",
+    "బిల్లు వెయ్యి రెండు వందల యాభై రూపాయలు | skipped: nothing"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import re",
+        "",
+        "texts = [\"మీ order రేపు వస్తుంది\",",
+        "         \"మీ ఆర్డర్ రేపు వస్తుంది\",",
+        "         \"బిల్లు 1250 రూపాయలు\",",
+        "         \"బిల్లు వెయ్యి రెండు వందల యాభై రూపాయలు\"]",
+        "for t in texts:",
+        "    bad = re.findall(r\"[A-Za-z0-9]+\", t)   # what the voice would skip",
+        "    print(t, \"| skipped:\", bad if bad else \"nothing\")"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "మీ order రేపు వస్తుంది | skipped: ['order']",
+        "మీ ఆర్డర్ రేపు వస్తుంది | skipped: nothing",
+        "బిల్లు 1250 రూపాయలు | skipped: ['1250']",
+        "బిల్లు వెయ్యి రెండు వందల యాభై రూపాయలు | skipped: nothing"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "The fix: clean, then check",
+   "text": "మందు ఇది: English పదాల్ని తెలుగు అక్షరాల్లోకి, numbers ని మాటల్లోకి మార్చు, చివర్లో ఇంకా ఏమైనా మిగిలాయా అని చూడు. MY_LIST ఒక చిన్న పదాల జాబితా (dict). ONES, TENS తెలుగు number పదాలు; small() 1 నుంచి 99, telugu() 9,999 వరకు: divmod వేలు, వందలు విడదీస్తుంది. తర్వాత ఏదైనా వస్తే వేల, వందల; ఏమీ రాకపోతే వేలు, వందలు. ready() లో str.replace జాబితా పదాలను మారుస్తుంది, re.sub ప్రతి number ని telugu() మాటలతో మారుస్తుంది. చివరి check మళ్ళీ re.findall: మొదటి వాక్యం పూర్తిగా సిద్ధం; రెండో దాంట్లో 3 మూడు అయింది, కానీ refund మన జాబితాలో లేదు, కాబట్టి హెచ్చరిక. నియమం: మాట్లాడించే ముందు, చదవగలిగేలా రాయండి.",
+   "program": true,
+   "prompt": [
+    "import re",
+    "",
+    "MY_LIST = {\"order\": \"ఆర్డర్\", \"bill\": \"బిల్లు\"}",
+    "ONES = [\"\", \"ఒకటి\", \"రెండు\", \"మూడు\", \"నాలుగు\", \"ఐదు\", \"ఆరు\", \"ఏడు\", \"ఎనిమిది\", \"తొమ్మిది\", \"పది\",",
+    "        \"పదకొండు\", \"పన్నెండు\", \"పదమూడు\", \"పద్నాలుగు\", \"పదిహేను\", \"పదహారు\", \"పదిహేడు\", \"పద్దెనిమిది\", \"పంతొమ్మిది\"]",
+    "TENS = [\"\", \"\", \"ఇరవై\", \"ముప్పై\", \"నలభై\", \"యాభై\", \"అరవై\", \"డెబ్బై\", \"ఎనభై\", \"తొంభై\"]",
+    "",
+    "def small(n):                       # 1 to 99",
+    "    return ONES[n] if n < 20 else (TENS[n // 10] + \" \" + ONES[n % 10]).strip()",
+    "",
+    "def telugu(n):                      # 1 to 9999",
+    "    words = []",
+    "    th, n = divmod(n, 1000)",
+    "    if th:",
+    "        words.append(\"వెయ్యి\" if th == 1 else small(th) + (\" వేల\" if n else \" వేలు\"))",
+    "    h, n = divmod(n, 100)",
+    "    if h:",
+    "        words.append((\"నూట\" if n else \"వంద\") if h == 1 else small(h) + (\" వందల\" if n else \" వందలు\"))",
+    "    if n:",
+    "        words.append(small(n))",
+    "    return \" \".join(words)",
+    "",
+    "def ready(t):",
+    "    for en, te in MY_LIST.items():",
+    "        t = t.replace(en, te)",
+    "    return re.sub(r\"\\d+\", lambda m: telugu(int(m.group())), t)",
+    "",
+    "for t in [\"మీ order బిల్లు 1250 రూపాయలు\", \"మీ refund 3 రోజుల్లో వస్తుంది\"]:",
+    "    out = ready(t)",
+    "    bad = re.findall(r\"[A-Za-z0-9]+\", out)",
+    "    print(out, \"| will be skipped:\" if bad else \"| ready\", *bad)"
+   ],
+   "newLine": 23,
+   "answer": [
+    "మీ ఆర్డర్ బిల్లు వెయ్యి రెండు వందల యాభై రూపాయలు | ready",
+    "మీ refund మూడు రోజుల్లో వస్తుంది | will be skipped: refund"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import re",
+        "",
+        "MY_LIST = {\"order\": \"ఆర్డర్\", \"bill\": \"బిల్లు\"}",
+        "ONES = [\"\", \"ఒకటి\", \"రెండు\", \"మూడు\", \"నాలుగు\", \"ఐదు\", \"ఆరు\", \"ఏడు\", \"ఎనిమిది\", \"తొమ్మిది\", \"పది\",",
+        "        \"పదకొండు\", \"పన్నెండు\", \"పదమూడు\", \"పద్నాలుగు\", \"పదిహేను\", \"పదహారు\", \"పదిహేడు\", \"పద్దెనిమిది\", \"పంతొమ్మిది\"]",
+        "TENS = [\"\", \"\", \"ఇరవై\", \"ముప్పై\", \"నలభై\", \"యాభై\", \"అరవై\", \"డెబ్బై\", \"ఎనభై\", \"తొంభై\"]",
+        "",
+        "def small(n):                       # 1 to 99",
+        "    return ONES[n] if n < 20 else (TENS[n // 10] + \" \" + ONES[n % 10]).strip()",
+        "",
+        "def telugu(n):                      # 1 to 9999",
+        "    words = []",
+        "    th, n = divmod(n, 1000)",
+        "    if th:",
+        "        words.append(\"వెయ్యి\" if th == 1 else small(th) + (\" వేల\" if n else \" వేలు\"))",
+        "    h, n = divmod(n, 100)",
+        "    if h:",
+        "        words.append((\"నూట\" if n else \"వంద\") if h == 1 else small(h) + (\" వందల\" if n else \" వందలు\"))",
+        "    if n:",
+        "        words.append(small(n))",
+        "    return \" \".join(words)",
+        "",
+        "def ready(t):",
+        "    for en, te in MY_LIST.items():",
+        "        t = t.replace(en, te)",
+        "    return re.sub(r\"\\d+\", lambda m: telugu(int(m.group())), t)",
+        "",
+        "for t in [\"మీ order బిల్లు 1250 రూపాయలు\", \"మీ refund 3 రోజుల్లో వస్తుంది\"]:",
+        "    out = ready(t)",
+        "    bad = re.findall(r\"[A-Za-z0-9]+\", out)",
+        "    print(out, \"| will be skipped:\" if bad else \"| ready\", *bad)"
+       ],
+       "cur": 23
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "మీ ఆర్డర్ బిల్లు వెయ్యి రెండు వందల యాభై రూపాయలు | ready",
+        "మీ refund మూడు రోజుల్లో వస్తుంది | will be skipped: refund"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Check: how should 5 pm be written?",
+   "text": "ఇప్పుడు మీరు ఊహించండి. Text: \"Dr. Rao, 5 pm\". TTS కి ఇచ్చే ముందు \"5 pm\" ని ఎలా రాయాలి? గుర్తుంచుకోండి: అంకెలు, English అక్షరాలు model దాటేస్తుంది. కోడ్ మొదట check చేస్తుంది: Dr, Rao, 5, pm నాలుగూ దాటేసేవే. తర్వాత ఒక్కొక్కటి తెలుగు మాటలతో మారుస్తుంది: Dr. డాక్టర్, Rao రావు, 5 pm సాయంత్రం ఐదు గంటలకి. మళ్ళీ check: ఏమీ మిగల్లేదు.",
+   "program": true,
+   "prompt": [
+    "import re",
+    "",
+    "text = \"Dr. Rao, 5 pm\"",
+    "print(\"before:\", re.findall(r\"[A-Za-z0-9]+\", text))",
+    "fixes = {\"Dr.\": \"డాక్టర్\", \"Rao\": \"రావు\", \"5 pm\": \"సాయంత్రం ఐదు గంటలకి\"}",
+    "for en, te in fixes.items():",
+    "    text = text.replace(en, te)",
+    "print(text)",
+    "print(\"after:\", re.findall(r\"[A-Za-z0-9]+\", text))"
+   ],
+   "newLine": 4,
+   "answer": [
+    "before: ['Dr', 'Rao', '5', 'pm']",
+    "డాక్టర్ రావు, సాయంత్రం ఐదు గంటలకి",
+    "after: []"
+   ],
+   "guess": {
+    "question": "Text: \"Dr. Rao, 5 pm\". How should you write \"5 pm\" before giving it to a Telugu TTS model?",
+    "options": [
+     "5 pm, as it is",
+     "సాయంత్రం ఐదు గంటలకి",
+     "5 PM in capitals",
+     "ఐదు pm"
+    ],
+    "answer": 1,
+    "explain": "In words, with the part of the day: సాయంత్రం ఐదు గంటలకి. The digit 5 and the letters pm would be skipped silently, and ఐదు pm still leaves pm to skip."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import re",
+        "",
+        "text = \"Dr. Rao, 5 pm\"",
+        "print(\"before:\", re.findall(r\"[A-Za-z0-9]+\", text))",
+        "fixes = {\"Dr.\": \"డాక్టర్\", \"Rao\": \"రావు\", \"5 pm\": \"సాయంత్రం ఐదు గంటలకి\"}",
+        "for en, te in fixes.items():",
+        "    text = text.replace(en, te)",
+        "print(text)",
+        "print(\"after:\", re.findall(r\"[A-Za-z0-9]+\", text))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import re",
+        "",
+        "text = \"Dr. Rao, 5 pm\"",
+        "print(\"before:\", re.findall(r\"[A-Za-z0-9]+\", text))",
+        "fixes = {\"Dr.\": \"డాక్టర్\", \"Rao\": \"రావు\", \"5 pm\": \"సాయంత్రం ఐదు గంటలకి\"}",
+        "for en, te in fixes.items():",
+        "    text = text.replace(en, te)",
+        "print(text)",
+        "print(\"after:\", re.findall(r\"[A-Za-z0-9]+\", text))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "before: ['Dr', 'Rao', '5', 'pm']",
+        "డాక్టర్ రావు, సాయంత్రం ఐదు గంటలకి",
+        "after: []"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: copying a voice without permission",
+   "text": "ఒక common mistake, పెద్ద తప్పు: అనుమతి లేకుండా ఎవరి గొంతునైనా copy చేయడం. కొన్ని seconds recording తో ఒకరి గొంతుని model నేర్చుకోగలదు; దీంతో బంధువుల గొంతుతో phone చేసి డబ్బు అడిగి జనాన్ని మోసం చేస్తున్నారు. నియమం: రాతపూర్వక అనుమతి (written permission) తప్పనిసరి, లేకపోతే ఆ గొంతు వాడకూడదు. కోడ్ లో ప్రతి గొంతుకి అనుమతి ఉందా అని చూస్తుంది: \"written\" ఉంటేనే వాడు. మాటల్లో \"ok\" అన్నా సరిపోదు. Model సొంత సాదా గొంతు ఎప్పుడూ సురక్షితం.",
+   "program": true,
+   "prompt": [
+    "voices = {\"model's own voice\": \"built in\",",
+    "          \"Asha (our announcer)\": \"written\",",
+    "          \"Ravi (a film star)\": None,",
+    "          \"Meena (said ok on the phone)\": \"spoken\"}",
+    "",
+    "for who, permission in voices.items():",
+    "    if permission in (\"built in\", \"written\"):",
+    "        print(who, \"| ok to use\")",
+    "    else:",
+    "        print(who, \"| do not copy: no written permission\")"
+   ],
+   "newLine": 6,
+   "answer": [
+    "model's own voice | ok to use",
+    "Asha (our announcer) | ok to use",
+    "Ravi (a film star) | do not copy: no written permission",
+    "Meena (said ok on the phone) | do not copy: no written permission"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "voices = {\"model's own voice\": \"built in\",",
+        "          \"Asha (our announcer)\": \"written\",",
+        "          \"Ravi (a film star)\": None,",
+        "          \"Meena (said ok on the phone)\": \"spoken\"}",
+        "",
+        "for who, permission in voices.items():",
+        "    if permission in (\"built in\", \"written\"):",
+        "        print(who, \"| ok to use\")",
+        "    else:",
+        "        print(who, \"| do not copy: no written permission\")"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "model's own voice | ok to use",
+        "Asha (our announcer) | ok to use",
+        "Ravi (a film star) | do not copy: no written permission",
+        "Meena (said ok on the phone) | do not copy: no written permission"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "TTS, waveform, text cleaning",
+   "text": "ఈ lesson లో పేర్లు: TTS, waveform, text cleaning. మూడు దారులు: ఉచిత model, గొంతు సాదాగా ఉంటుంది; డబ్బు ఇచ్చే service, సహజంగా ఉంటుంది, అక్షరానికి ఇంత అని ఖర్చు; మనిషితో record, భావం అన్నిటికంటే మేలు, గంటకి ఇంత. మీ పనిని బట్టి ఎంచుకోండి. ఇంకో చిట్కా, చెవి కోసం రాయండి: చిన్న వాక్యాలు, ఒక్కో వాక్యంలో ఒకే విషయం. Comma అంటే చిన్న ఊపిరి, full stop అంటే కొంచెం ఎక్కువ విరామం. కోడ్ ఒక announcement ని \". \" దగ్గర కోసి ప్రతి వాక్యంలో పదాలు లెక్కపెడుతుంది; పది కంటే ఎక్కువ ఉంటే విరగ్గొట్టమని చెబుతుంది (ఈ 10 ఒక ఉదాహరణ గీత).",
+   "program": true,
+   "prompt": [
+    "choices = [(\"free model\", \"free\", \"plain voice\"),",
+    "           (\"paid service\", \"per letter\", \"natural voice\"),",
+    "           (\"recorded person\", \"per hour\", \"best feeling\")]",
+    "for name, cost, sound in choices:",
+    "    print(f\"{name:15} {cost:10} {sound}\")",
+    "",
+    "text = (\"రైలు ఆలస్యంగా వస్తుంది. రైలు మూడో ప్లాట్‌ఫారానికి మారింది, ప్రయాణికులు గమనించండి. \"",
+    "        \"హైదరాబాద్ నుంచి విజయవాడ వెళ్ళే రైలు ఈ రోజు సాయంత్రం ఐదు గంటలకి కాకుండా ఆరు గంటలకి బయలుదేరుతుంది\")",
+    "for s in text.split(\". \"):",
+    "    n = len(s.split())",
+    "    print(n, \"words\", \"| too long, break it\" if n > 10 else \"| ok\")"
+   ],
+   "newLine": 9,
+   "answer": [
+    "free model      free       plain voice",
+    "paid service    per letter natural voice",
+    "recorded person per hour   best feeling",
+    "3 words | ok",
+    "6 words | ok",
+    "14 words | too long, break it"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "choices = [(\"free model\", \"free\", \"plain voice\"),",
+        "           (\"paid service\", \"per letter\", \"natural voice\"),",
+        "           (\"recorded person\", \"per hour\", \"best feeling\")]",
+        "for name, cost, sound in choices:",
+        "    print(f\"{name:15} {cost:10} {sound}\")",
+        "",
+        "text = (\"రైలు ఆలస్యంగా వస్తుంది. రైలు మూడో ప్లాట్‌ఫారానికి మారింది, ప్రయాణికులు గమనించండి. \"",
+        "        \"హైదరాబాద్ నుంచి విజయవాడ వెళ్ళే రైలు ఈ రోజు సాయంత్రం ఐదు గంటలకి కాకుండా ఆరు గంటలకి బయలుదేరుతుంది\")",
+        "for s in text.split(\". \"):",
+        "    n = len(s.split())",
+        "    print(n, \"words\", \"| too long, break it\" if n > 10 else \"| ok\")"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "free model      free       plain voice",
+        "paid service    per letter natural voice",
+        "recorded person per hour   best feeling",
+        "3 words | ok",
+        "6 words | ok",
+        "14 words | too long, break it"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Text to speech (TTS): text, clean text, a model, a sound wave; the video's MMS model gives 16,000 numbers for every second.",
+  "In the video the Telugu voice silently skipped the English word order and the digits 1250, with no error.",
+  "Written in Telugu letters (ఆర్డర్) and in words (వెయ్యి రెండు వందల యాభై), everything was read.",
+  "The fix: swap English words with a word list, turn numbers into Telugu words, then re.findall(r\"[A-Za-z0-9]+\", text) and warn about anything left.",
+  "Write for the ear: short sentences, one idea each; times in words (సాయంత్రం ఐదు గంటలకి).",
+  "Never copy a real person's voice without written permission."
+ ],
+ "recap": [
+  "TTS turns text into a waveform; the model cannot read what you did not write for it.",
+  "Clean, then check: English words and digits are skipped silently, so look for them before speaking.",
+  "Choose a free model, a paid service or a recorded person by the job, and get written permission for any real voice."
+ ]
+}

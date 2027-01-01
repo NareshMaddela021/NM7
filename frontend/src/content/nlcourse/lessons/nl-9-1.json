@@ -1,0 +1,923 @@
+{
+ "lesson": "nl-9-1",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Three trays, delivery, money and quality, plus a person for the doubtful ones: every complaint in Telugu, Tenglish or English goes to the right tray."
+  },
+  "example": "In the video, 30 made-up messages trained the sorter; on 12 fresh ones TF-IDF got 8 right and embeddings 11. The one mistake, taste asalu baledu, was only 0.47 sure, so the 0.5 line sends it to a person.",
+  "name": "Complaint sorter (project)",
+  "definition": "A classifier that reads each complaint, picks the team that should answer it, and sends the ones it is unsure about to a person.",
+  "usedIn": "Complaint desks of shopping and food apps, bank and electricity office messages, college help desks, anywhere the right team must answer in minutes, not days."
+ },
+ "questions": [
+  {
+   "id": "nl-9-1-q1",
+   "display": "9.1.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Right out of twelve",
+   "prompt": "The first line is n. Then n lines, one test message each: its true team, a space, the team the model gave.\nPrint correct <k> of <n> (k = lines where the two teams are the same), then accuracy <k / n with exactly 2 decimals>.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "12\nrefund refund\nquality quality\ndelivery delivery\nquality delivery\ndelivery delivery\nrefund refund\ndelivery delivery\nquality quality\nrefund refund\ndelivery delivery\nrefund refund\nquality quality\n",
+     "out": "correct 11 of 12\naccuracy 0.92"
+    },
+    {
+     "in": "3\nrefund delivery\nquality quality\ndelivery delivery\n",
+     "out": "correct 2 of 3\naccuracy 0.67"
+    },
+    {
+     "in": "7\ndelivery refund\nrefund delivery\nquality quality\ndelivery delivery\nquality refund\nrefund refund\nquality quality\n",
+     "out": "correct 4 of 7\naccuracy 0.57"
+    },
+    {
+     "in": "2\ndelivery delivery\nrefund refund\n",
+     "out": "correct 2 of 2\naccuracy 1.00"
+    },
+    {
+     "in": "6\nquality delivery\nquality refund\ndelivery delivery\nrefund quality\nrefund refund\ndelivery quality\n",
+     "out": "correct 2 of 6\naccuracy 0.33"
+    },
+    {
+     "in": "9\nrefund refund\nrefund refund\nquality quality\ndelivery quality\ndelivery delivery\nquality quality\nrefund refund\ndelivery delivery\nquality quality\n",
+     "out": "correct 8 of 9\naccuracy 0.89"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "correct 11 of 12, accuracy 0.92. 11 of 12 is the video's embeddings result; TF-IDF gave 8 of 12 (0.67)."
+    },
+    {
+     "test": 1,
+     "why": "correct 2 of 3, accuracy 0.67."
+    },
+    {
+     "test": 2,
+     "why": "correct 4 of 7, accuracy 0.57."
+    }
+   ],
+   "hints": {
+    "idea": "The project is judged on messages it never saw: how many of them got the right team?",
+    "approach": "truth == guess is True or False; adding Trues counts them.",
+    "outline": "loop n times; split the line; k += truth == guess; print both lines."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n.",
+     "For each line split it into the truth and the guess.",
+     "Add 1 when they are the same.",
+     "Print correct k of n and k / n with 2 decimals."
+    ],
+    "why": "In the video the sorter went from 8 of 12 (0.67) with TF-IDF to 11 of 12 (0.92) with embeddings. With only 12 messages one message moves the score by 0.08, which is why the video says 12 is too few to promise anything. Time O(n)."
+   },
+   "solution": {
+    "python": "n = int(input())\nk = 0\nfor _ in range(n):\n    truth, guess = input().split()\n    k += truth == guess\nprint(f\"correct {k} of {n}\")\nprint(f\"accuracy {k / n:.2f}\")\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nk = 0\nfor _ in range(n):\n    truth, guess = input().split()\n    # count the lines where the model was right\nprint(f\"correct {k} of {n}\")\nprint(f\"accuracy {k / n:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Reporting the score on the 30 training messages.",
+    "why": "A model can score 100 percent on what it learned (3.1). Only fresh messages show how it will do on tomorrow's complaints."
+   }
+  },
+  {
+   "id": "nl-9-1-q2",
+   "display": "9.1.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Is the training data balanced?",
+   "prompt": "messages.csv has the columns msg_id, lang, text, team and split (train or test). There is no input.\nCount the train rows of every team. Print one line per team, in alphabetical order: <team> <count>. Then print balanced if the biggest count is at most 2 times the smallest, else uneven.",
+   "files": {
+    "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,order inka raledu,delivery,train\n2,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n3,en,delivery is late again,delivery,train\n4,tenglish,parcel eppudu vastundi,delivery,train\n5,en,the rider did not come today,delivery,train\n6,te,డెలివరీ చాలా ఆలస్యం,delivery,train\n7,tenglish,delivery late ayindi,delivery,train\n8,en,my order is still not delivered,delivery,train\n9,tenglish,naa order ekkada undi,delivery,train\n10,te,పార్సెల్ ఎప్పుడు వస్తుంది,delivery,train\n11,te,డబ్బు వెనక్కి ఇవ్వండి,refund,train\n12,tenglish,refund inka raledu,refund,train\n13,en,payment cut but no order,refund,train\n14,tenglish,money cut ayindi refund kavali,refund,train\n15,en,please return my money,refund,train\n16,te,రీఫండ్ ఎప్పుడు వస్తుంది,refund,train\n17,tenglish,refund kavali,refund,train\n18,en,I was charged twice,refund,train\n19,te,డబ్బులు కట్ అయ్యాయి,refund,train\n20,tenglish,payment failed kani money cut,refund,train\n21,en,shirt size is wrong,quality,train\n22,te,చీర రంగు బాలేదు,quality,train\n23,tenglish,mixer pani cheyatledu,quality,train\n24,en,the phone screen cracked,quality,train\n25,tenglish,food cold ga vachindi,quality,train\n26,en,the cooker is broken,quality,train\n27,te,ఫోన్ బ్యాటరీ బాలేదు,quality,train\n28,tenglish,quality chala worst,quality,train\n29,en,bad quality cloth,quality,train\n30,te,మిక్సర్ పని చేయడం లేదు,quality,train\n31,tenglish,money inka tirigi raledu,refund,test\n32,tenglish,mobile pani cheyadam ledu,quality,test\n33,en,courier not reached yet,delivery,test\n34,tenglish,taste asalu baledu,quality,test\n35,te,నా పార్సెల్ రాలేదు,delivery,test\n36,en,where is my refund,refund,test\n37,tenglish,naa parcel ekkada,delivery,test\n38,en,the shoes are torn,quality,test\n39,te,డబ్బు ఇంకా రాలేదు,refund,test\n40,tenglish,delivery boy raledu,delivery,test\n41,en,amount debited twice,refund,test\n42,te,బట్ట నాణ్యత బాలేదు,quality,test\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "delivery 10\nquality 10\nrefund 10\nbalanced",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,order inka raledu,delivery,train\n2,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n3,en,delivery is late again,delivery,train\n4,tenglish,parcel eppudu vastundi,delivery,train\n5,en,the rider did not come today,delivery,train\n6,te,డెలివరీ చాలా ఆలస్యం,delivery,train\n7,tenglish,delivery late ayindi,delivery,train\n8,en,my order is still not delivered,delivery,train\n9,tenglish,naa order ekkada undi,delivery,train\n10,te,పార్సెల్ ఎప్పుడు వస్తుంది,delivery,train\n11,te,డబ్బు వెనక్కి ఇవ్వండి,refund,train\n12,tenglish,refund inka raledu,refund,train\n13,en,payment cut but no order,refund,train\n14,tenglish,money cut ayindi refund kavali,refund,train\n15,en,please return my money,refund,train\n16,te,రీఫండ్ ఎప్పుడు వస్తుంది,refund,train\n17,tenglish,refund kavali,refund,train\n18,en,I was charged twice,refund,train\n19,te,డబ్బులు కట్ అయ్యాయి,refund,train\n20,tenglish,payment failed kani money cut,refund,train\n21,en,shirt size is wrong,quality,train\n22,te,చీర రంగు బాలేదు,quality,train\n23,tenglish,mixer pani cheyatledu,quality,train\n24,en,the phone screen cracked,quality,train\n25,tenglish,food cold ga vachindi,quality,train\n26,en,the cooker is broken,quality,train\n27,te,ఫోన్ బ్యాటరీ బాలేదు,quality,train\n28,tenglish,quality chala worst,quality,train\n29,en,bad quality cloth,quality,train\n30,te,మిక్సర్ పని చేయడం లేదు,quality,train\n31,tenglish,money inka tirigi raledu,refund,test\n32,tenglish,mobile pani cheyadam ledu,quality,test\n33,en,courier not reached yet,delivery,test\n34,tenglish,taste asalu baledu,quality,test\n35,te,నా పార్సెల్ రాలేదు,delivery,test\n36,en,where is my refund,refund,test\n37,tenglish,naa parcel ekkada,delivery,test\n38,en,the shoes are torn,quality,test\n39,te,డబ్బు ఇంకా రాలేదు,refund,test\n40,tenglish,delivery boy raledu,delivery,test\n41,en,amount debited twice,refund,test\n42,te,బట్ట నాణ్యత బాలేదు,quality,test\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "delivery 10\nquality 6\nrefund 3\nuneven",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,delivery boy raledu,delivery,train\n2,en,shirt size is wrong,quality,train\n3,tenglish,money cut ayindi refund kavali,refund,train\n4,tenglish,parcel inka raaledu,delivery,train\n5,en,the phone screen cracked,quality,train\n6,tenglish,naa order ekkada undi,delivery,test\n7,tenglish,delivery chala late,delivery,train\n8,en,courier not reached yet,delivery,train\n9,tenglish,food taste worst,quality,train\n10,tenglish,parcel eppudu vastundi,delivery,test\n11,te,డబ్బులు కట్ అయ్యాయి,refund,test\n12,tenglish,quality chala worst,quality,train\n13,te,పార్సెల్ ఎప్పుడు వస్తుంది,delivery,train\n14,en,delivery is late again,delivery,train\n15,tenglish,mobile pani cheyadam ledu,quality,train\n16,te,చీర రంగు బాలేదు,quality,test\n17,tenglish,naa parcel ekkada,delivery,train\n18,en,payment cut but no order,refund,train\n19,te,నా పార్సెల్ రాలేదు,delivery,train\n20,te,డెలివరీ చాలా ఆలస్యం,delivery,train\n21,tenglish,order late order late,delivery,train\n22,te,బట్ట నాణ్యత బాలేదు,quality,train\n23,tenglish,refund inka raledu,refund,test\n24,en,refund refund please,refund,train\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "delivery 5\nquality 4\nrefund 6\nbalanced",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,te,నా పార్సెల్ రాలేదు,delivery,test\n2,en,my parcel did not come,delivery,train\n3,tenglish,screen cracked screen,quality,train\n4,te,ఫోన్ బ్యాటరీ బాలేదు,quality,test\n5,tenglish,money inka tirigi raledu,refund,train\n6,tenglish,delivery boy raledu,delivery,train\n7,en,the phone screen cracked,quality,train\n8,tenglish,delivery chala late,delivery,train\n9,te,రీఫండ్ ఎప్పుడు వస్తుంది,refund,test\n10,tenglish,parcel inka raaledu,delivery,test\n11,tenglish,payment failed kani money cut,refund,train\n12,tenglish,refund kaavali,refund,train\n13,tenglish,order late order late,delivery,train\n14,en,delivery is late again,delivery,test\n15,tenglish,money cut ayindi refund kavali,refund,train\n16,tenglish,mixer pani cheyatledu,quality,train\n17,te,డబ్బు వెనక్కి ఇవ్వండి,refund,train\n18,en,payment cut but no order,refund,train\n19,te,డెలివరీ చాలా ఆలస్యం,delivery,train\n20,te,చీర రంగు బాలేదు,quality,test\n21,tenglish,mobile pani cheyadam ledu,quality,train\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "delivery 12\nquality 7\nrefund 5\nuneven",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,te,రీఫండ్ ఎప్పుడు వస్తుంది,refund,train\n2,en,the shoes are torn,quality,train\n3,en,the fan is not working,quality,train\n4,tenglish,order late order late,delivery,train\n5,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n6,en,the phone screen cracked,quality,train\n7,te,మిక్సర్ పని చేయడం లేదు,quality,train\n8,en,my parcel did not come,delivery,train\n9,en,the rider did not come today,delivery,train\n10,tenglish,parcel inka raaledu,delivery,train\n11,en,my order is still not delivered,delivery,train\n12,te,డెలివరీ చాలా ఆలస్యం,delivery,train\n13,te,నా పార్సెల్ రాలేదు,delivery,train\n14,en,delivery is late again,delivery,train\n15,tenglish,payment failed kani money cut,refund,train\n16,te,చీర రంగు బాలేదు,quality,train\n17,tenglish,order inka raledu,delivery,train\n18,tenglish,food cold ga vachindi,quality,test\n19,tenglish,parcel eppudu vastundi,delivery,train\n20,te,డబ్బులు కట్ అయ్యాయి,refund,train\n21,en,money not returned yet,refund,test\n22,tenglish,naa parcel ekkada,delivery,train\n23,tenglish,amount debited twice,refund,test\n24,tenglish,refund kaavali,refund,train\n25,en,refund refund please,refund,test\n26,te,బట్ట నాణ్యత బాలేదు,quality,train\n27,en,please return my money,refund,train\n28,te,డబ్బు వెనక్కి ఇవ్వండి,refund,test\n29,en,the cooker is broken,quality,train\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "delivery 4\nquality 9\nrefund 9\nuneven",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,te,నా పార్సెల్ రాలేదు,delivery,train\n2,tenglish,refund kavali,refund,train\n3,tenglish,mobile pani cheyadam ledu,quality,train\n4,tenglish,parcel eppudu vastundi,delivery,train\n5,en,the rider did not come today,delivery,test\n6,en,the shoes are torn,quality,train\n7,en,payment cut but no order,refund,train\n8,tenglish,delivery chala late,delivery,train\n9,tenglish,refund inka raledu,refund,train\n10,en,my order is still not delivered,delivery,test\n11,tenglish,naa dabbulu tirigi ivvandi,refund,train\n12,en,money not returned yet,refund,train\n13,tenglish,amount debited twice,refund,train\n14,te,డబ్బు ఇంకా రాలేదు,refund,test\n15,te,చీర రంగు బాలేదు,quality,train\n16,en,shirt size is wrong,quality,train\n17,te,పార్సెల్ ఎప్పుడు వస్తుంది,delivery,test\n18,tenglish,food taste worst,quality,train\n19,tenglish,order late order late,delivery,train\n20,tenglish,quality chala worst,quality,train\n21,tenglish,naa order ekkada undi,delivery,test\n22,te,మిక్సర్ పని చేయడం లేదు,quality,train\n23,tenglish,food cold ga vachindi,quality,train\n24,te,రీఫండ్ ఎప్పుడు వస్తుంది,refund,train\n25,te,ఫోన్ బ్యాటరీ బాలేదు,quality,train\n26,en,I was charged twice,refund,train\n27,tenglish,refund kaavali,refund,train\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "delivery 6\nquality 11\nrefund 6\nbalanced",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,te,డబ్బు ఇంకా రాలేదు,refund,train\n2,tenglish,parcel inka raaledu,delivery,train\n3,tenglish,food taste worst,quality,train\n4,te,డబ్బులు కట్ అయ్యాయి,refund,train\n5,en,where is my refund,refund,test\n6,en,shirt size is wrong,quality,train\n7,en,the shoes are torn,quality,test\n8,en,I was charged twice,refund,test\n9,en,please return my money,refund,train\n10,te,పార్సెల్ ఎప్పుడు వస్తుంది,delivery,train\n11,en,the fan is not working,quality,train\n12,te,బట్ట నాణ్యత బాలేదు,quality,train\n13,tenglish,amount debited twice,refund,train\n14,tenglish,screen cracked screen,quality,train\n15,tenglish,food cold ga vachindi,quality,train\n16,te,మిక్సర్ పని చేయడం లేదు,quality,train\n17,tenglish,order late order late,delivery,test\n18,tenglish,mobile pani cheyadam ledu,quality,train\n19,en,money not returned yet,refund,train\n20,en,courier not reached yet,delivery,train\n21,en,the rider did not come today,delivery,train\n22,tenglish,mixer pani cheyatledu,quality,train\n23,tenglish,parcel eppudu vastundi,delivery,train\n24,en,bad quality cloth,quality,train\n25,en,refund refund please,refund,train\n26,tenglish,naa parcel ekkada,delivery,train\n27,en,the cooker is broken,quality,train\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Train rows per team: delivery 10, quality 10, refund 10; biggest vs 2 x smallest gives balanced. The course file: 10 per team, as in the video."
+    },
+    {
+     "test": 1,
+     "why": "Train rows per team: delivery 10, quality 6, refund 3; biggest vs 2 x smallest gives uneven."
+    },
+    {
+     "test": 2,
+     "why": "Train rows per team: delivery 5, quality 4, refund 6; biggest vs 2 x smallest gives balanced."
+    }
+   ],
+   "hints": {
+    "idea": "A sorter trained on 10 delivery and 3 refund messages learns to say delivery: check the counts first.",
+    "approach": "collections.Counter counts the team of every train row in one line.",
+    "outline": "counts = Counter(team for train rows); print sorted; compare max and 2 x min."
+   },
+   "tutorial": {
+    "steps": [
+     "Read messages.csv with csv.DictReader.",
+     "Count the teams of the rows with split train.",
+     "Print each team and its count in alphabetical order.",
+     "Print balanced or uneven with the 2 times rule."
+    ],
+    "why": "The video's step 1 is 30 messages, 10 for each team, on purpose: balanced topics (3.1). When one team is much smaller, write more messages for it before training. Time O(rows)."
+   },
+   "solution": {
+    "python": "import csv\nfrom collections import Counter\n\nrows = csv.DictReader(open(\"messages.csv\", encoding=\"utf-8\"))\ncounts = Counter(r[\"team\"] for r in rows if r[\"split\"] == \"train\")\nfor team in sorted(counts):\n    print(team, counts[team])\nprint(\"balanced\" if max(counts.values()) <= 2 * min(counts.values()) else \"uneven\")\n"
+   },
+   "starter": {
+    "python": "import csv\nfrom collections import Counter\n\nrows = csv.DictReader(open(\"messages.csv\", encoding=\"utf-8\"))\n# count the train rows of each team\ncounts = Counter()\nfor team in sorted(counts):\n    print(team, counts[team])\nprint(\"balanced\")\n"
+   },
+   "mistake": {
+    "text": "Counting every row, test rows included.",
+    "why": "Balance matters for what the model learns from: the train rows."
+   }
+  },
+  {
+   "id": "nl-9-1-q3",
+   "display": "9.1.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Send to the team, or to a person?",
+   "prompt": "The input line has three probabilities from the model for one message, for the teams delivery, refund and quality, in that order.\nTake the biggest. If it is below 0.5, the model is not sure: print person <the biggest>. Otherwise print <its team> <the biggest>. Print the number with exactly 2 decimals. The tests have no ties for the biggest.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "0.20 0.33 0.47\n",
+     "out": "person 0.47"
+    },
+    {
+     "in": "0.83 0.10 0.07\n",
+     "out": "delivery 0.83"
+    },
+    {
+     "in": "0.40 0.35 0.25\n",
+     "out": "person 0.40"
+    },
+    {
+     "in": "0.05 0.91 0.04\n",
+     "out": "refund 0.91"
+    },
+    {
+     "in": "0.30 0.30 0.40\n",
+     "out": "person 0.40"
+    },
+    {
+     "in": "0.12 0.18 0.70\n",
+     "out": "quality 0.70"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The biggest is quality 0.47, below 0.5: a person reads it. This is the video's one mistake, caught by the line."
+    },
+    {
+     "test": 1,
+     "why": "delivery 0.83 is above 0.5: it goes straight to the delivery team."
+    },
+    {
+     "test": 2,
+     "why": "delivery 0.40 is the biggest but below 0.5: the video's check answer, a person."
+    }
+   ],
+   "hints": {
+    "idea": "The model's doubt is useful: when it is less than half sure, a person decides.",
+    "approach": "max over the indexes with key p[k] gives the position of the biggest probability, so you know its team too.",
+    "outline": "p = floats; best = max(range(3), key=...); print person or the team with p[best]."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the three probabilities.",
+     "Find the position of the biggest.",
+     "Below 0.5: print person and the number.",
+     "Else print the team at that position and the number."
+    ],
+    "why": "This is the video's step 5: p.max() < 0.5 goes to a person. In its 12 fresh messages the only one under the line was the one mistake (taste asalu baledu at 0.47), so the line caught it. Time O(1)."
+   },
+   "solution": {
+    "python": "TEAMS = [\"delivery\", \"refund\", \"quality\"]\np = [float(x) for x in input().split()]\nbest = max(range(3), key=lambda k: p[k])\nif p[best] < 0.5:\n    print(\"person\", f\"{p[best]:.2f}\")\nelse:\n    print(TEAMS[best], f\"{p[best]:.2f}\")\n"
+   },
+   "starter": {
+    "python": "TEAMS = [\"delivery\", \"refund\", \"quality\"]\np = [float(x) for x in input().split()]\nbest = max(range(3), key=lambda k: p[k])\n# below 0.5 goes to a person\nprint(TEAMS[best], f\"{p[best]:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Writing p[best] <= 0.5, or > 0.5 for the team.",
+    "why": "The rule is below 0.5 goes to a person; exactly 0.5 goes to the team. Keep the same line everywhere."
+   }
+  },
+  {
+   "id": "nl-9-1-q4",
+   "display": "9.1.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "A fourth tray: other",
+   "prompt": "The input line is a message. Clean it with the course word rule re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower()). If every word is in this list of thank-you words: thank, thanks, you, so, much, super, service, ok, nice, dhanyavadalu, ధన్యవాదాలు, then print other (nothing to sort). Otherwise print sort and the number of words that are not in the list, like sort 3.",
+   "tests": [
+    {
+     "in": "thank you!\n",
+     "out": "other"
+    },
+    {
+     "in": "Thank you, but my refund inka raledu\n",
+     "out": "sort 5"
+    },
+    {
+     "in": "ధన్యవాదాలు\n",
+     "out": "other"
+    },
+    {
+     "in": "super service, thank you so much\n",
+     "out": "other"
+    },
+    {
+     "in": "order ekkada undi?\n",
+     "out": "sort 3"
+    },
+    {
+     "in": "ok thanks\n",
+     "out": "other"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "thank and you are both thank-you words (the ! is dropped by cleaning): other."
+    },
+    {
+     "test": 1,
+     "why": "It starts with thank you, but but, my, refund, inka, raledu are not thank-you words: a real complaint, sort 5."
+    },
+    {
+     "test": 2,
+     "why": "ధన్యవాదాలు is in the list: other."
+    }
+   ],
+   "hints": {
+    "idea": "With only three trays, \"thank you!\" is forced into delivery, refund or quality. A fourth tray catches it.",
+    "approach": "Keep the words that are not thank-you words; clean first so Thank, you, and ! do not get in the way.",
+    "outline": "words = the course word rule on the lowercased line; rest = the words not in THANKS; print other when rest is empty, else sort and len(rest)."
+   },
+   "tutorial": {
+    "steps": [
+     "Keep the thank-you words in a set.",
+     "Clean the message with the course word rule.",
+     "Keep the words that are not in the set.",
+     "None left: print other; else print sort and how many are left."
+    ],
+    "why": "The video's common mistake is only three trays. A message with any complaint word must still be sorted, so the test is \"every word\", not \"any word\". Time O(words)."
+   },
+   "solution": {
+    "python": "import re\n\nTHANKS = {\"thank\", \"thanks\", \"you\", \"so\", \"much\", \"super\", \"service\", \"ok\", \"nice\", \"dhanyavadalu\", \"ధన్యవాదాలు\"}\nwords = re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", input().lower())\nrest = [w for w in words if w not in THANKS]\nprint(\"sort\", len(rest)) if rest else print(\"other\")\n"
+   },
+   "starter": {
+    "python": "import re\n\nTHANKS = {\"thank\", \"thanks\", \"you\", \"so\", \"much\", \"super\", \"service\", \"ok\", \"nice\", \"dhanyavadalu\", \"ధన్యవాదాలు\"}\nwords = re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", input().lower())\n# other only when every word is a thank-you word; else sort and the other words' count\nprint(\"sort\", len(words))\n"
+   },
+   "mistake": {
+    "text": "Calling a message other as soon as it has one thank-you word, so \"thank you but my refund inka raledu\" goes to other.",
+    "why": "Polite complaints are common; only a message made entirely of thank-you words is other."
+   }
+  },
+  {
+   "id": "nl-9-1-q5",
+   "display": "9.1.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "A sorter by hand: the closest team",
+   "prompt": "The first line is n; then n training lines, each a team, a space, and a message. Then a line m; then m new messages.\nFor every team add up the word counts of all its training messages (words by the course word rule re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower())). For each new message count its words the same way and work out the cosine (2.4) with every team's counts. Print the team with the biggest cosine and the cosine with exactly 2 decimals, like refund 0.52. If the biggest cosine is 0 (no word in common), print person 0.00. The tests have no ties.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "9\ndelivery order inka raledu\ndelivery parcel eppudu vastundi\ndelivery delivery late ayindi\nrefund refund inka raledu\nrefund money cut ayindi refund kavali\nrefund please return my money\nquality mixer pani cheyatledu\nquality food cold ga vachindi\nquality the shoes are torn\n4\nnaa parcel ekkada\nmoney inka tirigi raledu\nmobile pani cheyadam ledu\ntaste asalu baledu\n",
+     "out": "delivery 0.19\nrefund 0.50\nquality 0.15\nperson 0.00"
+    },
+    {
+     "in": "9\nrefund refund kavali\nquality the shoes are torn\ndelivery delivery chala late\ndelivery delivery late ayindi\ndelivery my parcel did not come\nquality the phone screen cracked\nrefund money not returned yet\nrefund refund inka raledu\nquality bad quality cloth\n3\nshirt size is wrong\ncourier not reached yet\nmoney inka tirigi raledu\n",
+     "out": "person 0.00\nrefund 0.30\nrefund 0.45"
+    },
+    {
+     "in": "9\ndelivery డెలివరీ చాలా ఆలస్యం\nquality taste asalu baledu\ndelivery పార్సెల్ ఎప్పుడు వస్తుంది\nrefund money cut ayindi refund kavali\nrefund refund kavali\nquality bad quality cloth\nrefund refund inka raledu\ndelivery the rider did not come today\nquality ఫోన్ బ్యాటరీ బాలేదు\n3\nనా పార్సెల్ రాలేదు\nthe shoes are torn\nnaa dabbulu tirigi ivvandi\n",
+     "out": "delivery 0.17\ndelivery 0.14\nperson 0.00"
+    },
+    {
+     "in": "9\nquality మిక్సర్ పని చేయడం లేదు\nquality quality chala worst\nrefund money not returned yet\nrefund I was charged twice\nrefund payment cut but no order\ndelivery parcel eppudu vastundi\nquality mobile pani cheyadam ledu\ndelivery my parcel did not come\ndelivery delivery boy raledu\n3\nfood taste worst\nrefund kaavali\nthe rider did not come today\n",
+     "out": "quality 0.17\nperson 0.00\ndelivery 0.34"
+    },
+    {
+     "in": "9\nquality quality chala worst\ndelivery delivery late ayindi\nrefund payment failed kani money cut\nrefund డబ్బు వెనక్కి ఇవ్వండి\ndelivery పార్సెల్ ఎప్పుడు వస్తుంది\ndelivery parcel eppudu vastundi\nquality bad quality cloth\nquality mobile pani cheyadam ledu\nrefund money not returned yet\n3\ndelivery is late again\nమిక్సర్ పని చేయడం లేదు\nmoney inka tirigi raledu\n",
+     "out": "delivery 0.33\nperson 0.00\nrefund 0.27"
+    },
+    {
+     "in": "9\nrefund డబ్బులు కట్ అయ్యాయి\nrefund payment failed kani money cut\ndelivery delivery chala late\ndelivery my order is still not delivered\ndelivery delivery late ayindi\nquality mobile pani cheyadam ledu\nrefund refund kavali\nquality the phone screen cracked\nquality food cold ga vachindi\n3\norder inka raledu\nmoney cut ayindi refund kavali\nచీర రంగు బాలేదు\n",
+     "out": "delivery 0.14\nrefund 0.57\nperson 0.00"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Cosine with each team's word counts, the best team wins: delivery 0.19; refund 0.50; quality 0.15; person 0.00. taste asalu baledu shares no word with any team, so a person reads it."
+    },
+    {
+     "test": 1,
+     "why": "Cosine with each team's word counts, the best team wins: person 0.00; refund 0.30; refund 0.45."
+    },
+    {
+     "test": 2,
+     "why": "Cosine with each team's word counts, the best team wins: delivery 0.17; delivery 0.14; person 0.00. taste asalu baledu shares no word with any team, so a person reads it."
+    }
+   ],
+   "hints": {
+    "idea": "Each team becomes one bag of words (2.1); a new message goes to the bag it points at most (cosine, 2.4).",
+    "approach": "A dict from team to a Counter; Counter.update adds a message's words. cosine works on two Counters (a missing word counts 0).",
+    "outline": "build teams; for each new message: c = Counter(words); best = max(sorted(teams), key=cosine with c); print best or person and the score."
+   },
+   "tutorial": {
+    "steps": [
+     "Write words() with the course word rule and cosine() for two Counters.",
+     "Read the training lines; split each once into team and text; update that team's Counter.",
+     "For each new message make its Counter.",
+     "Find the team with the biggest cosine.",
+     "Print the team and the score, or person 0.00 when the score is 0."
+    ],
+    "why": "A nearest-average sorter in plain Python, like 3.1's by-hand version: no training loop, easy to read, and a message with no known word goes to a person instead of a guess. Its weakness is the video's point: it only sees shared words, not meaning. Time O(messages x words)."
+   },
+   "solution": {
+    "python": "import math\nimport re\nfrom collections import Counter\n\ndef words(text):\n    return re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower())\n\ndef cosine(a, b):\n    dot = sum(a[w] * b[w] for w in a)\n    size = math.sqrt(sum(x * x for x in a.values())) * math.sqrt(sum(x * x for x in b.values()))\n    return dot / size if size else 0.0\n\nteams = {}\nfor _ in range(int(input())):\n    team, text = input().split(\" \", 1)\n    teams.setdefault(team, Counter()).update(words(text))\n\nfor _ in range(int(input())):\n    c = Counter(words(input()))\n    best = max(sorted(teams), key=lambda t: cosine(c, teams[t]))\n    score = cosine(c, teams[best])\n    print(best if score > 0 else \"person\", f\"{score:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import math\nimport re\nfrom collections import Counter\n\ndef words(text):\n    return re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower())\n\nteams = {}\nfor _ in range(int(input())):\n    team, text = input().split(\" \", 1)\n    teams.setdefault(team, Counter()).update(words(text))\n\nfor _ in range(int(input())):\n    c = Counter(words(input()))\n    # cosine of c with every team's counts; take the biggest\n    print(\"person\", \"0.00\")\n"
+   },
+   "mistake": {
+    "text": "Splitting the training line with split(), so the message loses its spaces.",
+    "why": "split(\" \", 1) cuts only at the first space: the team before it, the whole message after it."
+   }
+  },
+  {
+   "id": "nl-9-1-q6",
+   "display": "9.1.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Letter pieces catch new spellings",
+   "prompt": "The input is as in 9.1.5. The first line is n; then n training lines (a team, a space, a message); then m; then m new messages.\nA message's letter pieces: for every word (course word rule re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower())) put a space before and after it and take every 3-letter piece (\" kavali \" gives \" ka\", \"kav\", \"ava\", \"val\", \"ali\", \"li \"), as analyzer=\"char_wb\" does (2.3). Keep them in a set. A team's set joins the sets of its training messages. For each new message print the team whose set holds the biggest share of the message's pieces (shared pieces / the message's pieces) and that share with exactly 2 decimals. The tests have no ties.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "9\ndelivery order inka raledu\ndelivery parcel eppudu vastundi\ndelivery delivery late ayindi\nrefund refund inka raledu\nrefund money cut ayindi refund kavali\nrefund please return my money\nquality mixer pani cheyatledu\nquality quality chala worst\nquality the shoes are torn\n3\nrefund kaavali\nparcel inka raaledu\nmobile pani cheyadam ledu\n",
+     "out": "refund 0.85\ndelivery 0.88\nquality 0.50"
+    },
+    {
+     "in": "9\nquality ఫోన్ బ్యాటరీ బాలేదు\nquality taste asalu baledu\nrefund please return my money\ndelivery parcel inka raaledu\nquality the phone screen cracked\nrefund payment failed kani money cut\ndelivery order late order late\nrefund where is my refund\ndelivery delivery boy raledu\n2\nడబ్బు ఇంకా రాలేదు\nmobile pani cheyadam ledu\n",
+     "out": "quality 0.27\nrefund 0.27"
+    },
+    {
+     "in": "9\nquality ఫోన్ బ్యాటరీ బాలేదు\nquality చీర రంగు బాలేదు\ndelivery నా ఆర్డర్ ఇంకా రాలేదు\ndelivery my order is still not delivered\ndelivery naa parcel ekkada\nquality mobile pani cheyadam ledu\nrefund naa dabbulu tirigi ivvandi\nrefund payment failed kani money cut\nrefund money inka tirigi raledu\n2\nrefund kavali\nparcel eppudu vastundi\n",
+     "out": "refund 0.08\ndelivery 0.30"
+    },
+    {
+     "in": "9\nrefund naa dabbulu tirigi ivvandi\nquality the fan is not working\nquality quality chala worst\ndelivery నా పార్సెల్ రాలేదు\nrefund డబ్బు వెనక్కి ఇవ్వండి\nquality saree colour baaledu\nrefund refund kaavali\ndelivery delivery is late again\ndelivery the rider did not come today\n3\nnaa parcel ekkada\nplease return my money\nthe cooker is broken\n",
+     "out": "refund 0.20\nrefund 0.05\ndelivery 0.44"
+    },
+    {
+     "in": "9\ndelivery నా ఆర్డర్ ఇంకా రాలేదు\nrefund money not returned yet\nrefund money cut ayindi refund kavali\ndelivery parcel eppudu vastundi\nquality చీర రంగు బాలేదు\nquality the fan is not working\nquality quality chala worst\ndelivery delivery boy raledu\nrefund amount debited twice\n3\nrefund refund please\nfood taste worst\nmy order is still not delivered\n",
+     "out": "refund 0.50\nquality 0.36\ndelivery 0.23"
+    },
+    {
+     "in": "9\ndelivery the rider did not come today\nrefund refund kaavali\nrefund naa dabbulu tirigi ivvandi\nquality the fan is not working\nquality food cold ga vachindi\nrefund డబ్బు ఇంకా రాలేదు\nquality food taste worst\ndelivery delivery boy raledu\ndelivery delivery chala late\n2\namount debited twice\nparcel eppudu vastundi\n",
+     "out": "delivery 0.06\nquality 0.20"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Share of the message's letter pieces each team has seen, best team: refund 0.85; delivery 0.88; quality 0.50. kaavali is a new spelling, yet most of its pieces (\" ka\", \"ali\", \"li \") are known."
+    },
+    {
+     "test": 1,
+     "why": "Share of the message's letter pieces each team has seen, best team: quality 0.27; refund 0.27."
+    },
+    {
+     "test": 2,
+     "why": "Share of the message's letter pieces each team has seen, best team: refund 0.08; delivery 0.30."
+    }
+   ],
+   "hints": {
+    "idea": "Tenglish spellings change (kavali, kaavali); whole words then never match, but most 3-letter pieces still do.",
+    "approach": "A set comprehension over the padded word gives its pieces; set & set gives the shared ones.",
+    "outline": "pieces(text); team sets; for each message: share per team = len(m & team) / len(m); best = max(sorted(share), key=share.get); print."
+   },
+   "tutorial": {
+    "steps": [
+     "Write pieces(text): clean, pad each word with spaces, take every 3-letter slice into a set.",
+     "Build one set per team from its training messages.",
+     "For a new message, share = shared pieces / its own pieces, for every team.",
+     "Print the team with the biggest share and the share."
+    ],
+    "why": "This is the \"TF-IDF, letters\" model of the video's table, by hand: letter pieces forgive spellings, which words cannot. In the video both TF-IDF versions reached 8 of 12; only embeddings, which know meaning, reached 11. Time O(messages x pieces)."
+   },
+   "solution": {
+    "python": "import re\n\ndef pieces(text):\n    out = set()\n    for w in re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower()):\n        p = \" \" + w + \" \"\n        out |= {p[i:i + 3] for i in range(len(p) - 2)}\n    return out\n\nteams = {}\nfor _ in range(int(input())):\n    team, text = input().split(\" \", 1)\n    teams.setdefault(team, set()).update(pieces(text))\n\nfor _ in range(int(input())):\n    m = pieces(input())\n    share = {t: len(m & teams[t]) / len(m) for t in teams}\n    best = max(sorted(share), key=share.get)\n    print(best, f\"{share[best]:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import re\n\ndef pieces(text):\n    # the 3-letter pieces of every word with a space on each side\n    return set()\n\nteams = {}\nfor _ in range(int(input())):\n    team, text = input().split(\" \", 1)\n    teams.setdefault(team, set()).update(pieces(text))\n\nfor _ in range(int(input())):\n    m = pieces(input())\n    print(sorted(teams)[0], \"0.00\")\n"
+   },
+   "mistake": {
+    "text": "Taking pieces of the whole message at once, so pieces cross from one word into the next.",
+    "why": "char_wb (word boundaries) pads each word on its own; pieces like \"i r\" that join two words mean nothing."
+   }
+  },
+  {
+   "id": "nl-9-1-q7",
+   "display": "9.1.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Which teams get mixed up?",
+   "prompt": "The first line is n. Then n lines: the true team and the model's team of one test message.\nFor every pair (truth, model) that is wrong, count how often it happens. Print one line per wrong pair: <truth> as <model>: <count>, most frequent first; equal counts in alphabetical order of truth, then model. Last print right <k> of <n>.",
+   "tests": [
+    {
+     "in": "7\nquality delivery\nrefund refund\ndelivery delivery\nquality quality\nrefund delivery\nquality delivery\ndelivery refund\n",
+     "out": "quality as delivery: 2\ndelivery as refund: 1\nrefund as delivery: 1\nright 3 of 7"
+    },
+    {
+     "in": "3\nrefund refund\ndelivery quality\nquality quality\n",
+     "out": "delivery as quality: 1\nright 2 of 3"
+    },
+    {
+     "in": "5\ndelivery refund\ndelivery refund\nrefund delivery\nquality quality\nrefund quality\n",
+     "out": "delivery as refund: 2\nrefund as delivery: 1\nrefund as quality: 1\nright 1 of 5"
+    },
+    {
+     "in": "6\nquality refund\nquality refund\nquality refund\nrefund refund\ndelivery delivery\ndelivery delivery\n",
+     "out": "quality as refund: 3\nright 3 of 6"
+    },
+    {
+     "in": "6\nrefund delivery\ndelivery quality\nquality refund\nrefund delivery\ndelivery delivery\nquality delivery\n",
+     "out": "refund as delivery: 2\ndelivery as quality: 1\nquality as delivery: 1\nquality as refund: 1\nright 1 of 6"
+    },
+    {
+     "in": "4\ndelivery delivery\nrefund refund\nquality quality\ndelivery quality\n",
+     "out": "delivery as quality: 1\nright 3 of 4"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Wrong pairs counted, most frequent first: quality as delivery: 2; delivery as refund: 1; refund as delivery: 1; right 3 of 7."
+    },
+    {
+     "test": 1,
+     "why": "Wrong pairs counted, most frequent first: delivery as quality: 1; right 2 of 3."
+    },
+    {
+     "test": 2,
+     "why": "Wrong pairs counted, most frequent first: delivery as refund: 2; refund as delivery: 1; refund as quality: 1; right 1 of 5."
+    }
+   ],
+   "hints": {
+    "idea": "Reading the mistakes (3.2): the pairs that get mixed up tell you which words the training data is missing.",
+    "approach": "A Counter keyed by the pair (truth, model); sort by minus the count, then by the pair.",
+    "outline": "count right ones; wrong[(truth, guess)] += 1; sorted(wrong.items(), key=lambda x: (-x[1], x[0])); print; print the right line."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n and the pairs.",
+     "Count the right ones; count each wrong pair in a Counter.",
+     "Sort the wrong pairs by count (biggest first), then by truth and model.",
+     "Print each pair and its count, then right k of n."
+    ],
+    "why": "If quality is often sent to delivery, the quality team's messages need words like taste and late food, as the video's one mistake (taste asalu baledu called delivery) shows. Time O(n log n)."
+   },
+   "solution": {
+    "python": "from collections import Counter\n\nn = int(input())\nwrong = Counter()\nright = 0\nfor _ in range(n):\n    truth, guess = input().split()\n    if truth == guess:\n        right += 1\n    else:\n        wrong[(truth, guess)] += 1\nfor (truth, guess), c in sorted(wrong.items(), key=lambda x: (-x[1], x[0])):\n    print(f\"{truth} as {guess}: {c}\")\nprint(f\"right {right} of {n}\")\n"
+   },
+   "starter": {
+    "python": "from collections import Counter\n\nn = int(input())\nwrong = Counter()\nfor _ in range(n):\n    truth, guess = input().split()\n    # count the wrong pairs\nprint(f\"right {n} of {n}\")\n"
+   },
+   "mistake": {
+    "text": "Counting (model, truth) in one place and (truth, model) in another.",
+    "why": "quality sent to delivery and delivery sent to quality are different mistakes with different fixes: keep the order truth, model."
+   }
+  },
+  {
+   "id": "nl-9-1-q8",
+   "display": "9.1.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "What does the line do?",
+   "prompt": "The first line is the line (a number such as 0.5). The second line is n. Then n lines: truth, the model's team and how sure it is (a probability).\nA message below the line goes to a person; the rest go to the model's team. Print three lines: person <how many go to a person>, team right <sent to a team and right>, team wrong <sent to a team but wrong>.",
+   "tests": [
+    {
+     "in": "0.5\n6\nrefund refund 0.64\nquality quality 0.68\ndelivery delivery 0.73\nquality delivery 0.47\ndelivery delivery 0.87\nrefund refund 0.67\n",
+     "out": "person 1\nteam right 5\nteam wrong 0"
+    },
+    {
+     "in": "0.5\n3\ndelivery refund 0.52\nquality quality 0.41\nrefund refund 0.78\n",
+     "out": "person 1\nteam right 1\nteam wrong 1"
+    },
+    {
+     "in": "0.6\n5\ndelivery refund 0.52\nquality quality 0.41\nrefund refund 0.78\nrefund quality 0.66\ndelivery delivery 0.58\n",
+     "out": "person 3\nteam right 1\nteam wrong 1"
+    },
+    {
+     "in": "0.4\n3\nquality delivery 0.47\nrefund refund 0.35\ndelivery delivery 0.91\n",
+     "out": "person 1\nteam right 1\nteam wrong 1"
+    },
+    {
+     "in": "0.7\n4\nrefund refund 0.64\nquality quality 0.88\ndelivery quality 0.55\ndelivery delivery 0.72\n",
+     "out": "person 2\nteam right 2\nteam wrong 0"
+    },
+    {
+     "in": "0.5\n4\nquality refund 0.61\nrefund refund 0.49\ndelivery delivery 0.95\nquality quality 0.51\n",
+     "out": "person 1\nteam right 2\nteam wrong 1"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "person 1, team right 5, team wrong 0. The one wrong message (0.47) is the only one under 0.5: the line sends exactly the mistake to a person, as in the video."
+    },
+    {
+     "test": 1,
+     "why": "person 1, team right 1, team wrong 1."
+    },
+    {
+     "test": 2,
+     "why": "person 3, team right 1, team wrong 1."
+    }
+   ],
+   "hints": {
+    "idea": "The line trades work for safety: a higher line sends more messages to people and fewer wrong ones to teams.",
+    "approach": "Three counters; check the line first, then right or wrong.",
+    "outline": "line, n; loop: p < line gives person; else truth == guess gives right, else wrong; print the three counts."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the line and n.",
+     "For each message split truth, guess and p.",
+     "p below the line: count a person.",
+     "Else count team right or team wrong.",
+     "Print the three lines."
+    ],
+    "why": "Try several lines on your test messages before choosing one: here you see how many wrong messages still reach a team and how much work goes to people. In the video, 0.5 sent only the one mistake to a person. Time O(n)."
+   },
+   "solution": {
+    "python": "line = float(input())\nn = int(input())\nperson = right = wrong = 0\nfor _ in range(n):\n    truth, guess, p = input().split()\n    if float(p) < line:\n        person += 1\n    elif truth == guess:\n        right += 1\n    else:\n        wrong += 1\nprint(\"person\", person)\nprint(\"team right\", right)\nprint(\"team wrong\", wrong)\n"
+   },
+   "starter": {
+    "python": "line = float(input())\nn = int(input())\nfor _ in range(n):\n    truth, guess, p = input().split()\n    # below the line: a person; else right or wrong\nprint(\"person\", 0)\nprint(\"team right\", n)\nprint(\"team wrong\", 0)\n"
+   },
+   "mistake": {
+    "text": "Counting a message under the line as right or wrong.",
+    "why": "A person decides those messages, so they are neither: the model's guess is never used."
+   }
+  },
+  {
+   "id": "nl-9-1-q9",
+   "display": "9.1.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Words or letters?",
+   "prompt": "messages.csv has the columns msg_id, lang, text, team and split. There is no input.\nCompare two TF-IDF sorters, each fitted on the train texts only: words, TfidfVectorizer(token_pattern=r\"\\S+\"), and letters, TfidfVectorizer(analyzer=\"char_wb\", ngram_range=(2, 4)). For each: the centre of a team is the average (mean) of its train rows, divided by its length; a test message goes to the team whose centre gives the biggest dot product with its row; if every dot product is 0, it is not right. Count the test messages sent to their true team. Print words <k> of <n>, letters <k> of <n>, then better: words, better: letters or better: same.",
+   "packages": [
+    "numpy",
+    "scikit-learn"
+   ],
+   "files": {
+    "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,order inka raledu,delivery,train\n2,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n3,en,delivery is late again,delivery,train\n4,tenglish,parcel eppudu vastundi,delivery,train\n5,en,the rider did not come today,delivery,train\n6,te,డెలివరీ చాలా ఆలస్యం,delivery,train\n7,tenglish,delivery late ayindi,delivery,train\n8,en,my order is still not delivered,delivery,train\n9,tenglish,naa order ekkada undi,delivery,train\n10,te,పార్సెల్ ఎప్పుడు వస్తుంది,delivery,train\n11,te,డబ్బు వెనక్కి ఇవ్వండి,refund,train\n12,tenglish,refund inka raledu,refund,train\n13,en,payment cut but no order,refund,train\n14,tenglish,money cut ayindi refund kavali,refund,train\n15,en,please return my money,refund,train\n16,te,రీఫండ్ ఎప్పుడు వస్తుంది,refund,train\n17,tenglish,refund kavali,refund,train\n18,en,I was charged twice,refund,train\n19,te,డబ్బులు కట్ అయ్యాయి,refund,train\n20,tenglish,payment failed kani money cut,refund,train\n21,en,shirt size is wrong,quality,train\n22,te,చీర రంగు బాలేదు,quality,train\n23,tenglish,mixer pani cheyatledu,quality,train\n24,en,the phone screen cracked,quality,train\n25,tenglish,food cold ga vachindi,quality,train\n26,en,the cooker is broken,quality,train\n27,te,ఫోన్ బ్యాటరీ బాలేదు,quality,train\n28,tenglish,quality chala worst,quality,train\n29,en,bad quality cloth,quality,train\n30,te,మిక్సర్ పని చేయడం లేదు,quality,train\n31,tenglish,money inka tirigi raledu,refund,test\n32,tenglish,mobile pani cheyadam ledu,quality,test\n33,en,courier not reached yet,delivery,test\n34,tenglish,taste asalu baledu,quality,test\n35,te,నా పార్సెల్ రాలేదు,delivery,test\n36,en,where is my refund,refund,test\n37,tenglish,naa parcel ekkada,delivery,test\n38,en,the shoes are torn,quality,test\n39,te,డబ్బు ఇంకా రాలేదు,refund,test\n40,tenglish,delivery boy raledu,delivery,test\n41,en,amount debited twice,refund,test\n42,te,బట్ట నాణ్యత బాలేదు,quality,test\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "words 10 of 12\nletters 10 of 12\nbetter: same",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,order inka raledu,delivery,train\n2,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n3,en,delivery is late again,delivery,train\n4,tenglish,parcel eppudu vastundi,delivery,train\n5,en,the rider did not come today,delivery,train\n6,te,డెలివరీ చాలా ఆలస్యం,delivery,train\n7,tenglish,delivery late ayindi,delivery,train\n8,en,my order is still not delivered,delivery,train\n9,tenglish,naa order ekkada undi,delivery,train\n10,te,పార్సెల్ ఎప్పుడు వస్తుంది,delivery,train\n11,te,డబ్బు వెనక్కి ఇవ్వండి,refund,train\n12,tenglish,refund inka raledu,refund,train\n13,en,payment cut but no order,refund,train\n14,tenglish,money cut ayindi refund kavali,refund,train\n15,en,please return my money,refund,train\n16,te,రీఫండ్ ఎప్పుడు వస్తుంది,refund,train\n17,tenglish,refund kavali,refund,train\n18,en,I was charged twice,refund,train\n19,te,డబ్బులు కట్ అయ్యాయి,refund,train\n20,tenglish,payment failed kani money cut,refund,train\n21,en,shirt size is wrong,quality,train\n22,te,చీర రంగు బాలేదు,quality,train\n23,tenglish,mixer pani cheyatledu,quality,train\n24,en,the phone screen cracked,quality,train\n25,tenglish,food cold ga vachindi,quality,train\n26,en,the cooker is broken,quality,train\n27,te,ఫోన్ బ్యాటరీ బాలేదు,quality,train\n28,tenglish,quality chala worst,quality,train\n29,en,bad quality cloth,quality,train\n30,te,మిక్సర్ పని చేయడం లేదు,quality,train\n31,tenglish,money inka tirigi raledu,refund,test\n32,tenglish,mobile pani cheyadam ledu,quality,test\n33,en,courier not reached yet,delivery,test\n34,tenglish,taste asalu baledu,quality,test\n35,te,నా పార్సెల్ రాలేదు,delivery,test\n36,en,where is my refund,refund,test\n37,tenglish,naa parcel ekkada,delivery,test\n38,en,the shoes are torn,quality,test\n39,te,డబ్బు ఇంకా రాలేదు,refund,test\n40,tenglish,delivery boy raledu,delivery,test\n41,en,amount debited twice,refund,test\n42,te,బట్ట నాణ్యత బాలేదు,quality,test\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "words 6 of 9\nletters 6 of 9\nbetter: same",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,refund kaavali,refund,train\n2,en,delivery is late again,delivery,test\n3,tenglish,screen cracked screen,quality,train\n4,tenglish,parcel eppudu vastundi,delivery,train\n5,tenglish,naa dabbulu tirigi ivvandi,refund,train\n6,tenglish,mobile pani cheyadam ledu,quality,test\n7,te,బట్ట నాణ్యత బాలేదు,quality,test\n8,en,bad quality cloth,quality,train\n9,te,డబ్బు వెనక్కి ఇవ్వండి,refund,train\n10,te,ఫోన్ బ్యాటరీ బాలేదు,quality,train\n11,tenglish,delivery late ayindi,delivery,test\n12,te,చీర రంగు బాలేదు,quality,train\n13,te,డబ్బు ఇంకా రాలేదు,refund,test\n14,te,డెలివరీ చాలా ఆలస్యం,delivery,train\n15,en,the rider did not come today,delivery,train\n16,tenglish,payment failed kani money cut,refund,train\n17,tenglish,naa order ekkada undi,delivery,train\n18,en,my parcel did not come,delivery,test\n19,en,my order is still not delivered,delivery,train\n20,en,please return my money,refund,train\n21,tenglish,money cut ayindi refund kavali,refund,train\n22,tenglish,money inka tirigi raledu,refund,test\n23,tenglish,quality chala worst,quality,test\n24,en,the phone screen cracked,quality,train\n25,te,రీఫండ్ ఎప్పుడు వస్తుంది,refund,test\n26,tenglish,taste asalu baledu,quality,train\n27,en,courier not reached yet,delivery,train\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "words 7 of 9\nletters 7 of 9\nbetter: same",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,en,courier not reached yet,delivery,test\n2,tenglish,money inka tirigi raledu,refund,train\n3,en,my order is still not delivered,delivery,train\n4,te,డబ్బులు కట్ అయ్యాయి,refund,train\n5,en,the cooker is broken,quality,train\n6,te,పార్సెల్ ఎప్పుడు వస్తుంది,delivery,test\n7,en,the phone screen cracked,quality,test\n8,te,నా పార్సెల్ రాలేదు,delivery,train\n9,tenglish,naa order ekkada undi,delivery,test\n10,tenglish,payment failed kani money cut,refund,train\n11,tenglish,refund kavali,refund,train\n12,tenglish,parcel eppudu vastundi,delivery,train\n13,te,ఫోన్ బ్యాటరీ బాలేదు,quality,train\n14,en,my parcel did not come,delivery,train\n15,en,the shoes are torn,quality,test\n16,en,bad quality cloth,quality,train\n17,en,I was charged twice,refund,test\n18,tenglish,refund kaavali,refund,test\n19,tenglish,order inka raledu,delivery,train\n20,tenglish,naa dabbulu tirigi ivvandi,refund,train\n21,tenglish,food cold ga vachindi,quality,train\n22,tenglish,taste asalu baledu,quality,train\n23,tenglish,amount debited twice,refund,test\n24,tenglish,food taste worst,quality,test\n25,tenglish,screen cracked screen,quality,train\n26,en,delivery is late again,delivery,train\n27,tenglish,delivery chala late,delivery,train\n28,tenglish,refund inka raledu,refund,train\n29,tenglish,mixer pani cheyatledu,quality,train\n30,tenglish,money cut ayindi refund kavali,refund,train\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "words 5 of 12\nletters 8 of 12\nbetter: letters",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,parcel eppudu vastundi,delivery,train\n2,tenglish,amount debited twice,refund,test\n3,te,డబ్బు ఇంకా రాలేదు,refund,train\n4,tenglish,saree colour baaledu,quality,train\n5,tenglish,money cut ayindi refund kavali,refund,test\n6,tenglish,screen cracked screen,quality,test\n7,tenglish,mixer pani cheyatledu,quality,train\n8,te,నా పార్సెల్ రాలేదు,delivery,test\n9,en,money not returned yet,refund,train\n10,tenglish,naa order ekkada undi,delivery,test\n11,tenglish,delivery chala late,delivery,train\n12,tenglish,parcel inka raaledu,delivery,train\n13,te,బట్ట నాణ్యత బాలేదు,quality,test\n14,te,చీర రంగు బాలేదు,quality,train\n15,en,payment cut but no order,refund,test\n16,tenglish,delivery boy raledu,delivery,train\n17,en,I was charged twice,refund,test\n18,en,the cooker is broken,quality,test\n19,tenglish,payment failed kani money cut,refund,train\n20,en,the rider did not come today,delivery,test\n21,en,my order is still not delivered,delivery,test\n22,en,refund refund please,refund,train\n23,tenglish,taste asalu baledu,quality,train\n24,tenglish,order inka raledu,delivery,train\n25,te,రీఫండ్ ఎప్పుడు వస్తుంది,refund,train\n26,tenglish,food cold ga vachindi,quality,test\n27,te,ఫోన్ బ్యాటరీ బాలేదు,quality,train\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "words 4 of 9\nletters 6 of 9\nbetter: letters",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,delivery boy raledu,delivery,train\n2,en,I was charged twice,refund,train\n3,en,bad quality cloth,quality,train\n4,en,the cooker is broken,quality,train\n5,tenglish,delivery chala late,delivery,train\n6,tenglish,food cold ga vachindi,quality,test\n7,tenglish,refund inka raledu,refund,test\n8,tenglish,mobile pani cheyadam ledu,quality,train\n9,te,నా పార్సెల్ రాలేదు,delivery,train\n10,te,మిక్సర్ పని చేయడం లేదు,quality,test\n11,te,పార్సెల్ ఎప్పుడు వస్తుంది,delivery,test\n12,en,courier not reached yet,delivery,test\n13,te,డెలివరీ చాలా ఆలస్యం,delivery,train\n14,tenglish,food taste worst,quality,test\n15,te,రీఫండ్ ఎప్పుడు వస్తుంది,refund,train\n16,tenglish,payment failed kani money cut,refund,train\n17,tenglish,quality chala worst,quality,train\n18,tenglish,screen cracked screen,quality,train\n19,tenglish,parcel inka raaledu,delivery,test\n20,tenglish,refund kaavali,refund,test\n21,tenglish,naa dabbulu tirigi ivvandi,refund,test\n22,tenglish,order late order late,delivery,train\n23,en,my order is still not delivered,delivery,train\n24,te,డబ్బు ఇంకా రాలేదు,refund,train\n25,te,ఫోన్ బ్యాటరీ బాలేదు,quality,train\n26,en,refund refund please,refund,train\n27,en,please return my money,refund,train\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "words 6 of 9\nletters 7 of 9\nbetter: letters",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,te,చీర రంగు బాలేదు,quality,test\n2,tenglish,taste asalu baledu,quality,test\n3,tenglish,screen cracked screen,quality,train\n4,tenglish,parcel eppudu vastundi,delivery,train\n5,tenglish,naa order ekkada undi,delivery,train\n6,tenglish,food taste worst,quality,train\n7,tenglish,delivery late ayindi,delivery,train\n8,en,delivery is late again,delivery,train\n9,en,the shoes are torn,quality,train\n10,tenglish,money cut ayindi refund kavali,refund,test\n11,en,please return my money,refund,train\n12,tenglish,payment failed kani money cut,refund,train\n13,tenglish,order late order late,delivery,test\n14,en,bad quality cloth,quality,test\n15,tenglish,delivery chala late,delivery,train\n16,te,రీఫండ్ ఎప్పుడు వస్తుంది,refund,train\n17,te,డబ్బు ఇంకా రాలేదు,refund,test\n18,en,the phone screen cracked,quality,train\n19,tenglish,naa parcel ekkada,delivery,test\n20,tenglish,money inka tirigi raledu,refund,train\n21,te,డబ్బులు కట్ అయ్యాయి,refund,train\n22,en,my order is still not delivered,delivery,test\n23,te,బట్ట నాణ్యత బాలేదు,quality,train\n24,tenglish,refund kaavali,refund,test\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "words 10 of 12, letters 10 of 12, better: same. Both are keyword sorters; the fresh messages are scored only once, at the end."
+    },
+    {
+     "test": 1,
+     "why": "words 6 of 9, letters 6 of 9, better: same. Both are keyword sorters; the fresh messages are scored only once, at the end."
+    },
+    {
+     "test": 2,
+     "why": "words 7 of 9, letters 7 of 9, better: same. Both are keyword sorters; the fresh messages are scored only once, at the end."
+    }
+   ],
+   "hints": {
+    "idea": "The video's step 3, on the course data: the same nearest-average sorter with word columns and with letter-piece columns.",
+    "approach": "X[mask].mean(axis=0) averages the rows of one team (a list of True and False picks them); dividing each centre by its length makes the dot product a cosine.",
+    "outline": "def right(v): fit on train; transform test; centres per team; normalise; scores = Q @ centres.T; count argmax == truth (and max > 0). Call it twice; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read messages.csv; split train and test; sort the teams.",
+     "Write right(v): fit_transform the train texts, transform the test texts (toarray for small data).",
+     "Centre of each team: the mean of its rows, divided by its length.",
+     "Score = test rows @ centres.T; count the rows whose best team is true and whose best score is above 0.",
+     "Run it for words and for letters; print both and the better one."
+    ],
+    "why": "Fitting on train only and scoring the fresh test messages once keeps the comparison honest (never tune on the test set, 3.2). The course data is not the video's: in the video both TF-IDF versions got 8 of 12 and embeddings 11 of 12 (read only here; Google Colab). Time O(messages x columns)."
+   },
+   "solution": {
+    "python": "import csv\nimport numpy as np\nfrom sklearn.feature_extraction.text import TfidfVectorizer\n\nrows = list(csv.DictReader(open(\"messages.csv\", encoding=\"utf-8\")))\ntrain = [r for r in rows if r[\"split\"] == \"train\"]\ntest = [r for r in rows if r[\"split\"] == \"test\"]\nteams = sorted({r[\"team\"] for r in train})\n\ndef right(v):\n    X = v.fit_transform([r[\"text\"] for r in train]).toarray()\n    Q = v.transform([r[\"text\"] for r in test]).toarray()\n    centres = np.array([X[[r[\"team\"] == t for r in train]].mean(axis=0) for t in teams])\n    centres = centres / np.linalg.norm(centres, axis=1, keepdims=True)\n    scores = Q @ centres.T\n    return sum(1 for s, r in zip(scores, test) if s.max() > 0 and teams[s.argmax()] == r[\"team\"])\n\nwords = right(TfidfVectorizer(token_pattern=r\"\\S+\"))\nletters = right(TfidfVectorizer(analyzer=\"char_wb\", ngram_range=(2, 4)))\nprint(f\"words {words} of {len(test)}\")\nprint(f\"letters {letters} of {len(test)}\")\nprint(\"better:\", \"words\" if words > letters else \"letters\" if letters > words else \"same\")\n"
+   },
+   "starter": {
+    "python": "import csv\nimport numpy as np\nfrom sklearn.feature_extraction.text import TfidfVectorizer\n\nrows = list(csv.DictReader(open(\"messages.csv\", encoding=\"utf-8\")))\ntrain = [r for r in rows if r[\"split\"] == \"train\"]\ntest = [r for r in rows if r[\"split\"] == \"test\"]\n\n# fit each vectorizer on train, average the rows of each team, send each test message to the closest average\nprint(f\"words 0 of {len(test)}\")\nprint(f\"letters 0 of {len(test)}\")\nprint(\"better: same\")\n"
+   },
+   "mistake": {
+    "text": "Fitting the vectorizer on all rows, test messages included.",
+    "why": "Then the test words are already in the vocabulary and the IDF: the score looks better than it will be on tomorrow's messages."
+   }
+  },
+  {
+   "id": "nl-9-1-q10",
+   "display": "9.1.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Read the mistakes",
+   "prompt": "messages.csv has the columns msg_id, lang, text, team and split. There is no input.\nFit TfidfVectorizer(token_pattern=r\"\\S+\") on the train texts only and LogisticRegression(C=10, max_iter=1000) on those rows and their teams. For the test messages, in file order, take predict_proba: the model's team is classes_[p.argmax()] and how sure it is p.max(). For every wrong one print <msg_id> <true team> as <model's team> <how sure, exactly 2 decimals>. Last print wrong <k> of <n>.",
+   "packages": [
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,order inka raledu,delivery,train\n2,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n3,en,delivery is late again,delivery,train\n4,tenglish,parcel eppudu vastundi,delivery,train\n5,en,the rider did not come today,delivery,train\n6,te,డెలివరీ చాలా ఆలస్యం,delivery,train\n7,tenglish,delivery late ayindi,delivery,train\n8,en,my order is still not delivered,delivery,train\n9,tenglish,naa order ekkada undi,delivery,train\n10,te,పార్సెల్ ఎప్పుడు వస్తుంది,delivery,train\n11,te,డబ్బు వెనక్కి ఇవ్వండి,refund,train\n12,tenglish,refund inka raledu,refund,train\n13,en,payment cut but no order,refund,train\n14,tenglish,money cut ayindi refund kavali,refund,train\n15,en,please return my money,refund,train\n16,te,రీఫండ్ ఎప్పుడు వస్తుంది,refund,train\n17,tenglish,refund kavali,refund,train\n18,en,I was charged twice,refund,train\n19,te,డబ్బులు కట్ అయ్యాయి,refund,train\n20,tenglish,payment failed kani money cut,refund,train\n21,en,shirt size is wrong,quality,train\n22,te,చీర రంగు బాలేదు,quality,train\n23,tenglish,mixer pani cheyatledu,quality,train\n24,en,the phone screen cracked,quality,train\n25,tenglish,food cold ga vachindi,quality,train\n26,en,the cooker is broken,quality,train\n27,te,ఫోన్ బ్యాటరీ బాలేదు,quality,train\n28,tenglish,quality chala worst,quality,train\n29,en,bad quality cloth,quality,train\n30,te,మిక్సర్ పని చేయడం లేదు,quality,train\n31,tenglish,money inka tirigi raledu,refund,test\n32,tenglish,mobile pani cheyadam ledu,quality,test\n33,en,courier not reached yet,delivery,test\n34,tenglish,taste asalu baledu,quality,test\n35,te,నా పార్సెల్ రాలేదు,delivery,test\n36,en,where is my refund,refund,test\n37,tenglish,naa parcel ekkada,delivery,test\n38,en,the shoes are torn,quality,test\n39,te,డబ్బు ఇంకా రాలేదు,refund,test\n40,tenglish,delivery boy raledu,delivery,test\n41,en,amount debited twice,refund,test\n42,te,బట్ట నాణ్యత బాలేదు,quality,test\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "39 refund as delivery 0.55\nwrong 1 of 12",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,order inka raledu,delivery,train\n2,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n3,en,delivery is late again,delivery,train\n4,tenglish,parcel eppudu vastundi,delivery,train\n5,en,the rider did not come today,delivery,train\n6,te,డెలివరీ చాలా ఆలస్యం,delivery,train\n7,tenglish,delivery late ayindi,delivery,train\n8,en,my order is still not delivered,delivery,train\n9,tenglish,naa order ekkada undi,delivery,train\n10,te,పార్సెల్ ఎప్పుడు వస్తుంది,delivery,train\n11,te,డబ్బు వెనక్కి ఇవ్వండి,refund,train\n12,tenglish,refund inka raledu,refund,train\n13,en,payment cut but no order,refund,train\n14,tenglish,money cut ayindi refund kavali,refund,train\n15,en,please return my money,refund,train\n16,te,రీఫండ్ ఎప్పుడు వస్తుంది,refund,train\n17,tenglish,refund kavali,refund,train\n18,en,I was charged twice,refund,train\n19,te,డబ్బులు కట్ అయ్యాయి,refund,train\n20,tenglish,payment failed kani money cut,refund,train\n21,en,shirt size is wrong,quality,train\n22,te,చీర రంగు బాలేదు,quality,train\n23,tenglish,mixer pani cheyatledu,quality,train\n24,en,the phone screen cracked,quality,train\n25,tenglish,food cold ga vachindi,quality,train\n26,en,the cooker is broken,quality,train\n27,te,ఫోన్ బ్యాటరీ బాలేదు,quality,train\n28,tenglish,quality chala worst,quality,train\n29,en,bad quality cloth,quality,train\n30,te,మిక్సర్ పని చేయడం లేదు,quality,train\n31,tenglish,money inka tirigi raledu,refund,test\n32,tenglish,mobile pani cheyadam ledu,quality,test\n33,en,courier not reached yet,delivery,test\n34,tenglish,taste asalu baledu,quality,test\n35,te,నా పార్సెల్ రాలేదు,delivery,test\n36,en,where is my refund,refund,test\n37,tenglish,naa parcel ekkada,delivery,test\n38,en,the shoes are torn,quality,test\n39,te,డబ్బు ఇంకా రాలేదు,refund,test\n40,tenglish,delivery boy raledu,delivery,test\n41,en,amount debited twice,refund,test\n42,te,బట్ట నాణ్యత బాలేదు,quality,test\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "11 delivery as refund 0.77\n20 refund as delivery 0.55\n30 delivery as quality 0.43\nwrong 3 of 9",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,en,my parcel did not come,delivery,train\n2,tenglish,quality chala worst,quality,train\n3,tenglish,order late order late,delivery,train\n4,tenglish,screen cracked screen,quality,train\n5,en,where is my refund,refund,train\n6,en,I was charged twice,refund,train\n7,tenglish,mobile pani cheyadam ledu,quality,train\n8,en,refund refund please,refund,train\n9,tenglish,refund kaavali,refund,train\n10,en,bad quality cloth,quality,train\n11,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,test\n12,tenglish,payment failed kani money cut,refund,test\n13,te,డబ్బు ఇంకా రాలేదు,refund,train\n14,en,payment cut but no order,refund,train\n15,en,delivery is late again,delivery,train\n16,te,బట్ట నాణ్యత బాలేదు,quality,test\n17,tenglish,delivery chala late,delivery,train\n18,en,courier not reached yet,delivery,train\n19,tenglish,food cold ga vachindi,quality,test\n20,tenglish,naa dabbulu tirigi ivvandi,refund,test\n21,en,money not returned yet,refund,train\n22,tenglish,delivery boy raledu,delivery,train\n23,tenglish,naa parcel ekkada,delivery,train\n24,en,shirt size is wrong,quality,train\n25,en,the phone screen cracked,quality,test\n26,tenglish,taste asalu baledu,quality,train\n27,te,డబ్బు వెనక్కి ఇవ్వండి,refund,test\n28,te,ఫోన్ బ్యాటరీ బాలేదు,quality,train\n29,te,మిక్సర్ పని చేయడం లేదు,quality,train\n30,te,పార్సెల్ ఎప్పుడు వస్తుంది,delivery,test\n31,en,the rider did not come today,delivery,test\n32,tenglish,parcel eppudu vastundi,delivery,train\n33,tenglish,refund kavali,refund,train\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "2 refund as delivery 0.34\n15 quality as delivery 0.34\nwrong 2 of 6",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,en,the cooker is broken,quality,test\n2,en,I was charged twice,refund,test\n3,tenglish,parcel inka raaledu,delivery,test\n4,te,డబ్బులు కట్ అయ్యాయి,refund,train\n5,tenglish,money cut ayindi refund kavali,refund,train\n6,tenglish,parcel eppudu vastundi,delivery,train\n7,tenglish,refund inka raledu,refund,train\n8,tenglish,food taste worst,quality,train\n9,tenglish,naa order ekkada undi,delivery,train\n10,te,డెలివరీ చాలా ఆలస్యం,delivery,train\n11,en,bad quality cloth,quality,train\n12,te,డబ్బు ఇంకా రాలేదు,refund,train\n13,tenglish,saree colour baaledu,quality,train\n14,tenglish,payment failed kani money cut,refund,train\n15,tenglish,screen cracked screen,quality,test\n16,en,payment cut but no order,refund,test\n17,en,please return my money,refund,train\n18,en,the rider did not come today,delivery,train\n19,en,courier not reached yet,delivery,train\n20,en,shirt size is wrong,quality,train\n21,tenglish,delivery late ayindi,delivery,test\n22,en,the fan is not working,quality,train\n23,tenglish,food cold ga vachindi,quality,train\n24,tenglish,order late order late,delivery,train\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "6 refund as delivery 0.48\n7 quality as refund 0.35\nwrong 2 of 9",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,saree colour baaledu,quality,train\n2,tenglish,naa dabbulu tirigi ivvandi,refund,train\n3,te,పార్సెల్ ఎప్పుడు వస్తుంది,delivery,train\n4,en,where is my refund,refund,train\n5,tenglish,parcel inka raaledu,delivery,test\n6,tenglish,money inka tirigi raledu,refund,test\n7,te,మిక్సర్ పని చేయడం లేదు,quality,test\n8,tenglish,food taste worst,quality,test\n9,tenglish,refund kaavali,refund,train\n10,te,నా పార్సెల్ రాలేదు,delivery,train\n11,te,రీఫండ్ ఎప్పుడు వస్తుంది,refund,train\n12,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n13,en,the rider did not come today,delivery,train\n14,en,my order is still not delivered,delivery,train\n15,en,my parcel did not come,delivery,test\n16,tenglish,quality chala worst,quality,train\n17,en,the cooker is broken,quality,train\n18,en,bad quality cloth,quality,test\n19,te,డబ్బు వెనక్కి ఇవ్వండి,refund,test\n20,tenglish,order inka raledu,delivery,train\n21,en,payment cut but no order,refund,train\n22,tenglish,naa parcel ekkada,delivery,train\n23,te,డబ్బు ఇంకా రాలేదు,refund,train\n24,en,the phone screen cracked,quality,train\n25,en,the fan is not working,quality,train\n26,en,refund refund please,refund,test\n27,te,చీర రంగు బాలేదు,quality,train\n28,tenglish,screen cracked screen,quality,train\n29,tenglish,payment failed kani money cut,refund,train\n30,tenglish,order late order late,delivery,test\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "5 refund as delivery 0.73\n11 delivery as refund 0.37\n13 refund as quality 0.45\nwrong 3 of 6",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,en,my order is still not delivered,delivery,test\n2,tenglish,saree colour baaledu,quality,test\n3,en,delivery is late again,delivery,train\n4,en,bad quality cloth,quality,train\n5,en,payment cut but no order,refund,test\n6,tenglish,screen cracked screen,quality,test\n7,tenglish,order inka raledu,delivery,train\n8,te,రీఫండ్ ఎప్పుడు వస్తుంది,refund,train\n9,en,where is my refund,refund,train\n10,en,the shoes are torn,quality,train\n11,en,my parcel did not come,delivery,test\n12,tenglish,refund kavali,refund,train\n13,en,money not returned yet,refund,test\n14,en,refund refund please,refund,train\n15,tenglish,parcel inka raaledu,delivery,train\n16,tenglish,naa order ekkada undi,delivery,train\n17,tenglish,mixer pani cheyatledu,quality,train\n18,te,మిక్సర్ పని చేయడం లేదు,quality,train\n19,te,చీర రంగు బాలేదు,quality,train\n20,tenglish,amount debited twice,refund,train\n21,en,the fan is not working,quality,train\n22,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n23,en,please return my money,refund,train\n24,te,డబ్బు వెనక్కి ఇవ్వండి,refund,train\n25,te,బట్ట నాణ్యత బాలేదు,quality,train\n26,te,పార్సెల్ ఎప్పుడు వస్తుంది,delivery,train\n27,tenglish,delivery boy raledu,delivery,train\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "6 delivery as refund 0.54\n8 delivery as quality 0.43\n22 refund as delivery 0.44\n24 refund as quality 0.43\nwrong 4 of 9",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,refund inka raledu,refund,train\n2,tenglish,money cut ayindi refund kavali,refund,train\n3,te,డబ్బు వెనక్కి ఇవ్వండి,refund,train\n4,tenglish,money inka tirigi raledu,refund,train\n5,tenglish,parcel eppudu vastundi,delivery,train\n6,tenglish,order inka raledu,delivery,test\n7,en,the fan is not working,quality,train\n8,te,పార్సెల్ ఎప్పుడు వస్తుంది,delivery,test\n9,tenglish,taste asalu baledu,quality,train\n10,en,where is my refund,refund,train\n11,te,ఫోన్ బ్యాటరీ బాలేదు,quality,train\n12,en,the rider did not come today,delivery,test\n13,tenglish,mobile pani cheyadam ledu,quality,train\n14,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n15,tenglish,food taste worst,quality,test\n16,en,refund refund please,refund,train\n17,en,the phone screen cracked,quality,test\n18,tenglish,delivery late ayindi,delivery,train\n19,tenglish,delivery chala late,delivery,train\n20,tenglish,food cold ga vachindi,quality,train\n21,te,మిక్సర్ పని చేయడం లేదు,quality,train\n22,en,payment cut but no order,refund,test\n23,en,please return my money,refund,test\n24,te,రీఫండ్ ఎప్పుడు వస్తుంది,refund,test\n25,tenglish,naa parcel ekkada,delivery,train\n26,te,బట్ట నాణ్యత బాలేదు,quality,train\n27,en,money not returned yet,refund,train\n28,tenglish,naa dabbulu tirigi ivvandi,refund,train\n29,en,my parcel did not come,delivery,train\n30,tenglish,order late order late,delivery,train\n31,en,delivery is late again,delivery,train\n32,tenglish,screen cracked screen,quality,test\n33,te,చీర రంగు బాలేదు,quality,train\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The wrong ones with how sure the model was: 39 refund as delivery 0.55; wrong 1 of 12. Read them: a low number means the model itself was in doubt."
+    },
+    {
+     "test": 1,
+     "why": "The wrong ones with how sure the model was: 11 delivery as refund 0.77; 20 refund as delivery 0.55; 30 delivery as quality 0.43; wrong 3 of 9. Read them: a low number means the model itself was in doubt."
+    },
+    {
+     "test": 2,
+     "why": "The wrong ones with how sure the model was: 2 refund as delivery 0.34; 15 quality as delivery 0.34; wrong 2 of 6. Read them: a low number means the model itself was in doubt."
+    }
+   ],
+   "hints": {
+    "idea": "The video's step 4: list each mistake with its truth, the guess and how sure the model was. A mistake with low confidence can be caught by the 0.5 line.",
+    "approach": "predict_proba gives one row of team probabilities per message, in the order of m.classes_.",
+    "outline": "fit v and m on train; probs for test; for each: guess = classes_[p.argmax()]; print the wrong ones; print the count."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the CSV; split train and test.",
+     "Fit TfidfVectorizer(token_pattern=r\"\\S+\") on the train texts and LogisticRegression(C=10, max_iter=1000) on them.",
+     "predict_proba on the transformed test texts.",
+     "For each test message: guess and p.max(); print the wrong ones.",
+     "Print wrong k of n."
+    ],
+    "why": "In the video the embeddings model made one mistake, taste asalu baledu (quality) called delivery at 0.47: the model doubted itself, so the 0.5 line can send it to a person. Look at how sure each mistake was before you choose the line. token_pattern=r\"\\S+\" keeps Telugu words whole (2.2). Time O(messages x words)."
+   },
+   "solution": {
+    "python": "import csv\nfrom sklearn.feature_extraction.text import TfidfVectorizer\nfrom sklearn.linear_model import LogisticRegression\n\nrows = list(csv.DictReader(open(\"messages.csv\", encoding=\"utf-8\")))\ntrain = [r for r in rows if r[\"split\"] == \"train\"]\ntest = [r for r in rows if r[\"split\"] == \"test\"]\n\nv = TfidfVectorizer(token_pattern=r\"\\S+\")\nX = v.fit_transform([r[\"text\"] for r in train])\nm = LogisticRegression(C=10, max_iter=1000)\nm.fit(X, [r[\"team\"] for r in train])\nprobs = m.predict_proba(v.transform([r[\"text\"] for r in test]))\n\nwrong = 0\nfor r, p in zip(test, probs):\n    guess = m.classes_[p.argmax()]\n    if guess != r[\"team\"]:\n        wrong += 1\n        print(r[\"msg_id\"], r[\"team\"], \"as\", guess, f\"{p.max():.2f}\")\nprint(f\"wrong {wrong} of {len(test)}\")\n"
+   },
+   "starter": {
+    "python": "import csv\nfrom sklearn.feature_extraction.text import TfidfVectorizer\nfrom sklearn.linear_model import LogisticRegression\n\nrows = list(csv.DictReader(open(\"messages.csv\", encoding=\"utf-8\")))\ntrain = [r for r in rows if r[\"split\"] == \"train\"]\ntest = [r for r in rows if r[\"split\"] == \"test\"]\n\n# fit TF-IDF and logistic regression on train; list the test messages the model gets wrong\nprint(f\"wrong 0 of {len(test)}\")\n"
+   },
+   "mistake": {
+    "text": "Printing m.predict(...) only, without predict_proba.",
+    "why": "Without the probability you cannot tell a confident mistake from a doubtful one, and the 0.5 line has nothing to work with."
+   }
+  },
+  {
+   "id": "nl-9-1-q11",
+   "display": "Assignment 9.1",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "The complaint sorter",
+   "prompt": "messages.csv has the columns msg_id, lang, text, team and split (team is delivery, refund, quality, or other for a thank-you message). There is no input.\nFit TfidfVectorizer(token_pattern=r\"\\S+\") and LogisticRegression(C=10, max_iter=1000) on the train rows. Then for every test message, in file order:\n1. If every word (course word rule re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower())) is a thank-you word (thank, thanks, you, so, much, super, service, ok, nice, dhanyavadalu, ధన్యవాదాలు), print <msg_id> other.\n2. Else if the biggest predict_proba value is below 0.5, print <msg_id> person <that value>.\n3. Else print <msg_id> <team> <that value>.\nValues with exactly 2 decimals. Last print teams <a> right <b> person <c> other <d>: a = sent to a team, b = of those, the ones with the right team.",
+   "packages": [
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,order inka raledu,delivery,train\n2,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n3,en,delivery is late again,delivery,train\n4,tenglish,parcel eppudu vastundi,delivery,train\n5,en,the rider did not come today,delivery,train\n6,te,డెలివరీ చాలా ఆలస్యం,delivery,train\n7,tenglish,delivery late ayindi,delivery,train\n8,en,my order is still not delivered,delivery,train\n9,tenglish,naa order ekkada undi,delivery,train\n10,te,పార్సెల్ ఎప్పుడు వస్తుంది,delivery,train\n11,te,డబ్బు వెనక్కి ఇవ్వండి,refund,train\n12,tenglish,refund inka raledu,refund,train\n13,en,payment cut but no order,refund,train\n14,tenglish,money cut ayindi refund kavali,refund,train\n15,en,please return my money,refund,train\n16,te,రీఫండ్ ఎప్పుడు వస్తుంది,refund,train\n17,tenglish,refund kavali,refund,train\n18,en,I was charged twice,refund,train\n19,te,డబ్బులు కట్ అయ్యాయి,refund,train\n20,tenglish,payment failed kani money cut,refund,train\n21,en,shirt size is wrong,quality,train\n22,te,చీర రంగు బాలేదు,quality,train\n23,tenglish,mixer pani cheyatledu,quality,train\n24,en,the phone screen cracked,quality,train\n25,tenglish,food cold ga vachindi,quality,train\n26,en,the cooker is broken,quality,train\n27,te,ఫోన్ బ్యాటరీ బాలేదు,quality,train\n28,tenglish,quality chala worst,quality,train\n29,en,bad quality cloth,quality,train\n30,te,మిక్సర్ పని చేయడం లేదు,quality,train\n31,tenglish,money inka tirigi raledu,refund,test\n32,tenglish,mobile pani cheyadam ledu,quality,test\n33,en,courier not reached yet,delivery,test\n34,tenglish,taste asalu baledu,quality,test\n35,te,నా పార్సెల్ రాలేదు,delivery,test\n36,en,where is my refund,refund,test\n37,tenglish,naa parcel ekkada,delivery,test\n38,en,the shoes are torn,quality,test\n39,te,డబ్బు ఇంకా రాలేదు,refund,test\n40,tenglish,delivery boy raledu,delivery,test\n41,en,amount debited twice,refund,test\n42,te,బట్ట నాణ్యత బాలేదు,quality,test\n43,en,thank you so much,other,test\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "31 refund 0.64\n32 quality 0.68\n33 delivery 0.73\n34 person 0.37\n35 delivery 0.87\n36 refund 0.67\n37 delivery 0.78\n38 quality 0.69\n39 delivery 0.55\n40 delivery 0.74\n41 refund 0.60\n42 quality 0.82\n43 other\nteams 11 right 10 person 1 other 1",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,order inka raledu,delivery,train\n2,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n3,en,delivery is late again,delivery,train\n4,tenglish,parcel eppudu vastundi,delivery,train\n5,en,the rider did not come today,delivery,train\n6,te,డెలివరీ చాలా ఆలస్యం,delivery,train\n7,tenglish,delivery late ayindi,delivery,train\n8,en,my order is still not delivered,delivery,train\n9,tenglish,naa order ekkada undi,delivery,train\n10,te,పార్సెల్ ఎప్పుడు వస్తుంది,delivery,train\n11,te,డబ్బు వెనక్కి ఇవ్వండి,refund,train\n12,tenglish,refund inka raledu,refund,train\n13,en,payment cut but no order,refund,train\n14,tenglish,money cut ayindi refund kavali,refund,train\n15,en,please return my money,refund,train\n16,te,రీఫండ్ ఎప్పుడు వస్తుంది,refund,train\n17,tenglish,refund kavali,refund,train\n18,en,I was charged twice,refund,train\n19,te,డబ్బులు కట్ అయ్యాయి,refund,train\n20,tenglish,payment failed kani money cut,refund,train\n21,en,shirt size is wrong,quality,train\n22,te,చీర రంగు బాలేదు,quality,train\n23,tenglish,mixer pani cheyatledu,quality,train\n24,en,the phone screen cracked,quality,train\n25,tenglish,food cold ga vachindi,quality,train\n26,en,the cooker is broken,quality,train\n27,te,ఫోన్ బ్యాటరీ బాలేదు,quality,train\n28,tenglish,quality chala worst,quality,train\n29,en,bad quality cloth,quality,train\n30,te,మిక్సర్ పని చేయడం లేదు,quality,train\n31,tenglish,money inka tirigi raledu,refund,test\n32,tenglish,mobile pani cheyadam ledu,quality,test\n33,en,courier not reached yet,delivery,test\n34,tenglish,taste asalu baledu,quality,test\n35,te,నా పార్సెల్ రాలేదు,delivery,test\n36,en,where is my refund,refund,test\n37,tenglish,naa parcel ekkada,delivery,test\n38,en,the shoes are torn,quality,test\n39,te,డబ్బు ఇంకా రాలేదు,refund,test\n40,tenglish,delivery boy raledu,delivery,test\n41,en,amount debited twice,refund,test\n42,te,బట్ట నాణ్యత బాలేదు,quality,test\n43,en,thank you so much,other,test\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "2 other\n3 refund 0.54\n11 other\n16 quality 0.79\n17 refund 0.84\n19 delivery 0.73\n21 refund 0.80\n23 person 0.35\n24 refund 0.84\n28 person 0.35\n31 delivery 0.72\nteams 7 right 6 person 2 other 2",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,te,డెలివరీ చాలా ఆలస్యం,delivery,train\n2,en,super service thank you,other,test\n3,en,courier not reached yet,delivery,test\n4,en,the cooker is broken,quality,train\n5,te,డబ్బు వెనక్కి ఇవ్వండి,refund,train\n6,en,the fan is not working,quality,train\n7,en,the shoes are torn,quality,train\n8,te,రీఫండ్ ఎప్పుడు వస్తుంది,refund,train\n9,tenglish,food cold ga vachindi,quality,train\n10,te,ఫోన్ బ్యాటరీ బాలేదు,quality,train\n11,en,thank you,other,test\n12,en,the rider did not come today,delivery,train\n13,te,నా పార్సెల్ రాలేదు,delivery,train\n14,en,my order is still not delivered,delivery,train\n15,te,డబ్బు ఇంకా రాలేదు,refund,train\n16,en,the phone screen cracked,quality,test\n17,tenglish,refund inka raledu,refund,test\n18,en,my parcel did not come,delivery,train\n19,tenglish,parcel eppudu vastundi,delivery,test\n20,tenglish,delivery late ayindi,delivery,train\n21,tenglish,refund kavali,refund,test\n22,tenglish,payment failed kani money cut,refund,train\n23,tenglish,quality chala worst,quality,test\n24,tenglish,refund kaavali,refund,test\n25,en,money not returned yet,refund,train\n26,tenglish,saree colour baaledu,quality,train\n27,tenglish,naa parcel ekkada,delivery,train\n28,tenglish,mixer pani cheyatledu,quality,test\n29,en,refund refund please,refund,train\n30,tenglish,money cut ayindi refund kavali,refund,train\n31,en,delivery is late again,delivery,test\n32,te,బట్ట నాణ్యత బాలేదు,quality,train\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "4 delivery 0.85\n6 other\n7 person 0.38\n8 refund 0.88\n9 quality 0.67\n10 refund 0.67\n25 quality 0.82\nteams 5 right 5 person 1 other 1",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,mixer pani cheyatledu,quality,train\n2,tenglish,order late order late,delivery,train\n3,en,courier not reached yet,delivery,train\n4,tenglish,delivery late ayindi,delivery,test\n5,te,డబ్బు వెనక్కి ఇవ్వండి,refund,train\n6,en,thank you so much,other,test\n7,te,డెలివరీ చాలా ఆలస్యం,delivery,test\n8,tenglish,money cut ayindi refund kavali,refund,test\n9,en,the phone screen cracked,quality,test\n10,tenglish,refund kavali,refund,test\n11,tenglish,quality chala worst,quality,train\n12,en,money not returned yet,refund,train\n13,tenglish,taste asalu baledu,quality,train\n14,tenglish,naa order ekkada undi,delivery,train\n15,te,మిక్సర్ పని చేయడం లేదు,quality,train\n16,en,the fan is not working,quality,train\n17,en,please return my money,refund,train\n18,tenglish,refund inka raledu,refund,train\n19,te,రీఫండ్ ఎప్పుడు వస్తుంది,refund,train\n20,tenglish,parcel eppudu vastundi,delivery,train\n21,tenglish,delivery chala late,delivery,train\n22,tenglish,payment failed kani money cut,refund,train\n23,en,shirt size is wrong,quality,train\n24,en,my order is still not delivered,delivery,train\n25,tenglish,food taste worst,quality,test\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 person 0.36\n2 quality 0.66\n3 quality 0.67\n5 delivery 0.77\n6 other\n11 delivery 0.57\n17 delivery 0.57\n24 person 0.41\nteams 5 right 4 person 2 other 1",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,en,thanks a lot,other,test\n2,tenglish,mobile pani cheyadam ledu,quality,test\n3,en,shirt size is wrong,quality,test\n4,tenglish,delivery chala late,delivery,train\n5,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,test\n6,en,thank you,other,test\n7,tenglish,naa order ekkada undi,delivery,train\n8,te,డబ్బులు కట్ అయ్యాయి,refund,train\n9,tenglish,food cold ga vachindi,quality,train\n10,tenglish,delivery late ayindi,delivery,train\n11,en,courier not reached yet,delivery,test\n12,en,refund refund please,refund,train\n13,en,the cooker is broken,quality,train\n14,te,రీఫండ్ ఎప్పుడు వస్తుంది,refund,train\n15,tenglish,screen cracked screen,quality,train\n16,te,నా పార్సెల్ రాలేదు,delivery,train\n17,en,money not returned yet,refund,test\n18,tenglish,mixer pani cheyatledu,quality,train\n19,en,my order is still not delivered,delivery,train\n20,tenglish,refund kaavali,refund,train\n21,en,the rider did not come today,delivery,train\n22,te,డబ్బు వెనక్కి ఇవ్వండి,refund,train\n23,en,I was charged twice,refund,train\n24,en,please return my money,refund,test\n25,en,the fan is not working,quality,train\n26,tenglish,food taste worst,quality,train\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 person 0.39\n4 quality 0.70\n6 refund 0.87\n8 quality 0.53\n11 quality 0.70\n12 other\n13 person 0.42\n21 person 0.39\n26 delivery 0.68\n27 delivery 0.61\nteams 6 right 6 person 3 other 1",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,en,I was charged twice,refund,test\n2,tenglish,delivery chala late,delivery,train\n3,en,payment cut but no order,refund,train\n4,tenglish,taste asalu baledu,quality,test\n5,en,the phone screen cracked,quality,train\n6,tenglish,payment failed kani money cut,refund,test\n7,tenglish,parcel inka raaledu,delivery,train\n8,tenglish,quality chala worst,quality,test\n9,en,the fan is not working,quality,train\n10,tenglish,money cut ayindi refund kavali,refund,train\n11,tenglish,food cold ga vachindi,quality,test\n12,en,thank you so much,other,test\n13,en,my order is still not delivered,delivery,test\n14,tenglish,order late order late,delivery,train\n15,tenglish,delivery late ayindi,delivery,train\n16,tenglish,food taste worst,quality,train\n17,te,డబ్బు వెనక్కి ఇవ్వండి,refund,train\n18,en,refund refund please,refund,train\n19,te,డెలివరీ చాలా ఆలస్యం,delivery,train\n20,te,మిక్సర్ పని చేయడం లేదు,quality,train\n21,tenglish,amount debited twice,refund,test\n22,en,money not returned yet,refund,train\n23,en,shirt size is wrong,quality,train\n24,te,రీఫండ్ ఎప్పుడు వస్తుంది,refund,train\n25,en,delivery is late again,delivery,train\n26,tenglish,order inka raledu,delivery,test\n27,tenglish,parcel eppudu vastundi,delivery,test\n28,te,ఫోన్ బ్యాటరీ బాలేదు,quality,train\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 refund 0.56\n7 refund 0.70\n15 other\n18 delivery 0.62\n21 person 0.36\n22 delivery 0.86\n25 person 0.37\nteams 4 right 2 person 2 other 1",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,en,courier not reached yet,delivery,test\n2,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n3,tenglish,screen cracked screen,quality,train\n4,en,the phone screen cracked,quality,train\n5,tenglish,mobile pani cheyadam ledu,quality,train\n6,te,మిక్సర్ పని చేయడం లేదు,quality,train\n7,en,please return my money,refund,test\n8,tenglish,order inka raledu,delivery,train\n9,en,money not returned yet,refund,train\n10,tenglish,money cut ayindi refund kavali,refund,train\n11,en,where is my refund,refund,train\n12,tenglish,refund kaavali,refund,train\n13,en,my parcel did not come,delivery,train\n14,en,the fan is not working,quality,train\n15,en,thank you so much,other,test\n16,tenglish,mixer pani cheyatledu,quality,train\n17,en,delivery is late again,delivery,train\n18,en,payment cut but no order,refund,test\n19,te,నా పార్సెల్ రాలేదు,delivery,train\n20,tenglish,naa order ekkada undi,delivery,train\n21,en,shirt size is wrong,quality,test\n22,tenglish,order late order late,delivery,test\n23,tenglish,naa dabbulu tirigi ivvandi,refund,train\n24,en,refund refund please,refund,train\n25,te,ఫోన్ బ్యాటరీ బాలేదు,quality,test\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Other tray first, then the 0.5 line, then the team: 31 refund 0.64; 32 quality 0.68; 33 delivery 0.73; 34 person 0.37; 35 delivery 0.87; 36 refund 0.67; 37 delivery 0.78; 38 quality 0.69; 39 delivery 0.55; 40 delivery 0.74; 41 refund 0.60; 42 quality 0.82; 43 other; teams 11 right 10 person 1 ot..."
+    },
+    {
+     "test": 1,
+     "why": "Other tray first, then the 0.5 line, then the team: 2 other; 3 refund 0.54; 11 other; 16 quality 0.79; 17 refund 0.84; 19 delivery 0.73; 21 refund 0.80; 23 person 0.35; 24 refund 0.84; 28 person 0.35; 31 delivery 0.72; teams 7 right 6 person 2 other 2."
+    },
+    {
+     "test": 2,
+     "why": "Other tray first, then the 0.5 line, then the team: 4 delivery 0.85; 6 other; 7 person 0.38; 8 refund 0.88; 9 quality 0.67; 10 refund 0.67; 25 quality 0.82; teams 5 right 5 person 1 other 1."
+    }
+   ],
+   "hints": {
+    "idea": "The whole project in one program: train, then for each new message the other tray, the 0.5 line that asks a person, and the team.",
+    "approach": "Reuse the pieces: the thank-you check of 9.1.4, the line of 9.1.3, the model of 9.1.10. The order of the checks matters.",
+    "outline": "fit v and m on train; loop over test: other check; p = predict_proba(...)[0]; person below 0.5; else team; count; print the last line."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the CSV; fit TfidfVectorizer(token_pattern=r\"\\S+\") and LogisticRegression(C=10, max_iter=1000) on the train rows.",
+     "For each test message clean its words; all thank-you words gives other.",
+     "Else p = predict_proba of that one message; below 0.5 gives person.",
+     "Else the team classes_[p.argmax()]; count it and whether it is right.",
+     "Print the counts line."
+    ],
+    "why": "This is the app of the video's step 6: message, clean, model, team, with a person for the doubtful ones and an other tray for thank-you notes. Every week, add the messages people corrected to the train rows and fit again. With a few test messages, report the numbers honestly and collect 200 real ones before promising anything. Time O(messages x words)."
+   },
+   "solution": {
+    "python": "import csv\nimport re\nfrom sklearn.feature_extraction.text import TfidfVectorizer\nfrom sklearn.linear_model import LogisticRegression\n\nTHANKS = {\"thank\", \"thanks\", \"you\", \"so\", \"much\", \"super\", \"service\", \"ok\", \"nice\", \"dhanyavadalu\", \"ధన్యవాదాలు\"}\n\nrows = list(csv.DictReader(open(\"messages.csv\", encoding=\"utf-8\")))\ntrain = [r for r in rows if r[\"split\"] == \"train\"]\ntest = [r for r in rows if r[\"split\"] == \"test\"]\nv = TfidfVectorizer(token_pattern=r\"\\S+\")\nm = LogisticRegression(C=10, max_iter=1000)\nm.fit(v.fit_transform([r[\"text\"] for r in train]), [r[\"team\"] for r in train])\n\nteams = right = person = other = 0\nfor r in test:\n    words = re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", r[\"text\"].lower())\n    if all(w in THANKS for w in words):\n        other += 1\n        print(r[\"msg_id\"], \"other\")\n        continue\n    p = m.predict_proba(v.transform([r[\"text\"]]))[0]\n    if p.max() < 0.5:\n        person += 1\n        print(r[\"msg_id\"], \"person\", f\"{p.max():.2f}\")\n        continue\n    team = m.classes_[p.argmax()]\n    teams += 1\n    right += team == r[\"team\"]\n    print(r[\"msg_id\"], team, f\"{p.max():.2f}\")\nprint(\"teams\", teams, \"right\", right, \"person\", person, \"other\", other)\n"
+   },
+   "starter": {
+    "python": "import csv\nimport re\nfrom sklearn.feature_extraction.text import TfidfVectorizer\nfrom sklearn.linear_model import LogisticRegression\n\nTHANKS = {\"thank\", \"thanks\", \"you\", \"so\", \"much\", \"super\", \"service\", \"ok\", \"nice\", \"dhanyavadalu\", \"ధన్యవాదాలు\"}\n\nrows = list(csv.DictReader(open(\"messages.csv\", encoding=\"utf-8\")))\ntrain = [r for r in rows if r[\"split\"] == \"train\"]\ntest = [r for r in rows if r[\"split\"] == \"test\"]\n\n# 1. fit the sorter on train  2. other tray  3. the 0.5 line  4. the team\nfor r in test:\n    print(r[\"msg_id\"], \"person\", \"0.00\")\nprint(\"teams\", 0, \"right\", 0, \"person\", len(test), \"other\", 0)\n"
+   },
+   "mistake": {
+    "text": "Sending \"thank you so much\" to the model, which must then pick delivery, refund or quality.",
+    "why": "A model with three trays always answers with one of them; check for the other tray before the model."
+   }
+  }
+ ]
+}

@@ -1,0 +1,100 @@
+{
+ "lesson": "nl-7-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "Extractive summary = pick the best real sentences; abstractive = a model writes new sentences.",
+   "A sentence score = the sum of its TF-IDF row: X.sum(axis=1).",
+   "Keep the top k with argsort, then sorted(...) to put them back in story order.",
+   "Four questions for any summary: main news there, all facts true, numbers right, short.",
+   "Long text: cut it into parts under the length limit, summarise each part, then join."
+  ],
+  "syntax": [
+   {
+    "code": "from sklearn.feature_extraction.text import TfidfVectorizer\n\nsents = [\"Bus 7 is late today.\", \"It will come at 9 am.\", \"Sorry for the trouble.\"]\nX = TfidfVectorizer(stop_words=\"english\").fit_transform(sents)\nprint(X.sum(axis=1).A.ravel().round(2))\n",
+    "note": "One score per sentence: each sentence is a text, and the sum of its row says how much it carries."
+   },
+   {
+    "code": "scores = [1.2, 3.4, 0.8, 2.9]\nbest = sorted(range(len(scores)), key=lambda i: scores[i])[-2:]\nprint(sorted(best))   # [1, 3]: back in story order\n",
+    "note": "Take the best positions, then sort the positions so the summary reads in the original order."
+   },
+   {
+    "code": "import re\n\nsource = \"Fee is 500 rupees, last date 20 March.\"\nsummary = \"Fee is 600 rupees.\"\nprint(set(re.findall(r\"\\d+\", summary)) - set(re.findall(r\"\\d+\", source)))   # {'600'}\n",
+    "note": "Numbers right? Every number in the summary must be in the source; a set difference shows the wrong ones."
+   },
+   {
+    "code": "# Hugging Face, to read (try it in Google Colab):\n# from transformers import AutoTokenizer, AutoModelForSeq2SeqLM\n# t = AutoTokenizer.from_pretrained(\"t5-small\")\n# m = AutoModelForSeq2SeqLM.from_pretrained(\"t5-small\")\n# b = t(\"summarize: \" + text, return_tensors=\"pt\")\n# print(t.decode(m.generate(**b, max_length=40)[0]))\n",
+    "note": "T5 small writes an abstractive summary. It does not run in the browser: read it here, try it in Google Colab."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Giving a 50-page report to a model at once.",
+    "fix": "The model reads up to its length limit and drops the rest silently: summarise each part, then join."
+   },
+   {
+    "mistake": "Printing the best sentences in score order.",
+    "fix": "Sort the kept positions so the summary keeps the story order."
+   },
+   {
+    "mistake": "Trusting a summary because it is short and reads well.",
+    "fix": "Ask the four questions: main news, facts, numbers, length. T5 was short and true but missed the main news."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Which kind of summary only picks real sentences from the original text?",
+   "options": [
+    "Abstractive",
+    "Extractive",
+    "Translation",
+    "Back translation"
+   ],
+   "answer": 1,
+   "explain": "Extractive picks sentences that are already there, so nothing is invented. Abstractive writes new sentences."
+  },
+  {
+   "q": "In the video, the five lab sentences scored 2.41, 2.20, 1.96, 2.00 and 2.79. Keeping the top 2 in story order keeps which sentences?",
+   "options": [
+    "1 and 2",
+    "5 and 1",
+    "1 and 5",
+    "2 and 5"
+   ],
+   "answer": 2,
+   "explain": "The two highest are 2.79 (sentence 5) and 2.41 (sentence 1); in story order that is 1 then 5: the lab opened, and it helps placements."
+  },
+  {
+   "q": "T5 small wrote: the lab has 60 computers and fast internet; students can use it from 9 am to 8 pm. Which of the four questions fails?",
+   "options": [
+    "Is the main news there?",
+    "Are the numbers right?",
+    "Is it short?",
+    "None, it is a good summary"
+   ],
+   "answer": 0,
+   "explain": "Every fact and number is true and it is short, but the main news, that a new lab opened, is missing."
+  },
+  {
+   "q": "A summariser is given a 50-page report and its summary talks only about the first pages. Why?",
+   "options": [
+    "The model was not trained on reports",
+    "The report has too many numbers",
+    "The model has a length limit and the rest was cut off silently"
+   ],
+   "answer": 2,
+   "explain": "Every model reads at most its length limit. Cut the report into parts, summarise each part, then join."
+  },
+  {
+   "q": "A summary has the number 600 and the source only has 500. Which code finds it?",
+   "options": [
+    "set(re.findall(r\"\\d+\", summary)) - set(re.findall(r\"\\d+\", source))",
+    "len(summary) < len(source)",
+    "summary.lower() == source.lower()",
+    "sorted(summary.split())"
+   ],
+   "answer": 0,
+   "explain": "The set difference lists the numbers that are in the summary but not in the source: here 600."
+  }
+ ]
+}

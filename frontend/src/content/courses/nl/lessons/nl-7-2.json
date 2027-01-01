@@ -1,0 +1,515 @@
+{
+ "id": "nl-7-2",
+ "course": "nl",
+ "chapter": 7,
+ "n": 2,
+ "title": "Translation",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student sees why word by word fails, reads NLLB code (tel_Telu to eng_Latn) and its real results and failures, and checks translations by code: back translation overlap, numbers, not changed, health words.",
+ "words": [
+  {
+   "te": "యంత్ర అనువాదం",
+   "en": "machine translation",
+   "meaning": "A model reads the meaning in one language and writes it in another, not word by word."
+  },
+  {
+   "te": "పదానికి పదం",
+   "en": "word by word",
+   "meaning": "Swapping each word for a dictionary word: the word order and the meaning come out wrong."
+  },
+  {
+   "te": "ఎన్‌కోడర్",
+   "en": "encoder",
+   "meaning": "The part that reads the whole source sentence and holds its meaning as numbers."
+  },
+  {
+   "te": "డీకోడర్",
+   "en": "decoder",
+   "meaning": "The part that writes the meaning in the other language, one word piece at a time."
+  },
+  {
+   "te": "తిరిగి అనువాదం",
+   "en": "back translation",
+   "meaning": "Translating the output back to the first language to see if the meaning survived."
+  },
+  {
+   "te": "అనుమతి పత్రం",
+   "en": "licence",
+   "meaning": "The rules of a model: who may use it and for what, for example learning only or business too."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Word by word is not translation",
+   "text": "నా డబ్బు ఇంకా రాలేదు: ఇది English లో కావాలి. పదాలు ఒక్కొక్కటి మారిస్తే సరిపోతుందా? యంత్ర అనువాదం (machine translation) అంటే ఒక భాషలో అర్థం చదివి, ఇంకో భాషలో రాయడం; పదానికి పదం కాదు. Tourist కి తెలుగు రాదు, auto driver కి English రాదు; మధ్యలో అబ్బాయి మాటలు కాదు, అర్థం మోస్తాడు. ఎందుకు కావాలి? ఒకే website అన్ని భాషల వాళ్ళకీ. ఎక్కడ? Customer messages, ఆరోగ్య సమాచారం, ప్రభుత్వ notices, railway announcements. కోడ్ ఒక చిన్న dictionary తో పదానికి పదం మారుస్తుంది: tomorrow rain falls. అర్థమవుతుంది కానీ English కాదు. తెలుగులో పని చివర వస్తుంది, English లో మధ్యలో: వరుసే వేరు.",
+   "program": true,
+   "prompt": [
+    "words = {\"రేపు\": \"tomorrow\", \"వర్షం\": \"rain\", \"పడుతుంది\": \"falls\"}",
+    "te = \"రేపు వర్షం పడుతుంది\"",
+    "",
+    "print(\"word by word:\", \" \".join(words[w] for w in te.split()))",
+    "print(\"by meaning:\", \"It will rain tomorrow\")"
+   ],
+   "newLine": 3,
+   "answer": [
+    "word by word: tomorrow rain falls",
+    "by meaning: It will rain tomorrow"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "words = {\"రేపు\": \"tomorrow\", \"వర్షం\": \"rain\", \"పడుతుంది\": \"falls\"}",
+        "te = \"రేపు వర్షం పడుతుంది\"",
+        "",
+        "print(\"word by word:\", \" \".join(words[w] for w in te.split()))",
+        "print(\"by meaning:\", \"It will rain tomorrow\")"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "word by word: tomorrow rain falls",
+        "by meaning: It will rain tomorrow"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Example 1 and 2: NLLB reads the meaning",
+   "text": "ఎలా పనిచేస్తుంది? ఎన్‌కోడర్ (encoder) తెలుగు వాక్యం మొత్తం చదివి అర్థం పట్టుకుంటుంది; డీకోడర్ (decoder) ఆ అర్థాన్ని English లో ఒక్కో పదంగా రాస్తుంది. ఇవి Deep learning course 13.4 The transformer block, 14.1 BERT and GPT families లో ఉన్నాయి. మొదటి example: NLLB, రెండు వందల భాషలు తెలిసిన ఉచిత model. src_lang=\"tel_Telu\" అంటే తెలుగు భాష, తెలుగు లిపి; forced_bos_token_id=e decoder కి eng_Latn లో రాయమని చెబుతుంది. ఆ code comments లో ఉంది: ఇది browser లో నడవదు, Google Colab లో try చేయండి. రెండో example: వీడియోలో నిజంగా నడిపినప్పుడు వచ్చిన జవాబులు. మూడూ సహజమైన English; అటు నుంచి ఇటు కూడా చక్కటి తెలుగు.",
+   "program": true,
+   "prompt": [
+    "# Hugging Face, to read (try it in Google Colab):",
+    "# from transformers import AutoTokenizer, AutoModelForSeq2SeqLM",
+    "# n = \"facebook/nllb-200-distilled-600M\"",
+    "# t = AutoTokenizer.from_pretrained(n, src_lang=\"tel_Telu\")",
+    "# m = AutoModelForSeq2SeqLM.from_pretrained(n)",
+    "# e = t.convert_tokens_to_ids(\"eng_Latn\")",
+    "# o = m.generate(**t(s, return_tensors=\"pt\"), forced_bos_token_id=e)",
+    "# print(t.batch_decode(o, skip_special_tokens=True)[0])",
+    "",
+    "video = {\"ఫోన్ చాలా బాగుంది\": \"The phone is great.\",          # the video's real results",
+    "         \"నా డబ్బు ఇంకా రాలేదు\": \"My money hasn't arrived yet.\",",
+    "         \"రేపు వర్షం పడుతుంది\": \"It's going to rain tomorrow.\",",
+    "         \"Where is my order?\": \"నా ఆర్డర్ ఎక్కడ ఉంది?\",",
+    "         \"The exam is on Monday.\": \"పరీక్ష సోమవారం ఉంది.\"}",
+    "for s, out in video.items():",
+    "    print(s, \"|\", out)"
+   ],
+   "newLine": 9,
+   "answer": [
+    "ఫోన్ చాలా బాగుంది | The phone is great.",
+    "నా డబ్బు ఇంకా రాలేదు | My money hasn't arrived yet.",
+    "రేపు వర్షం పడుతుంది | It's going to rain tomorrow.",
+    "Where is my order? | నా ఆర్డర్ ఎక్కడ ఉంది?",
+    "The exam is on Monday. | పరీక్ష సోమవారం ఉంది."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# Hugging Face, to read (try it in Google Colab):",
+        "# from transformers import AutoTokenizer, AutoModelForSeq2SeqLM",
+        "# n = \"facebook/nllb-200-distilled-600M\"",
+        "# t = AutoTokenizer.from_pretrained(n, src_lang=\"tel_Telu\")",
+        "# m = AutoModelForSeq2SeqLM.from_pretrained(n)",
+        "# e = t.convert_tokens_to_ids(\"eng_Latn\")",
+        "# o = m.generate(**t(s, return_tensors=\"pt\"), forced_bos_token_id=e)",
+        "# print(t.batch_decode(o, skip_special_tokens=True)[0])",
+        "",
+        "video = {\"ఫోన్ చాలా బాగుంది\": \"The phone is great.\",          # the video's real results",
+        "         \"నా డబ్బు ఇంకా రాలేదు\": \"My money hasn't arrived yet.\",",
+        "         \"రేపు వర్షం పడుతుంది\": \"It's going to rain tomorrow.\",",
+        "         \"Where is my order?\": \"నా ఆర్డర్ ఎక్కడ ఉంది?\",",
+        "         \"The exam is on Monday.\": \"పరీక్ష సోమవారం ఉంది.\"}",
+        "for s, out in video.items():",
+        "    print(s, \"|\", out)"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "ఫోన్ చాలా బాగుంది | The phone is great.",
+        "నా డబ్బు ఇంకా రాలేదు | My money hasn't arrived yet.",
+        "రేపు వర్షం పడుతుంది | It's going to rain tomorrow.",
+        "Where is my order? | నా ఆర్డర్ ఎక్కడ ఉంది?",
+        "The exam is on Monday. | పరీక్ష సోమవారం ఉంది."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Example 3: where it breaks",
+   "text": "మూడో example, ఎక్కడ ఓడిపోతుంది? వీడియోలో నిజంగా నడిపినప్పుడు: \"తల ప్రాణం తోకకు వచ్చింది\" అంటే తల తోక మీద బతికింది అట! సామెతలు రావు. Break a leg! అనే English మాటని కాలు విరిచేసింది. Tenglish \"phone chala bagundi\" ఇస్తే అలాగే తిరిగి ఇచ్చేసింది, మారనే లేదు. మారకపోవడాన్ని code పట్టుకోగలదు: కోడ్ లో out.strip().lower() == s.strip().lower() అయితే ఆ వాక్యం ఒక మనిషికి వెళ్తుంది. సామెత తప్పుని మాత్రం code పట్టుకోలేదు: అక్కడ మారింది, కానీ అర్థం పోయింది. అందుకే రెండు భాషలూ తెలిసిన మనిషి కావాలి.",
+   "program": true,
+   "prompt": [
+    "video = [(\"తల ప్రాణం తోకకు వచ్చింది\", \"head came to life on the tail\"),     # the video's real results",
+    "         (\"Break a leg!\", \"ఒక లెగ్ విచ్ఛిన్నం!\"),",
+    "         (\"phone chala bagundi\", \"phone chala bagundi\")]",
+    "",
+    "for s, out in video:",
+    "    same = out.strip().lower() == s.strip().lower()",
+    "    print(s, \"|\", out, \"|\", \"not changed: a person\" if same else \"changed: meaning right?\")"
+   ],
+   "newLine": 5,
+   "answer": [
+    "తల ప్రాణం తోకకు వచ్చింది | head came to life on the tail | changed: meaning right?",
+    "Break a leg! | ఒక లెగ్ విచ్ఛిన్నం! | changed: meaning right?",
+    "phone chala bagundi | phone chala bagundi | not changed: a person"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "video = [(\"తల ప్రాణం తోకకు వచ్చింది\", \"head came to life on the tail\"),     # the video's real results",
+        "         (\"Break a leg!\", \"ఒక లెగ్ విచ్ఛిన్నం!\"),",
+        "         (\"phone chala bagundi\", \"phone chala bagundi\")]",
+        "",
+        "for s, out in video:",
+        "    same = out.strip().lower() == s.strip().lower()",
+        "    print(s, \"|\", out, \"|\", \"not changed: a person\" if same else \"changed: meaning right?\")"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "తల ప్రాణం తోకకు వచ్చింది | head came to life on the tail | changed: meaning right?",
+        "Break a leg! | ఒక లెగ్ విచ్ఛిన్నం! | changed: meaning right?",
+        "phone chala bagundi | phone chala bagundi | not changed: a person"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "How to check a translation",
+   "text": "ఎలా పరీక్షించాలి? ఒకటి, తిరిగి అనువాదం (back translation): తెలుగు నుంచి English, మళ్ళీ తెలుగులోకి మార్చి, అసలు దానితో పదాలు పోల్చు; 2.4 లో నేర్చిన Jaccard. రెండు, రెండు భాషలూ తెలిసిన ఒక మనిషిని అడుగు. మూడు, numbers, పేర్లు code తో సరిచూడు. కోడ్ లో a & b రెండిటిలో ఉన్న పదాలు, a | b అన్ని పదాలు: 4 / 6 = 0.67, అర్థం చాలావరకు ఉంది. nums() రెండు వైపులా re.findall(r\"\\d+\") తో numbers తీస్తుంది; replace(\",\", \"\") వల్ల 1,250 కూడా 1250 అవుతుంది. ఇక్కడ English అనువాదం, back translation ఉదాహరణలు (made up), వీడియో ఫలితాలు కావు.",
+   "program": true,
+   "prompt": [
+    "import re",
+    "",
+    "te = \"బిల్లు 1250 రూపాయలు రేపు కట్టాలి\"",
+    "en = \"The bill of 1,250 rupees must be paid tomorrow.\"    # an example translation",
+    "back = \"బిల్లు 1250 రూపాయలు రేపు చెల్లించాలి\"                 # an example back translation",
+    "",
+    "a, b = set(te.split()), set(back.split())",
+    "print(\"back translation Jaccard:\", f\"{len(a & b) / len(a | b):.2f}\")",
+    "",
+    "def nums(s):",
+    "    return sorted(re.findall(r\"\\d+\", s.replace(\",\", \"\")))",
+    "",
+    "print(\"numbers:\", nums(te), nums(en), \"match\" if nums(te) == nums(en) else \"check\")"
+   ],
+   "newLine": 6,
+   "answer": [
+    "back translation Jaccard: 0.67",
+    "numbers: ['1250'] ['1250'] match"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import re",
+        "",
+        "te = \"బిల్లు 1250 రూపాయలు రేపు కట్టాలి\"",
+        "en = \"The bill of 1,250 rupees must be paid tomorrow.\"    # an example translation",
+        "back = \"బిల్లు 1250 రూపాయలు రేపు చెల్లించాలి\"                 # an example back translation",
+        "",
+        "a, b = set(te.split()), set(back.split())",
+        "print(\"back translation Jaccard:\", f\"{len(a & b) / len(a | b):.2f}\")",
+        "",
+        "def nums(s):",
+        "    return sorted(re.findall(r\"\\d+\", s.replace(\",\", \"\")))",
+        "",
+        "print(\"numbers:\", nums(te), nums(en), \"match\" if nums(te) == nums(en) else \"check\")"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "back translation Jaccard: 0.67",
+        "numbers: ['1250'] ['1250'] match"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Check: a medicine label",
+   "text": "ఇప్పుడు మీరు ఊహించండి. మందు label మీద \"2 tablets a day\" ఉంది. Translate చేసి నేరుగా print చేయొచ్చా? కోడ్ ఒక చిన్న నియమం: health పదాల set (tablet, medicine, dose, doctor) తో ప్రతి వాక్యం పదాలకు & తీసుకుంటుంది. ఏదైనా పదం కలిస్తే, bool(...) True, అంటే \"a person checks first\". ఆరోగ్యం మీద ఒక్క తప్పు ప్రాణం మీదకి వస్తుంది: 2 ని 12 గా రాసినా, day ని week గా రాసినా.",
+   "program": true,
+   "prompt": [
+    "health = {\"tablet\", \"tablets\", \"medicine\", \"dose\", \"doctor\", \"injection\"}",
+    "labels = [\"2 tablets a day\", \"Shop opens at 9 am\", \"Take the medicine after food\"]",
+    "",
+    "for s in labels:",
+    "    risky = bool(set(s.lower().split()) & health)",
+    "    print(s, \"|\", \"a person checks first\" if risky else \"usual checks, then out\")"
+   ],
+   "newLine": 4,
+   "answer": [
+    "2 tablets a day | a person checks first",
+    "Shop opens at 9 am | usual checks, then out",
+    "Take the medicine after food | a person checks first"
+   ],
+   "guess": {
+    "question": "A medicine label says \"2 tablets a day\". Translate it and print it directly, yes or no?",
+    "options": [
+     "Yes, the model is good at short sentences",
+     "No, a person must check it first"
+    ],
+    "answer": 1,
+    "explain": "Anything about health goes to a person before it is printed. One wrong number or word (12 tablets, a week) can put a life at risk."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "health = {\"tablet\", \"tablets\", \"medicine\", \"dose\", \"doctor\", \"injection\"}",
+        "labels = [\"2 tablets a day\", \"Shop opens at 9 am\", \"Take the medicine after food\"]",
+        "",
+        "for s in labels:",
+        "    risky = bool(set(s.lower().split()) & health)",
+        "    print(s, \"|\", \"a person checks first\" if risky else \"usual checks, then out\")"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "health = {\"tablet\", \"tablets\", \"medicine\", \"dose\", \"doctor\", \"injection\"}",
+        "labels = [\"2 tablets a day\", \"Shop opens at 9 am\", \"Take the medicine after food\"]",
+        "",
+        "for s in labels:",
+        "    risky = bool(set(s.lower().split()) & health)",
+        "    print(s, \"|\", \"a person checks first\" if risky else \"usual checks, then out\")"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "2 tablets a day | a person checks first",
+        "Shop opens at 9 am | usual checks, then out",
+        "Take the medicine after food | a person checks first"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: Tenglish straight to the translator",
+   "text": "ఒక common mistake: Tenglish ని నేరుగా translator కి ఇవ్వడం; వీడియోలో phone chala bagundi మారనే లేదు. ముందు తెలుగు అక్షరాల్లోకి మార్చండి, తర్వాత translate చేయండి. కోడ్ లో clean() 1.4 లోదే: lower, మూడుసార్లు వచ్చిన అక్షరం ఒకటి, aa ని a, dh ని d, ఖాళీలు ఒకటి. తర్వాత to_te.get(w, w) ప్రతి పదాన్ని తెలుగు అక్షరాల్లోకి మారుస్తుంది; dictionary లో లేని పదం అలాగే ఉంటుంది. sum(...) అలా మిగిలిన పదాలు లెక్కపెడుతుంది, అవి ఉంటే మనిషి చూడాలి. ఈ చిన్న పట్టిక ఒక ఉదాహరణ; మీ messages లో ఎక్కువగా వచ్చే పదాలతో మొదలుపెట్టండి.",
+   "program": true,
+   "prompt": [
+    "import re",
+    "",
+    "to_te = {\"phone\": \"ఫోన్\", \"chala\": \"చాలా\", \"bagundi\": \"బాగుంది\",",
+    "         \"order\": \"ఆర్డర్\", \"inka\": \"ఇంకా\", \"raledu\": \"రాలేదు\"}",
+    "",
+    "def clean(t):",
+    "    t = t.lower().strip()",
+    "    t = re.sub(r\"(.)\\1{2,}\", r\"\\1\", t)",
+    "    t = t.replace(\"aa\", \"a\").replace(\"dh\", \"d\")",
+    "    return re.sub(r\"\\s+\", \" \", t)",
+    "",
+    "for msg in [\"Phone chaala bagundhi\", \"order inka raledu bro\"]:",
+    "    words = clean(msg).split()",
+    "    te = \" \".join(to_te.get(w, w) for w in words)",
+    "    print(te, \"| unknown:\", sum(w not in to_te for w in words))"
+   ],
+   "newLine": 11,
+   "answer": [
+    "ఫోన్ చాలా బాగుంది | unknown: 0",
+    "ఆర్డర్ ఇంకా రాలేదు bro | unknown: 1"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import re",
+        "",
+        "to_te = {\"phone\": \"ఫోన్\", \"chala\": \"చాలా\", \"bagundi\": \"బాగుంది\",",
+        "         \"order\": \"ఆర్డర్\", \"inka\": \"ఇంకా\", \"raledu\": \"రాలేదు\"}",
+        "",
+        "def clean(t):",
+        "    t = t.lower().strip()",
+        "    t = re.sub(r\"(.)\\1{2,}\", r\"\\1\", t)",
+        "    t = t.replace(\"aa\", \"a\").replace(\"dh\", \"d\")",
+        "    return re.sub(r\"\\s+\", \" \", t)",
+        "",
+        "for msg in [\"Phone chaala bagundhi\", \"order inka raledu bro\"]:",
+        "    words = clean(msg).split()",
+        "    te = \" \".join(to_te.get(w, w) for w in words)",
+        "    print(te, \"| unknown:\", sum(w not in to_te for w in words))"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "ఫోన్ చాలా బాగుంది | unknown: 0",
+        "ఆర్డర్ ఇంకా రాలేదు bro | unknown: 1"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Machine translation, NLLB, encoder and decoder",
+   "text": "ఈ lesson లో పేర్లు: machine translation, NLLB, encoder decoder. ఒక ముఖ్య విషయం: NLLB నేర్చుకోవడానికి ఉచితం, కానీ దాని అనుమతి పత్రం (licence) వ్యాపారానికి వాడనివ్వదు. మన భారతీయ భాషల కోసమే చేసిన IndicTrans2 అనే model కూడా ఉంది. ఏ model అయినా, అమ్మే ముందు licence చదవండి. కోడ్ ప్రతి అనువాదానికి ఐదు checks ని వరుసగా చూపిస్తుంది. గుర్తుంచుకోండి: మాటలు కాదు, అర్థం మోయాలి.",
+   "program": true,
+   "prompt": [
+    "checks = [\"Telugu to English to Telugu: is the meaning still there?\",",
+    "          \"Ask one person who knows both languages\",",
+    "          \"Check numbers and names by code\",",
+    "          \"Health or legal text: a person checks before it goes out\",",
+    "          \"Read the licence before you sell it\"]",
+    "for k, c in enumerate(checks, start=1):",
+    "    print(k, c)"
+   ],
+   "newLine": 5,
+   "answer": [
+    "1 Telugu to English to Telugu: is the meaning still there?",
+    "2 Ask one person who knows both languages",
+    "3 Check numbers and names by code",
+    "4 Health or legal text: a person checks before it goes out",
+    "5 Read the licence before you sell it"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "checks = [\"Telugu to English to Telugu: is the meaning still there?\",",
+        "          \"Ask one person who knows both languages\",",
+        "          \"Check numbers and names by code\",",
+        "          \"Health or legal text: a person checks before it goes out\",",
+        "          \"Read the licence before you sell it\"]",
+        "for k, c in enumerate(checks, start=1):",
+        "    print(k, c)"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "1 Telugu to English to Telugu: is the meaning still there?",
+        "2 Ask one person who knows both languages",
+        "3 Check numbers and names by code",
+        "4 Health or legal text: a person checks before it goes out",
+        "5 Read the licence before you sell it"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Machine translation carries the meaning, not the words: word by word gives tomorrow rain falls, not It will rain tomorrow.",
+  "An encoder reads the whole sentence; a decoder writes it in the other language one piece at a time.",
+  "In the video NLLB gave natural English (My money hasn't arrived yet.) and good Telugu the other way, with src_lang=\"tel_Telu\" and eng_Latn.",
+  "It breaks proverbs (head came to life on the tail), turned Break a leg! into ఒక లెగ్ విచ్ఛిన్నం! and gave phone chala bagundi back unchanged.",
+  "Check every translation: back translation overlap, numbers and names by code, a person who knows both languages; health text goes to a person first.",
+  "Tenglish goes to Telugu letters first. NLLB is free to learn with but not for business use: read the licence."
+ ],
+ "recap": [
+  "Translation reads the meaning and writes it again; word by word gets the order and the meaning wrong.",
+  "Even a good free model breaks proverbs and leaves Tenglish unchanged, so code checks numbers and changes, and a person checks meaning.",
+  "Medicine labels and other health text always go to a person before they are printed."
+ ]
+}
