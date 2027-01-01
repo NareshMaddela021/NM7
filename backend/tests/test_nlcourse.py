@@ -15,6 +15,7 @@ import pytest
 from app.core.errors import ApiError
 from app.courses import videos as V
 from app.lessons import catalog as C
+from app.lessons import exam_rules as X
 from app.lessons import exams as EX
 from app.lessons import finished as F
 from app.lessons import nlcourse as G
@@ -72,10 +73,10 @@ def test_the_catalog_follows_the_course_order():
     assert C.code_keys("nl")["titles"]["nl-ch2"] == "Text to numbers"
     assert [c["lang"] for c in order["chapters"]] == ["python"] * 9
     assert course_module("nl") is G and G.RUN_LANGS == ("python",)
-    # Chapters 1 to 6 (with the sample lesson 2.2) are live, the other 10 lessons are coming soon
-    chapters = ((1, 4), (2, 4), (3, 2), (4, 3), (5, 2), (6, 3))
-    assert C.LESSONS["nl"] == tuple(f"nl-{c}-{k}" for c, n in chapters for k in range(1, n + 1))
-    assert C.QUIZZES["nl"] == {f"nl-ch{n}": f"nl-q{n}" for n in range(1, 7)}  # named once their files are written
+    # all 27 lessons are live, and every chapter has its quiz
+    assert C.LESSONS["nl"] == tuple(x for ids in chapters.values() for x in ids)
+    assert len(C.LESSONS["nl"]) == 27
+    assert C.QUIZZES["nl"] == {f"nl-ch{n}": f"nl-q{n}" for n in range(1, 10)}
     for lesson, k in C.code_keys("nl")["lessons"].items():
         assert len(k["practice"]) == 10 and k["assignment"] and k["assignment"] not in k["practice"], lesson
         assert all(x.startswith(f"{lesson}-") for x in [*k["practice"], k["assignment"]]), lesson
@@ -104,6 +105,29 @@ def test_the_exam_lock_asks_every_lesson_and_no_grand_assignment():
     lessons = [x["id"] for its in items.values() for x in its if x["kind"] == "lesson"]
     assert len(lessons) == 27
     assert all(f"nl-ch{n}" in EX.NO_GRAND for n in range(1, 10))
+
+
+def test_the_course_exam_covers_every_chapter_and_keeps_its_answers_on_the_server():
+    """content/courses/nl/exam.json, copied to course_tests.json: 45 questions, 5 per chapter, 27 a try (3 from every
+    chapter) in 65 minutes; 85 percent, 3 tries 24 hours apart (the rules every course exam keeps)."""
+    assert "nl" in EX.exam_courses()
+    b = EX.bank("nl")
+    assert b["title"] == "NLP, step by step"
+    qs = b["questions"]
+    assert len(qs) == 45 and all(q["type"] == "mcq" for q in qs)
+    per = {f"nl-ch{n}": [q["id"] for q in qs if q["chapter"] == f"nl-ch{n}"] for n in range(1, 10)}
+    assert all(ids == [f"{ch}-m{k}" for k in range(1, 6)] for ch, ids in per.items())
+    s = b["settings"]
+    assert (s["count"], s["minutes"]) == (27, 65) and X.MIN_MINUTES <= s["minutes"] <= X.MAX_MINUTES
+    assert [r["chapters"] for r in s["mix"]] == [[f"nl-ch{n}"] for n in range(1, 10)]
+    assert [(r["mcq"], r["practical"]) for r in s["mix"]] == [(3, 0)] * 9
+    paper = X.pick_paper(b, "seed-1")
+    assert len(paper) == len(set(paper)) == 27
+    assert all(sum(p.startswith(f"nl-ch{n}-") for p in paper) == 3 for n in range(1, 10))
+    by_id = {q["id"]: q for q in qs}
+    assert all("answer" not in X.question_view(by_id[i]) for i in paper)
+    assert (X.PASS_MARK, X.TRIES, X.WAIT.total_seconds()) == (85, 3, 24 * 3600)
+    assert X.passes(23, 27) and not X.passes(22, 27)  # 85.2 passes, 81.5 fails
 
 
 def test_admin_has_30_video_slots():

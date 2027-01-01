@@ -1,0 +1,948 @@
+{
+ "lesson": "nl-9-3",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A grandmother who never types sends a Telugu voice note: the helper turns it into English text, sorts it to a team and answers with a checked reply."
+  },
+  "example": "In the video three clean Telugu clips were sent straight to English and sorted: saree not arrived to delivery 0.76, payment cut to refund 0.91, mixer not working to quality 0.72, 3 of 3.",
+  "name": "Voice note helper",
+  "definition": "A chain of speech to text (translated to English), a complaint sorter and a checked voice reply, with a person for danger words and doubtful notes.",
+  "usedIn": "Shops that take voice complaints, hospital help desks, farmers' help lines and village offices, where many people would rather talk than type."
+ },
+ "questions": [
+  {
+   "id": "nl-9-3-q1",
+   "display": "9.3.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Danger words go to a person now",
+   "prompt": "The input is one line: the text of a voice note (Telugu, English or Tenglish; it may have punctuation).\nCut it into words with the course word rule re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower()). The danger words are gas, fire, blood, మంట and రక్తం. If the note has a danger word, print call a person now: <the first danger word in the note>. Otherwise print sort it.",
+   "tests": [
+    {
+     "in": "gas is leaking!\n",
+     "out": "call a person now: gas"
+    },
+    {
+     "in": "ఇంట్లో మంట వచ్చింది, త్వరగా రండి\n",
+     "out": "call a person now: మంట"
+    },
+    {
+     "in": "naa parcel ekkada undi\n",
+     "out": "sort it"
+    },
+    {
+     "in": "mixer nundi fire vachindi, current poyindi\n",
+     "out": "call a person now: fire"
+    },
+    {
+     "in": "refund kavali please\n",
+     "out": "sort it"
+    },
+    {
+     "in": "వేలు కోసుకుంది, రక్తం వస్తోంది\n",
+     "out": "call a person now: రక్తం"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Words of the note: gas is leaking. The danger word gas sends it to a person at once, without sorting."
+    },
+    {
+     "test": 1,
+     "why": "Words of the note: ఇంట్లో మంట వచ్చింది త్వరగా రండి. The danger word మంట sends it to a person at once, without sorting."
+    },
+    {
+     "test": 2,
+     "why": "Words of the note: naa parcel ekkada undi. No danger word, so the sorter may handle it."
+    }
+   ],
+   "hints": {
+    "idea": "Some notes must never wait in a queue: a gas leak goes to a person before any model runs.",
+    "approach": "A set of danger words and a list comprehension keep the note's danger words in the order they come.",
+    "outline": "found = [w for w in words(line) if w in DANGER]; print the first one, or sort it."
+   },
+   "tutorial": {
+    "steps": [
+     "Cut the note into words with the course word rule.",
+     "Keep the words that are in the DANGER set, in order.",
+     "If any: print call a person now and the first one; else print sort it."
+    ],
+    "why": "This is the check question of the video: \"gas is leaking!\" goes to a person now. The course word rule keeps Telugu words like మంట whole, so the Telugu danger words are found too. Time O(words)."
+   },
+   "solution": {
+    "python": "import re\n\ndef words(text):\n    return re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower())\nDANGER = {\"gas\", \"fire\", \"blood\", \"మంట\", \"రక్తం\"}\n\nfound = [w for w in words(input()) if w in DANGER]\nprint(f\"call a person now: {found[0]}\" if found else \"sort it\")\n"
+   },
+   "starter": {
+    "python": "import re\n\ndef words(text):\n    return re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower())\nDANGER = {\"gas\", \"fire\", \"blood\", \"మంట\", \"రక్తం\"}\n\nnote = words(input())\n# look for a danger word before anything else\nprint(\"sort it\")\n"
+   },
+   "mistake": {
+    "text": "Running the sorter first and checking danger words only when the model is unsure.",
+    "why": "The model may be 90 percent sure it is a quality complaint and send it to a queue. Danger words are checked first, always."
+   }
+  },
+  {
+   "id": "nl-9-3-q2",
+   "display": "9.3.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Below the 0.5 line, a person listens",
+   "prompt": "The first line is n. Then n lines, each the team the sorter chose and how sure it is, like delivery 0.76.\nFor each line print a person listens if the sure number is under 0.5, else send to <team>.",
+   "tests": [
+    {
+     "in": "3\ndelivery 0.76\nrefund 0.91\nquality 0.72\n",
+     "out": "send to delivery\nsend to refund\nsend to quality"
+    },
+    {
+     "in": "2\ndelivery 0.47\nquality 0.62\n",
+     "out": "a person listens\nsend to quality"
+    },
+    {
+     "in": "4\nrefund 0.4\nrefund 0.55\ndelivery 0.33\nquality 0.81\n",
+     "out": "a person listens\nsend to refund\na person listens\nsend to quality"
+    },
+    {
+     "in": "2\nquality 0.49\ndelivery 0.51\n",
+     "out": "a person listens\nsend to delivery"
+    },
+    {
+     "in": "5\nrefund 0.88\nquality 0.3\ndelivery 0.66\nrefund 0.45\nquality 0.97\n",
+     "out": "send to refund\na person listens\nsend to delivery\na person listens\nsend to quality"
+    },
+    {
+     "in": "1\ndelivery 0.6\n",
+     "out": "send to delivery"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Under 0.5 a person listens, else the team: delivery 0.76: send to delivery; refund 0.91: send to refund; quality 0.72: send to quality."
+    },
+    {
+     "test": 1,
+     "why": "Under 0.5 a person listens, else the team: delivery 0.47: a person listens; quality 0.62: send to quality."
+    },
+    {
+     "test": 2,
+     "why": "Under 0.5 a person listens, else the team: refund 0.4: a person listens; refund 0.55: send to refund; delivery 0.33: a person listens; quality 0.81: send to quality."
+    }
+   ],
+   "hints": {
+    "idea": "The model's doubt is useful: a low sure number means a person should hear the note.",
+    "approach": "split() gives the team and the number as text; float() makes the number.",
+    "outline": "n; for each line: team, sure = split; print a person listens if float(sure) < 0.5 else send to team."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n.",
+     "For each line split it into the team and the sure number.",
+     "Compare float(sure) with 0.5 and print the action."
+    ],
+    "why": "In the video the three clean clips were 0.76, 0.91 and 0.72 sure, all above the line. In 9.1 the only mistake was the one note under 0.5, so this line sends exactly the doubtful notes to a person. Time O(n)."
+   },
+   "solution": {
+    "python": "n = int(input())\nfor _ in range(n):\n    team, sure = input().split()\n    if float(sure) < 0.5:\n        print(\"a person listens\")\n    else:\n        print(\"send to\", team)\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nfor _ in range(n):\n    team, sure = input().split()\n    # below 0.5 a person listens\n    print(\"send to\", team)\n"
+   },
+   "mistake": {
+    "text": "Comparing the text \"0.47\" with 0.5 without float(), which raises an error.",
+    "why": "input().split() gives strings; turn the number into a float before comparing."
+   }
+  },
+  {
+   "id": "nl-9-3-q3",
+   "display": "9.3.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Talk back with a checked reply",
+   "prompt": "The first line is n. Then n lines, each a team name.\nThe helper only speaks replies that were written and checked before:\ndelivery: మీ ఆర్డర్ వివరాలు చూస్తున్నాం\nrefund: మీ డబ్బు గురించి చూస్తున్నాం\nquality: వస్తువు మార్చడానికి సహాయం చేస్తాం\nFor any other name (like person or other) the reply is మా సిబ్బంది మీకు ఫోన్ చేస్తారు. Print the reply for each line.",
+   "tests": [
+    {
+     "in": "3\ndelivery\nrefund\nquality\n",
+     "out": "మీ ఆర్డర్ వివరాలు చూస్తున్నాం\nమీ డబ్బు గురించి చూస్తున్నాం\nవస్తువు మార్చడానికి సహాయం చేస్తాం"
+    },
+    {
+     "in": "2\nrefund\nperson\n",
+     "out": "మీ డబ్బు గురించి చూస్తున్నాం\nమా సిబ్బంది మీకు ఫోన్ చేస్తారు"
+    },
+    {
+     "in": "3\nquality\nquality\ndelivery\n",
+     "out": "వస్తువు మార్చడానికి సహాయం చేస్తాం\nవస్తువు మార్చడానికి సహాయం చేస్తాం\nమీ ఆర్డర్ వివరాలు చూస్తున్నాం"
+    },
+    {
+     "in": "2\nother\ndelivery\n",
+     "out": "మా సిబ్బంది మీకు ఫోన్ చేస్తారు\nమీ ఆర్డర్ వివరాలు చూస్తున్నాం"
+    },
+    {
+     "in": "4\nperson\nrefund\nquality\ndelivery\n",
+     "out": "మా సిబ్బంది మీకు ఫోన్ చేస్తారు\nమీ డబ్బు గురించి చూస్తున్నాం\nవస్తువు మార్చడానికి సహాయం చేస్తాం\nమీ ఆర్డర్ వివరాలు చూస్తున్నాం"
+    },
+    {
+     "in": "1\nrefund\n",
+     "out": "మీ డబ్బు గురించి చూస్తున్నాం"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each team has one reply, written and checked before; person and other get the call-back line: delivery; refund; quality."
+    },
+    {
+     "test": 1,
+     "why": "Each team has one reply, written and checked before; person and other get the call-back line: refund; person."
+    },
+    {
+     "test": 2,
+     "why": "Each team has one reply, written and checked before; person and other get the call-back line: quality; quality; delivery."
+    }
+   ],
+   "hints": {
+    "idea": "The computer never writes its own promise; it picks one of a few checked sentences, and a text to speech model reads it aloud (8.2).",
+    "approach": "dict.get(key, default) gives the default for a name that is not in the dict.",
+    "outline": "REPLY dict; n; for each team: print(REPLY.get(team, the call-back line))."
+   },
+   "tutorial": {
+    "steps": [
+     "Write the REPLY dict with the three checked sentences.",
+     "Read n and each team name.",
+     "Print REPLY.get(team, the call-back line)."
+    ],
+    "why": "A free-writing model could promise a refund nobody approved. Fixed replies are checked once by a person, are short for the ear and have no English letters or digits, which the 8.2 voice model would silently skip. Time O(n)."
+   },
+   "solution": {
+    "python": "REPLY = {\"delivery\": \"మీ ఆర్డర్ వివరాలు చూస్తున్నాం\",\n         \"refund\": \"మీ డబ్బు గురించి చూస్తున్నాం\",\n         \"quality\": \"వస్తువు మార్చడానికి సహాయం చేస్తాం\"}\n\nn = int(input())\nfor _ in range(n):\n    team = input().strip()\n    print(REPLY.get(team, \"మా సిబ్బంది మీకు ఫోన్ చేస్తారు\"))\n"
+   },
+   "starter": {
+    "python": "REPLY = {\"delivery\": \"మీ ఆర్డర్ వివరాలు చూస్తున్నాం\",\n         \"refund\": \"మీ డబ్బు గురించి చూస్తున్నాం\",\n         \"quality\": \"వస్తువు మార్చడానికి సహాయం చేస్తాం\"}\n\nn = int(input())\nfor _ in range(n):\n    team = input().strip()\n    # a checked reply for each team; anything else: a person will call\n    print(REPLY[\"delivery\"])\n"
+   },
+   "mistake": {
+    "text": "Using REPLY[team], which crashes with a KeyError for person or other.",
+    "why": "Use REPLY.get(team, default): a note the sorter could not place still gets a polite reply and a call."
+   }
+  },
+  {
+   "id": "nl-9-3-q4",
+   "display": "9.3.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Delete the voice after 30 days",
+   "prompt": "Line 1: today's date, like 2026-04-12. Line 2: n. Then n lines, each a note_id and the date its voice was recorded.\nA voice that is more than 30 days old is deleted (exactly 30 days is kept one more day). Print delete: and the note_ids to delete, in input order, separated by spaces, or delete: none.",
+   "tests": [
+    {
+     "in": "2026-04-12\n3\n1 2026-03-10\n2 2026-04-01\n3 2026-03-13\n",
+     "out": "delete: 1"
+    },
+    {
+     "in": "2026-05-01\n2\n7 2026-04-20\n8 2026-04-25\n",
+     "out": "delete: none"
+    },
+    {
+     "in": "2026-03-31\n4\n4 2026-02-27\n5 2026-03-01\n6 2026-01-15\n9 2026-03-30\n",
+     "out": "delete: 4 6"
+    },
+    {
+     "in": "2026-06-15\n3\n11 2026-05-16\n12 2026-05-15\n13 2026-06-14\n",
+     "out": "delete: 12"
+    },
+    {
+     "in": "2026-01-05\n4\n21 2025-12-01\n22 2025-12-10\n23 2026-01-04\n24 2025-11-30\n",
+     "out": "delete: 21 24"
+    },
+    {
+     "in": "2026-02-10\n2\n3 2026-01-11\n5 2026-01-10\n",
+     "out": "delete: 5"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "1 is 33 days old; 2 is 11 days old; 3 is 30 days old. More than 30 days: delete: 1."
+    },
+    {
+     "test": 1,
+     "why": "7 is 11 days old; 8 is 6 days old. More than 30 days: delete: none."
+    },
+    {
+     "test": 2,
+     "why": "4 is 32 days old; 5 is 30 days old; 6 is 75 days old; 9 is 1 days old. More than 30 days: delete: 4 6."
+    }
+   ],
+   "hints": {
+    "idea": "A voice is private: keep it only as long as the work needs it (30 days in the video's example).",
+    "approach": "date.fromisoformat reads 2026-04-12; subtracting two dates gives a timedelta with .days.",
+    "outline": "today; for each note: age = (today - day).days; keep the id if age > 30; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read today with date.fromisoformat.",
+     "Read n and each note_id and date.",
+     "age = (today - date).days; collect the ids with age above 30.",
+     "Print delete: and the ids, or none."
+    ],
+    "why": "Deleting voices on time is the third safety rule of the project, and it was asked for in 8.1 too: ask before recording, delete when done. datetime handles month lengths, so no counting by hand. Time O(n)."
+   },
+   "solution": {
+    "python": "from datetime import date\n\ntoday = date.fromisoformat(input().strip())\nn = int(input())\nold = []\nfor _ in range(n):\n    note_id, day = input().split()\n    if (today - date.fromisoformat(day)).days > 30:\n        old.append(note_id)\nprint(\"delete:\", \" \".join(old) if old else \"none\")\n"
+   },
+   "starter": {
+    "python": "from datetime import date\n\ntoday = date.fromisoformat(input().strip())\nn = int(input())\nfor _ in range(n):\n    note_id, day = input().split()\n    # a voice more than 30 days old is deleted\nprint(\"delete: none\")\n"
+   },
+   "mistake": {
+    "text": "Comparing the date strings or only the day numbers, so 2026-03-10 and 2026-04-12 look 2 days apart.",
+    "why": "Turn both into dates and subtract: months and years are counted for you."
+   }
+  },
+  {
+   "id": "nl-9-3-q5",
+   "display": "9.3.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "A word vote sorter with a sure number",
+   "prompt": "Lines 1 to 3: a team and its key words, like delivery: order parcel courier. Line 4: the English or Tenglish text of a voice note.\nCut the note with the course word rule re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower()). A team gets one vote for every word of the note (every time it comes) that is in its key words. sure = the biggest vote / all votes. Print <team> <sure with 2 decimals>; but print person <sure> if two teams share the biggest vote or sure is under 0.5, and person 0.00 if there are no votes at all.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "delivery: order parcel courier delivery ekkada\nrefund: refund money payment dabbulu cut\nquality: mixer pani size broken screen\npayment cut ayindi order ledu\n",
+     "out": "refund 0.67"
+    },
+    {
+     "in": "delivery: order parcel courier delivery ekkada\nrefund: refund money payment dabbulu cut\nquality: mixer pani size broken screen\nnaa parcel ekkada undi\n",
+     "out": "delivery 1.00"
+    },
+    {
+     "in": "delivery: order parcel courier delivery ekkada\nrefund: refund money payment dabbulu cut\nquality: mixer pani size broken screen\nthank you, service bagundi\n",
+     "out": "person 0.00"
+    },
+    {
+     "in": "delivery: saree order arrived courier\nrefund: payment money refund charged\nquality: mixer working broken quality\ni ordered a saree it has not arrived\n",
+     "out": "delivery 1.00"
+    },
+    {
+     "in": "delivery: saree order arrived courier\nrefund: payment money refund charged\nquality: mixer working broken quality\nthe mixer is not working, money back please\n",
+     "out": "quality 0.67"
+    },
+    {
+     "in": "delivery: order parcel courier delivery ekkada\nrefund: refund money payment dabbulu cut\nquality: mixer pani size broken screen\norder cut pani\n",
+     "out": "person 0.33"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Votes delivery 1, refund 2, quality 0: refund 0.67."
+    },
+    {
+     "test": 1,
+     "why": "Votes delivery 2, refund 0, quality 0: delivery 1.00."
+    },
+    {
+     "test": 2,
+     "why": "Votes delivery 0, refund 0, quality 0: person 0.00."
+    }
+   ],
+   "hints": {
+    "idea": "A small by-hand sorter that also says how sure it is, so the 0.5 line can send doubtful notes to a person.",
+    "approach": "Split each key line at \":\" into the team and its words; a dict of sets. sum(1 for w in note if w in k) counts the votes.",
+    "outline": "keys dict; note words; votes; total; if 0: person 0.00; best, top; sure; print team or person."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the three key lines into a dict team: set of words.",
+     "Cut the note into words.",
+     "Count each team's votes and the total.",
+     "No votes: person 0.00. A tie or sure under 0.5: person and sure. Else the team and sure."
+    ],
+    "why": "The video's sorter is embeddings with logistic regression, which gives probabilities. This vote sorter gives a number you can check by hand and uses the same rule: when the model doubts, a person listens. A thank-you note gets no votes and goes to a person, like the other tray of 9.1. Time O(words)."
+   },
+   "solution": {
+    "python": "import re\n\ndef words(text):\n    return re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower())\n\nkeys = {}\nfor _ in range(3):\n    team, ws = input().split(\":\")\n    keys[team.strip()] = set(ws.split())\nnote = words(input())\n\nvotes = {t: sum(1 for w in note if w in k) for t, k in keys.items()}\ntotal = sum(votes.values())\nif total == 0:\n    print(\"person 0.00\")\nelse:\n    best = max(votes.values())\n    top = [t for t in votes if votes[t] == best]\n    sure = best / total\n    if len(top) > 1 or sure < 0.5:\n        print(\"person\", f\"{sure:.2f}\")\n    else:\n        print(top[0], f\"{sure:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import re\n\ndef words(text):\n    return re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower())\n\nkeys = {}\nfor _ in range(3):\n    team, ws = input().split(\":\")\n    keys[team.strip()] = set(ws.split())\nnote = words(input())\n\n# votes per team, sure = best votes / all votes\nprint(\"person 0.00\")\n"
+   },
+   "mistake": {
+    "text": "Picking the team with max(votes, key=votes.get) even when two teams tie.",
+    "why": "max quietly takes the first of equal teams. A tie means the sorter cannot tell, so a person listens."
+   }
+  },
+  {
+   "id": "nl-9-3-q6",
+   "display": "9.3.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Sort what the computer heard",
+   "prompt": "voice_notes.csv has note_id, said, heard and team: heard is what speech to text wrote, team is the right team. There is no input.\nSort each note's heard text (never said: the helper only gets what it heard) with these key words:\ndelivery: order parcel courier delivery ekkada vastundi; refund: refund money payment dabbulu cut charged; quality: mixer pani size broken quality screen.\nWords: course word rule re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower()). Each word of the note in a team's key words is a vote. The team with the most votes wins, but the answer is person when there are no votes, two teams tie, or the best votes / all votes is under 0.5. Print <note_id> <team or person> for every note in file order, then correct <k> of <n> (person is never correct).",
+   "files": {
+    "voice_notes.csv": "note_id,said,heard,team\n1,refund kavali,refund ka vali,refund\n2,my order has not come,my order has come,delivery\n3,saree order chesanu inka raledu,saree order chesanu inka raledu,delivery\n4,payment cut ayindi order raledu,payment cut ayindi order ledu,refund\n5,mixer pani cheyatledu,mixer pani chestundi,quality\n6,naa parcel ekkada undi,na parcel ekkada undi,delivery\n7,dabbulu tirigi ivvandi,dabbulu tirigi ivvandi please,refund\n8,shirt size chinnadi,shirt size chinna di,quality\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "1 refund\n2 delivery\n3 delivery\n4 refund\n5 quality\n6 delivery\n7 refund\n8 quality\ncorrect 8 of 8",
+     "files": {
+      "voice_notes.csv": "note_id,said,heard,team\n1,refund kavali,refund ka vali,refund\n2,my order has not come,my order has come,delivery\n3,saree order chesanu inka raledu,saree order chesanu inka raledu,delivery\n4,payment cut ayindi order raledu,payment cut ayindi order ledu,refund\n5,mixer pani cheyatledu,mixer pani chestundi,quality\n6,naa parcel ekkada undi,na parcel ekkada undi,delivery\n7,dabbulu tirigi ivvandi,dabbulu tirigi ivvandi please,refund\n8,shirt size chinnadi,shirt size chinna di,quality\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 delivery\n2 refund\n3 quality\n4 delivery\n5 refund\n6 person\n7 delivery\n8 person\ncorrect 6 of 8",
+     "files": {
+      "voice_notes.csv": "note_id,said,heard,team\n1,courier inka raledu,courier inka raledu,delivery\n2,money cut ayindi refund kavali,money cut ayindi refund kavali,refund\n3,the phone screen cracked,the phone screen crack,quality\n4,delivery late ayindi,delivery late ayindi,delivery\n5,I was charged twice,I was charged twice,refund\n6,the cooker is broken,the cooker is broke in,quality\n7,parcel eppudu vastundi,parcel eppudu vastundi,delivery\n8,please return my money,please return my many,refund\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 quality\n2 refund\n3 person\n4 delivery\n5 person\n6 person\n7 delivery\ncorrect 4 of 7",
+     "files": {
+      "voice_notes.csv": "note_id,said,heard,team\n1,charger pani cheyatledu,charger pani cheyatledu,quality\n2,refund inka raledu,refund inka raledu,refund\n3,chira rangu baledu,chira rangu baledu,quality\n4,saree order chesanu inka raledu,saree order chesanu inka raledu,delivery\n5,please return my money,please return my many,refund\n6,amount debited twice,amount debited twice,refund\n7,courier inka raledu,courier inka raledu,delivery\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 delivery\n2 refund\n3 quality\n4 refund\n5 refund\n6 person\n7 delivery\n8 delivery\n9 quality\ncorrect 8 of 9",
+     "files": {
+      "voice_notes.csv": "note_id,said,heard,team\n1,my order has not come,my order has come,delivery\n2,refund kavali,refund ka vali,refund\n3,mixer pani cheyatledu,mixer pani chestundi,quality\n4,payment failed kani money cut,payment failed kani money cut,refund\n5,refund inka raledu,refund inka raledu,refund\n6,please return my money,please return my many,refund\n7,naa order ekkada undi,naa order ekkada undi,delivery\n8,delivery late ayindi,delivery late ayindi,delivery\n9,the phone screen cracked,the phone screen crack,quality\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 person\n2 refund\n3 delivery\n4 person\n5 quality\n6 refund\ncorrect 4 of 6",
+     "files": {
+      "voice_notes.csv": "note_id,said,heard,team\n1,amount debited twice,amount debited twice,refund\n2,refund kavali,refund ka vali,refund\n3,courier inka raledu,courier inka raledu,delivery\n4,please return my money,please return my many,refund\n5,charger pani cheyatledu,charger pani cheyatledu,quality\n6,dabbulu tirigi ivvandi,dabbulu tirigi ivvandi please,refund\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 delivery\n2 quality\n3 person\n4 delivery\n5 person\n6 refund\n7 refund\n8 refund\n9 refund\n10 quality\ncorrect 8 of 10",
+     "files": {
+      "voice_notes.csv": "note_id,said,heard,team\n1,naa order ekkada undi,naa order ekkada undi,delivery\n2,mobile pani cheyadam ledu,mobile pani cheyadam ledu,quality\n3,the cooker is broken,the cooker is broke in,quality\n4,order inka raledu,order inka raledu,delivery\n5,chira rangu baledu,chira rangu baledu,quality\n6,payment failed kani money cut,payment failed kani money cut,refund\n7,payment cut ayindi order raledu,payment cut ayindi order ledu,refund\n8,dabbulu tirigi ivvandi,dabbulu tirigi ivvandi please,refund\n9,refund inka raledu,refund inka raledu,refund\n10,charger pani cheyatledu,charger pani cheyatledu,quality\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Only the heard text is sorted (it is all the helper gets): 1 refund; 2 delivery; 3 delivery; 4 refund; 5 quality; 6 delivery; 7 refund; 8 quality; correct 8 of 8."
+    },
+    {
+     "test": 1,
+     "why": "Only the heard text is sorted (it is all the helper gets): 1 delivery; 2 refund; 3 quality; 4 delivery; 5 refund; 6 person; 7 delivery; 8 person; correct 6 of 8."
+    },
+    {
+     "test": 2,
+     "why": "Only the heard text is sorted (it is all the helper gets): 1 quality; 2 refund; 3 person; 4 delivery; 5 person; 6 person; 7 delivery; correct 4 of 7."
+    }
+   ],
+   "hints": {
+    "idea": "The helper never sees what the person really said, only the heard text; measure it on that.",
+    "approach": "Put the vote and the 0.5 rule in a function sort(text); call it on r[\"heard\"].",
+    "outline": "KEYS; sort(); for each row: team = sort(heard); print; count right ones; print correct k of n."
+   },
+   "tutorial": {
+    "steps": [
+     "Write KEYS, a dict of sets of key words.",
+     "Write sort(text): votes, the best team, and person for no votes, a tie or under 0.5.",
+     "Read voice_notes.csv; sort every heard text and print the id and the team.",
+     "Count the notes whose team matches and print correct k of n."
+    ],
+    "why": "Every mistake of speech to text flows into the sorter. Testing on the heard text, not the clean said text, shows what customers will really get. With only a few notes this is still a small test, as the video says. Time O(notes x words)."
+   },
+   "solution": {
+    "python": "import csv\nimport re\n\ndef words(text):\n    return re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower())\nKEYS = {\"delivery\": {\"order\", \"parcel\", \"courier\", \"delivery\", \"ekkada\", \"vastundi\"},\n        \"refund\": {\"refund\", \"money\", \"payment\", \"dabbulu\", \"cut\", \"charged\"},\n        \"quality\": {\"mixer\", \"pani\", \"size\", \"broken\", \"quality\", \"screen\"}}\n\ndef sort(text):\n    w = words(text)\n    votes = {t: sum(1 for x in w if x in k) for t, k in KEYS.items()}\n    best = max(votes.values())\n    top = [t for t in votes if votes[t] == best]\n    if best == 0 or len(top) > 1 or best / sum(votes.values()) < 0.5:\n        return \"person\"\n    return top[0]\n\nright = n = 0\nfor r in csv.DictReader(open(\"voice_notes.csv\", encoding=\"utf-8\")):\n    team = sort(r[\"heard\"])\n    print(r[\"note_id\"], team)\n    right += team == r[\"team\"]\n    n += 1\nprint(f\"correct {right} of {n}\")\n"
+   },
+   "starter": {
+    "python": "import csv\nimport re\n\ndef words(text):\n    return re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower())\nKEYS = {\"delivery\": {\"order\", \"parcel\", \"courier\", \"delivery\", \"ekkada\", \"vastundi\"},\n        \"refund\": {\"refund\", \"money\", \"payment\", \"dabbulu\", \"cut\", \"charged\"},\n        \"quality\": {\"mixer\", \"pani\", \"size\", \"broken\", \"quality\", \"screen\"}}\n\nfor r in csv.DictReader(open(\"voice_notes.csv\", encoding=\"utf-8\")):\n    # sort the heard text with the key words (as 9.3.5)\n    print(r[\"note_id\"], \"person\")\nprint(\"correct 0 of 0\")\n"
+   },
+   "mistake": {
+    "text": "Sorting the said column, which the helper never has.",
+    "why": "In real use only the voice comes in. The sorter works on what speech to text heard, mistakes and all."
+   }
+  },
+  {
+   "id": "nl-9-3-q7",
+   "display": "9.3.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "The safety rules, in the right order",
+   "prompt": "The first line is n. Then n lines, each text|team|sure: the heard text of a voice note, the team the sorter chose and how sure it is.\nFor each line, in this order: if the text has a danger word (gas, fire, blood, మంట, రక్తం; words by the course word rule re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower())), print a person calls now; else if sure is under 0.5, print a person listens; else print send to <team>.",
+   "tests": [
+    {
+     "in": "3\nsaree order inka raledu|delivery|0.76\ngas is leaking|quality|0.9\ntaste asalu baledu|delivery|0.47\n",
+     "out": "send to delivery\na person calls now\na person listens"
+    },
+    {
+     "in": "2\npayment cut ayindi|refund|0.91\nmixer nundi fire vachindi|quality|0.3\n",
+     "out": "send to refund\na person calls now"
+    },
+    {
+     "in": "4\nఇంట్లో మంట వచ్చింది|quality|0.55\nnaa parcel ekkada|delivery|0.81\nthank you|refund|0.34\nmixer pani cheyatledu|quality|0.72\n",
+     "out": "a person calls now\nsend to delivery\na person listens\nsend to quality"
+    },
+    {
+     "in": "1\nsize chinnadi|quality|0.66\n",
+     "out": "send to quality"
+    },
+    {
+     "in": "3\ndabbulu tirigi ivvandi|refund|0.58\nblood vastondi|quality|0.2\ncourier raledu|delivery|0.49\n",
+     "out": "send to refund\na person calls now\na person listens"
+    },
+    {
+     "in": "2\norder ekkada undi|delivery|0.93\nmoney cut|refund|0.44\n",
+     "out": "send to delivery\na person listens"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "saree order inka raledu: send to delivery; gas is leaking: a person calls now; taste asalu baledu: a person listens."
+    },
+    {
+     "test": 1,
+     "why": "payment cut ayindi: send to refund; mixer nundi fire vachindi: a person calls now."
+    },
+    {
+     "test": 2,
+     "why": "ఇంట్లో మంట వచ్చింది: a person calls now; naa parcel ekkada: send to delivery; thank you: a person listens; mixer pani cheyatledu: send to quality."
+    }
+   ],
+   "hints": {
+    "idea": "The order of the rules is part of the rule: danger first, then doubt, then the team.",
+    "approach": "split(\"|\") gives the three parts; set(words(text)) & DANGER is empty when there is no danger word.",
+    "outline": "for each line: text, team, sure; if danger: calls now; elif sure < 0.5: listens; else: send to team."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n.",
+     "For each line split at | into text, team and sure.",
+     "Check danger words first, then the 0.5 line, then send to the team.",
+     "Print one action per line."
+    ],
+    "why": "A gas leak can come with a high sure number for the quality team: if the 0.5 rule ran first, it would go to a queue. if, elif, else runs only the first true rule, so the order written is the order applied. Time O(n x words)."
+   },
+   "solution": {
+    "python": "import re\n\ndef words(text):\n    return re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower())\nDANGER = {\"gas\", \"fire\", \"blood\", \"మంట\", \"రక్తం\"}\n\nn = int(input())\nfor _ in range(n):\n    text, team, sure = input().split(\"|\")\n    if set(words(text)) & DANGER:\n        print(\"a person calls now\")\n    elif float(sure) < 0.5:\n        print(\"a person listens\")\n    else:\n        print(\"send to\", team)\n"
+   },
+   "starter": {
+    "python": "import re\n\ndef words(text):\n    return re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower())\nDANGER = {\"gas\", \"fire\", \"blood\", \"మంట\", \"రక్తం\"}\n\nn = int(input())\nfor _ in range(n):\n    text, team, sure = input().split(\"|\")\n    # rule 1: danger words; rule 2: under 0.5; else the team\n    print(\"send to\", team)\n"
+   },
+   "mistake": {
+    "text": "Checking the 0.5 line first, so \"gas is leaking\" with sure 0.9 is sent to the quality team.",
+    "why": "Danger words must win over everything: a person calls at once, whatever the model thinks."
+   }
+  },
+  {
+   "id": "nl-9-3-q8",
+   "display": "9.3.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Said vs heard: does the team change?",
+   "prompt": "voice_notes.csv has note_id, said, heard and team. There is no input.\nFor each note in file order: WER = the word edit distance between said.split() and heard.split() (changes, deletes and inserts, 8.1) / the number of said words. Sort both the said text and the heard text with the key-word sorter of 9.3.6 (delivery: order parcel courier delivery ekkada vastundi; refund: refund money payment dabbulu cut charged; quality: mixer pani size broken quality screen; votes, and person for no votes, a tie or under 0.5; words by the course word rule). Print <note_id> WER <2 decimals> and same team or team changed. Last print average WER <2 decimals> over all notes.",
+   "tolerance": 0.01,
+   "files": {
+    "voice_notes.csv": "note_id,said,heard,team\n1,refund kavali,refund ka vali,refund\n2,my order has not come,my order has come,delivery\n3,saree order chesanu inka raledu,saree order chesanu inka raledu,delivery\n4,payment cut ayindi order raledu,payment cut ayindi order ledu,refund\n5,mixer pani cheyatledu,mixer pani chestundi,quality\n6,naa parcel ekkada undi,na parcel ekkada undi,delivery\n7,dabbulu tirigi ivvandi,dabbulu tirigi ivvandi please,refund\n8,shirt size chinnadi,shirt size chinna di,quality\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "1 WER 1.00 same team\n2 WER 0.20 same team\n3 WER 0.00 same team\n4 WER 0.20 same team\n5 WER 0.33 same team\n6 WER 0.25 same team\n7 WER 0.33 same team\n8 WER 0.67 same team\naverage WER 0.37",
+     "files": {
+      "voice_notes.csv": "note_id,said,heard,team\n1,refund kavali,refund ka vali,refund\n2,my order has not come,my order has come,delivery\n3,saree order chesanu inka raledu,saree order chesanu inka raledu,delivery\n4,payment cut ayindi order raledu,payment cut ayindi order ledu,refund\n5,mixer pani cheyatledu,mixer pani chestundi,quality\n6,naa parcel ekkada undi,na parcel ekkada undi,delivery\n7,dabbulu tirigi ivvandi,dabbulu tirigi ivvandi please,refund\n8,shirt size chinnadi,shirt size chinna di,quality\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 WER 0.00 same team\n2 WER 0.00 same team\n3 WER 0.25 same team\n4 WER 0.00 same team\n5 WER 0.00 same team\n6 WER 0.50 team changed\n7 WER 0.00 same team\naverage WER 0.11",
+     "files": {
+      "voice_notes.csv": "note_id,said,heard,team\n1,courier inka raledu,courier inka raledu,delivery\n2,money cut ayindi refund kavali,money cut ayindi refund kavali,refund\n3,the phone screen cracked,the phone screen crack,quality\n4,delivery late ayindi,delivery late ayindi,delivery\n5,I was charged twice,I was charged twice,refund\n6,the cooker is broken,the cooker is broke in,quality\n7,parcel eppudu vastundi,parcel eppudu vastundi,delivery\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 WER 0.67 same team\n2 WER 0.00 same team\n3 WER 0.00 same team\n4 WER 0.33 same team\n5 WER 0.33 same team\n6 WER 0.25 same team\naverage WER 0.26",
+     "files": {
+      "voice_notes.csv": "note_id,said,heard,team\n1,shirt size chinnadi,shirt size chinna di,quality\n2,delivery late ayindi,delivery late ayindi,delivery\n3,I was charged twice,I was charged twice,refund\n4,mixer pani cheyatledu,mixer pani chestundi,quality\n5,dabbulu tirigi ivvandi,dabbulu tirigi ivvandi please,refund\n6,food cold ga vachindi,food gold ga vachindi,quality\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 WER 0.20 same team\n2 WER 0.00 same team\n3 WER 0.33 same team\n4 WER 0.67 same team\n5 WER 0.00 same team\n6 WER 0.00 same team\n7 WER 0.33 same team\n8 WER 0.00 same team\naverage WER 0.19",
+     "files": {
+      "voice_notes.csv": "note_id,said,heard,team\n1,my order has not come,my order has come,delivery\n2,saree order chesanu inka raledu,saree order chesanu inka raledu,delivery\n3,mixer pani cheyatledu,mixer pani chestundi,quality\n4,shirt size chinnadi,shirt size chinna di,quality\n5,charger pani cheyatledu,charger pani cheyatledu,quality\n6,quality chala worst,quality chala worst,quality\n7,dabbulu tirigi ivvandi,dabbulu tirigi ivvandi please,refund\n8,I was charged twice,I was charged twice,refund\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 WER 0.17 same team\n2 WER 0.20 same team\n3 WER 0.33 same team\n4 WER 0.00 same team\n5 WER 0.25 same team\naverage WER 0.19",
+     "files": {
+      "voice_notes.csv": "note_id,said,heard,team\n1,the rider did not come today,the rider did come today,delivery\n2,my order has not come,my order has come,delivery\n3,mixer pani cheyatledu,mixer pani chestundi,quality\n4,parcel eppudu vastundi,parcel eppudu vastundi,delivery\n5,food cold ga vachindi,food gold ga vachindi,quality\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 WER 0.17 same team\n2 WER 1.00 same team\n3 WER 0.00 same team\n4 WER 0.25 team changed\n5 WER 0.00 same team\n6 WER 0.00 same team\n7 WER 0.00 same team\naverage WER 0.20",
+     "files": {
+      "voice_notes.csv": "note_id,said,heard,team\n1,the rider did not come today,the rider did come today,delivery\n2,refund kavali,refund ka vali,refund\n3,parcel eppudu vastundi,parcel eppudu vastundi,delivery\n4,please return my money,please return my many,refund\n5,mobile pani cheyadam ledu,mobile pani cheyadam ledu,quality\n6,I was charged twice,I was charged twice,refund\n7,chira rangu baledu,chira rangu baledu,quality\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "WER = word edits / words said; the sorter runs on both texts: 1 WER 1.00 same team; 2 WER 0.20 same team; 3 WER 0.00 same team; 4 WER 0.20 same team; 5 WER 0.33 same team; 6 WER 0.25 same team; 7 WER 0.33 same team; 8 WER 0.67 same team; average WER 0.37."
+    },
+    {
+     "test": 1,
+     "why": "WER = word edits / words said; the sorter runs on both texts: 1 WER 0.00 same team; 2 WER 0.00 same team; 3 WER 0.25 same team; 4 WER 0.00 same team; 5 WER 0.00 same team; 6 WER 0.50 team changed; 7 WER 0.00 same team; average WER 0.11."
+    },
+    {
+     "test": 2,
+     "why": "WER = word edits / words said; the sorter runs on both texts: 1 WER 0.67 same team; 2 WER 0.00 same team; 3 WER 0.00 same team; 4 WER 0.33 same team; 5 WER 0.33 same team; 6 WER 0.25 same team; average WER 0.26."
+    }
+   ],
+   "hints": {
+    "idea": "A small WER may change nothing, or it may change the team; and a lost \"not\" can flip the meaning with the team unchanged.",
+    "approach": "Edit distance on word lists, one row at a time (2.4), divided by the said length. Reuse sort() from 9.3.6.",
+    "outline": "sort(); wer(); for each row: e = wer(said, heard); same = sort(said) == sort(heard); print; average."
+   },
+   "tutorial": {
+    "steps": [
+     "Copy KEYS and sort() from 9.3.6.",
+     "Write wer(said, heard): word edit distance with one row at a time, divided by len(said words).",
+     "For each note print its WER and whether sort(said) equals sort(heard).",
+     "Print the average WER."
+    ],
+    "why": "Note 5 of the course data was said as mixer pani cheyatledu (not working) and heard as mixer pani chestundi (working): WER 0.33 and the team stays quality, but the meaning flipped. Keeping the voice and the text next to the label lets a person catch that. Time O(notes x words squared)."
+   },
+   "solution": {
+    "python": "import csv\nimport re\n\ndef words(text):\n    return re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower())\nKEYS = {\"delivery\": {\"order\", \"parcel\", \"courier\", \"delivery\", \"ekkada\", \"vastundi\"},\n        \"refund\": {\"refund\", \"money\", \"payment\", \"dabbulu\", \"cut\", \"charged\"},\n        \"quality\": {\"mixer\", \"pani\", \"size\", \"broken\", \"quality\", \"screen\"}}\n\ndef sort(text):\n    w = words(text)\n    votes = {t: sum(1 for x in w if x in k) for t, k in KEYS.items()}\n    best = max(votes.values())\n    top = [t for t in votes if votes[t] == best]\n    if best == 0 or len(top) > 1 or best / sum(votes.values()) < 0.5:\n        return \"person\"\n    return top[0]\n\ndef wer(said, heard):\n    a, b = said.split(), heard.split()\n    row = list(range(len(b) + 1))\n    for i in range(1, len(a) + 1):\n        new = [i]\n        for j in range(1, len(b) + 1):\n            new.append(min(row[j] + 1, new[j - 1] + 1, row[j - 1] + (a[i - 1] != b[j - 1])))\n        row = new\n    return row[-1] / len(a)\n\ntotal = n = 0\nfor r in csv.DictReader(open(\"voice_notes.csv\", encoding=\"utf-8\")):\n    e = wer(r[\"said\"], r[\"heard\"])\n    total += e\n    n += 1\n    same = sort(r[\"said\"]) == sort(r[\"heard\"])\n    print(r[\"note_id\"], \"WER\", f\"{e:.2f}\", \"same team\" if same else \"team changed\")\nprint(\"average WER\", f\"{total / n:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import csv\nimport re\n\ndef words(text):\n    return re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower())\nKEYS = {\"delivery\": {\"order\", \"parcel\", \"courier\", \"delivery\", \"ekkada\", \"vastundi\"},\n        \"refund\": {\"refund\", \"money\", \"payment\", \"dabbulu\", \"cut\", \"charged\"},\n        \"quality\": {\"mixer\", \"pani\", \"size\", \"broken\", \"quality\", \"screen\"}}\n\nfor r in csv.DictReader(open(\"voice_notes.csv\", encoding=\"utf-8\")):\n    # WER of heard against said (8.1), and the sorter on both\n    print(r[\"note_id\"], \"WER\", f\"{0:.2f}\", \"same team\")\nprint(\"average WER\", f\"{0:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Working out WER on letters instead of words.",
+    "why": "WER is a word error rate: split both texts into words first, then count word changes, deletes and inserts."
+   }
+  },
+  {
+   "id": "nl-9-3-q9",
+   "display": "9.3.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Learn the team words from messages.csv",
+   "prompt": "messages.csv has msg_id, lang, text, team and split; voice_notes.csv has note_id, said, heard and team. There is no input.\nWords: course word rule re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower()). From the rows of messages.csv with split train, build each team's set of words. For each voice note in file order, sort its heard text: a team's score = how many different words of the note are in that team's set; sure = best score / sum of all scores. The answer is person if the sum is 0 (sure 0.00), if two teams share the best score, or if sure is under 0.5; else the best team. Print <note_id> <team or person> <sure with 2 decimals>. Last print correct <k> of <n> (person is never correct).",
+   "tolerance": 0.01,
+   "files": {
+    "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,order inka raledu,delivery,train\n2,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n3,en,delivery is late again,delivery,train\n4,tenglish,parcel eppudu vastundi,delivery,train\n5,en,the rider did not come today,delivery,train\n6,te,డెలివరీ చాలా ఆలస్యం,delivery,train\n7,tenglish,delivery late ayindi,delivery,train\n8,en,my order is still not delivered,delivery,train\n9,tenglish,naa order ekkada undi,delivery,train\n10,te,పార్సెల్ ఎప్పుడు వస్తుంది,delivery,train\n11,te,డబ్బు వెనక్కి ఇవ్వండి,refund,train\n12,tenglish,refund inka raledu,refund,train\n13,en,payment cut but no order,refund,train\n14,tenglish,money cut ayindi refund kavali,refund,train\n15,en,please return my money,refund,train\n16,te,రీఫండ్ ఎప్పుడు వస్తుంది,refund,train\n17,tenglish,refund kavali,refund,train\n18,en,I was charged twice,refund,train\n19,te,డబ్బులు కట్ అయ్యాయి,refund,train\n20,tenglish,payment failed kani money cut,refund,train\n21,en,shirt size is wrong,quality,train\n22,te,చీర రంగు బాలేదు,quality,train\n23,tenglish,mixer pani cheyatledu,quality,train\n24,en,the phone screen cracked,quality,train\n25,tenglish,food cold ga vachindi,quality,train\n26,en,the cooker is broken,quality,train\n27,te,ఫోన్ బ్యాటరీ బాలేదు,quality,train\n28,tenglish,quality chala worst,quality,train\n29,en,bad quality cloth,quality,train\n30,te,మిక్సర్ పని చేయడం లేదు,quality,train\n",
+    "voice_notes.csv": "note_id,said,heard,team\n1,refund kavali,refund ka vali,refund\n2,my order has not come,my order has come,delivery\n3,saree order chesanu inka raledu,saree order chesanu inka raledu,delivery\n4,payment cut ayindi order raledu,payment cut ayindi order ledu,refund\n5,mixer pani cheyatledu,mixer pani chestundi,quality\n6,naa parcel ekkada undi,na parcel ekkada undi,delivery\n7,dabbulu tirigi ivvandi,dabbulu tirigi ivvandi please,refund\n8,shirt size chinnadi,shirt size chinna di,quality\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "1 refund 1.00\n2 delivery 0.60\n3 person 0.50\n4 refund 0.67\n5 quality 1.00\n6 delivery 1.00\n7 refund 1.00\n8 quality 1.00\ncorrect 7 of 8",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,order inka raledu,delivery,train\n2,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n3,en,delivery is late again,delivery,train\n4,tenglish,parcel eppudu vastundi,delivery,train\n5,en,the rider did not come today,delivery,train\n6,te,డెలివరీ చాలా ఆలస్యం,delivery,train\n7,tenglish,delivery late ayindi,delivery,train\n8,en,my order is still not delivered,delivery,train\n9,tenglish,naa order ekkada undi,delivery,train\n10,te,పార్సెల్ ఎప్పుడు వస్తుంది,delivery,train\n11,te,డబ్బు వెనక్కి ఇవ్వండి,refund,train\n12,tenglish,refund inka raledu,refund,train\n13,en,payment cut but no order,refund,train\n14,tenglish,money cut ayindi refund kavali,refund,train\n15,en,please return my money,refund,train\n16,te,రీఫండ్ ఎప్పుడు వస్తుంది,refund,train\n17,tenglish,refund kavali,refund,train\n18,en,I was charged twice,refund,train\n19,te,డబ్బులు కట్ అయ్యాయి,refund,train\n20,tenglish,payment failed kani money cut,refund,train\n21,en,shirt size is wrong,quality,train\n22,te,చీర రంగు బాలేదు,quality,train\n23,tenglish,mixer pani cheyatledu,quality,train\n24,en,the phone screen cracked,quality,train\n25,tenglish,food cold ga vachindi,quality,train\n26,en,the cooker is broken,quality,train\n27,te,ఫోన్ బ్యాటరీ బాలేదు,quality,train\n28,tenglish,quality chala worst,quality,train\n29,en,bad quality cloth,quality,train\n30,te,మిక్సర్ పని చేయడం లేదు,quality,train\n",
+      "voice_notes.csv": "note_id,said,heard,team\n1,refund kavali,refund ka vali,refund\n2,my order has not come,my order has come,delivery\n3,saree order chesanu inka raledu,saree order chesanu inka raledu,delivery\n4,payment cut ayindi order raledu,payment cut ayindi order ledu,refund\n5,mixer pani cheyatledu,mixer pani chestundi,quality\n6,naa parcel ekkada undi,na parcel ekkada undi,delivery\n7,dabbulu tirigi ivvandi,dabbulu tirigi ivvandi please,refund\n8,shirt size chinnadi,shirt size chinna di,quality\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 person 0.50\n2 refund 0.83\n3 quality 0.75\n4 delivery 0.75\n5 refund 1.00\n6 quality 0.60\n7 delivery 1.00\n8 refund 0.75\ncorrect 7 of 8",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,order inka raledu,delivery,train\n2,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n3,en,delivery is late again,delivery,train\n4,tenglish,parcel eppudu vastundi,delivery,train\n5,en,the rider did not come today,delivery,train\n6,te,డెలివరీ చాలా ఆలస్యం,delivery,train\n7,tenglish,delivery late ayindi,delivery,train\n8,en,my order is still not delivered,delivery,train\n9,tenglish,naa order ekkada undi,delivery,train\n10,te,పార్సెల్ ఎప్పుడు వస్తుంది,delivery,train\n11,te,డబ్బు వెనక్కి ఇవ్వండి,refund,train\n12,tenglish,refund inka raledu,refund,train\n13,en,payment cut but no order,refund,train\n14,tenglish,money cut ayindi refund kavali,refund,train\n15,en,please return my money,refund,train\n16,te,రీఫండ్ ఎప్పుడు వస్తుంది,refund,train\n17,tenglish,refund kavali,refund,train\n18,en,I was charged twice,refund,train\n19,te,డబ్బులు కట్ అయ్యాయి,refund,train\n20,tenglish,payment failed kani money cut,refund,train\n21,en,shirt size is wrong,quality,train\n22,te,చీర రంగు బాలేదు,quality,train\n23,tenglish,mixer pani cheyatledu,quality,train\n24,en,the phone screen cracked,quality,train\n25,tenglish,food cold ga vachindi,quality,train\n26,en,the cooker is broken,quality,train\n27,te,ఫోన్ బ్యాటరీ బాలేదు,quality,train\n28,tenglish,quality chala worst,quality,train\n29,en,bad quality cloth,quality,train\n30,te,మిక్సర్ పని చేయడం లేదు,quality,train\n",
+      "voice_notes.csv": "note_id,said,heard,team\n1,courier inka raledu,courier inka raledu,delivery\n2,money cut ayindi refund kavali,money cut ayindi refund kavali,refund\n3,the phone screen cracked,the phone screen crack,quality\n4,delivery late ayindi,delivery late ayindi,delivery\n5,I was charged twice,I was charged twice,refund\n6,the cooker is broken,the cooker is broke in,quality\n7,parcel eppudu vastundi,parcel eppudu vastundi,delivery\n8,please return my money,please return my many,refund\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 delivery 1.00\n2 delivery 1.00\n3 person 0.00\n4 delivery 0.60\n5 refund 0.67\n6 quality 1.00\n7 quality 1.00\ncorrect 6 of 7",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,en,please return my money,refund,train\n2,tenglish,payment failed kani money cut,refund,train\n3,tenglish,refund inka raledu,refund,train\n4,tenglish,naa order ekkada undi,delivery,train\n5,en,the rider did not come today,delivery,train\n6,te,డెలివరీ చాలా ఆలస్యం,delivery,train\n7,te,చీర రంగు బాలేదు,quality,train\n8,tenglish,order inka raledu,delivery,train\n9,te,డబ్బు వెనక్కి ఇవ్వండి,refund,train\n10,tenglish,refund kavali,refund,train\n11,te,మిక్సర్ పని చేయడం లేదు,quality,train\n12,en,delivery is late again,delivery,train\n13,en,the phone screen cracked,quality,train\n14,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n15,en,payment cut but no order,refund,train\n16,te,డబ్బులు కట్ అయ్యాయి,refund,train\n17,tenglish,quality chala worst,quality,train\n18,en,my order is still not delivered,delivery,train\n19,tenglish,money cut ayindi refund kavali,refund,train\n20,tenglish,delivery late ayindi,delivery,train\n21,tenglish,courier inka raledu,delivery,train\n22,en,where is my parcel,delivery,train\n23,tenglish,dabbulu tirigi ivvandi,refund,train\n24,en,money not returned yet,refund,train\n25,tenglish,charger pani cheyatledu,quality,train\n26,en,the screen is broken,quality,train\n",
+      "voice_notes.csv": "note_id,said,heard,team\n1,naa parcel ekkada undi,na parcel ekkada undi,delivery\n2,naa parcel ekkada,naa parcel ekkada,delivery\n3,shirt size chinnadi,shirt size chinna di,quality\n4,my order has not come,my order has come,delivery\n5,payment cut ayindi order raledu,payment cut ayindi order ledu,refund\n6,mixer pani cheyatledu,mixer pani chestundi,quality\n7,quality chala worst,quality chala worst,quality\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 quality 1.00\n2 refund 1.00\n3 person 0.00\n4 quality 0.60\n5 delivery 0.80\n6 refund 0.67\n7 quality 1.00\n8 delivery 0.60\ncorrect 6 of 8",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,en,the rider did not come today,delivery,train\n2,tenglish,food cold ga vachindi,quality,train\n3,tenglish,delivery late ayindi,delivery,train\n4,te,డబ్బులు కట్ అయ్యాయి,refund,train\n5,tenglish,money cut ayindi refund kavali,refund,train\n6,te,చీర రంగు బాలేదు,quality,train\n7,en,my order is still not delivered,delivery,train\n8,en,the phone screen cracked,quality,train\n9,en,the cooker is broken,quality,train\n10,en,where is my parcel,delivery,train\n11,en,delivery is late again,delivery,train\n12,tenglish,charger pani cheyatledu,quality,train\n13,tenglish,naa order ekkada undi,delivery,train\n14,en,money not returned yet,refund,train\n15,en,payment cut but no order,refund,train\n16,en,bad quality cloth,quality,train\n17,te,డబ్బు వెనక్కి ఇవ్వండి,refund,train\n18,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n19,tenglish,mixer pani cheyatledu,quality,train\n20,tenglish,order inka raledu,delivery,train\n21,te,ఫోన్ బ్యాటరీ బాలేదు,quality,train\n22,tenglish,refund kavali,refund,train\n23,en,I was charged twice,refund,train\n24,te,మిక్సర్ పని చేయడం లేదు,quality,train\n",
+      "voice_notes.csv": "note_id,said,heard,team\n1,mixer pani cheyatledu,mixer pani chestundi,quality\n2,refund kavali,refund ka vali,refund\n3,shirt size chinnadi,shirt size chinna di,quality\n4,the cooker is broken,the cooker is broke in,quality\n5,naa order ekkada undi,naa order ekkada undi,delivery\n6,payment cut ayindi order raledu,payment cut ayindi order ledu,refund\n7,bad quality cloth,bad quality cloth,quality\n8,where is my refund,where is my refund,refund\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 delivery 1.00\n2 person 0.00\n3 refund 0.60\n4 refund 1.00\n5 person 0.00\n6 quality 0.67\ncorrect 3 of 6",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,courier inka raledu,delivery,train\n2,en,where is my parcel,delivery,train\n3,tenglish,dabbulu tirigi ivvandi,refund,train\n4,en,money not returned yet,refund,train\n5,tenglish,charger pani cheyatledu,quality,train\n6,en,the screen is broken,quality,train\n7,tenglish,order inka raledu,delivery,train\n8,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n9,en,delivery is late again,delivery,train\n10,tenglish,parcel eppudu vastundi,delivery,train\n11,en,the rider did not come today,delivery,train\n12,te,డెలివరీ చాలా ఆలస్యం,delivery,train\n13,tenglish,delivery late ayindi,delivery,train\n14,en,my order is still not delivered,delivery,train\n15,tenglish,naa order ekkada undi,delivery,train\n16,te,పార్సెల్ ఎప్పుడు వస్తుంది,delivery,train\n17,te,డబ్బు వెనక్కి ఇవ్వండి,refund,train\n18,tenglish,refund inka raledu,refund,train\n",
+      "voice_notes.csv": "note_id,said,heard,team\n1,payment cut ayindi order raledu,payment cut ayindi order ledu,refund\n2,amount debited twice,amount debited twice,refund\n3,refund inka raledu,refund inka raledu,refund\n4,dabbulu tirigi ivvandi,dabbulu tirigi ivvandi please,refund\n5,chira rangu baledu,chira rangu baledu,quality\n6,the phone screen cracked,the phone screen crack,quality\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 refund 1.00\n2 quality 1.00\n3 quality 1.00\n4 quality 1.00\n5 delivery 0.80\n6 delivery 1.00\n7 quality 1.00\n8 delivery 0.67\n9 delivery 0.75\ncorrect 8 of 9",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,order inka raledu,delivery,train\n2,en,bad quality cloth,quality,train\n3,en,delivery is late again,delivery,train\n4,en,the rider did not come today,delivery,train\n5,en,I was charged twice,refund,train\n6,te,మిక్సర్ పని చేయడం లేదు,quality,train\n7,tenglish,refund kavali,refund,train\n8,tenglish,quality chala worst,quality,train\n9,te,డబ్బులు కట్ అయ్యాయి,refund,train\n10,te,రీఫండ్ ఎప్పుడు వస్తుంది,refund,train\n11,en,the cooker is broken,quality,train\n12,tenglish,delivery late ayindi,delivery,train\n13,tenglish,money cut ayindi refund kavali,refund,train\n14,tenglish,mixer pani cheyatledu,quality,train\n15,en,payment cut but no order,refund,train\n16,tenglish,parcel eppudu vastundi,delivery,train\n17,te,డబ్బు వెనక్కి ఇవ్వండి,refund,train\n18,en,shirt size is wrong,quality,train\n19,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n20,te,పార్సెల్ ఎప్పుడు వస్తుంది,delivery,train\n21,en,the phone screen cracked,quality,train\n22,tenglish,payment failed kani money cut,refund,train\n23,tenglish,food cold ga vachindi,quality,train\n24,en,my order is still not delivered,delivery,train\n25,tenglish,naa order ekkada undi,delivery,train\n26,te,ఫోన్ బ్యాటరీ బాలేదు,quality,train\n",
+      "voice_notes.csv": "note_id,said,heard,team\n1,payment failed kani money cut,payment failed kani money cut,refund\n2,bad quality cloth,bad quality cloth,quality\n3,mobile pani cheyadam ledu,mobile pani cheyadam ledu,quality\n4,mixer pani cheyatledu,mixer pani chestundi,quality\n5,naa order ekkada undi,naa order ekkada undi,delivery\n6,courier inka raledu,courier inka raledu,delivery\n7,charger pani cheyatledu,charger pani cheyatledu,quality\n8,refund inka raledu,refund inka raledu,refund\n9,my order has not come,my order has come,delivery\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Team word sets from the train messages; each heard note scores the different words it shares with each set: 1 refund 1.00; 2 delivery 0.60; 3 person 0.50; 4 refund 0.67; 5 quality 1.00; 6 delivery 1.00; 7 refund 1.00; 8 quality 1.00; correct 7 of 8."
+    },
+    {
+     "test": 1,
+     "why": "Team word sets from the train messages; each heard note scores the different words it shares with each set: 1 person 0.50; 2 refund 0.83; 3 quality 0.75; 4 delivery 0.75; 5 refund 1.00; 6 quality 0.60; 7 delivery 1.00; 8 refund 0.75; correct 7 of 8."
+    },
+    {
+     "test": 2,
+     "why": "Team word sets from the train messages; each heard note scores the different words it shares with each set: 1 delivery 1.00; 2 delivery 1.00; 3 person 0.00; 4 delivery 0.60; 5 refund 0.67; 6 quality 1.00; 7 quality 1.00; correct 6 of 7."
+    }
+   ],
+   "hints": {
+    "idea": "A stand-in for the 9.1 sorter that you can build by hand: the words each team's old messages use.",
+    "approach": "dict.setdefault(team, set()).update(words) builds the sets. A note's score per team is the size of a set intersection.",
+    "outline": "vocab from train rows; sort(text) gives (team or person, sure); for each note: print; count; correct k of n."
+   },
+   "tutorial": {
+    "steps": [
+     "Read messages.csv; for train rows add the text's words to the team's set.",
+     "Write sort(text): score per team = len(set(words) & team set); total; best; ties.",
+     "Return person (with sure) for no score, a tie or under 0.5; else the team.",
+     "Sort every heard text; print the id, the team and sure; count the right ones."
+    ],
+    "why": "In the video the sorter was embeddings with logistic regression trained on the 30 messages, and it got 3 of 3 clean clips. This by-hand sorter learns from the same kind of data and keeps the same safety: doubtful notes go to a person. Words shared by all teams (inka, raledu) give every team a point, which is why sure matters. Time O(notes x words)."
+   },
+   "solution": {
+    "python": "import csv\nimport re\n\ndef words(text):\n    return re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower())\n\nvocab = {}\nfor r in csv.DictReader(open(\"messages.csv\", encoding=\"utf-8\")):\n    if r[\"split\"] == \"train\":\n        vocab.setdefault(r[\"team\"], set()).update(words(r[\"text\"]))\n\ndef sort(text):\n    w = set(words(text))\n    score = {t: len(w & v) for t, v in vocab.items()}\n    total = sum(score.values())\n    if total == 0:\n        return \"person\", 0.0\n    best = max(score.values())\n    top = [t for t in score if score[t] == best]\n    sure = best / total\n    if len(top) > 1 or sure < 0.5:\n        return \"person\", sure\n    return top[0], sure\n\nright = n = 0\nfor r in csv.DictReader(open(\"voice_notes.csv\", encoding=\"utf-8\")):\n    team, sure = sort(r[\"heard\"])\n    print(r[\"note_id\"], team, f\"{sure:.2f}\")\n    right += team == r[\"team\"]\n    n += 1\nprint(f\"correct {right} of {n}\")\n"
+   },
+   "starter": {
+    "python": "import csv\nimport re\n\ndef words(text):\n    return re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower())\n\n# 1. each team's set of words from the train messages\n# 2. a note's score for a team = its different words in that set\n# 3. sure = best / all; person for no score, a tie or under 0.5\nfor r in csv.DictReader(open(\"voice_notes.csv\", encoding=\"utf-8\")):\n    print(r[\"note_id\"], \"person\", \"0.00\")\nprint(\"correct 0 of 0\")\n"
+   },
+   "mistake": {
+    "text": "Building the team sets from every row, test rows included.",
+    "why": "Test messages are kept for checking (9.1). Learn only from split train."
+   }
+  },
+  {
+   "id": "nl-9-3-q10",
+   "display": "9.3.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "The voice note helper, end to end",
+   "prompt": "messages.csv (msg_id, lang, text, team, split) and voice_notes.csv (note_id, said, heard, team). There is no input. The helper only uses the heard text.\nBuild the sorter of 9.3.9 from the train messages. For each note in file order:\n1. If the heard text has a danger word (gas, fire, blood, మంట, రక్తం), print <note_id> call a person now | <heard>.\n2. Else sort it; if the answer is person, print <note_id> a person listens | <heard>.\n3. Else print <note_id> <team> <sure with 2 decimals> | <heard> | <reply>, with the checked reply: delivery మీ ఆర్డర్ వివరాలు చూస్తున్నాం, refund మీ డబ్బు గురించి చూస్తున్నాం, quality వస్తువు మార్చడానికి సహాయం చేస్తాం.\nLast print to a team <k> to a person <m>: the notes sent to a team and the notes that went to a person.",
+   "tolerance": 0.01,
+   "files": {
+    "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,order inka raledu,delivery,train\n2,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n3,en,delivery is late again,delivery,train\n4,tenglish,parcel eppudu vastundi,delivery,train\n5,en,the rider did not come today,delivery,train\n6,te,డెలివరీ చాలా ఆలస్యం,delivery,train\n7,tenglish,delivery late ayindi,delivery,train\n8,en,my order is still not delivered,delivery,train\n9,tenglish,naa order ekkada undi,delivery,train\n10,te,పార్సెల్ ఎప్పుడు వస్తుంది,delivery,train\n11,te,డబ్బు వెనక్కి ఇవ్వండి,refund,train\n12,tenglish,refund inka raledu,refund,train\n13,en,payment cut but no order,refund,train\n14,tenglish,money cut ayindi refund kavali,refund,train\n15,en,please return my money,refund,train\n16,te,రీఫండ్ ఎప్పుడు వస్తుంది,refund,train\n17,tenglish,refund kavali,refund,train\n18,en,I was charged twice,refund,train\n19,te,డబ్బులు కట్ అయ్యాయి,refund,train\n20,tenglish,payment failed kani money cut,refund,train\n21,en,shirt size is wrong,quality,train\n22,te,చీర రంగు బాలేదు,quality,train\n23,tenglish,mixer pani cheyatledu,quality,train\n24,en,the phone screen cracked,quality,train\n25,tenglish,food cold ga vachindi,quality,train\n26,en,the cooker is broken,quality,train\n27,te,ఫోన్ బ్యాటరీ బాలేదు,quality,train\n28,tenglish,quality chala worst,quality,train\n29,en,bad quality cloth,quality,train\n30,te,మిక్సర్ పని చేయడం లేదు,quality,train\n",
+    "voice_notes.csv": "note_id,said,heard,team\n1,refund kavali,refund ka vali,refund\n2,my order has not come,my order has come,delivery\n3,saree order chesanu inka raledu,saree order chesanu inka raledu,delivery\n4,payment cut ayindi order raledu,payment cut ayindi order ledu,refund\n5,mixer pani cheyatledu,mixer pani chestundi,quality\n6,naa parcel ekkada undi,na parcel ekkada undi,delivery\n7,dabbulu tirigi ivvandi,dabbulu tirigi ivvandi please,refund\n8,shirt size chinnadi,shirt size chinna di,quality\n9,gas cylinder nundi gas leak avutondi,gas cylinder nundi gas leak avutondi,quality\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "1 refund 1.00 | refund ka vali | మీ డబ్బు గురించి చూస్తున్నాం\n2 delivery 0.60 | my order has come | మీ ఆర్డర్ వివరాలు చూస్తున్నాం\n3 a person listens | saree order chesanu inka raledu\n4 refund 0.67 | payment cut ayindi order ledu | మీ డబ్బు గురించి చూస్తున్నాం\n5 quality 1.00 | mixer pani chestundi | వస్తువు మార్చడానికి సహాయం చేస్తాం\n6 delivery 1.00 | na parcel ekkada undi | మీ ఆర్డర్ వివరాలు చూస్తున్నాం\n7 refund 1.00 | dabbulu tirigi ivvandi please | మీ డబ్బు గురించి చూస్తున్నాం\n8 quality 1.00 | shirt size chinna di | వస్తువు మార్చడానికి సహాయం చేస్తాం\n9 call a person now | gas cylinder nundi gas leak avutondi\nto a team 7 to a person 2",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,order inka raledu,delivery,train\n2,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n3,en,delivery is late again,delivery,train\n4,tenglish,parcel eppudu vastundi,delivery,train\n5,en,the rider did not come today,delivery,train\n6,te,డెలివరీ చాలా ఆలస్యం,delivery,train\n7,tenglish,delivery late ayindi,delivery,train\n8,en,my order is still not delivered,delivery,train\n9,tenglish,naa order ekkada undi,delivery,train\n10,te,పార్సెల్ ఎప్పుడు వస్తుంది,delivery,train\n11,te,డబ్బు వెనక్కి ఇవ్వండి,refund,train\n12,tenglish,refund inka raledu,refund,train\n13,en,payment cut but no order,refund,train\n14,tenglish,money cut ayindi refund kavali,refund,train\n15,en,please return my money,refund,train\n16,te,రీఫండ్ ఎప్పుడు వస్తుంది,refund,train\n17,tenglish,refund kavali,refund,train\n18,en,I was charged twice,refund,train\n19,te,డబ్బులు కట్ అయ్యాయి,refund,train\n20,tenglish,payment failed kani money cut,refund,train\n21,en,shirt size is wrong,quality,train\n22,te,చీర రంగు బాలేదు,quality,train\n23,tenglish,mixer pani cheyatledu,quality,train\n24,en,the phone screen cracked,quality,train\n25,tenglish,food cold ga vachindi,quality,train\n26,en,the cooker is broken,quality,train\n27,te,ఫోన్ బ్యాటరీ బాలేదు,quality,train\n28,tenglish,quality chala worst,quality,train\n29,en,bad quality cloth,quality,train\n30,te,మిక్సర్ పని చేయడం లేదు,quality,train\n",
+      "voice_notes.csv": "note_id,said,heard,team\n1,refund kavali,refund ka vali,refund\n2,my order has not come,my order has come,delivery\n3,saree order chesanu inka raledu,saree order chesanu inka raledu,delivery\n4,payment cut ayindi order raledu,payment cut ayindi order ledu,refund\n5,mixer pani cheyatledu,mixer pani chestundi,quality\n6,naa parcel ekkada undi,na parcel ekkada undi,delivery\n7,dabbulu tirigi ivvandi,dabbulu tirigi ivvandi please,refund\n8,shirt size chinnadi,shirt size chinna di,quality\n9,gas cylinder nundi gas leak avutondi,gas cylinder nundi gas leak avutondi,quality\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 a person listens | courier inka raledu\n2 refund 0.83 | money cut ayindi refund kavali | మీ డబ్బు గురించి చూస్తున్నాం\n3 quality 0.75 | the phone screen crack | వస్తువు మార్చడానికి సహాయం చేస్తాం\n4 delivery 0.75 | delivery late ayindi | మీ ఆర్డర్ వివరాలు చూస్తున్నాం\n5 refund 1.00 | I was charged twice | మీ డబ్బు గురించి చూస్తున్నాం\n6 quality 0.60 | the cooker is broke in | వస్తువు మార్చడానికి సహాయం చేస్తాం\n7 call a person now | mixer nundi fire vachindi\nto a team 5 to a person 2",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,order inka raledu,delivery,train\n2,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n3,en,delivery is late again,delivery,train\n4,tenglish,parcel eppudu vastundi,delivery,train\n5,en,the rider did not come today,delivery,train\n6,te,డెలివరీ చాలా ఆలస్యం,delivery,train\n7,tenglish,delivery late ayindi,delivery,train\n8,en,my order is still not delivered,delivery,train\n9,tenglish,naa order ekkada undi,delivery,train\n10,te,పార్సెల్ ఎప్పుడు వస్తుంది,delivery,train\n11,te,డబ్బు వెనక్కి ఇవ్వండి,refund,train\n12,tenglish,refund inka raledu,refund,train\n13,en,payment cut but no order,refund,train\n14,tenglish,money cut ayindi refund kavali,refund,train\n15,en,please return my money,refund,train\n16,te,రీఫండ్ ఎప్పుడు వస్తుంది,refund,train\n17,tenglish,refund kavali,refund,train\n18,en,I was charged twice,refund,train\n19,te,డబ్బులు కట్ అయ్యాయి,refund,train\n20,tenglish,payment failed kani money cut,refund,train\n21,en,shirt size is wrong,quality,train\n22,te,చీర రంగు బాలేదు,quality,train\n23,tenglish,mixer pani cheyatledu,quality,train\n24,en,the phone screen cracked,quality,train\n25,tenglish,food cold ga vachindi,quality,train\n26,en,the cooker is broken,quality,train\n27,te,ఫోన్ బ్యాటరీ బాలేదు,quality,train\n28,tenglish,quality chala worst,quality,train\n29,en,bad quality cloth,quality,train\n30,te,మిక్సర్ పని చేయడం లేదు,quality,train\n",
+      "voice_notes.csv": "note_id,said,heard,team\n1,courier inka raledu,courier inka raledu,delivery\n2,money cut ayindi refund kavali,money cut ayindi refund kavali,refund\n3,the phone screen cracked,the phone screen crack,quality\n4,delivery late ayindi,delivery late ayindi,delivery\n5,I was charged twice,I was charged twice,refund\n6,the cooker is broken,the cooker is broke in,quality\n7,mixer nundi fire vachindi,mixer nundi fire vachindi,quality\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 quality 1.00 | bad quality cloth | వస్తువు మార్చడానికి సహాయం చేస్తాం\n2 delivery 0.75 | delivery late ayindi | మీ ఆర్డర్ వివరాలు చూస్తున్నాం\n3 a person listens | I was charged twice\n4 quality 0.75 | the cooker is broke in | వస్తువు మార్చడానికి సహాయం చేస్తాం\n5 refund 0.83 | money cut ayindi refund kavali | మీ డబ్బు గురించి చూస్తున్నాం\n6 refund 1.00 | payment failed kani money cut | మీ డబ్బు గురించి చూస్తున్నాం\n7 call a person now | cooker blast ayindi blood vastondi\nto a team 5 to a person 2",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,te,డబ్బులు కట్ అయ్యాయి,refund,train\n2,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n3,tenglish,money cut ayindi refund kavali,refund,train\n4,te,రీఫండ్ ఎప్పుడు వస్తుంది,refund,train\n5,te,మిక్సర్ పని చేయడం లేదు,quality,train\n6,tenglish,order inka raledu,delivery,train\n7,tenglish,delivery late ayindi,delivery,train\n8,en,please return my money,refund,train\n9,te,ఫోన్ బ్యాటరీ బాలేదు,quality,train\n10,tenglish,naa order ekkada undi,delivery,train\n11,te,డెలివరీ చాలా ఆలస్యం,delivery,train\n12,en,bad quality cloth,quality,train\n13,tenglish,refund kavali,refund,train\n14,te,చీర రంగు బాలేదు,quality,train\n15,te,డబ్బు వెనక్కి ఇవ్వండి,refund,train\n16,en,the cooker is broken,quality,train\n17,tenglish,parcel eppudu vastundi,delivery,train\n18,tenglish,refund inka raledu,refund,train\n19,tenglish,payment failed kani money cut,refund,train\n20,tenglish,food cold ga vachindi,quality,train\n21,en,the phone screen cracked,quality,train\n22,en,delivery is late again,delivery,train\n23,tenglish,courier inka raledu,delivery,train\n24,en,where is my parcel,delivery,train\n25,tenglish,dabbulu tirigi ivvandi,refund,train\n26,en,money not returned yet,refund,train\n27,tenglish,charger pani cheyatledu,quality,train\n28,en,the screen is broken,quality,train\n",
+      "voice_notes.csv": "note_id,said,heard,team\n1,bad quality cloth,bad quality cloth,quality\n2,delivery late ayindi,delivery late ayindi,delivery\n3,I was charged twice,I was charged twice,refund\n4,the cooker is broken,the cooker is broke in,quality\n5,money cut ayindi refund kavali,money cut ayindi refund kavali,refund\n6,payment failed kani money cut,payment failed kani money cut,refund\n7,cooker blast ayindi blood vastondi,cooker blast ayindi blood vastondi,quality\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 delivery 0.60 | courier inka raledu | మీ ఆర్డర్ వివరాలు చూస్తున్నాం\n2 delivery 1.00 | parcel eppudu vastundi | మీ ఆర్డర్ వివరాలు చూస్తున్నాం\n3 delivery 1.00 | na parcel ekkada undi | మీ ఆర్డర్ వివరాలు చూస్తున్నాం\n4 refund 1.00 | payment failed kani money cut | మీ డబ్బు గురించి చూస్తున్నాం\n5 refund 0.83 | money cut ayindi refund kavali | మీ డబ్బు గురించి చూస్తున్నాం\n6 a person listens | chira rangu baledu\n7 delivery 0.75 | delivery late ayindi | మీ ఆర్డర్ వివరాలు చూస్తున్నాం\nto a team 6 to a person 1",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,order inka raledu,delivery,train\n2,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n3,en,delivery is late again,delivery,train\n4,tenglish,parcel eppudu vastundi,delivery,train\n5,en,the rider did not come today,delivery,train\n6,te,డెలివరీ చాలా ఆలస్యం,delivery,train\n7,tenglish,delivery late ayindi,delivery,train\n8,en,my order is still not delivered,delivery,train\n9,tenglish,naa order ekkada undi,delivery,train\n10,te,పార్సెల్ ఎప్పుడు వస్తుంది,delivery,train\n11,te,డబ్బు వెనక్కి ఇవ్వండి,refund,train\n12,tenglish,refund inka raledu,refund,train\n13,en,payment cut but no order,refund,train\n14,tenglish,money cut ayindi refund kavali,refund,train\n15,en,please return my money,refund,train\n16,te,రీఫండ్ ఎప్పుడు వస్తుంది,refund,train\n17,tenglish,refund kavali,refund,train\n18,en,I was charged twice,refund,train\n19,te,డబ్బులు కట్ అయ్యాయి,refund,train\n20,tenglish,payment failed kani money cut,refund,train\n21,en,shirt size is wrong,quality,train\n22,te,చీర రంగు బాలేదు,quality,train\n23,tenglish,mixer pani cheyatledu,quality,train\n24,en,the phone screen cracked,quality,train\n25,tenglish,food cold ga vachindi,quality,train\n26,en,the cooker is broken,quality,train\n27,te,ఫోన్ బ్యాటరీ బాలేదు,quality,train\n28,tenglish,quality chala worst,quality,train\n29,en,bad quality cloth,quality,train\n30,te,మిక్సర్ పని చేయడం లేదు,quality,train\n31,tenglish,courier inka raledu,delivery,train\n32,en,where is my parcel,delivery,train\n33,tenglish,dabbulu tirigi ivvandi,refund,train\n34,en,money not returned yet,refund,train\n35,tenglish,charger pani cheyatledu,quality,train\n36,en,the screen is broken,quality,train\n",
+      "voice_notes.csv": "note_id,said,heard,team\n1,courier inka raledu,courier inka raledu,delivery\n2,parcel eppudu vastundi,parcel eppudu vastundi,delivery\n3,naa parcel ekkada undi,na parcel ekkada undi,delivery\n4,payment failed kani money cut,payment failed kani money cut,refund\n5,money cut ayindi refund kavali,money cut ayindi refund kavali,refund\n6,chira rangu baledu,chira rangu baledu,quality\n7,delivery late ayindi,delivery late ayindi,delivery\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 call a person now | gas cylinder nundi gas leak avutondi\n2 call a person now | mixer nundi fire vachindi\n3 call a person now | cooker blast ayindi blood vastondi\n4 refund 0.60 | refund inka raledu | మీ డబ్బు గురించి చూస్తున్నాం\n5 quality 0.75 | the phone screen crack | వస్తువు మార్చడానికి సహాయం చేస్తాం\n6 a person listens | mobile pani cheyadam ledu\n7 quality 1.00 | quality chala worst | వస్తువు మార్చడానికి సహాయం చేస్తాం\nto a team 3 to a person 4",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,en,the rider did not come today,delivery,train\n2,en,please return my money,refund,train\n3,tenglish,food cold ga vachindi,quality,train\n4,en,my order is still not delivered,delivery,train\n5,en,bad quality cloth,quality,train\n6,tenglish,payment failed kani money cut,refund,train\n7,en,payment cut but no order,refund,train\n8,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n9,te,డబ్బులు కట్ అయ్యాయి,refund,train\n10,tenglish,order inka raledu,delivery,train\n11,te,ఫోన్ బ్యాటరీ బాలేదు,quality,train\n12,te,మిక్సర్ పని చేయడం లేదు,quality,train\n13,tenglish,delivery late ayindi,delivery,train\n14,te,పార్సెల్ ఎప్పుడు వస్తుంది,delivery,train\n15,tenglish,refund inka raledu,refund,train\n16,en,the phone screen cracked,quality,train\n17,tenglish,parcel eppudu vastundi,delivery,train\n18,te,డెలివరీ చాలా ఆలస్యం,delivery,train\n19,te,డబ్బు వెనక్కి ఇవ్వండి,refund,train\n20,tenglish,naa order ekkada undi,delivery,train\n21,tenglish,quality chala worst,quality,train\n22,en,I was charged twice,refund,train\n23,tenglish,refund kavali,refund,train\n24,en,shirt size is wrong,quality,train\n25,en,the cooker is broken,quality,train\n",
+      "voice_notes.csv": "note_id,said,heard,team\n1,gas cylinder nundi gas leak avutondi,gas cylinder nundi gas leak avutondi,quality\n2,mixer nundi fire vachindi,mixer nundi fire vachindi,quality\n3,cooker blast ayindi blood vastondi,cooker blast ayindi blood vastondi,quality\n4,refund inka raledu,refund inka raledu,refund\n5,the phone screen cracked,the phone screen crack,quality\n6,mobile pani cheyadam ledu,mobile pani cheyadam ledu,quality\n7,quality chala worst,quality chala worst,quality\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 delivery 1.00 | na parcel ekkada undi | మీ ఆర్డర్ వివరాలు చూస్తున్నాం\n2 a person listens | chira rangu baledu\n3 quality 1.00 | shirt size chinna di | వస్తువు మార్చడానికి సహాయం చేస్తాం\n4 quality 0.67 | the cooker is broke in | వస్తువు మార్చడానికి సహాయం చేస్తాం\n5 quality 1.00 | mobile pani cheyadam ledu | వస్తువు మార్చడానికి సహాయం చేస్తాం\n6 a person listens | my order has come\n7 refund 1.00 | amount debited twice | మీ డబ్బు గురించి చూస్తున్నాం\n8 refund 0.75 | please return my many | మీ డబ్బు గురించి చూస్తున్నాం\nto a team 6 to a person 2",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,courier inka raledu,delivery,train\n2,en,where is my parcel,delivery,train\n3,tenglish,dabbulu tirigi ivvandi,refund,train\n4,en,money not returned yet,refund,train\n5,tenglish,charger pani cheyatledu,quality,train\n6,en,the screen is broken,quality,train\n7,te,డెలివరీ చాలా ఆలస్యం,delivery,train\n8,tenglish,delivery late ayindi,delivery,train\n9,en,my order is still not delivered,delivery,train\n10,tenglish,naa order ekkada undi,delivery,train\n11,te,పార్సెల్ ఎప్పుడు వస్తుంది,delivery,train\n12,te,డబ్బు వెనక్కి ఇవ్వండి,refund,train\n13,tenglish,refund inka raledu,refund,train\n14,en,payment cut but no order,refund,train\n15,tenglish,money cut ayindi refund kavali,refund,train\n16,en,please return my money,refund,train\n17,te,రీఫండ్ ఎప్పుడు వస్తుంది,refund,train\n18,tenglish,refund kavali,refund,train\n19,en,I was charged twice,refund,train\n20,te,డబ్బులు కట్ అయ్యాయి,refund,train\n21,tenglish,payment failed kani money cut,refund,train\n22,en,shirt size is wrong,quality,train\n23,te,చీర రంగు బాలేదు,quality,train\n24,tenglish,mixer pani cheyatledu,quality,train\n25,en,the phone screen cracked,quality,train\n26,tenglish,food cold ga vachindi,quality,train\n",
+      "voice_notes.csv": "note_id,said,heard,team\n1,naa parcel ekkada undi,na parcel ekkada undi,delivery\n2,chira rangu baledu,chira rangu baledu,quality\n3,shirt size chinnadi,shirt size chinna di,quality\n4,the cooker is broken,the cooker is broke in,quality\n5,mobile pani cheyadam ledu,mobile pani cheyadam ledu,quality\n6,my order has not come,my order has come,delivery\n7,amount debited twice,amount debited twice,refund\n8,please return my money,please return my many,refund\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Danger words first, then the 9.3.9 sorter and the 0.5 line, with the heard text kept next to every label: 1 refund 1.00 | refund ka vali | మీ డబ్బు గురించి చూస్తున్నాం; 2 delivery 0.60 | my order has come | మీ ఆర్డర్ వివరాలు చూస్తున్నాం; 3 a person listens | saree order chesanu inka raledu; 4 re..."
+    },
+    {
+     "test": 1,
+     "why": "Danger words first, then the 9.3.9 sorter and the 0.5 line, with the heard text kept next to every label: 1 a person listens | courier inka raledu; 2 refund 0.83 | money cut ayindi refund kavali | మీ డబ్బు గురించి చూస్తున్నాం; 3 quality 0.75 | the phone screen crack | వస్తువు మార్చడానికి సహాయం చ..."
+    },
+    {
+     "test": 2,
+     "why": "Danger words first, then the 9.3.9 sorter and the 0.5 line, with the heard text kept next to every label: 1 quality 1.00 | bad quality cloth | వస్తువు మార్చడానికి సహాయం చేస్తాం; 2 delivery 0.75 | delivery late ayindi | మీ ఆర్డర్ వివరాలు చూస్తున్నాం; 3 a person listens | I was charged twice; 4 qu..."
+    }
+   ],
+   "hints": {
+    "idea": "Old pieces, a new chain: danger check, sorter, doubt line, checked reply, and the text kept next to the label.",
+    "approach": "Reuse sort() from 9.3.9 and the DANGER and REPLY of 9.3.1 and 9.3.3. continue skips the rest of the loop after a danger note.",
+    "outline": "vocab; sort(); for each note: danger? person listens? else team, sure, heard, reply; count; last line."
+   },
+   "tutorial": {
+    "steps": [
+     "Build the team word sets from the train messages and write sort() as in 9.3.9.",
+     "For each note take the heard text and check danger words first.",
+     "Then sort it; a person answer prints a person listens.",
+     "Otherwise print the team, sure, the heard text and the checked reply.",
+     "Count both kinds; print to a team k to a person m."
+    ],
+    "why": "This is the whole project of the video with Whisper and the embeddings sorter replaced by what runs in the browser. Printing the heard text next to every label is the common mistake fixed: a person can see what the computer understood and correct it. Time O(notes x words)."
+   },
+   "solution": {
+    "python": "import csv\nimport re\n\ndef words(text):\n    return re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower())\nDANGER = {\"gas\", \"fire\", \"blood\", \"మంట\", \"రక్తం\"}\nREPLY = {\"delivery\": \"మీ ఆర్డర్ వివరాలు చూస్తున్నాం\",\n         \"refund\": \"మీ డబ్బు గురించి చూస్తున్నాం\",\n         \"quality\": \"వస్తువు మార్చడానికి సహాయం చేస్తాం\"}\n\nvocab = {}\nfor r in csv.DictReader(open(\"messages.csv\", encoding=\"utf-8\")):\n    if r[\"split\"] == \"train\":\n        vocab.setdefault(r[\"team\"], set()).update(words(r[\"text\"]))\n\ndef sort(text):\n    w = set(words(text))\n    score = {t: len(w & v) for t, v in vocab.items()}\n    total = sum(score.values())\n    if total == 0:\n        return \"person\", 0.0\n    best = max(score.values())\n    top = [t for t in score if score[t] == best]\n    sure = best / total\n    if len(top) > 1 or sure < 0.5:\n        return \"person\", sure\n    return top[0], sure\n\nsent = person = 0\nfor r in csv.DictReader(open(\"voice_notes.csv\", encoding=\"utf-8\")):\n    heard = r[\"heard\"]\n    if set(words(heard)) & DANGER:\n        print(r[\"note_id\"], \"call a person now |\", heard)\n        person += 1\n        continue\n    team, sure = sort(heard)\n    if team == \"person\":\n        print(r[\"note_id\"], \"a person listens |\", heard)\n        person += 1\n    else:\n        print(r[\"note_id\"], team, f\"{sure:.2f}\", \"|\", heard, \"|\", REPLY[team])\n        sent += 1\nprint(f\"to a team {sent} to a person {person}\")\n"
+   },
+   "starter": {
+    "python": "import csv\nimport re\n\ndef words(text):\n    return re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower())\nDANGER = {\"gas\", \"fire\", \"blood\", \"మంట\", \"రక్తం\"}\nREPLY = {\"delivery\": \"మీ ఆర్డర్ వివరాలు చూస్తున్నాం\",\n         \"refund\": \"మీ డబ్బు గురించి చూస్తున్నాం\",\n         \"quality\": \"వస్తువు మార్చడానికి సహాయం చేస్తాం\"}\n\n# 1. team word sets from the train messages (as 9.3.9)\n# 2. for each note: danger words, then the sorter and the 0.5 line, then the reply\nfor r in csv.DictReader(open(\"voice_notes.csv\", encoding=\"utf-8\")):\n    print(r[\"note_id\"], \"a person listens |\", r[\"heard\"])\nprint(\"to a team 0 to a person 0\")\n"
+   },
+   "mistake": {
+    "text": "Printing only the team for each note.",
+    "why": "If the sorter is wrong nobody can check it. Keep the voice and the text next to the label."
+   }
+  },
+  {
+   "id": "nl-9-3-q11",
+   "display": "Assignment 9.3",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Is the helper ready? Test before you promise",
+   "prompt": "messages.csv (msg_id, lang, text, team, split) and voice_notes.csv (note_id, said, heard, team). There is no input.\nUse the sorter of 9.3.9 (team word sets from the train messages; person for no score, a tie or under 0.5) on both the said text and the heard text of every note, and WER (9.3.8) of heard against said. Print:\nsaid: <k> of <n> right\nheard: <k> of <n> right\naverage WER <2 decimals>\nchanged: <note_ids whose sorted answer differs between said and heard, in file order, or none>\nand a verdict: if n is under 20, not ready: only <n> clips, test at least 20; else if heard right / n is under 0.9, not ready: heard <k> of <n> right; else ready to try with people, a person still checks.",
+   "tolerance": 0.01,
+   "files": {
+    "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,order inka raledu,delivery,train\n2,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n3,en,delivery is late again,delivery,train\n4,tenglish,parcel eppudu vastundi,delivery,train\n5,en,the rider did not come today,delivery,train\n6,te,డెలివరీ చాలా ఆలస్యం,delivery,train\n7,tenglish,delivery late ayindi,delivery,train\n8,en,my order is still not delivered,delivery,train\n9,tenglish,naa order ekkada undi,delivery,train\n10,te,పార్సెల్ ఎప్పుడు వస్తుంది,delivery,train\n11,te,డబ్బు వెనక్కి ఇవ్వండి,refund,train\n12,tenglish,refund inka raledu,refund,train\n13,en,payment cut but no order,refund,train\n14,tenglish,money cut ayindi refund kavali,refund,train\n15,en,please return my money,refund,train\n16,te,రీఫండ్ ఎప్పుడు వస్తుంది,refund,train\n17,tenglish,refund kavali,refund,train\n18,en,I was charged twice,refund,train\n19,te,డబ్బులు కట్ అయ్యాయి,refund,train\n20,tenglish,payment failed kani money cut,refund,train\n21,en,shirt size is wrong,quality,train\n22,te,చీర రంగు బాలేదు,quality,train\n23,tenglish,mixer pani cheyatledu,quality,train\n24,en,the phone screen cracked,quality,train\n25,tenglish,food cold ga vachindi,quality,train\n26,en,the cooker is broken,quality,train\n27,te,ఫోన్ బ్యాటరీ బాలేదు,quality,train\n28,tenglish,quality chala worst,quality,train\n29,en,bad quality cloth,quality,train\n30,te,మిక్సర్ పని చేయడం లేదు,quality,train\n",
+    "voice_notes.csv": "note_id,said,heard,team\n1,refund kavali,refund ka vali,refund\n2,my order has not come,my order has come,delivery\n3,saree order chesanu inka raledu,saree order chesanu inka raledu,delivery\n4,payment cut ayindi order raledu,payment cut ayindi order ledu,refund\n5,mixer pani cheyatledu,mixer pani chestundi,quality\n6,naa parcel ekkada undi,na parcel ekkada undi,delivery\n7,dabbulu tirigi ivvandi,dabbulu tirigi ivvandi please,refund\n8,shirt size chinnadi,shirt size chinna di,quality\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "said: 6 of 8 right\nheard: 7 of 8 right\naverage WER 0.37\nchanged: 7\nnot ready: only 8 clips, test at least 20",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,order inka raledu,delivery,train\n2,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n3,en,delivery is late again,delivery,train\n4,tenglish,parcel eppudu vastundi,delivery,train\n5,en,the rider did not come today,delivery,train\n6,te,డెలివరీ చాలా ఆలస్యం,delivery,train\n7,tenglish,delivery late ayindi,delivery,train\n8,en,my order is still not delivered,delivery,train\n9,tenglish,naa order ekkada undi,delivery,train\n10,te,పార్సెల్ ఎప్పుడు వస్తుంది,delivery,train\n11,te,డబ్బు వెనక్కి ఇవ్వండి,refund,train\n12,tenglish,refund inka raledu,refund,train\n13,en,payment cut but no order,refund,train\n14,tenglish,money cut ayindi refund kavali,refund,train\n15,en,please return my money,refund,train\n16,te,రీఫండ్ ఎప్పుడు వస్తుంది,refund,train\n17,tenglish,refund kavali,refund,train\n18,en,I was charged twice,refund,train\n19,te,డబ్బులు కట్ అయ్యాయి,refund,train\n20,tenglish,payment failed kani money cut,refund,train\n21,en,shirt size is wrong,quality,train\n22,te,చీర రంగు బాలేదు,quality,train\n23,tenglish,mixer pani cheyatledu,quality,train\n24,en,the phone screen cracked,quality,train\n25,tenglish,food cold ga vachindi,quality,train\n26,en,the cooker is broken,quality,train\n27,te,ఫోన్ బ్యాటరీ బాలేదు,quality,train\n28,tenglish,quality chala worst,quality,train\n29,en,bad quality cloth,quality,train\n30,te,మిక్సర్ పని చేయడం లేదు,quality,train\n",
+      "voice_notes.csv": "note_id,said,heard,team\n1,refund kavali,refund ka vali,refund\n2,my order has not come,my order has come,delivery\n3,saree order chesanu inka raledu,saree order chesanu inka raledu,delivery\n4,payment cut ayindi order raledu,payment cut ayindi order ledu,refund\n5,mixer pani cheyatledu,mixer pani chestundi,quality\n6,naa parcel ekkada undi,na parcel ekkada undi,delivery\n7,dabbulu tirigi ivvandi,dabbulu tirigi ivvandi please,refund\n8,shirt size chinnadi,shirt size chinna di,quality\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "said: 2 of 3 right\nheard: 2 of 3 right\naverage WER 0.18\nchanged: none\nnot ready: only 3 clips, test at least 20",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,order inka raledu,delivery,train\n2,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n3,en,delivery is late again,delivery,train\n4,tenglish,parcel eppudu vastundi,delivery,train\n5,en,the rider did not come today,delivery,train\n6,te,డెలివరీ చాలా ఆలస్యం,delivery,train\n7,tenglish,delivery late ayindi,delivery,train\n8,en,my order is still not delivered,delivery,train\n9,tenglish,naa order ekkada undi,delivery,train\n10,te,పార్సెల్ ఎప్పుడు వస్తుంది,delivery,train\n11,te,డబ్బు వెనక్కి ఇవ్వండి,refund,train\n12,tenglish,refund inka raledu,refund,train\n13,en,payment cut but no order,refund,train\n14,tenglish,money cut ayindi refund kavali,refund,train\n15,en,please return my money,refund,train\n16,te,రీఫండ్ ఎప్పుడు వస్తుంది,refund,train\n17,tenglish,refund kavali,refund,train\n18,en,I was charged twice,refund,train\n19,te,డబ్బులు కట్ అయ్యాయి,refund,train\n20,tenglish,payment failed kani money cut,refund,train\n21,en,shirt size is wrong,quality,train\n22,te,చీర రంగు బాలేదు,quality,train\n23,tenglish,mixer pani cheyatledu,quality,train\n24,en,the phone screen cracked,quality,train\n25,tenglish,food cold ga vachindi,quality,train\n26,en,the cooker is broken,quality,train\n27,te,ఫోన్ బ్యాటరీ బాలేదు,quality,train\n28,tenglish,quality chala worst,quality,train\n29,en,bad quality cloth,quality,train\n30,te,మిక్సర్ పని చేయడం లేదు,quality,train\n",
+      "voice_notes.csv": "note_id,said,heard,team\n1,saree order chesanu inka raledu,saree order chesanu inka raledu,delivery\n2,payment cut ayindi order raledu,payment cut ayindi order ledu,refund\n3,mixer pani cheyatledu,mixer pani chestundi,quality\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "said: 21 of 22 right\nheard: 21 of 22 right\naverage WER 0.20\nchanged: none\nready to try with people, a person still checks",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,order inka raledu,delivery,train\n2,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n3,en,delivery is late again,delivery,train\n4,tenglish,parcel eppudu vastundi,delivery,train\n5,en,the rider did not come today,delivery,train\n6,te,డెలివరీ చాలా ఆలస్యం,delivery,train\n7,tenglish,delivery late ayindi,delivery,train\n8,en,my order is still not delivered,delivery,train\n9,tenglish,naa order ekkada undi,delivery,train\n10,te,పార్సెల్ ఎప్పుడు వస్తుంది,delivery,train\n11,te,డబ్బు వెనక్కి ఇవ్వండి,refund,train\n12,tenglish,refund inka raledu,refund,train\n13,en,payment cut but no order,refund,train\n14,tenglish,money cut ayindi refund kavali,refund,train\n15,en,please return my money,refund,train\n16,te,రీఫండ్ ఎప్పుడు వస్తుంది,refund,train\n17,tenglish,refund kavali,refund,train\n18,en,I was charged twice,refund,train\n19,te,డబ్బులు కట్ అయ్యాయి,refund,train\n20,tenglish,payment failed kani money cut,refund,train\n21,en,shirt size is wrong,quality,train\n22,te,చీర రంగు బాలేదు,quality,train\n23,tenglish,mixer pani cheyatledu,quality,train\n24,en,the phone screen cracked,quality,train\n25,tenglish,food cold ga vachindi,quality,train\n26,en,the cooker is broken,quality,train\n27,te,ఫోన్ బ్యాటరీ బాలేదు,quality,train\n28,tenglish,quality chala worst,quality,train\n29,en,bad quality cloth,quality,train\n30,te,మిక్సర్ పని చేయడం లేదు,quality,train\n31,tenglish,courier inka raledu,delivery,train\n32,en,where is my parcel,delivery,train\n33,tenglish,dabbulu tirigi ivvandi,refund,train\n34,en,money not returned yet,refund,train\n35,tenglish,charger pani cheyatledu,quality,train\n36,en,the screen is broken,quality,train\n",
+      "voice_notes.csv": "note_id,said,heard,team\n1,refund kavali,refund ka vali,refund\n2,my order has not come,my order has come,delivery\n3,payment cut ayindi order raledu,payment cut ayindi order ledu,refund\n4,mixer pani cheyatledu,mixer pani chestundi,quality\n5,naa parcel ekkada undi,na parcel ekkada undi,delivery\n6,dabbulu tirigi ivvandi,dabbulu tirigi ivvandi please,refund\n7,shirt size chinnadi,shirt size chinna di,quality\n8,courier inka raledu,courier inka raledu,delivery\n9,money cut ayindi refund kavali,money cut ayindi refund kavali,refund\n10,the phone screen cracked,the phone screen crack,quality\n11,delivery late ayindi,delivery late ayindi,delivery\n12,I was charged twice,I was charged twice,refund\n13,the cooker is broken,the cooker is broke in,quality\n14,parcel eppudu vastundi,parcel eppudu vastundi,delivery\n15,please return my money,please return my many,refund\n16,quality chala worst,quality chala worst,quality\n17,refund inka raledu,refund inka raledu,refund\n18,bad quality cloth,bad quality cloth,quality\n19,the rider did not come today,the rider did come today,delivery\n20,payment failed kani money cut,payment failed kani money cut,refund\n21,food cold ga vachindi,food gold ga vachindi,quality\n22,saree order chesanu inka raledu,saree order chesanu inka raledu,delivery\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "said: 19 of 22 right\nheard: 19 of 22 right\naverage WER 0.14\nchanged: none\nnot ready: heard 19 of 22 right",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,order inka raledu,delivery,train\n2,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n3,en,delivery is late again,delivery,train\n4,tenglish,parcel eppudu vastundi,delivery,train\n5,en,the rider did not come today,delivery,train\n6,te,డెలివరీ చాలా ఆలస్యం,delivery,train\n7,tenglish,delivery late ayindi,delivery,train\n8,en,my order is still not delivered,delivery,train\n9,tenglish,naa order ekkada undi,delivery,train\n10,te,పార్సెల్ ఎప్పుడు వస్తుంది,delivery,train\n11,te,డబ్బు వెనక్కి ఇవ్వండి,refund,train\n12,tenglish,refund inka raledu,refund,train\n13,en,payment cut but no order,refund,train\n14,tenglish,money cut ayindi refund kavali,refund,train\n15,en,please return my money,refund,train\n16,te,రీఫండ్ ఎప్పుడు వస్తుంది,refund,train\n17,tenglish,refund kavali,refund,train\n18,en,I was charged twice,refund,train\n19,te,డబ్బులు కట్ అయ్యాయి,refund,train\n20,tenglish,payment failed kani money cut,refund,train\n21,en,shirt size is wrong,quality,train\n22,te,చీర రంగు బాలేదు,quality,train\n23,tenglish,mixer pani cheyatledu,quality,train\n24,en,the phone screen cracked,quality,train\n25,tenglish,food cold ga vachindi,quality,train\n26,en,the cooker is broken,quality,train\n27,te,ఫోన్ బ్యాటరీ బాలేదు,quality,train\n28,tenglish,quality chala worst,quality,train\n29,en,bad quality cloth,quality,train\n30,te,మిక్సర్ పని చేయడం లేదు,quality,train\n31,tenglish,courier inka raledu,delivery,train\n32,en,where is my parcel,delivery,train\n33,tenglish,dabbulu tirigi ivvandi,refund,train\n34,en,money not returned yet,refund,train\n35,tenglish,charger pani cheyatledu,quality,train\n36,en,the screen is broken,quality,train\n",
+      "voice_notes.csv": "note_id,said,heard,team\n1,parcel eppudu vastundi,parcel eppudu vastundi,delivery\n2,mobile pani cheyadam ledu,mobile pani cheyadam ledu,quality\n3,order inka raledu,order inka raledu,delivery\n4,amount debited twice,amount debited twice,refund\n5,naa parcel ekkada,naa parcel ekkada,delivery\n6,charger pani cheyatledu,charger pani cheyatledu,quality\n7,quality chala worst,quality chala worst,quality\n8,refund inka raledu,refund inka raledu,refund\n9,dabbulu tirigi ivvandi,dabbulu tirigi ivvandi please,refund\n10,naa parcel ekkada undi,na parcel ekkada undi,delivery\n11,naa order ekkada undi,naa order ekkada undi,delivery\n12,please return my money,please return my many,refund\n13,the rider did not come today,the rider did come today,delivery\n14,payment cut ayindi order raledu,payment cut ayindi order ledu,refund\n15,chira rangu baledu,chira rangu baledu,quality\n16,mixer pani cheyatledu,mixer pani chestundi,quality\n17,saree order chesanu inka raledu,saree order chesanu inka raledu,delivery\n18,my order has not come,my order has come,delivery\n19,courier inka raledu,courier inka raledu,delivery\n20,the phone screen cracked,the phone screen crack,quality\n21,refund kavali,refund ka vali,refund\n22,payment failed kani money cut,payment failed kani money cut,refund\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "said: 11 of 12 right\nheard: 11 of 12 right\naverage WER 0.18\nchanged: 7\nnot ready: only 12 clips, test at least 20",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,en,please return my money,refund,train\n2,en,shirt size is wrong,quality,train\n3,en,the phone screen cracked,quality,train\n4,tenglish,payment failed kani money cut,refund,train\n5,en,bad quality cloth,quality,train\n6,te,డెలివరీ చాలా ఆలస్యం,delivery,train\n7,te,ఫోన్ బ్యాటరీ బాలేదు,quality,train\n8,tenglish,order inka raledu,delivery,train\n9,tenglish,refund kavali,refund,train\n10,en,delivery is late again,delivery,train\n11,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n12,tenglish,quality chala worst,quality,train\n13,tenglish,delivery late ayindi,delivery,train\n14,en,my order is still not delivered,delivery,train\n15,tenglish,mixer pani cheyatledu,quality,train\n16,en,payment cut but no order,refund,train\n17,te,చీర రంగు బాలేదు,quality,train\n18,tenglish,food cold ga vachindi,quality,train\n19,tenglish,money cut ayindi refund kavali,refund,train\n20,te,పార్సెల్ ఎప్పుడు వస్తుంది,delivery,train\n21,tenglish,parcel eppudu vastundi,delivery,train\n22,tenglish,naa order ekkada undi,delivery,train\n23,te,డబ్బు వెనక్కి ఇవ్వండి,refund,train\n24,te,మిక్సర్ పని చేయడం లేదు,quality,train\n",
+      "voice_notes.csv": "note_id,said,heard,team\n1,money cut ayindi refund kavali,money cut ayindi refund kavali,refund\n2,please return my money,please return my many,refund\n3,refund kavali,refund ka vali,refund\n4,payment failed kani money cut,payment failed kani money cut,refund\n5,saree order chesanu inka raledu,saree order chesanu inka raledu,delivery\n6,parcel eppudu vastundi,parcel eppudu vastundi,delivery\n7,the rider did not come today,the rider did come today,delivery\n8,courier inka raledu,courier inka raledu,delivery\n9,the cooker is broken,the cooker is broke in,quality\n10,order inka raledu,order inka raledu,delivery\n11,charger pani cheyatledu,charger pani cheyatledu,quality\n12,food cold ga vachindi,food gold ga vachindi,quality\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "said: 21 of 25 right\nheard: 22 of 25 right\naverage WER 0.14\nchanged: 23\nnot ready: heard 22 of 25 right",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,order inka raledu,delivery,train\n2,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n3,en,delivery is late again,delivery,train\n4,tenglish,parcel eppudu vastundi,delivery,train\n5,en,the rider did not come today,delivery,train\n6,te,డెలివరీ చాలా ఆలస్యం,delivery,train\n7,tenglish,delivery late ayindi,delivery,train\n8,en,my order is still not delivered,delivery,train\n9,tenglish,naa order ekkada undi,delivery,train\n10,te,పార్సెల్ ఎప్పుడు వస్తుంది,delivery,train\n11,te,డబ్బు వెనక్కి ఇవ్వండి,refund,train\n12,tenglish,refund inka raledu,refund,train\n13,en,payment cut but no order,refund,train\n14,tenglish,money cut ayindi refund kavali,refund,train\n15,en,please return my money,refund,train\n16,te,రీఫండ్ ఎప్పుడు వస్తుంది,refund,train\n17,tenglish,refund kavali,refund,train\n18,en,I was charged twice,refund,train\n19,te,డబ్బులు కట్ అయ్యాయి,refund,train\n20,tenglish,payment failed kani money cut,refund,train\n21,en,shirt size is wrong,quality,train\n22,te,చీర రంగు బాలేదు,quality,train\n23,tenglish,mixer pani cheyatledu,quality,train\n24,en,the phone screen cracked,quality,train\n25,tenglish,food cold ga vachindi,quality,train\n26,en,the cooker is broken,quality,train\n27,te,ఫోన్ బ్యాటరీ బాలేదు,quality,train\n28,tenglish,quality chala worst,quality,train\n29,en,bad quality cloth,quality,train\n30,te,మిక్సర్ పని చేయడం లేదు,quality,train\n",
+      "voice_notes.csv": "note_id,said,heard,team\n1,the phone screen cracked,the phone screen crack,quality\n2,amount debited twice,amount debited twice,refund\n3,shirt size chinnadi,shirt size chinna di,quality\n4,quality chala worst,quality chala worst,quality\n5,money cut ayindi refund kavali,money cut ayindi refund kavali,refund\n6,refund kavali,refund ka vali,refund\n7,saree order chesanu inka raledu,saree order chesanu inka raledu,delivery\n8,refund inka raledu,refund inka raledu,refund\n9,payment cut ayindi order raledu,payment cut ayindi order ledu,refund\n10,I was charged twice,I was charged twice,refund\n11,payment failed kani money cut,payment failed kani money cut,refund\n12,charger pani cheyatledu,charger pani cheyatledu,quality\n13,the rider did not come today,the rider did come today,delivery\n14,naa order ekkada undi,naa order ekkada undi,delivery\n15,where is my refund,where is my refund,refund\n16,the cooker is broken,the cooker is broke in,quality\n17,naa parcel ekkada,naa parcel ekkada,delivery\n18,please return my money,please return my many,refund\n19,bad quality cloth,bad quality cloth,quality\n20,delivery late ayindi,delivery late ayindi,delivery\n21,order inka raledu,order inka raledu,delivery\n22,mobile pani cheyadam ledu,mobile pani cheyadam ledu,quality\n23,dabbulu tirigi ivvandi,dabbulu tirigi ivvandi please,refund\n24,naa parcel ekkada undi,na parcel ekkada undi,delivery\n25,parcel eppudu vastundi,parcel eppudu vastundi,delivery\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Sorter from the train messages, run on said and on heard texts: said: 6 of 8 right; heard: 7 of 8 right; average WER 0.37; changed: 7; not ready: only 8 clips, test at least 20."
+    },
+    {
+     "test": 1,
+     "why": "Sorter from the train messages, run on said and on heard texts: said: 2 of 3 right; heard: 2 of 3 right; average WER 0.18; changed: none; not ready: only 3 clips, test at least 20."
+    },
+    {
+     "test": 2,
+     "why": "Sorter from the train messages, run on said and on heard texts: said: 21 of 22 right; heard: 21 of 22 right; average WER 0.20; changed: none; ready to try with people, a person still checks."
+    }
+   ],
+   "hints": {
+    "idea": "Be honest like the video: 3 of 3 on three clean clips is a good start, not a promise. Measure on more clips and on what was heard.",
+    "approach": "Run one sort() on two columns and compare; reuse wer() from 9.3.8. The verdict is an if, elif, else on n and the heard share.",
+    "outline": "vocab; sort(); wer(); loop: a, b, counts, changed, total WER; print four lines; verdict."
+   },
+   "tutorial": {
+    "steps": [
+     "Build sort() from the train messages as in 9.3.9 (it returns the team or person).",
+     "Copy wer() from 9.3.8.",
+     "For each note sort said and heard, count the right ones, note the changed ids, add the WER.",
+     "Print said, heard, average WER and changed.",
+     "Print the verdict: under 20 clips, heard under 0.9, or ready with a person still checking."
+    ],
+    "why": "Said vs heard separates the two parts: if said is right and heard is wrong, speech to text is the weak link; if both are wrong, the sorter is. The 20-clip rule keeps you from promising anything on three clean clips. Time O(notes x words squared)."
+   },
+   "solution": {
+    "python": "import csv\nimport re\n\ndef words(text):\n    return re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower())\n\nvocab = {}\nfor r in csv.DictReader(open(\"messages.csv\", encoding=\"utf-8\")):\n    if r[\"split\"] == \"train\":\n        vocab.setdefault(r[\"team\"], set()).update(words(r[\"text\"]))\n\ndef sort(text):\n    w = set(words(text))\n    score = {t: len(w & v) for t, v in vocab.items()}\n    total = sum(score.values())\n    if total == 0:\n        return \"person\"\n    best = max(score.values())\n    top = [t for t in score if score[t] == best]\n    if len(top) > 1 or best / total < 0.5:\n        return \"person\"\n    return top[0]\n\ndef wer(said, heard):\n    a, b = said.split(), heard.split()\n    row = list(range(len(b) + 1))\n    for i in range(1, len(a) + 1):\n        new = [i]\n        for j in range(1, len(b) + 1):\n            new.append(min(row[j] + 1, new[j - 1] + 1, row[j - 1] + (a[i - 1] != b[j - 1])))\n        row = new\n    return row[-1] / len(a)\n\nnotes = list(csv.DictReader(open(\"voice_notes.csv\", encoding=\"utf-8\")))\nn = len(notes)\nsaid_ok = heard_ok = 0\nchanged = []\ntotal = 0\nfor r in notes:\n    a, b = sort(r[\"said\"]), sort(r[\"heard\"])\n    said_ok += a == r[\"team\"]\n    heard_ok += b == r[\"team\"]\n    if a != b:\n        changed.append(r[\"note_id\"])\n    total += wer(r[\"said\"], r[\"heard\"])\n\nprint(f\"said: {said_ok} of {n} right\")\nprint(f\"heard: {heard_ok} of {n} right\")\nprint(\"average WER\", f\"{total / n:.2f}\")\nprint(\"changed:\", \" \".join(changed) if changed else \"none\")\nif n < 20:\n    print(f\"not ready: only {n} clips, test at least 20\")\nelif heard_ok / n < 0.9:\n    print(f\"not ready: heard {heard_ok} of {n} right\")\nelse:\n    print(\"ready to try with people, a person still checks\")\n"
+   },
+   "starter": {
+    "python": "import csv\nimport re\n\ndef words(text):\n    return re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower())\n\n# 1. the sorter of 9.3.9 (no sure number needed)\n# 2. wer() as in 9.3.8\n# 3. right answers on said and on heard, the notes whose answer changed, the average WER\n# 4. the verdict\nprint(\"not ready\")\n"
+   },
+   "mistake": {
+    "text": "Reporting only the said accuracy, which looks better.",
+    "why": "Customers get what was heard, with noise and mistakes. Report heard, and say how many clips it is."
+   }
+  }
+ ]
+}

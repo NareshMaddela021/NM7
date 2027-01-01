@@ -33,7 +33,8 @@ export const LABELS = ['concept', 'result', 'guess', 'mistake'];
 export const HINTS = ['idea', 'approach', 'outline'];
 const text = (v, max = 2000) => typeof v === 'string' && v.trim().length > 0 && v.length <= max;
 const lines = (v, max = 40) => Array.isArray(v) && v.length <= max && v.every((l) => typeof l === 'string' && l.length <= 300);
-const NO_LINKS = /https?:|www\.|\.com\b/i;
+// the degree B.Com is not a link (the NLP course's 9.2 resumes are the video's exact texts; 2027-01-01)
+export const NO_LINKS = /https?:|www\.|(?<!(?:^|\W|\\n)B)\.com\b/i; // \\n: a line break inside JSON.stringify
 const TELUGU = /[\u0C00-\u0C7F]/;
 
 /** The standard-library modules a program may import (Pyodide has them without loading anything). */

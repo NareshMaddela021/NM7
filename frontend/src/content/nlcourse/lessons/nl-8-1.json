@@ -1,0 +1,893 @@
+{
+ "lesson": "nl-8-1",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A voice note goes in, words come out: sound, a picture of the sound, a model, then text. One lost word can flip it: \"my order has NOT come\" heard as \"my order has come\" (an example)."
+  },
+  "example": "A customer says \"my order has not come\" and the model writes \"my order has come\": one word of five is wrong, WER 0.20, yet the whole meaning is lost.",
+  "name": "Speech to text (ASR)",
+  "definition": "Turning spoken sound into written words (automatic speech recognition); its quality is measured by the word error rate, WER.",
+  "usedIn": "Captions on videos, call centres that log calls, voice search in Telugu, meeting notes, and farmers' help lines where people speak instead of typing."
+ },
+ "questions": [
+  {
+   "id": "nl-8-1-q1",
+   "display": "8.1.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "WER from the counts",
+   "prompt": "One input line has four whole numbers: S D I N. S = words the model changed, D = words it left out (deleted), I = extra words it added (inserted), N = the number of words the person really said.\nWord error rate: WER = (S + D + I) / N. Print WER with exactly 2 decimals (f\"{wer:.2f}\").",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "1 0 0 5\n",
+     "out": "0.20"
+    },
+    {
+     "in": "0 1 0 4\n",
+     "out": "0.25"
+    },
+    {
+     "in": "1 0 1 2\n",
+     "out": "1.00"
+    },
+    {
+     "in": "2 1 0 10\n",
+     "out": "0.30"
+    },
+    {
+     "in": "0 0 3 6\n",
+     "out": "0.50"
+    },
+    {
+     "in": "3 2 1 9\n",
+     "out": "0.67"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "(1 + 0 + 0) / 5 = 1 / 5 = 0.20. One changed word out of five: the video's lost not."
+    },
+    {
+     "test": 1,
+     "why": "(0 + 1 + 0) / 4 = 1 / 4 = 0.25."
+    },
+    {
+     "test": 2,
+     "why": "(1 + 0 + 1) / 2 = 2 / 2 = 1.00. An extra word counts as an error too."
+    }
+   ],
+   "hints": {
+    "idea": "WER counts every kind of word mistake and divides by the words that were really said.",
+    "approach": "Read the four numbers with map(int, input().split()); add the three mistakes; divide by N.",
+    "outline": "s, d, i, n = map(int, input().split()); wer = (s + d + i) / n; print with 2 decimals."
+   },
+   "tutorial": {
+    "steps": [
+     "Read S, D, I and N from one line.",
+     "Add the three kinds of mistakes.",
+     "Divide by N, the words said (not the words heard).",
+     "Print with 2 decimals."
+    ],
+    "why": "Word error rate is the one number every speech to text test reports. 0 means every word right; it can go above 1 when the model adds many extra words. Time O(1)."
+   },
+   "solution": {
+    "python": "s, d, i, n = map(int, input().split())\n\nwer = (s + d + i) / n\nprint(f\"{wer:.2f}\")\n"
+   },
+   "starter": {
+    "python": "s, d, i, n = map(int, input().split())\n\n# WER = (changed + missing + extra) / words said\nwer = 0\nprint(f\"{wer:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Dividing by the number of words the model wrote instead of the words said.",
+    "why": "WER is measured against the truth: N is always the count of words the person really said."
+   }
+  },
+  {
+   "id": "nl-8-1-q2",
+   "display": "8.1.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Only words were changed",
+   "prompt": "Two input lines: what the person said, then what the model heard. Both have the same number of words (the model only changed some words; none are missing or extra).\nCompare the words place by place. Print two lines: changed <k> of <n> (k = places where the words differ, n = words said), then WER <k / n with exactly 2 decimals>.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "refund kavali inka raledu\nrefund kavalli inka ledu\n",
+     "out": "changed 2 of 4\nWER 0.50"
+    },
+    {
+     "in": "my order has not come\nmy order has not come\n",
+     "out": "changed 0 of 5\nWER 0.00"
+    },
+    {
+     "in": "the phone screen cracked\nthe phone screen crack\n",
+     "out": "changed 1 of 4\nWER 0.25"
+    },
+    {
+     "in": "naa parcel ekkada undi\nna parsel ekada vundi\n",
+     "out": "changed 4 of 4\nWER 1.00"
+    },
+    {
+     "in": "courier not reached yet\ncarrier not reached yet\n",
+     "out": "changed 1 of 4\nWER 0.25"
+    },
+    {
+     "in": "shirt size chinnadi\nshirt sise chinnadi\n",
+     "out": "changed 1 of 3\nWER 0.33"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Different places: kavali heard as kavalli, raledu heard as ledu. changed 2 of 4, WER 0.50."
+    },
+    {
+     "test": 1,
+     "why": "Different places: none. changed 0 of 5, WER 0.00."
+    },
+    {
+     "test": 2,
+     "why": "Different places: cracked heard as crack. changed 1 of 4, WER 0.25."
+    }
+   ],
+   "hints": {
+    "idea": "When nothing is missing or extra, WER is just the share of words that came out wrong.",
+    "approach": "zip(said, heard) walks both lists together, one pair of words at a time.",
+    "outline": "k = number of pairs where a != b; print changed k of n; print k / n."
+   },
+   "tutorial": {
+    "steps": [
+     "Split both lines into words.",
+     "Walk the two lists together with zip.",
+     "Count the pairs that differ.",
+     "Print the count and k / n with 2 decimals."
+    ],
+    "why": "This is the easy case of word error rate: only substitutions. The next problems add missing and extra words, where place by place no longer works. Time O(n)."
+   },
+   "solution": {
+    "python": "said = input().split()\nheard = input().split()\n\nk = sum(1 for a, b in zip(said, heard) if a != b)\nprint(f\"changed {k} of {len(said)}\")\nprint(f\"WER {k / len(said):.2f}\")\n"
+   },
+   "starter": {
+    "python": "said = input().split()\nheard = input().split()\n\n# count the places where the two words are not the same\nk = 0\nprint(f\"changed {k} of {len(said)}\")\nprint(f\"WER {k / len(said):.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Comparing letters instead of words, so kavalli and kavali look almost the same.",
+    "why": "WER counts whole words: one wrong letter makes the whole word wrong."
+   }
+  },
+  {
+   "id": "nl-8-1-q3",
+   "display": "8.1.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Clean both sides first",
+   "prompt": "Two input lines: what the person said (typed by a person, with capitals and punctuation), then what the model heard.\nClean both with the course word rule: re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower()). Print the cleaned said words joined by spaces, then the cleaned heard words joined by spaces, then same if the two word lists are equal, else different.",
+   "tests": [
+    {
+     "in": "Refund kavali!\nrefund kavali\n",
+     "out": "refund kavali\nrefund kavali\nsame"
+    },
+    {
+     "in": "My order has NOT come.\nmy order has come\n",
+     "out": "my order has not come\nmy order has come\ndifferent"
+    },
+    {
+     "in": "Naa parcel, ekkada undi?\nnaa parcel ekkada undi\n",
+     "out": "naa parcel ekkada undi\nnaa parcel ekkada undi\nsame"
+    },
+    {
+     "in": "నా ఆర్డర్ రాలేదు.\nనా ఆర్డర్ రాలేదు\n",
+     "out": "నా ఆర్డర్ రాలేదు\nనా ఆర్డర్ రాలేదు\nsame"
+    },
+    {
+     "in": "Bus is late, today.\nbus is late today\n",
+     "out": "bus is late today\nbus is late today\nsame"
+    },
+    {
+     "in": "Payment cut ayindi; order raledu!\npayment cut ayindi order ledu\n",
+     "out": "payment cut ayindi order raledu\npayment cut ayindi order ledu\ndifferent"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "After cleaning: \"refund kavali\" and \"refund kavali\": same. Without cleaning, capitals and punctuation (Refund, kavali!) would count as errors."
+    },
+    {
+     "test": 1,
+     "why": "After cleaning: \"my order has not come\" and \"my order has come\": different. The words still differ, so this is a real error."
+    },
+    {
+     "test": 2,
+     "why": "After cleaning: \"naa parcel ekkada undi\" and \"naa parcel ekkada undi\": same. Without cleaning, capitals and punctuation (Refund, kavali!) would count as errors."
+    }
+   ],
+   "hints": {
+    "idea": "Capitals and commas are not errors of the model: clean them away on both sides before you count.",
+    "approach": "The course word rule from 1.4 keeps Telugu words whole and drops punctuation; lower() first.",
+    "outline": "words(text) = re.findall(pattern, text.lower()); clean both lines; print both joined; compare the lists."
+   },
+   "tutorial": {
+    "steps": [
+     "Write words(text) with the course word rule on text.lower().",
+     "Clean the said line and the heard line.",
+     "Print each cleaned line joined by spaces.",
+     "Print same or different."
+    ],
+    "why": "Every speech to text test cleans both sides the same way first (lowercase, no punctuation); otherwise Refund! and refund count as a mistake and the WER looks worse than the model really is. Time O(length of the lines)."
+   },
+   "solution": {
+    "python": "import re\n\ndef words(text):\n    return re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower())\n\nsaid = words(input())\nheard = words(input())\nprint(\" \".join(said))\nprint(\" \".join(heard))\nprint(\"same\" if said == heard else \"different\")\n"
+   },
+   "starter": {
+    "python": "import re\n\nsaid = input().split()\nheard = input().split()\n# clean both: lowercase and keep only the words (Telugu letters or \\w)\nprint(\" \".join(said))\nprint(\" \".join(heard))\nprint(\"same\" if said == heard else \"different\")\n"
+   },
+   "mistake": {
+    "text": "Cleaning only the heard line.",
+    "why": "Both sides must go through the same cleaning, or capitals in the said line become fake errors."
+   }
+  },
+  {
+   "id": "nl-8-1-q4",
+   "display": "8.1.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Check the clips before you transcribe",
+   "prompt": "The first line is n. Then n lines, one voice clip each: name seconds people noise (noise is yes or no: a fan or TV was on).\nFor each clip, in order, print its name and its problems, joined by a comma and a space, in this order: too long (more than 30 seconds), one person at a time (more than 1 person), fan and TV off (noise is yes). If it has none, print the name and ok.",
+   "tests": [
+    {
+     "in": "3\nclip1 12 1 no\nclip2 45 1 no\nclip3 20 2 yes\n",
+     "out": "clip1 ok\nclip2 too long\nclip3 one person at a time, fan and TV off"
+    },
+    {
+     "in": "2\nasha1 8 1 no\nasha2 29 1 no\n",
+     "out": "asha1 ok\nasha2 ok"
+    },
+    {
+     "in": "4\nravi 31 3 yes\nmeena 15 1 yes\nkiran 30 1 no\nsita 60 2 no\n",
+     "out": "ravi too long, one person at a time, fan and TV off\nmeena fan and TV off\nkiran ok\nsita too long, one person at a time"
+    },
+    {
+     "in": "1\nn1 5 1 yes\n",
+     "out": "n1 fan and TV off"
+    },
+    {
+     "in": "5\na 10 1 no\nb 10 2 no\nc 50 1 no\nd 25 1 no\ne 35 1 yes\n",
+     "out": "a ok\nb one person at a time\nc too long\nd ok\ne too long, fan and TV off"
+    },
+    {
+     "in": "2\npriya 18 1 no\narjun 40 1 yes\n",
+     "out": "priya ok\narjun too long, fan and TV off"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Clip by clip: clip1 ok; clip2 too long; clip3 one person at a time, fan and TV off. 30 seconds is fine; only more than 30 is too long."
+    },
+    {
+     "test": 1,
+     "why": "Clip by clip: asha1 ok; asha2 ok. 30 seconds is fine; only more than 30 is too long."
+    },
+    {
+     "test": 2,
+     "why": "Clip by clip: ravi too long, one person at a time, fan and TV off; meena fan and TV off; kiran ok; sita too long, one person at a time. 30 seconds is fine; only more than 30 is too long."
+    }
+   ],
+   "hints": {
+    "idea": "Good sound is half the work: the free fixes (short clips, one person, no fan or TV) often help more than a bigger model.",
+    "approach": "Collect the problems of one clip in a list, then join them, or print ok when the list is empty.",
+    "outline": "for each line: split into 4 parts; problems = []; three ifs; print name and \", \".join(problems) or ok."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n.",
+     "For each clip split the line into name, seconds, people, noise.",
+     "Add too long, one person at a time, fan and TV off when they apply, in that order.",
+     "Print the name and the joined problems, or ok."
+    ],
+    "why": "Checking clips before sending them to a model saves money and gives a lower word error rate. The fourth free fix, holding the phone close, cannot be seen in these numbers: a person checks that. Time O(n)."
+   },
+   "solution": {
+    "python": "n = int(input())\nfor _ in range(n):\n    name, seconds, people, noise = input().split()\n    problems = []\n    if int(seconds) > 30:\n        problems.append(\"too long\")\n    if int(people) > 1:\n        problems.append(\"one person at a time\")\n    if noise == \"yes\":\n        problems.append(\"fan and TV off\")\n    print(name, \", \".join(problems) if problems else \"ok\")\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nfor _ in range(n):\n    name, seconds, people, noise = input().split()\n    # check the length, the number of people and the noise\n    print(name, \"ok\")\n"
+   },
+   "mistake": {
+    "text": "Writing seconds >= 30, so a 30 second clip is called too long.",
+    "why": "The rule is under 30 seconds is best and more than 30 is too long: 30 itself is fine."
+   }
+  },
+  {
+   "id": "nl-8-1-q5",
+   "display": "8.1.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "WER by word edit distance",
+   "prompt": "Two input lines: what the person said, then what the model heard (lowercase them; words are separated by spaces).\nThe number of errors is the edit distance on WORDS (as 2.4 did on letters): the fewest word changes, deletions and insertions that turn the said words into the heard words. Fill the table d row by row: d[i][0] = i, d[0][j] = j, d[i][j] = min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + cost) with cost 0 when the two words are equal, else 1. Print WER = d[n][m] / n with exactly 2 decimals (n = words said).",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "refund kavali\nrefund ka vali\n",
+     "out": "1.00"
+    },
+    {
+     "in": "my order has not come\nmy order has come\n",
+     "out": "0.20"
+    },
+    {
+     "in": "bus is late today\nbus is late\n",
+     "out": "0.25"
+    },
+    {
+     "in": "payment cut ayindi order raledu\npayment cut ayindi order ledu please\n",
+     "out": "0.40"
+    },
+    {
+     "in": "naa parcel ekkada undi\nna parcel ekkada undi sir\n",
+     "out": "0.50"
+    },
+    {
+     "in": "the phone screen cracked\nphone screen crack and\n",
+     "out": "0.75"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "2 edits / 2 words said = 1.00. kavali became ka (a change) plus vali (an extra word): one split word is 2 errors."
+    },
+    {
+     "test": 1,
+     "why": "1 edit / 5 words said = 0.20. Only not is missing: 0.20, yet the meaning is lost."
+    },
+    {
+     "test": 2,
+     "why": "1 edit / 4 words said = 0.25. today is missing: the video's check answer."
+    }
+   ],
+   "hints": {
+    "idea": "Place by place fails when a word is missing: every word after it shifts. Edit distance finds the best way to line the words up.",
+    "approach": "The same table as letter edit distance in 2.4, but each cell compares two words. d[n][m] is the number of errors.",
+    "outline": "def wer(said, heard): the table; n rows + 1, m columns + 1; fill; return d[n][m]. Print d[n][m] / n."
+   },
+   "tutorial": {
+    "steps": [
+     "Read and lowercase both lines; split into words.",
+     "Make a table with n + 1 rows and m + 1 columns; fill the first row and column with 0, 1, 2 ...",
+     "Fill every other cell with the smallest of: above + 1 (a missing word), left + 1 (an extra word), diagonal + cost (same or changed).",
+     "The bottom right cell is the number of errors; divide by n and print."
+    ],
+    "why": "This is exactly how speech to text tools compute WER: the edit distance of 2.4, with words in place of letters. For bus is late today heard as bus is late, d is 1 and WER is 1 / 4 = 0.25. Time O(n x m)."
+   },
+   "solution": {
+    "python": "def wer(said, heard):\n    n, m = len(said), len(heard)\n    d = [[0] * (m + 1) for _ in range(n + 1)]\n    for i in range(n + 1):\n        d[i][0] = i\n    for j in range(m + 1):\n        d[0][j] = j\n    for i in range(1, n + 1):\n        for j in range(1, m + 1):\n            cost = 0 if said[i - 1] == heard[j - 1] else 1\n            d[i][j] = min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost)\n    return d[n][m]\n\nsaid = input().lower().split()\nheard = input().lower().split()\nprint(f\"{wer(said, heard) / len(said):.2f}\")\n"
+   },
+   "starter": {
+    "python": "said = input().lower().split()\nheard = input().lower().split()\n\n# the fewest word changes, deletions and insertions that turn said into heard\nedits = 0\nprint(f\"{edits / len(said):.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Comparing word by word in place: after one missing word every later word looks wrong.",
+    "why": "The table finds the best line-up, so a missing word costs 1, not the rest of the sentence."
+   }
+  },
+  {
+   "id": "nl-8-1-q6",
+   "display": "8.1.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "A small number can hide a lost not",
+   "prompt": "Two input lines: what the person said, then what the model heard (lowercase them, split on spaces).\nWork out the WER with word edit distance (as in 8.1.5). Then count the not words in each line: not, no, never, ledu, raledu, kadu (count every time one appears). If the heard line has fewer not words than the said line, the meaning is lost. Print one line: WER <2 decimals> meaning lost, or WER <2 decimals> meaning kept.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "my order has not come\nmy order has come\n",
+     "out": "WER 0.20 meaning lost"
+    },
+    {
+     "in": "bus is late today\nbus is late\n",
+     "out": "WER 0.25 meaning kept"
+    },
+    {
+     "in": "the cooker is not working\nthe cooker is working fine\n",
+     "out": "WER 0.40 meaning lost"
+    },
+    {
+     "in": "money inka raledu\nmoney inka ledu\n",
+     "out": "WER 0.33 meaning kept"
+    },
+    {
+     "in": "payment cut ayindi order raledu\npayment cut ayindi order\n",
+     "out": "WER 0.20 meaning lost"
+    },
+    {
+     "in": "i never got the refund\ni never got the refun\n",
+     "out": "WER 0.20 meaning kept"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Not words said 1, heard 0. WER 0.20 meaning lost. Only 20 percent wrong, 100 percent of the meaning gone."
+    },
+    {
+     "test": 1,
+     "why": "Not words said 0, heard 0. WER 0.25 meaning kept."
+    },
+    {
+     "test": 2,
+     "why": "Not words said 1, heard 0. WER 0.40 meaning lost."
+    }
+   ],
+   "hints": {
+    "idea": "WER treats every word the same, but not, ledu and raledu flip the meaning. Check them on their own.",
+    "approach": "Reuse the WER table, then compare how many not words each side has with list.count.",
+    "outline": "rate = wer(...) / n; lost = not words in said > not words in heard; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Write wer(said, heard) with the edit distance table.",
+     "rate = wer / number of words said.",
+     "Count the not words in said and in heard.",
+     "Print the WER and meaning lost when heard has fewer, else meaning kept."
+    ],
+    "why": "In the video my order has NOT come was heard as my order has come: WER only 0.20, but the customer's meaning is reversed. A complaint sorter must never trust a low WER alone. raledu heard as ledu keeps a not word, so the meaning stays. Time O(n x m)."
+   },
+   "solution": {
+    "python": "def wer(said, heard):\n    n, m = len(said), len(heard)\n    d = [[0] * (m + 1) for _ in range(n + 1)]\n    for i in range(n + 1):\n        d[i][0] = i\n    for j in range(m + 1):\n        d[0][j] = j\n    for i in range(1, n + 1):\n        for j in range(1, m + 1):\n            cost = 0 if said[i - 1] == heard[j - 1] else 1\n            d[i][j] = min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost)\n    return d[n][m]\n\nNOT_WORDS = [\"not\", \"no\", \"never\", \"ledu\", \"raledu\", \"kadu\"]\n\nsaid = input().lower().split()\nheard = input().lower().split()\nrate = wer(said, heard) / len(said)\nlost = sum(said.count(w) for w in NOT_WORDS) > sum(heard.count(w) for w in NOT_WORDS)\nprint(f\"WER {rate:.2f}\", \"meaning lost\" if lost else \"meaning kept\")\n"
+   },
+   "starter": {
+    "python": "def wer(said, heard):\n    n, m = len(said), len(heard)\n    d = [[0] * (m + 1) for _ in range(n + 1)]\n    for i in range(n + 1):\n        d[i][0] = i\n    for j in range(m + 1):\n        d[0][j] = j\n    for i in range(1, n + 1):\n        for j in range(1, m + 1):\n            cost = 0 if said[i - 1] == heard[j - 1] else 1\n            d[i][j] = min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost)\n    return d[n][m]\n\nNOT_WORDS = [\"not\", \"no\", \"never\", \"ledu\", \"raledu\", \"kadu\"]\n\nsaid = input().lower().split()\nheard = input().lower().split()\nrate = wer(said, heard) / len(said)\n# did the heard text lose a not word?\nprint(f\"WER {rate:.2f}\", \"meaning kept\")\n"
+   },
+   "mistake": {
+    "text": "Checking only whether the WER is below a line such as 0.25.",
+    "why": "0.20 looks good, yet the one lost word was not. Look at the words that carry the meaning too."
+   }
+  },
+  {
+   "id": "nl-8-1-q7",
+   "display": "8.1.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Which model is better on your clips?",
+   "prompt": "The first line is k, the number of clips. Then 3 lines per clip: what was said, what model A heard, what model B heard (lowercase, split on spaces).\nFor each model add up its word edit distance errors over all clips (as in 8.1.5) and divide by the total number of words said: the WER over all the clips. Print A <WER>, then B <WER>, both with exactly 2 decimals, then better: A or better: B (the lower WER; the tests have no ties).",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "3\nmy order has not come\nmy order has come\nmy odar has not calm\nrefund kavali\nrefund ka vali\nrefund kavali\nbus is late today\nbus is late\nbus is let today\n",
+     "out": "A 0.36\nB 0.27\nbetter: B"
+    },
+    {
+     "in": "2\nquality chala worst\nquality chala worst\nquality chala worst\ncourier not reached yet\ncourier not please reached yet\ncourier not reached yet\n",
+     "out": "A 0.14\nB 0.00\nbetter: B"
+    },
+    {
+     "in": "3\nplease return my money\nplease return my money\nplease return ah my money\npayment cut ayindi order raledu\npayment cut ayindi order raledu\npayment ah cut ayindi order raledu\nmixer pani cheyatledu\nmixer pani\nmixer chestundi\n",
+     "out": "A 0.08\nB 0.33\nbetter: A"
+    },
+    {
+     "in": "2\nrefund kavali\nrefun kavali\nrefund kavalli the\nthe cooker is not working\nthe cooker is not working\nthe cooker is\n",
+     "out": "A 0.14\nB 0.57\nbetter: A"
+    },
+    {
+     "in": "4\nthe phone screen cracked\nthe phone screen cracked\nthe phone ah screen cracked\nparcel eppudu vastundi\neppudu vastundi\nparcel eppudu vastadi\norder ekkada undi cheppandi\nthe order ekkada undi cheppandi\nodar undi cheppandi\nmixer pani cheyatledu\nmixer pani cheyatledu\nmixer pani cheyatledu\n",
+     "out": "A 0.14\nB 0.29\nbetter: A"
+    },
+    {
+     "in": "4\ni was charged twice for one order\ni was charged twise for one order\ni was charged twise one order\ni was charged twice for one order\ni was charged twice for order\nsir i was charged twice for one order please\ni was charged twice for one order\ni was charged twice for one order\nwas charged twice for one odar\ncharger pani cheyatledu\ncharger pani cheyatledu\npani cheyatledu\n",
+     "out": "A 0.08\nB 0.29\nbetter: A"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "3 clips, 11 words said; errors A 4, B 3: A 0.36, B 0.27, better: B."
+    },
+    {
+     "test": 1,
+     "why": "2 clips, 7 words said; errors A 1, B 0: A 0.14, B 0.00, better: B."
+    },
+    {
+     "test": 2,
+     "why": "3 clips, 12 words said; errors A 1, B 4: A 0.08, B 0.33, better: A."
+    }
+   ],
+   "hints": {
+    "idea": "Choose a model with your own clips and one number: the WER over all of them.",
+    "approach": "Add the errors of all clips and divide once by all the words said; an average of per-clip WERs gives short clips too much weight.",
+    "outline": "words, errors_a, errors_b = 0; per clip add len(said), wer(said, a), wer(said, b); print the two shares and the winner."
+   },
+   "tutorial": {
+    "steps": [
+     "Write wer(said, heard) as in 8.1.5, returning the number of errors.",
+     "Read k; for each clip read the three lines.",
+     "Add the words said and the errors of A and of B.",
+     "Print both WERs and the model with the lower one."
+    ],
+    "why": "The video says it: test each choice on your own clips and pick by the numbers. Adding errors and words first (the way speech tools report WER over a test set) keeps one short clip from swinging the result. Time O(total words squared per clip)."
+   },
+   "solution": {
+    "python": "def wer(said, heard):\n    n, m = len(said), len(heard)\n    d = [[0] * (m + 1) for _ in range(n + 1)]\n    for i in range(n + 1):\n        d[i][0] = i\n    for j in range(m + 1):\n        d[0][j] = j\n    for i in range(1, n + 1):\n        for j in range(1, m + 1):\n            cost = 0 if said[i - 1] == heard[j - 1] else 1\n            d[i][j] = min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost)\n    return d[n][m]\n\nk = int(input())\nwords = errors_a = errors_b = 0\nfor _ in range(k):\n    said = input().lower().split()\n    a = input().lower().split()\n    b = input().lower().split()\n    words += len(said)\n    errors_a += wer(said, a)\n    errors_b += wer(said, b)\n\nprint(f\"A {errors_a / words:.2f}\")\nprint(f\"B {errors_b / words:.2f}\")\nprint(\"better:\", \"A\" if errors_a < errors_b else \"B\")\n"
+   },
+   "starter": {
+    "python": "def wer(said, heard):\n    n, m = len(said), len(heard)\n    d = [[0] * (m + 1) for _ in range(n + 1)]\n    for i in range(n + 1):\n        d[i][0] = i\n    for j in range(m + 1):\n        d[0][j] = j\n    for i in range(1, n + 1):\n        for j in range(1, m + 1):\n            cost = 0 if said[i - 1] == heard[j - 1] else 1\n            d[i][j] = min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost)\n    return d[n][m]\n\nk = int(input())\nfor _ in range(k):\n    said = input().lower().split()\n    a = input().lower().split()\n    b = input().lower().split()\n    # add up the words said and each model's errors\n\nprint(f\"A {0:.2f}\")\nprint(f\"B {0:.2f}\")\nprint(\"better: A\")\n"
+   },
+   "mistake": {
+    "text": "Averaging the per-clip WERs.",
+    "why": "A 2-word clip with 2 errors (1.00) would count as much as a 10-word clip. Add all errors, divide by all words."
+   }
+  },
+  {
+   "id": "nl-8-1-q8",
+   "display": "8.1.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Changed, missing and extra words",
+   "prompt": "Two input lines: said, then heard (lowercase, split on spaces). Fill the word edit distance table d as in 8.1.5. Then walk back from i = n, j = m until both are 0, in this order of choices:\n1. if i > 0 and j > 0 and d[i][j] == d[i-1][j-1] + cost (cost 0 for equal words, else 1): a changed word when cost is 1; i and j go down by 1.\n2. else if i > 0 and d[i][j] == d[i-1][j] + 1: a missing word; i goes down by 1.\n3. else: an extra word; j goes down by 1.\nPrint changed <c> missing <m> extra <e>, then WER <(c + m + e) / n with exactly 2 decimals>.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "refund kavali\nrefund ka vali\n",
+     "out": "changed 1 missing 0 extra 1\nWER 1.00"
+    },
+    {
+     "in": "my order has not come\nmy order has come\n",
+     "out": "changed 0 missing 1 extra 0\nWER 0.20"
+    },
+    {
+     "in": "payment cut ayindi order raledu\nplease payment cut ayindi odar\n",
+     "out": "changed 1 missing 1 extra 1\nWER 0.60"
+    },
+    {
+     "in": "naa parcel ekkada undi\nna parcel ekada undi sir\n",
+     "out": "changed 2 missing 0 extra 1\nWER 0.75"
+    },
+    {
+     "in": "the phone screen cracked\nthe phone screen\n",
+     "out": "changed 0 missing 1 extra 0\nWER 0.25"
+    },
+    {
+     "in": "i was charged twice for one order\nwas charged twise for one order and\n",
+     "out": "changed 1 missing 1 extra 1\nWER 0.43"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Walking back through the table gives changed 1 missing 0 extra 1; these add up to the edit distance, so WER 1.00. kavali became ka (changed) and vali is extra."
+    },
+    {
+     "test": 1,
+     "why": "Walking back through the table gives changed 0 missing 1 extra 0; these add up to the edit distance, so WER 0.20."
+    },
+    {
+     "test": 2,
+     "why": "Walking back through the table gives changed 1 missing 1 extra 1; these add up to the edit distance, so WER 0.60."
+    }
+   ],
+   "hints": {
+    "idea": "The table says how many errors there are; walking back through it says which kind each one is.",
+    "approach": "From the bottom right cell, check which neighbour the value came from, in the fixed order diagonal, up, left.",
+    "outline": "fill d; i, j = n, m; while i or j: diagonal (count changed when the words differ), else up (missing), else left (extra); print."
+   },
+   "tutorial": {
+    "steps": [
+     "Fill the table as in 8.1.5.",
+     "Start at i = n, j = m.",
+     "Diagonal first: if the value came from d[i-1][j-1] + cost, count a change when cost is 1 and move both.",
+     "Else up: a missing word; else left: an extra word.",
+     "Print the three counts and the WER."
+    ],
+    "why": "Speech tools report S, D and I next to WER, because they point to different fixes: many missing words often mean noise or a far phone; many extra words often mean a second voice in the room. The fixed order makes the answer the same on every machine. Time O(n x m)."
+   },
+   "solution": {
+    "python": "said = input().lower().split()\nheard = input().lower().split()\nn, m = len(said), len(heard)\nd = [[0] * (m + 1) for _ in range(n + 1)]\nfor i in range(n + 1):\n    d[i][0] = i\nfor j in range(m + 1):\n    d[0][j] = j\nfor i in range(1, n + 1):\n    for j in range(1, m + 1):\n        cost = 0 if said[i - 1] == heard[j - 1] else 1\n        d[i][j] = min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost)\n\nchanged = missing = extra = 0\ni, j = n, m\nwhile i > 0 or j > 0:\n    if i > 0 and j > 0 and d[i][j] == d[i - 1][j - 1] + (said[i - 1] != heard[j - 1]):\n        changed += said[i - 1] != heard[j - 1]\n        i, j = i - 1, j - 1\n    elif i > 0 and d[i][j] == d[i - 1][j] + 1:\n        missing += 1\n        i -= 1\n    else:\n        extra += 1\n        j -= 1\nprint(f\"changed {changed} missing {missing} extra {extra}\")\nprint(f\"WER {(changed + missing + extra) / n:.2f}\")\n"
+   },
+   "starter": {
+    "python": "said = input().lower().split()\nheard = input().lower().split()\n\n# 1. fill the edit distance table\n# 2. walk back from the bottom right corner and count each kind of error\nchanged = missing = extra = 0\nprint(f\"changed {changed} missing {missing} extra {extra}\")\nprint(f\"WER {(changed + missing + extra) / len(said):.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Stopping the walk when i reaches 0 and forgetting the heard words that are left.",
+    "why": "Loop while i > 0 or j > 0: the words left on the heard side are extra words."
+   }
+  },
+  {
+   "id": "nl-8-1-q9",
+   "display": "8.1.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "WER of every voice note",
+   "prompt": "voice_notes.csv has the columns note_id, said, heard and team (what a customer said in a voice note, and what a speech to text model wrote). There is no input.\nFor every note, in file order, lowercase and split said and heard, work out the word edit distance (as in 8.1.5) and print <note_id> <WER with exactly 2 decimals>. Then print overall <all errors added up / all words said added up, 2 decimals>, and last worst <the note_id with the highest WER> (the tests have one clear worst note).",
+   "tolerance": 0.01,
+   "files": {
+    "voice_notes.csv": "note_id,said,heard,team\n1,refund kavali,refund ka vali,refund\n2,my order has not come,my order has come,delivery\n3,saree order chesanu inka raledu,saree order chesanu inka raledu,delivery\n4,payment cut ayindi order raledu,payment cut ayindi order ledu,refund\n5,mixer pani cheyatledu,mixer pani chestundi,quality\n6,naa parcel ekkada undi,na parcel ekkada undi,delivery\n7,dabbulu tirigi ivvandi,dabbulu tirigi ivvandi please,refund\n8,shirt size chinnadi,shirt size chinna di,quality\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "1 1.00\n2 0.20\n3 0.00\n4 0.20\n5 0.33\n6 0.25\n7 0.33\n8 0.67\noverall 0.30\nworst 1",
+     "files": {
+      "voice_notes.csv": "note_id,said,heard,team\n1,refund kavali,refund ka vali,refund\n2,my order has not come,my order has come,delivery\n3,saree order chesanu inka raledu,saree order chesanu inka raledu,delivery\n4,payment cut ayindi order raledu,payment cut ayindi order ledu,refund\n5,mixer pani cheyatledu,mixer pani chestundi,quality\n6,naa parcel ekkada undi,na parcel ekkada undi,delivery\n7,dabbulu tirigi ivvandi,dabbulu tirigi ivvandi please,refund\n8,shirt size chinnadi,shirt size chinna di,quality\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 0.00\n2 0.17\n3 0.00\n4 0.00\n5 0.33\noverall 0.08\nworst 5",
+     "files": {
+      "voice_notes.csv": "note_id,said,heard,team\n1,the fan is not working,the fan is not working,quality\n2,my refund has not come yet,my refund the has not come yet,refund\n3,the rider did not come today,the rider did not come today,delivery\n4,courier not reached yet,courier not reached yet,delivery\n5,mixer pani cheyatledu,mixer pani,quality\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 0.00\n2 0.20\n3 0.00\n4 0.25\n5 0.20\n6 0.33\noverall 0.18\nworst 6",
+     "files": {
+      "voice_notes.csv": "note_id,said,heard,team\n1,naa money inka raledu,naa money inka raledu,refund\n2,my order has not come,order has not come,delivery\n3,the shoes are torn,the shoes are torn,quality\n4,money inka tirigi raledu,inka tirigi raledu,refund\n5,saree order chesanu inka raledu,saree order chesanu inka raledu the,delivery\n6,the rider did not come today,the sir rider did not come,delivery\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 1.00\n2 0.50\n3 0.00\n4 0.33\n5 0.00\n6 0.14\n7 0.00\noverall 0.25\nworst 1",
+     "files": {
+      "voice_notes.csv": "note_id,said,heard,team\n1,order late ayindi,order sir sir ah late ayindi,delivery\n2,money inka tirigi raledu,money inka please ledu,refund\n3,the shoes are torn,the shoes are torn,quality\n4,amount debited twice,sir amount debited twice,refund\n5,the phone screen cracked,the phone screen cracked,quality\n6,i was charged twice for one order,i was twice for one order,refund\n7,dabbulu tirigi ivvandi,dabbulu tirigi ivvandi,refund\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 0.25\n2 0.33\n3 0.00\n4 0.00\n5 0.50\n6 0.33\n7 0.00\noverall 0.17\nworst 5",
+     "files": {
+      "voice_notes.csv": "note_id,said,heard,team\n1,courier not reached yet,courier not yet,delivery\n2,my refund has not come yet,my has not calm yet,refund\n3,payment cut ayindi order raledu,payment cut ayindi order raledu,refund\n4,the cooker is not working,the cooker is not working,quality\n5,refund kavali,refund the kavali,refund\n6,parcel eppudu vastundi,parcel vastundi,delivery\n7,the fan is not working,the fan is not working,quality\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 0.33\n2 0.75\n3 0.20\n4 0.25\n5 0.00\n6 0.50\noverall 0.35\nworst 2",
+     "files": {
+      "voice_notes.csv": "note_id,said,heard,team\n1,dabbulu tirigi ivvandi,dabbulu tirigi,refund\n2,naa parcel ekkada undi,ekkada undi and,delivery\n3,payment cut ayindi order raledu,payment cut the ayindi order raledu,refund\n4,please return my money,ah return my money,refund\n5,charger pani cheyatledu,charger pani cheyatledu,quality\n6,food cold ga vachindi,food ga and,quality\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Per note, errors / words said: 1 1.00; 2 0.20; 3 0.00; 4 0.20; 5 0.33; 6 0.25; 7 0.33; 8 0.67. overall 0.30: all errors / all words. worst 1."
+    },
+    {
+     "test": 1,
+     "why": "Per note, errors / words said: 1 0.00; 2 0.17; 3 0.00; 4 0.00; 5 0.33. overall 0.08: all errors / all words. worst 5."
+    },
+    {
+     "test": 2,
+     "why": "Per note, errors / words said: 1 0.00; 2 0.20; 3 0.00; 4 0.25; 5 0.20; 6 0.33. overall 0.18: all errors / all words. worst 6."
+    }
+   ],
+   "hints": {
+    "idea": "A test report for a speech to text model: one WER per note, one overall WER, and the note to listen to first.",
+    "approach": "csv.DictReader gives each note as a dict; keep running totals of words and errors while you print each note.",
+    "outline": "rows = DictReader; for r: e = wer(said, heard); print; add to totals; track the worst; print overall and worst."
+   },
+   "tutorial": {
+    "steps": [
+     "Read voice_notes.csv with csv.DictReader.",
+     "For each note split said and heard (lowercase) and get the errors with wer().",
+     "Print the note id and errors / words said; add both to the totals.",
+     "Keep the note with the highest WER.",
+     "Print overall and worst."
+    ],
+    "why": "This is the \"test each on 20 of your clips\" step of the video, as code: run a model on your own notes, then read the worst note first. The overall WER adds errors and words before dividing, so long notes count more. Time O(notes x words squared)."
+   },
+   "solution": {
+    "python": "import csv\n\ndef wer(said, heard):\n    n, m = len(said), len(heard)\n    d = [[0] * (m + 1) for _ in range(n + 1)]\n    for i in range(n + 1):\n        d[i][0] = i\n    for j in range(m + 1):\n        d[0][j] = j\n    for i in range(1, n + 1):\n        for j in range(1, m + 1):\n            cost = 0 if said[i - 1] == heard[j - 1] else 1\n            d[i][j] = min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost)\n    return d[n][m]\n\nrows = list(csv.DictReader(open(\"voice_notes.csv\", encoding=\"utf-8\")))\nwords = errors = 0\nworst, worst_rate = None, -1\nfor r in rows:\n    said = r[\"said\"].lower().split()\n    heard = r[\"heard\"].lower().split()\n    e = wer(said, heard)\n    print(r[\"note_id\"], f\"{e / len(said):.2f}\")\n    words += len(said)\n    errors += e\n    if e / len(said) > worst_rate:\n        worst, worst_rate = r[\"note_id\"], e / len(said)\nprint(f\"overall {errors / words:.2f}\")\nprint(\"worst\", worst)\n"
+   },
+   "starter": {
+    "python": "import csv\n\nrows = list(csv.DictReader(open(\"voice_notes.csv\", encoding=\"utf-8\")))\nfor r in rows:\n    # the WER of this note: word edit distance / words said\n    print(r[\"note_id\"], \"0.00\")\nprint(\"overall 0.00\")\nprint(\"worst\", rows[0][\"note_id\"])\n"
+   },
+   "mistake": {
+    "text": "Printing the average of the note WERs as the overall WER.",
+    "why": "The overall WER is all errors / all words; an average lets a 2-word note count as much as a 7-word one."
+   }
+  },
+  {
+   "id": "nl-8-1-q10",
+   "display": "8.1.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Fix spellings with a word list, then measure again",
+   "prompt": "voice_notes.csv has the columns note_id, said, heard and team. The input line is the shop's list of known words, separated by spaces.\nFix each heard word: if it is not in the known list, replace it with difflib.get_close_matches(word, known, n=1, cutoff=0.75)[0] when that finds a word (as 2.4 fixed refnd); otherwise keep it. For every note, in file order, print <note_id> <WER before> <WER after fixing>, then overall <before> <after> (all errors / all words said). Lowercase and split on spaces; WER by word edit distance as in 8.1.5; every WER with exactly 2 decimals.",
+   "tolerance": 0.01,
+   "files": {
+    "voice_notes.csv": "note_id,said,heard,team\n1,refund kavali,refund ka vali,refund\n2,my order has not come,my order has come,delivery\n3,saree order chesanu inka raledu,saree order chesanu inka raledu,delivery\n4,payment cut ayindi order raledu,payment cut ayindi order ledu,refund\n5,mixer pani cheyatledu,mixer pani chestundi,quality\n6,naa parcel ekkada undi,na parcel ekkada undi,delivery\n7,dabbulu tirigi ivvandi,dabbulu tirigi ivvandi please,refund\n8,shirt size chinnadi,shirt size chinna di,quality\n"
+   },
+   "tests": [
+    {
+     "in": "amount are ayindi boy chala charged charger cheppandi chesanu cheyatledu chinnadi cold come cooker courier cracked cut dabbulu debited delivery did ekkada eppudu fan food for ga has i inka is ivvandi kavali late mixer money my naa not one order pani parcel payment phone please quality raledu reached refund return rider saree screen shirt shoes size the tirigi today torn twice undi vachindi vastundi was working worst yet\n",
+     "out": "1 1.00 0.50\n2 0.20 0.20\n3 0.00 0.00\n4 0.20 0.00\n5 0.33 0.33\n6 0.25 0.00\n7 0.33 0.33\n8 0.67 0.33\noverall 0.30 0.17",
+     "files": {
+      "voice_notes.csv": "note_id,said,heard,team\n1,refund kavali,refund ka vali,refund\n2,my order has not come,my order has come,delivery\n3,saree order chesanu inka raledu,saree order chesanu inka raledu,delivery\n4,payment cut ayindi order raledu,payment cut ayindi order ledu,refund\n5,mixer pani cheyatledu,mixer pani chestundi,quality\n6,naa parcel ekkada undi,na parcel ekkada undi,delivery\n7,dabbulu tirigi ivvandi,dabbulu tirigi ivvandi please,refund\n8,shirt size chinnadi,shirt size chinna di,quality\n"
+     }
+    },
+    {
+     "in": "amount ayindi boy chala charged charger chesanu cheyatledu chinnadi cold come cooker courier cracked cut dabbulu delivery did ekkada eppudu fan food for ga has i is ivvandi money my naa not one order pani parcel payment please quality raledu reached refund return rider saree screen shirt shoes size today torn twice undi vachindi vastundi was working worst yet\n",
+     "out": "1 0.00 0.00\n2 0.00 0.00\n3 0.40 0.40\n4 0.25 0.00\n5 0.33 0.33\n6 0.00 0.00\noverall 0.17 0.13",
+     "files": {
+      "voice_notes.csv": "note_id,said,heard,team\n1,parcel eppudu vastundi,parcel eppudu vastundi,delivery\n2,food cold ga vachindi,food cold ga vachindi,quality\n3,my order has not come,my and order has come,delivery\n4,naa parcel ekkada undi,na parcel ekkada undi,delivery\n5,charger pani cheyatledu,pani cheyatledu,quality\n6,courier not reached yet,courier not reached yet,delivery\n"
+     }
+    },
+    {
+     "in": "are ayindi boy chala charger cheppandi chesanu cheyatledu chinnadi cold courier cracked cut dabbulu debited delivery did ekkada food for ga inka ivvandi kavali late mixer money my naa not one order pani parcel payment phone please quality raledu reached refund return rider saree screen shirt shoes size the tirigi torn twice undi vachindi vastundi was working worst yet\n",
+     "out": "1 0.00 0.00\n2 0.50 0.25\n3 0.50 0.50\n4 0.25 0.25\n5 0.50 0.00\n6 0.50 0.50\noverall 0.38 0.29",
+     "files": {
+      "voice_notes.csv": "note_id,said,heard,team\n1,delivery boy raledu,delivery boy raledu,delivery\n2,order ekkada undi cheppandi,order ekkada sir vundi cheppandi,delivery\n3,courier not reached yet,not yet,delivery\n4,the phone screen cracked,the phone screen,quality\n5,refund kavali,refund kavalli,refund\n6,naa money inka raledu,naa inka,refund\n"
+     }
+    },
+    {
+     "in": "amount are ayindi charged charger cheppandi chesanu cheyatledu chinnadi cold courier cracked cut dabbulu debited delivery did ekkada eppudu fan food ga inka is ivvandi kavali mixer money my naa not one pani parcel phone please quality raledu reached refund return rider saree screen shirt shoes size the tirigi today torn twice undi vachindi vastundi was working worst yet\n",
+     "out": "1 1.50 1.00\n2 0.33 0.33\n3 0.25 0.25\n4 0.67 0.67\noverall 0.58 0.50",
+     "files": {
+      "voice_notes.csv": "note_id,said,heard,team\n1,refund kavali,please refun kavali please,refund\n2,parcel eppudu vastundi,parcel eppudu,delivery\n3,the phone screen cracked,ah the phone screen cracked,quality\n4,charger pani cheyatledu,charger chestundi,quality\n"
+     }
+    },
+    {
+     "in": "amount are boy chala charger cheyatledu chinnadi cold come cooker courier cracked cut dabbulu debited delivery fan food for ga has i inka is ivvandi kavali late mixer money my not one pani payment phone please quality raledu reached refund return rider saree screen shirt size the tirigi today torn twice undi vachindi vastundi working worst yet\n",
+     "out": "1 0.25 0.25\n2 0.33 0.00\n3 0.00 0.00\n4 0.00 0.00\noverall 0.15 0.08",
+     "files": {
+      "voice_notes.csv": "note_id,said,heard,team\n1,please return my money,please please return my money,refund\n2,delivery boy raledu,delivery boy ledu,delivery\n3,mixer pani cheyatledu,mixer pani cheyatledu,quality\n4,dabbulu tirigi ivvandi,dabbulu tirigi ivvandi,refund\n"
+     }
+    },
+    {
+     "in": "amount are ayindi boy chala charged charger cheppandi chesanu cheyatledu chinnadi cooker courier cracked cut dabbulu debited did ekkada fan food for has i inka is kavali late mixer money my not one order pani parcel payment phone quality raledu reached refund rider saree screen shirt shoes size the tirigi today torn twice undi vachindi was working yet\n",
+     "out": "1 0.00 0.00\n2 0.33 0.33\n3 0.00 0.00\n4 0.75 0.25\n5 0.50 0.50\noverall 0.30 0.20",
+     "files": {
+      "voice_notes.csv": "note_id,said,heard,team\n1,the fan is not working,the fan is not working,quality\n2,charger pani cheyatledu,charger pani chestundi,quality\n3,order ekkada undi cheppandi,order ekkada undi cheppandi,delivery\n4,money inka tirigi raledu,money inka tiragi and ledu,refund\n5,courier not reached yet,not please reached yet,delivery\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Before and after the spelling fix: 1 1.00 0.50; 2 0.20 0.20; 3 0.00 0.00; 4 0.20 0.00; 5 0.33 0.33; 6 0.25 0.00; 7 0.33 0.33; 8 0.67 0.33; overall 0.30 0.17. A split word (ka vali) cannot be fixed one word at a time."
+    },
+    {
+     "test": 1,
+     "why": "Before and after the spelling fix: 1 0.00 0.00; 2 0.00 0.00; 3 0.40 0.40; 4 0.25 0.00; 5 0.33 0.33; 6 0.00 0.00; overall 0.17 0.13. A split word (ka vali) cannot be fixed one word at a time."
+    },
+    {
+     "test": 2,
+     "why": "Before and after the spelling fix: 1 0.00 0.00; 2 0.50 0.25; 3 0.50 0.50; 4 0.25 0.25; 5 0.50 0.00; 6 0.50 0.50; overall 0.38 0.29. A split word (ka vali) cannot be fixed one word at a time."
+    }
+   ],
+   "hints": {
+    "idea": "Many speech errors are near misses of words your shop knows (na for naa, refun for refund): the edit distance tools of 2.4 can repair some of them.",
+    "approach": "difflib.get_close_matches gives the closest known word above the cutoff, or an empty list.",
+    "outline": "known = input().split(); fix(words) replaces unknown words with the close match; per note print both WERs; keep totals; print overall."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the known words and the CSV.",
+     "Write fix(words): keep known words; replace an unknown word by its close match when there is one.",
+     "For each note work out the errors before and after fixing the heard words.",
+     "Print both WERs per note, add the totals, print the overall line."
+    ],
+    "why": "A cheap fix after the model: a word list from your own messages pulls near misses back to real words. It cannot bring back a missing word or join a split word, and a wrong list can make things worse, so measure before and after, as here. Time O(notes x words x known words)."
+   },
+   "solution": {
+    "python": "import csv\nimport difflib\n\ndef wer(said, heard):\n    n, m = len(said), len(heard)\n    d = [[0] * (m + 1) for _ in range(n + 1)]\n    for i in range(n + 1):\n        d[i][0] = i\n    for j in range(m + 1):\n        d[0][j] = j\n    for i in range(1, n + 1):\n        for j in range(1, m + 1):\n            cost = 0 if said[i - 1] == heard[j - 1] else 1\n            d[i][j] = min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost)\n    return d[n][m]\n\nknown = input().split()\nrows = list(csv.DictReader(open(\"voice_notes.csv\", encoding=\"utf-8\")))\n\ndef fix(words):\n    out = []\n    for w in words:\n        close = difflib.get_close_matches(w, known, n=1, cutoff=0.75)\n        out.append(w if w in known or not close else close[0])\n    return out\n\nwords = before = after = 0\nfor r in rows:\n    said = r[\"said\"].lower().split()\n    heard = r[\"heard\"].lower().split()\n    b, a = wer(said, heard), wer(said, fix(heard))\n    print(r[\"note_id\"], f\"{b / len(said):.2f}\", f\"{a / len(said):.2f}\")\n    words, before, after = words + len(said), before + b, after + a\nprint(f\"overall {before / words:.2f} {after / words:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import csv\nimport difflib\n\nknown = input().split()\nrows = list(csv.DictReader(open(\"voice_notes.csv\", encoding=\"utf-8\")))\nfor r in rows:\n    # WER before, then fix every unknown heard word with difflib.get_close_matches, WER after\n    print(r[\"note_id\"], \"0.00\", \"0.00\")\nprint(\"overall 0.00 0.00\")\n"
+   },
+   "mistake": {
+    "text": "Fixing the said line too, or using the said words as the known list.",
+    "why": "In real use the said words are unknown: only the heard text and your shop's word list exist. The said line is just for measuring."
+   }
+  },
+  {
+   "id": "nl-8-1-q11",
+   "display": "Assignment 8.1",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "The voice note report",
+   "prompt": "voice_notes.csv has the columns note_id, said, heard and team. There is no input.\nFor every note, in file order: lowercase and split said and heard; WER = word edit distance / words said (as in 8.1.5). The verdict is check: meaning lost when heard has fewer not words (not, no, never, ledu, raledu, kadu) than said; else check: too many errors when the WER is above 0.25; else ok. Print <note_id> <team> <WER with 2 decimals> <verdict>. Last print ok <k> of <n> overall WER <all errors / all words said, 2 decimals>, like ok 3 of 8 overall WER 0.30.",
+   "tolerance": 0.01,
+   "files": {
+    "voice_notes.csv": "note_id,said,heard,team\n1,refund kavali,refund ka vali,refund\n2,my order has not come,my order has come,delivery\n3,saree order chesanu inka raledu,saree order chesanu inka raledu,delivery\n4,payment cut ayindi order raledu,payment cut ayindi order ledu,refund\n5,mixer pani cheyatledu,mixer pani chestundi,quality\n6,naa parcel ekkada undi,na parcel ekkada undi,delivery\n7,dabbulu tirigi ivvandi,dabbulu tirigi ivvandi please,refund\n8,shirt size chinnadi,shirt size chinna di,quality\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "1 refund 1.00 check: too many errors\n2 delivery 0.20 check: meaning lost\n3 delivery 0.00 ok\n4 refund 0.20 ok\n5 quality 0.33 check: too many errors\n6 delivery 0.25 ok\n7 refund 0.33 check: too many errors\n8 quality 0.67 check: too many errors\nok 3 of 8 overall WER 0.30",
+     "files": {
+      "voice_notes.csv": "note_id,said,heard,team\n1,refund kavali,refund ka vali,refund\n2,my order has not come,my order has come,delivery\n3,saree order chesanu inka raledu,saree order chesanu inka raledu,delivery\n4,payment cut ayindi order raledu,payment cut ayindi order ledu,refund\n5,mixer pani cheyatledu,mixer pani chestundi,quality\n6,naa parcel ekkada undi,na parcel ekkada undi,delivery\n7,dabbulu tirigi ivvandi,dabbulu tirigi ivvandi please,refund\n8,shirt size chinnadi,shirt size chinna di,quality\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 delivery 0.00 ok\n2 refund 0.00 ok\n3 quality 0.40 check: too many errors\n4 delivery 0.00 ok\n5 quality 0.00 ok\nok 4 of 5 overall WER 0.10",
+     "files": {
+      "voice_notes.csv": "note_id,said,heard,team\n1,naa parcel ekkada undi,naa parcel ekkada undi,delivery\n2,amount debited twice,amount debited twice,refund\n3,the cooker is not working,the please cooker is the not working,quality\n4,my order has not come,my order has not come,delivery\n5,shirt size chinnadi,shirt size chinnadi,quality\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 refund 0.50 check: too many errors\n2 quality 0.25 ok\n3 quality 0.00 ok\n4 refund 0.00 ok\n5 refund 0.25 ok\nok 4 of 5 overall WER 0.22",
+     "files": {
+      "voice_notes.csv": "note_id,said,heard,team\n1,money inka tirigi raledu,many inka tiragi raledu,refund\n2,the phone screen cracked,the phone screen crack,quality\n3,shirt size chinnadi,shirt size chinnadi,quality\n4,amount debited twice,amount debited twice,refund\n5,please return my money,please ah return my money,refund\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 delivery 0.00 ok\n2 quality 1.00 check: too many errors\n3 refund 1.00 check: too many errors\n4 delivery 0.33 check: too many errors\n5 refund 0.25 ok\n6 refund 0.33 check: too many errors\n7 refund 0.40 check: too many errors\n8 delivery 0.00 ok\nok 3 of 8 overall WER 0.37",
+     "files": {
+      "voice_notes.csv": "note_id,said,heard,team\n1,delivery boy raledu,delivery boy raledu,delivery\n2,charger pani cheyatledu,charger pani cheyat ledu sir,quality\n3,refund kavali,refund ka vali,refund\n4,order late ayindi,order late,delivery\n5,naa money inka raledu,na money inka raledu,refund\n6,dabbulu tirigi ivvandi,dabbulu tirigi,refund\n7,payment cut ayindi order raledu,cut ayindi order raledu and,refund\n8,order ekkada undi cheppandi,order ekkada undi cheppandi,delivery\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 refund 0.00 ok\n2 quality 0.25 ok\n3 quality 0.00 ok\n4 quality 0.20 ok\n5 refund 0.33 check: too many errors\n6 delivery 0.00 ok\n7 delivery 0.33 check: too many errors\n8 delivery 0.00 ok\nok 6 of 8 overall WER 0.13",
+     "files": {
+      "voice_notes.csv": "note_id,said,heard,team\n1,please return my money,please return my money,refund\n2,the shoes are torn,ah the shoes are torn,quality\n3,shirt size chinnadi,shirt size chinnadi,quality\n4,the fan is not working,fan is not working,quality\n5,amount debited twice,amount debited,refund\n6,my order has not come,my order has not come,delivery\n7,parcel eppudu vastundi,parcel eppudu and vastundi,delivery\n8,order ekkada undi cheppandi,order ekkada undi cheppandi,delivery\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 delivery 0.00 ok\n2 delivery 0.00 ok\n3 refund 0.00 ok\n4 quality 0.33 check: too many errors\n5 refund 0.25 ok\n6 delivery 0.33 check: too many errors\nok 4 of 6 overall WER 0.14",
+     "files": {
+      "voice_notes.csv": "note_id,said,heard,team\n1,my order has not come,my order has not come,delivery\n2,order late ayindi,order late ayindi,delivery\n3,amount debited twice,amount debited twice,refund\n4,mixer pani cheyatledu,sir mixer pani cheyatledu,quality\n5,naa money inka raledu,naa and money inka raledu,refund\n6,parcel eppudu vastundi,parsel eppudu vastundi,delivery\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "WER, not words, 0.25 line: 1 refund 1.00 check: too many errors; 2 delivery 0.20 check: meaning lost; 3 delivery 0.00 ok; 4 refund 0.20 ok; 5 quality 0.33 check: too many errors; 6 delivery 0.25 ok; 7 refund 0.33 check: too many errors; 8 quality 0.67 check: too many errors. ok 3 of 8 overall WE..."
+    },
+    {
+     "test": 1,
+     "why": "WER, not words, 0.25 line: 1 delivery 0.00 ok; 2 refund 0.00 ok; 3 quality 0.40 check: too many errors; 4 delivery 0.00 ok; 5 quality 0.00 ok. ok 4 of 5 overall WER 0.10."
+    },
+    {
+     "test": 2,
+     "why": "WER, not words, 0.25 line: 1 refund 0.50 check: too many errors; 2 quality 0.25 ok; 3 quality 0.00 ok; 4 refund 0.00 ok; 5 refund 0.25 ok. ok 4 of 5 overall WER 0.22."
+    }
+   ],
+   "hints": {
+    "idea": "Before a voice note is sorted by the 9.1 project, decide whether its text can be trusted: a lost not or many errors send it to a person.",
+    "approach": "Reuse wer() from 8.1.5 and the not word count from 8.1.6; the order of the checks matters: meaning lost first.",
+    "outline": "for each note: e, rate; verdict by two ifs; print; count ok; add totals; print the last line."
+   },
+   "tutorial": {
+    "steps": [
+     "Write wer() and nots() (the number of not words in a list).",
+     "Read voice_notes.csv with csv.DictReader.",
+     "For each note work out the WER and the verdict: meaning lost first, then the 0.25 line, else ok.",
+     "Print the note line; count the ok notes; add the errors and words.",
+     "Print ok k of n and the overall WER."
+    ],
+    "why": "This joins the lesson: WER by word edit distance, the lost not that a small WER hides, and a line that sends doubtful notes to a person (the same idea as the 0.5 line in 9.1). A note marked ok is 0.25 or lower with its not words kept. Time O(notes x words squared)."
+   },
+   "solution": {
+    "python": "import csv\n\ndef wer(said, heard):\n    n, m = len(said), len(heard)\n    d = [[0] * (m + 1) for _ in range(n + 1)]\n    for i in range(n + 1):\n        d[i][0] = i\n    for j in range(m + 1):\n        d[0][j] = j\n    for i in range(1, n + 1):\n        for j in range(1, m + 1):\n            cost = 0 if said[i - 1] == heard[j - 1] else 1\n            d[i][j] = min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost)\n    return d[n][m]\n\nNOT_WORDS = [\"not\", \"no\", \"never\", \"ledu\", \"raledu\", \"kadu\"]\n\ndef nots(words):\n    return sum(words.count(w) for w in NOT_WORDS)\n\nrows = list(csv.DictReader(open(\"voice_notes.csv\", encoding=\"utf-8\")))\nok = words = errors = 0\nfor r in rows:\n    said = r[\"said\"].lower().split()\n    heard = r[\"heard\"].lower().split()\n    e = wer(said, heard)\n    rate = e / len(said)\n    if nots(heard) < nots(said):\n        verdict = \"check: meaning lost\"\n    elif rate > 0.25:\n        verdict = \"check: too many errors\"\n    else:\n        verdict = \"ok\"\n        ok += 1\n    print(r[\"note_id\"], r[\"team\"], f\"{rate:.2f}\", verdict)\n    words += len(said)\n    errors += e\nprint(f\"ok {ok} of {len(rows)} overall WER {errors / words:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import csv\n\nrows = list(csv.DictReader(open(\"voice_notes.csv\", encoding=\"utf-8\")))\nfor r in rows:\n    # WER, the not words, then ok or check\n    print(r[\"note_id\"], r[\"team\"], \"0.00\", \"ok\")\nprint(f\"ok {len(rows)} of {len(rows)} overall WER 0.00\")\n"
+   },
+   "mistake": {
+    "text": "Checking the 0.25 line first, so a note with a lost not and WER 0.20 is called ok.",
+    "why": "The meaning check comes first: a lost not is never ok, whatever the WER."
+   }
+  }
+ ]
+}

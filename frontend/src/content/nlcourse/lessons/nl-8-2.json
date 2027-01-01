@@ -1,0 +1,864 @@
+{
+ "lesson": "nl-8-2",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "One voice, a thousand people: a railway announcement needs no reading. Text goes in, is cleaned, a model speaks, and a sound wave comes out."
+  },
+  "example": "The video's Telugu voice read మీ ఆర్డర్ రేపు వస్తుంది in full, but silently skipped order in English letters and the digits in బిల్లు 1250 రూపాయలు.",
+  "name": "Text to speech (TTS)",
+  "definition": "Turning written words into a voice: text is cleaned so it can be read, a model makes a sound wave, 16,000 numbers for every second.",
+  "usedIn": "Railway and bus station announcements, maps that speak while you drive, bank and electricity office phone lines, and audio lessons for people who cannot read."
+ },
+ "questions": [
+  {
+   "id": "nl-8-2-q1",
+   "display": "8.2.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "What will the voice skip?",
+   "prompt": "The input line is a message to be read aloud by a Telugu voice model. In the video, the model silently skipped every English word and every number written in digits.\nFind them with re.findall(r\"[A-Za-z0-9]+\", text). Print them joined by single spaces, in order, like order 1250. If there are none, print nothing skipped.",
+   "tests": [
+    {
+     "in": "మీ order రేపు వస్తుంది\n",
+     "out": "order"
+    },
+    {
+     "in": "బిల్లు 1250 రూపాయలు\n",
+     "out": "1250"
+    },
+    {
+     "in": "మీ ఆర్డర్ రేపు వస్తుంది\n",
+     "out": "nothing skipped"
+    },
+    {
+     "in": "OTP 4821 ఎవరికీ చెప్పకండి\n",
+     "out": "OTP 4821"
+    },
+    {
+     "in": "Dr. Rao సాయంత్రం 5 pm కి వస్తారు\n",
+     "out": "Dr Rao 5 pm"
+    },
+    {
+     "in": "రైలు platform 3 కి మారింది\n",
+     "out": "platform 3"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "order is in English letters: the video's model skipped it with no error."
+    },
+    {
+     "test": 1,
+     "why": "1250 is in digits: the video's model skipped the number and said only బిల్లు రూపాయలు."
+    },
+    {
+     "test": 2,
+     "why": "ఆర్డర్ in Telugu letters is read; nothing is left to skip."
+    }
+   ],
+   "hints": {
+    "idea": "A Telugu voice model cannot read English letters or digits, and it does not warn you. Check before you send.",
+    "approach": "One regex: runs of A-Z, a-z and 0-9. Telugu letters are outside these ranges, so they are never matched.",
+    "outline": "bad = re.findall(r\"[A-Za-z0-9]+\", text); print the joined list or nothing skipped."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the text.",
+     "Find every run of English letters and digits with re.findall.",
+     "Print them joined by spaces, or nothing skipped when the list is empty."
+    ],
+    "why": "This is the last line of the video's fix: after cleaning, look for anything the voice would skip and warn a person. Dr. gives Dr without the full stop because the pattern takes only letters and digits. Time O(length of the text)."
+   },
+   "solution": {
+    "python": "import re\n\ntext = input()\nbad = re.findall(r\"[A-Za-z0-9]+\", text)\nprint(\" \".join(bad) if bad else \"nothing skipped\")\n"
+   },
+   "starter": {
+    "python": "import re\n\ntext = input()\n# find the runs of English letters and digits\nbad = []\nprint(\" \".join(bad) if bad else \"nothing skipped\")\n"
+   },
+   "mistake": {
+    "text": "Using \\w+ instead of [A-Za-z0-9]+.",
+    "why": "\\w also matches Telugu letters, so every Telugu word would be reported as a problem."
+   }
+  },
+  {
+   "id": "nl-8-2-q2",
+   "display": "8.2.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "How long is the sound?",
+   "prompt": "A voice model gives the sound as a list of numbers, the waveform: rate numbers for every second (the video's model gives 16,000 a second). The input line has two whole numbers: how many numbers the waveform has, and the rate.\nPrint the length of the sound in seconds with exactly 2 decimals, like 2.50 seconds.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "16000 16000\n",
+     "out": "1.00 seconds"
+    },
+    {
+     "in": "40000 16000\n",
+     "out": "2.50 seconds"
+    },
+    {
+     "in": "8000 16000\n",
+     "out": "0.50 seconds"
+    },
+    {
+     "in": "123456 16000\n",
+     "out": "7.72 seconds"
+    },
+    {
+     "in": "44100 22050\n",
+     "out": "2.00 seconds"
+    },
+    {
+     "in": "100000 22050\n",
+     "out": "4.54 seconds"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "16000 numbers / 16000 a second = 1.00 seconds."
+    },
+    {
+     "test": 1,
+     "why": "40000 numbers / 16000 a second = 2.50 seconds."
+    },
+    {
+     "test": 2,
+     "why": "8000 numbers / 16000 a second = 0.50 seconds."
+    }
+   ],
+   "hints": {
+    "idea": "A waveform is just numbers: rate of them make one second of sound.",
+    "approach": "Seconds = numbers / numbers per second.",
+    "outline": "count, rate = map(int, input().split()); print(f\"{count / rate:.2f} seconds\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the count and the rate.",
+     "Divide the count by the rate.",
+     "Print with 2 decimals and the word seconds."
+    ],
+    "why": "The video's model writes 16,000 numbers for every second, so a 40,000 number waveform plays for 2.5 seconds. Other models use other rates (22,050 is common): always save the file with the model's own rate, or the voice plays too fast or too slow. Time O(1)."
+   },
+   "solution": {
+    "python": "count, rate = map(int, input().split())\nprint(f\"{count / rate:.2f} seconds\")\n"
+   },
+   "starter": {
+    "python": "count, rate = map(int, input().split())\n# numbers / numbers per second\nprint(f\"{0:.2f} seconds\")\n"
+   },
+   "mistake": {
+    "text": "Saving or timing the sound with the wrong rate, such as 22050 for a 16000 model.",
+    "why": "The numbers stay the same but play faster: the voice sounds squeaky and the length is wrong."
+   }
+  },
+  {
+   "id": "nl-8-2-q3",
+   "display": "8.2.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "English words into Telugu letters",
+   "prompt": "The input line is a message for a Telugu voice (words separated by single spaces). Replace every word whose lowercase form is in this list with its Telugu spelling, and keep every other word as it is:\norder ఆర్డర్, refund రీఫండ్, delivery డెలివరీ, bill బిల్లు, payment పేమెంట్, parcel పార్సెల్, doctor డాక్టర్.\nPrint the new message, words joined by single spaces.",
+   "tests": [
+    {
+     "in": "మీ order రేపు వస్తుంది\n",
+     "out": "మీ ఆర్డర్ రేపు వస్తుంది"
+    },
+    {
+     "in": "మీ refund మూడు రోజుల్లో వస్తుంది\n",
+     "out": "మీ రీఫండ్ మూడు రోజుల్లో వస్తుంది"
+    },
+    {
+     "in": "మీ Parcel delivery ఆలస్యం అయింది\n",
+     "out": "మీ పార్సెల్ డెలివరీ ఆలస్యం అయింది"
+    },
+    {
+     "in": "బిల్లు కట్టండి\n",
+     "out": "బిల్లు కట్టండి"
+    },
+    {
+     "in": "మీ payment అందింది ok\n",
+     "out": "మీ పేమెంట్ అందింది ok"
+    },
+    {
+     "in": "doctor గారు రేపు ఉండరు\n",
+     "out": "డాక్టర్ గారు రేపు ఉండరు"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Words found in the list are swapped: \"మీ ఆర్డర్ రేపు వస్తుంది\". This is the video's fix: ఆర్డర్ in Telugu letters was read in full."
+    },
+    {
+     "test": 1,
+     "why": "Words found in the list are swapped: \"మీ రీఫండ్ మూడు రోజుల్లో వస్తుంది\"."
+    },
+    {
+     "test": 2,
+     "why": "Words found in the list are swapped: \"మీ పార్సెల్ డెలివరీ ఆలస్యం అయింది\". Parcel is found because it is looked up in lowercase."
+    }
+   ],
+   "hints": {
+    "idea": "The video's model read ఆర్డర్ but skipped order: write English words in Telugu letters before speaking.",
+    "approach": "A dict from English to Telugu; dict.get(word, word) gives the Telugu word or the word itself.",
+    "outline": "words = input().split(); new = [TELUGU.get(w.lower(), w) for w in words]; print the joined list."
+   },
+   "tutorial": {
+    "steps": [
+     "Keep the word list as a dict.",
+     "Split the message into words.",
+     "For each word look up its lowercase form; keep the word if it is not in the list.",
+     "Join with spaces and print."
+    ],
+    "why": "Replacing whole words (not with str.replace on the whole text) stops bill from changing inside billing, and lower() catches Order and ORDER. A word not in the list, like ok, stays English: the check of 8.2.1 will still find it. Time O(words)."
+   },
+   "solution": {
+    "python": "TELUGU = {\"order\": \"ఆర్డర్\", \"refund\": \"రీఫండ్\", \"delivery\": \"డెలివరీ\", \"bill\": \"బిల్లు\",\n          \"payment\": \"పేమెంట్\", \"parcel\": \"పార్సెల్\", \"doctor\": \"డాక్టర్\"}\n\nwords = input().split()\nprint(\" \".join(TELUGU.get(w.lower(), w) for w in words))\n"
+   },
+   "starter": {
+    "python": "TELUGU = {\"order\": \"ఆర్డర్\", \"refund\": \"రీఫండ్\", \"delivery\": \"డెలివరీ\", \"bill\": \"బిల్లు\",\n          \"payment\": \"పేమెంట్\", \"parcel\": \"పార్సెల్\", \"doctor\": \"డాక్టర్\"}\n\nwords = input().split()\n# swap each word found in TELUGU (look it up in lowercase)\nprint(\" \".join(words))\n"
+   },
+   "mistake": {
+    "text": "Using text.replace(\"bill\", \"బిల్లు\") on the whole message.",
+    "why": "It also changes bill inside other words (billing, bills); look up whole words instead."
+   }
+  },
+  {
+   "id": "nl-8-2-q4",
+   "display": "8.2.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Read a code digit by digit",
+   "prompt": "Phone numbers, OTPs and PIN codes are read one digit at a time. The input line is a string of digits. Print the Telugu word of every digit, joined by single spaces. The digit words 0 to 9 are: సున్నా ఒకటి రెండు మూడు నాలుగు ఐదు ఆరు ఏడు ఎనిమిది తొమ్మిది (the list DIGITS in the starter code).",
+   "tests": [
+    {
+     "in": "1250\n",
+     "out": "ఒకటి రెండు ఐదు సున్నా"
+    },
+    {
+     "in": "9876543210\n",
+     "out": "తొమ్మిది ఎనిమిది ఏడు ఆరు ఐదు నాలుగు మూడు రెండు ఒకటి సున్నా"
+    },
+    {
+     "in": "4821\n",
+     "out": "నాలుగు ఎనిమిది రెండు ఒకటి"
+    },
+    {
+     "in": "500019\n",
+     "out": "ఐదు సున్నా సున్నా సున్నా ఒకటి తొమ్మిది"
+    },
+    {
+     "in": "0\n",
+     "out": "సున్నా"
+    },
+    {
+     "in": "2026\n",
+     "out": "రెండు సున్నా రెండు ఆరు"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "4 digits, 4 words: ఒకటి రెండు ఐదు సున్నా. Read as a number it would be వెయ్యి రెండు వందల యాభై: a code is read digit by digit."
+    },
+    {
+     "test": 1,
+     "why": "10 digits, 10 words: తొమ్మిది ఎనిమిది ఏడు ఆరు ఐదు నాలుగు మూడు రెండు ఒకటి సున్నా."
+    },
+    {
+     "test": 2,
+     "why": "4 digits, 4 words: నాలుగు ఎనిమిది రెండు ఒకటి."
+    }
+   ],
+   "hints": {
+    "idea": "Digits are skipped by the video's voice model; spell them out. For a code, each digit is its own word.",
+    "approach": "int(ch) turns the character \"7\" into 7, the index of its word in DIGITS.",
+    "outline": "code = input().strip(); print(\" \".join(DIGITS[int(ch)] for ch in code))."
+   },
+   "tutorial": {
+    "steps": [
+     "Keep the ten digit words in a list.",
+     "Read the code as a string (not as a number, so a leading 0 stays).",
+     "Turn every character into its word.",
+     "Join with spaces and print."
+    ],
+    "why": "An OTP or a phone number must be heard digit by digit, so the listener can type it. Reading the input as a string keeps 0 at the start. Time O(digits)."
+   },
+   "solution": {
+    "python": "DIGITS = [\"సున్నా\", \"ఒకటి\", \"రెండు\", \"మూడు\", \"నాలుగు\", \"ఐదు\", \"ఆరు\", \"ఏడు\", \"ఎనిమిది\", \"తొమ్మిది\"]\n\ncode = input().strip()\nprint(\" \".join(DIGITS[int(ch)] for ch in code))\n"
+   },
+   "starter": {
+    "python": "DIGITS = [\"సున్నా\", \"ఒకటి\", \"రెండు\", \"మూడు\", \"నాలుగు\", \"ఐదు\", \"ఆరు\", \"ఏడు\", \"ఎనిమిది\", \"తొమ్మిది\"]\n\ncode = input().strip()\n# one Telugu word for every digit\nprint(code)\n"
+   },
+   "mistake": {
+    "text": "Reading the code with int(input()), so 0123 loses its 0.",
+    "why": "A code is text made of digits: keep it a string and turn each character into a word."
+   }
+  },
+  {
+   "id": "nl-8-2-q5",
+   "display": "8.2.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Numbers 1 to 99 in Telugu words",
+   "prompt": "The input line is a whole number from 1 to 99. Print it in Telugu words. Number words: 1 to 19 and the tens are the lists ONES and TENS in the starter code (ONES[5] is ఐదు, TENS[5] is యాభై); 21 to 99 is the tens word, a space, the ones word (25 is ఇరవై ఐదు; 50 is just యాభై).",
+   "tests": [
+    {
+     "in": "12\n",
+     "out": "పన్నెండు"
+    },
+    {
+     "in": "50\n",
+     "out": "యాభై"
+    },
+    {
+     "in": "7\n",
+     "out": "ఏడు"
+    },
+    {
+     "in": "25\n",
+     "out": "ఇరవై ఐదు"
+    },
+    {
+     "in": "99\n",
+     "out": "తొంభై తొమ్మిది"
+    },
+    {
+     "in": "18\n",
+     "out": "పద్దెనిమిది"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "12 is under 20: ONES[12] = పన్నెండు."
+    },
+    {
+     "test": 1,
+     "why": "50 has no ones: just TENS[5] = యాభై."
+    },
+    {
+     "test": 2,
+     "why": "7 is under 20: ONES[7] = ఏడు."
+    }
+   ],
+   "hints": {
+    "idea": "Under 20 every number has its own word; from 20 on it is the tens word followed by the ones word.",
+    "approach": "n // 10 picks the tens word, n % 10 the ones word; ONES[0] is empty, so strip() removes the space for 20, 30 ...",
+    "outline": "def small(n): ONES[n] if n < 20 else (TENS[n // 10] + \" \" + ONES[n % 10]).strip()."
+   },
+   "tutorial": {
+    "steps": [
+     "Use the ONES and TENS lists of the starter.",
+     "If n < 20, the answer is ONES[n].",
+     "Else join TENS[n // 10] and ONES[n % 10] with a space.",
+     "strip() removes the extra space when the ones digit is 0."
+    ],
+    "why": "This is the small building block of the video's numbers_to_telugu_words: every bigger number is made of it. Written as words, the voice model reads the number; written as 50, it skips it. Time O(1)."
+   },
+   "solution": {
+    "python": "ONES = [\"\", \"ఒకటి\", \"రెండు\", \"మూడు\", \"నాలుగు\", \"ఐదు\", \"ఆరు\", \"ఏడు\", \"ఎనిమిది\", \"తొమ్మిది\",\n        \"పది\", \"పదకొండు\", \"పన్నెండు\", \"పదమూడు\", \"పద్నాలుగు\", \"పదిహేను\", \"పదహారు\", \"పదిహేడు\", \"పద్దెనిమిది\", \"పంతొమ్మిది\"]\nTENS = [\"\", \"\", \"ఇరవై\", \"ముప్పై\", \"నలభై\", \"యాభై\", \"అరవై\", \"డెబ్బై\", \"ఎనభై\", \"తొంభై\"]\n\ndef small(n):             # 1 to 99\n    if n < 20:\n        return ONES[n]\n    return (TENS[n // 10] + \" \" + ONES[n % 10]).strip()\n\nprint(small(int(input())))\n"
+   },
+   "starter": {
+    "python": "ONES = [\"\", \"ఒకటి\", \"రెండు\", \"మూడు\", \"నాలుగు\", \"ఐదు\", \"ఆరు\", \"ఏడు\", \"ఎనిమిది\", \"తొమ్మిది\",\n        \"పది\", \"పదకొండు\", \"పన్నెండు\", \"పదమూడు\", \"పద్నాలుగు\", \"పదిహేను\", \"పదహారు\", \"పదిహేడు\", \"పద్దెనిమిది\", \"పంతొమ్మిది\"]\nTENS = [\"\", \"\", \"ఇరవై\", \"ముప్పై\", \"నలభై\", \"యాభై\", \"అరవై\", \"డెబ్బై\", \"ఎనభై\", \"తొంభై\"]\n\ndef small(n):             # 1 to 99\n    # under 20: ONES; else the tens word, then the ones word\n    return ONES[n % 10]\n\nprint(small(int(input())))\n"
+   },
+   "mistake": {
+    "text": "Forgetting the numbers 11 to 19 have their own words (పదకొండు, not పది ఒకటి).",
+    "why": "Check n < 20 first and take ONES[n]; only from 20 on join two words."
+   }
+  },
+  {
+   "id": "nl-8-2-q6",
+   "display": "8.2.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Say the time for the ear",
+   "prompt": "The input line is a time like 5 pm: an hour from 2 to 12, a space, then am or pm (am times are 5 to 11). A voice model skips 5 pm, so write it in words:\n<part of the day> <hour in words> గంటలకి.\nThe part of the day: am is ఉదయం; pm is మధ్యాహ్నం for 12, 2 and 3, సాయంత్రం for 4 to 7, రాత్రి for 8 to 11. The hour words are ONES[hour] from the starter code (12 is పన్నెండు). So 5 pm is సాయంత్రం ఐదు గంటలకి.",
+   "tests": [
+    {
+     "in": "5 pm\n",
+     "out": "సాయంత్రం ఐదు గంటలకి"
+    },
+    {
+     "in": "9 am\n",
+     "out": "ఉదయం తొమ్మిది గంటలకి"
+    },
+    {
+     "in": "2 pm\n",
+     "out": "మధ్యాహ్నం రెండు గంటలకి"
+    },
+    {
+     "in": "11 pm\n",
+     "out": "రాత్రి పదకొండు గంటలకి"
+    },
+    {
+     "in": "7 am\n",
+     "out": "ఉదయం ఏడు గంటలకి"
+    },
+    {
+     "in": "12 pm\n",
+     "out": "మధ్యాహ్నం పన్నెండు గంటలకి"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "5 pm: pm at this hour is సాయంత్రం, then the hour word and గంటలకి: సాయంత్రం ఐదు గంటలకి. This is the video's check answer."
+    },
+    {
+     "test": 1,
+     "why": "9 am: am is ఉదయం, then the hour word and గంటలకి: ఉదయం తొమ్మిది గంటలకి."
+    },
+    {
+     "test": 2,
+     "why": "2 pm: pm at this hour is మధ్యాహ్నం, then the hour word and గంటలకి: మధ్యాహ్నం రెండు గంటలకి."
+    }
+   ],
+   "hints": {
+    "idea": "A listener needs the part of the day in words: 5 pm becomes సాయంత్రం ఐదు గంటలకి, the video's check answer.",
+    "approach": "A small function picks the part of the day from the hour and am or pm; the hour word comes from ONES.",
+    "outline": "split into hour and half; part = part_of_day(h, half); print(part, ONES[h], \"గంటలకి\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the hour and am or pm.",
+     "am gives ఉదయం.",
+     "For pm: 12, 2 or 3 gives మధ్యాహ్నం; 4 to 7 సాయంత్రం; 8 to 11 రాత్రి.",
+     "Print the part, ONES[hour] and గంటలకి."
+    ],
+    "why": "Writing for the ear: a person hearing an announcement cannot see am or pm, so the words must carry it. Check 12 first, because 12 pm is noon, not night. Time O(1)."
+   },
+   "solution": {
+    "python": "ONES = [\"\", \"ఒకటి\", \"రెండు\", \"మూడు\", \"నాలుగు\", \"ఐదు\", \"ఆరు\", \"ఏడు\", \"ఎనిమిది\", \"తొమ్మిది\",\n        \"పది\", \"పదకొండు\", \"పన్నెండు\", \"పదమూడు\", \"పద్నాలుగు\", \"పదిహేను\", \"పదహారు\", \"పదిహేడు\", \"పద్దెనిమిది\", \"పంతొమ్మిది\"]\nTENS = [\"\", \"\", \"ఇరవై\", \"ముప్పై\", \"నలభై\", \"యాభై\", \"అరవై\", \"డెబ్బై\", \"ఎనభై\", \"తొంభై\"]\n\ndef part_of_day(h, half):\n    if half == \"am\":\n        return \"ఉదయం\"\n    if h == 12 or h <= 3:\n        return \"మధ్యాహ్నం\"\n    if h <= 7:\n        return \"సాయంత్రం\"\n    return \"రాత్రి\"\n\nhour, half = input().split()\nh = int(hour)\nprint(part_of_day(h, half), ONES[h], \"గంటలకి\")\n"
+   },
+   "starter": {
+    "python": "ONES = [\"\", \"ఒకటి\", \"రెండు\", \"మూడు\", \"నాలుగు\", \"ఐదు\", \"ఆరు\", \"ఏడు\", \"ఎనిమిది\", \"తొమ్మిది\",\n        \"పది\", \"పదకొండు\", \"పన్నెండు\", \"పదమూడు\", \"పద్నాలుగు\", \"పదిహేను\", \"పదహారు\", \"పదిహేడు\", \"పద్దెనిమిది\", \"పంతొమ్మిది\"]\nTENS = [\"\", \"\", \"ఇరవై\", \"ముప్పై\", \"నలభై\", \"యాభై\", \"అరవై\", \"డెబ్బై\", \"ఎనభై\", \"తొంభై\"]\n\nhour, half = input().split()\nh = int(hour)\n# the part of the day, the hour word, then గంటలకి\nprint(hour, half)\n"
+   },
+   "mistake": {
+    "text": "Checking h <= 3 before h == 12, or leaving 12 pm to fall through to రాత్రి.",
+    "why": "12 pm is midday: test h == 12 together with the early hours."
+   }
+  },
+  {
+   "id": "nl-8-2-q7",
+   "display": "8.2.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Numbers up to 9999 in Telugu words",
+   "prompt": "The input line is a whole number from 0 to 9999. Print it in Telugu words, the way the video's fix wrote 1250. Number words: 1 to 19 and the tens are the lists ONES and TENS in the starter code (ONES[5] is ఐదు, TENS[5] is యాభై); 21 to 99 is the tens word, a space, the ones word (25 is ఇరవై ఐదు; 50 is just యాభై). Thousands t: వెయ్యి when t is 1, else <t in words> వేల when something follows, వేలు when nothing follows. Hundreds h: నూట (h is 1) or <h> వందల when something follows; వంద (h is 1) or <h> వందలు when nothing follows. Then the last two digits (1 to 99) as in 8.2.5. 0 is సున్నా. So 1250 is వెయ్యి రెండు వందల యాభై, 500 is ఐదు వందలు, 150 is నూట యాభై.",
+   "tests": [
+    {
+     "in": "1250\n",
+     "out": "వెయ్యి రెండు వందల యాభై"
+    },
+    {
+     "in": "3422\n",
+     "out": "మూడు వేల నాలుగు వందల ఇరవై రెండు"
+    },
+    {
+     "in": "500\n",
+     "out": "ఐదు వందలు"
+    },
+    {
+     "in": "2000\n",
+     "out": "రెండు వేలు"
+    },
+    {
+     "in": "150\n",
+     "out": "నూట యాభై"
+    },
+    {
+     "in": "9999\n",
+     "out": "తొమ్మిది వేల తొమ్మిది వందల తొంభై తొమ్మిది"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "1250 = 1 thousand, 2 hundred, 50: వెయ్యి రెండు వందల యాభై. The video's model read this in full, but skipped the digits 1250."
+    },
+    {
+     "test": 1,
+     "why": "3422 = 3 thousand, 4 hundred, 22: మూడు వేల నాలుగు వందల ఇరవై రెండు."
+    },
+    {
+     "test": 2,
+     "why": "500 = 0 thousand, 5 hundred, 0: ఐదు వందలు."
+    }
+   ],
+   "hints": {
+    "idea": "Split the number into thousands, hundreds and the last two digits, and say each part with the right joining word.",
+    "approach": "divmod(n, 1000) gives the thousands and the rest; divmod(rest, 100) the hundreds and the last two digits. The joining word depends on whether something follows.",
+    "outline": "th, n = divmod(n, 1000); add వెయ్యి or small(th) + వేల/వేలు; h, n = divmod(n, 100); add నూట/వంద or small(h) + వందల/వందలు; add small(n) if n; join."
+   },
+   "tutorial": {
+    "steps": [
+     "Write small(n) for 1 to 99 as in 8.2.5.",
+     "Handle 0 first: సున్నా.",
+     "divmod by 1000: the thousands word, వేల if more follows, else వేలు (1 is వెయ్యి).",
+     "divmod by 100: నూట or వంద for 1, else small(h) + వందల or వందలు.",
+     "Add the last two digits with small(n) when they are not 0; join with spaces."
+    ],
+    "why": "This is numbers_to_telugu_words from the video's fix: బిల్లు 1250 రూపాయలు was skipped, బిల్లు వెయ్యి రెండు వందల యాభై రూపాయలు was read. Telugu joins numbers with a form that depends on what follows (వందల యాభై, but ఐదు వందలు), so look at the rest before choosing. Time O(1)."
+   },
+   "solution": {
+    "python": "ONES = [\"\", \"ఒకటి\", \"రెండు\", \"మూడు\", \"నాలుగు\", \"ఐదు\", \"ఆరు\", \"ఏడు\", \"ఎనిమిది\", \"తొమ్మిది\",\n        \"పది\", \"పదకొండు\", \"పన్నెండు\", \"పదమూడు\", \"పద్నాలుగు\", \"పదిహేను\", \"పదహారు\", \"పదిహేడు\", \"పద్దెనిమిది\", \"పంతొమ్మిది\"]\nTENS = [\"\", \"\", \"ఇరవై\", \"ముప్పై\", \"నలభై\", \"యాభై\", \"అరవై\", \"డెబ్బై\", \"ఎనభై\", \"తొంభై\"]\n\ndef small(n):             # 1 to 99\n    if n < 20:\n        return ONES[n]\n    return (TENS[n // 10] + \" \" + ONES[n % 10]).strip()\n\ndef telugu(n):            # 0 to 9999\n    if n == 0:\n        return \"సున్నా\"\n    parts = []\n    th, n = divmod(n, 1000)\n    if th:\n        parts.append(\"వెయ్యి\" if th == 1 else small(th) + (\" వేల\" if n else \" వేలు\"))\n    h, n = divmod(n, 100)\n    if h:\n        parts.append((\"నూట\" if n else \"వంద\") if h == 1 else small(h) + (\" వందల\" if n else \" వందలు\"))\n    if n:\n        parts.append(small(n))\n    return \" \".join(parts)\n\nprint(telugu(int(input())))\n"
+   },
+   "starter": {
+    "python": "ONES = [\"\", \"ఒకటి\", \"రెండు\", \"మూడు\", \"నాలుగు\", \"ఐదు\", \"ఆరు\", \"ఏడు\", \"ఎనిమిది\", \"తొమ్మిది\",\n        \"పది\", \"పదకొండు\", \"పన్నెండు\", \"పదమూడు\", \"పద్నాలుగు\", \"పదిహేను\", \"పదహారు\", \"పదిహేడు\", \"పద్దెనిమిది\", \"పంతొమ్మిది\"]\nTENS = [\"\", \"\", \"ఇరవై\", \"ముప్పై\", \"నలభై\", \"యాభై\", \"అరవై\", \"డెబ్బై\", \"ఎనభై\", \"తొంభై\"]\n\ndef small(n):             # 1 to 99\n    if n < 20:\n        return ONES[n]\n    return (TENS[n // 10] + \" \" + ONES[n % 10]).strip()\n\ndef telugu(n):            # 0 to 9999\n    # thousands, then hundreds, then the last two digits\n    return small(n % 100)\n\nprint(telugu(int(input())))\n"
+   },
+   "mistake": {
+    "text": "Always writing వందల and వేల, so 500 becomes ఐదు వందల.",
+    "why": "When nothing follows, the word ends the number: ఐదు వందలు, రెండు వేలు."
+   }
+  },
+  {
+   "id": "nl-8-2-q8",
+   "display": "8.2.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Numbers in a sentence, then the check",
+   "prompt": "The input line is a message for a Telugu voice. Replace every number in it (a digit followed by digits or commas, re.sub(r\"\\d[\\d,]*\", ...)) by its Telugu words as in 8.2.7 (remove the commas first: 3,422 is 3422; every number is at most 9999). Print the new message. Then check it with re.findall(r\"[A-Za-z0-9]+\", ...): print will be skipped: <the found runs joined by spaces>, or ready to speak when there are none.\nNumber words: 1 to 19 and the tens are the lists ONES and TENS in the starter code (ONES[5] is ఐదు, TENS[5] is యాభై); 21 to 99 is the tens word, a space, the ones word (25 is ఇరవై ఐదు; 50 is just యాభై). Thousands t: వెయ్యి when t is 1, else <t in words> వేల when something follows, వేలు when nothing follows. Hundreds h: నూట (h is 1) or <h> వందల when something follows; వంద (h is 1) or <h> వందలు when nothing follows. Then the last two digits (1 to 99) as in 8.2.5. 0 is సున్నా. So 1250 is వెయ్యి రెండు వందల యాభై, 500 is ఐదు వందలు, 150 is నూట యాభై.",
+   "tests": [
+    {
+     "in": "బిల్లు 1250 రూపాయలు\n",
+     "out": "బిల్లు వెయ్యి రెండు వందల యాభై రూపాయలు\nready to speak"
+    },
+    {
+     "in": "మొత్తం 3,422 రూపాయలు కట్టండి\n",
+     "out": "మొత్తం మూడు వేల నాలుగు వందల ఇరవై రెండు రూపాయలు కట్టండి\nready to speak"
+    },
+    {
+     "in": "రైలు 12 కి వస్తుంది\n",
+     "out": "రైలు పన్నెండు కి వస్తుంది\nready to speak"
+    },
+    {
+     "in": "మీ order 2 రోజుల్లో వస్తుంది\n",
+     "out": "మీ order రెండు రోజుల్లో వస్తుంది\nwill be skipped: order"
+    },
+    {
+     "in": "150 మంది ఎదురు చూస్తున్నారు\n",
+     "out": "నూట యాభై మంది ఎదురు చూస్తున్నారు\nready to speak"
+    },
+    {
+     "in": "ప్లాట్‌ఫారం 5 నుంచి 7 కి మారింది\n",
+     "out": "ప్లాట్‌ఫారం ఐదు నుంచి ఏడు కి మారింది\nready to speak"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Numbers become words: బిల్లు వెయ్యి రెండు వందల యాభై రూపాయలు. Then the check: ready to speak."
+    },
+    {
+     "test": 1,
+     "why": "Numbers become words: మొత్తం మూడు వేల నాలుగు వందల ఇరవై రెండు రూపాయలు కట్టండి. Then the check: ready to speak."
+    },
+    {
+     "test": 2,
+     "why": "Numbers become words: రైలు పన్నెండు కి వస్తుంది. Then the check: ready to speak."
+    }
+   ],
+   "hints": {
+    "idea": "Clean, then check: turn numbers into words, then look for anything the voice would still skip.",
+    "approach": "re.sub can take a function: it is called with each match and its return value replaces the match.",
+    "outline": "ready = re.sub(r\"\\d[\\d,]*\", lambda m: telugu(int(m.group().replace(\",\", \"\"))), text); print; left = re.findall(...); print the warning or ready to speak."
+   },
+   "tutorial": {
+    "steps": [
+     "Copy telugu(n) from 8.2.7.",
+     "Replace every number with re.sub and a lambda that drops the commas, makes an int and returns its words.",
+     "Print the new message.",
+     "Find English letters and digits left over.",
+     "Print will be skipped: ... or ready to speak."
+    ],
+    "why": "This is the video's fix as code: ready(t), then the re.findall check and a warning when something is left. The check matters: English words like order are not numbers, so they pass through this step and must be caught. Time O(length of the text)."
+   },
+   "solution": {
+    "python": "import re\n\nONES = [\"\", \"ఒకటి\", \"రెండు\", \"మూడు\", \"నాలుగు\", \"ఐదు\", \"ఆరు\", \"ఏడు\", \"ఎనిమిది\", \"తొమ్మిది\",\n        \"పది\", \"పదకొండు\", \"పన్నెండు\", \"పదమూడు\", \"పద్నాలుగు\", \"పదిహేను\", \"పదహారు\", \"పదిహేడు\", \"పద్దెనిమిది\", \"పంతొమ్మిది\"]\nTENS = [\"\", \"\", \"ఇరవై\", \"ముప్పై\", \"నలభై\", \"యాభై\", \"అరవై\", \"డెబ్బై\", \"ఎనభై\", \"తొంభై\"]\n\ndef small(n):             # 1 to 99\n    if n < 20:\n        return ONES[n]\n    return (TENS[n // 10] + \" \" + ONES[n % 10]).strip()\n\ndef telugu(n):            # 0 to 9999\n    if n == 0:\n        return \"సున్నా\"\n    parts = []\n    th, n = divmod(n, 1000)\n    if th:\n        parts.append(\"వెయ్యి\" if th == 1 else small(th) + (\" వేల\" if n else \" వేలు\"))\n    h, n = divmod(n, 100)\n    if h:\n        parts.append((\"నూట\" if n else \"వంద\") if h == 1 else small(h) + (\" వందల\" if n else \" వందలు\"))\n    if n:\n        parts.append(small(n))\n    return \" \".join(parts)\n\ntext = input()\nready = re.sub(r\"\\d[\\d,]*\", lambda m: telugu(int(m.group().replace(\",\", \"\"))), text)\nprint(ready)\nleft = re.findall(r\"[A-Za-z0-9]+\", ready)\nprint(\"will be skipped: \" + \" \".join(left) if left else \"ready to speak\")\n"
+   },
+   "starter": {
+    "python": "import re\n\nONES = [\"\", \"ఒకటి\", \"రెండు\", \"మూడు\", \"నాలుగు\", \"ఐదు\", \"ఆరు\", \"ఏడు\", \"ఎనిమిది\", \"తొమ్మిది\",\n        \"పది\", \"పదకొండు\", \"పన్నెండు\", \"పదమూడు\", \"పద్నాలుగు\", \"పదిహేను\", \"పదహారు\", \"పదిహేడు\", \"పద్దెనిమిది\", \"పంతొమ్మిది\"]\nTENS = [\"\", \"\", \"ఇరవై\", \"ముప్పై\", \"నలభై\", \"యాభై\", \"అరవై\", \"డెబ్బై\", \"ఎనభై\", \"తొంభై\"]\n\ndef small(n):             # 1 to 99\n    if n < 20:\n        return ONES[n]\n    return (TENS[n // 10] + \" \" + ONES[n % 10]).strip()\n\ndef telugu(n):            # 0 to 9999, as in 8.2.7\n    return str(n)\n\ntext = input()\n# replace every number (digits, maybe with commas) by its words, then check what is left\nprint(text)\nprint(\"ready to speak\")\n"
+   },
+   "mistake": {
+    "text": "Skipping the check because the numbers are fixed.",
+    "why": "Other English words (order, OTP, pm) still get skipped silently; only the final check tells you."
+   }
+  },
+  {
+   "id": "nl-8-2-q9",
+   "display": "8.2.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Which messages can the Telugu voice read?",
+   "prompt": "messages.csv has the columns msg_id, lang (te, en or tenglish), text, team and split. The first input line is n; then n lines, each an English word and its Telugu spelling, like order ఆర్డర్.\nFor every message, in file order: if lang is en, print <msg_id> english voice (a Telugu voice cannot read it). Otherwise split the text on spaces and swap every word whose lowercase form is in the list. A word is left over when it still has an English letter or digit (c.isascii() and c.isalnum() for one of its characters). If any word is left over, print <msg_id> will skip: <the left-over words joined by spaces>; else print <msg_id> ready: <the new text>. Last print ready <k> of <n>.",
+   "files": {
+    "messages.csv": "msg_id,lang,text,team,split\n1,te,మీ order రేపు వస్తుంది,delivery,train\n2,te,మీ refund రేపు వస్తుంది,refund,train\n3,en,delivery is late again,delivery,train\n4,tenglish,order inka raledu,delivery,train\n5,te,మీ bill 2 రోజుల్లో వస్తుంది,refund,train\n6,te,డబ్బు వెనక్కి ఇవ్వండి,refund,train\n"
+   },
+   "tests": [
+    {
+     "in": "2\norder ఆర్డర్\nrefund రీఫండ్\n",
+     "out": "1 ready: మీ ఆర్డర్ రేపు వస్తుంది\n2 ready: మీ రీఫండ్ రేపు వస్తుంది\n3 english voice\n4 will skip: inka raledu\n5 will skip: bill 2\n6 ready: డబ్బు వెనక్కి ఇవ్వండి\nready 3 of 6",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,te,మీ order రేపు వస్తుంది,delivery,train\n2,te,మీ refund రేపు వస్తుంది,refund,train\n3,en,delivery is late again,delivery,train\n4,tenglish,order inka raledu,delivery,train\n5,te,మీ bill 2 రోజుల్లో వస్తుంది,refund,train\n6,te,డబ్బు వెనక్కి ఇవ్వండి,refund,train\n"
+     }
+    },
+    {
+     "in": "3\ndoctor డాక్టర్\norder ఆర్డర్\ndelivery డెలివరీ\n",
+     "out": "1 will skip: inka raledu\n2 will skip: bill 2\n3 will skip: refund 3\n4 ready: నా ఆర్డర్ ఇంకా రాలేదు\n5 will skip: sorry\n6 will skip: OTP\n7 will skip: cancel\nready 1 of 7",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,order inka raledu,delivery,train\n2,te,మీ bill 2 రోజుల్లో వస్తుంది,refund,train\n3,te,మీ refund 3 రోజుల్లో వస్తుంది,refund,train\n4,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n5,te,మీ delivery ఆలస్యం అయింది sorry,delivery,train\n6,te,మీ OTP ఎవరికీ చెప్పకండి,delivery,train\n7,te,మీ order cancel అయింది,delivery,train\n"
+     }
+    },
+    {
+     "in": "2\ndoctor డాక్టర్\nparcel పార్సెల్\n",
+     "out": "1 will skip: delivery sorry\n2 ready: మీ ఆర్డర్ దారిలో ఉంది\n3 english voice\n4 will skip: order cancel\n5 english voice\n6 english voice\nready 1 of 6",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,te,మీ delivery ఆలస్యం అయింది sorry,delivery,train\n2,te,మీ ఆర్డర్ దారిలో ఉంది,delivery,train\n3,en,delivery is late again,delivery,train\n4,te,మీ order cancel అయింది,delivery,train\n5,en,please return my money,refund,train\n6,en,the cooker is broken,quality,train\n"
+     }
+    },
+    {
+     "in": "3\npayment పేమెంట్\norder ఆర్డర్\ndoctor డాక్టర్\n",
+     "out": "1 will skip: inka raledu\n2 english voice\n3 will skip: parcel eppudu vastundi\n4 english voice\n5 will skip: refund 3\n6 ready: మీ పేమెంట్ అందింది\nready 1 of 6",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,order inka raledu,delivery,train\n2,en,the cooker is broken,quality,train\n3,tenglish,parcel eppudu vastundi,delivery,train\n4,en,please return my money,refund,train\n5,te,మీ refund 3 రోజుల్లో వస్తుంది,refund,train\n6,te,మీ payment అందింది,refund,train\n"
+     }
+    },
+    {
+     "in": "2\norder ఆర్డర్\nparcel పార్సెల్\n",
+     "out": "1 ready: నా ఆర్డర్ ఇంకా రాలేదు\n2 ready: చీర రంగు బాలేదు\n3 english voice\n4 will skip: refund 3\n5 english voice\n6 will skip: cancel\n7 will skip: refund\nready 2 of 7",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n2,te,చీర రంగు బాలేదు,quality,train\n3,en,the cooker is broken,quality,train\n4,te,మీ refund 3 రోజుల్లో వస్తుంది,refund,train\n5,en,delivery is late again,delivery,train\n6,te,మీ order cancel అయింది,delivery,train\n7,te,మీ refund రేపు వస్తుంది,refund,train\n"
+     }
+    },
+    {
+     "in": "4\norder ఆర్డర్\nrefund రీఫండ్\ndelivery డెలివరీ\nbill బిల్లు\n",
+     "out": "1 will skip: parcel eppudu vastundi\n2 ready: డబ్బు వెనక్కి ఇవ్వండి\n3 english voice\n4 will skip: OTP\n5 will skip: payment\n6 ready: మీ ఆర్డర్ దారిలో ఉంది\n7 ready: మీ రీఫండ్ రేపు వస్తుంది\nready 3 of 7",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,parcel eppudu vastundi,delivery,train\n2,te,డబ్బు వెనక్కి ఇవ్వండి,refund,train\n3,en,delivery is late again,delivery,train\n4,te,మీ OTP ఎవరికీ చెప్పకండి,delivery,train\n5,te,మీ payment అందింది,refund,train\n6,te,మీ ఆర్డర్ దారిలో ఉంది,delivery,train\n7,te,మీ refund రేపు వస్తుంది,refund,train\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "1 ready: మీ ఆర్డర్ రేపు వస్తుంది; 2 ready: మీ రీఫండ్ రేపు వస్తుంది; 3 english voice; 4 will skip: inka raledu; 5 will skip: bill 2; 6 ready: డబ్బు వెనక్కి ఇవ్వండి; ready 3 of 6."
+    },
+    {
+     "test": 1,
+     "why": "1 will skip: inka raledu; 2 will skip: bill 2; 3 will skip: refund 3; 4 ready: నా ఆర్డర్ ఇంకా రాలేదు; 5 will skip: sorry; 6 will skip: OTP; 7 will skip: cancel; ready 1 of 7."
+    },
+    {
+     "test": 2,
+     "why": "1 will skip: delivery sorry; 2 ready: మీ ఆర్డర్ దారిలో ఉంది; 3 english voice; 4 will skip: order cancel; 5 english voice; 6 english voice; ready 1 of 6."
+    }
+   ],
+   "hints": {
+    "idea": "Before a Telugu voice reads a message, every English word must be in Telugu letters, or it is silently dropped.",
+    "approach": "dict(line.split() for each line) builds the swap list; a word with any ASCII letter or digit left is a problem.",
+    "outline": "swap dict; rows; for each row: en gives english voice; else swap words, collect left-overs; print will skip or ready; count; print the total."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n and the n word pairs into a dict.",
+     "Read messages.csv with csv.DictReader.",
+     "English messages go to an English voice.",
+     "For the others swap known words, then list the words that still have English letters or digits.",
+     "Print will skip: ... or ready: ...; count the ready ones and print the total."
+    ],
+    "why": "This runs the video's check over a whole file: a Tenglish message like order inka raledu is full of English letters, so the Telugu voice would read almost nothing. Such messages need a person to write them in Telugu letters first. Time O(total words)."
+   },
+   "solution": {
+    "python": "import csv\n\nn = int(input())\nswap = dict(input().split() for _ in range(n))\nrows = list(csv.DictReader(open(\"messages.csv\", encoding=\"utf-8\")))\n\nready = 0\nfor r in rows:\n    if r[\"lang\"] == \"en\":\n        print(r[\"msg_id\"], \"english voice\")\n        continue\n    words = [swap.get(w.lower(), w) for w in r[\"text\"].split()]\n    left = [w for w in words if any(c.isascii() and c.isalnum() for c in w)]\n    if left:\n        print(r[\"msg_id\"], \"will skip:\", \" \".join(left))\n    else:\n        ready += 1\n        print(r[\"msg_id\"], \"ready:\", \" \".join(words))\nprint(f\"ready {ready} of {len(rows)}\")\n"
+   },
+   "starter": {
+    "python": "import csv\n\nn = int(input())\nswap = dict(input().split() for _ in range(n))\nrows = list(csv.DictReader(open(\"messages.csv\", encoding=\"utf-8\")))\n\nfor r in rows:\n    # en: english voice; else swap the words, then ready or will skip\n    print(r[\"msg_id\"], \"ready:\", r[\"text\"])\nprint(f\"ready {len(rows)} of {len(rows)}\")\n"
+   },
+   "mistake": {
+    "text": "Sending English messages to the Telugu voice and trusting the sound.",
+    "why": "The model skips English words with no error: the listener hears only the Telugu parts."
+   }
+  },
+  {
+   "id": "nl-8-2-q10",
+   "display": "8.2.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Read the words back into a number",
+   "prompt": "Before a shop sends a spoken bill, it checks the words by turning them back into a number. The first line is k; then k lines, each a number from 1 to 9999 written in Telugu words by the rule of 8.2.7 (words separated by spaces). Print each number in digits.\nGo word by word, keeping total and part (both 0 at the start): a word from ONES or TENS adds its value to part (ONES[k] is k, TENS[k] is 10 x k); వందల or వందలు multiplies part by 100; నూట or వంద adds 100 to part; వేల or వేలు adds part x 1000 to total and sets part to 0; వెయ్యి adds 1000 to total. The number is total + part.",
+   "tests": [
+    {
+     "in": "3\nవెయ్యి రెండు వందల యాభై\nఐదు వందలు\nమూడు వేల నాలుగు వందల ఇరవై రెండు\n",
+     "out": "1250\n500\n3422"
+    },
+    {
+     "in": "3\nనూట యాభై\nరెండు వేలు\nడెబ్బై ఐదు\n",
+     "out": "150\n2000\n75"
+    },
+    {
+     "in": "3\nతొమ్మిది వేల తొమ్మిది వందల తొంభై తొమ్మిది\nవెయ్యి వంద\nపన్నెండు\n",
+     "out": "9999\n1100\n12"
+    },
+    {
+     "in": "4\nనాలుగు వేల ఐదు\nమూడు వందల పది\nఅరవై\nఏడు వేల ఏడు వందల డెబ్బై ఏడు\n",
+     "out": "4005\n310\n60\n7777"
+    },
+    {
+     "in": "3\nవెయ్యి\nపద్దెనిమిది\nరెండు వేల రెండు వందల యాభై\n",
+     "out": "1000\n18\n2250"
+    },
+    {
+     "in": "4\nఎనిమిది వందల అరవై\nఆరు వేల ఒకటి\nతొంభై తొమ్మిది\nవెయ్యి రెండు వందల ముప్పై నాలుగు\n",
+     "out": "860\n6001\n99\n1234"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Word by word: వెయ్యి రెండు వందల యాభై is 1250; ఐదు వందలు is 500; మూడు వేల నాలుగు వందల ఇరవై రెండు is 3422."
+    },
+    {
+     "test": 1,
+     "why": "Word by word: నూట యాభై is 150; రెండు వేలు is 2000; డెబ్బై ఐదు is 75."
+    },
+    {
+     "test": 2,
+     "why": "Word by word: తొమ్మిది వేల తొమ్మిది వందల తొంభై తొమ్మిది is 9999; వెయ్యి వంద is 1100; పన్నెండు is 12."
+    }
+   ],
+   "hints": {
+    "idea": "Reading the words back is the check of the converter: if telugu(1250) read back is not 1250, something is wrong.",
+    "approach": "Build VALUE, a dict from every ONES and TENS word to its value, with enumerate; then one pass over the words with total and part.",
+    "outline": "VALUE from ONES and TENS; number(words): loop with five cases; return total + part; print it for each line."
+   },
+   "tutorial": {
+    "steps": [
+     "Build VALUE: ONES[k] is k, TENS[k] is 10 x k (skip the empty strings).",
+     "Start total and part at 0.",
+     "A number word adds to part; వందల or వందలు multiplies part by 100; నూట or వంద adds 100.",
+     "వేల or వేలు moves part x 1000 into total; వెయ్యి adds 1000.",
+     "Print total + part for every line."
+    ],
+    "why": "A round trip (number, words, number) is the simplest test of a text cleaner: run it on many numbers and any mismatch shows a bug before a customer hears a wrong amount. Here రెండు వందల యాభై gives part 2, then 200, then 250. Time O(words)."
+   },
+   "solution": {
+    "python": "ONES = [\"\", \"ఒకటి\", \"రెండు\", \"మూడు\", \"నాలుగు\", \"ఐదు\", \"ఆరు\", \"ఏడు\", \"ఎనిమిది\", \"తొమ్మిది\",\n        \"పది\", \"పదకొండు\", \"పన్నెండు\", \"పదమూడు\", \"పద్నాలుగు\", \"పదిహేను\", \"పదహారు\", \"పదిహేడు\", \"పద్దెనిమిది\", \"పంతొమ్మిది\"]\nTENS = [\"\", \"\", \"ఇరవై\", \"ముప్పై\", \"నలభై\", \"యాభై\", \"అరవై\", \"డెబ్బై\", \"ఎనభై\", \"తొంభై\"]\n\nVALUE = {w: k for k, w in enumerate(ONES) if w}\nVALUE.update({w: 10 * k for k, w in enumerate(TENS) if w})\n\ndef number(words):\n    total = part = 0\n    for w in words.split():\n        if w in VALUE:\n            part += VALUE[w]\n        elif w in (\"వందల\", \"వందలు\"):\n            part *= 100\n        elif w in (\"నూట\", \"వంద\"):\n            part += 100\n        elif w in (\"వేల\", \"వేలు\"):\n            total, part = total + part * 1000, 0\n        elif w == \"వెయ్యి\":\n            total += 1000\n    return total + part\n\nk = int(input())\nfor _ in range(k):\n    print(number(input()))\n"
+   },
+   "starter": {
+    "python": "ONES = [\"\", \"ఒకటి\", \"రెండు\", \"మూడు\", \"నాలుగు\", \"ఐదు\", \"ఆరు\", \"ఏడు\", \"ఎనిమిది\", \"తొమ్మిది\",\n        \"పది\", \"పదకొండు\", \"పన్నెండు\", \"పదమూడు\", \"పద్నాలుగు\", \"పదిహేను\", \"పదహారు\", \"పదిహేడు\", \"పద్దెనిమిది\", \"పంతొమ్మిది\"]\nTENS = [\"\", \"\", \"ఇరవై\", \"ముప్పై\", \"నలభై\", \"యాభై\", \"అరవై\", \"డెబ్బై\", \"ఎనభై\", \"తొంభై\"]\n\nVALUE = {w: k for k, w in enumerate(ONES) if w}\nVALUE.update({w: 10 * k for k, w in enumerate(TENS) if w})\n\ndef number(words):\n    # add word values; వందల and వందలు multiply by 100; వేల and వేలు move the part into thousands\n    return 0\n\nk = int(input())\nfor _ in range(k):\n    print(number(input()))\n"
+   },
+   "mistake": {
+    "text": "Multiplying by 100 for వంద as well, so నూట యాభై becomes 50.",
+    "why": "వంద and నూట stand alone for one hundred: add 100. Only వందల and వందలు multiply the number before them."
+   }
+  },
+  {
+   "id": "nl-8-2-q11",
+   "display": "Assignment 8.2",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Say the bill total aloud",
+   "prompt": "bills.csv has the columns bill_id and text (a shop bill turned into text; its lines are inside one quoted cell). There is no input.\nFor every bill, in file order, find the total with the kinder pattern of 4.3: re.search(r\"total\\D*([\\d,]+(?:\\.\\d\\d)?)\", text, re.I). If there is none, print <bill_id> no total: a person reads it. Otherwise turn group(1) into whole rupees (remove the commas, float, then int; every total here is at most 9999 with .00 or no paise) and print <bill_id> మొత్తం రూపాయలు <the rupees in Telugu words of 8.2.7>. Last print to a person: <the number of bills with no total>.\nNumber words: 1 to 19 and the tens are the lists ONES and TENS in the starter code (ONES[5] is ఐదు, TENS[5] is యాభై); 21 to 99 is the tens word, a space, the ones word (25 is ఇరవై ఐదు; 50 is just యాభై). Thousands t: వెయ్యి when t is 1, else <t in words> వేల when something follows, వేలు when nothing follows. Hundreds h: నూట (h is 1) or <h> వందల when something follows; వంద (h is 1) or <h> వందలు when nothing follows. Then the last two digits (1 to 99) as in 8.2.5. 0 is సున్నా. So 1250 is వెయ్యి రెండు వందల యాభై, 500 is ఐదు వందలు, 150 is నూట యాభై.",
+   "files": {
+    "bills.csv": "bill_id,text\n1,\"SRI BALAJI ELECTRICALS\nGSTIN 36ABCDE1234F1Z5\nInvoice No: SB-1042\nDate: 14-02-2026\nFan 2 x 1,450.00   2,900.00\nTotal Rs. 3,422.00\"\n2,\"KAVERI TEXTILES\nGSTIN 36PQRST5678K1Z2\nInvoice No: KT-2207\nDate: 03-03-2026\nSaree 1 x 2,500.00   2,500.00\nGrand Total 2,950\"\n3,\"STATION ROAD MOBILES\nGSTIN 37LMNOP4321Q1Z8\nInvoice No: SR-0931\nDate: 21-01-2026\nCharger 2 x 2,000.00   4,000.00\nTOTAL: Rs 4720.00\"\n4,\"LAKE VIEW HARDWARE\nGSTIN 36WXYZA9876B1Z4\nInvoice No: LV-0077\nDate: 09-04-2026\nPipe 4 x 300.00   1,200.00\nTotal Rs. 1,500.00\"\n5,\"MANGO GARDEN STATIONERY\nInvoice No: MG-0310\nNotebook 10 x 50.00   500.00\nTotal Rs. 590.00\"\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "1 మొత్తం రూపాయలు మూడు వేల నాలుగు వందల ఇరవై రెండు\n2 మొత్తం రూపాయలు రెండు వేల తొమ్మిది వందల యాభై\n3 మొత్తం రూపాయలు నాలుగు వేల ఏడు వందల ఇరవై\n4 మొత్తం రూపాయలు వెయ్యి ఐదు వందలు\n5 మొత్తం రూపాయలు ఐదు వందల తొంభై\nto a person: 0",
+     "files": {
+      "bills.csv": "bill_id,text\n1,\"SRI BALAJI ELECTRICALS\nGSTIN 36ABCDE1234F1Z5\nInvoice No: SB-1042\nDate: 14-02-2026\nFan 2 x 1,450.00   2,900.00\nTotal Rs. 3,422.00\"\n2,\"KAVERI TEXTILES\nGSTIN 36PQRST5678K1Z2\nInvoice No: KT-2207\nDate: 03-03-2026\nSaree 1 x 2,500.00   2,500.00\nGrand Total 2,950\"\n3,\"STATION ROAD MOBILES\nGSTIN 37LMNOP4321Q1Z8\nInvoice No: SR-0931\nDate: 21-01-2026\nCharger 2 x 2,000.00   4,000.00\nTOTAL: Rs 4720.00\"\n4,\"LAKE VIEW HARDWARE\nGSTIN 36WXYZA9876B1Z4\nInvoice No: LV-0077\nDate: 09-04-2026\nPipe 4 x 300.00   1,200.00\nTotal Rs. 1,500.00\"\n5,\"MANGO GARDEN STATIONERY\nInvoice No: MG-0310\nNotebook 10 x 50.00   500.00\nTotal Rs. 590.00\"\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 no total: a person reads it\n2 మొత్తం రూపాయలు ఎనిమిది వందల ఎనభై ఐదు\n3 మొత్తం రూపాయలు వెయ్యి నూట ఎనభై\n4 మొత్తం రూపాయలు నాలుగు వందల ఇరవై ఐదు\nto a person: 1",
+     "files": {
+      "bills.csv": "bill_id,text\n1,\"KAVERI TEXTILES\nInvoice No: KA-3782\nSaree 4 x 2,500.00   10,000.00\nThank you, visit again\"\n2,\"STATION ROAD MOBILES\nInvoice No: ST-7618\nTowel 3 x 250.00   750.00\nTOTAL: Rs 885.00\"\n3,\"LAKE VIEW HARDWARE\nInvoice No: LA-2914\nTowel 4 x 250.00   1,000.00\ntotal amount 1180.00\"\n4,\"KAVERI TEXTILES\nInvoice No: KA-4959\nBulb 3 x 120.00   360.00\nGrand Total 425\"\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 no total: a person reads it\n2 మొత్తం రూపాయలు నూట నలభై రెండు\n3 మొత్తం రూపాయలు రెండు వందల ఎనభై మూడు\n4 మొత్తం రూపాయలు ఐదు వందల తొంభై\nto a person: 1",
+     "files": {
+      "bills.csv": "bill_id,text\n1,\"SRI BALAJI ELECTRICALS\nInvoice No: SR-4302\nMixer 4 x 3,200.00   12,800.00\nThank you, visit again\"\n2,\"MANGO GARDEN STATIONERY\nInvoice No: MA-7530\nBulb 1 x 120.00   120.00\nTotal Rs. 142.00\"\n3,\"MANGO GARDEN STATIONERY\nInvoice No: MA-9589\nBulb 2 x 120.00   240.00\nTotal Rs.283\"\n4,\"STATION ROAD MOBILES\nInvoice No: ST-7566\nTowel 2 x 250.00   500.00\nTotal Rs.590\"\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 no total: a person reads it\n2 మొత్తం రూపాయలు నూట డెబ్బై ఏడు\n3 మొత్తం రూపాయలు ఐదు వేల నూట ముప్పై మూడు\nto a person: 1",
+     "files": {
+      "bills.csv": "bill_id,text\n1,\"MANGO GARDEN STATIONERY\nInvoice No: MA-3287\nSaree 4 x 2,500.00   10,000.00\nThank you, visit again\"\n2,\"KAVERI TEXTILES\nInvoice No: KA-5690\nNotebook 3 x 50.00   150.00\nTotal Rs.177\"\n3,\"SRI BALAJI ELECTRICALS\nInvoice No: SR-2565\nFan 3 x 1,450.00   4,350.00\nTOTAL: Rs 5133\"\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 no total: a person reads it\n2 మొత్తం రూపాయలు యాభై తొమ్మిది\n3 మొత్తం రూపాయలు రెండు వేల మూడు వందల అరవై\nto a person: 1",
+     "files": {
+      "bills.csv": "bill_id,text\n1,\"KAVERI TEXTILES\nInvoice No: KA-8258\nMixer 4 x 3,200.00   12,800.00\nThank you, visit again\"\n2,\"LAKE VIEW HARDWARE\nInvoice No: LA-9191\nNotebook 1 x 50.00   50.00\nTotal Rs.59\"\n3,\"STATION ROAD MOBILES\nInvoice No: ST-6693\nCharger 1 x 2,000.00   2,000.00\nTotal Rs.2360\"\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 మొత్తం రూపాయలు ఐదు వందల అరవై ఆరు\n2 మొత్తం రూపాయలు రెండు వేల మూడు వందల అరవై\n3 మొత్తం రూపాయలు ఐదు వందల తొంభై\n4 no total: a person reads it\n5 మొత్తం రూపాయలు వెయ్యి నూట ఎనభై\nto a person: 1",
+     "files": {
+      "bills.csv": "bill_id,text\n1,\"LAKE VIEW HARDWARE\nInvoice No: LA-6169\nBulb 4 x 120.00   480.00\ntotal amount 566.00\"\n2,\"SRI BALAJI ELECTRICALS\nInvoice No: SR-8294\nCharger 1 x 2,000.00   2,000.00\nTotal Rs.2,360\"\n3,\"MANGO GARDEN STATIONERY\nInvoice No: MA-7390\nTowel 2 x 250.00   500.00\nTotal Rs. 590\"\n4,\"STATION ROAD MOBILES\nInvoice No: ST-2351\nMixer 4 x 3,200.00   12,800.00\nThank you, visit again\"\n5,\"SRI BALAJI ELECTRICALS\nInvoice No: SR-7911\nTowel 4 x 250.00   1,000.00\nTotal Rs. 1,180.00\"\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Total found, made a number, said in words: 1 మొత్తం రూపాయలు మూడు వేల నాలుగు వందల ఇరవై రెండు; 2 మొత్తం రూపాయలు రెండు వేల తొమ్మిది వందల యాభై; 3 మొత్తం రూపాయలు నాలుగు వేల ఏడు వందల ఇరవై; 4 మొత్తం రూపాయలు వెయ్యి ఐదు వందలు; 5 మొత్తం రూపాయలు ఐదు వందల తొంభై; to a person: 0."
+    },
+    {
+     "test": 1,
+     "why": "Total found, made a number, said in words: 1 no total: a person reads it; 2 మొత్తం రూపాయలు ఎనిమిది వందల ఎనభై ఐదు; 3 మొత్తం రూపాయలు వెయ్యి నూట ఎనభై; 4 మొత్తం రూపాయలు నాలుగు వందల ఇరవై ఐదు; to a person: 1."
+    },
+    {
+     "test": 2,
+     "why": "Total found, made a number, said in words: 1 no total: a person reads it; 2 మొత్తం రూపాయలు నూట నలభై రెండు; 3 మొత్తం రూపాయలు రెండు వందల ఎనభై మూడు; 4 మొత్తం రూపాయలు ఐదు వందల తొంభై; to a person: 1."
+    }
+   ],
+   "hints": {
+    "idea": "Join 4.3 and 8.2: pull the total out of the bill, then write it for the ear, because the voice skips 3,422.00.",
+    "approach": "The total pattern from 4.3 with re.I finds Total, TOTAL and Grand Total; float(s.replace(\",\", \"\")) makes it a number; telugu() from 8.2.7 says it.",
+    "outline": "rows; for each: m = re.search(...); none: a person; else rupees = int(float(...)); print మొత్తం రూపాయలు and the words; count; print to a person."
+   },
+   "tutorial": {
+    "steps": [
+     "Copy small() and telugu() from 8.2.7.",
+     "Read bills.csv with csv.DictReader.",
+     "Search the total with the 4.3 pattern and re.I.",
+     "No match: a person reads the bill; count it.",
+     "Else remove commas, float, int, and print మొత్తం రూపాయలు and the words; last print the count."
+    ],
+    "why": "A shop that reads bills aloud to customers who cannot read must never let the voice skip the amount. The 4.3 pattern copes with Total Rs. 3,422.00, Grand Total 2,950 and TOTAL: Rs 4720.00; a bill with no total goes to a person instead of a guess. Time O(bills x length)."
+   },
+   "solution": {
+    "python": "import csv\nimport re\n\nONES = [\"\", \"ఒకటి\", \"రెండు\", \"మూడు\", \"నాలుగు\", \"ఐదు\", \"ఆరు\", \"ఏడు\", \"ఎనిమిది\", \"తొమ్మిది\",\n        \"పది\", \"పదకొండు\", \"పన్నెండు\", \"పదమూడు\", \"పద్నాలుగు\", \"పదిహేను\", \"పదహారు\", \"పదిహేడు\", \"పద్దెనిమిది\", \"పంతొమ్మిది\"]\nTENS = [\"\", \"\", \"ఇరవై\", \"ముప్పై\", \"నలభై\", \"యాభై\", \"అరవై\", \"డెబ్బై\", \"ఎనభై\", \"తొంభై\"]\n\ndef small(n):             # 1 to 99\n    if n < 20:\n        return ONES[n]\n    return (TENS[n // 10] + \" \" + ONES[n % 10]).strip()\n\ndef telugu(n):            # 0 to 9999\n    if n == 0:\n        return \"సున్నా\"\n    parts = []\n    th, n = divmod(n, 1000)\n    if th:\n        parts.append(\"వెయ్యి\" if th == 1 else small(th) + (\" వేల\" if n else \" వేలు\"))\n    h, n = divmod(n, 100)\n    if h:\n        parts.append((\"నూట\" if n else \"వంద\") if h == 1 else small(h) + (\" వందల\" if n else \" వందలు\"))\n    if n:\n        parts.append(small(n))\n    return \" \".join(parts)\n\nrows = list(csv.DictReader(open(\"bills.csv\", encoding=\"utf-8\")))\nperson = 0\nfor r in rows:\n    m = re.search(r\"total\\D*([\\d,]+(?:\\.\\d\\d)?)\", r[\"text\"], re.I)\n    if not m:\n        person += 1\n        print(r[\"bill_id\"], \"no total: a person reads it\")\n        continue\n    rupees = int(float(m.group(1).replace(\",\", \"\")))\n    print(r[\"bill_id\"], \"మొత్తం రూపాయలు\", telugu(rupees))\nprint(\"to a person:\", person)\n"
+   },
+   "starter": {
+    "python": "import csv\nimport re\n\nONES = [\"\", \"ఒకటి\", \"రెండు\", \"మూడు\", \"నాలుగు\", \"ఐదు\", \"ఆరు\", \"ఏడు\", \"ఎనిమిది\", \"తొమ్మిది\",\n        \"పది\", \"పదకొండు\", \"పన్నెండు\", \"పదమూడు\", \"పద్నాలుగు\", \"పదిహేను\", \"పదహారు\", \"పదిహేడు\", \"పద్దెనిమిది\", \"పంతొమ్మిది\"]\nTENS = [\"\", \"\", \"ఇరవై\", \"ముప్పై\", \"నలభై\", \"యాభై\", \"అరవై\", \"డెబ్బై\", \"ఎనభై\", \"తొంభై\"]\n\ndef small(n):             # 1 to 99\n    if n < 20:\n        return ONES[n]\n    return (TENS[n // 10] + \" \" + ONES[n % 10]).strip()\n\ndef telugu(n):            # 0 to 9999, as in 8.2.7\n    return str(n)\n\nrows = list(csv.DictReader(open(\"bills.csv\", encoding=\"utf-8\")))\nfor r in rows:\n    # find the total (4.3), turn it into rupees, then into words\n    print(r[\"bill_id\"], \"no total: a person reads it\")\nprint(\"to a person:\", len(rows))\n"
+   },
+   "mistake": {
+    "text": "Giving the digits 3,422.00 to the voice model as they are.",
+    "why": "In the video the model skipped the digits and said only బిల్లు రూపాయలు: the customer never hears the amount."
+   }
+  }
+ ]
+}

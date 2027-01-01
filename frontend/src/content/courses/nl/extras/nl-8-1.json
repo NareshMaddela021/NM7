@@ -1,0 +1,101 @@
+{
+ "lesson": "nl-8-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "ASR: sound (16,000 numbers a second), a sound picture (25 ms windows every 10 ms), a Transformer model, text.",
+   "WER = all errors / words said, where the errors are the changed, deleted (missing) and inserted (extra) words.",
+   "Count the errors with the edit distance table of 2.4 on words; clean both sides (lowercase, no punctuation) first.",
+   "Whisper on Telugu: poor Telugu letters in the video; task=\"translate\" gave good English.",
+   "Free fixes: phone close, one speaker, fan and TV off, clips under 30 seconds. Ask before recording; delete when done."
+  ],
+  "syntax": [
+   {
+    "code": "# Whisper, to read (try it in Google Colab):\n# from faster_whisper import WhisperModel\n# m = WhisperModel(\"medium\", compute_type=\"int8\")\n# parts, info = m.transcribe(\"note.wav\", language=\"te\")\n# text = \" \".join(p.text for p in parts)\n# English straight away: m.transcribe(\"note.wav\", language=\"te\", task=\"translate\")\n",
+    "note": "faster-whisper code to read: load a model once, transcribe a file, join the parts. It needs a download, so run it in Google Colab."
+   },
+   {
+    "code": "errors = 1 + 0 + 1        # one word changed, none missing, one extra\nwords_said = 6\nprint(f\"WER {errors / words_said:.2f}\")\n",
+    "note": "WER from the three counts; divide by the words said, never by the words heard."
+   },
+   {
+    "code": "import re\n\nline = \"Naa ORDER, ekkada?\"\nprint(re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", line.lower()))\n",
+    "note": "Clean both the said and the heard text the same way before counting errors."
+   },
+   {
+    "code": "import difflib\n\nprint(difflib.get_close_matches(\"parsel\", [\"parcel\", \"payment\", \"refund\"]))\n",
+    "note": "A near miss of a known word can be pulled back to the word (2.4); measure the WER again after any fix."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Trusting a low WER: 0.20 can be the one word not.",
+    "fix": "Check the words that carry meaning (not, ledu, raledu, numbers) on their own."
+   },
+   {
+    "mistake": "Dividing the errors by the number of words the model wrote.",
+    "fix": "WER divides by the words really said."
+   },
+   {
+    "mistake": "Recording people without telling them, and keeping the audio for ever.",
+    "fix": "Ask first, keep it only while you need it, then delete it."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "What goes into a speech to text model, and what comes out?",
+   "options": [
+    "Text in, a voice out",
+    "Sound in, written words out",
+    "Words in, a sound picture out",
+    "A picture in, a label out"
+   ],
+   "answer": 1,
+   "explain": "Speech to text (ASR) takes sound in and gives written words out. Text to speech (8.2) is the other way round."
+  },
+  {
+   "q": "Said: refund kavali. Heard: refund ka vali. What is the WER?",
+   "options": [
+    "1.00",
+    "0.50",
+    "0.33",
+    "0"
+   ],
+   "answer": 0,
+   "explain": "kavali became ka (1 changed) and vali is extra (1 inserted): 2 errors / 2 words said = 1.00. One split word costs two errors."
+  },
+  {
+   "q": "Said: my order has NOT come. Heard: my order has come. WER is 0.20. What is the lesson?",
+   "options": [
+    "0.20 is good enough to trust",
+    "WER cannot be worked out when a word is missing",
+    "The model is 80 percent sure",
+    "A small WER can hide a lost meaning: check words like not on their own"
+   ],
+   "answer": 3,
+   "explain": "Only 1 of 5 words is wrong, but it is the not, so the meaning is reversed. Numbers alone do not show that."
+  },
+  {
+   "q": "In the video, what did Whisper medium do with the Telugu voice note?",
+   "options": [
+    "Wrote perfect Telugu",
+    "Wrote Hindi letters",
+    "Wrote poor Telugu, but translated to English well with task=\"translate\"",
+    "Refused to run"
+   ],
+   "answer": 2,
+   "explain": "Tiny wrote English letters, small Hindi letters, medium poor Telugu that repeats itself; with task=\"translate\" medium caught the payment, the missing order and the refund in English."
+  },
+  {
+   "q": "Which of these is NOT one of the four free improvements?",
+   "options": [
+    "Hold the phone close",
+    "Switch the fan and TV off",
+    "Keep clips under 30 seconds",
+    "Record people without asking, so they speak naturally"
+   ],
+   "answer": 3,
+   "explain": "A voice is private: always ask first and delete it when done. The other three are free ways to get cleaner sound."
+  }
+ ]
+}

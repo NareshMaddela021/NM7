@@ -1,0 +1,866 @@
+{
+ "lesson": "nl-7-3",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "The same sentence in three models: ఫోన్ చాలా బాగుంది is 6 pieces for mBERT, 6 for MuRIL and 3 for XLM-R; fewer pieces hint the model knows the words."
+  },
+  "example": "For Tenglish, phone chala bagundi, MuRIL and XLM-R make 4 pieces and mBERT 6. The real choice is made by testing each model on 50 fresh messages of your own.",
+  "name": "Models for Telugu and Hindi",
+  "definition": "Multilingual models (mBERT, XLM-R, MuRIL) learn many languages at once; you pick one by a piece count and a test on your own data.",
+  "usedIn": "Telugu and Hindi reviews, Tenglish chat on shopping and food apps, search on college and government websites for Indian users."
+ },
+ "questions": [
+  {
+   "id": "nl-7-3-q1",
+   "display": "7.3.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Count the pieces",
+   "prompt": "The first line is n. Then n lines, each a model name, a colon and a space, then the pieces its tokenizer made of the same sentence, separated by spaces (pieces may start with ## or ▁, they still count as one piece each). The tokenizer outputs are made-up examples of the kind the one-minute test prints.\nPrint each model and its number of pieces, in input order, like mBERT 6. Last print fewest: and the model with the fewest pieces (the first one in the input on a tie).",
+   "tests": [
+    {
+     "in": "3\nmBERT: ఫ ##ోన ##్ చ ##ాలా బాగుంది\nMuRIL: ఫోన్ చా ##లా బా ##గు ##ంది\nXLM-R: ▁ఫోన్ ▁చాలా ▁బాగుంది\n",
+     "out": "mBERT 6\nMuRIL 6\nXLM-R 3\nfewest: XLM-R"
+    },
+    {
+     "in": "3\nmBERT: phone ch ##ala bag ##und ##i\nMuRIL: phone chala bag ##undi\nXLM-R: ▁phone ▁chala ▁bag undi\n",
+     "out": "mBERT 6\nMuRIL 4\nXLM-R 4\nfewest: MuRIL"
+    },
+    {
+     "in": "2\nmodel A: a b c d e f g h i j k l\nmodel B: a b c d e\n",
+     "out": "model A 12\nmodel B 5\nfewest: model B"
+    },
+    {
+     "in": "3\nXLM-R: ▁नमस्ते ▁दोस्त\nmBERT: नम ##स्ते दो ##स्त\nMuRIL: नमस्ते दोस्त\n",
+     "out": "XLM-R 2\nmBERT 4\nMuRIL 2\nfewest: XLM-R"
+    },
+    {
+     "in": "3\nMuRIL: order inka ra ##ledu\nmBERT: order in ##ka ra ##led ##u\nXLM-R: ▁order ▁inka ▁ra ledu\n",
+     "out": "MuRIL 4\nmBERT 6\nXLM-R 4\nfewest: MuRIL"
+    },
+    {
+     "in": "2\ntiny model: ర ా ల ే ద ు\nMuRIL: రాలేదు\n",
+     "out": "tiny model 6\nMuRIL 1\nfewest: MuRIL"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Pieces are separated by spaces: mBERT 6; MuRIL 6; XLM-R 3. fewest: XLM-R: that model is the one to try first."
+    },
+    {
+     "test": 1,
+     "why": "Pieces are separated by spaces: mBERT 6; MuRIL 4; XLM-R 4. fewest: MuRIL: that model is the one to try first."
+    },
+    {
+     "test": 2,
+     "why": "Pieces are separated by spaces: model A 12; model B 5. fewest: model B: that model is the one to try first."
+    }
+   ],
+   "hints": {
+    "idea": "The video's one-minute test: fewer pieces for the same sentence hints that a model knows the words.",
+    "approach": "split(\": \") separates the name from the pieces; len(pieces.split()) counts them. Keep the best so far; only a smaller count replaces it, so the first wins a tie.",
+    "outline": "for each line: model, pieces; count; print; update best if count < best_count; print fewest."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n.",
+     "For each line split at \": \" into the model and the pieces.",
+     "Count the pieces with len(pieces.split()) and print.",
+     "Keep the model with the smallest count (only a smaller count replaces it).",
+     "Print fewest: and that model."
+    ],
+    "why": "In the video ఫోన్ చాలా బాగుంది was 6 pieces for mBERT and MuRIL and 3 for XLM-R. A piece count needs only the tokenizer, not the whole model, so it takes a minute. Time O(total pieces)."
+   },
+   "solution": {
+    "python": "n = int(input())\nbest, best_count = \"\", 0\nfor _ in range(n):\n    model, pieces = input().split(\": \")\n    count = len(pieces.split())\n    print(model, count)\n    if best == \"\" or count < best_count:\n        best, best_count = model, count\nprint(\"fewest:\", best)\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nfor _ in range(n):\n    model, pieces = input().split(\": \")\n    # count the pieces (separated by spaces)\n    print(model, 0)\nprint(\"fewest: ?\")\n"
+   },
+   "mistake": {
+    "text": "Counting characters with len(pieces) instead of pieces.",
+    "why": "The pieces are separated by spaces; split() first, then count the list."
+   }
+  },
+  {
+   "id": "nl-7-3-q2",
+   "display": "7.3.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Which script is it?",
+   "prompt": "One input line is a message.\nCount its letters in three scripts with their Unicode ranges: telugu [\\u0C00-\\u0C7F], devanagari (Hindi) [\\u0900-\\u097F] and latin [A-Za-z]. Every letter and sign in a range counts once. Print three lines in this order, like telugu 15, then script: and the script with the most letters. The tests have no ties.",
+   "tests": [
+    {
+     "in": "ఫోన్ చాలా బాగుంది\n",
+     "out": "telugu 15\ndevanagari 0\nlatin 0\nscript: telugu"
+    },
+    {
+     "in": "phone chala bagundi\n",
+     "out": "telugu 0\ndevanagari 0\nlatin 17\nscript: latin"
+    },
+    {
+     "in": "फोन बहुत अच्छा है\n",
+     "out": "telugu 0\ndevanagari 14\nlatin 0\nscript: devanagari"
+    },
+    {
+     "in": "ఈ phone బాగుంది\n",
+     "out": "telugu 8\ndevanagari 0\nlatin 5\nscript: telugu"
+    },
+    {
+     "in": "order 45821 ఇంకా రాలేదు bro\n",
+     "out": "telugu 10\ndevanagari 0\nlatin 8\nscript: telugu"
+    },
+    {
+     "in": "मेरा order कहाँ है\n",
+     "out": "telugu 0\ndevanagari 10\nlatin 5\nscript: devanagari"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Letters in each range: telugu 15, devanagari 0, latin 0. The most is telugu. Digits and spaces are in no range, so they do not count."
+    },
+    {
+     "test": 1,
+     "why": "Letters in each range: telugu 0, devanagari 0, latin 17. The most is latin. Digits and spaces are in no range, so they do not count."
+    },
+    {
+     "test": 2,
+     "why": "Letters in each range: telugu 0, devanagari 14, latin 0. The most is devanagari. Digits and spaces are in no range, so they do not count."
+    }
+   ],
+   "hints": {
+    "idea": "Before you choose a model, know what is in front of you: the letters tell the script.",
+    "approach": "len(re.findall(range, text)) counts the characters in one range; a dict keeps the three counts in order; max with key=counts.get finds the biggest.",
+    "outline": "counts dict of three findall lengths; print each; print script: max(counts, key=counts.get)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the message.",
+     "Count the characters in each of the three ranges with re.findall.",
+     "Print the three counts in order.",
+     "Print the script with the biggest count."
+    ],
+    "why": "Telugu letters with their signs (్, ా) are all inside \\u0C00 to \\u0C7F, as 1.4 showed. A mixed message (ఈ phone బాగుంది) has both; the bigger count decides which kind of model to start with. Time O(length)."
+   },
+   "solution": {
+    "python": "import re\n\ntext = input()\ncounts = {\"telugu\": len(re.findall(r\"[\\u0C00-\\u0C7F]\", text)),\n          \"devanagari\": len(re.findall(r\"[\\u0900-\\u097F]\", text)),\n          \"latin\": len(re.findall(r\"[A-Za-z]\", text))}\nfor name, c in counts.items():\n    print(name, c)\nprint(\"script:\", max(counts, key=counts.get))\n"
+   },
+   "starter": {
+    "python": "import re\n\ntext = input()\n# count the letters of each script with its Unicode range\nprint(\"telugu\", 0)\nprint(\"devanagari\", 0)\nprint(\"latin\", 0)\nprint(\"script: latin\")\n"
+   },
+   "mistake": {
+    "text": "Using \\w to count Telugu letters.",
+    "why": "\\w also matches English letters and digits, and 1.4 showed it cuts Telugu at the signs; use the exact range."
+   }
+  },
+  {
+   "id": "nl-7-3-q3",
+   "display": "7.3.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Pieces per word",
+   "prompt": "Two input lines: a sentence (words separated by spaces) and the pieces a tokenizer made of it (separated by spaces). The tokenizer outputs are made-up examples of the kind the one-minute test prints.\nPrint pieces per word = number of pieces / number of words with exactly 2 decimals, like 1.25 pieces per word. Then print knows these words if it is at most 1.5, else cuts them up.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "ఫోన్ చాలా బాగుంది\nఫ ##ోన ##్ చ ##ాలా బాగుంది\n",
+     "out": "2.00 pieces per word\ncuts them up"
+    },
+    {
+     "in": "ఫోన్ చాలా బాగుంది\n▁ఫోన్ ▁చాలా ▁బాగుంది\n",
+     "out": "1.00 pieces per word\nknows these words"
+    },
+    {
+     "in": "phone chala bagundi\nphone ch ##ala bag ##und ##i\n",
+     "out": "2.00 pieces per word\ncuts them up"
+    },
+    {
+     "in": "naa order inka raledu\nnaa order inka ra ##ledu\n",
+     "out": "1.25 pieces per word\nknows these words"
+    },
+    {
+     "in": "मेरा फोन बहुत अच्छा है\nमे ##रा फो ##न ब ##हु ##त अ ##च ##्छा है\n",
+     "out": "2.20 pieces per word\ncuts them up"
+    },
+    {
+     "in": "refund kavali\nref ##und ka ##va ##li\n",
+     "out": "2.50 pieces per word\ncuts them up"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "6 pieces / 3 words = 2.00; more than 1.5, so it cuts the words up."
+    },
+    {
+     "test": 1,
+     "why": "3 pieces / 3 words = 1.00; at most 1.5, so the model knows these words."
+    },
+    {
+     "test": 2,
+     "why": "6 pieces / 3 words = 2.00; more than 1.5, so it cuts the words up."
+    }
+   ],
+   "hints": {
+    "idea": "A piece count is fairer per word: a long sentence always has more pieces.",
+    "approach": "Two splits and one division.",
+    "outline": "words = input().split(); pieces = input().split(); ratio; print; compare with 1.5."
+   },
+   "tutorial": {
+    "steps": [
+     "Split the sentence into words.",
+     "Split the pieces line into pieces.",
+     "ratio = len(pieces) / len(words); print with 2 decimals.",
+     "Print knows these words if ratio <= 1.5, else cuts them up."
+    ],
+    "why": "One piece per word means every word is whole in the model's vocabulary. The video's XLM-R made 3 pieces of 3 Telugu words (1.00); mBERT made 6 (2.00). Time O(length)."
+   },
+   "solution": {
+    "python": "words = input().split()\npieces = input().split()\nratio = len(pieces) / len(words)\nprint(f\"{ratio:.2f} pieces per word\")\nprint(\"knows these words\" if ratio <= 1.5 else \"cuts them up\")\n"
+   },
+   "starter": {
+    "python": "words = input().split()\npieces = input().split()\n# pieces per word, then the 1.5 line\nprint(f\"{0:.2f} pieces per word\")\nprint(\"cuts them up\")\n"
+   },
+   "mistake": {
+    "text": "Dividing words by pieces.",
+    "why": "The question is how many pieces each word became: pieces on top, words below."
+   }
+  },
+  {
+   "id": "nl-7-3-q4",
+   "display": "7.3.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Right on fresh messages",
+   "prompt": "Two input lines: the true labels of some fresh test messages and a model's guesses for the same messages, in the same order, separated by spaces.\nPrint <k> of <n> right, then the percent right with exactly 2 decimals, like 90.00 percent.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "d r q d r q d r q d\nd r q d r q d q q d\n",
+     "out": "9 of 10 right\n90.00 percent"
+    },
+    {
+     "in": "d r q d r q d r q d\nd r d d q q d r d d\n",
+     "out": "7 of 10 right\n70.00 percent"
+    },
+    {
+     "in": "refund delivery quality refund\nrefund delivery delivery refund\n",
+     "out": "3 of 4 right\n75.00 percent"
+    },
+    {
+     "in": "pos neg pos pos neg pos neg pos\npos neg neg pos neg pos pos pos\n",
+     "out": "6 of 8 right\n75.00 percent"
+    },
+    {
+     "in": "d d d r r r q q q\nd d d r r r q q q\n",
+     "out": "9 of 9 right\n100.00 percent"
+    },
+    {
+     "in": "q r d q r d q\nd d d q q q q\n",
+     "out": "3 of 7 right\n42.86 percent"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Comparing the labels place by place: 9 of 10 right, which is 90.00 percent."
+    },
+    {
+     "test": 1,
+     "why": "Comparing the labels place by place: 7 of 10 right, which is 70.00 percent."
+    },
+    {
+     "test": 2,
+     "why": "Comparing the labels place by place: 3 of 4 right, which is 75.00 percent."
+    }
+   ],
+   "hints": {
+    "idea": "The real test of a model is how many fresh messages it gets right.",
+    "approach": "zip pairs the labels place by place; sum of a == b counts the equal pairs (True counts as 1).",
+    "outline": "truth, guess; right = sum(a == b for a, b in zip(truth, guess)); print both lines."
+   },
+   "tutorial": {
+    "steps": [
+     "Read both lines as lists.",
+     "Pair them with zip.",
+     "Count the pairs that are equal.",
+     "Print k of n right and 100 x k / n with 2 decimals."
+    ],
+    "why": "This is the video's test 2 in its smallest form. With 10 messages one mistake moves the score by 10 percent, which is why the video asks for 50 fresh ones. Time O(n)."
+   },
+   "solution": {
+    "python": "truth = input().split()\nguess = input().split()\nright = sum(a == b for a, b in zip(truth, guess))\nprint(right, \"of\", len(truth), \"right\")\nprint(f\"{100 * right / len(truth):.2f} percent\")\n"
+   },
+   "starter": {
+    "python": "truth = input().split()\nguess = input().split()\n# count the places where the guess equals the truth\nprint(0, \"of\", len(truth), \"right\")\nprint(f\"{0:.2f} percent\")\n"
+   },
+   "mistake": {
+    "text": "Comparing the two whole lists with ==, which only says whether all of them match.",
+    "why": "Count place by place with zip; one wrong label should cost one, not everything."
+   }
+  },
+  {
+   "id": "nl-7-3-q5",
+   "display": "7.3.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Fewest pieces over many sentences",
+   "prompt": "The first line is n. Then n lines, each a model name, a bar | and the pieces its tokenizer made of one of your sentences (separated by spaces). The same model appears on several lines, one per sentence. The tokenizer outputs are made-up examples of the kind the one-minute test prints.\nAdd up the pieces of every model over all its lines. Print every model and its total, fewest first; if two totals tie, the name that comes first in alphabetical order first.",
+   "tests": [
+    {
+     "in": "6\nmBERT|ఫ ##ోన ##్ చ ##ాలా బాగుంది\nMuRIL|ఫోన్ చా ##లా బా ##గు ##ంది\nXLM-R|▁ఫోన్ ▁చాలా ▁బాగుంది\nmBERT|phone ch ##ala bag ##und ##i\nMuRIL|phone chala bag ##undi\nXLM-R|▁phone ▁chala ▁bag undi\n",
+     "out": "XLM-R 7\nMuRIL 10\nmBERT 12"
+    },
+    {
+     "in": "6\nMuRIL|order inka ra ##ledu\nmBERT|order in ##ka ra ##led ##u\nXLM-R|▁order ▁inka ▁ra ledu ▁bro\nMuRIL|naa parcel\nXLM-R|▁naa ▁par cel\nmBERT|na ##a par ##cel\n",
+     "out": "MuRIL 6\nXLM-R 8\nmBERT 10"
+    },
+    {
+     "in": "4\nA|a b c\nB|a b\nA|d e\nB|c d e f\n",
+     "out": "A 5\nB 6"
+    },
+    {
+     "in": "5\nXLM-R|▁మీ ▁ఆర్డర్\nMuRIL|మీ ఆర్ ##డర్\nXLM-R|▁రేపు ▁వస్తుంది\nMuRIL|రేపు వస్తుంది\nmBERT|మ ##ీ ఆ ##ర్ ##డ ##ర్ ర ##ేప ##ు\n",
+     "out": "XLM-R 4\nMuRIL 5\nmBERT 9"
+    },
+    {
+     "in": "4\nsmall|x y z w\nbig|x y\nsmall|a\nbig|a b c d\n",
+     "out": "small 5\nbig 6"
+    },
+    {
+     "in": "6\nMuRIL|नमस्ते\nmBERT|नम ##स्ते\nXLM-R|▁नमस्ते\nMuRIL|taste asalu baledu\nXLM-R|▁taste ▁asa lu ▁bale du\nmBERT|taste as ##alu bal ##ed ##u\n",
+     "out": "MuRIL 4\nXLM-R 6\nmBERT 8"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each model's pieces are added over all its sentences; sorted fewest first, ties by name: XLM-R 7; MuRIL 10; mBERT 12."
+    },
+    {
+     "test": 1,
+     "why": "Each model's pieces are added over all its sentences; sorted fewest first, ties by name: MuRIL 6; XLM-R 8; mBERT 10."
+    },
+    {
+     "test": 2,
+     "why": "Each model's pieces are added over all its sentences; sorted fewest first, ties by name: A 5; B 6."
+    }
+   ],
+   "hints": {
+    "idea": "One sentence can fool you; the one-minute test is fairer over several of your own sentences.",
+    "approach": "A dict of running totals; sorted with the key (total, name) orders by total, then by name.",
+    "outline": "total = {}; for each line: model, pieces = split(\"|\"); total[model] += count; print sorted by (total, name)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n.",
+     "For each line split at \"|\" and count the pieces.",
+     "Add the count to the model's total in a dict.",
+     "Sort the models by (total, name) and print each with its total."
+    ],
+    "why": "Adding over several sentences (Telugu, Tenglish, Hindi) gives one number per model, like the video's table read across. It is still only a hint before the real test. Time O(total pieces + models log models)."
+   },
+   "solution": {
+    "python": "n = int(input())\ntotal = {}\nfor _ in range(n):\n    model, pieces = input().split(\"|\")\n    total[model] = total.get(model, 0) + len(pieces.split())\n\nfor model in sorted(total, key=lambda m: (total[m], m)):\n    print(model, total[model])\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nfor _ in range(n):\n    model, pieces = input().split(\"|\")\n    # add up each model's pieces over all its lines\n# print the models, fewest pieces first\n"
+   },
+   "mistake": {
+    "text": "Keeping only the last line of each model instead of adding.",
+    "why": "total[model] = count overwrites; use total.get(model, 0) + count to add up."
+   }
+  },
+  {
+   "id": "nl-7-3-q6",
+   "display": "7.3.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Telugu, Hindi, English or Tenglish?",
+   "prompt": "The first line is a list of common Tenglish words, separated by spaces. The next line is n, then n messages.\nFor each message count its Telugu letters [\\u0C00-\\u0C7F], Devanagari letters [\\u0900-\\u097F] and Latin letters [A-Za-z]. The label is te if the Telugu count is at least both others; else hi if the Devanagari count is at least the Latin count; else (mostly Latin letters) tenglish if any word of the lowercased message is in the Tenglish list, else en. Print each message's number (from 1) and label. Then print every label that appeared and how many times, in alphabetical order, like en 1.",
+   "tests": [
+    {
+     "in": "inka raledu bagundi chala kavali ekkada undi naa ayindi baledu pani cheyatledu eppudu vastundi asalu\n4\nఫోన్ చాలా బాగుంది\nphone chala bagundi\nफोन बहुत अच्छा है\nthe phone is good\n",
+     "out": "1 te\n2 tenglish\n3 hi\n4 en\nen 1\nhi 1\nte 1\ntenglish 1"
+    },
+    {
+     "in": "inka raledu bagundi chala kavali ekkada undi naa ayindi baledu pani cheyatledu eppudu vastundi asalu\n3\norder inka raledu\nwhere is my order\nనా ఆర్డర్ ఎక్కడ ఉంది\n",
+     "out": "1 tenglish\n2 en\n3 te\nen 1\nte 1\ntenglish 1"
+    },
+    {
+     "in": "inka raledu bagundi chala kavali ekkada undi naa ayindi baledu pani cheyatledu eppudu vastundi asalu\n5\nमेरा पैसा नहीं आया\nrefund kavali\nrefund please\nడబ్బు ఇంకా రాలేదు\nmoney cut ayindi\n",
+     "out": "1 hi\n2 tenglish\n3 en\n4 te\n5 tenglish\nen 1\nhi 1\nte 1\ntenglish 2"
+    },
+    {
+     "in": "inka raledu bagundi chala kavali ekkada undi naa ayindi baledu pani cheyatledu eppudu vastundi asalu\n2\ntaste asalu baledu\nbad taste\n",
+     "out": "1 tenglish\n2 en\nen 1\ntenglish 1"
+    },
+    {
+     "in": "inka raledu bagundi chala kavali ekkada undi naa ayindi baledu pani cheyatledu eppudu vastundi asalu\n5\nఈ phone బాగుంది\nmixer pani cheyatledu\nmixer is not working\nमिक्सर खराब है\nparcel eppudu vastundi\n",
+     "out": "1 te\n2 tenglish\n3 en\n4 hi\n5 tenglish\nen 1\nhi 1\nte 1\ntenglish 2"
+    },
+    {
+     "in": "inka raledu bagundi chala kavali ekkada undi naa ayindi baledu pani cheyatledu eppudu vastundi asalu\n3\ndelivery fast\ndelivery late ayindi\nడెలివరీ ఆలస్యం\n",
+     "out": "1 en\n2 tenglish\n3 te\nen 1\nte 1\ntenglish 1"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Script first, then the Tenglish word list for Latin letters: 1 te; 2 tenglish; 3 hi; 4 en; en 1; hi 1; te 1; tenglish 1."
+    },
+    {
+     "test": 1,
+     "why": "Script first, then the Tenglish word list for Latin letters: 1 tenglish; 2 en; 3 te; en 1; te 1; tenglish 1."
+    },
+    {
+     "test": 2,
+     "why": "Script first, then the Tenglish word list for Latin letters: 1 hi; 2 tenglish; 3 en; 4 te; 5 tenglish; en 1; hi 1; te 1; tenglish 2."
+    }
+   ],
+   "hints": {
+    "idea": "Latin letters do not mean English: Tenglish is Telugu in English letters, and it needs a different model (MuRIL first).",
+    "approach": "Three findall counts decide the script; for Latin text a small word list separates Tenglish from English.",
+    "outline": "teng set; for each message: three counts; if/elif chain for the label; count it; print; print the totals sorted."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the Tenglish words into a set and n.",
+     "For each message count the letters of the three scripts.",
+     "te, then hi, by the counts; for Latin text tenglish if a word is in the list, else en.",
+     "Print the number and the label, and count the labels.",
+     "Print the label totals in alphabetical order."
+    ],
+    "why": "A support app routes Telugu and Hindi messages by script, and Tenglish to a model that learned typed Indian languages. The word list is small and will miss some Tenglish; a person adds the words it misses. Time O(total length)."
+   },
+   "solution": {
+    "python": "import re\n\nteng = set(input().split())\nn = int(input())\ncounts = {}\nfor k in range(1, n + 1):\n    text = input()\n    te = len(re.findall(r\"[\\u0C00-\\u0C7F]\", text))\n    hi = len(re.findall(r\"[\\u0900-\\u097F]\", text))\n    la = len(re.findall(r\"[A-Za-z]\", text))\n    if te >= hi and te >= la:\n        label = \"te\"\n    elif hi >= la:\n        label = \"hi\"\n    elif set(text.lower().split()) & teng:\n        label = \"tenglish\"\n    else:\n        label = \"en\"\n    counts[label] = counts.get(label, 0) + 1\n    print(k, label)\nfor label in sorted(counts):\n    print(label, counts[label])\n"
+   },
+   "starter": {
+    "python": "import re\n\nteng = set(input().split())\nn = int(input())\nfor k in range(1, n + 1):\n    text = input()\n    # te, hi by script; Latin letters: tenglish if a word is in the list, else en\n    print(k, \"en\")\n"
+   },
+   "mistake": {
+    "text": "Calling every Latin-letter message en.",
+    "why": "order inka raledu is Telugu typed in English letters; an English model sees broken pieces. Check the Tenglish words too."
+   }
+  },
+  {
+   "id": "nl-7-3-q7",
+   "display": "7.3.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Join the pieces back into words",
+   "prompt": "One input line is the pieces a BERT-style tokenizer (like mBERT and MuRIL) made of a sentence, separated by spaces. A piece that starts with ## continues the word before it; any other piece starts a new word. The tokenizer outputs are made-up examples of the kind the one-minute test prints.\nRebuild the words: print each word (its pieces joined, with the ## removed) and its number of pieces, in order, like ఫోన్ 3. Last print most pieces: and the word cut into the most pieces (the first such word on a tie).",
+   "tests": [
+    {
+     "in": "ఫ ##ోన ##్ చ ##ాలా బాగుంది\n",
+     "out": "ఫోన్ 3\nచాలా 2\nబాగుంది 1\nmost pieces: ఫోన్"
+    },
+    {
+     "in": "phone ch ##ala bag ##und ##i\n",
+     "out": "phone 1\nchala 2\nbagundi 3\nmost pieces: bagundi"
+    },
+    {
+     "in": "order in ##ka ra ##led ##u\n",
+     "out": "order 1\ninka 2\nraledu 3\nmost pieces: raledu"
+    },
+    {
+     "in": "मे ##रा फो ##न ब ##हु ##त अ ##च ##्छा है\n",
+     "out": "मेरा 2\nफोन 2\nबहुत 3\nअच्छा 3\nहै 1\nmost pieces: बहुत"
+    },
+    {
+     "in": "refund ka ##va ##li\n",
+     "out": "refund 1\nkavali 3\nmost pieces: kavali"
+    },
+    {
+     "in": "naa parcel ekkada\n",
+     "out": "naa 1\nparcel 1\nekkada 1\nmost pieces: naa"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "A ## piece is glued to the word before it (without the ##): ఫోన్ 3; చాలా 2; బాగుంది 1. most pieces: ఫోన్ (the first one on a tie)."
+    },
+    {
+     "test": 1,
+     "why": "A ## piece is glued to the word before it (without the ##): phone 1; chala 2; bagundi 3. most pieces: bagundi (the first one on a tie)."
+    },
+    {
+     "test": 2,
+     "why": "A ## piece is glued to the word before it (without the ##): order 1; inka 2; raledu 3. most pieces: raledu (the first one on a tie)."
+    }
+   ],
+   "hints": {
+    "idea": "Seeing which word was cut the most shows what the model does not know.",
+    "approach": "A list of words, each a list of pieces: a ## piece is added to the last word, any other piece starts a new one.",
+    "outline": "for each piece: if startswith(\"##\"): words[-1].append(p[2:]) else words.append([p]); print \"\".join(w), len(w); max(words, key=len)."
+   },
+   "tutorial": {
+    "steps": [
+     "Split the line into pieces.",
+     "Go through them: ## pieces join the last word (without ##), others start a new word.",
+     "Print each word joined with its piece count.",
+     "max(words, key=len) gives the first word with the most pieces; print it."
+    ],
+    "why": "Tokens and word pieces are the Deep learning course's 12.1 Tokens; here you only read them. A Telugu word in 3 or 4 pieces tells you this model barely knows it. XLM-R marks word starts with ▁ instead of ##, the same idea the other way round. Time O(pieces)."
+   },
+   "solution": {
+    "python": "pieces = input().split()\nwords = []\nfor p in pieces:\n    if p.startswith(\"##\"):\n        words[-1].append(p[2:])\n    else:\n        words.append([p])\n\nfor w in words:\n    print(\"\".join(w), len(w))\nworst = max(words, key=len)\nprint(\"most pieces:\", \"\".join(worst))\n"
+   },
+   "starter": {
+    "python": "pieces = input().split()\n# a piece that starts with ## belongs to the word before it\nfor p in pieces:\n    print(p, 1)\nprint(\"most pieces:\", pieces[0])\n"
+   },
+   "mistake": {
+    "text": "Keeping the ## in the rebuilt word.",
+    "why": "## only marks that the piece continues a word; remove it with p[2:] when you glue the pieces."
+   }
+  },
+  {
+   "id": "nl-7-3-q8",
+   "display": "7.3.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Is the winner really better?",
+   "prompt": "The first line is the true labels of your fresh test messages, separated by spaces. The next line is m. Then m lines, each a model name, a colon and a space, and its guesses for the same messages.\nPrint each model and its right answers as <name> <k> of <n>, in input order. Then compare the best model with the second best (by right answers; on a tie the one earlier in the input ranks higher): if the best has at most 1 more right answer, print too close: test on more messages, else print keep <best name>.",
+   "tests": [
+    {
+     "in": "d r q d r q d r q d\n3\nmBERT: d r d d q q d r d d\nMuRIL: d r q d r q d q q d\nXLM-R: d r q d r d d r q q\n",
+     "out": "mBERT 7 of 10\nMuRIL 9 of 10\nXLM-R 8 of 10\ntoo close: test on more messages"
+    },
+    {
+     "in": "d r q d r q d r q d\n2\nMuRIL: d r q d r q d r q q\nXLM-R: d r q d r q d r q d\n",
+     "out": "MuRIL 9 of 10\nXLM-R 10 of 10\ntoo close: test on more messages"
+    },
+    {
+     "in": "p n p p n p n p n n p p\n3\nA: p n p p n p n p n n p p\nB: p n n p n p p p n n n p\nC: n n p n n p n p p n p n\n",
+     "out": "A 12 of 12\nB 9 of 12\nC 8 of 12\nkeep A"
+    },
+    {
+     "in": "d r q d\n2\nXLM-R: d r q q\nMuRIL: d r d r\n",
+     "out": "XLM-R 3 of 4\nMuRIL 2 of 4\ntoo close: test on more messages"
+    },
+    {
+     "in": "q q r r d d q q r r d d\n3\nmBERT: q d r r d q q q r d d d\nMuRIL: q q r r d d q q r r d q\nXLM-R: q q r d d d r q r r d d\n",
+     "out": "mBERT 9 of 12\nMuRIL 11 of 12\nXLM-R 10 of 12\ntoo close: test on more messages"
+    },
+    {
+     "in": "d r q d r q\n2\nmodel P: d d d d d d\nmodel Q: d r q d r q\n",
+     "out": "model P 2 of 6\nmodel Q 6 of 6\nkeep model Q"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "mBERT 7 of 10; MuRIL 9 of 10; XLM-R 8 of 10. too close: test on more messages: the best beats the second by only 1 or 0 messages."
+    },
+    {
+     "test": 1,
+     "why": "MuRIL 9 of 10; XLM-R 10 of 10. too close: test on more messages: the best beats the second by only 1 or 0 messages."
+    },
+    {
+     "test": 2,
+     "why": "A 12 of 12; B 9 of 12; C 8 of 12. keep A: it beats the second by 2 or more."
+    }
+   ],
+   "hints": {
+    "idea": "One message is not a win: when two models are that close, the test set is too small to choose.",
+    "approach": "Count right answers per model; sorted with key -right keeps the input order for equal scores (sorting is stable); compare the first two.",
+    "outline": "scores list of (right, name); print each; ranked = sorted(scores, key=lambda s: -s[0]); compare ranked[0] and ranked[1]."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the truth and m.",
+     "For each model count the right guesses with zip; print the line.",
+     "Sort by right answers, best first (Python keeps equal ones in input order).",
+     "If best minus second is at most 1, print too close; else keep the best."
+    ],
+    "why": "The video's real test uses 50 fresh messages. On 10, MuRIL 9 and XLM-R 8 differ by one message: that could be luck, so test more before deciding. Time O(m x n)."
+   },
+   "solution": {
+    "python": "truth = input().split()\nm = int(input())\nscores = []\nfor _ in range(m):\n    name, guess = input().split(\": \")\n    right = sum(a == b for a, b in zip(truth, guess.split()))\n    scores.append((right, name))\n    print(name, right, \"of\", len(truth))\n\nranked = sorted(scores, key=lambda s: -s[0])\nbest, second = ranked[0], ranked[1]\nif best[0] - second[0] <= 1:\n    print(\"too close: test on more messages\")\nelse:\n    print(\"keep\", best[1])\n"
+   },
+   "starter": {
+    "python": "truth = input().split()\nm = int(input())\nfor _ in range(m):\n    name, guess = input().split(\": \")\n    # count the right guesses of this model\n    print(name, 0, \"of\", len(truth))\nprint(\"too close: test on more messages\")\n"
+   },
+   "mistake": {
+    "text": "Sorting the (right, name) pairs with plain sorted(..., reverse=True).",
+    "why": "On equal scores that compares the names and may change the order; sort by -right only, so equal models keep their input order."
+   }
+  },
+  {
+   "id": "nl-7-3-q9",
+   "display": "7.3.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Read the model cards",
+   "prompt": "The first line is your need: a language code, the use (business or learning) and the biggest size you can run in MB, like te business 1000. The next line is n. Then n model cards (made up), each name|languages|licence|size, where languages are codes separated by commas and size is in MB.\nGo through the cards from the smallest size to the biggest (the tests have no equal sizes). For each print the name and ok, or no: and the FIRST failing check in this order: language (your language is not in its list), licence (for business use the licence must be mit or apache-2.0; for learning any licence is fine), size (bigger than your limit). Last print try first: and the smallest ok model, or none.",
+   "tests": [
+    {
+     "in": "te business 1000\n4\nalpha|te,hi,en|mit|500\nbeta|hi,en|apache-2.0|300\ngamma|te,ta,kn,hi|cc-by-nc|400\ndelta|te,en|apache-2.0|1200\n",
+     "out": "beta no: language\ngamma no: licence\nalpha ok\ndelta no: size\ntry first: alpha"
+    },
+    {
+     "in": "te learning 600\n4\nalpha|te,hi,en|mit|500\ngamma|te,ta,kn,hi|cc-by-nc|400\nzeta|te|research-only|250\neta|te,hi,mr,bn,ta|apache-2.0|800\n",
+     "out": "zeta ok\ngamma ok\nalpha ok\neta no: size\ntry first: zeta"
+    },
+    {
+     "in": "hi business 1000\n4\nbeta|hi,en|apache-2.0|300\neps|en|mit|100\ntheta|te,en|mit|900\ndelta|te,en|apache-2.0|1200\n",
+     "out": "eps no: language\nbeta ok\ntheta no: language\ndelta no: language\ntry first: beta"
+    },
+    {
+     "in": "te business 850\n5\ngamma|te,ta,kn,hi|cc-by-nc|400\nzeta|te|research-only|250\neta|te,hi,mr,bn,ta|apache-2.0|800\ntheta|te,en|mit|900\nalpha|te,hi,en|mit|500\n",
+     "out": "zeta no: licence\ngamma no: licence\nalpha ok\neta ok\ntheta no: size\ntry first: alpha"
+    },
+    {
+     "in": "te learning 2000\n2\neps|en|mit|100\nbeta|hi,en|apache-2.0|300\n",
+     "out": "eps no: language\nbeta no: language\ntry first: none"
+    },
+    {
+     "in": "te learning 1000\n4\ndelta|te,en|apache-2.0|1200\ntheta|te,en|mit|900\neta|te,hi,mr,bn,ta|apache-2.0|800\nzeta|te|research-only|250\n",
+     "out": "zeta ok\neta ok\ntheta ok\ndelta no: size\ntry first: zeta"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Need: te business 1000. Smallest first, first failing check: beta no: language; gamma no: licence; alpha ok; delta no: size; try first: alpha."
+    },
+    {
+     "test": 1,
+     "why": "Need: te learning 600. Smallest first, first failing check: zeta ok; gamma ok; alpha ok; eta no: size; try first: zeta."
+    },
+    {
+     "test": 2,
+     "why": "Need: hi business 1000. Smallest first, first failing check: eps no: language; beta ok; theta no: language; delta no: language; try first: beta."
+    }
+   ],
+   "hints": {
+    "idea": "The model card answers three questions before any test: does it know my language, may I use it like this, can I run it?",
+    "approach": "Store each card as a tuple that starts with the size, so sorted() orders by size. An if, elif chain gives the first failing check.",
+    "outline": "need; cards as (size, name, langs, licence); for each in sorted order: checks; print; remember the first ok; print try first."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the need and turn the size limit into an int.",
+     "Read every card; split the languages at commas; keep (size, name, languages, licence).",
+     "Go through sorted(cards): language, then licence (business only), then size.",
+     "Print ok or no: reason; remember the first ok.",
+     "Print try first: and that name, or none."
+    ],
+    "why": "NLLB taught it in 7.2: free to learn with is not free for business. A card that fails here never needs the real test, which saves a day of fine-tuning. The smallest good model is tried first because it is cheaper to run. Time O(n log n)."
+   },
+   "solution": {
+    "python": "lang, use, max_mb = input().split()\nmax_mb = int(max_mb)\nn = int(input())\nbusiness_ok = {\"mit\", \"apache-2.0\"}\ncards = []\nfor _ in range(n):\n    name, langs, licence, size = input().split(\"|\")\n    cards.append((int(size), name, langs.split(\",\"), licence))\n\nfirst = None\nfor size, name, langs, licence in sorted(cards):\n    if lang not in langs:\n        print(name, \"no: language\")\n    elif use == \"business\" and licence not in business_ok:\n        print(name, \"no: licence\")\n    elif size > max_mb:\n        print(name, \"no: size\")\n    else:\n        print(name, \"ok\")\n        if first is None:\n            first = name\nprint(\"try first:\", first if first else \"none\")\n"
+   },
+   "starter": {
+    "python": "lang, use, max_mb = input().split()\nn = int(input())\nfor _ in range(n):\n    name, langs, licence, size = input().split(\"|\")\n    # check language, licence (for business), size\n    print(name, \"ok\")\nprint(\"try first: none\")\n"
+   },
+   "mistake": {
+    "text": "Comparing the size as text, so \"900\" is bigger than \"1200\".",
+    "why": "Text compares letter by letter; turn sizes into int before sorting and comparing."
+   }
+  },
+  {
+   "id": "nl-7-3-q10",
+   "display": "7.3.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Check the lang column",
+   "prompt": "messages.csv has the columns msg_id, lang, text, team and split; lang should be te, en or tenglish, but people filled it in by hand. The input is one line of common Tenglish words, separated by spaces.\nDetect each message's language: te if it has any Telugu letter [\\u0C00-\\u0C7F]; else tenglish if any word of the lowercased text is in the Tenglish list; else en. For every row where the detected language differs from lang, in file order, print <msg_id> <lang> but looks <detected>. Last print agree <k> of <n>.",
+   "files": {
+    "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,order inka raledu,delivery,train\n2,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n3,tenglish,delivery is late again,delivery,train\n4,tenglish,parcel eppudu vastundi,delivery,train\n5,en,the rider did not come today,delivery,train\n6,te,డెలివరీ చాలా ఆలస్యం,delivery,train\n7,en,delivery late ayindi,delivery,train\n8,tenglish,naa order ekkada undi,delivery,train\n9,tenglish,refund inka raledu,refund,train\n"
+   },
+   "tests": [
+    {
+     "in": "inka raledu bagundi chala kavali ekkada undi naa ayindi baledu pani cheyatledu eppudu vastundi asalu\n",
+     "out": "3 tenglish but looks en\n7 en but looks tenglish\nagree 7 of 9",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,order inka raledu,delivery,train\n2,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n3,tenglish,delivery is late again,delivery,train\n4,tenglish,parcel eppudu vastundi,delivery,train\n5,en,the rider did not come today,delivery,train\n6,te,డెలివరీ చాలా ఆలస్యం,delivery,train\n7,en,delivery late ayindi,delivery,train\n8,tenglish,naa order ekkada undi,delivery,train\n9,tenglish,refund inka raledu,refund,train\n"
+     }
+    },
+    {
+     "in": "inka raledu bagundi chala kavali ekkada undi naa ayindi baledu pani cheyatledu eppudu vastundi asalu\n",
+     "out": "4 tenglish but looks en\n9 en but looks tenglish\nagree 7 of 9",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,parcel eppudu vastundi,delivery,train\n2,tenglish,refund inka raledu,refund,train\n3,tenglish,naa order ekkada undi,delivery,train\n4,tenglish,payment cut but no order,refund,train\n5,en,delivery is late again,delivery,train\n6,te,చీర రంగు బాలేదు,quality,train\n7,en,the rider did not come today,delivery,train\n8,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n9,en,money cut ayindi refund kavali,refund,train\n"
+     }
+    },
+    {
+     "in": "inka raledu bagundi chala kavali ekkada undi naa ayindi baledu pani cheyatledu eppudu vastundi asalu\n",
+     "out": "1 en but looks tenglish\n3 tenglish but looks en\n7 tenglish but looks te\nagree 7 of 10",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,en,parcel eppudu vastundi,delivery,train\n2,tenglish,order inka raledu,delivery,train\n3,tenglish,the rider did not come today,delivery,train\n4,tenglish,delivery late ayindi,delivery,train\n5,tenglish,taste asalu baledu,quality,train\n6,tenglish,mixer pani cheyatledu,quality,train\n7,tenglish,డెలివరీ చాలా ఆలస్యం,delivery,train\n8,tenglish,refund inka raledu,refund,train\n9,tenglish,money cut ayindi refund kavali,refund,train\n10,en,bad quality cloth,quality,train\n"
+     }
+    },
+    {
+     "in": "inka raledu bagundi chala kavali ekkada undi naa ayindi baledu pani cheyatledu eppudu vastundi asalu\n",
+     "out": "4 tenglish but looks te\nagree 8 of 9",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,delivery late ayindi,delivery,train\n2,tenglish,mixer pani cheyatledu,quality,train\n3,en,please return my money,refund,train\n4,tenglish,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n5,tenglish,naa order ekkada undi,delivery,train\n6,te,డెలివరీ చాలా ఆలస్యం,delivery,train\n7,en,the rider did not come today,delivery,train\n8,en,delivery is late again,delivery,train\n9,tenglish,parcel eppudu vastundi,delivery,train\n"
+     }
+    },
+    {
+     "in": "inka raledu bagundi chala kavali ekkada undi naa ayindi baledu pani cheyatledu eppudu vastundi asalu\n",
+     "out": "2 tenglish but looks en\nagree 8 of 9",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,refund inka raledu,refund,train\n2,tenglish,please return my money,refund,train\n3,tenglish,order inka raledu,delivery,train\n4,tenglish,mixer pani cheyatledu,quality,train\n5,tenglish,parcel eppudu vastundi,delivery,train\n6,en,bad quality cloth,quality,train\n7,en,delivery is late again,delivery,train\n8,tenglish,delivery late ayindi,delivery,train\n9,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n"
+     }
+    },
+    {
+     "in": "inka raledu bagundi chala kavali ekkada undi naa ayindi baledu pani cheyatledu eppudu vastundi asalu\n",
+     "out": "2 en but looks tenglish\n5 en but looks tenglish\nagree 6 of 8",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,en,the rider did not come today,delivery,train\n2,en,refund inka raledu,refund,train\n3,en,delivery is late again,delivery,train\n4,tenglish,naa order ekkada undi,delivery,train\n5,en,mixer pani cheyatledu,quality,train\n6,en,please return my money,refund,train\n7,tenglish,taste asalu baledu,quality,train\n8,tenglish,parcel eppudu vastundi,delivery,train\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Telugu letters give te; otherwise a Tenglish word gives tenglish; else en. 3 tenglish but looks en; 7 en but looks tenglish; agree 7 of 9."
+    },
+    {
+     "test": 1,
+     "why": "Telugu letters give te; otherwise a Tenglish word gives tenglish; else en. 4 tenglish but looks en; 9 en but looks tenglish; agree 7 of 9."
+    },
+    {
+     "test": 2,
+     "why": "Telugu letters give te; otherwise a Tenglish word gives tenglish; else en. 1 en but looks tenglish; 3 tenglish but looks en; 7 tenglish but looks te; agree 7 of 10."
+    }
+   ],
+   "hints": {
+    "idea": "Before you test models per language, check that the language labels themselves are right.",
+    "approach": "One detect(text) function: re.search for a Telugu letter, then the word list.",
+    "outline": "teng set; rows; detect(); for each row compare with r[\"lang\"]; print the differences; print agree k of n."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the Tenglish words into a set and the CSV with csv.DictReader.",
+     "Write detect(text): Telugu letter, else a Tenglish word, else en.",
+     "Compare detect with the lang column for each row.",
+     "Print each row that differs, then agree k of n."
+    ],
+    "why": "Comparing models per language (the assignment) is only fair if the lang column is right. A wrong label puts a Tenglish message into the English count and makes MuRIL look worse than it is. A person fixes the rows printed here. Time O(total length)."
+   },
+   "solution": {
+    "python": "import csv\nimport re\n\nteng = set(input().split())\nrows = list(csv.DictReader(open(\"messages.csv\", encoding=\"utf-8\")))\n\ndef detect(text):\n    if re.search(r\"[\\u0C00-\\u0C7F]\", text):\n        return \"te\"\n    if set(text.lower().split()) & teng:\n        return \"tenglish\"\n    return \"en\"\n\nagree = 0\nfor r in rows:\n    found = detect(r[\"text\"])\n    if found == r[\"lang\"]:\n        agree += 1\n    else:\n        print(r[\"msg_id\"], r[\"lang\"], \"but looks\", found)\nprint(\"agree\", agree, \"of\", len(rows))\n"
+   },
+   "starter": {
+    "python": "import csv\nimport re\n\nteng = set(input().split())\nrows = list(csv.DictReader(open(\"messages.csv\", encoding=\"utf-8\")))\n\nfor r in rows:\n    # te if it has Telugu letters; tenglish if a word is in the list; else en\n    pass\nprint(\"agree\", len(rows), \"of\", len(rows))\n"
+   },
+   "mistake": {
+    "text": "Trusting the lang column without looking.",
+    "why": "It was typed by people; a quick check by code finds the slips before they spoil a comparison."
+   }
+  },
+  {
+   "id": "nl-7-3-q11",
+   "display": "Assignment 7.3",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Pick a model for each language",
+   "prompt": "messages.csv has the columns msg_id, lang, text, team and split. Use only the rows with split test, in file order: their team is the truth. The input is m, then m lines, each a model name, a colon and a space, and that model's guessed team for every test row, in the same order, separated by spaces (the fine-tuned models' guesses, made up).\nFor each model, in input order, print its name and, for every language of the test rows in alphabetical order and then all, <lang> <right> of <rows>, like mBERT en 3 of 4 te 2 of 3 tenglish 2 of 5 all 7 of 12. Then for every language in the same order and then all, print best for <lang>: <model> (the model with the most right; the earlier in the input on a tie). Last, if there are fewer than 50 test rows, print only <n> test messages: test on 50 before you decide.",
+   "files": {
+    "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,money inka tirigi raledu,refund,test\n2,tenglish,mobile pani cheyadam ledu,quality,test\n3,en,courier not reached yet,delivery,test\n4,tenglish,taste asalu baledu,quality,test\n5,te,నా పార్సెల్ రాలేదు,delivery,test\n6,en,where is my refund,refund,test\n7,tenglish,naa parcel ekkada,delivery,test\n8,en,the shoes are torn,quality,test\n9,te,డబ్బు ఇంకా రాలేదు,refund,test\n10,tenglish,delivery boy raledu,delivery,test\n11,en,amount debited twice,refund,test\n12,te,బట్ట నాణ్యత బాలేదు,quality,test\n"
+   },
+   "tests": [
+    {
+     "in": "3\nmBERT: delivery quality delivery refund refund refund quality quality quality refund refund quality\nMuRIL: refund quality delivery quality quality delivery delivery quality quality delivery refund quality\nXLM-R: quality delivery delivery quality delivery refund quality delivery refund quality refund quality\n",
+     "out": "mBERT en 4 of 4 te 1 of 3 tenglish 1 of 5 all 6 of 12\nMuRIL en 3 of 4 te 1 of 3 tenglish 5 of 5 all 9 of 12\nXLM-R en 3 of 4 te 3 of 3 tenglish 1 of 5 all 7 of 12\nbest for en: mBERT\nbest for te: XLM-R\nbest for tenglish: MuRIL\nbest for all: MuRIL\nonly 12 test messages: test on 50 before you decide",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,money inka tirigi raledu,refund,test\n2,tenglish,mobile pani cheyadam ledu,quality,test\n3,en,courier not reached yet,delivery,test\n4,tenglish,taste asalu baledu,quality,test\n5,te,నా పార్సెల్ రాలేదు,delivery,test\n6,en,where is my refund,refund,test\n7,tenglish,naa parcel ekkada,delivery,test\n8,en,the shoes are torn,quality,test\n9,te,డబ్బు ఇంకా రాలేదు,refund,test\n10,tenglish,delivery boy raledu,delivery,test\n11,en,amount debited twice,refund,test\n12,te,బట్ట నాణ్యత బాలేదు,quality,test\n"
+     }
+    },
+    {
+     "in": "3\nMuRIL: refund delivery delivery quality refund delivery delivery refund delivery refund quality\nmBERT: delivery refund quality quality refund refund delivery quality refund quality quality\nXLM-R: quality delivery delivery delivery refund refund delivery delivery refund refund quality\n",
+     "out": "MuRIL en 2 of 4 te 2 of 3 tenglish 3 of 4 all 7 of 11\nmBERT en 4 of 4 te 0 of 3 tenglish 2 of 4 all 6 of 11\nXLM-R en 3 of 4 te 3 of 3 tenglish 4 of 4 all 10 of 11\nbest for en: mBERT\nbest for te: XLM-R\nbest for tenglish: XLM-R\nbest for all: XLM-R\nonly 11 test messages: test on 50 before you decide",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,te,బట్ట నాణ్యత బాలేదు,quality,test\n2,tenglish,delivery boy raledu,delivery,test\n3,te,నా పార్సెల్ రాలేదు,delivery,test\n4,en,the shoes are torn,quality,test\n5,tenglish,money inka tirigi raledu,refund,test\n6,en,amount debited twice,refund,test\n7,en,courier not reached yet,delivery,test\n8,tenglish,naa parcel ekkada,delivery,test\n9,en,where is my refund,refund,test\n10,te,డబ్బు ఇంకా రాలేదు,refund,test\n11,tenglish,mobile pani cheyadam ledu,quality,test\n"
+     }
+    },
+    {
+     "in": "3\nXLM-R: delivery delivery refund quality delivery quality quality delivery refund quality refund quality\nMuRIL: delivery refund delivery quality delivery quality delivery delivery refund quality refund quality\nmBERT: delivery delivery delivery delivery refund delivery quality delivery refund refund delivery quality\n",
+     "out": "XLM-R en 3 of 4 te 2 of 3 tenglish 4 of 5 all 9 of 12\nMuRIL en 4 of 4 te 1 of 3 tenglish 5 of 5 all 10 of 12\nmBERT en 3 of 4 te 3 of 3 tenglish 1 of 5 all 7 of 12\nbest for en: MuRIL\nbest for te: mBERT\nbest for tenglish: MuRIL\nbest for all: MuRIL\nonly 12 test messages: test on 50 before you decide",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,naa parcel ekkada,delivery,test\n2,tenglish,money inka tirigi raledu,refund,test\n3,en,courier not reached yet,delivery,test\n4,tenglish,mobile pani cheyadam ledu,quality,test\n5,tenglish,delivery boy raledu,delivery,test\n6,tenglish,taste asalu baledu,quality,test\n7,te,బట్ట నాణ్యత బాలేదు,quality,test\n8,te,నా పార్సెల్ రాలేదు,delivery,test\n9,en,where is my refund,refund,test\n10,te,డబ్బు ఇంకా రాలేదు,refund,test\n11,en,amount debited twice,refund,test\n12,en,the shoes are torn,quality,test\n"
+     }
+    },
+    {
+     "in": "2\nXLM-R: refund quality refund refund refund refund delivery quality delivery refund quality quality\nmBERT: quality delivery refund refund refund delivery quality quality refund refund refund quality\n",
+     "out": "XLM-R en 4 of 4 te 3 of 3 tenglish 3 of 5 all 10 of 12\nmBERT en 3 of 4 te 0 of 3 tenglish 1 of 5 all 4 of 12\nbest for en: XLM-R\nbest for te: XLM-R\nbest for tenglish: XLM-R\nbest for all: XLM-R\nonly 12 test messages: test on 50 before you decide",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,money inka tirigi raledu,refund,test\n2,tenglish,taste asalu baledu,quality,test\n3,tenglish,delivery boy raledu,delivery,test\n4,en,where is my refund,refund,test\n5,en,amount debited twice,refund,test\n6,te,డబ్బు ఇంకా రాలేదు,refund,test\n7,te,నా పార్సెల్ రాలేదు,delivery,test\n8,tenglish,mobile pani cheyadam ledu,quality,test\n9,en,courier not reached yet,delivery,test\n10,tenglish,naa parcel ekkada,delivery,test\n11,te,బట్ట నాణ్యత బాలేదు,quality,test\n12,en,the shoes are torn,quality,test\n"
+     }
+    },
+    {
+     "in": "2\nXLM-R: refund refund refund delivery delivery quality quality refund delivery quality delivery refund\nMuRIL: refund quality refund delivery quality quality delivery refund refund quality delivery refund\n",
+     "out": "XLM-R en 3 of 4 te 2 of 3 tenglish 4 of 5 all 9 of 12\nMuRIL en 2 of 4 te 3 of 3 tenglish 2 of 5 all 7 of 12\nbest for en: XLM-R\nbest for te: MuRIL\nbest for tenglish: XLM-R\nbest for all: XLM-R\nonly 12 test messages: test on 50 before you decide",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,te,డబ్బు ఇంకా రాలేదు,refund,test\n2,te,బట్ట నాణ్యత బాలేదు,quality,test\n3,tenglish,taste asalu baledu,quality,test\n4,te,నా పార్సెల్ రాలేదు,delivery,test\n5,tenglish,delivery boy raledu,delivery,test\n6,en,where is my refund,refund,test\n7,tenglish,mobile pani cheyadam ledu,quality,test\n8,tenglish,money inka tirigi raledu,refund,test\n9,en,courier not reached yet,delivery,test\n10,en,the shoes are torn,quality,test\n11,tenglish,naa parcel ekkada,delivery,test\n12,en,amount debited twice,refund,test\n"
+     }
+    },
+    {
+     "in": "2\nmBERT: refund delivery refund refund refund quality quality quality\nMuRIL: delivery delivery quality delivery delivery quality quality quality\n",
+     "out": "mBERT en 2 of 2 te 1 of 3 tenglish 1 of 3 all 4 of 8\nMuRIL en 1 of 2 te 2 of 3 tenglish 3 of 3 all 6 of 8\nbest for en: mBERT\nbest for te: MuRIL\nbest for tenglish: MuRIL\nbest for all: MuRIL\nonly 8 test messages: test on 50 before you decide",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,delivery boy raledu,delivery,test\n2,tenglish,naa parcel ekkada,delivery,test\n3,tenglish,mobile pani cheyadam ledu,quality,test\n4,en,amount debited twice,refund,test\n5,te,నా పార్సెల్ రాలేదు,delivery,test\n6,en,the shoes are torn,quality,test\n7,te,డబ్బు ఇంకా రాలేదు,refund,test\n8,te,బట్ట నాణ్యత బాలేదు,quality,test\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Right answers per language and in all: best for en: mBERT; best for te: XLM-R; best for tenglish: MuRIL; best for all: MuRIL. only 12 test messages: test on 50 before you decide."
+    },
+    {
+     "test": 1,
+     "why": "Right answers per language and in all: best for en: mBERT; best for te: XLM-R; best for tenglish: XLM-R; best for all: XLM-R. only 11 test messages: test on 50 before you decide."
+    },
+    {
+     "test": 2,
+     "why": "Right answers per language and in all: best for en: MuRIL; best for te: mBERT; best for tenglish: MuRIL; best for all: MuRIL. only 12 test messages: test on 50 before you decide."
+    }
+   ],
+   "hints": {
+    "idea": "The video's test 2, split by language: the best model for Telugu letters may not be the best for Tenglish.",
+    "approach": "A dict of dicts: right[model][lang]. The lang column of each test row says which count to add to; all adds every row.",
+    "outline": "test rows; models; right counts; sizes; print one line per model; best per language with max (first wins a tie); the 50 warning."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the test rows with csv.DictReader and the m model lines.",
+     "For each model count the right guesses per lang and in all.",
+     "Count the rows per lang.",
+     "Print each model's line, then best for each lang and for all.",
+     "Warn when there are fewer than 50 test rows."
+    ],
+    "why": "A shop app may route Telugu-letter messages to XLM-R and Tenglish ones to MuRIL if each wins its own group. With 12 test messages every group is tiny, so the last line is as important as the winners: the video asks for 50 fresh ones. Time O(m x rows)."
+   },
+   "solution": {
+    "python": "import csv\n\nrows = [r for r in csv.DictReader(open(\"messages.csv\", encoding=\"utf-8\")) if r[\"split\"] == \"test\"]\nm = int(input())\nmodels = []\nfor _ in range(m):\n    name, guesses = input().split(\": \")\n    models.append((name, guesses.split()))\n\nlangs = sorted({r[\"lang\"] for r in rows})\nright = {}\nfor name, g in models:\n    right[name] = {l: 0 for l in langs + [\"all\"]}\n    for r, x in zip(rows, g):\n        if x == r[\"team\"]:\n            right[name][r[\"lang\"]] += 1\n            right[name][\"all\"] += 1\n\nsize = {l: sum(1 for r in rows if r[\"lang\"] == l) for l in langs}\nsize[\"all\"] = len(rows)\nfor name, _ in models:\n    print(name, \" \".join(f\"{l} {right[name][l]} of {size[l]}\" for l in langs + [\"all\"]))\nfor l in langs + [\"all\"]:\n    best = max((name for name, _ in models), key=lambda n: right[n][l])\n    print(f\"best for {l}:\", best)\nif len(rows) < 50:\n    print(\"only\", len(rows), \"test messages: test on 50 before you decide\")\n"
+   },
+   "starter": {
+    "python": "import csv\n\nrows = [r for r in csv.DictReader(open(\"messages.csv\", encoding=\"utf-8\")) if r[\"split\"] == \"test\"]\nm = int(input())\nfor _ in range(m):\n    name, guesses = input().split(\": \")\n    # count the right guesses per language (the lang column) and in all\n    print(name)\n"
+   },
+   "mistake": {
+    "text": "Using the train rows as well.",
+    "why": "The models learned from the train rows; only messages they never saw (split test) say how they will do on new ones."
+   }
+  }
+ ]
+}

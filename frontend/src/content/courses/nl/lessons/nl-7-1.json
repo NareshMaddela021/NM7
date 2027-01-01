@@ -1,0 +1,541 @@
+{
+ "id": "nl-7-1",
+ "course": "nl",
+ "chapter": 7,
+ "n": 1,
+ "title": "Summarising",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student makes an extractive summary with TF-IDF sentence scores (top 2 in story order), reads T5 code, and checks any summary with four questions: main news, facts, numbers, length.",
+ "words": [
+  {
+   "te": "సారాంశం",
+   "en": "summary",
+   "meaning": "The same news in far fewer words, with nothing new added."
+  },
+  {
+   "te": "ఏరుకునే సారాంశం",
+   "en": "extractive summary",
+   "meaning": "A summary made of real sentences picked from the original text."
+  },
+  {
+   "te": "సొంతంగా రాసే సారాంశం",
+   "en": "abstractive summary",
+   "meaning": "A summary a model writes in new sentences of its own; it reads well but may invent."
+  },
+  {
+   "te": "వాక్య మార్కు",
+   "en": "sentence score",
+   "meaning": "One number per sentence, here the sum of its TF-IDF row: the higher, the more it says."
+  },
+  {
+   "te": "పొడవు హద్దు",
+   "en": "length limit",
+   "meaning": "The most text a model reads at once; the rest is cut off without a warning."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Ten pages, two lines",
+   "text": "పది పేజీల report ఇచ్చి boss \"రెండు మాటల్లో చెప్పు\" అంటే ఏం చేస్తాం? సారాంశం (summary) అంటే అదే విషయం, చాలా తక్కువ మాటల్లో, కొత్తగా ఏమీ కలపకుండా. మూడు గంటల cinema కథని friend కి ఒక్క నిమిషంలో చెప్పినట్టే: ముఖ్యమైనది ఉంచుతాం, మిగతాది వదిలేస్తాం. ఎందుకు కావాలి? పది పేజీలు ఎవరూ చదవరు. ఎక్కడ వాడతారు? తెలుగు news apps లో, college meeting notes లో, doctor letters లో, పొడవైన email chains లో. మన చిన్న వార్త (made up): college లో కొత్త lab. కోడ్ ప్రతి వాక్యాన్ని, దాని పదాల సంఖ్యతో చూపిస్తుంది; మొత్తం 48 పదాలు. మీరైతే ఏ రెండు వాక్యాలు ఉంచుతారు?",
+   "program": true,
+   "prompt": [
+    "news = [\"The college opened a new computer lab on Monday.\",",
+    "        \"The lab has 60 computers and fast internet.\",",
+    "        \"Students can use the lab from 9 am to 8 pm.\",",
+    "        \"Tea and snacks were served to the guests.\",",
+    "        \"The principal said the lab will help students practise coding for placements.\"]",
+    "",
+    "for k, s in enumerate(news, start=1):",
+    "    print(k, len(s.split()), \"words:\", s)",
+    "print(\"total\", sum(len(s.split()) for s in news), \"words\")"
+   ],
+   "newLine": 6,
+   "answer": [
+    "1 9 words: The college opened a new computer lab on Monday.",
+    "2 8 words: The lab has 60 computers and fast internet.",
+    "3 11 words: Students can use the lab from 9 am to 8 pm.",
+    "4 8 words: Tea and snacks were served to the guests.",
+    "5 12 words: The principal said the lab will help students practise coding for placements.",
+    "total 48 words"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "news = [\"The college opened a new computer lab on Monday.\",",
+        "        \"The lab has 60 computers and fast internet.\",",
+        "        \"Students can use the lab from 9 am to 8 pm.\",",
+        "        \"Tea and snacks were served to the guests.\",",
+        "        \"The principal said the lab will help students practise coding for placements.\"]",
+        "",
+        "for k, s in enumerate(news, start=1):",
+        "    print(k, len(s.split()), \"words:\", s)",
+        "print(\"total\", sum(len(s.split()) for s in news), \"words\")"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "1 9 words: The college opened a new computer lab on Monday.",
+        "2 8 words: The lab has 60 computers and fast internet.",
+        "3 11 words: Students can use the lab from 9 am to 8 pm.",
+        "4 8 words: Tea and snacks were served to the guests.",
+        "5 12 words: The principal said the lab will help students practise coding for placements.",
+        "total 48 words"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Example 1: a TF-IDF score for every sentence",
+   "text": "మొదటి example, పెద్ద model లేకుండా: ఏరుకునే సారాంశం (extractive summary). ప్రతి వాక్యాన్ని ఒక text లా తీసుకుని TF-IDF (2.2) మార్కులు వేస్తాం. stop_words=\"english\" the, is, to లాంటి పదాలను వదిలేస్తుంది (1.3). fit_transform తర్వాత X లో ప్రతి వాక్యం ఒక row. X.sum(axis=1) ఒక row లోని మార్కులన్నీ కలుపుతుంది: అదే వాక్య మార్కు (sentence score). .A.ravel() దాన్ని సాదా వరుసగా మారుస్తుంది. వీడియోలో నిజంగా నడిపినప్పుడు వచ్చినవే ఇక్కడా: 2.41, 2.20, 1.96, 2.00, 2.79. 5వ వాక్యానికి ఎక్కువ: principal, coding, placements లాంటి వేరే చోట లేని పదాలు దానిలో ఎక్కువ. lab నాలుగు వాక్యాల్లో ఉంది కాబట్టి దానికి తక్కువ మార్కు.",
+   "program": true,
+   "prompt": [
+    "from sklearn.feature_extraction.text import TfidfVectorizer",
+    "",
+    "news = [\"The college opened a new computer lab on Monday.\",",
+    "        \"The lab has 60 computers and fast internet.\",",
+    "        \"Students can use the lab from 9 am to 8 pm.\",",
+    "        \"Tea and snacks were served to the guests.\",",
+    "        \"The principal said the lab will help students practise coding for placements.\"]",
+    "v = TfidfVectorizer(stop_words=\"english\")   # drop the, is, to ...",
+    "X = v.fit_transform(news)                   # one row per sentence",
+    "score = X.sum(axis=1).A.ravel()             # add up each row",
+    "for k, s in enumerate(score, start=1):",
+    "    print(k, f\"{s:.2f}\")"
+   ],
+   "newLine": 8,
+   "answer": [
+    "1 2.41",
+    "2 2.20",
+    "3 1.96",
+    "4 2.00",
+    "5 2.79"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from sklearn.feature_extraction.text import TfidfVectorizer",
+        "",
+        "news = [\"The college opened a new computer lab on Monday.\",",
+        "        \"The lab has 60 computers and fast internet.\",",
+        "        \"Students can use the lab from 9 am to 8 pm.\",",
+        "        \"Tea and snacks were served to the guests.\",",
+        "        \"The principal said the lab will help students practise coding for placements.\"]",
+        "v = TfidfVectorizer(stop_words=\"english\")   # drop the, is, to ...",
+        "X = v.fit_transform(news)                   # one row per sentence",
+        "score = X.sum(axis=1).A.ravel()             # add up each row",
+        "for k, s in enumerate(score, start=1):",
+        "    print(k, f\"{s:.2f}\")"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "1 2.41",
+        "2 2.20",
+        "3 1.96",
+        "4 2.00",
+        "5 2.79"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Keep the best two, in story order",
+   "text": "ఇప్పుడు ఎక్కువ మార్కులు వచ్చిన రెండు వాక్యాలు ఉంచుదాం. score.argsort() చిన్న మార్కు నుంచి పెద్ద మార్కు వరకు positions ఇస్తుంది; [-2:] చివరి రెండు, అంటే పెద్దవి. sorted(...) వాటిని అసలు వరుసలోకి తెస్తుంది; లేకపోతే కథ వెనక్కి ముందుకి అవుతుంది. ఫలితం వీడియోలో లాగే: 1, 5 ఉంచింది. Lab తెరిచారు, placements కి ఉపయోగం. Tea, snacks వదిలేసింది. చాలా బాగుంది, మనిషి కూడా ఇవే ఎంచుకుంటాడు. 48 పదాలు 21 అయ్యాయి. ప్రతి వాక్యం అసలు దానిలోదే కాబట్టి కొత్తగా ఏమీ కల్పించలేదు: ఇదే extractive బలం.",
+   "program": true,
+   "prompt": [
+    "from sklearn.feature_extraction.text import TfidfVectorizer",
+    "",
+    "news = [\"The college opened a new computer lab on Monday.\",",
+    "        \"The lab has 60 computers and fast internet.\",",
+    "        \"Students can use the lab from 9 am to 8 pm.\",",
+    "        \"Tea and snacks were served to the guests.\",",
+    "        \"The principal said the lab will help students practise coding for placements.\"]",
+    "X = TfidfVectorizer(stop_words=\"english\").fit_transform(news)",
+    "score = X.sum(axis=1).A.ravel()",
+    "top = sorted(score.argsort()[-2:])          # the 2 best, back in story order",
+    "summary = \" \".join(news[i] for i in top)",
+    "print(\"keep sentences\", [int(i) + 1 for i in top])",
+    "print(summary)",
+    "print(len(summary.split()), \"of\", sum(len(s.split()) for s in news), \"words\")"
+   ],
+   "newLine": 9,
+   "answer": [
+    "keep sentences [1, 5]",
+    "The college opened a new computer lab on Monday. The principal said the lab will help students practise coding for placements.",
+    "21 of 48 words"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from sklearn.feature_extraction.text import TfidfVectorizer",
+        "",
+        "news = [\"The college opened a new computer lab on Monday.\",",
+        "        \"The lab has 60 computers and fast internet.\",",
+        "        \"Students can use the lab from 9 am to 8 pm.\",",
+        "        \"Tea and snacks were served to the guests.\",",
+        "        \"The principal said the lab will help students practise coding for placements.\"]",
+        "X = TfidfVectorizer(stop_words=\"english\").fit_transform(news)",
+        "score = X.sum(axis=1).A.ravel()",
+        "top = sorted(score.argsort()[-2:])          # the 2 best, back in story order",
+        "summary = \" \".join(news[i] for i in top)",
+        "print(\"keep sentences\", [int(i) + 1 for i in top])",
+        "print(summary)",
+        "print(len(summary.split()), \"of\", sum(len(s.split()) for s in news), \"words\")"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "keep sentences [1, 5]",
+        "The college opened a new computer lab on Monday. The principal said the lab will help students practise coding for placements.",
+        "21 of 48 words"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Example 2 and 3: T5 writes, four questions check",
+   "text": "రెండో example, సొంతంగా రాసే సారాంశం (abstractive summary): T5 small, చిన్న ఉచిత model. \"summarize: \" అని ముందు రాసి text ఇస్తే, generate కొత్త వాక్యాలు రాస్తుంది. ఆ code comments లో ఉంది: ఇది browser లో నడవదు, Google Colab లో try చేయండి. వీడియోలో నిజంగా నడిపినప్పుడు T5 రాసింది: 60 computers, timings. అంతా నిజమే, కానీ అసలు వార్త, lab తెరిచారు అన్నది, వదిలేసింది! చిన్న models కి ఇది మామూలే. మూడో example, నాలుగు ప్రశ్నలు: main పదాలు మనిషి ఎంచుకుంటాడు; కొత్త పదాలు అసలు text లో ఉన్నాయా (facts కి ఒక రఫ్ check); re.findall(r\"\\d+\") numbers పోలుస్తుంది; పదాలు సగం కంటే తక్కువా.",
+   "program": true,
+   "prompt": [
+    "import re",
+    "",
+    "# Hugging Face, to read (try it in Google Colab):",
+    "# from transformers import AutoTokenizer, AutoModelForSeq2SeqLM",
+    "# t = AutoTokenizer.from_pretrained(\"t5-small\")",
+    "# m = AutoModelForSeq2SeqLM.from_pretrained(\"t5-small\")",
+    "# b = t(\"summarize: \" + text, return_tensors=\"pt\")",
+    "# print(t.decode(m.generate(**b, max_length=40)[0]))",
+    "",
+    "text = (\"The college opened a new computer lab on Monday. The lab has 60 computers and fast internet. \"",
+    "        \"Students can use the lab from 9 am to 8 pm. Tea and snacks were served to the guests. \"",
+    "        \"The principal said the lab will help students practise coding for placements.\")",
+    "t5 = (\"the lab has 60 computers and fast internet. \"",
+    "      \"students can use the lab from 9 am to 8 pm.\")     # the video's real T5 output",
+    "main = [\"opened\", \"lab\"]                                 # chosen by a person",
+    "def words(s):",
+    "    return re.findall(r\"\\w+\", s.lower())",
+    "",
+    "print(\"Main news there?\", \"yes\" if all(w in words(t5) for w in main) else \"no\")",
+    "print(\"All facts true?\", \"yes\" if set(words(t5)) <= set(words(text)) else \"no\")",
+    "print(\"Numbers right?\", \"yes\" if set(re.findall(r\"\\d+\", t5)) <= set(re.findall(r\"\\d+\", text)) else \"no\")",
+    "print(\"Short?\", \"yes\" if len(words(t5)) <= len(words(text)) / 2 else \"no\")"
+   ],
+   "newLine": 12,
+   "answer": [
+    "Main news there? no",
+    "All facts true? yes",
+    "Numbers right? yes",
+    "Short? yes"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import re",
+        "",
+        "# Hugging Face, to read (try it in Google Colab):",
+        "# from transformers import AutoTokenizer, AutoModelForSeq2SeqLM",
+        "# t = AutoTokenizer.from_pretrained(\"t5-small\")",
+        "# m = AutoModelForSeq2SeqLM.from_pretrained(\"t5-small\")",
+        "# b = t(\"summarize: \" + text, return_tensors=\"pt\")",
+        "# print(t.decode(m.generate(**b, max_length=40)[0]))",
+        "",
+        "text = (\"The college opened a new computer lab on Monday. The lab has 60 computers and fast internet. \"",
+        "        \"Students can use the lab from 9 am to 8 pm. Tea and snacks were served to the guests. \"",
+        "        \"The principal said the lab will help students practise coding for placements.\")",
+        "t5 = (\"the lab has 60 computers and fast internet. \"",
+        "      \"students can use the lab from 9 am to 8 pm.\")     # the video's real T5 output",
+        "main = [\"opened\", \"lab\"]                                 # chosen by a person",
+        "def words(s):",
+        "    return re.findall(r\"\\w+\", s.lower())",
+        "",
+        "print(\"Main news there?\", \"yes\" if all(w in words(t5) for w in main) else \"no\")",
+        "print(\"All facts true?\", \"yes\" if set(words(t5)) <= set(words(text)) else \"no\")",
+        "print(\"Numbers right?\", \"yes\" if set(re.findall(r\"\\d+\", t5)) <= set(re.findall(r\"\\d+\", text)) else \"no\")",
+        "print(\"Short?\", \"yes\" if len(words(t5)) <= len(words(text)) / 2 else \"no\")"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Main news there? no",
+        "All facts true? yes",
+        "Numbers right? yes",
+        "Short? yes"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Check: a legal notice",
+   "text": "ఇప్పుడు మీరు ఊహించండి. ఒక legal notice కి సారాంశం కావాలి, ఒక్క మాట కూడా కల్పించకూడదు. Extractive వాడాలా, abstractive వాడాలా? కోడ్ ఒక ఉదాహరణ (made up) అద్దె notice మీద రెండు summaries ని పరీక్షిస్తుంది: s in notice ప్రతి summary వాక్యం notice లో అక్షరం అక్షరం ఉందో చూస్తుంది, all(...) అన్నీ ఉంటేనే True. ఏరుకున్నది True; సొంతంగా రాసినది False, \"about\" అనే మాట notice లో లేదు.",
+   "program": true,
+   "prompt": [
+    "notice = [\"Rent is 8000 rupees a month.\",",
+    "          \"Pay before the 5th of every month.\",",
+    "          \"Late payment costs 500 rupees.\"]",
+    "picked = [\"Rent is 8000 rupees a month.\", \"Late payment costs 500 rupees.\"]",
+    "written = [\"Rent is about 8000 rupees.\", \"Pay late and you pay 500 more.\"]",
+    "",
+    "print(\"picked, every sentence from the notice:\", all(s in notice for s in picked))",
+    "print(\"written, every sentence from the notice:\", all(s in notice for s in written))"
+   ],
+   "newLine": 6,
+   "answer": [
+    "picked, every sentence from the notice: True",
+    "written, every sentence from the notice: False"
+   ],
+   "guess": {
+    "question": "A legal notice must be summarised and not one word may be invented. Extractive or abstractive?",
+    "options": [
+     "Abstractive: it reads better",
+     "Extractive: every sentence is from the original",
+     "Either, they are the same"
+    ],
+    "answer": 1,
+    "explain": "Extractive picks real sentences from the notice, so nothing can be invented. An abstractive model writes new sentences and may add a word or a fact that is not there."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "notice = [\"Rent is 8000 rupees a month.\",",
+        "          \"Pay before the 5th of every month.\",",
+        "          \"Late payment costs 500 rupees.\"]",
+        "picked = [\"Rent is 8000 rupees a month.\", \"Late payment costs 500 rupees.\"]",
+        "written = [\"Rent is about 8000 rupees.\", \"Pay late and you pay 500 more.\"]",
+        "",
+        "print(\"picked, every sentence from the notice:\", all(s in notice for s in picked))",
+        "print(\"written, every sentence from the notice:\", all(s in notice for s in written))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "notice = [\"Rent is 8000 rupees a month.\",",
+        "          \"Pay before the 5th of every month.\",",
+        "          \"Late payment costs 500 rupees.\"]",
+        "picked = [\"Rent is 8000 rupees a month.\", \"Late payment costs 500 rupees.\"]",
+        "written = [\"Rent is about 8000 rupees.\", \"Pay late and you pay 500 more.\"]",
+        "",
+        "print(\"picked, every sentence from the notice:\", all(s in notice for s in picked))",
+        "print(\"written, every sentence from the notice:\", all(s in notice for s in written))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "picked, every sentence from the notice: True",
+        "written, every sentence from the notice: False"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: 50 pages at once",
+   "text": "ఒక common mistake: యాభై పేజీలు ఒకేసారి model కి ఇవ్వడం. ప్రతి model కి ఒక పొడవు హద్దు (length limit) ఉంటుంది. అది ముక్కల (tokens) లెక్కలో ఉంటుంది; tokens గురించి Deep learning course 12.1 Tokens లో ఉంది. హద్దు దాటిన భాగం error లేకుండా, చెప్పకుండా కత్తిరించబడుతుంది. ఉదాహరణకు హద్దు 500 పదాలు, report 1200 పదాలు అనుకుందాం: model మొదటి 500 మాత్రమే చూస్తుంది, చివరి 700 లోని ముఖ్య విషయం పోతుంది. పరిష్కారం: ముక్కలుగా చేసి, ప్రతి ముక్కకి summary, తర్వాత కలపండి. కోడ్ లో range(0, len(words), limit) 500 పదాల ముక్కలు చేస్తుంది: 500, 500, 200.",
+   "program": true,
+   "prompt": [
+    "words = [\"word\"] * 1200        # an example: a report of 1200 words",
+    "limit = 500                    # an example length limit",
+    "",
+    "seen = words[:limit]           # what the model really reads",
+    "print(\"model sees\", len(seen), \"of\", len(words), \"words; lost\", len(words) - len(seen))",
+    "parts = [words[i:i + limit] for i in range(0, len(words), limit)]",
+    "print(\"parts:\", [len(p) for p in parts])",
+    "print(\"summarise each part, then join the\", len(parts), \"summaries\")"
+   ],
+   "newLine": 5,
+   "answer": [
+    "model sees 500 of 1200 words; lost 700",
+    "parts: [500, 500, 200]",
+    "summarise each part, then join the 3 summaries"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "words = [\"word\"] * 1200        # an example: a report of 1200 words",
+        "limit = 500                    # an example length limit",
+        "",
+        "seen = words[:limit]           # what the model really reads",
+        "print(\"model sees\", len(seen), \"of\", len(words), \"words; lost\", len(words) - len(seen))",
+        "parts = [words[i:i + limit] for i in range(0, len(words), limit)]",
+        "print(\"parts:\", [len(p) for p in parts])",
+        "print(\"summarise each part, then join the\", len(parts), \"summaries\")"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "model sees 500 of 1200 words; lost 700",
+        "parts: [500, 500, 200]",
+        "summarise each part, then join the 3 summaries"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Extractive and abstractive",
+   "text": "ఈ lesson లో పేర్లు: extractive, abstractive. Extractive ఉన్న వాక్యాల్లోంచి ఏరుకుంటుంది: సురక్షితం, కానీ కొంచెం గరుకుగా చదువుతుంది. Abstractive కొత్త వాక్యాలు రాస్తుంది: చక్కగా ఉంటుంది, కానీ లేనిది కల్పించొచ్చు. పెద్ద GenAI models చాలా బాగా రాస్తాయి, అవి GenAI engineering course లో. కానీ అవి కూడా అప్పుడప్పుడు కల్పిస్తాయి, కాబట్టి నాలుగు ప్రశ్నలు అప్పుడూ కావాలి. గుర్తుంచుకోండి: చిన్నగా ఉంటే చాలదు. నిజం, అసలు విషయం, రెండూ ఉండాలి.",
+   "program": true,
+   "prompt": [
+    "kinds = [(\"Extractive\", \"picks real sentences\", \"safe\"),",
+    "         (\"Abstractive\", \"writes new sentences\", \"may invent\")]",
+    "",
+    "print(f\"{'Kind':13}{'How':22}Risk\")",
+    "for kind, how, risk in kinds:",
+    "    print(f\"{kind:13}{how:22}{risk}\")"
+   ],
+   "newLine": 4,
+   "answer": [
+    "Kind         How                   Risk",
+    "Extractive   picks real sentences  safe",
+    "Abstractive  writes new sentences  may invent"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "kinds = [(\"Extractive\", \"picks real sentences\", \"safe\"),",
+        "         (\"Abstractive\", \"writes new sentences\", \"may invent\")]",
+        "",
+        "print(f\"{'Kind':13}{'How':22}Risk\")",
+        "for kind, how, risk in kinds:",
+        "    print(f\"{kind:13}{how:22}{risk}\")"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Kind         How                   Risk",
+        "Extractive   picks real sentences  safe",
+        "Abstractive  writes new sentences  may invent"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A summary says the same news in far fewer words and invents nothing.",
+  "Extractive picks real sentences (safe); abstractive writes new ones (reads well, may invent).",
+  "In the video, TfidfVectorizer(stop_words=\"english\") scored the five lab sentences 2.41, 2.20, 1.96, 2.00 and 2.79; keeping the top 2 in story order kept sentences 1 and 5, as a person would.",
+  "T5 small wrote true sentences about 60 computers and the timings but left out the main news, that a new lab opened.",
+  "Check any summary with four questions: is the main news there, are all facts true, are the numbers right, is it short?",
+  "A model has a length limit and cuts the rest silently: summarise each part, then join."
+ ],
+ "recap": [
+  "Extractive: score every sentence, keep the best few in their original order.",
+  "Abstractive models write nicely but can drop or invent facts, so a person asks the four questions every time.",
+  "Long text goes in parts: summarise each part, then join."
+ ]
+}

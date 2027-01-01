@@ -1,0 +1,949 @@
+{
+ "lesson": "nl-9-2",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A manager with 200 resumes for one data analyst job: the tool puts the pile in order with a reason for each, and the manager still reads and decides."
+  },
+  "example": "In the video TF-IDF gave Meena 0.00 for the same work in other words, and Kiran, who repeated Python SQL Excel, came first; a repeat share above 0.4 flags him for a person to read.",
+  "name": "Resume and job matcher",
+  "definition": "A tool that scores resumes against a job post, shows which skills each has and misses, flags stuffed words, and hands the sorted pile to a person who decides.",
+  "usedIn": "Fresher hiring at Hyderabad and Vijayawada offices, college placement cells sorting applications, and students checking their own resume against a job before applying."
+ },
+ "questions": [
+  {
+   "id": "nl-9-2-q1",
+   "display": "9.2.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Repeat share: is one word stuffed in?",
+   "prompt": "The input is one line: a resume summary (it may have commas).\nWords: re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower()) (the course word rule). repeat share = 1 - (different words / all words). Print the repeat share with exactly 2 decimals, a space, and flag if it is above 0.4 (a person should read this resume: the same words were filled in again and again), else ok. Example: 0.50 flag.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "Python Python SQL SQL Excel Excel Power BI data analyst data analyst\n",
+     "out": "0.42 flag"
+    },
+    {
+     "in": "B.Com graduate. Built sales dashboards in Power BI and Excel. Knows SQL queries.\n",
+     "out": "0.00 ok"
+    },
+    {
+     "in": "excel excel excel excel sql\n",
+     "out": "0.60 flag"
+    },
+    {
+     "in": "data data analyst with python and sql\n",
+     "out": "0.14 ok"
+    },
+    {
+     "in": "python sql python sql python sql excel\n",
+     "out": "0.57 flag"
+    },
+    {
+     "in": "Worked with spreadsheets, wrote database queries, made visual reports for a shop. and charts\n",
+     "out": "0.00 ok"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "12 words, 7 different: 1 - 7 / 12 = 0.42, above 0.4, so a person reads it (flag)."
+    },
+    {
+     "test": 1,
+     "why": "14 words, 14 different: 1 - 14 / 14 = 0.00, not above 0.4, so ok."
+    },
+    {
+     "test": 2,
+     "why": "5 words, 2 different: 1 - 2 / 5 = 0.60, above 0.4, so a person reads it (flag)."
+    }
+   ],
+   "hints": {
+    "idea": "A resume that repeats the same few words scores high on word match without being better. The repeat share catches it.",
+    "approach": "len(set(w)) counts the different words; len(w) counts all of them.",
+    "outline": "w = words(input()); repeat = 1 - len(set(w)) / len(w); print it with 2 decimals and flag or ok."
+   },
+   "tutorial": {
+    "steps": [
+     "Cut the line into lowercase words with the course word rule.",
+     "Count all words and the different words (a set).",
+     "repeat = 1 - different / all.",
+     "Print it with 2 decimals and flag when it is above 0.4."
+    ],
+    "why": "This is try 3 of the video: Kiran wrote Python Python SQL SQL ... and came first on both TF-IDF and embeddings. 12 words with only 7 different gives 1 - 7 / 12 = 0.42, above 0.4, so his resume is flagged for a person to read, not thrown away. Time O(words)."
+   },
+   "solution": {
+    "python": "import re\n\ndef words(text):\n    return re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower())\n\nw = words(input())\nrepeat = 1 - len(set(w)) / len(w)\nprint(f\"{repeat:.2f}\", \"flag\" if repeat > 0.4 else \"ok\")\n"
+   },
+   "starter": {
+    "python": "import re\n\ndef words(text):\n    return re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower())\n\nw = words(input())\n# repeat share = 1 - different words / all words\nrepeat = 0\nprint(f\"{repeat:.2f}\", \"ok\")\n"
+   },
+   "mistake": {
+    "text": "Using text.split(), so \"BI,\" and \"BI\" count as two different words.",
+    "why": "Commas stay glued to words with split(). The course word rule drops the punctuation and lowercases, so the same word always looks the same."
+   }
+  },
+  {
+   "id": "nl-9-2-q2",
+   "display": "9.2.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Has and missing skills",
+   "prompt": "Line 1: the job's skills, separated by commas (like Python, SQL, Excel, Power BI). Line 2: a resume summary.\nA skill is in the resume when its words appear in the resume's words, next to each other and in the same order (words by the course word rule re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower()), so Power BI matches power bi). Print two lines, keeping the skills as the job wrote them and in the job's order:\nhas: <skills joined by \", \"> (or none)\nmissing: <skills joined by \", \"> (or none)",
+   "tests": [
+    {
+     "in": "Python, SQL, Excel, Power BI\nB.Com graduate. Built sales dashboards in Power BI and Excel. Knows SQL queries.\n",
+     "out": "has: SQL, Excel, Power BI\nmissing: Python"
+    },
+    {
+     "in": "Python, SQL, Excel, Power BI\nB.Tech ECE. Made a Python game. Likes cricket and travel.\n",
+     "out": "has: Python\nmissing: SQL, Excel, Power BI"
+    },
+    {
+     "in": "Python, SQL, Excel, Power BI\nWorked with spreadsheets, wrote database queries, made visual reports for a shop.\n",
+     "out": "has: none\nmissing: Python, SQL, Excel, Power BI"
+    },
+    {
+     "in": "Telugu, English, customer calls, tickets\nAnswered customer calls in Telugu and English, logged tickets\n",
+     "out": "has: Telugu, English, customer calls, tickets\nmissing: none"
+    },
+    {
+     "in": "HTML, CSS, JavaScript, React\nBuilt web pages with HTML, CSS and JavaScript\n",
+     "out": "has: HTML, CSS, JavaScript\nmissing: React"
+    },
+    {
+     "in": "Excel, GST, bookkeeping\nKept shop bills in Excel and filed GST returns for two shops\n",
+     "out": "has: Excel, GST\nmissing: bookkeeping"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each skill is looked for as whole words in the resume: has: SQL, Excel, Power BI; missing: Python. The reason is as useful as the score."
+    },
+    {
+     "test": 1,
+     "why": "Each skill is looked for as whole words in the resume: has: Python; missing: SQL, Excel, Power BI. The reason is as useful as the score."
+    },
+    {
+     "test": 2,
+     "why": "Each skill is looked for as whole words in the resume: has: none; missing: Python, SQL, Excel, Power BI. The reason is as useful as the score."
+    }
+   ],
+   "hints": {
+    "idea": "A score alone helps nobody. Has and missing tell the manager why, and tell the student what to learn.",
+    "approach": "Join the resume words with spaces and put a space at both ends; then \" power bi \" in it finds the two words together and never a piece of a longer word.",
+    "outline": "skills from line 1; resume = \" \" + \" \".join(words(line 2)) + \" \"; has = skills found; missing = the rest; print both."
+   },
+   "tutorial": {
+    "steps": [
+     "Split line 1 at commas and strip every skill.",
+     "Make the resume one string of its words with a space at both ends.",
+     "A skill is found when \" \" + its words + \" \" is inside that string.",
+     "Print has and missing, or none."
+    ],
+    "why": "This is try 4 of the video: Asha has SQL, Excel and Power BI and is missing Python. The spaces at both ends stop SQL from matching inside a longer word like mysql. Time O(skills x resume length)."
+   },
+   "solution": {
+    "python": "import re\n\ndef words(text):\n    return re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower())\n\nskills = [s.strip() for s in input().split(\",\")]\nresume = \" \" + \" \".join(words(input())) + \" \"\n\nhas = [s for s in skills if \" \" + \" \".join(words(s)) + \" \" in resume]\nmissing = [s for s in skills if s not in has]\nprint(\"has:\", \", \".join(has) if has else \"none\")\nprint(\"missing:\", \", \".join(missing) if missing else \"none\")\n"
+   },
+   "starter": {
+    "python": "import re\n\ndef words(text):\n    return re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower())\n\nskills = [s.strip() for s in input().split(\",\")]\nresume = \" \" + \" \".join(words(input())) + \" \"\n\n# a skill is there when its words are in the resume, next to each other\nprint(\"has: none\")\nprint(\"missing:\", \", \".join(skills))\n"
+   },
+   "mistake": {
+    "text": "Checking skill.lower() in text.lower() with no spaces, so \"sql\" is found inside \"mysql\" and \"bi\" inside \"big\".",
+    "why": "Compare whole words: pad the joined words with spaces so only complete words match."
+   }
+  },
+  {
+   "id": "nl-9-2-q3",
+   "display": "9.2.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Remove the private fields first",
+   "prompt": "resumes.csv has the columns resume_id, text and some private columns (name, age, gender; a file may have only some of them). There is no input.\nBefore any scoring, keep only resume_id and text for every row. For each row, in file order, print the resume_id and the number of words in its text (the course word rule re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower())). Last, print removed: and the names of the other columns of this file, sorted alphabetically and separated by spaces, like removed: age gender name.",
+   "files": {
+    "resumes.csv": "resume_id,name,age,gender,text\n1,Asha,22,female,B.Com graduate. Built sales dashboards in Power BI and Excel. Knows SQL queries.\n2,Ravi,21,male,B.Tech ECE. Made a Python game. Likes cricket and travel.\n3,Meena,23,female,\"Worked with spreadsheets, wrote database queries, made visual reports for a shop.\"\n4,Kiran,22,male,Python Python SQL SQL Excel Excel Power BI data analyst data analyst\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "1 14\n2 11\n3 12\n4 12\nremoved: age gender name",
+     "files": {
+      "resumes.csv": "resume_id,name,age,gender,text\n1,Asha,22,female,B.Com graduate. Built sales dashboards in Power BI and Excel. Knows SQL queries.\n2,Ravi,21,male,B.Tech ECE. Made a Python game. Likes cricket and travel.\n3,Meena,23,female,\"Worked with spreadsheets, wrote database queries, made visual reports for a shop.\"\n4,Kiran,22,male,Python Python SQL SQL Excel Excel Power BI data analyst data analyst\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 9\n2 8\n3 10\nremoved: age gender name",
+     "files": {
+      "resumes.csv": "resume_id,name,age,gender,text\n1,Priya,24,female,\"Answered customer calls in Telugu and English, logged tickets\"\n2,Arjun,21,male,\"Built web pages with HTML, CSS and JavaScript\"\n3,Sneha,22,female,\"Cleaned survey data in Python and SQL, made Excel charts\"\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 12\n2 9\n3 10\n4 9\n5 9\nremoved: age gender name",
+     "files": {
+      "resumes.csv": "resume_id,name,age,gender,text\n1,Anil,23,male,Kept shop bills in Excel and filed GST returns for two shops\n2,Sita,22,female,Wrote Telugu news posts and typed reports in English\n3,Priya,23,female,Trained small models in Python with NumPy and scikit-learn\n4,Kiran,24,male,Excel Excel Excel GST GST GST bookkeeping bookkeeping bookkeeping\n5,Ravi,22,male,\"Ran Linux servers, wrote Python scripts and SQL reports\"\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 14\n2 12\n3 10\nremoved: name",
+     "files": {
+      "resumes.csv": "resume_id,name,text\n1,Asha,B.Com graduate. Built sales dashboards in Power BI and Excel. Knows SQL queries.\n2,Meena,\"Worked with spreadsheets, wrote database queries, made visual reports for a shop.\"\n3,Sneha,\"Cleaned survey data in Python and SQL, made Excel charts\"\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 8\n2 9\nremoved: age gender",
+     "files": {
+      "resumes.csv": "resume_id,age,gender,text\n1,21,female,Made social media posts in English and Telugu\n2,23,male,Python Python Python NumPy NumPy NumPy models models models\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 12\n2 9\n3 11\n4 8\n5 10\n6 9\nremoved: age gender name",
+     "files": {
+      "resumes.csv": "resume_id,name,age,gender,text\n1,Kiran,22,male,Python Python SQL SQL Excel Excel Power BI data analyst data analyst\n2,Ravi,22,male,\"Ran Linux servers, wrote Python scripts and SQL reports\"\n3,Ravi,21,male,B.Tech ECE. Made a Python game. Likes cricket and travel.\n4,Arjun,21,male,\"Built web pages with HTML, CSS and JavaScript\"\n5,Priya,23,female,Trained small models in Python with NumPy and scikit-learn\n6,Sita,22,female,Wrote Telugu news posts and typed reports in English\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Only resume_id and text are kept; word counts 1 14, 2 11, 3 12, 4 12. The other columns never reach the scorer: removed: age gender name."
+    },
+    {
+     "test": 1,
+     "why": "Only resume_id and text are kept; word counts 1 9, 2 8, 3 10. The other columns never reach the scorer: removed: age gender name."
+    },
+    {
+     "test": 2,
+     "why": "Only resume_id and text are kept; word counts 1 12, 2 9, 3 10, 4 9, 5 9. The other columns never reach the scorer: removed: age gender name."
+    }
+   ],
+   "hints": {
+    "idea": "The most important step of the project comes first: the scorer must never see name, photo, age, gender, village, religion or caste.",
+    "approach": "csv.DictReader gives reader.fieldnames, the column names; everything except resume_id and text is removed.",
+    "outline": "reader = csv.DictReader(...); removed = sorted(other columns); for each row keep the two fields and print the id and the word count; print removed."
+   },
+   "tutorial": {
+    "steps": [
+     "Open resumes.csv with csv.DictReader.",
+     "removed = the columns that are not resume_id or text, sorted.",
+     "For each row build a small dict with only resume_id and text.",
+     "Print the id and the number of words in the text.",
+     "Print removed: and the removed column names."
+    ],
+    "why": "If a name or a gender reaches the model, the score can change with it, and nobody notices. Dropping them before anything else is the fairness step of the video. Time O(rows x words)."
+   },
+   "solution": {
+    "python": "import csv\nimport re\n\ndef words(text):\n    return re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower())\n\nreader = csv.DictReader(open(\"resumes.csv\", encoding=\"utf-8\"))\nremoved = sorted(c for c in reader.fieldnames if c not in (\"resume_id\", \"text\"))\nfor row in reader:\n    seen = {\"resume_id\": row[\"resume_id\"], \"text\": row[\"text\"]}   # all the model may see\n    print(seen[\"resume_id\"], len(words(seen[\"text\"])))\nprint(\"removed:\", \" \".join(removed))\n"
+   },
+   "starter": {
+    "python": "import csv\nimport re\n\ndef words(text):\n    return re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower())\n\nreader = csv.DictReader(open(\"resumes.csv\", encoding=\"utf-8\"))\nfor row in reader:\n    # keep only resume_id and text before anything else\n    print(row[\"resume_id\"], 0)\nprint(\"removed:\")\n"
+   },
+   "mistake": {
+    "text": "Scoring first and hiding the name only in the printed list.",
+    "why": "Then the score may already depend on the name or gender. Remove the fields before any score is made."
+   }
+  },
+  {
+   "id": "nl-9-2-q4",
+   "display": "9.2.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Shared words with the job",
+   "prompt": "Line 1: a job post. Line 2: a resume summary.\nTurn each into a set of words (the course word rule re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower())). Print shared <k> jaccard <j>: k is the number of words in both sets and j = k / (number of words in either set), with exactly 2 decimals, like shared 5 jaccard 0.23.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "Data analyst fresher. Skills: Python, SQL, Excel, Power BI. Clean data and build dashboards.\nB.Com graduate. Built sales dashboards in Power BI and Excel. Knows SQL queries.\n",
+     "out": "shared 6 jaccard 0.29"
+    },
+    {
+     "in": "Data analyst fresher. Skills: Python, SQL, Excel, Power BI. Clean data and build dashboards.\nWorked with spreadsheets, wrote database queries, made visual reports for a shop.\n",
+     "out": "shared 0 jaccard 0.00"
+    },
+    {
+     "in": "Data analyst fresher. Skills: Python, SQL, Excel, Power BI. Clean data and build dashboards.\nPython Python SQL SQL Excel Excel Power BI data analyst data analyst\n",
+     "out": "shared 7 jaccard 0.54"
+    },
+    {
+     "in": "Support executive. Speak Telugu and English, answer customer calls and emails, log tickets.\nAnswered customer calls in Telugu and English, logged tickets\n",
+     "out": "shared 6 jaccard 0.40"
+    },
+    {
+     "in": "Junior web developer. Skills: HTML, CSS, JavaScript. Build and fix web pages.\nBuilt web pages with HTML, CSS and JavaScript\n",
+     "out": "shared 6 jaccard 0.46"
+    },
+    {
+     "in": "Accounts assistant. Skills: Excel, GST, bookkeeping. Keep shop bills and monthly accounts.\nKept shop bills in Excel and filed GST returns for two shops\n",
+     "out": "shared 5 jaccard 0.28"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Shared words: and, bi, dashboards, excel, power, sql (6); all different words of both: 21; 6 / 21 = 0.29."
+    },
+    {
+     "test": 1,
+     "why": "Shared words: none (0); all different words of both: 25; 0 / 25 = 0.00."
+    },
+    {
+     "test": 2,
+     "why": "Shared words: analyst, bi, data, excel, power, python, sql (7); all different words of both: 13; 7 / 13 = 0.54."
+    }
+   ],
+   "hints": {
+    "idea": "Jaccard (2.4) shows why Meena gets 0: she did the same work in different words, so the sets hardly meet.",
+    "approach": "Sets give & (in both) and | (in either) at once.",
+    "outline": "job = set(words(line 1)); resume = set(words(line 2)); shared = job & resume; j = len(shared) / len(job | resume); print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read both lines and make word sets.",
+     "shared = job & resume.",
+     "j = len(shared) / len(job | resume).",
+     "Print shared, k, jaccard and j with 2 decimals."
+    ],
+    "why": "Word match only sees the same letters. spreadsheets and Excel share nothing, so Meena looks empty to it. That is a weak tool, not a weak candidate. Time O(words)."
+   },
+   "solution": {
+    "python": "import re\n\ndef words(text):\n    return re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower())\n\njob = set(words(input()))\nresume = set(words(input()))\n\nshared = job & resume\nj = len(shared) / len(job | resume)\nprint(\"shared\", len(shared), \"jaccard\", f\"{j:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import re\n\ndef words(text):\n    return re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower())\n\njob = set(words(input()))\nresume = set(words(input()))\n\n# shared words and Jaccard = shared / all different words of both\nprint(\"shared\", 0, \"jaccard\", f\"{0:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Dividing by the number of job words only.",
+    "why": "Jaccard divides by all the different words of both texts (the union), so a long resume and a short one are treated the same way."
+   }
+  },
+  {
+   "id": "nl-9-2-q5",
+   "display": "9.2.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Write the word they use",
+   "prompt": "Line 1: the job's skills, separated by commas. Line 2: k. Then k lines, each your phrase=the job's word (like spreadsheets=excel): you really did this work and the job calls it by another name. The last line is your resume summary.\nMake the resume words (course word rule re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower())) into one string with a space at both ends. In the given order, replace each phrase's words (as whole words) with the job word's words. Then find the skills as in 9.2.2 and print the same two lines: has: ... and missing: ... (skills as the job wrote them, in its order, or none).",
+   "tests": [
+    {
+     "in": "Python, SQL, Excel, Power BI\n2\nspreadsheets=excel\ndatabase queries=sql\nWorked with spreadsheets, wrote database queries, made visual reports for a shop.\n",
+     "out": "has: SQL, Excel\nmissing: Python, Power BI"
+    },
+    {
+     "in": "Python, SQL, Excel, Power BI\n2\nspreadsheets=excel\ndatabase queries=sql\nB.Com graduate. Built sales dashboards in Power BI and Excel. Knows SQL queries.\n",
+     "out": "has: SQL, Excel, Power BI\nmissing: Python"
+    },
+    {
+     "in": "Excel, GST, bookkeeping\n2\nkept shop bills=bookkeeping\ntax returns=gst\nKept shop bills in spreadsheets and filed tax returns\n",
+     "out": "has: GST, bookkeeping\nmissing: Excel"
+    },
+    {
+     "in": "Telugu, English, typing\n1\ntyped=typing\nWrote Telugu news posts and typed reports\n",
+     "out": "has: Telugu, typing\nmissing: English"
+    },
+    {
+     "in": "Python, SQL, Excel, Power BI\n3\ncharts=power bi\nspreadsheets=excel\nscripts=python\nWrote scripts and made charts from spreadsheets\n",
+     "out": "has: Python, Excel, Power BI\nmissing: SQL"
+    },
+    {
+     "in": "HTML, CSS, JavaScript\n2\nweb pages=html\nstyles=css\nMade web pages and their styles\n",
+     "out": "has: HTML, CSS\nmissing: JavaScript"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Swaps spreadsheets=excel, database queries=sql turn your words into the job's words, then: has: SQL, Excel; missing: Python, Power BI."
+    },
+    {
+     "test": 1,
+     "why": "Swaps spreadsheets=excel, database queries=sql turn your words into the job's words, then: has: SQL, Excel, Power BI; missing: Python."
+    },
+    {
+     "test": 2,
+     "why": "Swaps kept shop bills=bookkeeping, tax returns=gst turn your words into the job's words, then: has: GST, bookkeeping; missing: Excel."
+    }
+   ],
+   "hints": {
+    "idea": "Use the tool for yourself: if you did the work, write it with the word the job uses. Only if it is true.",
+    "approach": "Replace \" my words \" with \" their words \" in the padded string, so only whole words change.",
+    "outline": "skills; swaps = [line.split(\"=\")]; resume = padded words; for each swap: resume = resume.replace(...); then has and missing."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the skills, k and the k swaps (split at =).",
+     "Make the padded resume string from its words.",
+     "For each swap replace the padded phrase words with the padded job words.",
+     "Find has and missing as in 9.2.2 and print the two lines."
+    ],
+    "why": "Meena made spreadsheets and wrote database queries: the same work the job calls Excel and SQL. With the job's words a word-match tool finds her two skills. Changing words is fine; adding skills you do not have is not. Time O(swaps x resume length)."
+   },
+   "solution": {
+    "python": "import re\n\ndef words(text):\n    return re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower())\n\nskills = [s.strip() for s in input().split(\",\")]\nk = int(input())\nswaps = [input().split(\"=\") for _ in range(k)]\nresume = \" \" + \" \".join(words(input())) + \" \"\n\nfor mine, theirs in swaps:\n    resume = resume.replace(\" \" + \" \".join(words(mine)) + \" \", \" \" + \" \".join(words(theirs)) + \" \")\n\nhas = [s for s in skills if \" \" + \" \".join(words(s)) + \" \" in resume]\nmissing = [s for s in skills if s not in has]\nprint(\"has:\", \", \".join(has) if has else \"none\")\nprint(\"missing:\", \", \".join(missing) if missing else \"none\")\n"
+   },
+   "starter": {
+    "python": "import re\n\ndef words(text):\n    return re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower())\n\nskills = [s.strip() for s in input().split(\",\")]\nk = int(input())\nswaps = [input().split(\"=\") for _ in range(k)]\nresume = \" \" + \" \".join(words(input())) + \" \"\n\n# 1. replace each of your words with the job's word\n# 2. then find has and missing as in 9.2.2\nprint(\"has: none\")\nprint(\"missing:\", \", \".join(skills))\n"
+   },
+   "mistake": {
+    "text": "Adding the missing skill words to the resume so the score goes up.",
+    "why": "Only swap words for work you really did. The tool sorts the pile, but a person reads the resume and asks about every skill in the interview."
+   }
+  },
+  {
+   "id": "nl-9-2-q6",
+   "display": "9.2.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Skill coverage, repeats ignored",
+   "prompt": "Line 1: the job's skills, separated by commas. Line 2: n. Then n resume summaries, one per line, numbered from 1.\nFor each resume count how many of the job's skills it has (a skill is there when its words appear next to each other in the resume's words, course word rule re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower()); a skill written 3 times still counts once). Print one line per resume, most skills first and, if equal, the smaller number first: <number> <found>/<total>, like 1 3/4.",
+   "tests": [
+    {
+     "in": "Python, SQL, Excel, Power BI\n4\nB.Com graduate. Built sales dashboards in Power BI and Excel. Knows SQL queries.\nB.Tech ECE. Made a Python game. Likes cricket and travel.\nWorked with spreadsheets, wrote database queries, made visual reports for a shop.\nPython Python SQL SQL Excel Excel Power BI data analyst data analyst\n",
+     "out": "4 4/4\n1 3/4\n2 1/4\n3 0/4"
+    },
+    {
+     "in": "Python, SQL, Excel, Power BI\n3\nCleaned survey data in Python and SQL, made Excel charts\nRan Linux servers, wrote Python scripts and SQL reports\nWorked with spreadsheets, wrote database queries, made visual reports for a shop.\n",
+     "out": "1 3/4\n2 2/4\n3 0/4"
+    },
+    {
+     "in": "Excel, GST, bookkeeping\n4\nKept shop bills in Excel and filed GST returns for two shops\nExcel Excel Excel GST GST GST bookkeeping bookkeeping bookkeeping\nB.Com graduate. Built sales dashboards in Power BI and Excel. Knows SQL queries.\nWorked with spreadsheets, wrote database queries, made visual reports for a shop.\n",
+     "out": "2 3/3\n1 2/3\n3 1/3\n4 0/3"
+    },
+    {
+     "in": "Python, NumPy, scikit-learn\n5\nTrained small models in Python with NumPy and scikit-learn\nPython Python Python NumPy NumPy NumPy models models models\nB.Tech ECE. Made a Python game. Likes cricket and travel.\nCleaned survey data in Python and SQL, made Excel charts\nPython Python SQL SQL Excel Excel Power BI data analyst data analyst\n",
+     "out": "1 3/3\n2 2/3\n3 1/3\n4 1/3\n5 1/3"
+    },
+    {
+     "in": "Telugu, English, typing\n3\nWrote Telugu news posts and typed reports in English\nAnswered customer calls in Telugu and English, logged tickets\nMade social media posts in English and Telugu\n",
+     "out": "1 2/3\n2 2/3\n3 2/3"
+    },
+    {
+     "in": "Python, SQL, Linux\n4\nB.Tech ECE. Made a Python game. Likes cricket and travel.\nRan Linux servers, wrote Python scripts and SQL reports\nCleaned survey data in Python and SQL, made Excel charts\nBuilt web pages with HTML, CSS and JavaScript\n",
+     "out": "2 3/3\n3 2/3\n1 1/3\n4 0/3"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each job skill counts once however often it is repeated; most skills first, then by number: 4 4/4; 1 3/4; 2 1/4; 3 0/4."
+    },
+    {
+     "test": 1,
+     "why": "Each job skill counts once however often it is repeated; most skills first, then by number: 1 3/4; 2 2/4; 3 0/4."
+    },
+    {
+     "test": 2,
+     "why": "Each job skill counts once however often it is repeated; most skills first, then by number: 2 3/3; 1 2/3; 3 1/3; 4 0/3."
+    }
+   ],
+   "hints": {
+    "idea": "Counting each skill once means writing Python five times earns nothing extra.",
+    "approach": "sum(1 for s in skills if ...) counts skills, not appearances. Sort with the key (-found, number).",
+    "outline": "for each resume: found = skills present; keep (k, found); sort by (-found, k); print k and found/total."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the skills and n.",
+     "For each resume make the padded word string and count the skills in it.",
+     "Keep (number, found) pairs.",
+     "Sort by most found, then by number, and print number found/total."
+    ],
+    "why": "TF-IDF and embeddings both put Kiran first in the video because he repeated the skills. A count that takes each skill once cannot be pushed up by stuffing. It is also easy to explain to the person who reads the pile. Time O(n x skills x length)."
+   },
+   "solution": {
+    "python": "import re\n\ndef words(text):\n    return re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower())\n\nskills = [s.strip() for s in input().split(\",\")]\nn = int(input())\nfound = []\nfor k in range(1, n + 1):\n    resume = \" \" + \" \".join(words(input())) + \" \"\n    found.append((k, sum(1 for s in skills if \" \" + \" \".join(words(s)) + \" \" in resume)))\n\nfor k, f in sorted(found, key=lambda x: (-x[1], x[0])):\n    print(k, f\"{f}/{len(skills)}\")\n"
+   },
+   "starter": {
+    "python": "import re\n\ndef words(text):\n    return re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower())\n\nskills = [s.strip() for s in input().split(\",\")]\nn = int(input())\nfor k in range(1, n + 1):\n    resume = input()\n    # count the job skills in this resume (each skill once), then sort\n    print(k, f\"0/{len(skills)}\")\n"
+   },
+   "mistake": {
+    "text": "Counting every time a skill appears, so a resume with Python Python Python gets 3 for one skill.",
+    "why": "Each skill is asked once: is it there or not? Repeats must not buy a higher place."
+   }
+  },
+  {
+   "id": "nl-9-2-q7",
+   "display": "9.2.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Try 1 by hand: TF-IDF match with the job",
+   "prompt": "Line 1: a job post. Line 2: n. Then n resume summaries, numbered from 1.\nWords: course word rule re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower()). Build TF-IDF the scikit-learn way (2.2) on the N = n + 1 texts (the job and the resumes): df = texts with the word, idf = math.log((1 + N) / (1 + df)) + 1; a text's row has count x idf for each of its words, then divided by the row's length (square root of the sum of squares). The match score of a resume is the sum of products of its row and the job's row (cosine). Print <number> <score> for every resume in input order, score with exactly 2 decimals.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "Data analyst fresher. Skills: Python, SQL, Excel, Power BI. Clean data and build dashboards.\n4\nB.Com graduate. Built sales dashboards in Power BI and Excel. Knows SQL queries.\nB.Tech ECE. Made a Python game. Likes cricket and travel.\nWorked with spreadsheets, wrote database queries, made visual reports for a shop.\nPython Python SQL SQL Excel Excel Power BI data analyst data analyst\n",
+     "out": "1 0.28\n2 0.09\n3 0.00\n4 0.68"
+    },
+    {
+     "in": "Data analyst fresher. Skills: Python, SQL, Excel, Power BI. Clean data and build dashboards.\n3\nCleaned survey data in Python and SQL, made Excel charts\nRan Linux servers, wrote Python scripts and SQL reports\nKept shop bills in Excel and filed GST returns for two shops\n",
+     "out": "1 0.30\n2 0.12\n3 0.06"
+    },
+    {
+     "in": "Accounts assistant. Skills: Excel, GST, bookkeeping. Keep shop bills and monthly accounts.\n3\nKept shop bills in Excel and filed GST returns for two shops\nExcel Excel Excel GST GST GST bookkeeping bookkeeping bookkeeping\nWorked with spreadsheets, wrote database queries, made visual reports for a shop.\n",
+     "out": "1 0.25\n2 0.36\n3 0.04"
+    },
+    {
+     "in": "Machine learning intern. Skills: Python, NumPy, scikit-learn. Train and test small models.\n4\nTrained small models in Python with NumPy and scikit-learn\nPython Python Python NumPy NumPy NumPy models models models\nB.Tech ECE. Made a Python game. Likes cricket and travel.\nCleaned survey data in Python and SQL, made Excel charts\n",
+     "out": "1 0.45\n2 0.35\n3 0.06\n4 0.06"
+    },
+    {
+     "in": "Telugu content writer. Skills: Telugu, English, typing. Write short news posts.\n3\nWrote Telugu news posts and typed reports in English\nAnswered customer calls in Telugu and English, logged tickets\nMade social media posts in English and Telugu\n",
+     "out": "1 0.27\n2 0.11\n3 0.19"
+    },
+    {
+     "in": "Junior web developer. Skills: HTML, CSS, JavaScript. Build and fix web pages.\n5\nBuilt web pages with HTML, CSS and JavaScript\nB.Com graduate. Built sales dashboards in Power BI and Excel. Knows SQL queries.\nB.Tech ECE. Made a Python game. Likes cricket and travel.\nMade social media posts in English and Telugu\nWrote Telugu news posts and typed reports in English\n",
+     "out": "1 0.57\n2 0.02\n3 0.02\n4 0.03\n5 0.02"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Fit on the job and all resumes (N texts), rows of length 1, then the sum of products with the job row: 1 0.28; 2 0.09; 3 0.00; 4 0.68."
+    },
+    {
+     "test": 1,
+     "why": "Fit on the job and all resumes (N texts), rows of length 1, then the sum of products with the job row: 1 0.30; 2 0.12; 3 0.06."
+    },
+    {
+     "test": 2,
+     "why": "Fit on the job and all resumes (N texts), rows of length 1, then the sum of products with the job row: 1 0.25; 2 0.36; 3 0.04."
+    }
+   ],
+   "hints": {
+    "idea": "This is try 1 of the video, written out: word match between the job and each resume.",
+    "approach": "Store rows as dicts word: value, so each text keeps only its own words. The dot product only needs the job's words.",
+    "outline": "docs; df; idf; row(d) gives a length-1 dict; score = sum(x * rows[k].get(w, 0) for the job's words); print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the job, n and the resumes; cut every text into words.",
+     "Work out df and the smooth idf over all N texts.",
+     "row(d): add idf once per appearance, then divide by the length.",
+     "Score each resume with the job: the sum of products over the job's words.",
+     "Print the number and the score with 2 decimals."
+    ],
+    "why": "Same words give a high score and different words give 0, whatever they mean. In the video Meena scored 0.00 and the stuffed resume of Kiran came first. That is why the next tries add meaning, a repeat check and a reason. Time O(total words)."
+   },
+   "solution": {
+    "python": "import math\nimport re\n\ndef words(text):\n    return re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower())\n\njob = input()\nn = int(input())\nresumes = [input() for _ in range(n)]\ndocs = [words(t) for t in [job] + resumes]\nN = len(docs)\n\ndf = {}\nfor d in docs:\n    for w in set(d):\n        df[w] = df.get(w, 0) + 1\nidf = {w: math.log((1 + N) / (1 + k)) + 1 for w, k in df.items()}\n\ndef row(d):\n    v = {}\n    for w in d:\n        v[w] = v.get(w, 0) + idf[w]\n    length = math.sqrt(sum(x * x for x in v.values()))\n    return {w: x / length for w, x in v.items()}\n\nrows = [row(d) for d in docs]\nfor k in range(1, N):\n    score = sum(x * rows[k].get(w, 0) for w, x in rows[0].items())\n    print(k, f\"{score:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import math\nimport re\n\ndef words(text):\n    return re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower())\n\njob = input()\nn = int(input())\nresumes = [input() for _ in range(n)]\n\n# 1. df and idf = log((1 + N) / (1 + df)) + 1 over the job and the resumes\n# 2. each text a row of count x idf, divided by its length\n# 3. score = sum of products of the job row and a resume row\nfor k in range(1, n + 1):\n    print(k, f\"{0:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Fitting the idf on the resumes only and leaving the job out.",
+    "why": "The job is one of the texts being compared; scikit-learn fit on all of them in the video. Leave it out and the numbers change."
+   }
+  },
+  {
+   "id": "nl-9-2-q8",
+   "display": "9.2.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Flag the stuffed resumes in the pile",
+   "prompt": "resumes.csv has the columns resume_id, text and private columns (name, age, gender) that you must not use. There is no input.\nFor each row in file order, using only its text: words by the course word rule re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower()), repeat share = 1 - (different words / all words). Print <resume_id> <repeat share with 2 decimals> and flag if it is above 0.4, else ok. Last, print a person reads <k> flagged, with k the number of flagged resumes. A flag never removes a resume: it only asks a person to read it.",
+   "tolerance": 0.01,
+   "files": {
+    "resumes.csv": "resume_id,name,age,gender,text\n1,Asha,22,female,B.Com graduate. Built sales dashboards in Power BI and Excel. Knows SQL queries.\n2,Ravi,21,male,B.Tech ECE. Made a Python game. Likes cricket and travel.\n3,Meena,23,female,\"Worked with spreadsheets, wrote database queries, made visual reports for a shop.\"\n4,Kiran,22,male,Python Python SQL SQL Excel Excel Power BI data analyst data analyst\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "1 0.00 ok\n2 0.00 ok\n3 0.00 ok\n4 0.42 flag\na person reads 1 flagged",
+     "files": {
+      "resumes.csv": "resume_id,name,age,gender,text\n1,Asha,22,female,B.Com graduate. Built sales dashboards in Power BI and Excel. Knows SQL queries.\n2,Ravi,21,male,B.Tech ECE. Made a Python game. Likes cricket and travel.\n3,Meena,23,female,\"Worked with spreadsheets, wrote database queries, made visual reports for a shop.\"\n4,Kiran,22,male,Python Python SQL SQL Excel Excel Power BI data analyst data analyst\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 0.67 flag\n2 0.00 ok\n3 0.00 ok\na person reads 1 flagged",
+     "files": {
+      "resumes.csv": "resume_id,name,age,gender,text\n1,Kiran,24,male,Excel Excel Excel GST GST GST bookkeeping bookkeeping bookkeeping\n2,Anil,23,male,Kept shop bills in Excel and filed GST returns for two shops\n3,Sita,22,female,Wrote Telugu news posts and typed reports in English\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 0.67 flag\n2 0.00 ok\n3 0.00 ok\n4 0.42 flag\n5 0.00 ok\na person reads 2 flagged",
+     "files": {
+      "resumes.csv": "resume_id,name,age,gender,text\n1,Arjun,23,male,Python Python Python NumPy NumPy NumPy models models models\n2,Priya,23,female,Trained small models in Python with NumPy and scikit-learn\n3,Priya,24,female,\"Answered customer calls in Telugu and English, logged tickets\"\n4,Kiran,22,male,Python Python SQL SQL Excel Excel Power BI data analyst data analyst\n5,Arjun,21,male,\"Built web pages with HTML, CSS and JavaScript\"\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 0.00 ok\n2 0.00 ok\n3 0.00 ok\n4 0.00 ok\na person reads 0 flagged",
+     "files": {
+      "resumes.csv": "resume_id,name,age,gender,text\n1,Priya,24,female,\"Answered customer calls in Telugu and English, logged tickets\"\n2,Arjun,21,male,\"Built web pages with HTML, CSS and JavaScript\"\n3,Sneha,22,female,\"Cleaned survey data in Python and SQL, made Excel charts\"\n4,Ravi,22,male,\"Ran Linux servers, wrote Python scripts and SQL reports\"\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 0.42 flag\n2 0.67 flag\n3 0.67 flag\na person reads 3 flagged",
+     "files": {
+      "resumes.csv": "resume_id,name,text\n1,Kiran,Python Python SQL SQL Excel Excel Power BI data analyst data analyst\n2,Kiran,Excel Excel Excel GST GST GST bookkeeping bookkeeping bookkeeping\n3,Arjun,Python Python Python NumPy NumPy NumPy models models models\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 0.00 ok\n2 0.00 ok\n3 0.67 flag\na person reads 1 flagged",
+     "files": {
+      "resumes.csv": "resume_id,name,age,gender,text\n1,Meena,21,female,Made social media posts in English and Telugu\n2,Asha,22,female,B.Com graduate. Built sales dashboards in Power BI and Excel. Knows SQL queries.\n3,Kiran,24,male,Excel Excel Excel GST GST GST bookkeeping bookkeeping bookkeeping\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Repeat share = 1 - different / all words of the text only: 1 0.00 ok; 2 0.00 ok; 3 0.00 ok; 4 0.42 flag; a person reads 1 flagged. Flagged resumes stay in the pile."
+    },
+    {
+     "test": 1,
+     "why": "Repeat share = 1 - different / all words of the text only: 1 0.67 flag; 2 0.00 ok; 3 0.00 ok; a person reads 1 flagged. Flagged resumes stay in the pile."
+    },
+    {
+     "test": 2,
+     "why": "Repeat share = 1 - different / all words of the text only: 1 0.67 flag; 2 0.00 ok; 3 0.00 ok; 4 0.42 flag; 5 0.00 ok; a person reads 2 flagged. Flagged resumes stay in the pile."
+    }
+   ],
+   "hints": {
+    "idea": "Try 3 of the video on a whole pile: the flag goes to a person, not to the bin.",
+    "approach": "True adds as 1, so flagged += flag counts the flags.",
+    "outline": "for each row: w = words(text); repeat; flag = repeat > 0.4; print; count; print the last line."
+   },
+   "tutorial": {
+    "steps": [
+     "Open resumes.csv with csv.DictReader.",
+     "For each row cut only the text into words.",
+     "repeat = 1 - len(set(w)) / len(w); flag when above 0.4.",
+     "Print the id, the share and flag or ok; count the flags.",
+     "Print how many a person reads."
+    ],
+    "why": "Word match and embeddings both rewarded the stuffed resume in the video. The repeat share is a cheap check that catches it, and sending it to a person keeps the rule of the project: the tool never says no to anyone. Time O(rows x words)."
+   },
+   "solution": {
+    "python": "import csv\nimport re\n\ndef words(text):\n    return re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower())\n\nflagged = 0\nfor row in csv.DictReader(open(\"resumes.csv\", encoding=\"utf-8\")):\n    w = words(row[\"text\"])                 # only the text is used, never name, age or gender\n    repeat = 1 - len(set(w)) / len(w)\n    flag = repeat > 0.4\n    flagged += flag\n    print(row[\"resume_id\"], f\"{repeat:.2f}\", \"flag\" if flag else \"ok\")\nprint(f\"a person reads {flagged} flagged\")\n"
+   },
+   "starter": {
+    "python": "import csv\nimport re\n\ndef words(text):\n    return re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower())\n\nfor row in csv.DictReader(open(\"resumes.csv\", encoding=\"utf-8\")):\n    # repeat share of the text; flag it above 0.4\n    print(row[\"resume_id\"], f\"{0:.2f}\", \"ok\")\nprint(\"a person reads 0 flagged\")\n"
+   },
+   "mistake": {
+    "text": "Deleting the flagged resumes from the pile.",
+    "why": "The tool only sorts. A repeated word may be a mistake by a nervous fresher; a person reads it and decides."
+   }
+  },
+  {
+   "id": "nl-9-2-q9",
+   "display": "9.2.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "A reason for every resume",
+   "prompt": "jobs.csv has job_id, title and text; resumes.csv has resume_id, text and private columns you must not use. The input is one job_id.\nThe job's skills are in its text after Skills: up to the next full stop, separated by commas (re.search(r\"Skills:\\s*(.*?)\\.\", text)). If the job has no Skills: part, print only no skills listed: a person reads every resume. Otherwise, for each resume (its text only; course word rule re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower()); a skill is there when its words appear next to each other), find the skills it has and the ones it is missing (as the job wrote them, in the job's order). Print one line per resume, most skills first, then the smaller resume_id: <resume_id> has <k>/<m> missing: <missing joined by \", \", or none>.",
+   "files": {
+    "jobs.csv": "job_id,title,text\n1,Data analyst fresher,\"Data analyst fresher. Skills: Python, SQL, Excel, Power BI. Clean data and build dashboards.\"\n2,Support executive,\"Support executive. Speak Telugu and English, answer customer calls and emails, log tickets.\"\n3,Junior web developer,\"Junior web developer. Skills: HTML, CSS, JavaScript. Build and fix web pages.\"\n",
+    "resumes.csv": "resume_id,name,age,gender,text\n1,Asha,22,female,B.Com graduate. Built sales dashboards in Power BI and Excel. Knows SQL queries.\n2,Ravi,21,male,B.Tech ECE. Made a Python game. Likes cricket and travel.\n3,Meena,23,female,\"Worked with spreadsheets, wrote database queries, made visual reports for a shop.\"\n4,Kiran,22,male,Python Python SQL SQL Excel Excel Power BI data analyst data analyst\n"
+   },
+   "tests": [
+    {
+     "in": "1\n",
+     "out": "4 has 4/4 missing: none\n1 has 3/4 missing: Python\n2 has 1/4 missing: SQL, Excel, Power BI\n3 has 0/4 missing: Python, SQL, Excel, Power BI",
+     "files": {
+      "jobs.csv": "job_id,title,text\n1,Data analyst fresher,\"Data analyst fresher. Skills: Python, SQL, Excel, Power BI. Clean data and build dashboards.\"\n2,Support executive,\"Support executive. Speak Telugu and English, answer customer calls and emails, log tickets.\"\n3,Junior web developer,\"Junior web developer. Skills: HTML, CSS, JavaScript. Build and fix web pages.\"\n",
+      "resumes.csv": "resume_id,name,age,gender,text\n1,Asha,22,female,B.Com graduate. Built sales dashboards in Power BI and Excel. Knows SQL queries.\n2,Ravi,21,male,B.Tech ECE. Made a Python game. Likes cricket and travel.\n3,Meena,23,female,\"Worked with spreadsheets, wrote database queries, made visual reports for a shop.\"\n4,Kiran,22,male,Python Python SQL SQL Excel Excel Power BI data analyst data analyst\n"
+     }
+    },
+    {
+     "in": "3\n",
+     "out": "1 has 3/3 missing: none\n2 has 0/3 missing: HTML, CSS, JavaScript\n3 has 0/3 missing: HTML, CSS, JavaScript\n4 has 0/3 missing: HTML, CSS, JavaScript",
+     "files": {
+      "jobs.csv": "job_id,title,text\n1,Data analyst fresher,\"Data analyst fresher. Skills: Python, SQL, Excel, Power BI. Clean data and build dashboards.\"\n2,Support executive,\"Support executive. Speak Telugu and English, answer customer calls and emails, log tickets.\"\n3,Junior web developer,\"Junior web developer. Skills: HTML, CSS, JavaScript. Build and fix web pages.\"\n",
+      "resumes.csv": "resume_id,name,age,gender,text\n1,Arjun,21,male,\"Built web pages with HTML, CSS and JavaScript\"\n2,Asha,22,female,B.Com graduate. Built sales dashboards in Power BI and Excel. Knows SQL queries.\n3,Meena,21,female,Made social media posts in English and Telugu\n4,Ravi,21,male,B.Tech ECE. Made a Python game. Likes cricket and travel.\n"
+     }
+    },
+    {
+     "in": "2\n",
+     "out": "no skills listed: a person reads every resume",
+     "files": {
+      "jobs.csv": "job_id,title,text\n1,Data analyst fresher,\"Data analyst fresher. Skills: Python, SQL, Excel, Power BI. Clean data and build dashboards.\"\n2,Support executive,\"Support executive. Speak Telugu and English, answer customer calls and emails, log tickets.\"\n3,Junior web developer,\"Junior web developer. Skills: HTML, CSS, JavaScript. Build and fix web pages.\"\n",
+      "resumes.csv": "resume_id,name,age,gender,text\n1,Priya,24,female,\"Answered customer calls in Telugu and English, logged tickets\"\n2,Sita,22,female,Wrote Telugu news posts and typed reports in English\n3,Meena,21,female,Made social media posts in English and Telugu\n"
+     }
+    },
+    {
+     "in": "2\n",
+     "out": "2 has 3/3 missing: none\n1 has 2/3 missing: bookkeeping\n4 has 1/3 missing: GST, bookkeeping\n5 has 1/3 missing: GST, bookkeeping\n3 has 0/3 missing: Excel, GST, bookkeeping",
+     "files": {
+      "jobs.csv": "job_id,title,text\n1,Machine learning intern,\"Machine learning intern. Skills: Python, NumPy, scikit-learn. Train and test small models.\"\n2,Accounts assistant,\"Accounts assistant. Skills: Excel, GST, bookkeeping. Keep shop bills and monthly accounts.\"\n3,Telugu content writer,\"Telugu content writer. Skills: Telugu, English, typing. Write short news posts.\"\n",
+      "resumes.csv": "resume_id,name,age,gender,text\n1,Anil,23,male,Kept shop bills in Excel and filed GST returns for two shops\n2,Kiran,24,male,Excel Excel Excel GST GST GST bookkeeping bookkeeping bookkeeping\n3,Meena,23,female,\"Worked with spreadsheets, wrote database queries, made visual reports for a shop.\"\n4,Asha,22,female,B.Com graduate. Built sales dashboards in Power BI and Excel. Knows SQL queries.\n5,Sneha,22,female,\"Cleaned survey data in Python and SQL, made Excel charts\"\n"
+     }
+    },
+    {
+     "in": "1\n",
+     "out": "1 has 3/3 missing: none\n2 has 2/3 missing: Linux\n3 has 1/3 missing: SQL, Linux\n4 has 1/3 missing: SQL, Linux",
+     "files": {
+      "jobs.csv": "job_id,title,text\n1,Junior data engineer,\"Junior data engineer. Skills: Python, SQL, Linux. Move data between systems every night.\"\n2,Data analyst fresher,\"Data analyst fresher. Skills: Python, SQL, Excel, Power BI. Clean data and build dashboards.\"\n",
+      "resumes.csv": "resume_id,name,age,gender,text\n1,Ravi,22,male,\"Ran Linux servers, wrote Python scripts and SQL reports\"\n2,Sneha,22,female,\"Cleaned survey data in Python and SQL, made Excel charts\"\n3,Ravi,21,male,B.Tech ECE. Made a Python game. Likes cricket and travel.\n4,Priya,23,female,Trained small models in Python with NumPy and scikit-learn\n"
+     }
+    },
+    {
+     "in": "3\n",
+     "out": "1 has 3/3 missing: none\n2 has 2/3 missing: scikit-learn\n3 has 1/3 missing: NumPy, scikit-learn\n4 has 1/3 missing: NumPy, scikit-learn\n5 has 1/3 missing: NumPy, scikit-learn",
+     "files": {
+      "jobs.csv": "job_id,title,text\n1,Data analyst fresher,\"Data analyst fresher. Skills: Python, SQL, Excel, Power BI. Clean data and build dashboards.\"\n2,Accounts assistant,\"Accounts assistant. Skills: Excel, GST, bookkeeping. Keep shop bills and monthly accounts.\"\n3,Machine learning intern,\"Machine learning intern. Skills: Python, NumPy, scikit-learn. Train and test small models.\"\n",
+      "resumes.csv": "resume_id,gender,text\n1,female,Trained small models in Python with NumPy and scikit-learn\n2,male,Python Python Python NumPy NumPy NumPy models models models\n3,male,B.Tech ECE. Made a Python game. Likes cricket and travel.\n4,female,\"Cleaned survey data in Python and SQL, made Excel charts\"\n5,male,Python Python SQL SQL Excel Excel Power BI data analyst data analyst\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Job 1: 4 has 4/4 missing: none; 1 has 3/4 missing: Python; 2 has 1/4 missing: SQL, Excel, Power BI; 3 has 0/4 missing: Python, SQL, Excel, Power BI."
+    },
+    {
+     "test": 1,
+     "why": "Job 3: 1 has 3/3 missing: none; 2 has 0/3 missing: HTML, CSS, JavaScript; 3 has 0/3 missing: HTML, CSS, JavaScript; 4 has 0/3 missing: HTML, CSS, JavaScript."
+    },
+    {
+     "test": 2,
+     "why": "Job 2: no skills listed: a person reads every resume."
+    }
+   ],
+   "hints": {
+    "idea": "Try 4 of the video for any job: the reason (has and missing) goes next to every resume.",
+    "approach": "A regex group takes the skills out of the job text. Keep (id, count, missing) tuples, then sort with the key (-count, int(id)).",
+    "outline": "job row by id; m = re.search(...); if none: print the line; else skills; for each resume: has, missing; sort; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the job_id and find its row in jobs.csv.",
+     "Take the skills with re.search(r\"Skills:\\s*(.*?)\\.\", text); handle a job with no Skills: part.",
+     "For each resume build the padded word string from its text only.",
+     "Find has and missing; keep (id, len(has), missing).",
+     "Sort by most skills, then id, and print the lines."
+    ],
+    "why": "A person can act on \"missing: Python\"; a bare 0.27 tells nobody anything. The same line helps the student too: it says what to learn next. The lazy .*? stops at the first full stop, so the rest of the job text is not read as skills. Time O(resumes x skills x length)."
+   },
+   "solution": {
+    "python": "import csv\nimport re\n\ndef words(text):\n    return re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower())\n\njob_id = input().strip()\njob = next(r for r in csv.DictReader(open(\"jobs.csv\", encoding=\"utf-8\")) if r[\"job_id\"] == job_id)\nm = re.search(r\"Skills:\\s*(.*?)\\.\", job[\"text\"])\nif m is None:\n    print(\"no skills listed: a person reads every resume\")\nelse:\n    skills = [s.strip() for s in m.group(1).split(\",\")]\n    found = []\n    for row in csv.DictReader(open(\"resumes.csv\", encoding=\"utf-8\")):\n        resume = \" \" + \" \".join(words(row[\"text\"])) + \" \"\n        has = [s for s in skills if \" \" + \" \".join(words(s)) + \" \" in resume]\n        missing = [s for s in skills if s not in has]\n        found.append((row[\"resume_id\"], len(has), missing))\n    for rid, k, missing in sorted(found, key=lambda x: (-x[1], int(x[0]))):\n        print(f\"{rid} has {k}/{len(skills)} missing: {', '.join(missing) if missing else 'none'}\")\n"
+   },
+   "starter": {
+    "python": "import csv\nimport re\n\ndef words(text):\n    return re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower())\n\njob_id = input().strip()\njob = next(r for r in csv.DictReader(open(\"jobs.csv\", encoding=\"utf-8\")) if r[\"job_id\"] == job_id)\n\n# 1. take the skills from \"Skills: ... .\" in the job text\n# 2. for each resume (text only): has and missing\n# 3. sort: most skills first, then resume_id\nprint(\"no skills listed: a person reads every resume\")\n"
+   },
+   "mistake": {
+    "text": "Using a greedy .* so the skills run to the last full stop of the job text.",
+    "why": "Greedy .* takes as much as it can (1.1): \"Clean data and build dashboards\" would become a skill. The lazy .*? stops at the first full stop."
+   }
+  },
+  {
+   "id": "nl-9-2-q10",
+   "display": "9.2.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "The sorted pile",
+   "prompt": "jobs.csv has job_id, title and text; resumes.csv has resume_id, text and private columns. The input is one job_id.\nKeep only resume_id and text of every resume. Words: course word rule re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower()). Score every resume against the job's text with TF-IDF as in 9.2.7 (fit on the job text and all resume texts: idf = math.log((1 + N) / (1 + df)) + 1, rows of count x idf divided by their length, score = sum of products with the job row). Also work out each resume's repeat share (1 - different / all words). Print one line per resume, highest score first (equal scores: smaller resume_id first): <rank from 1> <resume_id> <score with 2 decimals> and ok, or read: repeats when the repeat share is above 0.4. Last, print a person decides for all <n>, with n the number of resumes. Every resume stays in the list.",
+   "tolerance": 0.01,
+   "files": {
+    "jobs.csv": "job_id,title,text\n1,Data analyst fresher,\"Data analyst fresher. Skills: Python, SQL, Excel, Power BI. Clean data and build dashboards.\"\n2,Support executive,\"Support executive. Speak Telugu and English, answer customer calls and emails, log tickets.\"\n3,Junior web developer,\"Junior web developer. Skills: HTML, CSS, JavaScript. Build and fix web pages.\"\n",
+    "resumes.csv": "resume_id,name,age,gender,text\n1,Asha,22,female,B.Com graduate. Built sales dashboards in Power BI and Excel. Knows SQL queries.\n2,Ravi,21,male,B.Tech ECE. Made a Python game. Likes cricket and travel.\n3,Meena,23,female,\"Worked with spreadsheets, wrote database queries, made visual reports for a shop.\"\n4,Kiran,22,male,Python Python SQL SQL Excel Excel Power BI data analyst data analyst\n"
+   },
+   "tests": [
+    {
+     "in": "1\n",
+     "out": "1 4 0.68 read: repeats\n2 1 0.28 ok\n3 2 0.09 ok\n4 3 0.00 ok\na person decides for all 4",
+     "files": {
+      "jobs.csv": "job_id,title,text\n1,Data analyst fresher,\"Data analyst fresher. Skills: Python, SQL, Excel, Power BI. Clean data and build dashboards.\"\n2,Support executive,\"Support executive. Speak Telugu and English, answer customer calls and emails, log tickets.\"\n3,Junior web developer,\"Junior web developer. Skills: HTML, CSS, JavaScript. Build and fix web pages.\"\n",
+      "resumes.csv": "resume_id,name,age,gender,text\n1,Asha,22,female,B.Com graduate. Built sales dashboards in Power BI and Excel. Knows SQL queries.\n2,Ravi,21,male,B.Tech ECE. Made a Python game. Likes cricket and travel.\n3,Meena,23,female,\"Worked with spreadsheets, wrote database queries, made visual reports for a shop.\"\n4,Kiran,22,male,Python Python SQL SQL Excel Excel Power BI data analyst data analyst\n"
+     }
+    },
+    {
+     "in": "1\n",
+     "out": "1 2 0.36 read: repeats\n2 1 0.24 ok\n3 4 0.07 ok\n4 3 0.04 ok\na person decides for all 4",
+     "files": {
+      "jobs.csv": "job_id,title,text\n1,Accounts assistant,\"Accounts assistant. Skills: Excel, GST, bookkeeping. Keep shop bills and monthly accounts.\"\n2,Data analyst fresher,\"Data analyst fresher. Skills: Python, SQL, Excel, Power BI. Clean data and build dashboards.\"\n",
+      "resumes.csv": "resume_id,name,age,gender,text\n1,Anil,23,male,Kept shop bills in Excel and filed GST returns for two shops\n2,Kiran,24,male,Excel Excel Excel GST GST GST bookkeeping bookkeeping bookkeeping\n3,Meena,23,female,\"Worked with spreadsheets, wrote database queries, made visual reports for a shop.\"\n4,Asha,22,female,B.Com graduate. Built sales dashboards in Power BI and Excel. Knows SQL queries.\n"
+     }
+    },
+    {
+     "in": "2\n",
+     "out": "1 1 0.46 ok\n2 2 0.35 read: repeats\n3 4 0.07 ok\n4 3 0.06 ok\n5 5 0.03 read: repeats\na person decides for all 5",
+     "files": {
+      "jobs.csv": "job_id,title,text\n1,Data analyst fresher,\"Data analyst fresher. Skills: Python, SQL, Excel, Power BI. Clean data and build dashboards.\"\n2,Machine learning intern,\"Machine learning intern. Skills: Python, NumPy, scikit-learn. Train and test small models.\"\n",
+      "resumes.csv": "resume_id,name,age,gender,text\n1,Priya,23,female,Trained small models in Python with NumPy and scikit-learn\n2,Arjun,23,male,Python Python Python NumPy NumPy NumPy models models models\n3,Ravi,21,male,B.Tech ECE. Made a Python game. Likes cricket and travel.\n4,Sneha,22,female,\"Cleaned survey data in Python and SQL, made Excel charts\"\n5,Kiran,22,male,Python Python SQL SQL Excel Excel Power BI data analyst data analyst\n"
+     }
+    },
+    {
+     "in": "3\n",
+     "out": "1 1 0.31 ok\n2 3 0.22 ok\n3 2 0.13 ok\n4 4 0.00 ok\na person decides for all 4",
+     "files": {
+      "jobs.csv": "job_id,title,text\n1,Data analyst fresher,\"Data analyst fresher. Skills: Python, SQL, Excel, Power BI. Clean data and build dashboards.\"\n2,Support executive,\"Support executive. Speak Telugu and English, answer customer calls and emails, log tickets.\"\n3,Telugu content writer,\"Telugu content writer. Skills: Telugu, English, typing. Write short news posts.\"\n",
+      "resumes.csv": "resume_id,name,age,gender,text\n1,Sita,22,female,Wrote Telugu news posts and typed reports in English\n2,Priya,24,female,\"Answered customer calls in Telugu and English, logged tickets\"\n3,Meena,21,female,Made social media posts in English and Telugu\n4,Meena,23,female,\"Worked with spreadsheets, wrote database queries, made visual reports for a shop.\"\n"
+     }
+    },
+    {
+     "in": "1\n",
+     "out": "1 4 0.26 read: repeats\n2 2 0.18 ok\n3 1 0.15 ok\n4 3 0.03 ok\n5 5 0.00 ok\na person decides for all 5",
+     "files": {
+      "jobs.csv": "job_id,title,text\n1,Junior data engineer,\"Junior data engineer. Skills: Python, SQL, Linux. Move data between systems every night.\"\n2,Data analyst fresher,\"Data analyst fresher. Skills: Python, SQL, Excel, Power BI. Clean data and build dashboards.\"\n3,Accounts assistant,\"Accounts assistant. Skills: Excel, GST, bookkeeping. Keep shop bills and monthly accounts.\"\n",
+      "resumes.csv": "resume_id,name,age,gender,text\n1,Ravi,22,male,\"Ran Linux servers, wrote Python scripts and SQL reports\"\n2,Sneha,22,female,\"Cleaned survey data in Python and SQL, made Excel charts\"\n3,Ravi,21,male,B.Tech ECE. Made a Python game. Likes cricket and travel.\n4,Kiran,22,male,Python Python SQL SQL Excel Excel Power BI data analyst data analyst\n5,Arjun,21,male,\"Built web pages with HTML, CSS and JavaScript\"\n"
+     }
+    },
+    {
+     "in": "2\n",
+     "out": "1 1 0.56 ok\n2 3 0.03 ok\n3 4 0.02 ok\n4 2 0.02 ok\na person decides for all 4",
+     "files": {
+      "jobs.csv": "job_id,title,text\n1,Telugu content writer,\"Telugu content writer. Skills: Telugu, English, typing. Write short news posts.\"\n2,Junior web developer,\"Junior web developer. Skills: HTML, CSS, JavaScript. Build and fix web pages.\"\n",
+      "resumes.csv": "resume_id,name,age,text\n1,Arjun,21,\"Built web pages with HTML, CSS and JavaScript\"\n2,Asha,22,B.Com graduate. Built sales dashboards in Power BI and Excel. Knows SQL queries.\n3,Meena,21,Made social media posts in English and Telugu\n4,Ravi,21,B.Tech ECE. Made a Python game. Likes cricket and travel.\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Job 1, TF-IDF fit on the job and all resumes, best match first: 1 4 0.68 read: repeats; 2 1 0.28 ok; 3 2 0.09 ok; 4 3 0.00 ok; a person decides for all 4."
+    },
+    {
+     "test": 1,
+     "why": "Job 1, TF-IDF fit on the job and all resumes, best match first: 1 2 0.36 read: repeats; 2 1 0.24 ok; 3 4 0.07 ok; 4 3 0.04 ok; a person decides for all 4."
+    },
+    {
+     "test": 2,
+     "why": "Job 2, TF-IDF fit on the job and all resumes, best match first: 1 1 0.46 ok; 2 2 0.35 read: repeats; 3 4 0.07 ok; 4 3 0.06 ok; 5 5 0.03 read: repeats; a person decides for all 5."
+    }
+   ],
+   "hints": {
+    "idea": "The whole matcher in one program: private fields out, a score, a flag and an order. Nothing is rejected.",
+    "approach": "Build docs as [job] + resumes so one df and idf cover all of them; keep (score, id, flag) and sort with (-score, int(id)).",
+    "outline": "job row; pile of (id, text); docs; df; idf; row(); for each resume: score and repeat; sort; print ranks; print the last line."
+   },
+   "tutorial": {
+    "steps": [
+     "Find the job and read the pile, keeping only resume_id and text.",
+     "Cut the job and every resume into words; work out df and the smooth idf.",
+     "Make length-1 rows; score each resume with the job row.",
+     "Work out the repeat share; flag it above 0.4.",
+     "Sort by score (then id), print rank, id, score and ok or read: repeats, then the last line."
+    ],
+    "why": "This is the tool the manager gets: a pile in a useful order, with stuffed resumes marked for reading. It never says no to anyone, and the last line says who decides. On the video's four resumes the stuffed one still comes first, which is exactly why the flag is there. Time O(total words)."
+   },
+   "solution": {
+    "python": "import csv\nimport math\nimport re\n\ndef words(text):\n    return re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower())\n\njob_id = input().strip()\njob = next(r for r in csv.DictReader(open(\"jobs.csv\", encoding=\"utf-8\")) if r[\"job_id\"] == job_id)\npile = [(r[\"resume_id\"], r[\"text\"]) for r in csv.DictReader(open(\"resumes.csv\", encoding=\"utf-8\"))]   # private columns dropped\n\ndocs = [words(job[\"text\"])] + [words(t) for _, t in pile]\nN = len(docs)\ndf = {}\nfor d in docs:\n    for w in set(d):\n        df[w] = df.get(w, 0) + 1\nidf = {w: math.log((1 + N) / (1 + k)) + 1 for w, k in df.items()}\n\ndef row(d):\n    v = {}\n    for w in d:\n        v[w] = v.get(w, 0) + idf[w]\n    length = math.sqrt(sum(x * x for x in v.values()))\n    return {w: x / length for w, x in v.items()}\n\njrow = row(docs[0])\nranked = []\nfor (rid, _), d in zip(pile, docs[1:]):\n    r = row(d)\n    score = sum(x * r.get(w, 0) for w, x in jrow.items())\n    repeat = 1 - len(set(d)) / len(d)\n    ranked.append((score, rid, repeat > 0.4))\n\nfor rank, (score, rid, flag) in enumerate(sorted(ranked, key=lambda x: (-x[0], int(x[1]))), start=1):\n    print(rank, rid, f\"{score:.2f}\", \"read: repeats\" if flag else \"ok\")\nprint(f\"a person decides for all {len(pile)}\")\n"
+   },
+   "starter": {
+    "python": "import csv\nimport math\nimport re\n\ndef words(text):\n    return re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower())\n\njob_id = input().strip()\njob = next(r for r in csv.DictReader(open(\"jobs.csv\", encoding=\"utf-8\")) if r[\"job_id\"] == job_id)\npile = [(r[\"resume_id\"], r[\"text\"]) for r in csv.DictReader(open(\"resumes.csv\", encoding=\"utf-8\"))]\n\n# TF-IDF match with the job (as 9.2.7), the repeat flag (as 9.2.8), then sort\nfor rank, (rid, text) in enumerate(pile, start=1):\n    print(rank, rid, f\"{0:.2f}\", \"ok\")\nprint(f\"a person decides for all {len(pile)}\")\n"
+   },
+   "mistake": {
+    "text": "Dropping every resume below some score, like 0.10.",
+    "why": "Then the tool says no to people, and Meena (0.00 in the video with TF-IDF) would never be read. The tool only orders the pile; a person decides."
+   }
+  },
+  {
+   "id": "nl-9-2-q11",
+   "display": "Assignment 9.2",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Check your own resume against every job",
+   "prompt": "jobs.csv has job_id, title and text (some jobs list Skills: A, B, C. in the text, some do not). The input is one line: your own resume summary.\nWords: course word rule re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower()).\n1. Print repeat <your repeat share with 2 decimals> and flag if above 0.4, else ok.\n2. Fit TF-IDF the scikit-learn way on N texts: your resume and every job text (idf = math.log((1 + N) / (1 + df)) + 1; rows of count x idf divided by their length). A job's score is the sum of products of its row and yours.\n3. A job's missing skills: the skills after Skills: up to the next full stop (re.search(r\"Skills:\\s*(.*?)\\.\", text)) whose words are not next to each other in your words; print them joined by \", \", none when nothing is missing, or no skills list when the job has no Skills: part.\nPrint one line per job, highest score first (equal: smaller job_id): <job_id> <score with 2 decimals> missing: <...>. Last, print closest: <title of the first job>.",
+   "tolerance": 0.01,
+   "files": {
+    "jobs.csv": "job_id,title,text\n1,Data analyst fresher,\"Data analyst fresher. Skills: Python, SQL, Excel, Power BI. Clean data and build dashboards.\"\n2,Support executive,\"Support executive. Speak Telugu and English, answer customer calls and emails, log tickets.\"\n3,Junior web developer,\"Junior web developer. Skills: HTML, CSS, JavaScript. Build and fix web pages.\"\n"
+   },
+   "tests": [
+    {
+     "in": "Made Excel dashboards and wrote SQL queries in Python for a college project\n",
+     "out": "repeat 0.00 ok\n1 0.23 missing: Power BI\n2 0.05 missing: no skills list\n3 0.02 missing: HTML, CSS, JavaScript\nclosest: Data analyst fresher",
+     "files": {
+      "jobs.csv": "job_id,title,text\n1,Data analyst fresher,\"Data analyst fresher. Skills: Python, SQL, Excel, Power BI. Clean data and build dashboards.\"\n2,Support executive,\"Support executive. Speak Telugu and English, answer customer calls and emails, log tickets.\"\n3,Junior web developer,\"Junior web developer. Skills: HTML, CSS, JavaScript. Build and fix web pages.\"\n"
+     }
+    },
+    {
+     "in": "Built web pages with HTML and CSS, learning JavaScript\n",
+     "out": "repeat 0.00 ok\n2 0.54 missing: none\n4 0.11 missing: Python, NumPy, scikit-learn\n3 0.03 missing: Excel, GST, bookkeeping\n1 0.02 missing: Python, SQL, Excel, Power BI\nclosest: Junior web developer",
+     "files": {
+      "jobs.csv": "job_id,title,text\n1,Data analyst fresher,\"Data analyst fresher. Skills: Python, SQL, Excel, Power BI. Clean data and build dashboards.\"\n2,Junior web developer,\"Junior web developer. Skills: HTML, CSS, JavaScript. Build and fix web pages.\"\n3,Accounts assistant,\"Accounts assistant. Skills: Excel, GST, bookkeeping. Keep shop bills and monthly accounts.\"\n4,Machine learning intern,\"Machine learning intern. Skills: Python, NumPy, scikit-learn. Train and test small models.\"\n"
+     }
+    },
+    {
+     "in": "Kept shop bills in Excel and bookkeeping for my uncle, filed GST\n",
+     "out": "repeat 0.00 ok\n1 0.32 missing: none\n2 0.06 missing: Python, SQL, Power BI\n3 0.05 missing: no skills list\nclosest: Accounts assistant",
+     "files": {
+      "jobs.csv": "job_id,title,text\n1,Accounts assistant,\"Accounts assistant. Skills: Excel, GST, bookkeeping. Keep shop bills and monthly accounts.\"\n2,Data analyst fresher,\"Data analyst fresher. Skills: Python, SQL, Excel, Power BI. Clean data and build dashboards.\"\n3,Support executive,\"Support executive. Speak Telugu and English, answer customer calls and emails, log tickets.\"\n"
+     }
+    },
+    {
+     "in": "Trained small models in Python with NumPy, wrote SQL reports\n",
+     "out": "repeat 0.00 ok\n1 0.24 missing: scikit-learn\n2 0.07 missing: Linux\n3 0.07 missing: Excel, Power BI\nclosest: Machine learning intern",
+     "files": {
+      "jobs.csv": "job_id,title,text\n1,Machine learning intern,\"Machine learning intern. Skills: Python, NumPy, scikit-learn. Train and test small models.\"\n2,Junior data engineer,\"Junior data engineer. Skills: Python, SQL, Linux. Move data between systems every night.\"\n3,Data analyst fresher,\"Data analyst fresher. Skills: Python, SQL, Excel, Power BI. Clean data and build dashboards.\"\n"
+     }
+    },
+    {
+     "in": "Wrote Telugu and English news posts, typing 40 words a minute\n",
+     "out": "repeat 0.00 ok\n1 0.37 missing: none\n2 0.17 missing: no skills list\n3 0.04 missing: Excel, GST, bookkeeping\nclosest: Telugu content writer",
+     "files": {
+      "jobs.csv": "job_id,title,text\n1,Telugu content writer,\"Telugu content writer. Skills: Telugu, English, typing. Write short news posts.\"\n2,Support executive,\"Support executive. Speak Telugu and English, answer customer calls and emails, log tickets.\"\n3,Accounts assistant,\"Accounts assistant. Skills: Excel, GST, bookkeeping. Keep shop bills and monthly accounts.\"\n"
+     }
+    },
+    {
+     "in": "Python Python Python SQL SQL SQL Excel Excel dashboards dashboards\n",
+     "out": "repeat 0.60 flag\n1 0.40 missing: Power BI\n2 0.20 missing: Linux\n3 0.09 missing: NumPy, scikit-learn\n4 0.08 missing: GST, bookkeeping\nclosest: Data analyst fresher",
+     "files": {
+      "jobs.csv": "job_id,title,text\n1,Data analyst fresher,\"Data analyst fresher. Skills: Python, SQL, Excel, Power BI. Clean data and build dashboards.\"\n2,Junior data engineer,\"Junior data engineer. Skills: Python, SQL, Linux. Move data between systems every night.\"\n3,Machine learning intern,\"Machine learning intern. Skills: Python, NumPy, scikit-learn. Train and test small models.\"\n4,Accounts assistant,\"Accounts assistant. Skills: Excel, GST, bookkeeping. Keep shop bills and monthly accounts.\"\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Your resume and the jobs are the texts of one TF-IDF fit; best job first with what it still needs: repeat 0.00 ok; 1 0.23 missing: Power BI; 2 0.05 missing: no skills list; 3 0.02 missing: HTML, CSS, JavaScript; closest: Data analyst fresher."
+    },
+    {
+     "test": 1,
+     "why": "Your resume and the jobs are the texts of one TF-IDF fit; best job first with what it still needs: repeat 0.00 ok; 2 0.54 missing: none; 4 0.11 missing: Python, NumPy, scikit-learn; 3 0.03 missing: Excel, GST, bookkeeping; 1 0.02 missing: Python, SQL, Excel, Power BI; closest: Junior web developer."
+    },
+    {
+     "test": 2,
+     "why": "Your resume and the jobs are the texts of one TF-IDF fit; best job first with what it still needs: repeat 0.00 ok; 1 0.32 missing: none; 2 0.06 missing: Python, SQL, Power BI; 3 0.05 missing: no skills list; closest: Accounts assistant."
+    }
+   ],
+   "hints": {
+    "idea": "The matcher for you: before you apply, see which job your resume is closest to and which true words are missing.",
+    "approach": "Reuse 9.2.1 (repeat share), 9.2.7 (TF-IDF rows) and 9.2.9 (skills with a regex), with your resume in the place of the job.",
+    "outline": "repeat line; docs = [you] + jobs; df, idf, row(); for each job: score, missing; sort by (-score, job_id); print; closest."
+   },
+   "tutorial": {
+    "steps": [
+     "Read your resume and jobs.csv; print your repeat share line.",
+     "Cut your resume and all job texts into words; df and the smooth idf over them.",
+     "Make length-1 rows and score every job with your row.",
+     "For each job find the missing skills, or none, or no skills list.",
+     "Sort by score then job_id, print the lines and closest: with the first title."
+    ],
+    "why": "This is the \"for YOU\" part of the video. It shows the job your resume already speaks to and the exact words that job uses. Add a word only if it is true; a person will read your resume and ask about it. If your own resume is flagged for repeats, fix that first. Time O(total words)."
+   },
+   "solution": {
+    "python": "import csv\nimport math\nimport re\n\ndef words(text):\n    return re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower())\n\nmine = input()\njobs = list(csv.DictReader(open(\"jobs.csv\", encoding=\"utf-8\")))\n\nw = words(mine)\nrepeat = 1 - len(set(w)) / len(w)\nprint(\"repeat\", f\"{repeat:.2f}\", \"flag\" if repeat > 0.4 else \"ok\")\n\ndocs = [w] + [words(j[\"text\"]) for j in jobs]\nN = len(docs)\ndf = {}\nfor d in docs:\n    for x in set(d):\n        df[x] = df.get(x, 0) + 1\nidf = {x: math.log((1 + N) / (1 + k)) + 1 for x, k in df.items()}\n\ndef row(d):\n    v = {}\n    for x in d:\n        v[x] = v.get(x, 0) + idf[x]\n    length = math.sqrt(sum(a * a for a in v.values()))\n    return {x: a / length for x, a in v.items()}\n\nme = row(w)\npadded = \" \" + \" \".join(w) + \" \"\nresults = []\nfor j, d in zip(jobs, docs[1:]):\n    r = row(d)\n    score = sum(a * r.get(x, 0) for x, a in me.items())\n    m = re.search(r\"Skills:\\s*(.*?)\\.\", j[\"text\"])\n    if m is None:\n        missing = \"no skills list\"\n    else:\n        skills = [s.strip() for s in m.group(1).split(\",\")]\n        gone = [s for s in skills if \" \" + \" \".join(words(s)) + \" \" not in padded]\n        missing = \", \".join(gone) if gone else \"none\"\n    results.append((score, int(j[\"job_id\"]), j[\"title\"], missing))\n\nresults.sort(key=lambda x: (-x[0], x[1]))\nfor score, jid, title, missing in results:\n    print(jid, f\"{score:.2f}\", \"missing:\", missing)\nprint(\"closest:\", results[0][2])\n"
+   },
+   "starter": {
+    "python": "import csv\nimport math\nimport re\n\ndef words(text):\n    return re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower())\n\nmine = input()\njobs = list(csv.DictReader(open(\"jobs.csv\", encoding=\"utf-8\")))\n\n# 1. repeat share of your resume: print repeat <share> ok or flag\n# 2. TF-IDF fit on your resume and every job text; score each job with your row\n# 3. missing skills of each job (or no skills list)\n# 4. best job first; last line closest: <title>\nprint(\"repeat\", f\"{0:.2f}\", \"ok\")\nfor j in jobs:\n    print(j[\"job_id\"], f\"{0:.2f}\", \"missing: none\")\nprint(\"closest:\", jobs[0][\"title\"])\n"
+   },
+   "mistake": {
+    "text": "Adding skills you do not have so that missing becomes none.",
+    "why": "The tool only sorts; a person reads your resume and asks about each skill. Write the job's word only for work you really did (spreadsheets can become Excel)."
+   }
+  }
+ ]
+}

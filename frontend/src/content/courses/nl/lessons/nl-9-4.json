@@ -1,0 +1,548 @@
+{
+ "id": "nl-9-4",
+ "course": "nl",
+ "chapter": 9,
+ "n": 4,
+ "title": "NLP interview questions",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student answers the eight common NLP interview questions in one sentence with one example, uses own project numbers, says \"I have not used it\" honestly and solves the usual coding tasks in plain Python.",
+ "words": [
+  {
+   "te": "సూటి జవాబు",
+   "en": "short answer",
+   "meaning": "One sentence of meaning, one example, then stop."
+  },
+  {
+   "te": "తరగతుల అసమతుల్యత",
+   "en": "class imbalance",
+   "meaning": "One class is much bigger than the others, like 95 ok and 5 spam, so accuracy alone misleads."
+  },
+  {
+   "te": "సోమరి model",
+   "en": "baseline (lazy model)",
+   "meaning": "A model that always says the most common class; a real model must beat it."
+  },
+  {
+   "te": "నమూనా పత్రం",
+   "en": "model card",
+   "meaning": "The page that says what a model was trained on, what it is for and where it fails."
+  },
+  {
+   "te": "నిజాయితీ",
+   "en": "honesty",
+   "meaning": "Saying what you measured and what you have not used, instead of guessing."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Short answer, one example, then stop",
+   "text": "చివరి lesson. ఉద్యోగ interview లో NLP గురించి ఏం అడుగుతారు? ఎనిమిది ప్రశ్నలు, చిన్న సూటి జవాబులు (short answers); ముందు మీరు ఆలోచించండి, తర్వాత చదవండి. ఎందుకు? Hyderabad, Bengaluru, Vijayawada లోని fresher data, AI ఉద్యోగాల interviews, campus placement rounds, take-home tests అన్నీ ఇవే అడుగుతాయి. మంచి జవాబుకి మూడు ముక్కలు: ఒక వాక్యంలో అర్థం, ఒక ఉదాహరణ, తర్వాత ఆపేయడం; పొడవుగా చెప్తే తప్పులు ఎక్కువ. మొదటి ప్రశ్న: bag of words, TF-IDF తేడా? మొదటిది లెక్కపెడుతుంది, అంతే; రెండోది అన్ని texts లో ఉండే పదాల విలువ తగ్గిస్తుంది. కోడ్ లో Counter మొదటి text పదాలు లెక్కపెడుతుంది; math.log(n / df) IDF ఇస్తుంది: the కి 0, late కి 0.41, refund కి 1.10. The కి తక్కువ, refund కి ఎక్కువ: ఇదే జవాబులో ఉదాహరణ.",
+   "program": true,
+   "prompt": [
+    "import math",
+    "from collections import Counter",
+    "",
+    "texts = [\"the refund is late\", \"the order is late\", \"the food is cold\"]",
+    "docs = [t.split() for t in texts]",
+    "print(\"bag of words, text 1:\", dict(Counter(docs[0])))",
+    "for w in [\"the\", \"late\", \"refund\"]:",
+    "    df = sum(w in d for d in docs)",
+    "    print(f\"{w:6} idf {math.log(len(docs) / df):.2f}\")"
+   ],
+   "newLine": 5,
+   "answer": [
+    "bag of words, text 1: {'the': 1, 'refund': 1, 'is': 1, 'late': 1}",
+    "the    idf 0.00",
+    "late   idf 0.41",
+    "refund idf 1.10"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import math",
+        "from collections import Counter",
+        "",
+        "texts = [\"the refund is late\", \"the order is late\", \"the food is cold\"]",
+        "docs = [t.split() for t in texts]",
+        "print(\"bag of words, text 1:\", dict(Counter(docs[0])))",
+        "for w in [\"the\", \"late\", \"refund\"]:",
+        "    df = sum(w in d for d in docs)",
+        "    print(f\"{w:6} idf {math.log(len(docs) / df):.2f}\")"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "bag of words, text 1: {'the': 1, 'refund': 1, 'is': 1, 'late': 1}",
+        "the    idf 0.00",
+        "late   idf 0.41",
+        "refund idf 1.10"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Q2 and Q3: stem or lemma, and when to keep stop words",
+   "text": "రెండో ప్రశ్న: stemming ఆ, lemmatisation ఆ? Stem తోక కత్తిరిస్తుంది, వేగం; lemma dictionary పదం ఇస్తుంది, సరైనది (1.3). కోడ్ లో stem() ies ని i గా, ing, s ని కత్తిరిస్తుంది: studies నుంచి studi. LEMMA dict నుంచి study, feet నుంచి foot. వెతకడానికి (search) stem, report కి lemma. మూడో ప్రశ్న: stop words ఎప్పుడు తీసేయకూడదు? సమీక్షల్లో (reviews) not పోతే అర్థం తిరగబడుతుంది: \"this phone is not good at all\" నుంచి STOP తీసేస్తే \"phone good\" మిగులుతుంది, అది అబద్ధం. కోడ్ లో STOP - {\"not\"} తో not ఉంచితే \"phone not good\". అలాగే BERT, GPT లాంటి models కి అసలు తీయకూడదు, అవి ప్రతి పదం చూసి అర్థం నేర్చుకుంటాయి (Deep learning course 14.1 BERT and GPT families).",
+   "program": true,
+   "prompt": [
+    "def stem(w):                          # a rule stemmer: cut the ending",
+    "    if w.endswith(\"ies\"):",
+    "        return w[:-3] + \"i\"",
+    "    if w.endswith(\"ing\"):",
+    "        return w[:-3]",
+    "    if w.endswith(\"s\"):",
+    "        return w[:-1]",
+    "    return w",
+    "",
+    "LEMMA = {\"studies\": \"study\", \"were\": \"be\", \"feet\": \"foot\"}   # a small dictionary",
+    "for w in [\"studies\", \"playing\", \"feet\"]:",
+    "    print(w, \"stem\", stem(w), \"lemma\", LEMMA.get(w, w))",
+    "",
+    "STOP = {\"this\", \"is\", \"not\", \"at\", \"all\"}",
+    "review = \"this phone is not good at all\"",
+    "print(\"stop words gone:\", \" \".join(w for w in review.split() if w not in STOP))",
+    "print(\"keep not:\", \" \".join(w for w in review.split() if w not in STOP - {\"not\"}))"
+   ],
+   "newLine": 13,
+   "answer": [
+    "studies stem studi lemma study",
+    "playing stem play lemma playing",
+    "feet stem feet lemma foot",
+    "stop words gone: phone good",
+    "keep not: phone not good"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "def stem(w):                          # a rule stemmer: cut the ending",
+        "    if w.endswith(\"ies\"):",
+        "        return w[:-3] + \"i\"",
+        "    if w.endswith(\"ing\"):",
+        "        return w[:-3]",
+        "    if w.endswith(\"s\"):",
+        "        return w[:-1]",
+        "    return w",
+        "",
+        "LEMMA = {\"studies\": \"study\", \"were\": \"be\", \"feet\": \"foot\"}   # a small dictionary",
+        "for w in [\"studies\", \"playing\", \"feet\"]:",
+        "    print(w, \"stem\", stem(w), \"lemma\", LEMMA.get(w, w))",
+        "",
+        "STOP = {\"this\", \"is\", \"not\", \"at\", \"all\"}",
+        "review = \"this phone is not good at all\"",
+        "print(\"stop words gone:\", \" \".join(w for w in review.split() if w not in STOP))",
+        "print(\"keep not:\", \" \".join(w for w in review.split() if w not in STOP - {\"not\"}))"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "studies stem studi lemma study",
+        "playing stem play lemma playing",
+        "feet stem feet lemma foot",
+        "stop words gone: phone good",
+        "keep not: phone not good"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Q4 and Q5: your own numbers, and 95 percent accuracy",
+   "text": "నాలుగో ప్రశ్న: TF-IDF ఆ, embeddings ఆ? అచ్చం పదాలు, చిన్న data, వేగం కావాలంటే TF-IDF; అర్థం, కలిసిన భాషలు అయితే embeddings. తర్వాత మీ project numbers చెప్పండి: వీడియోలో నిజంగా నడిపినప్పుడు 9.1 complaint sorter లో పదాల TF-IDF 8 of 12, అక్షరాల TF-IDF 8 of 12, embeddings 11 of 12. అది అందరికంటే గట్టి జవాబు. ఐదో ప్రశ్న: accuracy 95 percent, సంతోషమా? ముందు అడగండి: ఒక్కో రకం ఎన్ని? కోడ్ లో 95 ok, 5 spam. ఎప్పుడూ ok అనే సోమరి model (lazy) కి కూడా accuracy 0.95, కానీ ఒక్క spam కూడా పట్టుకోలేదు: 0 of 5. అందుకే precision, recall చూడాలి (9.4.6).",
+   "program": true,
+   "prompt": [
+    "my_project = {\"TF-IDF, words\": 8, \"TF-IDF, letters\": 8, \"embeddings\": 11}   # 9.1, the video's real run",
+    "for way, right in my_project.items():",
+    "    print(f\"{way:16} {right} of 12\")",
+    "",
+    "truth = [\"ok\"] * 95 + [\"spam\"] * 5",
+    "lazy = [\"ok\"] * 100                       # always says ok",
+    "acc = sum(t == g for t, g in zip(truth, lazy)) / len(truth)",
+    "found = sum(t == g == \"spam\" for t, g in zip(truth, lazy))",
+    "print(\"always ok: accuracy\", acc, \"| spam found\", found, \"of 5\")"
+   ],
+   "newLine": 6,
+   "answer": [
+    "TF-IDF, words    8 of 12",
+    "TF-IDF, letters  8 of 12",
+    "embeddings       11 of 12",
+    "always ok: accuracy 0.95 | spam found 0 of 5"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "my_project = {\"TF-IDF, words\": 8, \"TF-IDF, letters\": 8, \"embeddings\": 11}   # 9.1, the video's real run",
+        "for way, right in my_project.items():",
+        "    print(f\"{way:16} {right} of 12\")",
+        "",
+        "truth = [\"ok\"] * 95 + [\"spam\"] * 5",
+        "lazy = [\"ok\"] * 100                       # always says ok",
+        "acc = sum(t == g for t, g in zip(truth, lazy)) / len(truth)",
+        "found = sum(t == g == \"spam\" for t, g in zip(truth, lazy))",
+        "print(\"always ok: accuracy\", acc, \"| spam found\", found, \"of 5\")"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "TF-IDF, words    8 of 12",
+        "TF-IDF, letters  8 of 12",
+        "embeddings       11 of 12",
+        "always ok: accuracy 0.95 | spam found 0 of 5"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Q6 and Q7: test a search, handle Tenglish",
+   "text": "ఆరో ప్రశ్న: search ని ఎలా పరీక్షిస్తారు? యాభై నిజమైన ప్రశ్నలు, వాటి సరైన జవాబులు గుర్తుపెట్టి, precision at k, MRR లెక్కపెడతాను (6.3). కోడ్ లో నాలుగు ప్రశ్నల ఫలితాలు; next(...) మొదటి yes స్థానం r కనుక్కుని 1 / r ఇస్తుంది, yes లేకపోతే 0. 1, 1/3, 1/2, 0 సగటు 0.46. ఏడో ప్రశ్న, మీ బలమైన card: Tenglish ఎలా? మూడు అడుగులు: spelling ఒకటి చేస్తాను (clean, 1.4), అక్షరాల n-grams లేదా multilingual model వాడతాను, నిజమైన messages మీద పరీక్షిస్తాను. clean() లో మూడు సార్లు పైగా వచ్చిన అక్షరం ఒకటవుతుంది, aa a అవుతుంది, dh d అవుతుంది: bagundi, baagundi, bagundhi, bagundiii నాలుగూ bagundi. ఇది చాలామంది చెప్పలేరు, మీరు చెప్పగలరు.",
+   "program": true,
+   "prompt": [
+    "import re",
+    "",
+    "runs = [[\"yes\", \"no\", \"no\"], [\"no\", \"no\", \"yes\"], [\"no\", \"yes\", \"no\"], [\"no\", \"no\", \"no\"]]",
+    "rr = [next((1 / r for r, m in enumerate(run, start=1) if m == \"yes\"), 0) for run in runs]",
+    "print(\"reciprocal ranks\", [round(x, 2) for x in rr], \"MRR\", round(sum(rr) / len(rr), 2))",
+    "",
+    "def clean(t):",
+    "    t = re.sub(r\"(.)\\1{2,}\", r\"\\1\", t.lower())",
+    "    return t.replace(\"aa\", \"a\").replace(\"dh\", \"d\")",
+    "",
+    "print([clean(w) for w in [\"bagundi\", \"baagundi\", \"bagundhi\", \"bagundiii\"]])"
+   ],
+   "newLine": 3,
+   "answer": [
+    "reciprocal ranks [1.0, 0.33, 0.5, 0] MRR 0.46",
+    "['bagundi', 'bagundi', 'bagundi', 'bagundi']"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import re",
+        "",
+        "runs = [[\"yes\", \"no\", \"no\"], [\"no\", \"no\", \"yes\"], [\"no\", \"yes\", \"no\"], [\"no\", \"no\", \"no\"]]",
+        "rr = [next((1 / r for r, m in enumerate(run, start=1) if m == \"yes\"), 0) for run in runs]",
+        "print(\"reciprocal ranks\", [round(x, 2) for x in rr], \"MRR\", round(sum(rr) / len(rr), 2))",
+        "",
+        "def clean(t):",
+        "    t = re.sub(r\"(.)\\1{2,}\", r\"\\1\", t.lower())",
+        "    return t.replace(\"aa\", \"a\").replace(\"dh\", \"d\")",
+        "",
+        "print([clean(w) for w in [\"bagundi\", \"baagundi\", \"bagundhi\", \"bagundiii\"]])"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "reciprocal ranks [1.0, 0.33, 0.5, 0] MRR 0.46",
+        "['bagundi', 'bagundi', 'bagundi', 'bagundi']"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Check: explain NER in one line",
+   "text": "ఇప్పుడు మీరు చెప్పండి, నేను చెప్పే ముందు గట్టిగా: \"NER ని ఒక line లో explain చేయండి.\" కోడ్ ఒక చిన్న ఉదాహరణ: PEOPLE, PLACES అనే మన సొంత పేర్ల జాబితాలు (4.2 లోని gazetteer), తేదీ కోసం ఒక regex. \"Sita joined in Vijayawada on 5 March 2026\" లో Sita PERSON, Vijayawada GPE (ఒక ఊరు), 5 March 2026 DATE. గుర్తుందా, 4.2 లో spaCy Sita ని పట్టుకోలేదు, Hyderabad ని ORG అంది; అందుకే మన జాబితా ముందు. ఏ జవాబు ఒక line లో, ఒక ఉదాహరణతో, ఆపేస్తుందో ఊహించండి.",
+   "program": true,
+   "prompt": [
+    "import re",
+    "",
+    "PEOPLE = {\"Sita\", \"Ravi\"}",
+    "PLACES = {\"Vijayawada\", \"Hyderabad\", \"Guntur\"}",
+    "text = \"Sita joined in Vijayawada on 5 March 2026\"",
+    "for w in text.split():",
+    "    if w in PEOPLE:",
+    "        print(w, \"PERSON\")",
+    "    elif w in PLACES:",
+    "        print(w, \"GPE (a place)\")",
+    "date = re.search(r\"\\d{1,2} [A-Z][a-z]+ \\d{4}\", text)",
+    "print(date.group(), \"DATE\")"
+   ],
+   "newLine": 10,
+   "answer": [
+    "Sita PERSON",
+    "Vijayawada GPE (a place)",
+    "5 March 2026 DATE"
+   ],
+   "guess": {
+    "question": "Which is the best one-line answer to \"Explain NER\"?",
+    "options": [
+     "It finds names in a text and says what kind each one is: person, place, company, date",
+     "Named entity recognition",
+     "A deep model with attention layers, trained for weeks on many languages with a big vocabulary",
+     "It turns names into Telugu letters"
+    ],
+    "answer": 0,
+    "explain": "One sentence of meaning with the kinds as the example, then stop. Just the full name explains nothing; the long one wanders into details nobody asked for."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import re",
+        "",
+        "PEOPLE = {\"Sita\", \"Ravi\"}",
+        "PLACES = {\"Vijayawada\", \"Hyderabad\", \"Guntur\"}",
+        "text = \"Sita joined in Vijayawada on 5 March 2026\"",
+        "for w in text.split():",
+        "    if w in PEOPLE:",
+        "        print(w, \"PERSON\")",
+        "    elif w in PLACES:",
+        "        print(w, \"GPE (a place)\")",
+        "date = re.search(r\"\\d{1,2} [A-Z][a-z]+ \\d{4}\", text)",
+        "print(date.group(), \"DATE\")"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import re",
+        "",
+        "PEOPLE = {\"Sita\", \"Ravi\"}",
+        "PLACES = {\"Vijayawada\", \"Hyderabad\", \"Guntur\"}",
+        "text = \"Sita joined in Vijayawada on 5 March 2026\"",
+        "for w in text.split():",
+        "    if w in PEOPLE:",
+        "        print(w, \"PERSON\")",
+        "    elif w in PLACES:",
+        "        print(w, \"GPE (a place)\")",
+        "date = re.search(r\"\\d{1,2} [A-Z][a-z]+ \\d{4}\", text)",
+        "print(date.group(), \"DATE\")"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Sita PERSON",
+        "Vijayawada GPE (a place)",
+        "5 March 2026 DATE"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: saying \"I know it\" when you do not",
+   "text": "ఒక common mistake: తెలియనిది తెలుసు అనడం. తర్వాతి ప్రశ్నలో దొరికిపోతారు. కోడ్ లో known అనే dict లో మీకు నిజంగా తెలిసిన జవాబులు; known.get(topic, ...) తెలియని topic కి నిజాయితీ జవాబు ఇస్తుంది: నేను వాడలేదు, కానీ model card చదివి మొదలుపెడతాను. ఆ నిజాయితీకి మార్కులు ఉంటాయి. ఎనిమిదో ప్రశ్న ఇదే ఆలోచన: మీ model చేసిన ఒక తప్పు చెప్పండి. 3.2 లో \"minister watches the final match\" ని cricket అంది: ఒకే line లో రెండు విషయాలు. అందుకే మనిషి check పెట్టాను. తప్పు చెప్పడానికి భయపడకండి, అది అనుభవానికి గుర్తు.",
+   "program": true,
+   "prompt": [
+    "known = {\"TF-IDF\": \"Scores words: common in this text, rare in the others.\",",
+    "         \"BM25\": \"Keyword search that does not over-reward repeats or long texts.\"}",
+    "",
+    "def answer(topic):",
+    "    return known.get(topic, \"I have not used it. I would start by reading the model card.\")",
+    "",
+    "for topic in [\"TF-IDF\", \"a CRF tagger\"]:",
+    "    print(topic, \"-\", answer(topic))",
+    "",
+    "print(\"Q8: minister watches the final match went to cricket.\")",
+    "print(\"Two topics in one line, so I added a human check.\")"
+   ],
+   "newLine": 4,
+   "answer": [
+    "TF-IDF - Scores words: common in this text, rare in the others.",
+    "a CRF tagger - I have not used it. I would start by reading the model card.",
+    "Q8: minister watches the final match went to cricket.",
+    "Two topics in one line, so I added a human check."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "known = {\"TF-IDF\": \"Scores words: common in this text, rare in the others.\",",
+        "         \"BM25\": \"Keyword search that does not over-reward repeats or long texts.\"}",
+        "",
+        "def answer(topic):",
+        "    return known.get(topic, \"I have not used it. I would start by reading the model card.\")",
+        "",
+        "for topic in [\"TF-IDF\", \"a CRF tagger\"]:",
+        "    print(topic, \"-\", answer(topic))",
+        "",
+        "print(\"Q8: minister watches the final match went to cricket.\")",
+        "print(\"Two topics in one line, so I added a human check.\")"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "TF-IDF - Scores words: common in this text, rare in the others.",
+        "a CRF tagger - I have not used it. I would start by reading the model card.",
+        "Q8: minister watches the final match went to cricket.",
+        "Two topics in one line, so I added a human check."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Short answer, own numbers, honesty",
+   "text": "ఈ lesson లో పేర్లు: సూటి జవాబు (short answer), సొంత numbers (own numbers), నిజాయితీ (honesty). మీ దగ్గర మూడు projects ఉన్నాయి: complaint sorter, resume matcher, voice note helper. వాటిని GitHub లో పెట్టండి; ప్రతి దానికీ మూడు వాక్యాలు: ఏం చేస్తుంది, ఎంత సరి, ఎక్కడ తప్పుతుంది. కోడ్ ఆ మూడింటినీ వీడియో numbers తో, తర్వాత ఇక్కడి నుంచి ఎక్కడికో చూపిస్తుంది: GenAI లో పెద్ద models, RAG (GenAI engineering course 7.1 RAG in pictures); MLOps లో model ని live చేయడం; Agentic AI లో పనులు చేసే models. పునాది మీ దగ్గర ఉంది. అభినందనలు, NLP course పూర్తి చేశారు! గుర్తుంచుకోండి: మీ భాష మీ బలం.",
+   "program": true,
+   "prompt": [
+    "projects = [(\"complaint sorter\", \"8 of 12 to 11 of 12 on fresh messages (video)\"),",
+    "            (\"resume matcher\", \"sorts and explains; a person decides\"),",
+    "            (\"voice note helper\", \"3 of 3 on three clean clips (video)\")]",
+    "for k, (name, note) in enumerate(projects, start=1):",
+    "    print(k, name, \"-\", note)",
+    "",
+    "after = {\"GenAI\": \"big models, RAG\", \"MLOps\": \"put models live\", \"Agentic AI\": \"models that act\"}",
+    "for course, learn in after.items():",
+    "    print(course, \"course:\", learn)"
+   ],
+   "newLine": 6,
+   "answer": [
+    "1 complaint sorter - 8 of 12 to 11 of 12 on fresh messages (video)",
+    "2 resume matcher - sorts and explains; a person decides",
+    "3 voice note helper - 3 of 3 on three clean clips (video)",
+    "GenAI course: big models, RAG",
+    "MLOps course: put models live",
+    "Agentic AI course: models that act"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "projects = [(\"complaint sorter\", \"8 of 12 to 11 of 12 on fresh messages (video)\"),",
+        "            (\"resume matcher\", \"sorts and explains; a person decides\"),",
+        "            (\"voice note helper\", \"3 of 3 on three clean clips (video)\")]",
+        "for k, (name, note) in enumerate(projects, start=1):",
+        "    print(k, name, \"-\", note)",
+        "",
+        "after = {\"GenAI\": \"big models, RAG\", \"MLOps\": \"put models live\", \"Agentic AI\": \"models that act\"}",
+        "for course, learn in after.items():",
+        "    print(course, \"course:\", learn)"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "1 complaint sorter - 8 of 12 to 11 of 12 on fresh messages (video)",
+        "2 resume matcher - sorts and explains; a person decides",
+        "3 voice note helper - 3 of 3 on three clean clips (video)",
+        "GenAI course: big models, RAG",
+        "MLOps course: put models live",
+        "Agentic AI course: models that act"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A good answer: one sentence of meaning, one example, then stop.",
+  "Bag of words counts; TF-IDF also lowers words that are in every text (the gets 0, refund gets more).",
+  "Stem cuts endings (studies to studi), lemma gives the dictionary word (study); keep not, no and never for reviews, and do not remove stop words before BERT or GPT.",
+  "TF-IDF for exact words, tiny data and speed; embeddings for meaning and mixed languages. Say your numbers: 8 of 12 to 11 of 12 in the 9.1 video.",
+  "Accuracy 95 percent? Ask the class counts: always ok gets 95 on 95 ok and 5 spam and finds no spam; look at precision and recall.",
+  "Test a search with real questions and marked answers: precision at k and MRR."
+ ],
+ "recap": [
+  "Short answer, own numbers, honesty: say \"I have not used it, I would start by reading the model card\".",
+  "Put the three projects on GitHub with three sentences each: what it does, how right it is, where it fails.",
+  "Next: GenAI (big models, RAG), MLOps (put models live), Agentic AI (models that act)."
+ ]
+}

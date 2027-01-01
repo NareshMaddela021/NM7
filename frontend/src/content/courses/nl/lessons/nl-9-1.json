@@ -1,0 +1,554 @@
+{
+ "id": "nl-9-1",
+ "course": "nl",
+ "chapter": 9,
+ "n": 1,
+ "title": "Project - complaint sorter",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student builds a complaint sorter for Telugu, Tenglish and English messages: balanced data, a fresh test, TF-IDF vs the video's embeddings (8 to 11 of 12), reading the mistake, a 0.5 line and an other tray.",
+ "words": [
+  {
+   "te": "ఫిర్యాదుల విభజన",
+   "en": "complaint sorter",
+   "meaning": "A classifier that sends each complaint to the team that should answer it."
+  },
+  {
+   "te": "కొత్త పరీక్ష messages",
+   "en": "fresh test set",
+   "meaning": "Messages with other words, never shown in training, kept to measure the sorter once."
+  },
+  {
+   "te": "నమ్మకం",
+   "en": "confidence",
+   "meaning": "How sure the model is: the biggest predict_proba value of a message."
+  },
+  {
+   "te": "గీత",
+   "en": "threshold",
+   "meaning": "The line (0.5 here) below which a message goes to a person instead of a team."
+  },
+  {
+   "te": "మనిషి తనిఖీ",
+   "en": "human check",
+   "meaning": "A person reads the doubtful messages; their corrections join the training data every week."
+  },
+  {
+   "te": "ఇతర పెట్టె",
+   "en": "other tray",
+   "meaning": "A fourth tray for messages that are not complaints, such as thank you."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Three trays and 30 labelled messages",
+   "text": "మొదటి project. తెలుగు, Tenglish, English, మూడు రకాల complaints వస్తాయి; ఏ విభాగానికి పంపాలో computer చెప్పాలి. మూడు పెట్టెలు: delivery సమస్య, డబ్బు (refund) సమస్య, వస్తువు బాలేదు (quality). ఎందుకు? సరైన team కి వెంటనే వెళ్తే నిమిషాల్లో జవాబు, రోజుల్లో కాదు. ఎక్కడ? ప్రతి shop, bank, current office లో. మొదటి అడుగు, data: వీడియోలో ముప్పై messages, ఒక్కో team కి పది, మేమే రాశాం (made up), మూడు భాషలూ కలిపి. కోడ్ లో ఆ ఆకారానికి చిన్న నమూనా: 12 messages, team కి 4. Counter ఒక్కో team కి ఎన్నో లెక్కిస్తుంది (సమానంగా ఉండాలి, 3.1). re.search తెలుగు అక్షరాలు ఉన్నవాటిని లెక్కపెడుతుంది.",
+   "program": true,
+   "prompt": [
+    "import re",
+    "from collections import Counter",
+    "",
+    "X = [\"order inka raledu\", \"parcel eppudu vastundi\", \"delivery late ayindi\", \"నా ఆర్డర్ ఇంకా రాలేదు\",",
+    "     \"refund inka raledu\", \"money cut ayindi refund kavali\", \"please return my money\", \"డబ్బు వెనక్కి ఇవ్వండి\",",
+    "     \"shirt size is wrong\", \"mixer pani cheyatledu\", \"food cold ga vachindi\", \"చీర రంగు బాలేదు\"]",
+    "y = [\"delivery\"] * 4 + [\"refund\"] * 4 + [\"quality\"] * 4",
+    "",
+    "print(Counter(y))",
+    "telugu = sum(1 for x in X if re.search(r\"[\\u0C00-\\u0C7F]\", x))",
+    "print(\"in Telugu letters:\", telugu, \"of\", len(X))"
+   ],
+   "newLine": 9,
+   "answer": [
+    "Counter({'delivery': 4, 'refund': 4, 'quality': 4})",
+    "in Telugu letters: 3 of 12"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import re",
+        "from collections import Counter",
+        "",
+        "X = [\"order inka raledu\", \"parcel eppudu vastundi\", \"delivery late ayindi\", \"నా ఆర్డర్ ఇంకా రాలేదు\",",
+        "     \"refund inka raledu\", \"money cut ayindi refund kavali\", \"please return my money\", \"డబ్బు వెనక్కి ఇవ్వండి\",",
+        "     \"shirt size is wrong\", \"mixer pani cheyatledu\", \"food cold ga vachindi\", \"చీర రంగు బాలేదు\"]",
+        "y = [\"delivery\"] * 4 + [\"refund\"] * 4 + [\"quality\"] * 4",
+        "",
+        "print(Counter(y))",
+        "telugu = sum(1 for x in X if re.search(r\"[\\u0C00-\\u0C7F]\", x))",
+        "print(\"in Telugu letters:\", telugu, \"of\", len(X))"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Counter({'delivery': 4, 'refund': 4, 'quality': 4})",
+        "in Telugu letters: 3 of 12"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Steps 2 and 3: 12 fresh messages, three models",
+   "text": "రెండో అడుగు, పరీక్ష: పన్నెండు కొత్త messages, వేరే పదాలతో (\"money inka tirigi raledu\", \"mobile pani cheyadam ledu\", \"courier not reached yet\"). ఇవి training కి చూపించం. మూడో అడుగు, మూడు models. వీడియోలో నిజంగా నడిపినప్పుడు: పదాల TF-IDF ఎనిమిది, అక్షరాల TF-IDF (2.3 లోని letter pieces) ఎనిమిది, embeddings పదకొండు! ముప్పై ఉదాహరణలతోనే. Embeddings అర్థం తెలిసినవి: tirigi, return ఒకటే అని తెలుసు (Deep learning course 12.2 Word embeddings). వాటి code (6.2 లో వాడిన model మీద logistic regression) comments లో ఉంది: ఇది browser లో నడవదు, Google Colab లో try చేయండి. ఇక్కడి కోడ్ వీడియో ఫలితాలను share గా చూపిస్తుంది: 8 / 12 = 0.67, 11 / 12 = 0.92.",
+   "program": true,
+   "prompt": [
+    "# sentence-transformers, to read (try it in Google Colab):",
+    "# E = SentenceTransformer(\"paraphrase-multilingual-MiniLM-L12-v2\")",
+    "# m = LogisticRegression(C=10)",
+    "# m.fit(E.encode(X), y)",
+    "# m.predict(E.encode([\"naa parcel ekkada\"]))",
+    "",
+    "results = {\"TF-IDF, words\": 8, \"TF-IDF, letters\": 8, \"Embeddings\": 11}   # the video's real run",
+    "for name, right in results.items():",
+    "    print(f\"{name:16} {right} of 12 = {right / 12:.2f}\")"
+   ],
+   "newLine": 6,
+   "answer": [
+    "TF-IDF, words    8 of 12 = 0.67",
+    "TF-IDF, letters  8 of 12 = 0.67",
+    "Embeddings       11 of 12 = 0.92"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# sentence-transformers, to read (try it in Google Colab):",
+        "# E = SentenceTransformer(\"paraphrase-multilingual-MiniLM-L12-v2\")",
+        "# m = LogisticRegression(C=10)",
+        "# m.fit(E.encode(X), y)",
+        "# m.predict(E.encode([\"naa parcel ekkada\"]))",
+        "",
+        "results = {\"TF-IDF, words\": 8, \"TF-IDF, letters\": 8, \"Embeddings\": 11}   # the video's real run",
+        "for name, right in results.items():",
+        "    print(f\"{name:16} {right} of 12 = {right / 12:.2f}\")"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "TF-IDF, words    8 of 12 = 0.67",
+        "TF-IDF, letters  8 of 12 = 0.67",
+        "Embeddings       11 of 12 = 0.92"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "The sorter in five lines (TF-IDF, runs here)",
+   "text": "గెలిచిన code ఐదు lines: model, fit, predict. Embeddings browser లో నడవవు, కాబట్టి ఇక్కడ అదే ఆకారం TF-IDF తో (3.1 లాగా). make_pipeline రెండు పనులు ఒకే గొలుసు: TfidfVectorizer(token_pattern=r\"\\S+\") తెలుగు పదాలను పూర్తిగా ఉంచుతుంది (2.2), LogisticRegression(C=10) team నేర్చుకుంటుంది (Machine learning course 5.4). m.fit(X, y) పై 12 messages తో నేర్పుతుంది. predict_proba ప్రతి team కి probability ఇస్తుంది, m.classes_ వాటి వరుస (alphabetical). ఈ చిన్న ఉదాహరణలో \"naa parcel ekkada\" కి delivery 0.67: parcel అనే పదం delivery లోనే ఉంది.",
+   "program": true,
+   "prompt": [
+    "from sklearn.feature_extraction.text import TfidfVectorizer",
+    "from sklearn.linear_model import LogisticRegression",
+    "from sklearn.pipeline import make_pipeline",
+    "",
+    "X = [\"order inka raledu\", \"parcel eppudu vastundi\", \"delivery late ayindi\", \"నా ఆర్డర్ ఇంకా రాలేదు\",",
+    "     \"refund inka raledu\", \"money cut ayindi refund kavali\", \"please return my money\", \"డబ్బు వెనక్కి ఇవ్వండి\",",
+    "     \"shirt size is wrong\", \"mixer pani cheyatledu\", \"food cold ga vachindi\", \"చీర రంగు బాలేదు\"]",
+    "y = [\"delivery\"] * 4 + [\"refund\"] * 4 + [\"quality\"] * 4",
+    "m = make_pipeline(TfidfVectorizer(token_pattern=r\"\\S+\"), LogisticRegression(C=10))",
+    "m.fit(X, y)",
+    "",
+    "p = m.predict_proba([\"naa parcel ekkada\"])[0]",
+    "for team, x in zip(m.classes_, p):",
+    "    print(team, round(x, 2))",
+    "print(\"sent to:\", m.classes_[p.argmax()])"
+   ],
+   "newLine": 9,
+   "answer": [
+    "delivery 0.67",
+    "quality 0.18",
+    "refund 0.15",
+    "sent to: delivery"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from sklearn.feature_extraction.text import TfidfVectorizer",
+        "from sklearn.linear_model import LogisticRegression",
+        "from sklearn.pipeline import make_pipeline",
+        "",
+        "X = [\"order inka raledu\", \"parcel eppudu vastundi\", \"delivery late ayindi\", \"నా ఆర్డర్ ఇంకా రాలేదు\",",
+        "     \"refund inka raledu\", \"money cut ayindi refund kavali\", \"please return my money\", \"డబ్బు వెనక్కి ఇవ్వండి\",",
+        "     \"shirt size is wrong\", \"mixer pani cheyatledu\", \"food cold ga vachindi\", \"చీర రంగు బాలేదు\"]",
+        "y = [\"delivery\"] * 4 + [\"refund\"] * 4 + [\"quality\"] * 4",
+        "m = make_pipeline(TfidfVectorizer(token_pattern=r\"\\S+\"), LogisticRegression(C=10))",
+        "m.fit(X, y)",
+        "",
+        "p = m.predict_proba([\"naa parcel ekkada\"])[0]",
+        "for team, x in zip(m.classes_, p):",
+        "    print(team, round(x, 2))",
+        "print(\"sent to:\", m.classes_[p.argmax()])"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "delivery 0.67",
+        "quality 0.18",
+        "refund 0.15",
+        "sent to: delivery"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Steps 4 and 5: read the mistake, use the doubt",
+   "text": "నాలుగో అడుగు, తప్పు చదువుదాం. వీడియోలో embeddings ఒక్కటే తప్పు చేసింది: \"taste asalu baledu\" (quality) ని delivery అంది, కానీ నమ్మకం 0.47 మాత్రమే. దానికే సందేహం ఉంది. ఐదో అడుగు, ఆ సందేహాన్ని వాడుకుందాం: p.max() < 0.5 అయితే మనిషికి (send_to_person), లేకపోతే team కి. వీడియో 12 లో సరిగ్గా ఆ ఒక్క తప్పే మనిషికి వెళ్ళింది. మన చిన్న TF-IDF ఉదాహరణలో అదే message కి taste, asalu, baledu ఏ పదమూ జాబితాలో లేవు; model అయినా ఒక పెట్టె ఎంచుకుంటుంది, quality 0.37. అదీ 0.5 కింద, కాబట్టి మనిషికి. కోడ్ లో route() ఈ నియమం.",
+   "program": true,
+   "prompt": [
+    "from sklearn.feature_extraction.text import TfidfVectorizer",
+    "from sklearn.linear_model import LogisticRegression",
+    "from sklearn.pipeline import make_pipeline",
+    "",
+    "X = [\"order inka raledu\", \"parcel eppudu vastundi\", \"delivery late ayindi\", \"నా ఆర్డర్ ఇంకా రాలేదు\",",
+    "     \"refund inka raledu\", \"money cut ayindi refund kavali\", \"please return my money\", \"డబ్బు వెనక్కి ఇవ్వండి\",",
+    "     \"shirt size is wrong\", \"mixer pani cheyatledu\", \"food cold ga vachindi\", \"చీర రంగు బాలేదు\"]",
+    "y = [\"delivery\"] * 4 + [\"refund\"] * 4 + [\"quality\"] * 4",
+    "m = make_pipeline(TfidfVectorizer(token_pattern=r\"\\S+\"), LogisticRegression(C=10))",
+    "m.fit(X, y)",
+    "",
+    "def route(msg):",
+    "    p = m.predict_proba([msg])[0]",
+    "    if p.max() < 0.5:",
+    "        return f\"person ({p.max():.2f} sure)\"",
+    "    return f\"{m.classes_[p.argmax()]} ({p.max():.2f} sure)\"",
+    "",
+    "for msg in [\"taste asalu baledu\", \"naa parcel ekkada\"]:",
+    "    print(msg, \"| sent to:\", route(msg))"
+   ],
+   "newLine": 11,
+   "answer": [
+    "taste asalu baledu | sent to: person (0.37 sure)",
+    "naa parcel ekkada | sent to: delivery (0.67 sure)"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from sklearn.feature_extraction.text import TfidfVectorizer",
+        "from sklearn.linear_model import LogisticRegression",
+        "from sklearn.pipeline import make_pipeline",
+        "",
+        "X = [\"order inka raledu\", \"parcel eppudu vastundi\", \"delivery late ayindi\", \"నా ఆర్డర్ ఇంకా రాలేదు\",",
+        "     \"refund inka raledu\", \"money cut ayindi refund kavali\", \"please return my money\", \"డబ్బు వెనక్కి ఇవ్వండి\",",
+        "     \"shirt size is wrong\", \"mixer pani cheyatledu\", \"food cold ga vachindi\", \"చీర రంగు బాలేదు\"]",
+        "y = [\"delivery\"] * 4 + [\"refund\"] * 4 + [\"quality\"] * 4",
+        "m = make_pipeline(TfidfVectorizer(token_pattern=r\"\\S+\"), LogisticRegression(C=10))",
+        "m.fit(X, y)",
+        "",
+        "def route(msg):",
+        "    p = m.predict_proba([msg])[0]",
+        "    if p.max() < 0.5:",
+        "        return f\"person ({p.max():.2f} sure)\"",
+        "    return f\"{m.classes_[p.argmax()]} ({p.max():.2f} sure)\"",
+        "",
+        "for msg in [\"taste asalu baledu\", \"naa parcel ekkada\"]:",
+        "    print(msg, \"| sent to:\", route(msg))"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "taste asalu baledu | sent to: person (0.37 sure)",
+        "naa parcel ekkada | sent to: delivery (0.67 sure)"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Check: the model is 40 percent sure",
+   "text": "ఇప్పుడు మీరు ఊహించండి. Model ఒక message కి 0.40 నమ్మకంతో refund అంది. దీన్ని refund team కి పంపాలా, మనిషికా? మన గీత 0.5. కోడ్ మూడు నమ్మకాలకు నియమం వాడుతుంది: వీడియో తప్పు 0.47, ఈ check 0.40, ఒక నమ్మకమైనది 0.83.",
+   "program": true,
+   "prompt": [
+    "LINE = 0.5",
+    "",
+    "def send(team, sure):",
+    "    return \"a person\" if sure < LINE else team",
+    "",
+    "for team, sure in [(\"delivery\", 0.47), (\"refund\", 0.40), (\"quality\", 0.83)]:",
+    "    print(team, sure, \"| send to:\", send(team, sure))"
+   ],
+   "newLine": 5,
+   "answer": [
+    "delivery 0.47 | send to: a person",
+    "refund 0.4 | send to: a person",
+    "quality 0.83 | send to: quality"
+   ],
+   "guess": {
+    "question": "The model is 40 percent sure that a message is about a refund. Our line is 0.5. Where does it go?",
+    "options": [
+     "To the refund team",
+     "To a person",
+     "To the delivery team",
+     "It is thrown away"
+    ],
+    "answer": 1,
+    "explain": "0.40 is below the 0.5 line, so a person reads it. The model's doubt is a signal: in the video the only mistake was the only message under the line."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "LINE = 0.5",
+        "",
+        "def send(team, sure):",
+        "    return \"a person\" if sure < LINE else team",
+        "",
+        "for team, sure in [(\"delivery\", 0.47), (\"refund\", 0.40), (\"quality\", 0.83)]:",
+        "    print(team, sure, \"| send to:\", send(team, sure))"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "LINE = 0.5",
+        "",
+        "def send(team, sure):",
+        "    return \"a person\" if sure < LINE else team",
+        "",
+        "for team, sure in [(\"delivery\", 0.47), (\"refund\", 0.40), (\"quality\", 0.83)]:",
+        "    print(team, sure, \"| send to:\", send(team, sure))"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "delivery 0.47 | send to: a person",
+        "refund 0.4 | send to: a person",
+        "quality 0.83 | send to: quality"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: only three trays",
+   "text": "ఒక common mistake: మూడే పెట్టెలు పెట్టడం. ఎవరో \"thank you so much\" అని రాస్తారు. దాన్ని ఎక్కడ వేస్తారు? మూడు పెట్టెల model ఏదో ఒకటి ఎంచుకోవాల్సిందే: మన ఉదాహరణలో quality 0.37. పరిష్కారం: other అని నాలుగో పెట్టె. కోడ్ లో THANKS ధన్యవాదాల పదాల set. Model కి ముందే, course word rule తో శుభ్రం చేసి, ప్రతి పదం THANKS లో ఉంటే other. \"thank you, but refund inka raledu\" లో refund ఉంది, కాబట్టి అది నిజమైన complaint, model కి వెళ్తుంది. నియమం: మొదట other, తర్వాత 0.5 గీత, చివర team.",
+   "program": true,
+   "prompt": [
+    "import re",
+    "from sklearn.feature_extraction.text import TfidfVectorizer",
+    "from sklearn.linear_model import LogisticRegression",
+    "from sklearn.pipeline import make_pipeline",
+    "",
+    "X = [\"order inka raledu\", \"parcel eppudu vastundi\", \"delivery late ayindi\", \"నా ఆర్డర్ ఇంకా రాలేదు\",",
+    "     \"refund inka raledu\", \"money cut ayindi refund kavali\", \"please return my money\", \"డబ్బు వెనక్కి ఇవ్వండి\",",
+    "     \"shirt size is wrong\", \"mixer pani cheyatledu\", \"food cold ga vachindi\", \"చీర రంగు బాలేదు\"]",
+    "y = [\"delivery\"] * 4 + [\"refund\"] * 4 + [\"quality\"] * 4",
+    "m = make_pipeline(TfidfVectorizer(token_pattern=r\"\\S+\"), LogisticRegression(C=10))",
+    "m.fit(X, y)",
+    "THANKS = {\"thank\", \"thanks\", \"you\", \"so\", \"much\", \"ok\", \"ధన్యవాదాలు\"}",
+    "",
+    "for msg in [\"thank you so much\", \"thank you, but refund inka raledu\"]:",
+    "    p = m.predict_proba([msg])[0]",
+    "    print(msg, \"| three trays only:\", m.classes_[p.argmax()], round(p.max(), 2))",
+    "    words = re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", msg.lower())",
+    "    print(\"   with an other tray:\", \"other\" if all(w in THANKS for w in words) else \"sort it\")"
+   ],
+   "newLine": 10,
+   "answer": [
+    "thank you so much | three trays only: quality 0.37",
+    "   with an other tray: other",
+    "thank you, but refund inka raledu | three trays only: refund 0.78",
+    "   with an other tray: sort it"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import re",
+        "from sklearn.feature_extraction.text import TfidfVectorizer",
+        "from sklearn.linear_model import LogisticRegression",
+        "from sklearn.pipeline import make_pipeline",
+        "",
+        "X = [\"order inka raledu\", \"parcel eppudu vastundi\", \"delivery late ayindi\", \"నా ఆర్డర్ ఇంకా రాలేదు\",",
+        "     \"refund inka raledu\", \"money cut ayindi refund kavali\", \"please return my money\", \"డబ్బు వెనక్కి ఇవ్వండి\",",
+        "     \"shirt size is wrong\", \"mixer pani cheyatledu\", \"food cold ga vachindi\", \"చీర రంగు బాలేదు\"]",
+        "y = [\"delivery\"] * 4 + [\"refund\"] * 4 + [\"quality\"] * 4",
+        "m = make_pipeline(TfidfVectorizer(token_pattern=r\"\\S+\"), LogisticRegression(C=10))",
+        "m.fit(X, y)",
+        "THANKS = {\"thank\", \"thanks\", \"you\", \"so\", \"much\", \"ok\", \"ధన్యవాదాలు\"}",
+        "",
+        "for msg in [\"thank you so much\", \"thank you, but refund inka raledu\"]:",
+        "    p = m.predict_proba([msg])[0]",
+        "    print(msg, \"| three trays only:\", m.classes_[p.argmax()], round(p.max(), 2))",
+        "    words = re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", msg.lower())",
+        "    print(\"   with an other tray:\", \"other\" if all(w in THANKS for w in words) else \"sort it\")"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "thank you so much | three trays only: quality 0.37",
+        "   with an other tray: other",
+        "thank you, but refund inka raledu | three trays only: refund 0.78",
+        "   with an other tray: sort it"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Embeddings, threshold, human check",
+   "text": "ఈ project లో నేర్చుకున్నవి: embeddings, threshold (గీత), human check. నిజం చెప్పాలి: పన్నెండు messages చాలా తక్కువ, ఒక్క message తో score 0.08 మారుతుంది. ఇది నమూనా మాత్రమే; company కి మాట ఇచ్చేముందు రెండు వందల నిజమైన వాటి మీద పరీక్షించండి. ఆరో అడుగు, app: message వస్తుంది, శుభ్రం (1.4), model, team. ప్రతి వారం మనిషి సరిచేసిన messages ని training లో కలిపి మళ్ళీ fit చేయండి; కోడ్ ఆ loop చూపిస్తుంది. Resume లో: \"Sorted Telugu, Tenglish and English complaints: 8 to 11 of 12 right by moving from TF-IDF to embeddings\", మీ సొంత numbers తో. సందేహం ఉన్నప్పుడు మనిషిని అడిగే model, మంచి model.",
+   "program": true,
+   "prompt": [
+    "print(\"one message out of 12 moves the score by\", round(1 / 12, 2))",
+    "print(\"out of 200 it moves it by\", round(1 / 200, 3))",
+    "",
+    "train = [(\"order inka raledu\", \"delivery\"), (\"refund kavali\", \"refund\")]",
+    "corrected = [(\"taste asalu baledu\", \"quality\")]   # a person fixed it this week",
+    "for week in [1, 2]:",
+    "    print(\"week\", week, \"trains on\", len(train), \"messages\")",
+    "    train = train + corrected                        # then fit again"
+   ],
+   "newLine": 7,
+   "answer": [
+    "one message out of 12 moves the score by 0.08",
+    "out of 200 it moves it by 0.005",
+    "week 1 trains on 2 messages",
+    "week 2 trains on 3 messages"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "print(\"one message out of 12 moves the score by\", round(1 / 12, 2))",
+        "print(\"out of 200 it moves it by\", round(1 / 200, 3))",
+        "",
+        "train = [(\"order inka raledu\", \"delivery\"), (\"refund kavali\", \"refund\")]",
+        "corrected = [(\"taste asalu baledu\", \"quality\")]   # a person fixed it this week",
+        "for week in [1, 2]:",
+        "    print(\"week\", week, \"trains on\", len(train), \"messages\")",
+        "    train = train + corrected                        # then fit again"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "one message out of 12 moves the score by 0.08",
+        "out of 200 it moves it by 0.005",
+        "week 1 trains on 2 messages",
+        "week 2 trains on 3 messages"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "The data: 30 made-up messages, 10 per team, in Telugu, Tenglish and English; the test: 12 fresh messages with other words.",
+  "In the video TF-IDF on words got 8 of 12, TF-IDF on letters 8 of 12, and embeddings 11 of 12: meaning beats shared words.",
+  "The one mistake, taste asalu baledu (quality) called delivery, was only 0.47 sure: the model doubted itself.",
+  "Below 0.5 a person decides; in the video that line sent exactly the one mistake to a person.",
+  "Add an other tray for thank-you messages, and add the messages people corrected to the training data every week.",
+  "Twelve test messages are too few to promise anything: test on 200 real ones first."
+ ],
+ "recap": [
+  "A complaint sorter: clean, a model, a team, with a person for doubtful messages and an other tray.",
+  "Report honest numbers on fresh messages: 8 to 11 of 12 by moving from TF-IDF to embeddings, in the video.",
+  "A model that asks a person when it is unsure is a good model."
+ ]
+}

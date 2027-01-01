@@ -1,0 +1,105 @@
+{
+ "lesson": "nl-9-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "First keep only the id and the text: name, photo, age, gender, village, religion and caste never reach the scorer.",
+   "Word match: TF-IDF rows of length 1, score = dot product with the job's row (cosine).",
+   "Embeddings find meaning (Meena 0.00 to 0.54 in the video) but do not stop keyword stuffing.",
+   "repeat share = 1 - len(set(words)) / len(words); above 0.4, send the resume to a person.",
+   "The tool sorts and explains; a person decides. Never train on past hiring decisions."
+  ],
+  "syntax": [
+   {
+    "code": "PRIVATE = {\"name\", \"photo\", \"age\", \"gender\", \"village\", \"religion\", \"caste\"}\nrow = {\"resume_id\": \"7\", \"name\": \"Sneha\", \"age\": \"22\", \"text\": \"Cleaned survey data\"}\nsafe = {k: v for k, v in row.items() if k not in PRIVATE}\nprint(safe)\n",
+    "note": "A dict comprehension keeps only the fields the scorer may see. Do this before any score."
+   },
+   {
+    "code": "from sklearn.feature_extraction.text import TfidfVectorizer\n\ntexts = [\"Support executive. Speak Telugu and English.\", \"Answered customer calls in Telugu\"]\nX = TfidfVectorizer().fit_transform(texts)\nprint(round(float((X[1] @ X[0].T).toarray()[0, 0]), 2))\n",
+    "note": "Row 0 is the job, row 1 a resume. TfidfVectorizer rows have length 1, so the dot product is the cosine match score."
+   },
+   {
+    "code": "w = \"gst gst gst excel\".split()\nprint(1 - len(set(w)) / len(w))   # 0.5: a person reads it\n",
+    "note": "The repeat share: 4 words, 2 different. Above 0.4 the resume is flagged, never removed."
+   },
+   {
+    "code": "pad = \" \" + \"built web pages with html\" + \" \"\nprint(\" html \" in pad, \" htm \" in pad)   # True False\n",
+    "note": "Spaces at both ends make a skill match whole words only."
+   },
+   {
+    "code": "# sentence-transformers, to read (try it in Google Colab):\n# from sentence_transformers import SentenceTransformer\n# E = SentenceTransformer(\"paraphrase-multilingual-MiniLM-L12-v2\")\n# v = E.encode([job] + resumes, normalize_embeddings=True)\n# scores = v[1:] @ v[0]\n",
+    "note": "The video's try 2, to read: the same model as 6.2. It gave Asha 0.52, Ravi 0.26, Meena 0.54, Kiran 0.72."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Scoring first and hiding the name later.",
+    "fix": "Drop the private fields before any score, so the score can never depend on them."
+   },
+   {
+    "mistake": "Rejecting every resume below a score line.",
+    "fix": "Only sort and flag; a person reads the pile and decides (Meena scored 0.00 with TF-IDF for good work)."
+   },
+   {
+    "mistake": "Training the matcher on who was hired in the past.",
+    "fix": "Compare with the skills the job asks for and show the reason; old unfairness must not become a rule."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "In the video, TF-IDF gave Meena 0.00 for the data analyst job. Why?",
+   "options": [
+    "She has none of the skills",
+    "She wrote the same work in different words (spreadsheets, database queries)",
+    "Her resume was too long",
+    "TF-IDF cannot read English"
+   ],
+   "answer": 1,
+   "explain": "Word match only sees the same words. Spreadsheets and database queries are Excel and SQL work, but the letters differ, so the score was 0. The tool was weak, not Meena."
+  },
+  {
+   "q": "Which fields must be removed before any resume is scored?",
+   "options": [
+    "Name, photo, age, gender, village, religion and caste",
+    "Only the name",
+    "The skills",
+    "Nothing: the model should see everything"
+   ],
+   "answer": 0,
+   "explain": "The model must never see them, so the score cannot change with them. resumes.csv has name, age and gender only to practise dropping them; religion and caste are never collected."
+  },
+  {
+   "q": "Kiran's resume has 12 words and only 7 different ones. What is the repeat share, and what happens?",
+   "options": [
+    "0.42: reject him",
+    "0.42: flag it so a person reads it",
+    "0.58: it is fine",
+    "1.71: flag it"
+   ],
+   "answer": 1,
+   "explain": "1 - 7 / 12 = 0.42, above 0.4. The resume is flagged for a person to read; the tool never says no to anyone."
+  },
+  {
+   "q": "With embeddings the video got Asha 0.52, Ravi 0.26, Meena 0.54, Kiran 0.72. What is still wrong?",
+   "options": [
+    "Meena is still at 0",
+    "Ravi comes first",
+    "The stuffed resume still comes first",
+    "Nothing is wrong"
+   ],
+   "answer": 2,
+   "explain": "Meaning lifted Meena next to Asha, but Kiran, who repeated the words, is still on top. That is why try 3 adds the repeat check."
+  },
+  {
+   "q": "A company wants to train the matcher on whom it hired in the last five years. What is the problem?",
+   "options": [
+    "It is too slow",
+    "It needs a bigger computer",
+    "Nothing: past hires are the best labels",
+    "Old unfairness in those choices becomes a new rule"
+   ],
+   "answer": 3,
+   "explain": "If the old choices favoured some people, the model copies that habit and nobody sees it. Compare with the job's skills, show the reason and let a person decide."
+  }
+ ]
+}

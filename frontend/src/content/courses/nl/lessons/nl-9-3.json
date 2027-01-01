@@ -1,0 +1,605 @@
+{
+ "id": "nl-9-3",
+ "course": "nl",
+ "chapter": 9,
+ "n": 3,
+ "title": "Project - voice note helper",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student chains speech to English text, the complaint sorter and a checked voice reply, adds the three safety rules, keeps the text next to the label and reports only what three clean clips show.",
+ "words": [
+  {
+   "te": "గొంతు సందేశం",
+   "en": "voice note",
+   "meaning": "A short recorded message that a customer sends instead of typing."
+  },
+  {
+   "te": "పనుల గొలుసు",
+   "en": "pipeline",
+   "meaning": "Small steps joined in order, each one's output the next one's input: voice, English text, sorter, team, reply."
+  },
+  {
+   "te": "ప్రమాద పదాలు",
+   "en": "danger words",
+   "meaning": "Words like gas, fire and blood that send a note to a person at once, before any model."
+  },
+  {
+   "te": "నమ్మకం",
+   "en": "confidence (sure)",
+   "meaning": "How sure the sorter is of its team; under 0.5 a person listens."
+  },
+  {
+   "te": "సరిచూసిన జవాబు",
+   "en": "checked reply",
+   "meaning": "A sentence written and checked by a person before, one per team, read aloud by text to speech."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "She will never type, but she will talk",
+   "text": "చివరి project. అమ్మమ్మ ఎప్పుడూ type చేయదు, కానీ చక్కగా మాట్లాడుతుంది; మన service ఆమెకీ అందాలి. గొంతు సందేశ సహాయకుడు (voice note helper) ఏం చేస్తుంది? ఒక customer తెలుగులో voice note పంపుతాడు; program విని, అర్థం చేసుకుని, సరైన విభాగానికి పంపుతుంది, గొంతుతోనే జవాబిస్తుంది. ఎందుకు? కోట్ల మందికి type కంటే మాట సులభం. ఎక్కడ? దుకాణాలు (shops), hospitals, రైతుల help lines, గ్రామ offices. ఈ course మొత్తం ఇందులో ఉంది: పాత ముక్కలే, కొత్త గొలుసు (pipeline). కోడ్ లో plan ఒక list: ప్రతి ముక్క, అది ఏ lesson లో నేర్చుకున్నామో. చివరి line \" then \".join(...) తో గొలుసుని ఒక వాక్యంగా చూపిస్తుంది.",
+   "program": true,
+   "prompt": [
+    "plan = [(\"Voice\", \"she talks, in Telugu\"),",
+    "        (\"English text\", \"Whisper with task=translate, 8.1\"),",
+    "        (\"Sorter\", \"the complaint sorter of 9.1\"),",
+    "        (\"Team\", \"delivery, refund or quality\"),",
+    "        (\"Voice reply\", \"a checked sentence read aloud, 8.2\")]",
+    "for k, (part, how) in enumerate(plan, start=1):",
+    "    print(k, part, \"-\", how)",
+    "print(\" then \".join(part for part, _ in plan))"
+   ],
+   "newLine": 7,
+   "answer": [
+    "1 Voice - she talks, in Telugu",
+    "2 English text - Whisper with task=translate, 8.1",
+    "3 Sorter - the complaint sorter of 9.1",
+    "4 Team - delivery, refund or quality",
+    "5 Voice reply - a checked sentence read aloud, 8.2",
+    "Voice then English text then Sorter then Team then Voice reply"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "plan = [(\"Voice\", \"she talks, in Telugu\"),",
+        "        (\"English text\", \"Whisper with task=translate, 8.1\"),",
+        "        (\"Sorter\", \"the complaint sorter of 9.1\"),",
+        "        (\"Team\", \"delivery, refund or quality\"),",
+        "        (\"Voice reply\", \"a checked sentence read aloud, 8.2\")]",
+        "for k, (part, how) in enumerate(plan, start=1):",
+        "    print(k, part, \"-\", how)",
+        "print(\" then \".join(part for part, _ in plan))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "1 Voice - she talks, in Telugu",
+        "2 English text - Whisper with task=translate, 8.1",
+        "3 Sorter - the complaint sorter of 9.1",
+        "4 Team - delivery, refund or quality",
+        "5 Voice reply - a checked sentence read aloud, 8.2",
+        "Voice then English text then Sorter then Team then Voice reply"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "The whole project in six lines",
+   "text": "మొత్తం project ఆరు lines (వీడియోలో చూపిన code, comments లో). అందులో Whisper ని language=\"te\", task=\"translate\" తో అడిగితే తెలుగు voice నేరుగా English text అవుతుంది (8.1 చిట్కా). ఆ text ని 9.1 sorter కి (embeddings మీద logistic regression) ఇస్తాం; p.argmax() విభాగం ఇస్తుంది, text, విభాగం రెండూ తిరిగి వస్తాయి. ఆ code comments లో ఉంది: ఇది browser లో నడవదు, Google Colab లో try చేయండి. మన browser లో నడిచే చిన్న ప్రత్యామ్నాయం కింద: వీడియోలో test 1 కి computer అర్థం చేసుకున్న English text తీసుకుని, ప్రతి విభాగం key words ఎన్ని ఉన్నాయో ఓట్లు లెక్కపెడతాం. sum(x in k for x in w) ఒక విభాగం ఓట్లు. delivery కి 3 ఓట్లు, మిగతావాటికి 0: చీర రాలేదు, delivery.",
+   "program": true,
+   "prompt": [
+    "import re",
+    "",
+    "# Whisper and sentence-transformers, to read (try it in Google Colab):",
+    "# def helper(path):",
+    "#     parts, _ = w.transcribe(path, language=\"te\", task=\"translate\")",
+    "#     text = \" \".join(p.text for p in parts)",
+    "#     p = m.predict_proba(E.encode([text]))[0]",
+    "#     return text, m.classes_[p.argmax()]",
+    "",
+    "text = \"I ordered a saree 5 days back, it hasn't arrived yet, when will it arrive?\"   # the video's test 1",
+    "keys = {\"delivery\": {\"ordered\", \"arrived\", \"arrive\", \"parcel\", \"courier\"},",
+    "        \"refund\": {\"money\", \"payment\", \"refund\", \"cut\"},",
+    "        \"quality\": {\"broken\", \"working\", \"size\", \"torn\"}}",
+    "w = re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower())",
+    "votes = {t: sum(x in k for x in w) for t, k in keys.items()}",
+    "print(votes)",
+    "best = max(votes, key=votes.get)",
+    "print(\"team:\", best, \"sure:\", round(votes[best] / sum(votes.values()), 2))"
+   ],
+   "newLine": 13,
+   "answer": [
+    "{'delivery': 3, 'refund': 0, 'quality': 0}",
+    "team: delivery sure: 1.0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import re",
+        "",
+        "# Whisper and sentence-transformers, to read (try it in Google Colab):",
+        "# def helper(path):",
+        "#     parts, _ = w.transcribe(path, language=\"te\", task=\"translate\")",
+        "#     text = \" \".join(p.text for p in parts)",
+        "#     p = m.predict_proba(E.encode([text]))[0]",
+        "#     return text, m.classes_[p.argmax()]",
+        "",
+        "text = \"I ordered a saree 5 days back, it hasn't arrived yet, when will it arrive?\"   # the video's test 1",
+        "keys = {\"delivery\": {\"ordered\", \"arrived\", \"arrive\", \"parcel\", \"courier\"},",
+        "        \"refund\": {\"money\", \"payment\", \"refund\", \"cut\"},",
+        "        \"quality\": {\"broken\", \"working\", \"size\", \"torn\"}}",
+        "w = re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower())",
+        "votes = {t: sum(x in k for x in w) for t, k in keys.items()}",
+        "print(votes)",
+        "best = max(votes, key=votes.get)",
+        "print(\"team:\", best, \"sure:\", round(votes[best] / sum(votes.values()), 2))"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "{'delivery': 3, 'refund': 0, 'quality': 0}",
+        "team: delivery sure: 1.0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Three clean clips: 3 of 3, and only three",
+   "text": "నిజంగా పరీక్షించాం. వీడియోలో నిజంగా నడిపినప్పుడు మూడు తెలుగు voice notes తయారు చేశాం: చీర రాలేదు delivery (0.76), payment కట్ అయింది refund (0.91), mixer పని చేయట్లేదు quality (0.72). మూడూ సరైన చోటికే, అన్నీ ఉచిత models తో. కోడ్ ఆ ఫలితాల table; sum(truth == sent ...) సరైనవి లెక్కపెడుతుంది: 3 of 3. ఆ చిట్కా ఎంత ముఖ్యమో చూడండి: ముందు తెలుగులో రాయించి తర్వాత sort చేస్తే మూడింటిలో ఒకటే సరి (1 of 3); నేరుగా English చేస్తే మూడూ. ఒక్క setting తేడా. నిజం చెప్పాలి: మన clips శుభ్రంగా ఉన్నాయి, ఒక్కరే మాట్లాడారు, నిశ్శబ్ద గదిలో. నిజమైన voice notes లో traffic, పిల్లల ఏడుపు, యాసలు ఉంటాయి; వాటి మీద పరీక్షించకుండా ఎవరికీ మాట ఇవ్వకండి.",
+   "program": true,
+   "prompt": [
+    "clips = [(\"saree not arrived\", \"delivery\", \"delivery\", 0.76),",
+    "         (\"payment cut, no order\", \"refund\", \"refund\", 0.91),",
+    "         (\"mixer not working\", \"quality\", \"quality\", 0.72)]      # the video's real run",
+    "telugu_first_right = 1                   # also the video's run",
+    "",
+    "for note, truth, sent, sure in clips:",
+    "    print(f\"{note:22} sent to {sent:8} sure {sure}\")",
+    "right = sum(truth == sent for _, truth, sent, _ in clips)",
+    "print(\"straight to English:\", right, \"of\", len(clips))",
+    "print(\"write Telugu, then sort:\", telugu_first_right, \"of\", len(clips))",
+    "print(\"clean clips tested:\", len(clips), \"- far too few to promise anything\")"
+   ],
+   "newLine": 7,
+   "answer": [
+    "saree not arrived      sent to delivery sure 0.76",
+    "payment cut, no order  sent to refund   sure 0.91",
+    "mixer not working      sent to quality  sure 0.72",
+    "straight to English: 3 of 3",
+    "write Telugu, then sort: 1 of 3",
+    "clean clips tested: 3 - far too few to promise anything"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "clips = [(\"saree not arrived\", \"delivery\", \"delivery\", 0.76),",
+        "         (\"payment cut, no order\", \"refund\", \"refund\", 0.91),",
+        "         (\"mixer not working\", \"quality\", \"quality\", 0.72)]      # the video's real run",
+        "telugu_first_right = 1                   # also the video's run",
+        "",
+        "for note, truth, sent, sure in clips:",
+        "    print(f\"{note:22} sent to {sent:8} sure {sure}\")",
+        "right = sum(truth == sent for _, truth, sent, _ in clips)",
+        "print(\"straight to English:\", right, \"of\", len(clips))",
+        "print(\"write Telugu, then sort:\", telugu_first_right, \"of\", len(clips))",
+        "print(\"clean clips tested:\", len(clips), \"- far too few to promise anything\")"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "saree not arrived      sent to delivery sure 0.76",
+        "payment cut, no order  sent to refund   sure 0.91",
+        "mixer not working      sent to quality  sure 0.72",
+        "straight to English: 3 of 3",
+        "write Telugu, then sort: 1 of 3",
+        "clean clips tested: 3 - far too few to promise anything"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Talk back, and three safety rules",
+   "text": "జవాబు కూడా గొంతులోనే (8.2 లో నేర్చుకున్న text to speech). కానీ computer సొంతంగా మాట ఇవ్వకూడదు: ప్రతి విభాగానికి ముందే రాసి, సరిచూసిన ఒక వాక్యం, REPLY dict లో. అవి తెలుగు అక్షరాల్లోనే, English పదాలు, అంకెలు లేకుండా, ఎందుకంటే 8.2 లో voice model వాటిని మౌనంగా వదిలేసింది. మూడు భద్రతా నియమాలు: ప్రమాద పదాలు (gas, fire, blood, మంట, రక్తం) ఉంటే మనిషి వెంటనే call చేస్తాడు; నమ్మకం 0.5 కంటే తక్కువైతే మనిషి వింటాడు; ఉదాహరణకు ముప్పై రోజుల తర్వాత voice తీసేయాలి. decide() లో ఆ వరుస ముఖ్యం: ప్రమాదం మొదట, సందేహం తర్వాత, చివర జవాబు. date తీసివేస్తే .days రోజులు ఇస్తుంది.",
+   "program": true,
+   "prompt": [
+    "import re",
+    "from datetime import date",
+    "",
+    "REPLY = {\"delivery\": \"మీ ఆర్డర్ వివరాలు చూస్తున్నాం\",",
+    "         \"refund\": \"మీ డబ్బు గురించి చూస్తున్నాం\",",
+    "         \"quality\": \"వస్తువు మార్చడానికి సహాయం చేస్తాం\"}",
+    "DANGER = {\"gas\", \"fire\", \"blood\", \"మంట\", \"రక్తం\"}",
+    "",
+    "def decide(text, team, sure):",
+    "    words = set(re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower()))",
+    "    if words & DANGER:              # rule 1: danger words, at once",
+    "        return \"a person calls now\"",
+    "    if sure < 0.5:                   # rule 2: the model doubts",
+    "        return \"a person listens\"",
+    "    return REPLY[team]",
+    "",
+    "print(decide(\"payment cut but no order\", \"refund\", 0.91))",
+    "print(decide(\"taste asalu baledu\", \"delivery\", 0.47))",
+    "age = (date(2026, 4, 12) - date(2026, 3, 10)).days",
+    "print(\"voice kept\", age, \"days:\", \"delete it\" if age > 30 else \"keep it\")"
+   ],
+   "newLine": 7,
+   "answer": [
+    "మీ డబ్బు గురించి చూస్తున్నాం",
+    "a person listens",
+    "voice kept 33 days: delete it"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import re",
+        "from datetime import date",
+        "",
+        "REPLY = {\"delivery\": \"మీ ఆర్డర్ వివరాలు చూస్తున్నాం\",",
+        "         \"refund\": \"మీ డబ్బు గురించి చూస్తున్నాం\",",
+        "         \"quality\": \"వస్తువు మార్చడానికి సహాయం చేస్తాం\"}",
+        "DANGER = {\"gas\", \"fire\", \"blood\", \"మంట\", \"రక్తం\"}",
+        "",
+        "def decide(text, team, sure):",
+        "    words = set(re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower()))",
+        "    if words & DANGER:              # rule 1: danger words, at once",
+        "        return \"a person calls now\"",
+        "    if sure < 0.5:                   # rule 2: the model doubts",
+        "        return \"a person listens\"",
+        "    return REPLY[team]",
+        "",
+        "print(decide(\"payment cut but no order\", \"refund\", 0.91))",
+        "print(decide(\"taste asalu baledu\", \"delivery\", 0.47))",
+        "age = (date(2026, 4, 12) - date(2026, 3, 10)).days",
+        "print(\"voice kept\", age, \"days:\", \"delete it\" if age > 30 else \"keep it\")"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "మీ డబ్బు గురించి చూస్తున్నాం",
+        "a person listens",
+        "voice kept 33 days: delete it"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Check: she says gas is leaking",
+   "text": "ఇప్పుడు మీరు ఊహించండి. ఆమె voice note లో \"gas is leaking!\" అంది. Sorter quality అని 0.9 నమ్మకంతో చెప్పింది అనుకోండి. దాన్ని sort చేసి quality queue లోకి పంపాలా, లేక వెంటనే మనిషిని call చేయమనాలా? కోడ్ ముందు step లోని decide() నే నడుపుతుంది. words & DANGER లో gas దొరుకుతుంది, కాబట్టి 0.5 నియమం దాకా వెళ్ళదు. జవాబు ఊహించి, తర్వాత చూడండి. గుర్తుంచుకోండి: ప్రమాద పదాల జాబితా ఒకటి ఎప్పుడూ పెట్టుకోండి, అది model కంటే ముందు నడవాలి.",
+   "program": true,
+   "prompt": [
+    "import re",
+    "",
+    "REPLY = {\"delivery\": \"మీ ఆర్డర్ వివరాలు చూస్తున్నాం\",",
+    "         \"refund\": \"మీ డబ్బు గురించి చూస్తున్నాం\",",
+    "         \"quality\": \"వస్తువు మార్చడానికి సహాయం చేస్తాం\"}",
+    "DANGER = {\"gas\", \"fire\", \"blood\", \"మంట\", \"రక్తం\"}",
+    "",
+    "def decide(text, team, sure):",
+    "    words = set(re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower()))",
+    "    if words & DANGER:              # rule 1: danger words, at once",
+    "        return \"a person calls now\"",
+    "    if sure < 0.5:                   # rule 2: the model doubts",
+    "        return \"a person listens\"",
+    "    return REPLY[team]",
+    "",
+    "print(decide(\"gas is leaking!\", \"quality\", 0.9))"
+   ],
+   "newLine": 14,
+   "answer": [
+    "a person calls now"
+   ],
+   "guess": {
+    "question": "She says \"gas is leaking!\" and the sorter says quality, 0.9 sure. What should the helper do?",
+    "options": [
+     "Send it to the quality team: 0.9 is above 0.5",
+     "Call a person now: gas is a danger word",
+     "Wait for more voice notes",
+     "Reply with the quality sentence"
+    ],
+    "answer": 1,
+    "explain": "Danger words are checked before anything else. Gas, fire and blood go to a person at once, however sure the model is."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import re",
+        "",
+        "REPLY = {\"delivery\": \"మీ ఆర్డర్ వివరాలు చూస్తున్నాం\",",
+        "         \"refund\": \"మీ డబ్బు గురించి చూస్తున్నాం\",",
+        "         \"quality\": \"వస్తువు మార్చడానికి సహాయం చేస్తాం\"}",
+        "DANGER = {\"gas\", \"fire\", \"blood\", \"మంట\", \"రక్తం\"}",
+        "",
+        "def decide(text, team, sure):",
+        "    words = set(re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower()))",
+        "    if words & DANGER:              # rule 1: danger words, at once",
+        "        return \"a person calls now\"",
+        "    if sure < 0.5:                   # rule 2: the model doubts",
+        "        return \"a person listens\"",
+        "    return REPLY[team]",
+        "",
+        "print(decide(\"gas is leaking!\", \"quality\", 0.9))"
+       ],
+       "cur": 14
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import re",
+        "",
+        "REPLY = {\"delivery\": \"మీ ఆర్డర్ వివరాలు చూస్తున్నాం\",",
+        "         \"refund\": \"మీ డబ్బు గురించి చూస్తున్నాం\",",
+        "         \"quality\": \"వస్తువు మార్చడానికి సహాయం చేస్తాం\"}",
+        "DANGER = {\"gas\", \"fire\", \"blood\", \"మంట\", \"రక్తం\"}",
+        "",
+        "def decide(text, team, sure):",
+        "    words = set(re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower()))",
+        "    if words & DANGER:              # rule 1: danger words, at once",
+        "        return \"a person calls now\"",
+        "    if sure < 0.5:                   # rule 2: the model doubts",
+        "        return \"a person listens\"",
+        "    return REPLY[team]",
+        "",
+        "print(decide(\"gas is leaking!\", \"quality\", 0.9))"
+       ],
+       "cur": 14
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "a person calls now"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: showing only the label",
+   "text": "ఒక సాధారణ తప్పు (common mistake): విభాగం పేరు (label) మాత్రమే చూపించడం. కోడ్ లో ఒక note ని dict గా దాచాం: voice file, computer విన్న text, team, నమ్మకం. మొదటి print label మాత్రమే చూపిస్తుంది: delivery. అది తప్పైతే మనిషికి ఎలా తెలుస్తుంది? తర్వాత for loop ప్రతి key, value చూపిస్తుంది: voice, text కూడా పక్కనే. ఇప్పుడు మనిషి text చదివి, అవసరమైతే voice విని, సరిచూడగలడు. 8.1 లో చూశాం: \"has not come\" ని \"has come\" అని రాస్తే ఒక్క not పోయి అర్థం తిరగబడుతుంది; text పక్కన ఉంటేనే అది పట్టుకోవచ్చు. పరిష్కారం: label తో పాటు voice, text కూడా దాచండి (30 రోజుల వరకు), మనిషి check చేయగలగాలి.",
+   "program": true,
+   "prompt": [
+    "note = {\"voice\": \"note_0412.wav\",",
+    "        \"text\": \"I ordered a saree 5 days back, it hasn't arrived yet\",",
+    "        \"team\": \"delivery\",",
+    "        \"sure\": 0.76}",
+    "",
+    "print(\"label only:\", note[\"team\"])",
+    "print(\"what a person can check:\")",
+    "for key, value in note.items():",
+    "    print(\" \", key, \"=\", value)"
+   ],
+   "newLine": 5,
+   "answer": [
+    "label only: delivery",
+    "what a person can check:",
+    "  voice = note_0412.wav",
+    "  text = I ordered a saree 5 days back, it hasn't arrived yet",
+    "  team = delivery",
+    "  sure = 0.76"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "note = {\"voice\": \"note_0412.wav\",",
+        "        \"text\": \"I ordered a saree 5 days back, it hasn't arrived yet\",",
+        "        \"team\": \"delivery\",",
+        "        \"sure\": 0.76}",
+        "",
+        "print(\"label only:\", note[\"team\"])",
+        "print(\"what a person can check:\")",
+        "for key, value in note.items():",
+        "    print(\" \", key, \"=\", value)"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "label only: delivery",
+        "what a person can check:",
+        "  voice = note_0412.wav",
+        "  text = I ordered a saree 5 days back, it hasn't arrived yet",
+        "  team = delivery",
+        "  sure = 0.76"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Speech, translation, sorting, voice reply",
+   "text": "ఈ project లో నేర్చుకున్నవి: speech to text (8.1), translation (7.2, ఇక్కడ Whisper translate తో), sorting (9.1), voice reply (8.2). కోడ్ మొత్తం గొలుసుని browser లో నడిచే రూపంలో చూపిస్తుంది: voice_notes.csv లాంటి మూడు heard texts, ఒక్కోదానికి key words ఓట్లు, నమ్మకం, తర్వాత decide(). మొదటిది refund కి వెళ్తుంది, రెండోది ఓట్లు సమానం కాబట్టి నమ్మకం 0.5 లోపు, మనిషి వింటాడు; మూడోది gas, వెంటనే మనిషి. గుర్తుంచుకోండి: చిన్న చిన్న ముక్కలు కలిపితే పెద్ద సహాయం; మూడు శుభ్రమైన clips మీద 3 of 3 మంచి మొదలు మాత్రమే, వాగ్దానం కాదు.",
+   "program": true,
+   "prompt": [
+    "import re",
+    "",
+    "REPLY = {\"delivery\": \"మీ ఆర్డర్ వివరాలు చూస్తున్నాం\",",
+    "         \"refund\": \"మీ డబ్బు గురించి చూస్తున్నాం\",",
+    "         \"quality\": \"వస్తువు మార్చడానికి సహాయం చేస్తాం\"}",
+    "DANGER = {\"gas\", \"fire\", \"blood\", \"మంట\", \"రక్తం\"}",
+    "KEYS = {\"delivery\": {\"order\", \"parcel\"}, \"refund\": {\"payment\", \"cut\", \"refund\"}, \"quality\": {\"mixer\", \"pani\"}}",
+    "",
+    "def decide(text, team, sure):",
+    "    words = set(re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower()))",
+    "    if words & DANGER:              # rule 1: danger words, at once",
+    "        return \"a person calls now\"",
+    "    if sure < 0.5:                   # rule 2: the model doubts",
+    "        return \"a person listens\"",
+    "    return REPLY[team]",
+    "",
+    "for text in [\"payment cut ayindi order ledu\", \"order pani\", \"gas leak avutondi\"]:",
+    "    w = re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower())",
+    "    votes = {t: sum(x in k for x in w) for t, k in KEYS.items()}",
+    "    team = max(votes, key=votes.get)",
+    "    sure = votes[team] / max(1, sum(votes.values()))",
+    "    if list(votes.values()).count(votes[team]) > 1:",
+    "        sure = min(sure, 0.49)          # a tie: the sorter cannot tell",
+    "    print(text, \"|\", decide(text, team, sure))"
+   ],
+   "newLine": 16,
+   "answer": [
+    "payment cut ayindi order ledu | మీ డబ్బు గురించి చూస్తున్నాం",
+    "order pani | a person listens",
+    "gas leak avutondi | a person calls now"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import re",
+        "",
+        "REPLY = {\"delivery\": \"మీ ఆర్డర్ వివరాలు చూస్తున్నాం\",",
+        "         \"refund\": \"మీ డబ్బు గురించి చూస్తున్నాం\",",
+        "         \"quality\": \"వస్తువు మార్చడానికి సహాయం చేస్తాం\"}",
+        "DANGER = {\"gas\", \"fire\", \"blood\", \"మంట\", \"రక్తం\"}",
+        "KEYS = {\"delivery\": {\"order\", \"parcel\"}, \"refund\": {\"payment\", \"cut\", \"refund\"}, \"quality\": {\"mixer\", \"pani\"}}",
+        "",
+        "def decide(text, team, sure):",
+        "    words = set(re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower()))",
+        "    if words & DANGER:              # rule 1: danger words, at once",
+        "        return \"a person calls now\"",
+        "    if sure < 0.5:                   # rule 2: the model doubts",
+        "        return \"a person listens\"",
+        "    return REPLY[team]",
+        "",
+        "for text in [\"payment cut ayindi order ledu\", \"order pani\", \"gas leak avutondi\"]:",
+        "    w = re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower())",
+        "    votes = {t: sum(x in k for x in w) for t, k in KEYS.items()}",
+        "    team = max(votes, key=votes.get)",
+        "    sure = votes[team] / max(1, sum(votes.values()))",
+        "    if list(votes.values()).count(votes[team]) > 1:",
+        "        sure = min(sure, 0.49)          # a tie: the sorter cannot tell",
+        "    print(text, \"|\", decide(text, team, sure))"
+       ],
+       "cur": 16
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "payment cut ayindi order ledu | మీ డబ్బు గురించి చూస్తున్నాం",
+        "order pani | a person listens",
+        "gas leak avutondi | a person calls now"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "The helper is a chain of old pieces: voice, English text (Whisper with task=\"translate\", 8.1), the 9.1 sorter, a team, a checked voice reply (8.2).",
+  "The video's real run on three clean clips: saree not arrived delivery 0.76, payment cut refund 0.91, mixer not working quality 0.72: 3 of 3.",
+  "Writing Telugu first and then sorting got only 1 of 3; going straight to English got 3 of 3.",
+  "Three safety rules: under 0.5 sure a person listens, danger words (gas, fire, blood) a person calls now, delete the voice after 30 days (an example period).",
+  "Keep the voice and the heard text next to the label, so a person can check it."
+ ],
+ "recap": [
+  "Three clean clips made in a quiet place are a start, not a promise: test real notes with traffic, babies and dialects first.",
+  "The computer never writes its own promise; each team has one checked reply in Telugu words.",
+  "Danger words are checked before the model, and doubtful notes go to a person."
+ ]
+}

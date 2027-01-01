@@ -1,0 +1,851 @@
+{
+ "lesson": "nl-7-1",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Five sentences about a new college lab get TF-IDF scores 2.41, 2.20, 1.96, 2.00 and 2.79; the best two, 1 and 5, in story order are the summary."
+  },
+  "example": "The lab opened and will help placements: the two kept sentences. T5 small instead wrote about 60 computers and the timings: all true, but the main news was missing.",
+  "name": "Summarising",
+  "definition": "Saying the same text in far fewer words: extractive picks its best real sentences, abstractive writes new ones and may invent.",
+  "usedIn": "Telugu news apps, college meeting notes, doctor letters and long email chains; a complaint desk reading two typical lines per team."
+ },
+ "questions": [
+  {
+   "id": "nl-7-1-q1",
+   "display": "7.1.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Cut the news into sentences",
+   "prompt": "One input line is a short piece of news. A sentence ends with . or ! or ? (the text has no short forms like Dr. or Rs.).\nPrint one line per sentence, in order: its number (from 1), its number of words and the sentence itself (no spaces around it), like 1 9 The college opened a new computer lab on Monday.\nWords are found with the course word rule re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower()) (Telugu words stay whole, punctuation is dropped).",
+   "tests": [
+    {
+     "in": "The college opened a new computer lab on Monday. The lab has 60 computers and fast internet. Students can use the lab from 9 am to 8 pm. Tea and snacks were served to the guests. The principal said the lab will help students practise coding for placements.\n",
+     "out": "1 9 The college opened a new computer lab on Monday.\n2 8 The lab has 60 computers and fast internet.\n3 11 Students can use the lab from 9 am to 8 pm.\n4 8 Tea and snacks were served to the guests.\n5 12 The principal said the lab will help students practise coding for placements."
+    },
+    {
+     "in": "The electricity office will cut power in Guntur on Sunday. Work on the new line starts at 10 am. Power comes back by 4 pm.\n",
+     "out": "1 10 The electricity office will cut power in Guntur on Sunday.\n2 9 Work on the new line starts at 10 am.\n3 6 Power comes back by 4 pm."
+    },
+    {
+     "in": "కాలేజీలో కొత్త lab ప్రారంభమైంది. lab లో 60 computers ఉన్నాయి. అతిథులకు టీ ఇచ్చారు. ఈ lab placements కి సహాయం చేస్తుంది.\n",
+     "out": "1 4 కాలేజీలో కొత్త lab ప్రారంభమైంది.\n2 5 lab లో 60 computers ఉన్నాయి.\n3 3 అతిథులకు టీ ఇచ్చారు.\n4 6 ఈ lab placements కి సహాయం చేస్తుంది."
+    },
+    {
+     "in": "Is the bus late? Yes, it is late by 20 minutes! Sorry.\n",
+     "out": "1 4 Is the bus late?\n2 7 Yes, it is late by 20 minutes!\n3 1 Sorry."
+    },
+    {
+     "in": "Farmers in the district got rain after 40 days. The rain helped the paddy fields. Many farmers had waited for weeks. The weather office says more rain will come on Thursday.\n",
+     "out": "1 9 Farmers in the district got rain after 40 days.\n2 6 The rain helped the paddy fields.\n3 6 Many farmers had waited for weeks.\n4 10 The weather office says more rain will come on Thursday."
+    },
+    {
+     "in": "The counters work from 10 am to 1 pm. The cash machine works all day. The bank is moving to a new building. Customers can pay loans on the bank website.\n",
+     "out": "1 9 The counters work from 10 am to 1 pm.\n2 6 The cash machine works all day.\n3 8 The bank is moving to a new building.\n4 8 Customers can pay loans on the bank website."
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "5 sentences, each ending at . ! or ?; sentence 1 has 9 words; sentence 2 has 8 words; sentence 3 has 11 words; sentence 4 has 8 words; sentence 5 has 12 words."
+    },
+    {
+     "test": 1,
+     "why": "3 sentences, each ending at . ! or ?; sentence 1 has 10 words; sentence 2 has 9 words; sentence 3 has 6 words."
+    },
+    {
+     "test": 2,
+     "why": "4 sentences, each ending at . ! or ?; sentence 1 has 4 words; sentence 2 has 5 words; sentence 3 has 3 words; sentence 4 has 6 words."
+    }
+   ],
+   "hints": {
+    "idea": "An extractive summary works sentence by sentence, so the first job is to cut the text into sentences.",
+    "approach": "re.findall(r\"[^.!?]+[.!?]\", text) takes a run of anything that is not . ! ? and then one of them: one sentence each time. [^...] means any character except these.",
+    "outline": "text = input().strip(); sentences = [s.strip() for s in re.findall(...)]; for each: words by the course rule; print k, len(words), s."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the line.",
+     "Find the sentences with re.findall(r\"[^.!?]+[.!?]\", text) and strip each one.",
+     "Count each sentence's words with the course word rule.",
+     "Print the number, the word count and the sentence."
+    ],
+    "why": "Summaries, translation and search often work one sentence at a time. Cutting at . ! ? is fine for this clean news; real text with Dr. or Rs. needs the short-form list of 1.2. Time O(length of the text)."
+   },
+   "solution": {
+    "python": "import re\n\ntext = input().strip()\nsentences = [s.strip() for s in re.findall(r\"[^.!?]+[.!?]\", text)]\n\nfor k, s in enumerate(sentences, start=1):\n    words = re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", s.lower())\n    print(k, len(words), s)\n"
+   },
+   "starter": {
+    "python": "import re\n\ntext = input().strip()\n# cut the text after every . ! or ? and count each sentence's words\nprint(1, len(text.split()), text)\n"
+   },
+   "mistake": {
+    "text": "Counting words with split(), so \"music,\" and \"Monday.\" are counted with their punctuation stuck on.",
+    "why": "The course word rule drops punctuation and keeps Telugu words whole, so every lesson counts words the same way."
+   }
+  },
+  {
+   "id": "nl-7-1-q2",
+   "display": "7.1.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "How much shorter?",
+   "prompt": "The first input line is the original text; the second is its summary.\nCount the words of both. Print three lines: original <n> words, summary <m> words, and kept <p> percent, where p = 100 x m / n with exactly 2 decimals (f\"{p:.2f}\"), like kept 43.75 percent.\nWords are found with the course word rule re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower()) (Telugu words stay whole, punctuation is dropped).",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "The college opened a new computer lab on Monday. The lab has 60 computers and fast internet. Students can use the lab from 9 am to 8 pm. Tea and snacks were served to the guests. The principal said the lab will help students practise coding for placements.\nThe college opened a new computer lab on Monday. The principal said the lab will help students practise coding for placements.\n",
+     "out": "original 48 words\nsummary 21 words\nkept 43.75 percent"
+    },
+    {
+     "in": "The electricity office will cut power in Guntur on Sunday. Work on the new line starts at 10 am. Power comes back by 4 pm. Shops near the market will stay closed. The office asked people to charge phones before Sunday.\nThe electricity office will cut power in Guntur on Sunday.\n",
+     "out": "original 41 words\nsummary 10 words\nkept 24.39 percent"
+    },
+    {
+     "in": "కాలేజీలో కొత్త lab ప్రారంభమైంది. lab లో 60 computers ఉన్నాయి. అతిథులకు టీ ఇచ్చారు. ఈ lab placements కి సహాయం చేస్తుంది.\nకాలేజీలో కొత్త lab ప్రారంభమైంది. ఈ lab placements కి సహాయం చేస్తుంది.\n",
+     "out": "original 18 words\nsummary 10 words\nkept 55.56 percent"
+    },
+    {
+     "in": "A new train from Vijayawada to Hyderabad starts next week. It leaves at 6 am and reaches at 12 noon. The train has 18 coaches. Tickets open on Friday. The station master said the train will help students and workers.\nA new train from Vijayawada to Hyderabad starts next week. It leaves at 6 am and reaches at 12 noon. Tickets open on Friday.\n",
+     "out": "original 40 words\nsummary 24 words\nkept 60.00 percent"
+    },
+    {
+     "in": "The college fest starts on Friday. There will be music, dance and a coding contest. Entry is free for students. Food stalls will open at 5 pm. The winners of the coding contest get 5000 rupees.\nThe college fest starts on Friday with a coding contest.\n",
+     "out": "original 36 words\nsummary 10 words\nkept 27.78 percent"
+    },
+    {
+     "in": "Farmers in the district got rain after 40 days. The rain helped the paddy fields. Many farmers had waited for weeks. The weather office says more rain will come on Thursday. Farmers should keep seeds ready for the next crop.\nRain came after 40 days and helped the paddy fields.\n",
+     "out": "original 40 words\nsummary 10 words\nkept 25.00 percent"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The original has 48 words and the summary 21: 100 x 21 / 48 = 43.75 percent. A good summary keeps well under half."
+    },
+    {
+     "test": 1,
+     "why": "The original has 41 words and the summary 10: 100 x 10 / 41 = 24.39 percent. A good summary keeps well under half."
+    },
+    {
+     "test": 2,
+     "why": "The original has 18 words and the summary 10: 100 x 10 / 18 = 55.56 percent. A good summary keeps well under half."
+    }
+   ],
+   "hints": {
+    "idea": "Short is one of the four questions for any summary: how much of the original did it keep?",
+    "approach": "Count both with the same word rule, then one division.",
+    "outline": "words() with the course rule; original and summary lists; kept = 100 * len(summary) / len(original); print three lines."
+   },
+   "tutorial": {
+    "steps": [
+     "Write words(s) with the course word rule.",
+     "Read both lines and turn them into word lists.",
+     "kept = 100 * len(summary) / len(original).",
+     "Print the two counts and kept with 2 decimals."
+    ],
+    "why": "Counting both texts with the same rule is what makes the percent fair. The video's extractive summary kept 21 of 48 words. Time O(length)."
+   },
+   "solution": {
+    "python": "import re\n\ndef words(s):\n    return re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", s.lower())\n\noriginal = words(input())\nsummary = words(input())\nkept = 100 * len(summary) / len(original)\nprint(\"original\", len(original), \"words\")\nprint(\"summary\", len(summary), \"words\")\nprint(f\"kept {kept:.2f} percent\")\n"
+   },
+   "starter": {
+    "python": "import re\n\noriginal = input()\nsummary = input()\n# count the words of both with the course rule; kept = 100 x summary words / original words\nprint(\"original\", 0, \"words\")\nprint(\"summary\", 0, \"words\")\nprint(f\"kept {0:.2f} percent\")\n"
+   },
+   "mistake": {
+    "text": "Counting characters with len(line) instead of words.",
+    "why": "Short means fewer words for the reader; a few long words would change a character count without changing how long it takes to read."
+   }
+  },
+  {
+   "id": "nl-7-1-q3",
+   "display": "7.1.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Are the numbers right?",
+   "prompt": "The first input line is the original text; the second is a summary a model wrote.\nA number is a run of digits (re.findall(r\"\\d+\", text)). Print wrong: <number> for every number of the summary that is not a number of the original, in the order they appear in the summary and each only once. If there is none, print numbers right.",
+   "tests": [
+    {
+     "in": "The college opened a new computer lab on Monday. The lab has 60 computers and fast internet. Students can use the lab from 9 am to 8 pm. Tea and snacks were served to the guests. The principal said the lab will help students practise coding for placements.\nA new lab with 60 computers is open from 9 am to 8 pm.\n",
+     "out": "numbers right"
+    },
+    {
+     "in": "The electricity office will cut power in Guntur on Sunday. Work on the new line starts at 10 am. Power comes back by 4 pm. Shops near the market will stay closed. The office asked people to charge phones before Sunday.\nPower is cut in Guntur on Sunday from 10 am to 5 pm.\n",
+     "out": "wrong: 5"
+    },
+    {
+     "in": "A new train from Vijayawada to Hyderabad starts next week. It leaves at 6 am and reaches at 12 noon. The train has 18 coaches. Tickets open on Friday. The station master said the train will help students and workers.\nA train with 16 coaches leaves at 6 am and reaches at 11 am.\n",
+     "out": "wrong: 16\nwrong: 11"
+    },
+    {
+     "in": "The college fest starts on Friday. There will be music, dance and a coding contest. Entry is free for students. Food stalls will open at 5 pm. The winners of the coding contest get 5000 rupees.\nThe fest starts on Friday and the coding winner gets 5000 rupees.\n",
+     "out": "numbers right"
+    },
+    {
+     "in": "Farmers in the district got rain after 40 days. The rain helped the paddy fields. Many farmers had waited for weeks. The weather office says more rain will come on Thursday. Farmers should keep seeds ready for the next crop.\nRain came after 14 days; more comes on Thursday.\n",
+     "out": "wrong: 14"
+    },
+    {
+     "in": "కాలేజీలో కొత్త lab ప్రారంభమైంది. lab లో 60 computers ఉన్నాయి. అతిథులకు టీ ఇచ్చారు. ఈ lab placements కి సహాయం చేస్తుంది.\nకొత్త lab లో 80 computers ఉన్నాయి.\n",
+     "out": "wrong: 80"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The summary has 60, 9, 8; the original has 60, 9, 8. All are there."
+    },
+    {
+     "test": 1,
+     "why": "The summary has 10, 5; the original has 10, 4. Not in the original: 5."
+    },
+    {
+     "test": 2,
+     "why": "The summary has 16, 6, 11; the original has 6, 12, 18. Not in the original: 16, 11."
+    }
+   ],
+   "hints": {
+    "idea": "A wrong number is the most dangerous mistake a summary can make, and code can catch it.",
+    "approach": "Collect the original's numbers in a set; walk through the summary's numbers and keep those not in the set.",
+    "outline": "found = set(re.findall(r\"\\d+\", original)); wrong = [...] in order, no repeats; print each, or numbers right."
+   },
+   "tutorial": {
+    "steps": [
+     "Read both lines.",
+     "found = the set of the original's numbers.",
+     "Go through re.findall(r\"\\d+\", summary) in order and keep the new ones not in found (once each).",
+     "Print wrong: x for each, or numbers right."
+    ],
+    "why": "This is the third of the video's four questions. An extractive summary always passes it, since every sentence is copied; a model that writes can change 18 into 16. Time O(length)."
+   },
+   "solution": {
+    "python": "import re\n\noriginal = input()\nsummary = input()\nfound = set(re.findall(r\"\\d+\", original))\n\nwrong = []\nfor x in re.findall(r\"\\d+\", summary):\n    if x not in found and x not in wrong:\n        wrong.append(x)\n\nif wrong:\n    for x in wrong:\n        print(\"wrong:\", x)\nelse:\n    print(\"numbers right\")\n"
+   },
+   "starter": {
+    "python": "import re\n\noriginal = input()\nsummary = input()\n# every number (a run of digits) of the summary must be in the original\nprint(\"numbers right\")\n"
+   },
+   "mistake": {
+    "text": "Comparing the numbers as one sorted list, so a summary that leaves a number out is called wrong.",
+    "why": "A summary may drop numbers; it may never add or change one. Check only that each summary number is in the original."
+   }
+  },
+  {
+   "id": "nl-7-1-q4",
+   "display": "7.1.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Back in story order",
+   "prompt": "The first line is n. Then n sentences, one per line. The last line has the numbers (from 1) of the sentences a scorer chose, best first, like 5 1.\nPrint the chosen sentences on one line, joined by one space, in the order they have in the text (not best first).",
+   "tests": [
+    {
+     "in": "5\nThe college opened a new computer lab on Monday.\nThe lab has 60 computers and fast internet.\nStudents can use the lab from 9 am to 8 pm.\nTea and snacks were served to the guests.\nThe principal said the lab will help students practise coding for placements.\n5 1\n",
+     "out": "The college opened a new computer lab on Monday. The principal said the lab will help students practise coding for placements."
+    },
+    {
+     "in": "5\nThe electricity office will cut power in Guntur on Sunday.\nWork on the new line starts at 10 am.\nPower comes back by 4 pm.\nShops near the market will stay closed.\nThe office asked people to charge phones before Sunday.\n1 5 2\n",
+     "out": "The electricity office will cut power in Guntur on Sunday. Work on the new line starts at 10 am. The office asked people to charge phones before Sunday."
+    },
+    {
+     "in": "5\nA new train from Vijayawada to Hyderabad starts next week.\nIt leaves at 6 am and reaches at 12 noon.\nThe train has 18 coaches.\nTickets open on Friday.\nThe station master said the train will help students and workers.\n3 1\n",
+     "out": "A new train from Vijayawada to Hyderabad starts next week. The train has 18 coaches."
+    },
+    {
+     "in": "5\nThe college fest starts on Friday.\nThere will be music, dance and a coding contest.\nEntry is free for students.\nFood stalls will open at 5 pm.\nThe winners of the coding contest get 5000 rupees.\n5 2 1\n",
+     "out": "The college fest starts on Friday. There will be music, dance and a coding contest. The winners of the coding contest get 5000 rupees."
+    },
+    {
+     "in": "4\nకాలేజీలో కొత్త lab ప్రారంభమైంది.\nlab లో 60 computers ఉన్నాయి.\nఅతిథులకు టీ ఇచ్చారు.\nఈ lab placements కి సహాయం చేస్తుంది.\n4 1\n",
+     "out": "కాలేజీలో కొత్త lab ప్రారంభమైంది. ఈ lab placements కి సహాయం చేస్తుంది."
+    },
+    {
+     "in": "5\nFarmers in the district got rain after 40 days.\nThe rain helped the paddy fields.\nMany farmers had waited for weeks.\nThe weather office says more rain will come on Thursday.\nFarmers should keep seeds ready for the next crop.\n2 4\n",
+     "out": "The rain helped the paddy fields. The weather office says more rain will come on Thursday."
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The best sentences come best first: 5, 1. Sorted into story order they are 1, 5, joined with one space."
+    },
+    {
+     "test": 1,
+     "why": "The best sentences come best first: 1, 5, 2. Sorted into story order they are 1, 2, 5, joined with one space."
+    },
+    {
+     "test": 2,
+     "why": "The best sentences come best first: 3, 1. Sorted into story order they are 1, 3, joined with one space."
+    }
+   ],
+   "hints": {
+    "idea": "A summary must read like a small story: the kept sentences stay in their original order.",
+    "approach": "sorted(best) puts the sentence numbers in text order; numbers start at 1, list positions at 0.",
+    "outline": "Read n, the sentences and best; print \" \".join(sentences[k - 1] for k in sorted(best))."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n and the n sentences.",
+     "Read the chosen numbers as ints.",
+     "Sort them, so they follow the text.",
+     "Join sentences[k - 1] with one space and print."
+    ],
+    "why": "In the video the best two were sentence 5 (2.79) and sentence 1 (2.41); printed best first the summary would say why the lab helps before saying that it opened. Time O(n log n)."
+   },
+   "solution": {
+    "python": "n = int(input())\nsentences = [input() for _ in range(n)]\nbest = [int(x) for x in input().split()]\n\nprint(\" \".join(sentences[k - 1] for k in sorted(best)))\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nsentences = [input() for _ in range(n)]\nbest = [int(x) for x in input().split()]\n\n# print the chosen sentences in the order they had in the text\nprint(\" \".join(sentences[k - 1] for k in best))\n"
+   },
+   "mistake": {
+    "text": "Using sentences[k] with the numbers as they are.",
+    "why": "The numbers start at 1 but list positions start at 0, so sentence k is sentences[k - 1]."
+   }
+  },
+  {
+   "id": "nl-7-1-q5",
+   "display": "7.1.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Score sentences by word counts",
+   "prompt": "The first line is the stop words, separated by spaces. The next line is n, then n sentences, one per line. The last line is k.\nTake each sentence's words, leaving out stop words. Count how often every word appears in the WHOLE text. A sentence's score = the sum of the counts of its words (every word of it, repeats too). Print each sentence's number (from 1) and score, then keep and the numbers of the k best sentences in story order, like keep 1 5. If scores tie, the earlier sentence wins.\nWords are found with the course word rule re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower()) (Telugu words stay whole, punctuation is dropped).",
+   "tests": [
+    {
+     "in": "the a an is are was were to of and in on for it at will be by from has have can with this that there get got should said its had\n5\nThe college opened a new computer lab on Monday.\nThe lab has 60 computers and fast internet.\nStudents can use the lab from 9 am to 8 pm.\nTea and snacks were served to the guests.\nThe principal said the lab will help students practise coding for placements.\n2\n",
+     "out": "1 9\n2 8\n3 11\n4 4\n5 11\nkeep 3 5"
+    },
+    {
+     "in": "the a an is are was were to of and in on for it at will be by from has have can with this that there get got should said its had\n5\nFarmers in the district got rain after 40 days.\nThe rain helped the paddy fields.\nMany farmers had waited for weeks.\nThe weather office says more rain will come on Thursday.\nFarmers should keep seeds ready for the next crop.\n2\n",
+     "out": "1 10\n2 6\n3 6\n4 9\n5 8\nkeep 1 4"
+    },
+    {
+     "in": "the a an is are was were to of and in on for it at will be by from has have can with this that there get got should said its had\n5\nThe college fest starts on Friday.\nThere will be music, dance and a coding contest.\nEntry is free for students.\nFood stalls will open at 5 pm.\nThe winners of the coding contest get 5000 rupees.\n2\n",
+     "out": "1 4\n2 6\n3 3\n4 5\n5 7\nkeep 2 5"
+    },
+    {
+     "in": "the a an is are was were to of and in on for it at will be by from has have can with this that there\n5\nA new train from Vijayawada to Hyderabad starts next week.\nIt leaves at 6 am and reaches at 12 noon.\nThe train has 18 coaches.\nTickets open on Friday.\nThe station master said the train will help students and workers.\n3\n",
+     "out": "1 9\n2 6\n3 5\n4 3\n5 9\nkeep 1 2 5"
+    },
+    {
+     "in": "the a an is are was were to of and in on for it at will be by from has have can with this that there get got should said its had\n5\nThe electricity office will cut power in Guntur on Sunday.\nWork on the new line starts at 10 am.\nPower comes back by 4 pm.\nShops near the market will stay closed.\nThe office asked people to charge phones before Sunday.\n2\n",
+     "out": "1 9\n2 6\n3 6\n4 5\n5 9\nkeep 1 5"
+    },
+    {
+     "in": "the a an is are was were to of and in on for it at will be by from has have can with this that there get got should said its had\n4\nకాలేజీలో కొత్త lab ప్రారంభమైంది.\nlab లో 60 computers ఉన్నాయి.\nఅతిథులకు టీ ఇచ్చారు.\nఈ lab placements కి సహాయం చేస్తుంది.\n2\n",
+     "out": "1 6\n2 7\n3 3\n4 8\nkeep 2 4"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Scores (sum of each word's count in the whole text): 1: 9, 2: 8, 3: 11, 4: 4, 5: 11. The best 2, in story order: 3 5."
+    },
+    {
+     "test": 1,
+     "why": "Scores (sum of each word's count in the whole text): 1: 10, 2: 6, 3: 6, 4: 9, 5: 8. The best 2, in story order: 1 4."
+    },
+    {
+     "test": 2,
+     "why": "Scores (sum of each word's count in the whole text): 1: 4, 2: 6, 3: 3, 4: 5, 5: 7. The best 2, in story order: 2 5."
+    }
+   ],
+   "hints": {
+    "idea": "The oldest extractive summary: words the text keeps repeating are its topic, so sentences full of them matter most.",
+    "approach": "One Counter over all the sentences' words, then a sum per sentence. sorted(range(n), key=lambda i: (-scores[i], i)) gives best first, earlier first on a tie.",
+    "outline": "stop set; words(s) without stop words; counts; scores; print; best = sorted(...)[:k]; print keep with sorted(best)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the stop words into a set, then n, the sentences and k.",
+     "words(s): the course rule, then drop stop words.",
+     "counts = Counter over every word of every sentence.",
+     "score = sum(counts[w] for w in words(s)); print each.",
+     "Pick the k best (ties: earlier) and print them in story order."
+    ],
+    "why": "No model at all: the text itself says what it is about. It favours long sentences (more words, more counts), which is one reason the video uses TF-IDF, where rare words weigh more. Time O(total words)."
+   },
+   "solution": {
+    "python": "import re\nfrom collections import Counter\n\nstop = set(input().split())\nn = int(input())\nsentences = [input() for _ in range(n)]\nk = int(input())\n\ndef words(s):\n    return [w for w in re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", s.lower()) if w not in stop]\n\ncounts = Counter(w for s in sentences for w in words(s))\nscores = [sum(counts[w] for w in words(s)) for s in sentences]\nfor i, sc in enumerate(scores, start=1):\n    print(i, sc)\nbest = sorted(range(n), key=lambda i: (-scores[i], i))[:k]\nprint(\"keep\", \" \".join(str(i + 1) for i in sorted(best)))\n"
+   },
+   "starter": {
+    "python": "import re\nfrom collections import Counter\n\nstop = set(input().split())\nn = int(input())\nsentences = [input() for _ in range(n)]\nk = int(input())\n\n# count every non-stop word of the whole text; a sentence scores the sum of its words' counts\nfor i in range(1, n + 1):\n    print(i, 0)\nprint(\"keep\", \" \".join(str(i) for i in range(1, k + 1)))\n"
+   },
+   "mistake": {
+    "text": "Counting the words of each sentence on its own instead of over the whole text.",
+    "why": "A word matters when the whole news keeps coming back to it, so the counts come from all the sentences together."
+   }
+  },
+  {
+   "id": "nl-7-1-q6",
+   "display": "7.1.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "The video's sentence scores by hand",
+   "prompt": "The first line is the stop words. The next line is n, then n sentences, one per line.\nScore every sentence the scikit-learn way (2.2), by hand. Every sentence is one text; its words: the course word rule, then leave out stop words. df = sentences that have the word; IDF = math.log((1 + n) / (1 + df)) + 1. A sentence's row: for each different word, its count in the sentence x its IDF. Divide the row by its length (the square root of the sum of squares). The score is the sum of the row. Print each sentence's number (from 1) and score with exactly 2 decimals, like 1 2.41.\nWords are found with the course word rule re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower()) (Telugu words stay whole, punctuation is dropped).",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "the a an is are was were to of and in on for it at will be by from has have can with this that there get got should said its had\n5\nThe college opened a new computer lab on Monday.\nThe lab has 60 computers and fast internet.\nStudents can use the lab from 9 am to 8 pm.\nTea and snacks were served to the guests.\nThe principal said the lab will help students practise coding for placements.\n",
+     "out": "1 2.41\n2 2.20\n3 2.61\n4 2.00\n5 2.61"
+    },
+    {
+     "in": "the a an is are was were to of and in on for it at will be by from has have can with this that there get got should said its had\n5\nFarmers in the district got rain after 40 days.\nThe rain helped the paddy fields.\nMany farmers had waited for weeks.\nThe weather office says more rain will come on Thursday.\nFarmers should keep seeds ready for the next crop.\n",
+     "out": "1 2.41\n2 1.98\n3 1.98\n4 2.63\n5 2.43"
+    },
+    {
+     "in": "the a an is are was were to of and in on for it at will be by from has have can with this that there get got should said its had\n4\nకాలేజీలో కొత్త lab ప్రారంభమైంది.\nlab లో 60 computers ఉన్నాయి.\nఅతిథులకు టీ ఇచ్చారు.\nఈ lab placements కి సహాయం చేస్తుంది.\n",
+     "out": "1 1.97\n2 2.21\n3 1.73\n4 2.42"
+    },
+    {
+     "in": "the a an is are was were to of and in on for it at will be by from has have can with this that there\n5\nA new train from Vijayawada to Hyderabad starts next week.\nIt leaves at 6 am and reaches at 12 noon.\nThe train has 18 coaches.\nTickets open on Friday.\nThe station master said the train will help students and workers.\n",
+     "out": "1 2.63\n2 2.45\n3 1.71\n4 1.73\n5 2.63"
+    },
+    {
+     "in": "the a an is are was were to of and in on for it at will be by from has have can with this that there get got should said its had\n5\nThe electricity office will cut power in Guntur on Sunday.\nWork on the new line starts at 10 am.\nPower comes back by 4 pm.\nShops near the market will stay closed.\nThe office asked people to charge phones before Sunday.\n",
+     "out": "1 2.44\n2 2.45\n3 2.23\n4 2.24\n5 2.63"
+    },
+    {
+     "in": "the a an is are was were to of and in on for it at will be by from has have can with this that there get got should said its had\n4\nThe college fest starts on Friday.\nThere will be music, dance and a coding contest.\nEntry is free for students.\nFood stalls will open at 5 pm.\n",
+     "out": "1 2.00\n2 2.00\n3 1.73\n4 2.24"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each sentence is one text (n = 5); its row is count x smoothed IDF, made length 1, then added up: 1: 2.41, 2: 2.20, 3: 2.61, 4: 2.00, 5: 2.61. More different rare words, higher sum."
+    },
+    {
+     "test": 1,
+     "why": "Each sentence is one text (n = 5); its row is count x smoothed IDF, made length 1, then added up: 1: 2.41, 2: 1.98, 3: 1.98, 4: 2.63, 5: 2.43. More different rare words, higher sum."
+    },
+    {
+     "test": 2,
+     "why": "Each sentence is one text (n = 4); its row is count x smoothed IDF, made length 1, then added up: 1: 1.97, 2: 2.21, 3: 1.73, 4: 2.42. More different rare words, higher sum."
+    }
+   ],
+   "hints": {
+    "idea": "This is the video's example 1 worked by hand: X.sum(axis=1) is the sum of each length-1 TF-IDF row.",
+    "approach": "Build df once over the sentences (use set(d) so a sentence counts once). For a sentence make the row of count x IDF, divide by its length, add up.",
+    "outline": "stop set; docs = words of each sentence; df dict; score(d): row, length, sum(x / length); print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the stop words, n and the sentences.",
+     "docs = each sentence's words without stop words.",
+     "df: for each doc, add 1 to every different word.",
+     "score(d): row = count x smoothed IDF per different word; divide by the length; sum.",
+     "Print the number and the score with 2 decimals."
+    ],
+    "why": "A length-1 row sums higher when its weight is spread over many different, rare words, so a sentence with several new facts wins and a sentence made of words the whole text repeats loses. This is why the video's sentence 5 got 2.79. Time O(total words)."
+   },
+   "solution": {
+    "python": "import math\nimport re\n\nstop = set(input().split())\nn = int(input())\nsentences = [input() for _ in range(n)]\n\ndef words(s):\n    return [w for w in re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", s.lower()) if w not in stop]\n\ndocs = [words(s) for s in sentences]\ndf = {}\nfor d in docs:\n    for w in set(d):\n        df[w] = df.get(w, 0) + 1\n\ndef score(d):\n    row = [d.count(w) * (math.log((1 + n) / (1 + df[w])) + 1) for w in sorted(set(d))]\n    length = math.sqrt(sum(x * x for x in row))\n    return sum(x / length for x in row) if length else 0.0\n\nfor i, d in enumerate(docs, start=1):\n    print(i, f\"{score(d):.2f}\")\n"
+   },
+   "starter": {
+    "python": "import math\nimport re\n\nstop = set(input().split())\nn = int(input())\nsentences = [input() for _ in range(n)]\n\n# each sentence is a text: count x smoothed IDF, divide by the row length, add up\nfor i in range(1, n + 1):\n    print(i, f\"{0:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Dividing the row by its sum instead of its length.",
+    "why": "Then every row would add up to exactly 1 and all sentences would tie. The length is the square root of the sum of squares, as scikit-learn does."
+   }
+  },
+  {
+   "id": "nl-7-1-q7",
+   "display": "7.1.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "The video's summariser",
+   "prompt": "The first line is n, then n sentences, one per line. The last line is k.\nDo what the video does: fit TfidfVectorizer(stop_words=\"english\") on the sentences (each sentence is one text), and score each sentence with the sum of its row. Print each sentence's number (from 1) and score with exactly 2 decimals, then keep and the numbers of the k highest sentences in story order, like keep 1 5. The tests have no ties.",
+   "packages": [
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "5\nThe college opened a new computer lab on Monday.\nThe lab has 60 computers and fast internet.\nStudents can use the lab from 9 am to 8 pm.\nTea and snacks were served to the guests.\nThe principal said the lab will help students practise coding for placements.\n2\n",
+     "out": "1 2.41\n2 2.20\n3 1.96\n4 2.00\n5 2.79\nkeep 1 5"
+    },
+    {
+     "in": "5\nThe electricity office will cut power in Guntur on Sunday.\nWork on the new line starts at 10 am.\nPower comes back by 4 pm.\nShops near the market will stay closed.\nThe office asked people to charge phones before Sunday.\n2\n",
+     "out": "1 2.44\n2 2.24\n3 1.72\n4 2.24\n5 2.44\nkeep 1 5"
+    },
+    {
+     "in": "5\nA new train from Vijayawada to Hyderabad starts next week.\nIt leaves at 6 am and reaches at 12 noon.\nThe train has 18 coaches.\nTickets open on Friday.\nThe station master said the train will help students and workers.\n2\n",
+     "out": "1 2.43\n2 2.00\n3 1.71\n4 1.73\n5 2.63\nkeep 1 5"
+    },
+    {
+     "in": "5\nFarmers in the district got rain after 40 days.\nThe rain helped the paddy fields.\nMany farmers had waited for weeks.\nThe weather office says more rain will come on Thursday.\nFarmers should keep seeds ready for the next crop.\n2\n",
+     "out": "1 2.41\n2 1.98\n3 1.71\n4 2.43\n5 1.98\nkeep 1 4"
+    },
+    {
+     "in": "5\nThe college fest starts on Friday.\nThere will be music, dance and a coding contest.\nEntry is free for students.\nFood stalls will open at 5 pm.\nThe winners of the coding contest get 5000 rupees.\n3\n",
+     "out": "1 2.00\n2 1.99\n3 1.73\n4 2.00\n5 2.22\nkeep 1 4 5"
+    },
+    {
+     "in": "5\nThe bank will close early on Saturday.\nThe counters work from 10 am to 1 pm.\nThe cash machine works all day.\nThe bank is moving to a new building.\nCustomers can pay loans on the bank website.\n1\n",
+     "out": "1 1.98\n2 2.00\n3 2.00\n4 1.98\n5 2.21\nkeep 5"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Row sums of TfidfVectorizer(stop_words=\"english\"): 1: 2.41, 2: 2.20, 3: 1.96, 4: 2.00, 5: 2.79. The 2 highest in story order: 1 5."
+    },
+    {
+     "test": 1,
+     "why": "Row sums of TfidfVectorizer(stop_words=\"english\"): 1: 2.44, 2: 2.24, 3: 1.72, 4: 2.24, 5: 2.44. The 2 highest in story order: 1 5."
+    },
+    {
+     "test": 2,
+     "why": "Row sums of TfidfVectorizer(stop_words=\"english\"): 1: 2.43, 2: 2.00, 3: 1.71, 4: 1.73, 5: 2.63. The 2 highest in story order: 1 5."
+    }
+   ],
+   "hints": {
+    "idea": "Example 1 of the video on any news: no big model, just TF-IDF row sums.",
+    "approach": "X.sum(axis=1) is a column of sums; .A.ravel() makes it a plain array. argsort()[-k:] gives the k best positions; sorted puts them in story order.",
+    "outline": "X = TfidfVectorizer(stop_words=\"english\").fit_transform(sentences); score = X.sum(axis=1).A.ravel(); print; top = sorted(score.argsort()[-k:]); print keep."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n, the sentences and k.",
+     "X = TfidfVectorizer(stop_words=\"english\").fit_transform(sentences).",
+     "score = X.sum(axis=1).A.ravel(); print each with 2 decimals.",
+     "top = sorted(score.argsort()[-k:]); print keep and top + 1."
+    ],
+    "why": "On the video's lab news this prints 2.41, 2.20, 1.96, 2.00, 2.79 and keep 1 5. The rows have length 1, so a sentence with many different rare words sums higher. Time: one fit over the sentences."
+   },
+   "solution": {
+    "python": "from sklearn.feature_extraction.text import TfidfVectorizer\n\nn = int(input())\nsentences = [input() for _ in range(n)]\nk = int(input())\n\nX = TfidfVectorizer(stop_words=\"english\").fit_transform(sentences)\nscore = X.sum(axis=1).A.ravel()\nfor i, s in enumerate(score, start=1):\n    print(i, f\"{s:.2f}\")\ntop = sorted(score.argsort()[-k:])\nprint(\"keep\", \" \".join(str(int(i) + 1) for i in top))\n"
+   },
+   "starter": {
+    "python": "from sklearn.feature_extraction.text import TfidfVectorizer\n\nn = int(input())\nsentences = [input() for _ in range(n)]\nk = int(input())\n\n# TfidfVectorizer(stop_words=\"english\"), add up each row, keep the k best in story order\nprint(\"keep\", \" \".join(str(i) for i in range(1, k + 1)))\n"
+   },
+   "mistake": {
+    "text": "Printing top as it comes from argsort, best last or best first.",
+    "why": "argsort orders by score; the summary must follow the story, so sort the positions again."
+   }
+  },
+  {
+   "id": "nl-7-1-q8",
+   "display": "7.1.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Four questions for any summary",
+   "prompt": "Three input lines: the original text, a summary, and the main words a person chose (separated by spaces, lowercase).\nAnswer the video's four questions, one line each:\nmain news: yes if every main word is a word of the summary, else no\nnew words: the summary's words that are not words of the original, in order, each once, separated by spaces (or none): a rough check of the facts\nnumbers: right if every number (re.findall(r\"\\d+\", ...)) of the summary is a number of the original, else wrong\nshort: yes if the summary has at most half as many words as the original, else no\nWords are found with the course word rule re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower()) (Telugu words stay whole, punctuation is dropped).",
+   "tests": [
+    {
+     "in": "The college opened a new computer lab on Monday. The lab has 60 computers and fast internet. Students can use the lab from 9 am to 8 pm. Tea and snacks were served to the guests. The principal said the lab will help students practise coding for placements.\nthe lab has 60 computers and fast internet. students can use the lab from 9 am to 8 pm.\nopened lab\n",
+     "out": "main news: no\nnew words: none\nnumbers: right\nshort: yes"
+    },
+    {
+     "in": "The college opened a new computer lab on Monday. The lab has 60 computers and fast internet. Students can use the lab from 9 am to 8 pm. Tea and snacks were served to the guests. The principal said the lab will help students practise coding for placements.\nThe college opened a new computer lab on Monday. The principal said the lab will help students practise coding for placements.\nopened lab\n",
+     "out": "main news: yes\nnew words: none\nnumbers: right\nshort: yes"
+    },
+    {
+     "in": "A new train from Vijayawada to Hyderabad starts next week. It leaves at 6 am and reaches at 12 noon. The train has 18 coaches. Tickets open on Friday. The station master said the train will help students and workers.\nA new fast train from Vijayawada to Hyderabad has 16 coaches.\ntrain vijayawada hyderabad\n",
+     "out": "main news: yes\nnew words: fast 16\nnumbers: wrong\nshort: yes"
+    },
+    {
+     "in": "The electricity office will cut power in Guntur on Sunday. Work on the new line starts at 10 am. Power comes back by 4 pm. Shops near the market will stay closed. The office asked people to charge phones before Sunday.\nPower in Guntur is cut on Sunday, back by 4 pm.\npower cut sunday\n",
+     "out": "main news: yes\nnew words: is\nnumbers: right\nshort: yes"
+    },
+    {
+     "in": "The college fest starts on Friday. There will be music, dance and a coding contest. Entry is free for students. Food stalls will open at 5 pm. The winners of the coding contest get 5000 rupees.\nThe college fest starts on Friday. There will be music, dance and a coding contest. Entry is free for students. Food stalls will open at 5 pm.\nfest friday\n",
+     "out": "main news: yes\nnew words: none\nnumbers: right\nshort: no"
+    },
+    {
+     "in": "కాలేజీలో కొత్త lab ప్రారంభమైంది. lab లో 60 computers ఉన్నాయి. అతిథులకు టీ ఇచ్చారు. ఈ lab placements కి సహాయం చేస్తుంది.\nlab లో 60 computers ఉన్నాయి, అన్నీ కొత్తవి.\nlab ప్రారంభమైంది\n",
+     "out": "main news: no\nnew words: అన్నీ కొత్తవి\nnumbers: right\nshort: yes"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "main news: no; new words: none; numbers: right; short: yes. Main words must all be in the summary; new words are summary words the original never uses; short means at most half the words."
+    },
+    {
+     "test": 1,
+     "why": "main news: yes; new words: none; numbers: right; short: yes. Main words must all be in the summary; new words are summary words the original never uses; short means at most half the words."
+    },
+    {
+     "test": 2,
+     "why": "main news: yes; new words: fast 16; numbers: wrong; short: yes. Main words must all be in the summary; new words are summary words the original never uses; short means at most half the words."
+    }
+   ],
+   "hints": {
+    "idea": "Whatever wrote the summary, a person and a few lines of code can check it the same way.",
+    "approach": "Turn both texts into word lists once; each question is then one line: all(...), a list of new words, a number check, a length check.",
+    "outline": "wo, ws = words(original), words(summary); main news; new words in order; numbers; short."
+   },
+   "tutorial": {
+    "steps": [
+     "Write words(s) with the course word rule.",
+     "main news: all(w in ws for w in main).",
+     "new words: summary words not in the original, in order, each once.",
+     "numbers: every summary number is in the original.",
+     "short: len(ws) <= len(wo) / 2."
+    ],
+    "why": "In the video T5 got no, yes, yes, yes: true and short, but the main news was missing. New words are only a hint: a model can say the same thing in new words, so a person reads the flagged ones. Time O(length)."
+   },
+   "solution": {
+    "python": "import re\n\ndef words(s):\n    return re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", s.lower())\n\noriginal = input()\nsummary = input()\nmain = input().split()\nwo, ws = words(original), words(summary)\n\nprint(\"main news:\", \"yes\" if all(w in ws for w in main) else \"no\")\nnew = []\nfor w in ws:\n    if w not in wo and w not in new:\n        new.append(w)\nprint(\"new words:\", \" \".join(new) if new else \"none\")\nbad = [x for x in re.findall(r\"\\d+\", summary) if x not in re.findall(r\"\\d+\", original)]\nprint(\"numbers:\", \"wrong\" if bad else \"right\")\nprint(\"short:\", \"yes\" if len(ws) <= len(wo) / 2 else \"no\")\n"
+   },
+   "starter": {
+    "python": "import re\n\noriginal = input()\nsummary = input()\nmain = input().split()\n\n# the four questions\nprint(\"main news: yes\")\nprint(\"new words: none\")\nprint(\"numbers: right\")\nprint(\"short: yes\")\n"
+   },
+   "mistake": {
+    "text": "Checking the main words with \"in summary\" on the raw text, so lab is found inside \"label\".",
+    "why": "Compare whole words: make the word list first and test membership in it."
+   }
+  },
+  {
+   "id": "nl-7-1-q9",
+   "display": "7.1.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Summarise in parts",
+   "prompt": "Input: the stop words on one line, then the length limit (a number of words), then n, then n sentences, one per line.\nA model can read at most limit words, so cut the text into parts: go through the sentences in order and add each to the current part; if that would make the part longer than limit words, start a new part with it (a sentence is never split, and a part always gets at least one sentence). Here every word counts, stop words too.\nScore every sentence as in 7.1.6 (the scikit-learn way by hand, over ALL n sentences, stop words left out). From each part keep its highest sentence (the earlier on a tie). Print part <p>: sentences <first> to <last> keep <k> for each part (numbers from 1), then the kept sentences joined by one space.\nWords are found with the course word rule re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower()) (Telugu words stay whole, punctuation is dropped).",
+   "tests": [
+    {
+     "in": "the a an is are was were to of and in on for it at will be by from has have can with this that there get got should said its had\n20\n10\nThe college opened a new computer lab on Monday.\nThe lab has 60 computers and fast internet.\nStudents can use the lab from 9 am to 8 pm.\nTea and snacks were served to the guests.\nThe principal said the lab will help students practise coding for placements.\nThe college fest starts on Friday.\nThere will be music, dance and a coding contest.\nEntry is free for students.\nFood stalls will open at 5 pm.\nThe winners of the coding contest get 5000 rupees.\n",
+     "out": "part 1: sentences 1 to 2 keep 1\npart 2: sentences 3 to 4 keep 3\npart 3: sentences 5 to 6 keep 5\npart 4: sentences 7 to 8 keep 7\npart 5: sentences 9 to 10 keep 9\nThe college opened a new computer lab on Monday. Students can use the lab from 9 am to 8 pm. The principal said the lab will help students practise coding for placements. There will be music, dance and a coding contest. Food stalls will open at 5 pm."
+    },
+    {
+     "in": "the a an is are was were to of and in on for it at will be by from has have can with this that there get got should said its had\n25\n10\nThe electricity office will cut power in Guntur on Sunday.\nWork on the new line starts at 10 am.\nPower comes back by 4 pm.\nShops near the market will stay closed.\nThe office asked people to charge phones before Sunday.\nThe bank will close early on Saturday.\nThe counters work from 10 am to 1 pm.\nThe cash machine works all day.\nThe bank is moving to a new building.\nCustomers can pay loans on the bank website.\n",
+     "out": "part 1: sentences 1 to 3 keep 2\npart 2: sentences 4 to 6 keep 5\npart 3: sentences 7 to 9 keep 7\npart 4: sentences 10 to 10 keep 10\nWork on the new line starts at 10 am. The office asked people to charge phones before Sunday. The counters work from 10 am to 1 pm. Customers can pay loans on the bank website."
+    },
+    {
+     "in": "the a an is are was were to of and in on for it at will be by from has have can with this that there get got should said its had\n26\n10\nA new train from Vijayawada to Hyderabad starts next week.\nIt leaves at 6 am and reaches at 12 noon.\nThe train has 18 coaches.\nTickets open on Friday.\nThe station master said the train will help students and workers.\nFarmers in the district got rain after 40 days.\nThe rain helped the paddy fields.\nMany farmers had waited for weeks.\nThe weather office says more rain will come on Thursday.\nFarmers should keep seeds ready for the next crop.\n",
+     "out": "part 1: sentences 1 to 3 keep 1\npart 2: sentences 4 to 6 keep 5\npart 3: sentences 7 to 9 keep 9\npart 4: sentences 10 to 10 keep 10\nA new train from Vijayawada to Hyderabad starts next week. The station master said the train will help students and workers. The weather office says more rain will come on Thursday. Farmers should keep seeds ready for the next crop."
+    },
+    {
+     "in": "the a an is are was were to of and in on for it at will be by from has have can with this that there\n18\n8\nFarmers in the district got rain after 40 days.\nThe rain helped the paddy fields.\nMany farmers had waited for weeks.\nThe weather office says more rain will come on Thursday.\nFarmers should keep seeds ready for the next crop.\nThe college opened a new computer lab on Monday.\nThe lab has 60 computers and fast internet.\nStudents can use the lab from 9 am to 8 pm.\n",
+     "out": "part 1: sentences 1 to 2 keep 1\npart 2: sentences 3 to 4 keep 4\npart 3: sentences 5 to 6 keep 5\npart 4: sentences 7 to 7 keep 7\npart 5: sentences 8 to 8 keep 8\nFarmers in the district got rain after 40 days. The weather office says more rain will come on Thursday. Farmers should keep seeds ready for the next crop. The lab has 60 computers and fast internet. Students can use the lab from 9 am to 8 pm."
+    },
+    {
+     "in": "the a an is are was were to of and in on for it at will be by from has have can with this that there get got should said its had\n40\n10\nThe bank will close early on Saturday.\nThe counters work from 10 am to 1 pm.\nThe cash machine works all day.\nThe bank is moving to a new building.\nCustomers can pay loans on the bank website.\nA new train from Vijayawada to Hyderabad starts next week.\nIt leaves at 6 am and reaches at 12 noon.\nThe train has 18 coaches.\nTickets open on Friday.\nThe station master said the train will help students and workers.\n",
+     "out": "part 1: sentences 1 to 5 keep 2\npart 2: sentences 6 to 10 keep 6\nThe counters work from 10 am to 1 pm. A new train from Vijayawada to Hyderabad starts next week."
+    },
+    {
+     "in": "the a an is are was were to of and in on for it at will be by from has have can with this that there get got should said its had\n26\n9\nThe college fest starts on Friday.\nThere will be music, dance and a coding contest.\nEntry is free for students.\nFood stalls will open at 5 pm.\nThe winners of the coding contest get 5000 rupees.\nThe electricity office will cut power in Guntur on Sunday.\nWork on the new line starts at 10 am.\nPower comes back by 4 pm.\nShops near the market will stay closed.\n",
+     "out": "part 1: sentences 1 to 3 keep 1\npart 2: sentences 4 to 6 keep 6\npart 3: sentences 7 to 9 keep 7\nThe college fest starts on Friday. The electricity office will cut power in Guntur on Sunday. Work on the new line starts at 10 am."
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Limit 20 words per part: part 1: sentences 1 to 2 keep 1; part 2: sentences 3 to 4 keep 3; part 3: sentences 5 to 6 keep 5; part 4: sentences 7 to 8 keep 7; part 5: sentences 9 to 10 keep 9. The kept sentences, joined, are the summary."
+    },
+    {
+     "test": 1,
+     "why": "Limit 25 words per part: part 1: sentences 1 to 3 keep 2; part 2: sentences 4 to 6 keep 5; part 3: sentences 7 to 9 keep 7; part 4: sentences 10 to 10 keep 10. The kept sentences, joined, are the summary."
+    },
+    {
+     "test": 2,
+     "why": "Limit 26 words per part: part 1: sentences 1 to 3 keep 1; part 2: sentences 4 to 6 keep 5; part 3: sentences 7 to 9 keep 9; part 4: sentences 10 to 10 keep 10. The kept sentences, joined, are the summary."
+    }
+   ],
+   "hints": {
+    "idea": "The fix for the length limit: summarise each part, then join. Here each part gives its best sentence.",
+    "approach": "Keep a running part and its word count; close the part when the next sentence would not fit. The scores come from the whole text, so a part's best sentence is compared fairly.",
+    "outline": "stop, limit, n, sentences; docs, df, score() as in 7.1.6; build parts; for each part best = max(part, key=score); print; join."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the stop words, the limit, n and the sentences.",
+     "Score every sentence as in 7.1.6 (stop words out).",
+     "Build parts: if cur is not empty and size + k > limit, close it; then add the sentence.",
+     "For each part keep max(part, key=...) (max keeps the earlier one on a tie).",
+     "Print each part line, then the kept sentences joined."
+    ],
+    "why": "A model with a 500-word limit given 1,200 words silently reads only the first 500. Parts keep every piece of the text in play: each part adds its best sentence. Time O(total words)."
+   },
+   "solution": {
+    "python": "import math\nimport re\n\nstop = set(input().split())\nlimit = int(input())\nn = int(input())\nsentences = [input() for _ in range(n)]\n\ndef words(s):\n    return [w for w in re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", s.lower()) if w not in stop]\n\ndocs = [words(s) for s in sentences]\ndf = {}\nfor d in docs:\n    for w in set(d):\n        df[w] = df.get(w, 0) + 1\n\ndef score(d):\n    row = [d.count(w) * (math.log((1 + n) / (1 + df[w])) + 1) for w in sorted(set(d))]\n    length = math.sqrt(sum(x * x for x in row))\n    return sum(x / length for x in row) if length else 0.0\n\n# cut into parts of at most limit words (all words count); a sentence is never split\nparts, cur, size = [], [], 0\nfor i, s in enumerate(sentences):\n    k = len(re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", s.lower()))\n    if cur and size + k > limit:\n        parts.append(cur)\n        cur, size = [], 0\n    cur.append(i)\n    size += k\nparts.append(cur)\n\nkeep = []\nfor p, part in enumerate(parts, start=1):\n    best = max(part, key=lambda i: score(docs[i]))\n    keep.append(best)\n    print(f\"part {p}: sentences {part[0] + 1} to {part[-1] + 1} keep {best + 1}\")\nprint(\" \".join(sentences[i] for i in keep))\n"
+   },
+   "starter": {
+    "python": "import math\nimport re\n\nstop = set(input().split())\nlimit = int(input())\nn = int(input())\nsentences = [input() for _ in range(n)]\n\n# 1. cut the sentences into parts of at most limit words\n# 2. keep the best TF-IDF sentence of each part\n# 3. join them\nprint(\" \".join(sentences[:1]))\n"
+   },
+   "mistake": {
+    "text": "Counting the part size without the stop words.",
+    "why": "The model's limit counts everything it reads; stop words take room too, so the size uses every word."
+   }
+  },
+  {
+   "id": "nl-7-1-q10",
+   "display": "7.1.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "A two-line summary of each team's pile",
+   "prompt": "messages.csv has the columns msg_id, lang, text, team and split (complaints to a made-up shopping app). There is no input. Use every row.\nFor each team, in alphabetical order: count every word of the team's messages (course word rule). A message's score = the sum of the counts of its words / its number of words (the average, so a long message does not win only by being long). Print <team>: <number of its messages> messages, then its 2 highest messages, best first, as <msg_id> <text> (if scores tie, the smaller msg_id first).\nWords are found with the course word rule re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower()) (Telugu words stay whole, punctuation is dropped).",
+   "files": {
+    "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,order inka raledu,delivery,train\n2,en,delivery is late again,delivery,train\n3,tenglish,parcel eppudu vastundi,delivery,train\n4,en,the rider did not come today,delivery,train\n5,tenglish,delivery late ayindi,delivery,train\n6,en,my order is still not delivered,delivery,train\n7,tenglish,refund inka raledu,refund,train\n8,en,payment cut but no order,refund,train\n9,tenglish,money cut ayindi refund kavali,refund,train\n10,en,please return my money,refund,train\n11,tenglish,refund kavali,refund,train\n12,en,I was charged twice,refund,train\n13,en,shirt size is wrong,quality,train\n14,tenglish,mixer pani cheyatledu,quality,train\n15,en,the phone screen cracked,quality,train\n16,tenglish,food cold ga vachindi,quality,train\n17,en,the cooker is broken,quality,train\n18,tenglish,quality chala worst,quality,train\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "delivery: 6 messages\n2 delivery is late again\n5 delivery late ayindi\nquality: 6 messages\n17 the cooker is broken\n13 shirt size is wrong\nrefund: 6 messages\n11 refund kavali\n9 money cut ayindi refund kavali",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,order inka raledu,delivery,train\n2,en,delivery is late again,delivery,train\n3,tenglish,parcel eppudu vastundi,delivery,train\n4,en,the rider did not come today,delivery,train\n5,tenglish,delivery late ayindi,delivery,train\n6,en,my order is still not delivered,delivery,train\n7,tenglish,refund inka raledu,refund,train\n8,en,payment cut but no order,refund,train\n9,tenglish,money cut ayindi refund kavali,refund,train\n10,en,please return my money,refund,train\n11,tenglish,refund kavali,refund,train\n12,en,I was charged twice,refund,train\n13,en,shirt size is wrong,quality,train\n14,tenglish,mixer pani cheyatledu,quality,train\n15,en,the phone screen cracked,quality,train\n16,tenglish,food cold ga vachindi,quality,train\n17,en,the cooker is broken,quality,train\n18,tenglish,quality chala worst,quality,train\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "delivery: 6 messages\n15 delivery boy raledu\n14 parcel eppudu vastundi\nquality: 7 messages\n7 quality bad cloth bad\n2 the phone screen cracked\nrefund: 6 messages\n1 refund refund please\n10 refund inka raledu",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,en,refund refund please,refund,train\n2,en,the phone screen cracked,quality,test\n3,te,డబ్బు వెనక్కి ఇవ్వండి,refund,test\n4,en,I was charged twice,refund,train\n5,tenglish,mixer pani cheyatledu,quality,test\n6,en,shirt size is wrong,quality,train\n7,en,quality bad cloth bad,quality,test\n8,te,చీర రంగు బాలేదు,quality,test\n9,en,the rider did not come today,delivery,train\n10,tenglish,refund inka raledu,refund,test\n11,tenglish,food cold ga vachindi,quality,test\n12,en,where is my refund,refund,train\n13,en,the shoes are torn,quality,train\n14,tenglish,parcel eppudu vastundi,delivery,train\n15,tenglish,delivery boy raledu,delivery,train\n16,tenglish,money cut ayindi refund kavali,refund,test\n17,tenglish,delivery late ayindi,delivery,train\n18,tenglish,order inka raledu,delivery,train\n19,tenglish,naa parcel ekkada,delivery,test\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "delivery: 7 messages\n10 delivery is late again\n8 delivery late ayindi\nquality: 7 messages\n15 quality bad cloth bad\n3 bad quality cloth\nrefund: 5 messages\n9 refund refund please\n4 refund inka raledu",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,screen cracked screen,quality,train\n2,en,please return my money,refund,test\n3,en,bad quality cloth,quality,test\n4,tenglish,refund inka raledu,refund,train\n5,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,test\n6,en,where is my refund,refund,train\n7,tenglish,quality chala worst,quality,test\n8,tenglish,delivery late ayindi,delivery,test\n9,en,refund refund please,refund,test\n10,en,delivery is late again,delivery,test\n11,tenglish,order inka raledu,delivery,train\n12,en,my order is still not delivered,delivery,train\n13,en,the cooker is broken,quality,test\n14,en,courier not reached yet,delivery,test\n15,en,quality bad cloth bad,quality,test\n16,tenglish,naa parcel ekkada,delivery,train\n17,tenglish,amount debited twice,refund,train\n18,en,the shoes are torn,quality,train\n19,te,చీర రంగు బాలేదు,quality,test\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "delivery: 4 messages\n11 delivery late ayindi\n14 delivery is late again\nquality: 7 messages\n15 screen cracked screen\n8 quality bad cloth bad\nrefund: 6 messages\n3 refund refund please\n1 money cut refund ledu",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,money cut refund ledu,refund,train\n2,te,చీర రంగు బాలేదు,quality,test\n3,en,refund refund please,refund,test\n4,en,the phone screen cracked,quality,train\n5,tenglish,naa order ekkada undi,delivery,test\n6,en,payment cut but no order,refund,train\n7,tenglish,mobile pani cheyadam ledu,quality,train\n8,en,quality bad cloth bad,quality,train\n9,en,bad quality cloth,quality,train\n10,en,I was charged twice,refund,test\n11,tenglish,delivery late ayindi,delivery,test\n12,tenglish,food cold ga vachindi,quality,test\n13,tenglish,delivery boy raledu,delivery,train\n14,en,delivery is late again,delivery,test\n15,tenglish,screen cracked screen,quality,test\n16,tenglish,payment failed kani money cut,refund,test\n17,tenglish,refund kavali,refund,test\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "delivery: 4 messages\n1 order inka raledu\n3 naa parcel ekkada\nquality: 4 messages\n2 the cooker is broken\n8 shirt size is wrong\nrefund: 6 messages\n14 refund refund please\n12 refund kavali",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,order inka raledu,delivery,test\n2,en,the cooker is broken,quality,train\n3,tenglish,naa parcel ekkada,delivery,test\n4,en,courier not reached yet,delivery,train\n5,en,I was charged twice,refund,test\n6,tenglish,refund inka raledu,refund,test\n7,tenglish,amount debited twice,refund,train\n8,en,shirt size is wrong,quality,test\n9,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n10,en,bad quality cloth,quality,test\n11,tenglish,mobile pani cheyadam ledu,quality,train\n12,tenglish,refund kavali,refund,test\n13,te,డబ్బు వెనక్కి ఇవ్వండి,refund,test\n14,en,refund refund please,refund,test\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "delivery: 7 messages\n2 order late order late\n12 naa order ekkada undi\nquality: 5 messages\n10 quality bad cloth bad\n3 bad quality cloth\nrefund: 4 messages\n6 refund kavali\n14 money cut ayindi refund kavali",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,payment failed kani money cut,refund,train\n2,tenglish,order late order late,delivery,test\n3,en,bad quality cloth,quality,train\n4,tenglish,naa parcel ekkada,delivery,test\n5,en,the phone screen cracked,quality,train\n6,tenglish,refund kavali,refund,train\n7,tenglish,mixer pani cheyatledu,quality,train\n8,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,test\n9,en,the rider did not come today,delivery,test\n10,en,quality bad cloth bad,quality,train\n11,tenglish,money inka tirigi raledu,refund,train\n12,tenglish,naa order ekkada undi,delivery,test\n13,en,my order is still not delivered,delivery,test\n14,tenglish,money cut ayindi refund kavali,refund,train\n15,te,చీర రంగు బాలేదు,quality,train\n16,tenglish,order inka raledu,delivery,test\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "For each team the words are counted over its own messages; a message scores the average count of its words. delivery: 6 messages; 2 delivery is late again; 5 delivery late ayindi; quality: 6 messages; 17 the cooker is broken; 13 shirt size is wrong; refund: 6 messages; 11 refund kavali; 9 money ..."
+    },
+    {
+     "test": 1,
+     "why": "For each team the words are counted over its own messages; a message scores the average count of its words. delivery: 6 messages; 15 delivery boy raledu; 14 parcel eppudu vastundi; quality: 7 messages; 7 quality bad cloth bad; 2 the phone screen cracked; refund: 6 messages; 1 refund refund pleas..."
+    },
+    {
+     "test": 2,
+     "why": "For each team the words are counted over its own messages; a message scores the average count of its words. delivery: 7 messages; 10 delivery is late again; 8 delivery late ayindi; quality: 7 messages; 15 quality bad cloth bad; 3 bad quality cloth; refund: 5 messages; 9 refund refund please; 4 r..."
+    }
+   ],
+   "hints": {
+    "idea": "An extractive summary of a pile of complaints: the messages that use the pile's most common words say what the pile is about.",
+    "approach": "A Counter per team, then an average count per message. Sort by (-score, msg_id as a number).",
+    "outline": "rows; for each team: mine, counts, score(r); best = sorted(...)[:2]; print the count line and the two messages."
+   },
+   "tutorial": {
+    "steps": [
+     "Read messages.csv with csv.DictReader.",
+     "For each team (sorted), keep its rows.",
+     "counts = Counter of every word of those messages.",
+     "score = sum of counts of the message's words / its length.",
+     "Print the team line and the 2 best messages with their ids."
+    ],
+    "why": "A support lead reading 500 complaints in the morning wants two typical lines per team, not all 500. Averaging keeps long messages from winning by length alone. Time O(total words)."
+   },
+   "solution": {
+    "python": "import csv\nimport re\nfrom collections import Counter\n\nrows = list(csv.DictReader(open(\"messages.csv\", encoding=\"utf-8\")))\n\ndef words(s):\n    return re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", s.lower())\n\nfor team in sorted({r[\"team\"] for r in rows}):\n    mine = [r for r in rows if r[\"team\"] == team]\n    counts = Counter(w for r in mine for w in words(r[\"text\"]))\n    def score(r):\n        ws = words(r[\"text\"])\n        return sum(counts[w] for w in ws) / len(ws)\n    best = sorted(mine, key=lambda r: (-score(r), int(r[\"msg_id\"])))[:2]\n    print(f\"{team}: {len(mine)} messages\")\n    for r in best:\n        print(r[\"msg_id\"], r[\"text\"])\n"
+   },
+   "starter": {
+    "python": "import csv\nimport re\nfrom collections import Counter\n\nrows = list(csv.DictReader(open(\"messages.csv\", encoding=\"utf-8\")))\n\nfor team in sorted({r[\"team\"] for r in rows}):\n    mine = [r for r in rows if r[\"team\"] == team]\n    # score each message by the average count of its words in this team, keep the best 2\n    print(f\"{team}: {len(mine)} messages\")\n"
+   },
+   "mistake": {
+    "text": "Sorting msg_id as text, so \"10\" comes before \"9\" on a tie.",
+    "why": "csv gives strings; int(r[\"msg_id\"]) sorts ids as numbers."
+   }
+  },
+  {
+   "id": "nl-7-1-q11",
+   "display": "Assignment 7.1",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "A summariser that checks itself",
+   "prompt": "Input: the stop words on one line; k; the main words a person chose (lowercase, separated by spaces); n; then n sentences, one per line.\nMake an extractive summary: score every sentence as in 7.1.6 (the scikit-learn way by hand: each sentence is a text, stop words left out, count x math.log((1 + n) / (1 + df)) + 1, the row made length 1, then summed) and print the k highest sentences, one per line, in story order (the earlier sentence wins a tie).\nThen check it against the whole text (all words count here, with the course word rule) and print:\nmain news: yes if every main word is a word of the summary, else no\nnumbers: right if every number of the summary is a number of the text, else wrong\nshort: yes if the summary has at most half the words of the text, else no\nverdict: ok if all three pass, else a person checks it\nWords are found with the course word rule re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower()) (Telugu words stay whole, punctuation is dropped).",
+   "tests": [
+    {
+     "in": "the a an is are was were to of and in on for it at will be by from has have can with this that there get got should said its had\n2\nopened lab\n5\nThe college opened a new computer lab on Monday.\nThe lab has 60 computers and fast internet.\nStudents can use the lab from 9 am to 8 pm.\nTea and snacks were served to the guests.\nThe principal said the lab will help students practise coding for placements.\n",
+     "out": "Students can use the lab from 9 am to 8 pm.\nThe principal said the lab will help students practise coding for placements.\nmain news: no\nnumbers: right\nshort: yes\nverdict: a person checks it"
+    },
+    {
+     "in": "the a an is are was were to of and in on for it at will be by from has have can with this that there get got should said its had\n2\npower cut sunday\n5\nThe electricity office will cut power in Guntur on Sunday.\nWork on the new line starts at 10 am.\nPower comes back by 4 pm.\nShops near the market will stay closed.\nThe office asked people to charge phones before Sunday.\n",
+     "out": "Work on the new line starts at 10 am.\nThe office asked people to charge phones before Sunday.\nmain news: no\nnumbers: right\nshort: yes\nverdict: a person checks it"
+    },
+    {
+     "in": "the a an is are was were to of and in on for it at will be by from has have can with this that there get got should said its had\n2\ntrain vijayawada\n5\nA new train from Vijayawada to Hyderabad starts next week.\nIt leaves at 6 am and reaches at 12 noon.\nThe train has 18 coaches.\nTickets open on Friday.\nThe station master said the train will help students and workers.\n",
+     "out": "A new train from Vijayawada to Hyderabad starts next week.\nIt leaves at 6 am and reaches at 12 noon.\nmain news: yes\nnumbers: right\nshort: yes\nverdict: ok"
+    },
+    {
+     "in": "the a an is are was were to of and in on for it at will be by from has have can with this that there get got should said its had\n2\nrain farmers\n5\nFarmers in the district got rain after 40 days.\nThe rain helped the paddy fields.\nMany farmers had waited for weeks.\nThe weather office says more rain will come on Thursday.\nFarmers should keep seeds ready for the next crop.\n",
+     "out": "The weather office says more rain will come on Thursday.\nFarmers should keep seeds ready for the next crop.\nmain news: yes\nnumbers: right\nshort: yes\nverdict: ok"
+    },
+    {
+     "in": "the a an is are was were to of and in on for it at will be by from has have can with this that there\n3\nfest friday\n5\nThe college fest starts on Friday.\nThere will be music, dance and a coding contest.\nEntry is free for students.\nFood stalls will open at 5 pm.\nThe winners of the coding contest get 5000 rupees.\n",
+     "out": "The college fest starts on Friday.\nFood stalls will open at 5 pm.\nThe winners of the coding contest get 5000 rupees.\nmain news: yes\nnumbers: right\nshort: no\nverdict: a person checks it"
+    },
+    {
+     "in": "the a an is are was were to of and in on for it at will be by from has have can with this that there get got should said its had\n2\nclose saturday\n5\nThe bank will close early on Saturday.\nThe counters work from 10 am to 1 pm.\nThe cash machine works all day.\nThe bank is moving to a new building.\nCustomers can pay loans on the bank website.\n",
+     "out": "The counters work from 10 am to 1 pm.\nThe cash machine works all day.\nmain news: no\nnumbers: right\nshort: yes\nverdict: a person checks it"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "2 sentences kept in story order, then the checks: main news: no; numbers: right; short: yes; verdict: a person checks it. Only all three passing gives ok."
+    },
+    {
+     "test": 1,
+     "why": "2 sentences kept in story order, then the checks: main news: no; numbers: right; short: yes; verdict: a person checks it. Only all three passing gives ok."
+    },
+    {
+     "test": 2,
+     "why": "2 sentences kept in story order, then the checks: main news: yes; numbers: right; short: yes; verdict: ok. Only all three passing gives ok."
+    }
+   ],
+   "hints": {
+    "idea": "A real summariser never ships a summary it has not checked: the same code picks the sentences and asks the questions.",
+    "approach": "Reuse the 7.1.6 scores; sort by (-score, position) and take k; then the checks of 7.1.8 on the joined summary.",
+    "outline": "read; docs, df, score(); best; print summary; main_ok, numbers_ok, short_ok; print the three lines and the verdict."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the stop words, k, the main words, n and the sentences.",
+     "Score each sentence as in 7.1.6 (stop words out).",
+     "best = k highest (ties: earlier); print them in story order.",
+     "Check main words, numbers and length on the joined summary.",
+     "Print the three answers and the verdict."
+    ],
+    "why": "Extractive summaries always pass the numbers check (every sentence is copied), but they can still miss the main news when the key sentence has common words: that is when the verdict sends it to a person. Time O(total words)."
+   },
+   "solution": {
+    "python": "import math\nimport re\n\nstop = set(input().split())\nk = int(input())\nmain = input().split()\nn = int(input())\nsentences = [input() for _ in range(n)]\n\ndef words(s):\n    return [w for w in re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", s.lower()) if w not in stop]\n\ndocs = [words(s) for s in sentences]\ndf = {}\nfor d in docs:\n    for w in set(d):\n        df[w] = df.get(w, 0) + 1\n\ndef score(d):\n    row = [d.count(w) * (math.log((1 + n) / (1 + df[w])) + 1) for w in sorted(set(d))]\n    length = math.sqrt(sum(x * x for x in row))\n    return sum(x / length for x in row) if length else 0.0\n\ndef all_words(s):\n    return re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", s.lower())\n\nbest = sorted(range(n), key=lambda i: (-score(docs[i]), i))[:k]\nsummary = [sentences[i] for i in sorted(best)]\nfor s in summary:\n    print(s)\n\ntext, short_text = \" \".join(sentences), \" \".join(summary)\nws = all_words(short_text)\nmain_ok = all(w in ws for w in main)\nnumbers_ok = all(x in re.findall(r\"\\d+\", text) for x in re.findall(r\"\\d+\", short_text))\nshort_ok = len(ws) <= len(all_words(text)) / 2\nprint(\"main news:\", \"yes\" if main_ok else \"no\")\nprint(\"numbers:\", \"right\" if numbers_ok else \"wrong\")\nprint(\"short:\", \"yes\" if short_ok else \"no\")\nprint(\"verdict:\", \"ok\" if main_ok and numbers_ok and short_ok else \"a person checks it\")\n"
+   },
+   "starter": {
+    "python": "import math\nimport re\n\nstop = set(input().split())\nk = int(input())\nmain = input().split()\nn = int(input())\nsentences = [input() for _ in range(n)]\n\n# 1. score every sentence as in 7.1.6\n# 2. print the k best in story order\n# 3. check: main news, numbers, short; then the verdict\nfor s in sentences[:k]:\n    print(s)\nprint(\"verdict: ok\")\n"
+   },
+   "mistake": {
+    "text": "Checking the main words on the stop-word-free words, so a main word that is also a stop word is never found.",
+    "why": "The checks read the summary as a person would: every word counts there. Stop words are left out only for scoring."
+   }
+  }
+ ]
+}

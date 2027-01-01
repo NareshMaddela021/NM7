@@ -1,0 +1,96 @@
+{
+ "lesson": "nl-7-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "Multilingual model: one model, many languages (mBERT, XLM-R, MuRIL).",
+   "One-minute test: count the pieces of your own sentence; fewer is a good sign.",
+   "Real test: label 200 of your messages, fine-tune each model, test on 50 fresh ones, keep the best.",
+   "Script by Unicode range: Telugu [\\u0C00-\\u0C7F], Devanagari [\\u0900-\\u097F], Latin [A-Za-z].",
+   "Read the model card before using a model: languages, licence, size, data, last update."
+  ],
+  "syntax": [
+   {
+    "code": "# Hugging Face, to read (try it in Google Colab):\n# from transformers import AutoTokenizer\n# t = AutoTokenizer.from_pretrained(\"xlm-roberta-base\")\n# print(len(t.tokenize(\"ఫోన్ చాలా బాగుంది\")))   # 3 in the video\n",
+    "note": "Only the tokenizer is downloaded, so the test takes a minute. It does not run in the browser: read it here, try it in Google Colab."
+   },
+   {
+    "code": "import re\n\ntext = \"ఈ phone బాగుంది\"\nprint(len(re.findall(r\"[\\u0C00-\\u0C7F]\", text)), len(re.findall(r\"[A-Za-z]\", text)))\n",
+    "note": "Count the letters of each script with its Unicode range; a mixed message has some of both."
+   },
+   {
+    "code": "truth = [\"d\", \"r\", \"q\"]\nguess = [\"d\", \"q\", \"q\"]\nprint(sum(a == b for a, b in zip(truth, guess)), \"of\", len(truth))   # 2 of 3\n",
+    "note": "Right answers on fresh messages: pair them with zip and count the equal pairs."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Choosing the model with the most downloads or the newest name.",
+    "fix": "Your own 50 fresh labelled messages decide; downloads say nothing about your Telugu."
+   },
+   {
+    "mistake": "Deciding from 10 test messages.",
+    "fix": "With 10, one message is 10 percent; use at least 50 fresh ones before you decide."
+   },
+   {
+    "mistake": "Treating Tenglish as English because it is in English letters.",
+    "fix": "The script is Latin but the language is Telugu; try MuRIL first, which learned Indian languages typed in English letters."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "In the one-minute test, model B cuts your sentence into fewer pieces than model A. What does that hint?",
+   "options": [
+    "B knows these words better",
+    "B is a smaller download",
+    "B will be more accurate for sure",
+    "B was trained on English only"
+   ],
+   "answer": 0,
+   "explain": "Fewer pieces is a sign that the words are in the model's vocabulary. It is only a hint: the real test on your own messages decides."
+  },
+  {
+   "q": "In the video, which model cut ఫోన్ చాలా బాగుంది into the fewest pieces?",
+   "options": [
+    "mBERT, 6",
+    "MuRIL, 6",
+    "XLM-R, 3"
+   ],
+   "answer": 2,
+   "explain": "XLM-R used 3 pieces for 3 words; mBERT and MuRIL used 6. On Tenglish and Hindi MuRIL and XLM-R tied at 4."
+  },
+  {
+   "q": "Your app gets Tenglish messages like phone chala bagundi. Which model do you try first?",
+   "options": [
+    "mBERT",
+    "An English-only model",
+    "MuRIL",
+    "A speech model"
+   ],
+   "answer": 2,
+   "explain": "MuRIL learned Indian languages also typed in English letters; the lesson's where-to-start table says MuRIL first for Tenglish."
+  },
+  {
+   "q": "What is the only test that counts when choosing between MuRIL and XLM-R?",
+   "options": [
+    "The number of downloads",
+    "Fine-tuning each on your own labelled messages and testing on fresh ones",
+    "The date of the last update",
+    "Which name sounds Indian"
+   ],
+   "answer": 1,
+   "explain": "Label 200 of your messages, fine-tune each model, test on 50 fresh ones and keep the winner."
+  },
+  {
+   "q": "Which regular expression finds Telugu letters?",
+   "options": [
+    "[A-Za-z]",
+    "[\\u0900-\\u097F]",
+    "[\\u0C00-\\u0C7F]",
+    "\\d+"
+   ],
+   "answer": 2,
+   "explain": "Telugu letters and signs live between \\u0C00 and \\u0C7F; \\u0900 to \\u097F is Devanagari, used for Hindi."
+  }
+ ]
+}

@@ -1,0 +1,105 @@
+{
+ "lesson": "nl-9-4",
+ "cheatSheet": {
+  "keyPoints": [
+   "Answer in three parts: meaning in one sentence, one example, stop.",
+   "Use your own numbers: the complaint sorter went from 8 of 12 to 11 of 12 with embeddings (the video's run).",
+   "Before praising accuracy, ask for the class counts and compare with the lazy model.",
+   "Tenglish: normalise spellings, use letter n-grams or a multilingual model, test on real messages.",
+   "Tell a mistake your model made and the fix (a person checks two-topic lines)."
+  ],
+  "syntax": [
+   {
+    "code": "import re\n\nprint(re.sub(r\"(.)\\1{2,}\", r\"\\1\", \"superrr\"))   # super\n",
+    "note": "A letter repeated 3 or more times becomes one: the first step of cleaning Tenglish."
+   },
+   {
+    "code": "w = \"exam fee last date\".split()\nprint(list(zip(w, w[1:])))\n",
+    "note": "zip of the words and the words from the second one gives the bigrams: n words give n - 1."
+   },
+   {
+    "code": "marks = [\"no\", \"yes\", \"no\"]\nprint(1 / (marks.index(\"yes\") + 1))   # 0.5\n",
+    "note": "The reciprocal rank of one search: 1 / the place of the first right answer."
+   },
+   {
+    "code": "from collections import Counter\n\nprint(Counter(\"ok ok spam ok\".split()).most_common(1))\n",
+    "note": "The biggest class and its count: what the lazy model would always say."
+   },
+   {
+    "code": "# spaCy, to read (try it in Google Colab):\n# import spacy\n# nlp = spacy.load(\"en_core_web_sm\")\n# print([(e.text, e.label_) for e in nlp(\"Sita joined in Vijayawada\").ents])\n",
+    "note": "NER in one line of code. In 4.2 the video's real run missed Sita and called Hyderabad an ORG: say that too."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Long answers that wander into every detail.",
+    "fix": "One sentence, one example, stop; wait for the follow-up question."
+   },
+   {
+    "mistake": "Saying \"I know it\" about a tool you never used.",
+    "fix": "Say you have not used it and how you would start: read the model card, try it on 20 of your own examples."
+   },
+   {
+    "mistake": "Quoting accuracy without the class counts.",
+    "fix": "Give the counts, the lazy baseline and the recall of the rare class."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Bag of words or TF-IDF: which answer is short and right?",
+   "options": [
+    "They are the same thing",
+    "TF-IDF counts letters, bag of words counts words",
+    "Bag of words counts words; TF-IDF also lowers words that are in every text",
+    "Bag of words needs a GPU"
+   ],
+   "answer": 2,
+   "explain": "One sentence of meaning, then the example: the gets 0 because it is everywhere, refund gets more because it is rare."
+  },
+  {
+   "q": "When should you NOT remove stop words?",
+   "options": [
+    "Never: always remove them",
+    "For reviews (not good) and before BERT or GPT",
+    "Only for Telugu text",
+    "Only in search"
+   ],
+   "answer": 1,
+   "explain": "Removing not turns this phone is not good at all into phone good. BERT and GPT read every word, so they get the full text."
+  },
+  {
+   "q": "A model has 95 percent accuracy on 95 ok and 5 spam messages. What do you say?",
+   "options": [
+    "Great, ship it",
+    "Add more layers",
+    "Test only on ok messages",
+    "Ask for the class counts: always ok also gets 95; check precision and recall of spam"
+   ],
+   "answer": 3,
+   "explain": "The lazy model that always says ok gets 95 percent and finds no spam. Precision and recall of the rare class show what the model really does."
+  },
+  {
+   "q": "TF-IDF or embeddings for complaints in Telugu, Tenglish and English mixed together?",
+   "options": [
+    "Embeddings, with my numbers: the sorter went from 8 of 12 to 11 of 12",
+    "TF-IDF, it always wins",
+    "Neither: use regex",
+    "It does not matter"
+   ],
+   "answer": 0,
+   "explain": "Meaning and mixed languages favour embeddings, and your own measured numbers make the answer strong. TF-IDF stays right for exact words, tiny data and speed."
+  },
+  {
+   "q": "An interviewer asks about a library you have never used. What is the best answer?",
+   "options": [
+    "Say you know it well",
+    "Say you have not used it and how you would start, like reading its model card",
+    "Change the topic",
+    "Say the library is useless"
+   ],
+   "answer": 1,
+   "explain": "Honesty earns marks; a guess is found out by the next question. Showing how you would start shows how you learn."
+  }
+ ]
+}

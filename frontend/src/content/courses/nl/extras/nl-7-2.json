@@ -1,0 +1,95 @@
+{
+ "lesson": "nl-7-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "Translate the meaning, not the words; word order differs between Telugu and English.",
+   "NLLB needs the source language (src_lang=\"tel_Telu\") and the target (forced_bos_token_id for eng_Latn).",
+   "Back translation: translate back and compare the words with Jaccard, len(a & b) / len(a | b).",
+   "Numbers and names are checked by code; output equal to the input means nothing was translated.",
+   "Health or legal text goes to a person first; Tenglish goes to Telugu letters first; read the licence."
+  ],
+  "syntax": [
+   {
+    "code": "# Hugging Face, to read (try it in Google Colab):\n# from transformers import AutoTokenizer, AutoModelForSeq2SeqLM\n# n = \"facebook/nllb-200-distilled-600M\"\n# t = AutoTokenizer.from_pretrained(n, src_lang=\"tel_Telu\")\n# m = AutoModelForSeq2SeqLM.from_pretrained(n)\n# e = t.convert_tokens_to_ids(\"eng_Latn\")\n# o = m.generate(**t(s, return_tensors=\"pt\"), forced_bos_token_id=e)\n# print(t.batch_decode(o, skip_special_tokens=True)[0])\n",
+    "note": "NLLB from Telugu to English. It does not run in the browser: read it here, try it in Google Colab. For English to Telugu use src_lang=\"eng_Latn\" and tel_Telu."
+   },
+   {
+    "code": "a = set(\"బస్సు రేపు ఉదయం వస్తుంది\".split())\nb = set(\"బస్సు రేపు పొద్దున వస్తుంది\".split())\nprint(round(len(a & b) / len(a | b), 2))   # 0.6\n",
+    "note": "Back translation overlap with Jaccard: the share of words the two Telugu versions have in common."
+   },
+   {
+    "code": "import re\n\nsrc = \"Fee 1,500 by 20 March\"\nout = \"ఫీజు 1500 మార్చి 20 లోపు\"\nprint(sorted(re.findall(r\"\\d+\", src.replace(\",\", \"\"))) == sorted(re.findall(r\"\\d+\", out.replace(\",\", \"\"))))\n",
+    "note": "Numbers must survive translation: take them out of both sides (commas removed) and compare the sorted lists."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Sending Tenglish like phone chala bagundi straight to the translator.",
+    "fix": "It comes back unchanged. Clean it and change it to Telugu letters first, then translate."
+   },
+   {
+    "mistake": "Printing a translated medicine label without a person reading it.",
+    "fix": "Health and legal text always goes to a person who knows both languages first."
+   },
+   {
+    "mistake": "Using NLLB in a paid product because it is free to download.",
+    "fix": "Its licence allows learning, not business use. Read every model's licence before you sell with it."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Word by word, రేపు వర్షం పడుతుంది gives tomorrow rain falls. Why is that not good English?",
+   "options": [
+    "The dictionary is wrong",
+    "The word order differs: Telugu puts the action at the end",
+    "English has no word for rain",
+    "The sentence is too short"
+   ],
+   "answer": 1,
+   "explain": "Each word is right, but Telugu puts the verb at the end and English in the middle. Translation has to carry the meaning and write it in the new order: It will rain tomorrow."
+  },
+  {
+   "q": "In the NLLB code, what does src_lang=\"tel_Telu\" say?",
+   "options": [
+    "Translate into Telugu",
+    "Use a Telugu font",
+    "The input is Telugu, written in Telugu letters"
+   ],
+   "answer": 2,
+   "explain": "tel is the language and Telu the script. The target, eng_Latn, is given with forced_bos_token_id."
+  },
+  {
+   "q": "In the video, NLLB was given phone chala bagundi. What came back?",
+   "options": [
+    "The same text, not changed at all",
+    "The phone is great.",
+    "An error message",
+    "ఫోన్ చాలా బాగుంది"
+   ],
+   "answer": 0,
+   "explain": "It gave the Tenglish back unchanged. Change Tenglish to Telugu letters first, then translate; code can catch output that equals the input."
+  },
+  {
+   "q": "Which translation can code check on its own, without a person?",
+   "options": [
+    "Whether a proverb kept its meaning",
+    "Whether the numbers in the source are all in the translation",
+    "Whether the tone is polite",
+    "Whether a joke is still funny"
+   ],
+   "answer": 1,
+   "explain": "Numbers can be pulled out with re.findall and compared. Meaning, proverbs and tone need a person who knows both languages."
+  },
+  {
+   "q": "NLLB is free to download. Can a shop use it in a paid product?",
+   "options": [
+    "Yes, free means free for everything",
+    "Only for Telugu",
+    "No: its licence allows learning, not business use"
+   ],
+   "answer": 2,
+   "explain": "Free to learn with is not free for business. Read the licence of every model; IndicTrans2 is another model made for Indian languages."
+  }
+ ]
+}

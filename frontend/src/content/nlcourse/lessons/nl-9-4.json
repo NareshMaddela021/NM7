@@ -1,0 +1,869 @@
+{
+ "lesson": "nl-9-4",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A short answer, one example, then stop: the three parts of a good interview answer, with your own project numbers as the example."
+  },
+  "example": "Asked \"TF-IDF or embeddings?\", say: exact words and tiny data, TF-IDF; meaning and mixed languages, embeddings; my complaint sorter went from 8 of 12 to 11 of 12.",
+  "name": "NLP interview questions",
+  "definition": "The questions interviews ask about NLP, answered in one sentence with one example, plus the small coding tasks they set: regex, cleaning, n-grams, edit distance, BM25, MRR, WER.",
+  "usedIn": "Fresher interviews for data and AI jobs in Hyderabad, Bengaluru and Vijayawada, campus placement rounds and take-home tests."
+ },
+ "questions": [
+  {
+   "id": "nl-9-4-q1",
+   "display": "9.4.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Tidy the phone numbers people type",
+   "prompt": "People type one phone number in many ways: +91 98765 43210, 098765-43210, (+91) 81234-56789. The first line is n; then n lines, each one number as a person typed it.\nFor each line: keep only the digits (re.sub(r\"\\D\", \"\", s)); if there are 12 digits starting with 91, drop the 91; else if there are 11 digits starting with 0, drop the 0. If what is left is an Indian mobile number, the whole string fitting [6-9]\\d{9} (re.fullmatch), print it; else print invalid and the digits. Last print valid <k> of <n>.",
+   "tests": [
+    {
+     "in": "5\n+91 98765 43210\n098765-43210\n9876543210\n040 2345 6789\n91 7012 345 678\n",
+     "out": "9876543210\n9876543210\n9876543210\ninvalid 4023456789\n7012345678\nvalid 4 of 5"
+    },
+    {
+     "in": "3\n(+91) 81234-56789\n12345\n0 6300 123 456\n",
+     "out": "8123456789\ninvalid 12345\n6300123456\nvalid 2 of 3"
+    },
+    {
+     "in": "4\n9440012345\n+91-5123456789\n0091 9988776655\n99887 76655\n",
+     "out": "9440012345\ninvalid 5123456789\ninvalid 00919988776655\n9988776655\nvalid 2 of 4"
+    },
+    {
+     "in": "4\nphone: 7093456712\n7093 456 71\n+91 70934 56712 \n070934 56712\n",
+     "out": "7093456712\ninvalid 709345671\n7093456712\n7093456712\nvalid 3 of 4"
+    },
+    {
+     "in": "3\n+1 415 555 0101\n8008008000\n18001234567\n",
+     "out": "invalid 14155550101\n8008008000\ninvalid 18001234567\nvalid 1 of 3"
+    },
+    {
+     "in": "3\n9 8 7 6 5 4 3 2 1 0\n+91 0987654321\n6300-123-456\n",
+     "out": "9876543210\ninvalid 0987654321\n6300123456\nvalid 2 of 3"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Digits only, then a leading 91 or 0 is dropped, then the whole string must fit [6-9]\\d{9}: 9876543210; 9876543210; 9876543210; invalid 4023456789; 7012345678. valid 4 of 5."
+    },
+    {
+     "test": 1,
+     "why": "Digits only, then a leading 91 or 0 is dropped, then the whole string must fit [6-9]\\d{9}: 8123456789; invalid 12345; 6300123456. valid 2 of 3."
+    },
+    {
+     "test": 2,
+     "why": "Digits only, then a leading 91 or 0 is dropped, then the whole string must fit [6-9]\\d{9}: 9440012345; invalid 5123456789; invalid 00919988776655; 9988776655. valid 2 of 4."
+    }
+   ],
+   "hints": {
+    "idea": "An interview twist on the 1.1 mobile pattern: the shape is checked only after the number is tidied into one form.",
+    "approach": "\\D is any character that is not a digit, so re.sub(r\"\\D\", \"\", s) keeps the digits. re.fullmatch succeeds only when the whole string fits the pattern.",
+    "outline": "for each line: digits; drop 91 or 0 by length; fullmatch; print the number or invalid; count; print valid k of n."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n, then each typed number.",
+     "Keep only the digits with re.sub(r\"\\D\", \"\", s).",
+     "Drop a leading 91 when there are 12 digits, or a leading 0 when there are 11.",
+     "Check the whole string with re.fullmatch(r\"[6-9]\\d{9}\", d); print it or invalid and the digits; print the count last."
+    ],
+    "why": "Before you can hide, count or join phone numbers (1.1, 4.2), one number must always look the same. A landline (040 ...), a number starting with 5 and a foreign number stay invalid: the pattern checks the shape, not whether the number is real. Time O(length)."
+   },
+   "solution": {
+    "python": "import re\n\nn = int(input())\nok = 0\nfor _ in range(n):\n    d = re.sub(r\"\\D\", \"\", input())     # keep only the digits\n    if len(d) == 12 and d.startswith(\"91\"):\n        d = d[2:]\n    elif len(d) == 11 and d.startswith(\"0\"):\n        d = d[1:]\n    if re.fullmatch(r\"[6-9]\\d{9}\", d):\n        ok += 1\n        print(d)\n    else:\n        print(\"invalid\", d)\nprint(\"valid\", ok, \"of\", n)\n"
+   },
+   "starter": {
+    "python": "import re\n\nn = int(input())\nfor _ in range(n):\n    d = input()\n    # keep the digits; drop a leading 91 (12 digits) or 0 (11 digits); then [6-9]\\d{9}\n    print(\"invalid\", d)\n"
+   },
+   "mistake": {
+    "text": "Using re.search instead of re.fullmatch, so 18001234567 passes because 8001234567 sits inside it.",
+    "why": "re.search finds the shape anywhere in the string. After tidying, the whole string must be the number, which is what re.fullmatch checks."
+   }
+  },
+  {
+   "id": "nl-9-4-q2",
+   "display": "9.4.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Which cleaning step changed it?",
+   "prompt": "The input is one line of Tenglish (Telugu words in English letters). Clean it with the four steps of 1.4, in this order, and note the name of every step that changes the text:\nlower: lowercase and strip the spaces at both ends;\nrepeats: any letter repeated 3 or more times becomes one, re.sub(r\"(.)\\1{2,}\", r\"\\1\", t);\naa dh: replace aa with a, then dh with d;\nspaces: any run of spaces becomes one, re.sub(r\"\\s+\", \" \", t).\nPrint the clean text, then changed by: and the names of the steps that changed it, in order, separated by spaces, or changed by: nothing.",
+   "tests": [
+    {
+     "in": "Chaalaaa  bagundhi\n",
+     "out": "chala bagundi\nchanged by: lower repeats aa dh spaces"
+    },
+    {
+     "in": "food super ga undi\n",
+     "out": "food super ga undi\nchanged by: nothing"
+    },
+    {
+     "in": "Delivery LATE\n",
+     "out": "delivery late\nchanged by: lower"
+    },
+    {
+     "in": "naa  order  inka raledu\n",
+     "out": "na order inka raledu\nchanged by: aa dh spaces"
+    },
+    {
+     "in": "superrr\n",
+     "out": "super\nchanged by: repeats"
+    },
+    {
+     "in": "Thank youuu  sooo much\n",
+     "out": "thank you so much\nchanged by: lower repeats spaces"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "\"Chaalaaa  bagundhi\" becomes \"chala bagundi\"; changed by: lower repeats aa dh spaces."
+    },
+    {
+     "test": 1,
+     "why": "\"food super ga undi\" becomes \"food super ga undi\"; changed by: nothing."
+    },
+    {
+     "test": 2,
+     "why": "\"Delivery LATE\" becomes \"delivery late\"; changed by: lower."
+    }
+   ],
+   "hints": {
+    "idea": "Interview question 7 (Tenglish) starts with \"normalise the spellings\"; being able to say which rule did what shows you know each rule.",
+    "approach": "Keep the steps in a list of (name, function) pairs; run them in order and compare the text before and after each.",
+    "outline": "steps list; for name, step: new = step(t); if new != t note name; t = new; print t and the names."
+   },
+   "tutorial": {
+    "steps": [
+     "Put the four steps in a list with their names.",
+     "Run them one by one on the text.",
+     "After each, compare with the text before it and keep the name when it changed.",
+     "Print the clean text and the names, or nothing."
+    ],
+    "why": "A list of named steps is easy to test and to change: you can see that bagundhi needed aa dh but not repeats, and that an English line needs only lower. Only runs of 3 or more are cut, so good and food keep their double letters. Time O(length)."
+   },
+   "solution": {
+    "python": "import re\n\nt = input()\nsteps = [(\"lower\", lambda s: s.lower().strip()),\n         (\"repeats\", lambda s: re.sub(r\"(.)\\1{2,}\", r\"\\1\", s)),\n         (\"aa dh\", lambda s: s.replace(\"aa\", \"a\").replace(\"dh\", \"d\")),\n         (\"spaces\", lambda s: re.sub(r\"\\s+\", \" \", s))]\nchanged = []\nfor name, step in steps:\n    new = step(t)\n    if new != t:\n        changed.append(name)\n    t = new\nprint(t)\nprint(\"changed by:\", \" \".join(changed) if changed else \"nothing\")\n"
+   },
+   "starter": {
+    "python": "import re\n\nt = input()\n# the four steps in order: lower, repeats, aa dh, spaces; note which ones change the text\nprint(t)\nprint(\"changed by: nothing\")\n"
+   },
+   "mistake": {
+    "text": "Running the steps in another order, like aa dh before repeats.",
+    "why": "Order matters: chaalaaa with aa first gives chalaa, and the later steps see a different text. Keep the order of 1.4."
+   }
+  },
+  {
+   "id": "nl-9-4-q3",
+   "display": "9.4.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Count the bigrams",
+   "prompt": "The input is one line of text with at least two words (words separated by spaces; lowercase them). A bigram is a word and the next word, written with one space between them. Print two lines:\n<number of bigrams> bigrams\n<the most common bigram> <its count>\nIf two bigrams are equally common, print the alphabetically first one.",
+   "tests": [
+    {
+     "in": "bus late again bus late today\n",
+     "out": "5 bigrams\nbus late 2"
+    },
+    {
+     "in": "not good not good at all\n",
+     "out": "5 bigrams\nnot good 2"
+    },
+    {
+     "in": "order inka raledu order inka\n",
+     "out": "4 bigrams\norder inka 2"
+    },
+    {
+     "in": "the food is good the food is cold the delivery is late\n",
+     "out": "11 bigrams\nfood is 2"
+    },
+    {
+     "in": "refund kavali\n",
+     "out": "1 bigrams\nrefund kavali 1"
+    },
+    {
+     "in": "exam fee date exam fee last date exam fee\n",
+     "out": "8 bigrams\nexam fee 3"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "6 words give 5 bigrams; the most common (alphabetical first if tied): bus late 2."
+    },
+    {
+     "test": 1,
+     "why": "6 words give 5 bigrams; the most common (alphabetical first if tied): not good 2."
+    },
+    {
+     "test": 2,
+     "why": "5 words give 4 bigrams; the most common (alphabetical first if tied): order inka 2."
+    }
+   ],
+   "hints": {
+    "idea": "n words give n - 1 bigrams (2.3); zip(words, words[1:]) pairs each word with the next.",
+    "approach": "Counter counts the pairs; min with the key (-count, pair) picks the most common and breaks ties alphabetically.",
+    "outline": "words; pairs from zip; Counter; best; print len(pairs) and best."
+   },
+   "tutorial": {
+    "steps": [
+     "Lowercase and split the line.",
+     "Make the pairs with zip(words, words[1:]).",
+     "Count them with Counter.",
+     "Pick the most common, alphabetical first on a tie; print both lines."
+    ],
+    "why": "Bigrams keep a little order: not good becomes one feature, which a bag of words loses. Interviewers like the n - 1 rule and the tie rule because many answers forget them. Time O(words)."
+   },
+   "solution": {
+    "python": "from collections import Counter\n\nwords = input().lower().split()\npairs = [f\"{a} {b}\" for a, b in zip(words, words[1:])]\ncount = Counter(pairs)\nbest = min(count, key=lambda p: (-count[p], p))\nprint(len(pairs), \"bigrams\")\nprint(best, count[best])\n"
+   },
+   "starter": {
+    "python": "from collections import Counter\n\nwords = input().lower().split()\n# bigrams: each word with the next one\nprint(0, \"bigrams\")\n"
+   },
+   "mistake": {
+    "text": "Using Counter.most_common(1), which picks whichever tied pair came first.",
+    "why": "The task breaks ties alphabetically; sort by (-count, pair) or use min with that key."
+   }
+  },
+  {
+   "id": "nl-9-4-q4",
+   "display": "9.4.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "A lazy model's accuracy",
+   "prompt": "The input is one line: the true labels of a test set, separated by spaces.\nPrint two lines:\n1. every class and its count, classes in alphabetical order, like ok 19 spam 1;\n2. always <the most common class> accuracy <a>, where a is the share of labels that a model always saying that class gets right, with exactly 2 decimals. If two classes are equally common, take the alphabetically first.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok spam\n",
+     "out": "ok 19 spam 1\nalways ok accuracy 0.95"
+    },
+    {
+     "in": "ok ok spam ok ok ok ok ok ok spam\n",
+     "out": "ok 8 spam 2\nalways ok accuracy 0.80"
+    },
+    {
+     "in": "fraud fine fine fine fine fine fine fine fine fine fine fine fine fine fine fine fine fine fine fine fine fine fine fine fine\n",
+     "out": "fine 24 fraud 1\nalways fine accuracy 0.96"
+    },
+    {
+     "in": "positive negative positive positive\n",
+     "out": "negative 1 positive 3\nalways positive accuracy 0.75"
+    },
+    {
+     "in": "refund delivery delivery quality delivery delivery delivery\n",
+     "out": "delivery 5 quality 1 refund 1\nalways delivery accuracy 0.71"
+    },
+    {
+     "in": "yes no no no no no no no no\n",
+     "out": "no 8 yes 1\nalways no accuracy 0.89"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Counts first, then the lazy model that always says the biggest class: ok 19 spam 1; always ok accuracy 0.95. Ask for these before you are happy with an accuracy."
+    },
+    {
+     "test": 1,
+     "why": "Counts first, then the lazy model that always says the biggest class: ok 8 spam 2; always ok accuracy 0.80. Ask for these before you are happy with an accuracy."
+    },
+    {
+     "test": 2,
+     "why": "Counts first, then the lazy model that always says the biggest class: fine 24 fraud 1; always fine accuracy 0.96. Ask for these before you are happy with an accuracy."
+    }
+   ],
+   "hints": {
+    "idea": "Interview question 5: accuracy 95 percent, happy? First ask how many of each class there are.",
+    "approach": "Counter counts the labels; the most common class count / all labels is the lazy model's accuracy.",
+    "outline": "count = Counter(labels); majority; print the counts; print always majority and its share."
+   },
+   "tutorial": {
+    "steps": [
+     "Split the line into labels and count them with Counter.",
+     "Print the classes in sorted order with their counts.",
+     "Find the most common class (alphabetical first on a tie).",
+     "Print its share of all labels with 2 decimals."
+    ],
+    "why": "If 95 of 100 messages are ok, a model that always says ok gets 95 percent and never catches one spam. So the right answer to the interview question is: ask for the class counts, then look at precision and recall of the rare class. Time O(labels)."
+   },
+   "solution": {
+    "python": "from collections import Counter\n\nlabels = input().split()\ncount = Counter(labels)\nmajority = min(count, key=lambda c: (-count[c], c))\nprint(\" \".join(f\"{c} {count[c]}\" for c in sorted(count)))\nprint(\"always\", majority, \"accuracy\", f\"{count[majority] / len(labels):.2f}\")\n"
+   },
+   "starter": {
+    "python": "from collections import Counter\n\nlabels = input().split()\n# count each class; a model that always says the most common class gets count / total right\nprint(\"always\", labels[0], \"accuracy\", f\"{1:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Printing the accuracy as 95% or 0.95, (with a glued sign or comma).",
+    "why": "Print the number alone, like 0.95, so it can be compared as a number."
+   }
+  },
+  {
+   "id": "nl-9-4-q5",
+   "display": "9.4.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "One edit away?",
+   "prompt": "Two lines, one word each: a word as typed and another word. A classic interview question: is the second word at most one edit away from the first, without filling the whole edit distance table of 2.4?\nPrint same if the words are equal; one change if they have the same length and differ in exactly one place; one insert if the second is one letter longer and removing one letter from it gives the first; one delete if the second is one letter shorter and removing one letter from the first gives the second; else more than one edit.",
+   "tests": [
+    {
+     "in": "refnd\nrefund\n",
+     "out": "one insert"
+    },
+    {
+     "in": "parsel\nparcel\n",
+     "out": "one change"
+    },
+    {
+     "in": "raledu\nledu\n",
+     "out": "more than one edit"
+    },
+    {
+     "in": "orderr\norder\n",
+     "out": "one delete"
+    },
+    {
+     "in": "kitten\nsitting\n",
+     "out": "more than one edit"
+    },
+    {
+     "in": "bagundi\nbagundi\n",
+     "out": "same"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "refnd and refund: lengths 5 and 6, only an insert or a delete can work: one insert."
+    },
+    {
+     "test": 1,
+     "why": "parsel and parcel: lengths 6 and 6, only a change can work: one change."
+    },
+    {
+     "test": 2,
+     "why": "raledu and ledu: lengths 6 and 4, they differ by more than one letter, so no walk is needed: more than one edit."
+    }
+   ],
+   "hints": {
+    "idea": "The lengths already tell you which single edit is possible: equal lengths allow only a change, a difference of one only an insert or a delete, more than one means more than one edit.",
+    "approach": "For an insert, walk both words while the letters agree; at the first difference skip one letter of the longer word and compare the rest.",
+    "outline": "same; equal length: count differences; length + 1: one_insert(a, b); length - 1: one_insert(b, a); else more than one edit."
+   },
+   "tutorial": {
+    "steps": [
+     "If the words are equal, print same.",
+     "Equal lengths: count the places that differ; exactly 1 is one change.",
+     "Lengths differ by one: walk to the first difference, skip one letter of the longer word and compare the rests.",
+     "Anything else is more than one edit."
+    ],
+    "why": "This answers the same question as the table when the limit is 1 (the spell-fix limit for short words in 2.4), but in one walk: time O(length) instead of O(length x length). Interviewers ask it to see whether you think about the cheap case first."
+   },
+   "solution": {
+    "python": "a = input().strip()\nb = input().strip()\n\ndef one_insert(short, long):\n    i = 0\n    while i < len(short) and short[i] == long[i]:\n        i += 1\n    return short[i:] == long[i + 1:]          # skip one letter of the longer word\n\nif a == b:\n    print(\"same\")\nelif len(a) == len(b):\n    diff = sum(x != y for x, y in zip(a, b))\n    print(\"one change\" if diff == 1 else \"more than one edit\")\nelif len(b) == len(a) + 1:\n    print(\"one insert\" if one_insert(a, b) else \"more than one edit\")\nelif len(a) == len(b) + 1:\n    print(\"one delete\" if one_insert(b, a) else \"more than one edit\")\nelse:\n    print(\"more than one edit\")\n"
+   },
+   "starter": {
+    "python": "a = input().strip()\nb = input().strip()\n\n# same, one change, one insert, one delete or more than one edit, without the full table\nprint(\"more than one edit\")\n"
+   },
+   "mistake": {
+    "text": "Counting only the different letters with zip, so refnd and refund look like 3 changes.",
+    "why": "zip pairs letters by place, and one inserted letter shifts every later place. For different lengths, skip one letter of the longer word at the first difference."
+   }
+  },
+  {
+   "id": "nl-9-4-q6",
+   "display": "9.4.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Precision and recall of the rare class",
+   "prompt": "Line 1: the true labels, separated by spaces. Line 2: the model's labels for the same items. Line 3: one class.\nFor that class: precision = items the model called this class that really are it / items the model called this class; recall = items of this class the model found / items that really are this class. A division by 0 gives 0. Print precision <p> recall <r>, both with exactly 2 decimals.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "ok ok spam ok spam ok\nok spam spam ok ok ok\nspam\n",
+     "out": "precision 0.50 recall 0.50"
+    },
+    {
+     "in": "ok ok ok ok ok ok ok ok ok spam\nok ok ok ok ok ok ok ok ok ok\nspam\n",
+     "out": "precision 0.00 recall 0.00"
+    },
+    {
+     "in": "delivery refund quality delivery refund\ndelivery refund delivery delivery quality\ndelivery\n",
+     "out": "precision 0.67 recall 1.00"
+    },
+    {
+     "in": "pos neg pos pos neg neg pos\npos pos pos neg neg pos pos\nneg\n",
+     "out": "precision 0.50 recall 0.33"
+    },
+    {
+     "in": "fraud fine fine fraud fine fine fine\nfraud fraud fine fine fine fraud fine\nfraud\n",
+     "out": "precision 0.33 recall 0.50"
+    },
+    {
+     "in": "a b a b a b\na a a a b b\nb\n",
+     "out": "precision 0.50 recall 0.33"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "For spam: right 1, said 2, really 2: precision 0.50 recall 0.50."
+    },
+    {
+     "test": 1,
+     "why": "For spam: right 0, said 0, really 1: precision 0.00 recall 0.00."
+    },
+    {
+     "test": 2,
+     "why": "For delivery: right 2, said 3, really 2: precision 0.67 recall 1.00."
+    }
+   ],
+   "hints": {
+    "idea": "After \"ask for the class counts\" comes \"look at precision and recall of the class you care about\".",
+    "approach": "zip the two lists; count where both equal the class (hits); list.count gives said and real.",
+    "outline": "hit; said = guess.count(c); real = truth.count(c); divide with a 0 check; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the true labels, the model's labels and the class.",
+     "hit = items where both the truth and the model say the class.",
+     "precision = hit / times the model said it; recall = hit / times it really is.",
+     "Use 0 when a count is 0 and print both with 2 decimals."
+    ],
+    "why": "The always-ok model of 9.4.4 has 90 percent accuracy on test 2 but recall 0.00 for spam: it never finds one. That single number ends the \"accuracy is 95 percent\" argument in an interview. Time O(items)."
+   },
+   "solution": {
+    "python": "truth = input().split()\nguess = input().split()\nc = input().strip()\n\nhit = sum(1 for t, g in zip(truth, guess) if t == c and g == c)\nsaid = guess.count(c)\nreal = truth.count(c)\nprecision = hit / said if said else 0\nrecall = hit / real if real else 0\nprint(\"precision\", f\"{precision:.2f}\", \"recall\", f\"{recall:.2f}\")\n"
+   },
+   "starter": {
+    "python": "truth = input().split()\nguess = input().split()\nc = input().strip()\n\n# precision = right c / said c; recall = right c / real c (0 when dividing by 0)\nprint(\"precision\", f\"{0:.2f}\", \"recall\", f\"{0:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Dividing by zero when the model never says the class.",
+    "why": "If the model never says spam, precision has nothing to measure: the task says use 0, and the recall of 0 shows the problem."
+   }
+  },
+  {
+   "id": "nl-9-4-q7",
+   "display": "9.4.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Test a search: precision at k and MRR",
+   "prompt": "Line 1: n and k. Then n lines, one per test question: yes or no for each result the search returned, best first (yes = a right answer).\nprecision at k of a question = yes marks in its first k results / k; its reciprocal rank = 1 / the place of its first yes (0 if it has no yes). Print two lines: precision at <k> <the average over the n questions> and MRR <the average reciprocal rank>, both averages with exactly 2 decimals.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "2 3\nyes no yes no no\nno no yes yes yes\n",
+     "out": "precision at 3 0.50\nMRR 0.67"
+    },
+    {
+     "in": "4 3\nyes no no\nno no yes\nno yes no\nno no no\n",
+     "out": "precision at 3 0.25\nMRR 0.46"
+    },
+    {
+     "in": "3 2\nno yes no\nyes yes no\nno no no\n",
+     "out": "precision at 2 0.50\nMRR 0.50"
+    },
+    {
+     "in": "3 1\nyes no\nno yes\nyes yes\n",
+     "out": "precision at 1 0.67\nMRR 0.83"
+    },
+    {
+     "in": "5 4\nno no no yes\nyes no no no\nno yes yes no\nno no yes no\nyes yes yes yes\n",
+     "out": "precision at 4 0.45\nMRR 0.62"
+    },
+    {
+     "in": "1 3\nno no no no yes\n",
+     "out": "precision at 3 0.00\nMRR 0.20"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Reciprocal ranks 1/1, 1/3; averages: precision at 3 0.50; MRR 0.67."
+    },
+    {
+     "test": 1,
+     "why": "Reciprocal ranks 1/1, 1/3, 1/2, 0; averages: precision at 3 0.25; MRR 0.46."
+    },
+    {
+     "test": 2,
+     "why": "Reciprocal ranks 1/2, 1/1, 0; averages: precision at 2 0.50; MRR 0.50."
+    }
+   ],
+   "hints": {
+    "idea": "Interview question 6: 50 real questions with their right answers marked, then precision at k and MRR (6.3).",
+    "approach": "marks[:k].count(\"yes\") / k for precision; next(...) with a generator finds the first yes, with 0 as the default.",
+    "outline": "n, k; for each line: add precision and reciprocal rank; print both averages."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n and k.",
+     "For each question add marks[:k].count(\"yes\") / k.",
+     "Add 1 / the place of the first yes, or 0.",
+     "Print the two averages with 2 decimals."
+    ],
+    "why": "The video's search A (yes no yes no no) has precision at 3 of 0.67 and B (no no yes yes yes) 0.33; reciprocal ranks 1, 1/3, 1/2 and 0 average 0.46. Numbers like these let you compare two searches instead of arguing. Time O(n x results)."
+   },
+   "solution": {
+    "python": "n, k = map(int, input().split())\np_sum = rr_sum = 0\nfor _ in range(n):\n    marks = input().split()\n    p_sum += marks[:k].count(\"yes\") / k\n    rr_sum += next((1 / r for r, m in enumerate(marks, start=1) if m == \"yes\"), 0)\nprint(f\"precision at {k}\", f\"{p_sum / n:.2f}\")\nprint(\"MRR\", f\"{rr_sum / n:.2f}\")\n"
+   },
+   "starter": {
+    "python": "n, k = map(int, input().split())\nfor _ in range(n):\n    marks = input().split()\n# precision at k: yes in the top k / k; reciprocal rank: 1 / place of the first yes\nprint(f\"precision at {k}\", f\"{0:.2f}\")\nprint(\"MRR\", f\"{0:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Dividing by the number of yes marks instead of by k.",
+    "why": "Precision at k asks how many of the k results shown are right, so it always divides by k."
+   }
+  },
+  {
+   "id": "nl-9-4-q8",
+   "display": "9.4.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "WER, and did a not get lost?",
+   "prompt": "Line 1: what the person said. Line 2: what speech to text heard. Lowercase both and split them into words.\nWER = the word edit distance (inserts, deletes and changes of whole words) / the number of words said. Print WER <2 decimals>. Then print lost: and the words of not, no, never (in that order) that are in the said words but not in the heard words, separated by spaces, or lost: none.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "my order has not come\nmy order has come\n",
+     "out": "WER 0.20\nlost: not"
+    },
+    {
+     "in": "bus is late today\nbus is late\n",
+     "out": "WER 0.25\nlost: none"
+    },
+    {
+     "in": "refund kavali\nrefund ka vali\n",
+     "out": "WER 1.00\nlost: none"
+    },
+    {
+     "in": "the mixer is not working\nthe mixer is working fine\n",
+     "out": "WER 0.40\nlost: not"
+    },
+    {
+     "in": "payment cut ayindi order raledu\npayment cut ayindi order ledu\n",
+     "out": "WER 0.20\nlost: none"
+    },
+    {
+     "in": "I will never buy this again\nI will ever buy this again\n",
+     "out": "WER 0.17\nlost: never"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "5 words said; WER 0.20; lost: not. A small WER can still lose the meaning."
+    },
+    {
+     "test": 1,
+     "why": "4 words said; WER 0.25; lost: none. A small WER can still lose the meaning."
+    },
+    {
+     "test": 2,
+     "why": "2 words said; WER 1.00; lost: none. A small WER can still lose the meaning."
+    }
+   ],
+   "hints": {
+    "idea": "WER (8.1) is edit distance on words. The second line is the interview point: 0.20 can hide a lost not.",
+    "approach": "The same one-row table as 9.4.5, with lists of words in the place of strings.",
+    "outline": "said, heard word lists; the table; WER = distance / len(said); lost negation words; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Split both lines into lowercase words.",
+     "Fill the edit distance table on the word lists.",
+     "Print the distance / len(said) with 2 decimals.",
+     "List not, no, never that were said but not heard."
+    ],
+    "why": "The video's example: my order has NOT come heard as my order has come is only 1 / 5 = 0.20 wrong, and 100 percent of the meaning is lost. Saying this in an interview shows you read results, not just numbers. Time O(words squared)."
+   },
+   "solution": {
+    "python": "said = input().lower().split()\nheard = input().lower().split()\n\nrow = list(range(len(heard) + 1))\nfor i in range(1, len(said) + 1):\n    new = [i]\n    for j in range(1, len(heard) + 1):\n        new.append(min(row[j] + 1, new[j - 1] + 1, row[j - 1] + (said[i - 1] != heard[j - 1])))\n    row = new\nprint(\"WER\", f\"{row[-1] / len(said):.2f}\")\nlost = [w for w in (\"not\", \"no\", \"never\") if w in said and w not in heard]\nprint(\"lost:\", \" \".join(lost) if lost else \"none\")\n"
+   },
+   "starter": {
+    "python": "said = input().lower().split()\nheard = input().lower().split()\n\n# WER = word edit distance / words said; then the lost not, no or never\nprint(\"WER\", f\"{0:.2f}\")\nprint(\"lost: none\")\n"
+   },
+   "mistake": {
+    "text": "Dividing by the heard words instead of the said words.",
+    "why": "WER is measured against what was really said: the said text is the truth."
+   }
+  },
+  {
+   "id": "nl-9-4-q9",
+   "display": "9.4.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "What b does in BM25",
+   "prompt": "notices.csv has notice_id and text (lowercase college notices, no punctuation). The input is one search line.\nWords: lower().split(). Work out BM25 the way rank_bm25's BM25Okapi does (6.1): N = notices, avgdl = average words per notice, n = notices that have the word, idf = math.log((N - n + 0.5) / (n + 0.5)), every negative idf replaced by 0.25 x the average of all the idf values (worked out before replacing). A notice's score adds, for each query word (every time it is in the query), idf x f x (k1 + 1) / (f + k1 x (1 - b + b x words in the notice / avgdl)), with f the times the word is in the notice and k1 = 1.5; a word in no notice adds 0.\nScore every notice twice, with b = 0.75 and with b = 0 (no length part). If the best score with b = 0.75 is 0, print only no match. Else print b 0.75: <notice_id> <score> and b 0.00: <notice_id> <score> for the best notice of each (equal scores: the smaller id), scores with 2 decimals, then same top or top changed.",
+   "tolerance": 0.01,
+   "files": {
+    "notices.csv": "notice_id,text\n1,the library opens at 8 am on working days\n2,exam hall tickets are given in the library\n3,library books are returned in two weeks\n4,the library is open on sunday for final year students who borrow library books and the library staff help them find books\n5,college bus timings change from monday\n6,the canteen stays closed on sunday\n"
+   },
+   "tests": [
+    {
+     "in": "library books\n",
+     "out": "b 0.75: 3 0.99\nb 0.00: 4 1.30\ntop changed",
+     "files": {
+      "notices.csv": "notice_id,text\n1,the library opens at 8 am on working days\n2,exam hall tickets are given in the library\n3,library books are returned in two weeks\n4,the library is open on sunday for final year students who borrow library books and the library staff help them find books\n5,college bus timings change from monday\n6,the canteen stays closed on sunday\n"
+     }
+    },
+    {
+     "in": "exam fee\n",
+     "out": "b 0.75: 9 0.99\nb 0.00: 9 1.32\nsame top",
+     "files": {
+      "notices.csv": "notice_id,text\n1,last date for exam fee payment is 20 march\n2,hostel fee for the new term is paid at the office\n3,the library opens at 8 am on working days\n4,college bus timings change from monday\n5,vehicle parking rules for students and staff\n6,the canteen stays closed on sunday\n7,exam hall tickets are given in the library\n8,sports day fee is paid to the class teacher\n9,the exam fee for the supplementary exam and the revaluation fee are paid at the exam cell office before the last date\n"
+     }
+    },
+    {
+     "in": "bus\n",
+     "out": "no match",
+     "files": {
+      "notices.csv": "notice_id,text\n1,college bus timings change from monday\n2,bus pass fee is paid at the office\n3,the college bus leaves the main gate at 5 pm and a second bus leaves at 6 pm on every working day except sunday\n4,vehicle parking rules for students and staff\n5,the canteen stays closed on sunday\n6,last date for exam fee payment is 20 march\n"
+     }
+    },
+    {
+     "in": "fee office\n",
+     "out": "b 0.75: 2 1.25\nb 0.00: 9 1.39\ntop changed",
+     "files": {
+      "notices.csv": "notice_id,text\n1,last date for exam fee payment is 20 march\n2,hostel fee for the new term is paid at the office\n3,the library opens at 8 am on working days\n4,college bus timings change from monday\n5,vehicle parking rules for students and staff\n6,the canteen stays closed on sunday\n7,exam hall tickets are given in the library\n8,sports day fee is paid to the class teacher\n9,students who stay in the hostel pay the hostel fee and the mess fee for the whole term at the hostel office in the first week\n"
+     }
+    },
+    {
+     "in": "hostel fee\n",
+     "out": "b 0.75: 9 1.51\nb 0.00: 9 2.12\nsame top",
+     "files": {
+      "notices.csv": "notice_id,text\n1,last date for exam fee payment is 20 march\n2,hostel fee for the new term is paid at the office\n3,the library opens at 8 am on working days\n4,college bus timings change from monday\n5,vehicle parking rules for students and staff\n6,the canteen stays closed on sunday\n7,exam hall tickets are given in the library\n8,sports day fee is paid to the class teacher\n9,students who stay in the hostel pay the hostel fee and the mess fee for the whole term at the hostel office in the first week\n"
+     }
+    },
+    {
+     "in": "fee paid\n",
+     "out": "b 0.75: 4 0.31\nb 0.00: 5 0.32\ntop changed",
+     "files": {
+      "notices.csv": "notice_id,text\n1,last date for exam fee payment is 20 march\n2,hostel fee for the new term is paid at the office\n3,sports day fee is paid to the class teacher\n4,bus pass fee is paid at the office\n5,the exam fee for the supplementary exam and the revaluation fee are paid at the exam cell office before the last date\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Query \"library books\": b 0.75: 3 0.99; b 0.00: 4 1.30; top changed. With b 0 the long notice is not pulled down for its length, so its repeated words win."
+    },
+    {
+     "test": 1,
+     "why": "Query \"exam fee\": b 0.75: 9 0.99; b 0.00: 9 1.32; same top. Both settings agree here; only the scores grow without the length part."
+    },
+    {
+     "test": 2,
+     "why": "Query \"bus\": the word is in half the notices, so its idf is log(1) = 0 and every score is 0 with any b: no match."
+    }
+   ],
+   "hints": {
+    "idea": "An interviewer who has seen BM25 (6.1) asks what b is for. Answer with numbers: run it with and without the length part and see whether a long notice that repeats the words jumps to the top.",
+    "approach": "Work out idf once (it does not depend on b); write the score as a function of b and call it twice.",
+    "outline": "docs; N; avgdl; df; idf with the fix; best(b) returns (score, id) of the top notice; print both and compare the ids."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the query and the notices; split everything into words.",
+     "Work out N, avgdl, df and idf (with the 0.25 x average fix).",
+     "Write best(b): score every notice with k1 = 1.5 and this b, return the top (score, id).",
+     "Call it with 0.75 and 0; print both tops, or no match, and say whether the top changed."
+    ],
+    "why": "b decides how much a long text is pulled down. With b = 0 a long notice that says library three times beats a short notice that is only about library books; b = 0.75 divides by the length and the short, focused notice wins. That is why BM25 keeps b near 0.75. Time O(notices x words)."
+   },
+   "solution": {
+    "python": "import csv\nimport math\n\nquery = input().lower().split()\nrows = list(csv.DictReader(open(\"notices.csv\", encoding=\"utf-8\")))\ndocs = [r[\"text\"].lower().split() for r in rows]\nN = len(docs)\navgdl = sum(len(d) for d in docs) / N\n\ndf = {}\nfor d in docs:\n    for w in set(d):\n        df[w] = df.get(w, 0) + 1\nidf = {w: math.log((N - n + 0.5) / (n + 0.5)) for w, n in df.items()}\neps = 0.25 * sum(idf.values()) / len(idf)\nidf = {w: eps if v < 0 else v for w, v in idf.items()}\n\ndef best(b, k1=1.5):\n    scores = []\n    for r, d in zip(rows, docs):\n        s = 0\n        for w in query:\n            f = d.count(w)\n            s += idf.get(w, 0) * f * (k1 + 1) / (f + k1 * (1 - b + b * len(d) / avgdl))\n        scores.append((s, int(r[\"notice_id\"])))\n    return min(scores, key=lambda x: (-x[0], x[1]))\n\ntop = [best(0.75), best(0.0)]\nif top[0][0] == 0:\n    print(\"no match\")\nelse:\n    for b, (s, nid) in zip([0.75, 0.0], top):\n        print(f\"b {b:.2f}:\", nid, f\"{s:.2f}\")\n    print(\"same top\" if top[0][1] == top[1][1] else \"top changed\")\n"
+   },
+   "starter": {
+    "python": "import csv\nimport math\n\nquery = input().lower().split()\nrows = list(csv.DictReader(open(\"notices.csv\", encoding=\"utf-8\")))\n\n# BM25 the rank_bm25 way (idf with the 0.25 x average fix, k1 1.5), once with b 0.75 and once with b 0\nprint(\"no match\")\n"
+   },
+   "mistake": {
+    "text": "Working out idf again inside best(b), or changing it with b.",
+    "why": "idf only depends on how many notices have the word. b changes the length part of each score, nothing else."
+   }
+  },
+  {
+   "id": "nl-9-4-q10",
+   "display": "9.4.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Fix Tenglish spellings with letter pieces",
+   "prompt": "Line 1: the known words, separated by spaces. Line 2: n. Then n words as people typed them.\nA word's letter pieces are its 3-letter slices w[i:i + 3] (2.3); a word shorter than 3 letters is its own single piece. For each typed word: Jaccard with each known word = shared pieces / all different pieces of both. The best known word has the highest Jaccard; on a tie the smaller edit distance (inserts, deletes, changes) wins, then the alphabetically first. Print <typed> <best> <Jaccard with 2 decimals>, or <typed> unknown when the best Jaccard is 0.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "bagundi chala super refund order\n4\nbagundhi\nchaala\nrefnd\noder\n",
+     "out": "bagundhi bagundi 0.57\nchaala chala 0.40\nrefnd refund 0.17\noder order 0.25"
+    },
+    {
+     "in": "delivery parcel ekkada vastundi\n4\ndelivary\nparsel\nekada\nvastundu\n",
+     "out": "delivary delivery 0.33\nparsel parcel 0.14\nekada ekkada 0.40\nvastundu vastundi 0.71"
+    },
+    {
+     "in": "dabbulu tirigi ivvandi kavali\n3\ndabulu\nkavaali\nivandi\n",
+     "out": "dabulu dabbulu 0.50\nkavaali kavali 0.50\nivandi ivvandi 0.50"
+    },
+    {
+     "in": "mixer pani cheyatledu baledu\n4\nmixr\ncheyatledhu\nbaaledu\npni\n",
+     "out": "mixr mixer 0.25\ncheyatledhu cheyatledu 0.70\nbaaledu baledu 0.50\npni unknown"
+    },
+    {
+     "in": "order inka raledu\n4\nraaledu\ninkaa\nordr\nxyz\n",
+     "out": "raaledu raledu 0.50\ninkaa inka 0.67\nordr order 0.25\nxyz unknown"
+    },
+    {
+     "in": "quality worst screen cracked\n4\nqualty\nscren\ncrackd\nworstt\n",
+     "out": "qualty quality 0.29\nscren screen 0.40\ncrackd cracked 0.50\nworstt worst 0.75"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Letter trigram sets compared with Jaccard; ties go to the smaller edit distance: bagundhi bagundi 0.57; chaala chala 0.40; refnd refund 0.17; oder order 0.25."
+    },
+    {
+     "test": 1,
+     "why": "Letter trigram sets compared with Jaccard; ties go to the smaller edit distance: delivary delivery 0.33; parsel parcel 0.14; ekada ekkada 0.40; vastundu vastundi 0.71."
+    },
+    {
+     "test": 2,
+     "why": "Letter trigram sets compared with Jaccard; ties go to the smaller edit distance: dabulu dabbulu 0.50; kavaali kavali 0.50; ivandi ivvandi 0.50."
+    }
+   ],
+   "hints": {
+    "idea": "Interview question 7, the strong card: letter n-grams catch bagundi and bagundhi as close, where whole words do not.",
+    "approach": "A set comprehension makes the pieces; a dict of Jaccard values; min with the key (-jaccard, edit distance, word).",
+    "outline": "pieces(); edit(); for each typed word: jac dict; best; print or unknown."
+   },
+   "tutorial": {
+    "steps": [
+     "Write pieces(w): the set of w[i:i + 3], or {w} for a short word.",
+     "Write edit(a, b), the one-row edit distance of 9.4.5.",
+     "For each typed word work out Jaccard with every known word.",
+     "Pick the best with the key (-Jaccard, edit distance, word).",
+     "Print the match and its Jaccard, or unknown."
+    ],
+    "why": "bagundi and bagundhi share bag, agu, gun and und (2.3), so they come out close even though the words differ. In an interview add the last step too: test it on real messages, because a short word like pni has no 3-letter piece in common with pani. Time O(typed x known x length squared)."
+   },
+   "solution": {
+    "python": "def pieces(w):\n    return {w[i:i + 3] for i in range(len(w) - 2)} or {w}\n\ndef edit(a, b):\n    row = list(range(len(b) + 1))\n    for i in range(1, len(a) + 1):\n        new = [i]\n        for j in range(1, len(b) + 1):\n            new.append(min(row[j] + 1, new[j - 1] + 1, row[j - 1] + (a[i - 1] != b[j - 1])))\n        row = new\n    return row[-1]\n\nknown = input().split()\nn = int(input())\nfor _ in range(n):\n    w = input().strip()\n    p = pieces(w)\n    jac = {k: len(p & pieces(k)) / len(p | pieces(k)) for k in known}\n    best = min(known, key=lambda k: (-jac[k], edit(w, k), k))\n    if jac[best] == 0:\n        print(w, \"unknown\")\n    else:\n        print(w, best, f\"{jac[best]:.2f}\")\n"
+   },
+   "starter": {
+    "python": "known = input().split()\nn = int(input())\nfor _ in range(n):\n    w = input().strip()\n    # letter pieces w[i:i + 3], Jaccard with each known word, ties by edit distance then alphabet\n    print(w, \"unknown\")\n"
+   },
+   "mistake": {
+    "text": "Comparing whole words with ==, so bagundhi never matches bagundi.",
+    "why": "Tenglish has many spellings of one word; compare letter pieces (or edit distance), not whole words."
+   }
+  },
+  {
+   "id": "nl-9-4-q11",
+   "display": "Assignment 9.4",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Take-home: sort complaints and report it honestly",
+   "prompt": "messages.csv has msg_id, lang, text, team and split (train or test). There is no input.\nWords: course word rule re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower()). From the train rows count every team's words (collections.Counter). A message's score for a team = sum of that team's counts of the message's words (every time a word comes) / all the words counted for that team. Guess the team with the highest score (equal: alphabetically first). On the test rows print:\naccuracy <right> of <n>\nalways <team>: <right> of <n> (the lazy model that always says the team with the most train rows, alphabetically first if equal)\nthen for each team in alphabetical order <team> precision <p> recall <r> (2 decimals; 0 when dividing by 0)\nand last wrong: <msg_ids of the wrong guesses in file order, or none>.",
+   "tolerance": 0.01,
+   "files": {
+    "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,order inka raledu,delivery,train\n2,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n3,en,delivery is late again,delivery,train\n4,tenglish,parcel eppudu vastundi,delivery,train\n5,en,the rider did not come today,delivery,train\n6,te,డెలివరీ చాలా ఆలస్యం,delivery,train\n7,tenglish,delivery late ayindi,delivery,train\n8,en,my order is still not delivered,delivery,train\n9,tenglish,naa order ekkada undi,delivery,train\n10,te,పార్సెల్ ఎప్పుడు వస్తుంది,delivery,train\n11,te,డబ్బు వెనక్కి ఇవ్వండి,refund,train\n12,tenglish,refund inka raledu,refund,train\n13,en,payment cut but no order,refund,train\n14,tenglish,money cut ayindi refund kavali,refund,train\n15,en,please return my money,refund,train\n16,te,రీఫండ్ ఎప్పుడు వస్తుంది,refund,train\n17,tenglish,refund kavali,refund,train\n18,en,I was charged twice,refund,train\n19,te,డబ్బులు కట్ అయ్యాయి,refund,train\n20,tenglish,payment failed kani money cut,refund,train\n21,en,shirt size is wrong,quality,train\n22,te,చీర రంగు బాలేదు,quality,train\n23,tenglish,mixer pani cheyatledu,quality,train\n24,en,the phone screen cracked,quality,train\n25,tenglish,food cold ga vachindi,quality,train\n26,en,the cooker is broken,quality,train\n27,te,ఫోన్ బ్యాటరీ బాలేదు,quality,train\n28,tenglish,quality chala worst,quality,train\n29,en,bad quality cloth,quality,train\n30,te,మిక్సర్ పని చేయడం లేదు,quality,train\n31,tenglish,money inka tirigi raledu,refund,test\n32,tenglish,mobile pani cheyadam ledu,quality,test\n33,en,courier not reached yet,delivery,test\n34,tenglish,taste asalu baledu,quality,test\n35,te,నా పార్సెల్ రాలేదు,delivery,test\n36,en,where is my refund,refund,test\n37,tenglish,naa parcel ekkada,delivery,test\n38,en,the shoes are torn,quality,test\n39,te,డబ్బు ఇంకా రాలేదు,refund,test\n40,tenglish,delivery boy raledu,delivery,test\n41,en,amount debited twice,refund,test\n42,te,బట్ట నాణ్యత బాలేదు,quality,test\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "accuracy 10 of 12\nalways delivery: 4 of 12\ndelivery precision 0.67 recall 1.00\nquality precision 1.00 recall 0.75\nrefund precision 1.00 recall 0.75\nwrong: 34 39",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,order inka raledu,delivery,train\n2,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n3,en,delivery is late again,delivery,train\n4,tenglish,parcel eppudu vastundi,delivery,train\n5,en,the rider did not come today,delivery,train\n6,te,డెలివరీ చాలా ఆలస్యం,delivery,train\n7,tenglish,delivery late ayindi,delivery,train\n8,en,my order is still not delivered,delivery,train\n9,tenglish,naa order ekkada undi,delivery,train\n10,te,పార్సెల్ ఎప్పుడు వస్తుంది,delivery,train\n11,te,డబ్బు వెనక్కి ఇవ్వండి,refund,train\n12,tenglish,refund inka raledu,refund,train\n13,en,payment cut but no order,refund,train\n14,tenglish,money cut ayindi refund kavali,refund,train\n15,en,please return my money,refund,train\n16,te,రీఫండ్ ఎప్పుడు వస్తుంది,refund,train\n17,tenglish,refund kavali,refund,train\n18,en,I was charged twice,refund,train\n19,te,డబ్బులు కట్ అయ్యాయి,refund,train\n20,tenglish,payment failed kani money cut,refund,train\n21,en,shirt size is wrong,quality,train\n22,te,చీర రంగు బాలేదు,quality,train\n23,tenglish,mixer pani cheyatledu,quality,train\n24,en,the phone screen cracked,quality,train\n25,tenglish,food cold ga vachindi,quality,train\n26,en,the cooker is broken,quality,train\n27,te,ఫోన్ బ్యాటరీ బాలేదు,quality,train\n28,tenglish,quality chala worst,quality,train\n29,en,bad quality cloth,quality,train\n30,te,మిక్సర్ పని చేయడం లేదు,quality,train\n31,tenglish,money inka tirigi raledu,refund,test\n32,tenglish,mobile pani cheyadam ledu,quality,test\n33,en,courier not reached yet,delivery,test\n34,tenglish,taste asalu baledu,quality,test\n35,te,నా పార్సెల్ రాలేదు,delivery,test\n36,en,where is my refund,refund,test\n37,tenglish,naa parcel ekkada,delivery,test\n38,en,the shoes are torn,quality,test\n39,te,డబ్బు ఇంకా రాలేదు,refund,test\n40,tenglish,delivery boy raledu,delivery,test\n41,en,amount debited twice,refund,test\n42,te,బట్ట నాణ్యత బాలేదు,quality,test\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "accuracy 4 of 6\nalways quality: 2 of 6\ndelivery precision 0.50 recall 0.50\nquality precision 1.00 recall 0.50\nrefund precision 0.67 recall 1.00\nwrong: 11 15",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,te,చీర రంగు బాలేదు,quality,train\n2,tenglish,charger pani cheyatledu,quality,test\n3,tenglish,food cold ga vachindi,quality,train\n4,tenglish,delivery boy raledu,delivery,test\n5,te,మిక్సర్ పని చేయడం లేదు,quality,train\n6,tenglish,order inka raledu,delivery,train\n7,en,where is my refund,refund,train\n8,tenglish,parcel eppudu vastundi,delivery,train\n9,tenglish,mobile pani cheyadam ledu,quality,train\n10,en,the rider did not come today,delivery,train\n11,en,bad quality cloth,quality,test\n12,tenglish,payment failed kani money cut,refund,test\n13,tenglish,refund kavali,refund,test\n14,en,please return my money,refund,train\n15,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,test\n16,en,the cooker is broken,quality,train\n17,te,డబ్బులు కట్ అయ్యాయి,refund,train\n18,te,డబ్బు ఇంకా రాలేదు,refund,train\n19,te,డెలివరీ చాలా ఆలస్యం,delivery,train\n20,tenglish,money cut ayindi refund kavali,refund,train\n21,tenglish,mixer pani cheyatledu,quality,train\n22,en,payment cut but no order,refund,train\n23,te,డబ్బు వెనక్కి ఇవ్వండి,refund,train\n24,tenglish,order eppudu vastundi,delivery,train\n25,tenglish,taste asalu baledu,quality,train\n26,tenglish,delivery late ayindi,delivery,train\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "accuracy 4 of 6\nalways quality: 2 of 6\ndelivery precision 0.50 recall 1.00\nquality precision 0.00 recall 0.00\nrefund precision 1.00 recall 1.00\nwrong: 3 16",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,en,courier not reached yet,delivery,test\n2,tenglish,refund inka raledu,refund,train\n3,en,the cooker is broken,quality,test\n4,tenglish,taste asalu baledu,quality,train\n5,te,నా పార్సెల్ రాలేదు,delivery,test\n6,tenglish,money cut ayindi refund kavali,refund,train\n7,en,the phone screen cracked,quality,train\n8,tenglish,bottle leak avutondi,quality,train\n9,tenglish,naa parcel ekkada,delivery,train\n10,en,please return my money,refund,train\n11,en,the rider did not come today,delivery,train\n12,te,డబ్బు వెనక్కి ఇవ్వండి,refund,train\n13,en,payment cut but no order,refund,train\n14,tenglish,payment failed kani money cut,refund,test\n15,en,where is my parcel,delivery,train\n16,tenglish,mobile pani cheyadam ledu,quality,test\n17,te,మిక్సర్ పని చేయడం లేదు,quality,train\n18,te,చీర రంగు బాలేదు,quality,train\n19,te,డబ్బు ఇంకా రాలేదు,refund,test\n20,en,my order is still not delivered,delivery,train\n21,te,ఫోన్ బ్యాటరీ బాలేదు,quality,train\n22,en,where is my refund,refund,train\n23,tenglish,courier inka raledu,delivery,train\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "accuracy 2 of 6\nalways delivery: 2 of 6\ndelivery precision 0.33 recall 1.00\nquality precision 0.00 recall 0.00\nrefund precision 0.00 recall 0.00\nwrong: 1 16 18 19",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,refund kavali,refund,test\n2,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n3,tenglish,naa order ekkada undi,delivery,train\n4,en,my order is still not delivered,delivery,test\n5,te,మిక్సర్ పని చేయడం లేదు,quality,train\n6,en,I was charged twice,refund,train\n7,en,please return my money,refund,train\n8,en,payment cut but no order,refund,train\n9,tenglish,charger pani cheyatledu,quality,train\n10,te,చీర రంగు బాలేదు,quality,train\n11,en,where is my parcel,delivery,train\n12,tenglish,naa parcel ekkada,delivery,test\n13,te,పార్సెల్ ఎప్పుడు వస్తుంది,delivery,train\n14,tenglish,payment failed kani money cut,refund,train\n15,te,డెలివరీ చాలా ఆలస్యం,delivery,train\n16,te,డబ్బు ఇంకా రాలేదు,refund,test\n17,en,the rider did not come today,delivery,train\n18,en,the cooker is broken,quality,test\n19,tenglish,food cold ga vachindi,quality,test\n20,tenglish,order eppudu vastundi,delivery,train\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "accuracy 2 of 6\nalways refund: 2 of 6\ndelivery precision 0.40 recall 1.00\nquality precision 0.00 recall 0.00\nrefund precision 0.00 recall 0.00\nwrong: 3 9 13 19",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,te,చీర రంగు బాలేదు,quality,train\n2,en,payment cut but no order,refund,train\n3,tenglish,refund inka raledu,refund,test\n4,tenglish,dabbulu tirigi ivvandi,refund,train\n5,tenglish,payment failed kani money cut,refund,train\n6,tenglish,naa order ekkada undi,delivery,train\n7,tenglish,money cut ayindi refund kavali,refund,train\n8,tenglish,delivery late ayindi,delivery,train\n9,tenglish,taste asalu baledu,quality,test\n10,te,నా పార్సెల్ రాలేదు,delivery,test\n11,tenglish,mobile pani cheyadam ledu,quality,train\n12,en,delivery is late again,delivery,train\n13,tenglish,bottle leak avutondi,quality,test\n14,tenglish,delivery boy raledu,delivery,train\n15,te,రీఫండ్ ఎప్పుడు వస్తుంది,refund,train\n16,tenglish,order eppudu vastundi,delivery,test\n17,tenglish,mixer pani cheyatledu,quality,train\n18,te,డబ్బులు కట్ అయ్యాయి,refund,train\n19,en,where is my refund,refund,test\n20,en,the screen is broken,quality,train\n21,te,ఫోన్ బ్యాటరీ బాలేదు,quality,train\n22,en,shirt size is wrong,quality,train\n23,en,money not returned yet,refund,train\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "accuracy 2 of 6\nalways delivery: 2 of 6\ndelivery precision 0.25 recall 0.50\nquality precision 0.00 recall 0.00\nrefund precision 1.00 recall 0.50\nwrong: 4 7 8 15",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,dabbulu tirigi ivvandi,refund,train\n2,en,courier not reached yet,delivery,train\n3,tenglish,bottle leak avutondi,quality,train\n4,en,bad quality cloth,quality,test\n5,te,డబ్బులు కట్ అయ్యాయి,refund,train\n6,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n7,en,amount debited twice,refund,test\n8,en,the rider did not come today,delivery,test\n9,tenglish,mixer pani cheyatledu,quality,train\n10,tenglish,naa parcel ekkada,delivery,train\n11,tenglish,delivery late ayindi,delivery,test\n12,tenglish,money inka tirigi raledu,refund,test\n13,en,the cooker is broken,quality,train\n14,en,please return my money,refund,train\n15,te,మిక్సర్ పని చేయడం లేదు,quality,test\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Word counts from train only; each test message goes to the team with the highest share: accuracy 10 of 12; always delivery: 4 of 12; delivery precision 0.67 recall 1.00; quality precision 1.00 recall 0.75; refund precision 1.00 recall 0.75; wrong: 34 39."
+    },
+    {
+     "test": 1,
+     "why": "Word counts from train only; each test message goes to the team with the highest share: accuracy 4 of 6; always quality: 2 of 6; delivery precision 0.50 recall 0.50; quality precision 1.00 recall 0.50; refund precision 0.67 recall 1.00; wrong: 11 15."
+    },
+    {
+     "test": 2,
+     "why": "Word counts from train only; each test message goes to the team with the highest share: accuracy 4 of 6; always quality: 2 of 6; delivery precision 0.50 recall 1.00; quality precision 0.00 recall 0.00; refund precision 1.00 recall 1.00; wrong: 3 16."
+    }
+   ],
+   "hints": {
+    "idea": "A take-home test checks more than the model: a fair baseline, per-class numbers and the list of mistakes to read (3.2, 9.4.4, 9.4.6).",
+    "approach": "A Counter per team; guess() with min over teams and the key (-score, team). Keep (id, truth, guess) triples and count from them.",
+    "outline": "split rows; counts; guess(); lazy; pairs; accuracy; always; per team P and R; wrong ids."
+   },
+   "tutorial": {
+    "steps": [
+     "Read messages.csv; split train and test rows; teams = sorted train teams.",
+     "Count each team's words from its train messages.",
+     "guess(text): score per team = sum of counts / team total; best, ties alphabetical.",
+     "Print accuracy and the lazy model on the test rows.",
+     "Print precision and recall per team, then the wrong ids."
+    ],
+    "why": "This is how to answer in the interview and on GitHub: what it does, how right it is against a lazy baseline, and where it fails (the wrong ids to read). Dividing by the team total keeps a team with longer messages from winning every time. Train counts never see the test rows. Time O(total words x teams)."
+   },
+   "solution": {
+    "python": "import csv\nimport re\nfrom collections import Counter\n\ndef words(text):\n    return re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower())\n\nrows = list(csv.DictReader(open(\"messages.csv\", encoding=\"utf-8\")))\ntrain = [r for r in rows if r[\"split\"] == \"train\"]\ntest = [r for r in rows if r[\"split\"] == \"test\"]\nteams = sorted({r[\"team\"] for r in train})\ncount = {t: Counter() for t in teams}\nfor r in train:\n    count[r[\"team\"]].update(words(r[\"text\"]))\n\ndef guess(text):\n    w = words(text)\n    score = {t: sum(count[t][x] for x in w) / sum(count[t].values()) for t in teams}\n    return min(teams, key=lambda t: (-score[t], t))\n\nsizes = Counter(r[\"team\"] for r in train)\nlazy = min(teams, key=lambda t: (-sizes[t], t))\npairs = [(r[\"msg_id\"], r[\"team\"], guess(r[\"text\"])) for r in test]\nright = sum(1 for _, t, g in pairs if t == g)\nprint(f\"accuracy {right} of {len(test)}\")\nprint(f\"always {lazy}: {sum(1 for _, t, _ in pairs if t == lazy)} of {len(test)}\")\nfor c in teams:\n    hit = sum(1 for _, t, g in pairs if t == c == g)\n    said = sum(1 for _, _, g in pairs if g == c)\n    real = sum(1 for _, t, _ in pairs if t == c)\n    print(c, \"precision\", f\"{hit / said if said else 0:.2f}\", \"recall\", f\"{hit / real if real else 0:.2f}\")\nwrong = [m for m, t, g in pairs if t != g]\nprint(\"wrong:\", \" \".join(wrong) if wrong else \"none\")\n"
+   },
+   "starter": {
+    "python": "import csv\nimport re\nfrom collections import Counter\n\ndef words(text):\n    return re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower())\n\nrows = list(csv.DictReader(open(\"messages.csv\", encoding=\"utf-8\")))\n\n# 1. word counts per team from the train rows\n# 2. guess: the team whose words cover the message best (score / team words), ties alphabetical\n# 3. accuracy, the lazy always-one-team model, precision and recall per team, the wrong ids\nprint(\"accuracy 0 of 0\")\n"
+   },
+   "mistake": {
+    "text": "Reporting only the accuracy.",
+    "why": "Without the lazy model and per-team recall nobody can tell whether 80 percent is good; and the wrong ids are what you read to improve it."
+   }
+  }
+ ]
+}

@@ -17,7 +17,7 @@ import { courseFileProblems as geCourseFile, importsOf, STDLIB, stepsProblems as
 import DATASETS from '../../content/nlcourse/datasets.json';
 import { lessonEntry } from './order';
 
-export { HINTS, LABELS, LEVELS, PRACTICE, STAGES, STDLIB, codeOnly, extrasProblems, importsOf, introProblems, programProblems, wordsProblems } from '../gecourse/check';
+export { HINTS, LABELS, LEVELS, NO_LINKS, PRACTICE, STAGES, STDLIB, codeOnly, extrasProblems, importsOf, introProblems, programProblems, wordsProblems } from '../gecourse/check';
 
 const NL = { id: 'nl', lessonEntry };
 /** The course datasets by file name: { "messages.csv": ["msg_id", ...] }. */
