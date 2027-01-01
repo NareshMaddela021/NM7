@@ -1,0 +1,890 @@
+{
+ "lesson": "nl-6-1",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A librarian hears the words and goes straight to the right shelf: search keeps a ready table of which notice has which word and never opens every notice."
+  },
+  "example": "On a made-up college notice board, exam fee date puts \"last date for exam fee payment\" first (2.78 in the video's run), while cash, libary and పరీక్ష find nothing: keyword search needs the same word.",
+  "name": "Keyword search (inverted index and BM25)",
+  "definition": "Score every document by the question's exact words with BM25 (rare words, repeated words and short documents count more), using an inverted index, and show the highest first.",
+  "usedIn": "College and government notice boards, shopping app search for model numbers, help pages, company files, and order or bill numbers like SB-1042."
+ },
+ "questions": [
+  {
+   "id": "nl-6-1-q1",
+   "display": "6.1.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Build an inverted index",
+   "prompt": "The first line is n. Then n notices, one per line (lowercase words separated by spaces); they are numbered from 1. The last line is a few words.\nBuild an inverted index: a dict from each word to the set of notice numbers that have it. For each of the last line's words print <word>: and the notice numbers in increasing order separated by spaces, or none.",
+   "tests": [
+    {
+     "in": "3\nlast date for exam fee payment is 20 march\nhostel fee for the new term is paid at the office\nthe library opens at 8 am on working days\nexam fee hostel library\n",
+     "out": "exam: 1\nfee: 1 2\nhostel: 2\nlibrary: 3"
+    },
+    {
+     "in": "5\nlast date for exam fee payment is 20 march\nhostel fee for the new term is paid at the office\nthe library opens at 8 am on working days\nexam hall tickets are given in the library\nsports day fee is paid to the class teacher\nfee library the cash\n",
+     "out": "fee: 1 2 5\nlibrary: 3 4\nthe: 2 3 4 5\ncash: none"
+    },
+    {
+     "in": "4\ncollege bus timings change from monday\nbus pass renewal is at the transport desk\nthe canteen stays closed on sunday\nthe hostel mess menu changes every week\nbus the hostel pass\n",
+     "out": "bus: 1 2\nthe: 2 3 4\nhostel: 4\npass: 2"
+    },
+    {
+     "in": "4\nscholarship forms are due on 15 april\nthe computer lab is open till 8 pm\nsemester results will be out on friday\nlost id cards can be collected at the office\non the office forms\n",
+     "out": "on: 1 3\nthe: 2 4\noffice: 4\nforms: 1"
+    },
+    {
+     "in": "5\nhostel fee for the new term is paid at the office\nlost id cards can be collected at the office\nthe hostel mess menu changes every week\nsports day fee is paid to the class teacher\nvehicle parking rules for students and staff\noffice hostel paid parking fee\n",
+     "out": "office: 1 2\nhostel: 1 3\npaid: 1 4\nparking: 5\nfee: 1 4"
+    },
+    {
+     "in": "5\nlibrary books must be returned before the exam\nexam hall tickets are given in the library\nthe library opens at 8 am on working days\nlast date for exam fee payment is 20 march\nplacement training starts on 2 june\nlibrary exam the training date\n",
+     "out": "library: 1 2 3\nexam: 1 2 4\nthe: 1 2 3\ntraining: 5\ndate: 4"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The index maps each word to the notices that have it (numbered from 1): exam: 1; fee: 1 2; hostel: 2; library: 3. Looking up a word is one dict read; no notice is opened."
+    },
+    {
+     "test": 1,
+     "why": "The index maps each word to the notices that have it (numbered from 1): fee: 1 2 5; library: 3 4; the: 2 3 4 5; cash: none. Looking up a word is one dict read; no notice is opened."
+    },
+    {
+     "test": 2,
+     "why": "The index maps each word to the notices that have it (numbered from 1): bus: 1 2; the: 2 3 4; hostel: 4; pass: 2. Looking up a word is one dict read; no notice is opened."
+    }
+   ],
+   "hints": {
+    "idea": "The secret of fast search: a table from each word to the documents that have it, built once.",
+    "approach": "index.setdefault(w, set()).add(i) adds notice i to the word's set; set(words) adds each notice once.",
+    "outline": "for i, notice: for w in set(notice.split()): index[w].add(i); then for each asked word print sorted ids or none."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n and go through the notices with their numbers from 1.",
+     "For every different word of a notice add the notice number to index[word].",
+     "For each asked word take sorted(index.get(word, set())).",
+     "Print the word with the ids, or none."
+    ],
+    "why": "This is the video's table: exam 1, fee 1 2, hostel 2, library 3. With a lakh notices the search reads only the rows of the asked words, not every notice. Building it costs one pass over all the words; each lookup is O(1) plus the ids."
+   },
+   "solution": {
+    "python": "n = int(input())\nindex = {}\nfor i in range(1, n + 1):\n    for w in set(input().split()):\n        index.setdefault(w, set()).add(i)\n\nfor w in input().split():\n    ids = sorted(index.get(w, set()))\n    print(f\"{w}:\", \" \".join(map(str, ids)) if ids else \"none\")\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nnotices = [input().split() for _ in range(n)]\n\n# index: word gives the set of notice numbers (from 1) that have it\nfor w in input().split():\n    print(f\"{w}:\", \"none\")\n"
+   },
+   "mistake": {
+    "text": "Scanning every notice for every asked word instead of building the index once.",
+    "why": "That works for 3 notices and crawls for a lakh. Build the dict once; then each word is a single lookup."
+   }
+  },
+  {
+   "id": "nl-6-1-q2",
+   "display": "6.1.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "BM25's IDF",
+   "prompt": "The first line is n. Then n notices, one per line. The last line is a few words.\nFor each word, in order, m = the number of notices that have it, and BM25's IDF = log((n - m + 0.5) / (m + 0.5)) with the natural log. Print the word and its IDF with exactly 2 decimals (it can be negative).",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "6\nlast date for exam fee payment is 20 march\nhostel fee for the new term is paid at the office\nthe library opens at 8 am on working days\ncollege bus timings change from monday\nvehicle parking rules for students and staff\nthe canteen stays closed on sunday\nexam fee for the\n",
+     "out": "exam 1.30\nfee 0.59\nfor 0.00\nthe 0.00"
+    },
+    {
+     "in": "8\nlast date for exam fee payment is 20 march\nhostel fee for the new term is paid at the office\nthe library opens at 8 am on working days\nexam hall tickets are given in the library\nsports day fee is paid to the class teacher\nscholarship forms are due on 15 april\nthe computer lab is open till 8 pm\nsemester results will be out on friday\nlibrary fee the is\n",
+     "out": "library 0.96\nfee 0.45\nthe -0.45\nis 0.00"
+    },
+    {
+     "in": "5\nlost id cards can be collected at the office\nbus pass renewal is at the transport desk\nthe hostel mess menu changes every week\nlibrary books must be returned before the exam\nplacement training starts on 2 june\nbus the hostel on\n",
+     "out": "bus 1.10\nthe -1.10\nhostel 1.10\non 1.10"
+    },
+    {
+     "in": "7\nhostel fee for the new term is paid at the office\nthe canteen stays closed on sunday\nsports day fee is paid to the class teacher\nthe computer lab is open till 8 pm\nthe hostel mess menu changes every week\nlibrary books must be returned before the exam\nplacement training starts on 2 june\nthe paid week exam\n",
+     "out": "the -1.47\npaid 0.79\nweek 1.47\nexam 1.47"
+    },
+    {
+     "in": "7\nlast date for exam fee payment is 20 march\ncollege bus timings change from monday\nvehicle parking rules for students and staff\nexam hall tickets are given in the library\nscholarship forms are due on 15 april\nsemester results will be out on friday\nbus pass renewal is at the transport desk\nexam on are for\n",
+     "out": "exam 0.79\non 0.79\nare 0.79\nfor 0.79"
+    },
+    {
+     "in": "9\nthe library opens at 8 am on working days\nthe canteen stays closed on sunday\nscholarship forms are due on 15 april\nlost id cards can be collected at the office\nlibrary books must be returned before the exam\nlast date for exam fee payment is 20 march\nhostel fee for the new term is paid at the office\ncollege bus timings change from monday\nvehicle parking rules for students and staff\nthe library at on\n",
+     "out": "the -0.20\nlibrary 1.10\nat 0.62\non 0.62"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "exam in 1: log((6 - 1 + 0.5) / (1 + 0.5)) = 1.30; fee in 2: log((6 - 2 + 0.5) / (2 + 0.5)) = 0.59; for in 3: log((6 - 3 + 0.5) / (3 + 0.5)) = 0.00. A word in more than half the notices goes below 0."
+    },
+    {
+     "test": 1,
+     "why": "library in 2: log((8 - 2 + 0.5) / (2 + 0.5)) = 0.96; fee in 3: log((8 - 3 + 0.5) / (3 + 0.5)) = 0.45; the in 5: log((8 - 5 + 0.5) / (5 + 0.5)) = -0.45. A word in more than half the notices goes below 0."
+    },
+    {
+     "test": 2,
+     "why": "bus in 1: log((5 - 1 + 0.5) / (1 + 0.5)) = 1.10; the in 4: log((5 - 4 + 0.5) / (4 + 0.5)) = -1.10; hostel in 1: log((5 - 1 + 0.5) / (1 + 0.5)) = 1.10. A word in more than half the notices goes below 0."
+    }
+   ],
+   "hints": {
+    "idea": "BM25 rewards rare words like IDF does (2.2), with + 0.5 on both sides so that no division by 0 happens.",
+    "approach": "Keep each notice as a set; m = sum(1 for t in texts if w in t).",
+    "outline": "texts as sets; for each word: m; idf = math.log((n - m + 0.5) / (m + 0.5)); print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the notices as sets of words.",
+     "For each asked word count m, the notices that have it.",
+     "IDF = math.log((n - m + 0.5) / (m + 0.5)).",
+     "Print the word and IDF with 2 decimals."
+    ],
+    "why": "A rare word (m = 1) gets a big IDF; a word in half the notices gets 0; the, in most notices, goes negative. rank_bm25 then replaces a negative IDF by a small positive number (6.1.7). Time O(words x notices)."
+   },
+   "solution": {
+    "python": "import math\n\nn = int(input())\ntexts = [set(input().split()) for _ in range(n)]\n\nfor w in input().split():\n    m = sum(1 for t in texts if w in t)\n    idf = math.log((n - m + 0.5) / (m + 0.5))\n    print(w, f\"{idf:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import math\n\nn = int(input())\ntexts = [set(input().split()) for _ in range(n)]\n\nfor w in input().split():\n    # BM25 IDF = log((n - m + 0.5) / (m + 0.5)), m = texts with the word\n    print(w, f\"{0:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Using 2.2's IDF, log(n / m), here.",
+    "why": "BM25 has its own IDF with the + 0.5 terms; the two give different numbers for the same word."
+   }
+  },
+  {
+   "id": "nl-6-1-q3",
+   "display": "6.1.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Notices with every word",
+   "prompt": "The first line is n. Then n notices (numbered from 1). The last line is the question words.\nUsing an inverted index, print the numbers of the notices that have every question word, in increasing order separated by spaces, or none.",
+   "tests": [
+    {
+     "in": "4\nlast date for exam fee payment is 20 march\nhostel fee for the new term is paid at the office\nthe library opens at 8 am on working days\nsports day fee is paid to the class teacher\nfee paid\n",
+     "out": "2 4"
+    },
+    {
+     "in": "4\nlast date for exam fee payment is 20 march\nexam hall tickets are given in the library\nlibrary books must be returned before the exam\nthe library opens at 8 am on working days\nexam library\n",
+     "out": "2 3"
+    },
+    {
+     "in": "3\nlast date for exam fee payment is 20 march\nhostel fee for the new term is paid at the office\nsports day fee is paid to the class teacher\nfee cash\n",
+     "out": "none"
+    },
+    {
+     "in": "4\nhostel fee for the new term is paid at the office\nlost id cards can be collected at the office\nsports day fee is paid to the class teacher\nbus pass renewal is at the transport desk\nat the office\n",
+     "out": "1 2"
+    },
+    {
+     "in": "3\ncollege bus timings change from monday\nbus pass renewal is at the transport desk\nthe hostel mess menu changes every week\nbus\n",
+     "out": "1 2"
+    },
+    {
+     "in": "4\nthe library opens at 8 am on working days\nthe computer lab is open till 8 pm\nthe canteen stays closed on sunday\nscholarship forms are due on 15 april\nthe on\n",
+     "out": "1 3"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Intersect the index sets of fee, paid: the notices with every word are 2 4."
+    },
+    {
+     "test": 1,
+     "why": "Intersect the index sets of exam, library: the notices with every word are 2 3."
+    },
+    {
+     "test": 2,
+     "why": "Intersect the index sets of fee, cash: no notice has them all, so none."
+    }
+   ],
+   "hints": {
+    "idea": "An AND search: the answer is the intersection of the words' sets in the index.",
+    "approach": "Start with all notice numbers and keep only those in each word's set (the &= operator).",
+    "outline": "build index; found = set(range(1, n + 1)); for w: found &= index.get(w, set()); print."
+   },
+   "tutorial": {
+    "steps": [
+     "Build the inverted index.",
+     "Start with every notice number.",
+     "For each word keep only the numbers in index.get(w, set()).",
+     "Print the sorted numbers, or none."
+    ],
+    "why": "An exact AND match is strict: one word the notices never use (cash) and nothing is found. That is why BM25 scores every notice instead of saying yes or no. Time O(question words x notices) with sets."
+   },
+   "solution": {
+    "python": "n = int(input())\nindex = {}\nfor i in range(1, n + 1):\n    for w in input().split():\n        index.setdefault(w, set()).add(i)\n\nwords = input().split()\nfound = set(range(1, n + 1))\nfor w in words:\n    found &= index.get(w, set())\nprint(\" \".join(map(str, sorted(found))) if found else \"none\")\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nindex = {}\nfor i in range(1, n + 1):\n    for w in input().split():\n        index.setdefault(w, set()).add(i)\n\nwords = input().split()\n# the notices that have EVERY word: intersect the sets\nprint(\"none\")\n"
+   },
+   "mistake": {
+    "text": "Using index[w] for a word that is in no notice, which raises a KeyError.",
+    "why": "index.get(w, set()) gives an empty set, and intersecting with it correctly gives no notice."
+   }
+  },
+  {
+   "id": "nl-6-1-q4",
+   "display": "6.1.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "The same cleaning for both sides",
+   "prompt": "The first line is n. Then n notices with capitals and punctuation, then one question (also with capitals and punctuation).\nClean every text the same way: words = set(re.findall(r\"\\w+\", text.lower())). For each notice that shares at least one word with the question, print its number (from 1) and how many different words it shares, in notice order.",
+   "tests": [
+    {
+     "in": "3\nLast date for Exam fee payment is 20 March.\nHostel fee, for the new term.\nThe Library opens at 8 am.\nEXAM fee date?\n",
+     "out": "1 3\n2 1"
+    },
+    {
+     "in": "3\nBus timings change from Monday!\nBus pass renewal: transport desk.\nThe canteen stays closed on Sunday.\nbus pass, please\n",
+     "out": "1 1\n2 2"
+    },
+    {
+     "in": "2\nExam hall tickets are given in the Library.\nLibrary books must be returned.\nLIBRARY timings?\n",
+     "out": "1 1\n2 1"
+    },
+    {
+     "in": "4\nLost ID cards: collected at the Office.\nHostel fee is paid at the office.\nSports day fee.\nPlacement training starts.\nid card lost, which Office?\n",
+     "out": "1 3\n2 1"
+    },
+    {
+     "in": "3\nSemester Results on Friday.\nScholarship forms due on 15 April.\nThe computer Lab is open.\nresults friday\n",
+     "out": "1 2"
+    },
+    {
+     "in": "3\nThe Hostel mess menu.\nVehicle Parking rules.\nHostel fee for the new term.\nhostel MENU\n",
+     "out": "1 2\n3 1"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "After lowercasing and \\w+ on both sides, the shared different words per notice: notice 1 has 3; notice 2 has 1. Notices with 0 are not printed."
+    },
+    {
+     "test": 1,
+     "why": "After lowercasing and \\w+ on both sides, the shared different words per notice: notice 1 has 1; notice 2 has 2. Notices with 0 are not printed."
+    },
+    {
+     "test": 2,
+     "why": "After lowercasing and \\w+ on both sides, the shared different words per notice: notice 1 has 1; notice 2 has 1. Notices with 0 are not printed."
+    }
+   ],
+   "hints": {
+    "idea": "Exam never matches exam: the question and the documents must get exactly the same cleaning.",
+    "approach": "Write one words(t) function and call it for the notices AND the question.",
+    "outline": "def words(t): set of re.findall(r\"\\w+\", t.lower()); for each notice: k = len(q & nw); print if k."
+   },
+   "tutorial": {
+    "steps": [
+     "Write words(t): lowercase, then re.findall(r\"\\w+\", ...), as a set.",
+     "Clean every notice with it.",
+     "Clean the question with the same function.",
+     "Print each notice number with its count of shared words, when above 0."
+    ],
+    "why": "This is the video's common mistake: the notices were lowercased and the question was not, so Exam never matched exam. One function for both sides makes that impossible. \\w+ also drops the full stop in March. and the question mark. Time O(total words)."
+   },
+   "solution": {
+    "python": "import re\n\ndef words(t):\n    return set(re.findall(r\"\\w+\", t.lower()))\n\nn = int(input())\nnotices = [words(input()) for _ in range(n)]\nq = words(input())\nfor i, nw in enumerate(notices, 1):\n    k = len(q & nw)\n    if k:\n        print(i, k)\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nnotices = [set(input().split()) for _ in range(n)]\nq = set(input().split())\n# clean BOTH sides the same way: lowercase, then re.findall(r\"\\w+\", ...)\nfor i, nw in enumerate(notices, 1):\n    k = len(q & nw)\n    if k:\n        print(i, k)\n"
+   },
+   "mistake": {
+    "text": "Lowercasing the notices but not the question.",
+    "why": "\"EXAM\" and \"exam\" are different strings to Python. Use the same cleaning function on both sides."
+   }
+  },
+  {
+   "id": "nl-6-1-q5",
+   "display": "6.1.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "One word's BM25 score in every notice",
+   "prompt": "The first line is n. Then n notices. The last line is one word; it is in fewer than half of the notices.\nFor each notice print its number and the word's BM25 score with exactly 2 decimals: k1 = 1.5, b = 0.75, IDF = log((n - m + 0.5) / (m + 0.5)) with m the notices that have the word, f = times the word is in this notice, score = IDF x f x (k1 + 1) / (f + k1 x (1 - b + b x length / average length)), where length is the notice's number of words and average length is over all n notices.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "6\nlast date for exam fee payment is 20 march\nhostel fee for the new term is paid at the office\nthe library opens at 8 am on working days\ncollege bus timings change from monday\nvehicle parking rules for students and staff\nthe canteen stays closed on sunday\nfee\n",
+     "out": "1 0.56\n2 0.50\n3 0.00\n4 0.00\n5 0.00\n6 0.00"
+    },
+    {
+     "in": "6\nlast date for exam fee payment is 20 march\nthe library opens at 8 am on working days\nexam exam exam results\nthe computer lab is open till 8 pm\nsemester results will be out on friday\ncollege bus timings change from monday\nexam\n",
+     "out": "1 0.53\n2 0.00\n3 1.10\n4 0.00\n5 0.00\n6 0.00"
+    },
+    {
+     "in": "5\nbus pass renewal is at the transport desk\ncollege bus timings change from monday\nthe hostel mess menu changes every week\nlost id cards can be collected at the office\nplacement training starts on 2 june\nbus\n",
+     "out": "1 0.32\n2 0.36\n3 0.00\n4 0.00\n5 0.00"
+    },
+    {
+     "in": "8\nhostel fee for the new term is paid at the office\nthe hostel mess menu changes every week\nhostel\nsports day fee is paid to the class teacher\nscholarship forms are due on 15 april\nthe library opens at 8 am on working days\nvehicle parking rules for students and staff\nthe canteen stays closed on sunday\nhostel\n",
+     "out": "1 0.36\n2 0.46\n3 0.74\n4 0.00\n5 0.00\n6 0.00\n7 0.00\n8 0.00"
+    },
+    {
+     "in": "7\nthe library opens at 8 am on working days\nlibrary books must be returned before the exam\nthe computer lab is open till 8 pm\nthe canteen stays closed on sunday\nvehicle parking rules for students and staff\nscholarship forms are due on 15 april\nlibrary library timings\nlibrary\n",
+     "out": "1 0.22\n2 0.23\n3 0.00\n4 0.00\n5 0.00\n6 0.00\n7 0.44"
+    },
+    {
+     "in": "5\nlost id cards can be collected at the office\nhostel fee for the new term is paid at the office\nsports day fee is paid to the class teacher\nsemester results will be out on friday\nplacement training starts on 2 june\noffice\n",
+     "out": "1 0.33\n2 0.30\n3 0.00\n4 0.00\n5 0.00"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "fee is in 2 of 6 notices: IDF = 0.59; average length 8.00. Scores: 1 0.56, 2 0.50, 3 0.00, 4 0.00, 5 0.00, 6 0.00. A shorter notice or more copies scores higher."
+    },
+    {
+     "test": 1,
+     "why": "exam is in 2 of 6 notices: IDF = 0.59; average length 7.17. Scores: 1 0.53, 2 0.00, 3 1.10, 4 0.00, 5 0.00, 6 0.00. A shorter notice or more copies scores higher."
+    },
+    {
+     "test": 2,
+     "why": "bus is in 2 of 5 notices: IDF = 0.34; average length 7.20. Scores: 1 0.32, 2 0.36, 3 0.00, 4 0.00, 5 0.00. A shorter notice or more copies scores higher."
+    }
+   ],
+   "hints": {
+    "idea": "BM25 = IDF x a count part that grows slowly and is fair to short notices.",
+    "approach": "Work out IDF and the average length once; the loop only needs f and len(d).",
+    "outline": "avgdl; m; idf; for each notice: f = d.count(word); s = idf * f * 2.5 / (f + 1.5 * (0.25 + 0.75 * len(d) / avgdl))."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the notices as word lists and the word.",
+     "avgdl = mean length; m = notices with the word; IDF as in 6.1.2.",
+     "For each notice: f = d.count(word).",
+     "Apply the BM25 formula and print the number and score with 2 decimals."
+    ],
+    "why": "The three rules of the video: a rare word counts more (IDF), more copies count more but slowly (f / (f + ...) never passes k1 + 1), and a short notice counts more (len(d) / avgdl below 1 makes the bottom smaller). A notice without the word gets 0. Time O(total words)."
+   },
+   "solution": {
+    "python": "import math\n\nn = int(input())\ndocs = [input().split() for _ in range(n)]\nword = input().strip()\nk1, b = 1.5, 0.75\n\navgdl = sum(len(d) for d in docs) / n\nm = sum(1 for d in docs if word in d)\nidf = math.log((n - m + 0.5) / (m + 0.5))\nfor i, d in enumerate(docs, 1):\n    f = d.count(word)\n    s = idf * f * (k1 + 1) / (f + k1 * (1 - b + b * len(d) / avgdl))\n    print(i, f\"{s:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import math\n\nn = int(input())\ndocs = [input().split() for _ in range(n)]\nword = input().strip()\nk1, b = 1.5, 0.75\n\nfor i, d in enumerate(docs, 1):\n    # IDF x f x (k1 + 1) / (f + k1 x (1 - b + b x len(d) / average length))\n    print(i, f\"{0:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Dividing by the notice's length directly, like TF in 2.2.",
+    "why": "BM25 uses length / average length inside the bottom of the fraction, softened by b = 0.75, so a long notice is not punished too hard."
+   }
+  },
+  {
+   "id": "nl-6-1-q6",
+   "display": "6.1.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Rank the notices with BM25",
+   "prompt": "The first line is n. Then n notices (numbered from 1), then the question (lowercase words).\nScore every notice with BM25 the way rank_bm25's BM25Okapi does: k1 = 1.5, b = 0.75; IDF = log((n - m + 0.5) / (m + 0.5)); every negative IDF is replaced by 0.25 x the mean of the IDFs of all the notices' words; a question word in no notice adds 0; score = sum over the question words of IDF x f x (k1 + 1) / (f + k1 x (1 - b + b x length / average length)).\nPrint the top 3 notices with a score above 0, biggest first (the smaller number first on a tie): the number and the score with 2 decimals. If none scores above 0, print no match.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "8\nlast date for exam fee payment is 20 march\nhostel fee for the new term is paid at the office\nthe library opens at 8 am on working days\ncollege bus timings change from monday\nvehicle parking rules for students and staff\nthe canteen stays closed on sunday\nexam hall tickets are given in the library\nsports day fee is paid to the class teacher\nexam fee date\n",
+     "out": "1 2.88\n7 0.96\n8 0.43"
+    },
+    {
+     "in": "8\nlast date for exam fee payment is 20 march\nhostel fee for the new term is paid at the office\nthe library opens at 8 am on working days\ncollege bus timings change from monday\nvehicle parking rules for students and staff\nthe canteen stays closed on sunday\nexam hall tickets are given in the library\nsports day fee is paid to the class teacher\nmoney for hostel\n",
+     "out": "2 1.78\n5 0.48\n1 0.43"
+    },
+    {
+     "in": "8\nlast date for exam fee payment is 20 march\nhostel fee for the new term is paid at the office\nthe library opens at 8 am on working days\ncollege bus timings change from monday\nvehicle parking rules for students and staff\nthe canteen stays closed on sunday\nexam hall tickets are given in the library\nsports day fee is paid to the class teacher\ncash\n",
+     "out": "no match"
+    },
+    {
+     "in": "6\nthe library opens at 8 am on working days\nexam hall tickets are given in the library\nlibrary books must be returned before the exam\nthe computer lab is open till 8 pm\nlast date for exam fee payment is 20 march\nthe canteen stays closed on sunday\nlibrary books\n",
+     "out": "3 1.30"
+    },
+    {
+     "in": "7\nhostel fee for the new term is paid at the office\nthe hostel mess menu changes every week\nsports day fee is paid to the class teacher\nlost id cards can be collected at the office\nvehicle parking rules for students and staff\nbus pass renewal is at the transport desk\nscholarship forms are due on 15 april\nhostel fee office\n",
+     "out": "1 2.06\n2 0.85\n3 0.76"
+    },
+    {
+     "in": "7\ncollege bus timings change from monday\nbus pass renewal is at the transport desk\nplacement training starts on 2 june\nsemester results will be out on friday\nthe canteen stays closed on sunday\nthe library opens at 8 am on working days\nhostel fee for the new term is paid at the office\nthe bus pass\n",
+     "out": "2 2.52\n1 0.87\n7 0.41"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "BM25 of \"exam fee date\" for every notice; the top 3 with a score above 0: 1 2.88; 7 0.96; 8 0.43."
+    },
+    {
+     "test": 1,
+     "why": "BM25 of \"money for hostel\" for every notice; the top 3 with a score above 0: 2 1.78; 5 0.48; 1 0.43."
+    },
+    {
+     "test": 2,
+     "why": "No notice has any word of \"cash\", so every score is 0 and nothing is returned. Keyword search needs the exact word."
+    }
+   ],
+   "hints": {
+    "idea": "Search = score every document, show the highest first. BM25 is the scoring rule.",
+    "approach": "One function returns a list of scores; sorting the indices by (-score, index) gives the order.",
+    "outline": "bm25_scores(docs, query): avgdl, df, idf with the 0.25 rule, then the sum per notice; sort; print the top 3 or no match."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the notices as word lists and the question.",
+     "Build df and idf = log((n - m + 0.5) / (m + 0.5)).",
+     "Replace every negative IDF by 0.25 x the mean IDF.",
+     "Sum the BM25 part of each question word for each notice.",
+     "Sort the notices with a score above 0 by (-score, number) and print the top 3, or no match."
+    ],
+    "why": "This is what the video ran with rank_bm25: exam fee date puts the exam fee notice first. On the course's 8 notices it scores 2.88 (the video's six notices gave 2.78). cash finds nothing: no notice uses that word. Time O(notices x words)."
+   },
+   "solution": {
+    "python": "import math\n\ndef bm25_scores(docs, query, k1=1.5, b=0.75):\n    n = len(docs)\n    avgdl = sum(len(d) for d in docs) / n\n    df = {}\n    for d in docs:\n        for w in set(d):\n            df[w] = df.get(w, 0) + 1\n    idf = {w: math.log((n - m + 0.5) / (m + 0.5)) for w, m in df.items()}\n    eps = 0.25 * sum(idf.values()) / len(idf)\n    idf = {w: (v if v >= 0 else eps) for w, v in idf.items()}\n    scores = []\n    for d in docs:\n        s = 0\n        for w in query:\n            f = d.count(w)\n            s += idf.get(w, 0) * f * (k1 + 1) / (f + k1 * (1 - b + b * len(d) / avgdl))\n        scores.append(s)\n    return scores\n\nn = int(input())\ndocs = [input().split() for _ in range(n)]\nquery = input().split()\nscores = bm25_scores(docs, query)\norder = sorted((i for i in range(n) if scores[i] > 0), key=lambda i: (-scores[i], i))\nfor i in order[:3]:\n    print(i + 1, f\"{scores[i]:.2f}\")\nif not order:\n    print(\"no match\")\n"
+   },
+   "starter": {
+    "python": "import math\n\nn = int(input())\ndocs = [input().split() for _ in range(n)]\nquery = input().split()\n# BM25 with k1 1.5, b 0.75 and the 0.25 x average IDF rule; top 3 with score above 0\nprint(\"no match\")\n"
+   },
+   "mistake": {
+    "text": "Replacing a negative IDF by 0 instead of 0.25 x the mean IDF.",
+    "why": "rank_bm25 keeps a small positive weight for very common words, so the scores match the library's only with the 0.25 rule."
+   }
+  },
+  {
+   "id": "nl-6-1-q7",
+   "display": "6.1.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "When IDF goes negative",
+   "prompt": "The first line is n. Then n notices. The last line is a few words; each is in at least one notice.\nWork out BM25's IDF = log((n - m + 0.5) / (m + 0.5)) for EVERY different word of the notices, and print mean <the mean of all those IDFs> with exactly 3 decimals. Then for each asked word print the word and its final IDF with 3 decimals: its IDF if it is 0 or more, else 0.25 x the mean.",
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "6\nlast date for exam fee payment is 20 march\nhostel fee for the new term is paid at the office\nthe library opens at 8 am on working days\ncollege bus timings change from monday\nvehicle parking rules for students and staff\nthe canteen stays closed on sunday\nthe fee exam\n",
+     "out": "mean 1.160\nthe 0.000\nfee 0.588\nexam 1.299"
+    },
+    {
+     "in": "7\nhostel fee for the new term is paid at the office\nthe library opens at 8 am on working days\nthe canteen stays closed on sunday\nthe computer lab is open till 8 pm\nthe hostel mess menu changes every week\nlibrary books must be returned before the exam\nlost id cards can be collected at the office\nthe is at hostel\n",
+     "out": "mean 1.225\nthe 0.306\nis 0.788\nat 0.251\nhostel 0.788"
+    },
+    {
+     "in": "4\nlast date for exam fee payment is 20 march\nhostel fee for the new term is paid at the office\nsports day fee is paid to the class teacher\nvehicle parking rules for students and staff\nfee for paid sports\n",
+     "out": "mean 0.596\nfee 0.149\nfor 0.149\npaid 0.000\nsports 0.847"
+    },
+    {
+     "in": "5\nthe library opens at 8 am on working days\nthe canteen stays closed on sunday\nthe computer lab is open till 8 pm\nthe hostel mess menu changes every week\nlibrary books must be returned before the exam\nthe library is\n",
+     "out": "mean 0.912\nthe 0.228\nlibrary 0.336\nis 1.099"
+    },
+    {
+     "in": "6\ncollege bus timings change from monday\nbus pass renewal is at the transport desk\nscholarship forms are due on 15 april\nsemester results will be out on friday\nplacement training starts on 2 june\nhostel fee for the new term is paid at the office\non is bus\n",
+     "out": "mean 1.190\non 0.000\nis 0.588\nbus 0.588"
+    },
+    {
+     "in": "8\nlost id cards can be collected at the office\nhostel fee for the new term is paid at the office\nbus pass renewal is at the transport desk\nsports day fee is paid to the class teacher\nthe hostel mess menu changes every week\nlast date for exam fee payment is 20 march\nthe library opens at 8 am on working days\nthe canteen stays closed on sunday\nthe at is fee office\n",
+     "out": "mean 1.383\nthe 0.346\nat 0.000\nis 0.000\nfee 0.452\noffice 0.956"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The IDFs of all the notices' words have mean 1.160. Words in more than half the notices go negative and become 0.25 x the mean; the rest keep their IDF: the 0.000, fee 0.588, exam 1.299."
+    },
+    {
+     "test": 1,
+     "why": "The IDFs of all the notices' words have mean 1.225. Words in more than half the notices go negative and become 0.25 x the mean; the rest keep their IDF: the 0.306, is 0.788, at 0.251, hostel 0.788."
+    },
+    {
+     "test": 2,
+     "why": "The IDFs of all the notices' words have mean 0.596. Words in more than half the notices go negative and become 0.25 x the mean; the rest keep their IDF: fee 0.149, for 0.149, paid 0.000, sports 0.847."
+    }
+   ],
+   "hints": {
+    "idea": "Words in more than half the documents get a negative IDF; rank_bm25 swaps it for a small positive number.",
+    "approach": "The mean is over the whole vocabulary (set().union(*docs)), negative values included.",
+    "outline": "vocab; idf for every word; mean; for each asked word: idf or 0.25 * mean."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the notices as sets; vocab = set().union(*docs).",
+     "IDF of every vocabulary word.",
+     "mean = sum of the IDFs / number of words; print it.",
+     "For each asked word print its IDF, or 0.25 x mean when the IDF is negative."
+    ],
+    "why": "Why not let the go negative? Then a notice would lose marks for having the, and a longer notice with more common words would sink. The small positive number keeps common words harmless. This is the video's check: in \"the refund\", refund is rare and matters, the is everywhere. Time O(vocabulary x notices)."
+   },
+   "solution": {
+    "python": "import math\n\nn = int(input())\ndocs = [set(input().split()) for _ in range(n)]\nvocab = set().union(*docs)\nidf = {}\nfor w in vocab:\n    m = sum(1 for d in docs if w in d)\n    idf[w] = math.log((n - m + 0.5) / (m + 0.5))\nmean = sum(idf.values()) / len(idf)\nprint(f\"mean {mean:.3f}\")\nfor w in input().split():\n    v = idf[w] if idf[w] >= 0 else 0.25 * mean\n    print(w, f\"{v:.3f}\")\n"
+   },
+   "starter": {
+    "python": "import math\n\nn = int(input())\ndocs = [set(input().split()) for _ in range(n)]\n# IDF of every word, their mean, then negatives replaced by 0.25 x the mean\nprint(f\"mean {0:.3f}\")\nfor w in input().split():\n    print(w, f\"{0:.3f}\")\n"
+   },
+   "mistake": {
+    "text": "Taking the mean of the positive IDFs only.",
+    "why": "BM25Okapi averages all the IDFs, negative ones included, before it replaces the negatives."
+   }
+  },
+  {
+   "id": "nl-6-1-q8",
+   "display": "6.1.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Three quick helps before the search",
+   "prompt": "The first line is n. Then n notices (lowercase words). Then a line with s, the number of synonym pairs, and s lines \"word notice_word\" (like cash fee). The last line is a question.\nFix each question word in this order: if it is in the synonym list, use its notice word; else if it is not a notice word but ends in s and without the s it is one, drop the s; else if it is not a notice word, use difflib.get_close_matches(word, sorted(notice words), n=1, cutoff=0.8) when it finds one. Print the fixed question.",
+   "tests": [
+    {
+     "in": "4\nlast date for exam fee payment is 20 march\nhostel fee for the new term is paid at the office\nthe library opens at 8 am on working days\nexam hall tickets are given in the library\n2\ncash fee\nmoney fee\ncash for libary\n",
+     "out": "fee for library"
+    },
+    {
+     "in": "3\nlast date for exam fee payment is 20 march\nhostel fee for the new term is paid at the office\nsports day fee is paid to the class teacher\n1\nmoney fee\nfees date hostle\n",
+     "out": "fee date hostel"
+    },
+    {
+     "in": "3\ncollege bus timings change from monday\nbus pass renewal is at the transport desk\nthe canteen stays closed on sunday\n2\ntiming timings\nclosed closed\nbus timing sundy\n",
+     "out": "bus timings sunday"
+    },
+    {
+     "in": "3\nscholarship forms are due on 15 april\nsemester results will be out on friday\nplacement training starts on 2 june\n2\nmarks results\njob placement\nmarks job traning\n",
+     "out": "results placement training"
+    },
+    {
+     "in": "3\nthe computer lab is open till 8 pm\nlost id cards can be collected at the office\nthe hostel mess menu changes every week\n1\nfood menu\nhostel food cards\n",
+     "out": "hostel menu cards"
+    },
+    {
+     "in": "3\nthe library opens at 8 am on working days\nlibrary books must be returned before the exam\nexam hall tickets are given in the library\n1\nticket tickets\nticket libary book\n",
+     "out": "tickets library books"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "\"cash for libary\" becomes \"fee for library\": synonyms first, then a word with a final s whose stem is known, then difflib's close spelling (cutoff 0.8); words already known stay."
+    },
+    {
+     "test": 1,
+     "why": "\"fees date hostle\" becomes \"fee date hostel\": synonyms first, then a word with a final s whose stem is known, then difflib's close spelling (cutoff 0.8); words already known stay."
+    },
+    {
+     "test": 2,
+     "why": "\"bus timing sundy\" becomes \"bus timings sunday\": synonyms first, then a word with a final s whose stem is known, then difflib's close spelling (cutoff 0.8); words already known stay."
+    }
+   ],
+   "hints": {
+    "idea": "Keyword search needs the exact word; three cheap helps bring many near misses back.",
+    "approach": "A synonym dict, a tiny stemming rule (1.3) and difflib (2.4), tried in a fixed order.",
+    "outline": "vocab from the notices; syn dict; for each word: syn, else final s, else close match; print the joined words."
+   },
+   "tutorial": {
+    "steps": [
+     "Collect every notice word into vocab.",
+     "Read the synonym pairs into a dict.",
+     "For each question word try: synonym, then a final s, then difflib.get_close_matches with cutoff 0.8.",
+     "Print the fixed words joined by spaces."
+    ],
+    "why": "The video's failures: cash finds no fee, libary finds no library. A small synonym list, the stem rule and the edit-distance idea fix half of them without any model. A word in Telugu letters still finds nothing: that needs search by meaning (6.2). Time O(words x vocabulary)."
+   },
+   "solution": {
+    "python": "import difflib\n\nn = int(input())\nvocab = set()\nfor _ in range(n):\n    vocab |= set(input().split())\nsyn = dict(input().split() for _ in range(int(input())))\nwords = sorted(vocab)\n\nfixed = []\nfor w in input().split():\n    if w in syn:\n        w = syn[w]\n    elif w not in vocab and w.endswith(\"s\") and w[:-1] in vocab:\n        w = w[:-1]\n    elif w not in vocab:\n        close = difflib.get_close_matches(w, words, n=1, cutoff=0.8)\n        if close:\n            w = close[0]\n    fixed.append(w)\nprint(\" \".join(fixed))\n"
+   },
+   "starter": {
+    "python": "import difflib\n\nn = int(input())\nvocab = set()\nfor _ in range(n):\n    vocab |= set(input().split())\nsyn = dict(input().split() for _ in range(int(input())))\n\n# 1. synonym list  2. a final s (fees)  3. spelling with difflib.get_close_matches\nprint(input())\n"
+   },
+   "mistake": {
+    "text": "Running the spelling fix on every word, so a right word like date may turn into a near notice word.",
+    "why": "Only fix words that are not notice words already; a known word is exact and should stay."
+   }
+  },
+  {
+   "id": "nl-6-1-q9",
+   "display": "6.1.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Search the notice board with BM25",
+   "prompt": "notices.csv has notice_id and text. The first input line is q; then q questions.\nLowercase the notices and every question and split on spaces. Score every notice with BM25 as in 6.1.6 (k1 = 1.5, b = 0.75, IDF = log((n - m + 0.5) / (m + 0.5)), negative IDF replaced by 0.25 x the mean IDF). For each question print the notice_id with the highest score and the score with 2 decimals, or no match if every score is 0.",
+   "tolerance": 0.01,
+   "files": {
+    "notices.csv": "notice_id,text\n1,last date for exam fee payment is 20 march\n2,hostel fee for the new term is paid at the office\n3,the library opens at 8 am on working days\n4,college bus timings change from monday\n5,vehicle parking rules for students and staff\n6,the canteen stays closed on sunday\n7,exam hall tickets are given in the library\n8,sports day fee is paid to the class teacher\n"
+   },
+   "tests": [
+    {
+     "in": "5\nexam fee date\nmoney for hostel\ncash\nLibrary Opens\nwhere to keep my bike\n",
+     "out": "1 2.88\n2 1.78\nno match\n3 2.45\n8 1.54",
+     "files": {
+      "notices.csv": "notice_id,text\n1,last date for exam fee payment is 20 march\n2,hostel fee for the new term is paid at the office\n3,the library opens at 8 am on working days\n4,college bus timings change from monday\n5,vehicle parking rules for students and staff\n6,the canteen stays closed on sunday\n7,exam hall tickets are given in the library\n8,sports day fee is paid to the class teacher\n"
+     }
+    },
+    {
+     "in": "5\nbus pass\nsemester results\nhostel menu\nplacement\nlibary\n",
+     "out": "13 4.05\n11 4.90\n14 4.29\n16 2.61\nno match",
+     "files": {
+      "notices.csv": "notice_id,text\n1,last date for exam fee payment is 20 march\n2,hostel fee for the new term is paid at the office\n3,the library opens at 8 am on working days\n4,college bus timings change from monday\n5,vehicle parking rules for students and staff\n6,the canteen stays closed on sunday\n7,exam hall tickets are given in the library\n8,sports day fee is paid to the class teacher\n9,scholarship forms are due on 15 april\n10,the computer lab is open till 8 pm\n11,semester results will be out on friday\n12,lost id cards can be collected at the office\n13,bus pass renewal is at the transport desk\n14,the hostel mess menu changes every week\n15,library books must be returned before the exam\n16,placement training starts on 2 june\n"
+     }
+    },
+    {
+     "in": "5\nFee Office\nparking\nlost card\nweekly menu\nపరీక్ష\n",
+     "out": "2 1.04\n5 1.41\n12 1.27\n14 1.41\nno match",
+     "files": {
+      "notices.csv": "notice_id,text\n2,hostel fee for the new term is paid at the office\n5,vehicle parking rules for students and staff\n8,sports day fee is paid to the class teacher\n12,lost id cards can be collected at the office\n13,bus pass renewal is at the transport desk\n14,the hostel mess menu changes every week\n"
+     }
+    },
+    {
+     "in": "5\nexam fee\nbooks returned\ncomputer lab\napril forms\nexam hall\n",
+     "out": "1 1.61\n15 2.91\n10 2.91\n9 3.08\n7 1.70",
+     "files": {
+      "notices.csv": "notice_id,text\n1,last date for exam fee payment is 20 march\n3,the library opens at 8 am on working days\n7,exam hall tickets are given in the library\n9,scholarship forms are due on 15 april\n10,the computer lab is open till 8 pm\n15,library books must be returned before the exam\n16,placement training starts on 2 june\n"
+     }
+    },
+    {
+     "in": "4\nsunday canteen\nbus timings\nfriday results\ncash\n",
+     "out": "6 2.78\n4 2.02\n11 2.60\nno match",
+     "files": {
+      "notices.csv": "notice_id,text\n4,college bus timings change from monday\n6,the canteen stays closed on sunday\n11,semester results will be out on friday\n13,bus pass renewal is at the transport desk\n16,placement training starts on 2 june\n3,the library opens at 8 am on working days\n"
+     }
+    },
+    {
+     "in": "5\nhostel fee\nlab open till\nscholarship\nid cards office\nsunday\n",
+     "out": "2 1.93\n10 4.40\n9 1.55\n12 3.52\n6 1.65",
+     "files": {
+      "notices.csv": "notice_id,text\n2,hostel fee for the new term is paid at the office\n6,the canteen stays closed on sunday\n9,scholarship forms are due on 15 april\n10,the computer lab is open till 8 pm\n12,lost id cards can be collected at the office\n14,the hostel mess menu changes every week\n15,library books must be returned before the exam\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Best notice per question: exam fee date: 1 2.88; money for hostel: 2 1.78; cash: no match; Library Opens: 3 2.45; where to keep my bike: 8 1.54. A question with no shared word gets no match."
+    },
+    {
+     "test": 1,
+     "why": "Best notice per question: bus pass: 13 4.05; semester results: 11 4.90; hostel menu: 14 4.29; placement: 16 2.61; libary: no match. A question with no shared word gets no match."
+    },
+    {
+     "test": 2,
+     "why": "Best notice per question: Fee Office: 2 1.04; parking: 5 1.41; lost card: 12 1.27; weekly menu: 14 1.41; పరీక్ష: no match. A question with no shared word gets no match."
+    }
+   ],
+   "hints": {
+    "idea": "The college search box: the notices are indexed once, every question is scored against all of them.",
+    "approach": "Lowercase both sides (the video's common mistake). Reuse the BM25 function of 6.1.6 with the notices from the CSV.",
+    "outline": "read notices.csv; for each question: s = bm25_scores(docs, q); best = argmax; print id and score or no match."
+   },
+   "tutorial": {
+    "steps": [
+     "Read notices.csv with csv.DictReader; keep the ids and the lowercase word lists.",
+     "Write bm25_scores(docs, query) as in 6.1.6.",
+     "For each question: lowercase, split, score every notice.",
+     "Take the highest; print its id and score, or no match when it is 0."
+    ],
+    "why": "This is the notice board search of the video, on the course's notices.csv. Its limits show too: where to keep my bike reaches the sports day notice only through the small word to, and పరీక్ష shares no word, so no match, however clear the meaning. Time O(questions x notices x words)."
+   },
+   "solution": {
+    "python": "import csv, math\n\nrows = list(csv.DictReader(open(\"notices.csv\", encoding=\"utf-8\")))\nids = [r[\"notice_id\"] for r in rows]\ndocs = [r[\"text\"].lower().split() for r in rows]\n\ndef bm25_scores(docs, query, k1=1.5, b=0.75):\n    n = len(docs)\n    avgdl = sum(len(d) for d in docs) / n\n    df = {}\n    for d in docs:\n        for w in set(d):\n            df[w] = df.get(w, 0) + 1\n    idf = {w: math.log((n - m + 0.5) / (m + 0.5)) for w, m in df.items()}\n    eps = 0.25 * sum(idf.values()) / len(idf)\n    idf = {w: (v if v >= 0 else eps) for w, v in idf.items()}\n    scores = []\n    for d in docs:\n        s = 0\n        for w in query:\n            f = d.count(w)\n            s += idf.get(w, 0) * f * (k1 + 1) / (f + k1 * (1 - b + b * len(d) / avgdl))\n        scores.append(s)\n    return scores\n\nfor _ in range(int(input())):\n    q = input().lower().split()\n    s = bm25_scores(docs, q)\n    best = max(range(len(docs)), key=lambda i: (s[i], -int(ids[i])))\n    print(f\"{ids[best]} {s[best]:.2f}\" if s[best] > 0 else \"no match\")\n"
+   },
+   "starter": {
+    "python": "import csv, math\n\nrows = list(csv.DictReader(open(\"notices.csv\", encoding=\"utf-8\")))\nids = [r[\"notice_id\"] for r in rows]\ndocs = [r[\"text\"].lower().split() for r in rows]\n\nfor _ in range(int(input())):\n    q = input().lower().split()\n    # BM25 of q for every notice (6.1.6); print the best id and score, or no match\n    print(\"no match\")\n"
+   },
+   "mistake": {
+    "text": "Forgetting to lowercase the question, so Library Opens finds nothing.",
+    "why": "The notices were lowercased; the question must get the same cleaning or Library never equals library."
+   }
+  },
+  {
+   "id": "nl-6-1-q10",
+   "display": "6.1.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Before and after the quick helps",
+   "prompt": "notices.csv has notice_id and text (lowercase both it and the questions, split on spaces). The input: a line with s, then s synonym lines \"word notice_word\"; then a line with q, then q questions.\nFor each question print two notice_ids: the BM25 best (6.1.9) of the question as typed, and the BM25 best after the three helps of 6.1.8 (synonym, then a final s, then difflib.get_close_matches with n=1, cutoff=0.8 against the sorted notice words; only for words that are not notice words). Print none when the best score is 0.",
+   "files": {
+    "notices.csv": "notice_id,text\n1,last date for exam fee payment is 20 march\n2,hostel fee for the new term is paid at the office\n3,the library opens at 8 am on working days\n4,college bus timings change from monday\n5,vehicle parking rules for students and staff\n6,the canteen stays closed on sunday\n7,exam hall tickets are given in the library\n8,sports day fee is paid to the class teacher\n"
+   },
+   "tests": [
+    {
+     "in": "3\ncash fee\nmoney fee\nbike vehicle\n5\ncash\nlibary timings\nwhere to keep my bike\nexam fee date\nfees teacher\n",
+     "out": "none 1\n4 4\n8 5\n1 1\n8 8",
+     "files": {
+      "notices.csv": "notice_id,text\n1,last date for exam fee payment is 20 march\n2,hostel fee for the new term is paid at the office\n3,the library opens at 8 am on working days\n4,college bus timings change from monday\n5,vehicle parking rules for students and staff\n6,the canteen stays closed on sunday\n7,exam hall tickets are given in the library\n8,sports day fee is paid to the class teacher\n"
+     }
+    },
+    {
+     "in": "3\nmarks results\nfood menu\njob placement\n5\nmarks\nfood\njob training\nscholarship\nbuss renewl\n",
+     "out": "none 11\nnone 14\n16 16\n9 9\nnone 13",
+     "files": {
+      "notices.csv": "notice_id,text\n1,last date for exam fee payment is 20 march\n2,hostel fee for the new term is paid at the office\n3,the library opens at 8 am on working days\n4,college bus timings change from monday\n5,vehicle parking rules for students and staff\n6,the canteen stays closed on sunday\n7,exam hall tickets are given in the library\n8,sports day fee is paid to the class teacher\n9,scholarship forms are due on 15 april\n10,the computer lab is open till 8 pm\n11,semester results will be out on friday\n12,lost id cards can be collected at the office\n13,bus pass renewal is at the transport desk\n14,the hostel mess menu changes every week\n15,library books must be returned before the exam\n16,placement training starts on 2 june\n"
+     }
+    },
+    {
+     "in": "2\ncash fee\nbike vehicle\n4\ncash office\nbike parking\nlost cards\nhostle\n",
+     "out": "12 2\n5 5\n12 12\nnone 14",
+     "files": {
+      "notices.csv": "notice_id,text\n2,hostel fee for the new term is paid at the office\n5,vehicle parking rules for students and staff\n8,sports day fee is paid to the class teacher\n12,lost id cards can be collected at the office\n13,bus pass renewal is at the transport desk\n14,the hostel mess menu changes every week\n"
+     }
+    },
+    {
+     "in": "2\nticket tickets\ntiming opens\n4\nhall ticket\nlibrary timing\ncomputer labs\nscholarshp\n",
+     "out": "7 7\nnone 3\n10 10\nnone 9",
+     "files": {
+      "notices.csv": "notice_id,text\n1,last date for exam fee payment is 20 march\n3,the library opens at 8 am on working days\n7,exam hall tickets are given in the library\n9,scholarship forms are due on 15 april\n10,the computer lab is open till 8 pm\n15,library books must be returned before the exam\n"
+     }
+    },
+    {
+     "in": "2\nweekend sunday\nmarks results\n4\ncanteen weekend\nmarks\nplacment\nbus\n",
+     "out": "6 6\nnone 11\nnone 16\n4 4",
+     "files": {
+      "notices.csv": "notice_id,text\n4,college bus timings change from monday\n6,the canteen stays closed on sunday\n11,semester results will be out on friday\n13,bus pass renewal is at the transport desk\n16,placement training starts on 2 june\n"
+     }
+    },
+    {
+     "in": "2\nfood menu\ncash fee\n4\nfood\ncash for hostel\nlibary\nid cards\n",
+     "out": "none 14\n2 2\nnone 15\n12 12",
+     "files": {
+      "notices.csv": "notice_id,text\n2,hostel fee for the new term is paid at the office\n6,the canteen stays closed on sunday\n9,scholarship forms are due on 15 april\n10,the computer lab is open till 8 pm\n12,lost id cards can be collected at the office\n14,the hostel mess menu changes every week\n15,library books must be returned before the exam\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Best notice before and after the helps: cash: none then 1; libary timings: 4 then 4; where to keep my bike: 8 then 5; exam fee date: 1 then 1; fees teacher: 8 then 8."
+    },
+    {
+     "test": 1,
+     "why": "Best notice before and after the helps: marks: none then 11; food: none then 14; job training: 16 then 16; scholarship: 9 then 9; buss renewl: none then 13."
+    },
+    {
+     "test": 2,
+     "why": "Best notice before and after the helps: cash office: 12 then 2; bike parking: 5 then 5; lost cards: 12 then 12; hostle: none then 14."
+    }
+   ],
+   "hints": {
+    "idea": "Measure the helps: same search, the question as typed versus the question after the helps.",
+    "approach": "Two functions: fix(q) gives the helped words, best(q) gives the top id or none. Call best twice.",
+    "outline": "read notices; BM25; vocab; syn; fix(q); best(q); for each question print best(q), best(fix(q))."
+   },
+   "tutorial": {
+    "steps": [
+     "Read notices.csv; lowercase and split the texts.",
+     "Build the sorted vocabulary and the synonym dict.",
+     "fix(q): synonym, final s, close spelling, as in 6.1.8.",
+     "best(q): BM25 scores; the top id, or none at 0.",
+     "For each question print best(q) and best(fix(q))."
+    ],
+    "why": "Seeing both ids side by side shows exactly which questions the helps rescued (cash, libary, fees) and that a meaning question with no near word (where to keep my bike, without a synonym) stays lost. Time O(questions x notices x words)."
+   },
+   "solution": {
+    "python": "import csv, math\n\nrows = list(csv.DictReader(open(\"notices.csv\", encoding=\"utf-8\")))\nids = [r[\"notice_id\"] for r in rows]\ndocs = [r[\"text\"].lower().split() for r in rows]\nimport difflib\n\ndef bm25_scores(docs, query, k1=1.5, b=0.75):\n    n = len(docs)\n    avgdl = sum(len(d) for d in docs) / n\n    df = {}\n    for d in docs:\n        for w in set(d):\n            df[w] = df.get(w, 0) + 1\n    idf = {w: math.log((n - m + 0.5) / (m + 0.5)) for w, m in df.items()}\n    eps = 0.25 * sum(idf.values()) / len(idf)\n    idf = {w: (v if v >= 0 else eps) for w, v in idf.items()}\n    scores = []\n    for d in docs:\n        s = 0\n        for w in query:\n            f = d.count(w)\n            s += idf.get(w, 0) * f * (k1 + 1) / (f + k1 * (1 - b + b * len(d) / avgdl))\n        scores.append(s)\n    return scores\n\nvocab = sorted(set(w for d in docs for w in d))\nsyn = dict(input().split() for _ in range(int(input())))\n\ndef fix(q):\n    out = []\n    for w in q:\n        if w in syn:\n            w = syn[w]\n        elif w not in vocab and w.endswith(\"s\") and w[:-1] in vocab:\n            w = w[:-1]\n        elif w not in vocab:\n            close = difflib.get_close_matches(w, vocab, n=1, cutoff=0.8)\n            w = close[0] if close else w\n        out.append(w)\n    return out\n\ndef best(q):\n    s = bm25_scores(docs, q)\n    i = max(range(len(docs)), key=lambda k: (s[k], -int(ids[k])))\n    return ids[i] if s[i] > 0 else \"none\"\n\nfor _ in range(int(input())):\n    q = input().lower().split()\n    print(best(q), best(fix(q)))\n"
+   },
+   "starter": {
+    "python": "import csv, math\n\nrows = list(csv.DictReader(open(\"notices.csv\", encoding=\"utf-8\")))\nids = [r[\"notice_id\"] for r in rows]\ndocs = [r[\"text\"].lower().split() for r in rows]\nimport difflib\n\nsyn = dict(input().split() for _ in range(int(input())))\nfor _ in range(int(input())):\n    q = input().lower().split()\n    # the best notice with BM25 before and after the three helps of 6.1.8\n    print(\"none none\")\n"
+   },
+   "mistake": {
+    "text": "Adding synonyms for every word you can think of.",
+    "why": "A long list starts to change good questions too. Add a synonym only when real questions fail (6.3 shows which), and test again."
+   }
+  },
+  {
+   "id": "nl-6-1-q11",
+   "display": "Assignment 6.1",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "The notice board search box",
+   "prompt": "notices.csv has notice_id and text. The first input line is q; then q questions as students type them (capitals, punctuation, spelling mistakes, sometimes Telugu letters).\n1. Clean the notices and every question with the course word rule: re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower()).\n2. Fix a question word that is not a notice word and has 4 or more letters: if some notice words are exactly 1 edit away (edit distance of 2.4), use the first of them in sorted order.\n3. BM25 as in 6.1.6 (k1 = 1.5, b = 0.75, negative IDF replaced by 0.25 x the mean IDF).\nFor each question print the fixed words joined by spaces, then | and the top 3 notices with a score above 0 as id:score (2 decimals), biggest first, the smaller id first on a tie; or no match.",
+   "tolerance": 0.01,
+   "files": {
+    "notices.csv": "notice_id,text\n1,last date for exam fee payment is 20 march\n2,hostel fee for the new term is paid at the office\n3,the library opens at 8 am on working days\n4,college bus timings change from monday\n5,vehicle parking rules for students and staff\n6,the canteen stays closed on sunday\n7,exam hall tickets are given in the library\n8,sports day fee is paid to the class teacher\n"
+   },
+   "tests": [
+    {
+     "in": "5\nExam fee date?\nLibary timings\nHostel Fees\nపరీక్ష ఫీజు\nSPORTS day!\n",
+     "out": "exam fee date | 1:2.88 7:0.96 8:0.43\nlibrary timings | 4:1.82 7:0.96 3:0.91\nhostel fee | 2:1.78 1:0.43 8:0.43\nపరీక్ష ఫీజు | no match\nsports day | 8:3.07",
+     "files": {
+      "notices.csv": "notice_id,text\n1,last date for exam fee payment is 20 march\n2,hostel fee for the new term is paid at the office\n3,the library opens at 8 am on working days\n4,college bus timings change from monday\n5,vehicle parking rules for students and staff\n6,the canteen stays closed on sunday\n7,exam hall tickets are given in the library\n8,sports day fee is paid to the class teacher\n"
+     }
+    },
+    {
+     "in": "5\nBus pass renewl\nsemestr results\nHostel menu?\nwhere to keep my bike\nPlacement, training\n",
+     "out": "bus pass renewal | 13:6.36 4:1.96\nsemester results | 11:4.90\nhostel menu | 14:4.29 2:1.49\nwhere to keep my bike | 8:2.19\nplacement training | 16:5.22",
+     "files": {
+      "notices.csv": "notice_id,text\n1,last date for exam fee payment is 20 march\n2,hostel fee for the new term is paid at the office\n3,the library opens at 8 am on working days\n4,college bus timings change from monday\n5,vehicle parking rules for students and staff\n6,the canteen stays closed on sunday\n7,exam hall tickets are given in the library\n8,sports day fee is paid to the class teacher\n9,scholarship forms are due on 15 april\n10,the computer lab is open till 8 pm\n11,semester results will be out on friday\n12,lost id cards can be collected at the office\n13,bus pass renewal is at the transport desk\n14,the hostel mess menu changes every week\n15,library books must be returned before the exam\n16,placement training starts on 2 june\n"
+     }
+    },
+    {
+     "in": "5\nFee office\nParkng rules\nlost ID card\nmess menu\nహాస్టల్ ఫీజు\n",
+     "out": "fee office | 2:1.04 8:0.57 12:0.57\nparking rules | 5:2.82\nlost id cards | 12:3.80\nmess menu | 14:2.82\nహాస్టల్ ఫీజు | no match",
+     "files": {
+      "notices.csv": "notice_id,text\n2,hostel fee for the new term is paid at the office\n5,vehicle parking rules for students and staff\n8,sports day fee is paid to the class teacher\n12,lost id cards can be collected at the office\n13,bus pass renewal is at the transport desk\n14,the hostel mess menu changes every week\n"
+     }
+    },
+    {
+     "in": "5\nExam hall tikets\nbooks returnd\nComputer lab?\nforms due\nlibrary\n",
+     "out": "exam hall tickets | 7:3.16 15:0.25 1:0.24\nbooks returned | 15:2.91\ncomputer lab | 10:2.91\nforms due | 9:3.08\nlibrary | 7:0.25 15:0.25 3:0.24",
+     "files": {
+      "notices.csv": "notice_id,text\n1,last date for exam fee payment is 20 march\n3,the library opens at 8 am on working days\n7,exam hall tickets are given in the library\n9,scholarship forms are due on 15 april\n10,the computer lab is open till 8 pm\n15,library books must be returned before the exam\n16,placement training starts on 2 june\n"
+     }
+    },
+    {
+     "in": "4\nSunday canteen\nBus timings!\nresults friday\ncash\n",
+     "out": "sunday canteen | 6:2.78\nbus timings | 4:2.02 13:0.55\nresults friday | 11:2.60\ncash | no match",
+     "files": {
+      "notices.csv": "notice_id,text\n4,college bus timings change from monday\n6,the canteen stays closed on sunday\n11,semester results will be out on friday\n13,bus pass renewal is at the transport desk\n16,placement training starts on 2 june\n3,the library opens at 8 am on working days\n"
+     }
+    },
+    {
+     "in": "5\nhostel fee\nLab opne\nScholarship forms\nID cards\nlibrery books\n",
+     "out": "hostel fee | 2:1.93 14:0.84\nlab opne | 10:1.47\nscholarship forms | 9:3.11\nid cards | 12:2.78\nlibrary books | 15:2.93",
+     "files": {
+      "notices.csv": "notice_id,text\n2,hostel fee for the new term is paid at the office\n6,the canteen stays closed on sunday\n9,scholarship forms are due on 15 april\n10,the computer lab is open till 8 pm\n12,lost id cards can be collected at the office\n14,the hostel mess menu changes every week\n15,library books must be returned before the exam\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each line shows the cleaned and fixed question, then the top 3 as id:score: exam fee date | 1:2.88 7:0.96 8:0.43 / library timings | 4:1.82 7:0.96 3:0.91 / hostel fee | 2:1.78 1:0.43 8:0.43 ..."
+    },
+    {
+     "test": 1,
+     "why": "Each line shows the cleaned and fixed question, then the top 3 as id:score: bus pass renewal | 13:6.36 4:1.96 / semester results | 11:4.90 / hostel menu | 14:4.29 2:1.49 ..."
+    },
+    {
+     "test": 2,
+     "why": "Each line shows the cleaned and fixed question, then the top 3 as id:score: fee office | 2:1.04 8:0.57 12:0.57 / parking rules | 5:2.82 / lost id cards | 12:3.80 ..."
+    }
+   ],
+   "hints": {
+    "idea": "A small but real search box: the same cleaning on both sides, a spelling fix, BM25, and an honest no match.",
+    "approach": "Three functions: clean (1.4), edit (2.4, row by row) and bm25_scores (6.1.6). Fix words before scoring.",
+    "outline": "read and clean notices; vocab; edit(a, b); fix(w); bm25_scores; for each question: fixed words, scores, order, print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read notices.csv and clean every text with the course word rule.",
+     "Build the sorted vocabulary.",
+     "Write edit(a, b) with the row-by-row table of 2.4; fix(w) uses the first notice word 1 edit away.",
+     "Write bm25_scores as in 6.1.6.",
+     "For each question: clean, fix, score, sort, print the words and the top 3 or no match."
+    ],
+    "why": "This joins 1.4 (cleaning), 2.4 (edit distance) and 6.1 (BM25): libary becomes library and finds notice 3; Exam fee date? loses its ? and finds notice 1. Telugu letters (పరీక్ష) still find no match: keyword search needs the same word, and search by meaning (6.2) is the fix. Time O(questions x (words x vocabulary x word length + notices x words))."
+   },
+   "solution": {
+    "python": "import csv, math, re\n\nrows = list(csv.DictReader(open(\"notices.csv\", encoding=\"utf-8\")))\nids = [r[\"notice_id\"] for r in rows]\n\ndef clean(t):\n    return re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", t.lower())\n\ndocs = [clean(r[\"text\"]) for r in rows]\nvocab = sorted(set(w for d in docs for w in d))\n\ndef edit(a, b):\n    prev = list(range(len(b) + 1))\n    for i, x in enumerate(a, 1):\n        cur = [i]\n        for j, y in enumerate(b, 1):\n            cur.append(min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (x != y)))\n        prev = cur\n    return prev[-1]\n\ndef fix(w):\n    if w in vocab or len(w) < 4:\n        return w\n    near = [v for v in vocab if edit(w, v) == 1]\n    return near[0] if near else w\n\ndef bm25_scores(docs, query, k1=1.5, b=0.75):\n    n = len(docs)\n    avgdl = sum(len(d) for d in docs) / n\n    df = {}\n    for d in docs:\n        for w in set(d):\n            df[w] = df.get(w, 0) + 1\n    idf = {w: math.log((n - m + 0.5) / (m + 0.5)) for w, m in df.items()}\n    eps = 0.25 * sum(idf.values()) / len(idf)\n    idf = {w: (v if v >= 0 else eps) for w, v in idf.items()}\n    scores = []\n    for d in docs:\n        s = 0\n        for w in query:\n            f = d.count(w)\n            s += idf.get(w, 0) * f * (k1 + 1) / (f + k1 * (1 - b + b * len(d) / avgdl))\n        scores.append(s)\n    return scores\n\nfor _ in range(int(input())):\n    q = [fix(w) for w in clean(input())]\n    s = bm25_scores(docs, q)\n    order = sorted((i for i in range(len(docs)) if s[i] > 0), key=lambda i: (-s[i], int(ids[i])))\n    print(\" \".join(q), \"|\", \" \".join(f\"{ids[i]}:{s[i]:.2f}\" for i in order[:3]) or \"no match\")\n"
+   },
+   "starter": {
+    "python": "import csv, math, re\n\nrows = list(csv.DictReader(open(\"notices.csv\", encoding=\"utf-8\")))\nids = [r[\"notice_id\"] for r in rows]\n\n# 1. clean notices and questions with the course word rule (1.4)\n# 2. fix a question word that is 1 edit from a notice word (2.4)\n# 3. BM25 (6.1.6) and the top 3 as id:score\nfor _ in range(int(input())):\n    print(input(), \"|\", \"no match\")\n"
+   },
+   "mistake": {
+    "text": "Fixing short words too (on, at, is), so they turn into other short words.",
+    "why": "Short words are 1 edit away from many others. Fix only words of 4 or more letters that are not notice words."
+   }
+  }
+ ]
+}

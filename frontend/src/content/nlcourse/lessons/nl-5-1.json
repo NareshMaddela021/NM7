@@ -1,0 +1,877 @@
+{
+ "lesson": "nl-5-1",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A tailor sorts a heap of buttons into bowls by colour; nobody named the bowls. Topic modelling sorts words into groups the same way."
+  },
+  "example": "In the video NMF read 120 unlabelled messages and gave three groups of words: food taste cold bad super, delivery late rider order rude, money payment cut refund failed. A person named them food, delivery and money.",
+  "name": "Topic modelling",
+  "definition": "Finding groups of words that keep appearing together in many texts, without any labels; a person reads them and gives each group a name.",
+  "usedIn": "A first look at app reviews, survey answers and old complaint files of shopping and food apps, before anyone has labelled them."
+ },
+ "questions": [
+  {
+   "id": "nl-5-1-q1",
+   "display": "5.1.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Two words that come together",
+   "prompt": "The first line is n. Then n messages, one per line (lowercase words separated by spaces). The last line is two words.\nCount the messages that have both words (each message counts once). Print <a> and <b> together in <k> of <n>, like food and taste together in 2 of 4.",
+   "tests": [
+    {
+     "in": "4\nfood taste cold\nfood cold\ndelivery late\ntaste super food\nfood taste\n",
+     "out": "food and taste together in 2 of 4"
+    },
+    {
+     "in": "5\nrefund money cut\npayment failed\nmoney cut refund kavali\nmoney cut\nrefund inka raledu\nmoney cut\n",
+     "out": "money and cut together in 3 of 5"
+    },
+    {
+     "in": "3\nrider rude\norder late\ndelivery late rider\nrider late\n",
+     "out": "rider and late together in 1 of 3"
+    },
+    {
+     "in": "3\nbattery drain fast\ncharge slow\nbattery charge drain hours\nbattery charge\n",
+     "out": "battery and charge together in 1 of 3"
+    },
+    {
+     "in": "3\nfood bad\ndelivery late\nrefund kavali\nfood refund\n",
+     "out": "food and refund together in 0 of 3"
+    },
+    {
+     "in": "5\nlate order late delivery\norder delivery late\norder late\ndelivery boy rude\norder inka raledu\norder late\n",
+     "out": "order and late together in 3 of 5"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Messages 1, 4 have both food and taste: food and taste together in 2 of 4."
+    },
+    {
+     "test": 1,
+     "why": "Messages 1, 3, 4 have both money and cut: money and cut together in 3 of 5."
+    },
+    {
+     "test": 2,
+     "why": "Messages 3 have both rider and late: rider and late together in 1 of 3."
+    }
+   ],
+   "hints": {
+    "idea": "A topic is a group of words that keep appearing together. The first step is counting how often two words meet in one message.",
+    "approach": "Turn each message into a set of words; \"a in t and b in t\" is True when both are there.",
+    "outline": "texts = [set(line.split()) ...]; a, b = the last line; k = sum(1 for t in texts if a in t and b in t); print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n and the n messages as sets of words.",
+     "Read the two words.",
+     "Count the sets that have both.",
+     "Print the sentence with k and n."
+    ],
+    "why": "Topic models grow from this count: food and taste meet again and again, food and refund almost never. A set makes \"in\" fast and counts a message once even if a word repeats. Time O(total words)."
+   },
+   "solution": {
+    "python": "n = int(input())\ntexts = [set(input().split()) for _ in range(n)]\na, b = input().split()\n\nk = sum(1 for t in texts if a in t and b in t)\nprint(f\"{a} and {b} together in {k} of {n}\")\n"
+   },
+   "starter": {
+    "python": "n = int(input())\ntexts = [set(input().split()) for _ in range(n)]\na, b = input().split()\n\n# count the messages that have both words\nk = 0\nprint(f\"{a} and {b} together in {k} of {n}\")\n"
+   },
+   "mistake": {
+    "text": "Counting the messages that have either word.",
+    "why": "That measures how common the words are, not whether they come together. Both must be in the same message."
+   }
+  },
+  {
+   "id": "nl-5-1-q2",
+   "display": "5.1.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Which topic owns a word?",
+   "prompt": "components_ of a topic model has one row per topic and one weight per word. The first line is the vocabulary (words separated by spaces). The second line is k. Then k lines, each the weights of one topic in the vocabulary's order. The last line has words to look up.\nFor every word to look up, in order, print <word> topic <t>: the topic (from 1) where that word has its biggest weight. Print <word> no topic if all its weights are under 0.01, and <word> not in the vocabulary if it is not a column. (No word has two equal biggest weights.)",
+   "tests": [
+    {
+     "in": "bad cold delivery food late money refund rider\n3\n0.61 0.44 0.00 0.89 0.02 0.00 0.00 0.01\n0.00 0.03 0.72 0.00 0.86 0.05 0.00 0.63\n0.01 0.00 0.00 0.00 0.00 0.81 0.77 0.00\nlate food refund\n",
+     "out": "late topic 2\nfood topic 1\nrefund topic 3"
+    },
+    {
+     "in": "battery charge drain screen crack glass\n2\n0.91 0.52 0.73 0.00 0.02 0.00\n0.00 0.04 0.00 0.66 0.81 0.58\ncrack drain glass battery\n",
+     "out": "crack topic 2\ndrain topic 1\nglass topic 2\nbattery topic 1"
+    },
+    {
+     "in": "bus exam fee hall late ticket\n3\n0.00 0.74 0.31 0.66 0.00 0.52\n0.83 0.00 0.00 0.00 0.69 0.12\n0.00 0.10 0.88 0.00 0.00 0.00\nfee ticket late hall parking\n",
+     "out": "fee topic 3\nticket topic 1\nlate topic 2\nhall topic 1\nparking not in the vocabulary"
+    },
+    {
+     "in": "curry rice spicy cold late order\n3\n0.55 0.47 0.62 0.20 0.00 0.00\n0.00 0.00 0.00 0.00 0.00 0.00\n0.00 0.05 0.00 0.00 0.71 0.66\norder spicy cold\n",
+     "out": "order topic 3\nspicy topic 1\ncold topic 1"
+    },
+    {
+     "in": "cut failed money payment refund taste\n2\n0.70 0.64 0.82 0.40 0.67 0.00\n0.00 0.00 0.03 0.00 0.00 0.00\ntaste payment bill\n",
+     "out": "taste no topic\npayment topic 1\nbill not in the vocabulary"
+    },
+    {
+     "in": "boy parcel rider rude size fit colour\n3\n0.05 0.61 0.29 0.48 0.00 0.00 0.00\n0.00 0.00 0.00 0.00 0.77 0.69 0.00\n0.00 0.00 0.00 0.00 0.00 0.00 0.00\nfit rude colour boy\n",
+     "out": "fit topic 2\nrude topic 1\ncolour no topic\nboy topic 1"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "One column per word, one weight per topic: late has 0.02, 0.86, 0.00; food has 0.89, 0.00, 0.00; refund has 0.00, 0.00, 0.77. So: late topic 2 / food topic 1 / refund topic 3."
+    },
+    {
+     "test": 1,
+     "why": "One column per word, one weight per topic: crack has 0.02, 0.81; drain has 0.73, 0.00; glass has 0.00, 0.58; battery has 0.91, 0.00. So: crack topic 2 / drain topic 1 / glass topic 2 / battery topic 1."
+    },
+    {
+     "test": 2,
+     "why": "One column per word, one weight per topic: fee has 0.31, 0.00, 0.88; ticket has 0.52, 0.12, 0.00; late has 0.00, 0.69, 0.00; hall has 0.66, 0.00, 0.00; parking is not a column. So: fee topic 3 / ticket topic 1 / late topic 2 / hall topic 1 / parking not in the vocabulary."
+    }
+   ],
+   "hints": {
+    "idea": "Read components_ down a column instead of along a row: one word, its weight in every topic.",
+    "approach": "i = words.index(w); the column is [t[i] for t in topics]; the topic with the biggest value owns the word.",
+    "outline": "words; k; topics as float rows; for each word: not in words, or column, best = max(range(k), key=...), under 0.01 means no topic."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the vocabulary, k and the k rows of weights.",
+     "For a word, find its position i in the vocabulary (or say it is not there).",
+     "Take the i-th weight of every topic.",
+     "Print the topic with the biggest one (from 1), or no topic if they are all under 0.01."
+    ],
+    "why": "A row of components_ says which words make a topic; a column says which topic a word belongs to. Both views help you name topics. Time O(k) per word."
+   },
+   "solution": {
+    "python": "words = input().split()\nk = int(input())\ntopics = [[float(x) for x in input().split()] for _ in range(k)]\n\nfor w in input().split():\n    if w not in words:\n        print(w, \"not in the vocabulary\")\n        continue\n    i = words.index(w)\n    column = [t[i] for t in topics]          # this word's weight in every topic\n    best = max(range(k), key=lambda t: column[t])\n    print(w, \"no topic\" if column[best] < 0.01 else f\"topic {best + 1}\")\n"
+   },
+   "starter": {
+    "python": "words = input().split()\nk = int(input())\ntopics = [[float(x) for x in input().split()] for _ in range(k)]\n\nfor w in input().split():\n    # look at this word's weight in every topic and pick the biggest\n    print(w, \"topic 1\")\n"
+   },
+   "mistake": {
+    "text": "Taking the biggest weight of a topic row instead of the word's column.",
+    "why": "That answers which word is heaviest in a topic, not which topic a word belongs to. Fix the word, move across the topics."
+   }
+  },
+  {
+   "id": "nl-5-1-q3",
+   "display": "5.1.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "A message is a mix",
+   "prompt": "NMF sees every message as a mix of topics. The first line has the topic names. The second line has one message's weight for each topic, in the same order.\nIf the weights add up to less than 0.01 (all 0), print no topic: a person reads it. Otherwise print each topic and its share of the weights as a percent with 1 decimal, like delivery 90.0 percent, in the given order; then print mostly and the topic with the biggest weight. (No two weights are the biggest.)",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "delivery payments food\n0.9 0.1 0.0\n",
+     "out": "delivery 90.0 percent\npayments 10.0 percent\nfood 0.0 percent\nmostly delivery"
+    },
+    {
+     "in": "food delivery money\n0.12 0.30 0.18\n",
+     "out": "food 20.0 percent\ndelivery 50.0 percent\nmoney 30.0 percent\nmostly delivery"
+    },
+    {
+     "in": "food delivery money\n0.0 0.0 0.0\n",
+     "out": "no topic: a person reads it"
+    },
+    {
+     "in": "battery screen delivery\n0.05 0.55 0.15\n",
+     "out": "battery 6.7 percent\nscreen 73.3 percent\ndelivery 20.0 percent\nmostly screen"
+    },
+    {
+     "in": "food delivery money refund\n0.2 0.2 0.5 0.1\n",
+     "out": "food 20.0 percent\ndelivery 20.0 percent\nmoney 50.0 percent\nrefund 10.0 percent\nmostly money"
+    },
+    {
+     "in": "delivery money\n0.35 0.15\n",
+     "out": "delivery 70.0 percent\nmoney 30.0 percent\nmostly delivery"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The weights add up to 1; each is divided by that and x 100: delivery 90.0 percent; payments 10.0 percent; food 0.0 percent; mostly delivery."
+    },
+    {
+     "test": 1,
+     "why": "The weights add up to 0.6; each is divided by that and x 100: food 20.0 percent; delivery 50.0 percent; money 30.0 percent; mostly delivery."
+    },
+    {
+     "test": 2,
+     "why": "All weights are 0: the message has none of the topic words, so it has no mix. A person reads it (it may be a new kind of complaint)."
+    }
+   ],
+   "hints": {
+    "idea": "A message is not in one box: it is, say, 90 percent delivery and 10 percent payments. The shares show the mix.",
+    "approach": "share = 100 * weight / sum(weights); w.index(max(w)) gives the position of the biggest.",
+    "outline": "names; w; total = sum(w); if under 0.01: print the person line; else print each share; print mostly and the biggest topic."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the names and the weights.",
+     "If the sum is under 0.01 (all 0), print no topic: a person reads it.",
+     "Otherwise print each name with 100 * weight / sum, 1 decimal, and percent.",
+     "Print mostly and the name with the biggest weight."
+    ],
+    "why": "This is the video's picture: message = 0.9 delivery + 0.1 payments + 0.0 food. Dividing by the sum turns any weights into shares that add up to 100. A message with no weight in any topic is new: a person reads it. Time O(topics)."
+   },
+   "solution": {
+    "python": "names = input().split()\nw = [float(x) for x in input().split()]\n\ntotal = sum(w)\nif total < 0.01:\n    print(\"no topic: a person reads it\")\nelse:\n    for name, x in zip(names, w):\n        print(f\"{name} {100 * x / total:.1f} percent\")\n    print(\"mostly\", names[w.index(max(w))])\n"
+   },
+   "starter": {
+    "python": "names = input().split()\nw = [float(x) for x in input().split()]\n\n# each share = weight / sum of the weights, as a percent\nfor name in names:\n    print(f\"{name} 0.0 percent\")\n"
+   },
+   "mistake": {
+    "text": "Dividing by the number of topics instead of the sum of the weights.",
+    "why": "Shares must add up to 100 percent; only dividing by the sum does that."
+   }
+  },
+  {
+   "id": "nl-5-1-q4",
+   "display": "5.1.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "What are people complaining about?",
+   "prompt": "The first line is n. Then n lines: the main topic of each message (the one with the biggest weight).\nPrint every topic with its count and its share, biggest count first (equal counts in alphabetical order), like delivery 9 of 20 45.0 percent, with 1 decimal.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "20\ndelivery\ndelivery\ndelivery\ndelivery\ndelivery\ndelivery\ndelivery\ndelivery\ndelivery\nmoney\nmoney\nmoney\nmoney\nmoney\nmoney\nmoney\nfood\nfood\nfood\nfood\n",
+     "out": "delivery 9 of 20 45.0 percent\nmoney 7 of 20 35.0 percent\nfood 4 of 20 20.0 percent"
+    },
+    {
+     "in": "10\nfood\ndelivery\nfood\nmoney\ndelivery\ndelivery\nfood\nfood\nfood\nfood\n",
+     "out": "food 6 of 10 60.0 percent\ndelivery 3 of 10 30.0 percent\nmoney 1 of 10 10.0 percent"
+    },
+    {
+     "in": "8\ndelivery\ndelivery\nbattery\ndelivery\nbattery\ndelivery\ndelivery\nbattery\n",
+     "out": "delivery 5 of 8 62.5 percent\nbattery 3 of 8 37.5 percent"
+    },
+    {
+     "in": "16\nmoney\nbattery\ndelivery\nmoney\nmoney\nbattery\nbattery\nmoney\nmoney\nmoney\ndelivery\nbattery\nmoney\nmoney\nbattery\nbattery\n",
+     "out": "money 8 of 16 50.0 percent\nbattery 6 of 16 37.5 percent\ndelivery 2 of 16 12.5 percent"
+    },
+    {
+     "in": "12\nfood\nmoney\nfood\nfood\nmoney\ndelivery\ndelivery\nmoney\ndelivery\nmoney\nmoney\ndelivery\n",
+     "out": "money 5 of 12 41.7 percent\ndelivery 4 of 12 33.3 percent\nfood 3 of 12 25.0 percent"
+    },
+    {
+     "in": "25\nmoney\nmoney\nfood\ndelivery\ndelivery\nfood\nmoney\nmoney\nmoney\ndelivery\nmoney\nfood\nmoney\nfood\nmoney\ndelivery\nfood\nfood\ndelivery\ndelivery\ndelivery\nmoney\nfood\nmoney\nfood\n",
+     "out": "money 10 of 25 40.0 percent\nfood 8 of 25 32.0 percent\ndelivery 7 of 25 28.0 percent"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each message counts for its main topic; biggest first: delivery 9 of 20 45.0 percent; money 7 of 20 35.0 percent; food 4 of 20 20.0 percent. One line for the boss: what people complain about most."
+    },
+    {
+     "test": 1,
+     "why": "Each message counts for its main topic; biggest first: food 6 of 10 60.0 percent; delivery 3 of 10 30.0 percent; money 1 of 10 10.0 percent. One line for the boss: what people complain about most."
+    },
+    {
+     "test": 2,
+     "why": "Each message counts for its main topic; biggest first: delivery 5 of 8 62.5 percent; battery 3 of 8 37.5 percent. One line for the boss: what people complain about most."
+    }
+   ],
+   "hints": {
+    "idea": "Once each message has a main topic, counting them answers the boss's question: what are people complaining about?",
+    "approach": "collections.Counter counts the names; sort the items with key=lambda p: (-p[1], p[0]).",
+    "outline": "topics = n lines; for topic, k in sorted(Counter(topics).items(), key=...): print topic, k of n, percent."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n and the n topic names.",
+     "Count them with Counter.",
+     "Sort by count (biggest first), then by name.",
+     "Print each with k of n and 100 * k / n with 1 decimal."
+    ],
+    "why": "In the video the example answer was delivery 45 percent, money 35 percent, food 20 percent (example numbers), one chart for the boss. Test 1 gives those same shares. Time O(n log n)."
+   },
+   "solution": {
+    "python": "from collections import Counter\n\nn = int(input())\ntopics = [input().strip() for _ in range(n)]\n\nfor topic, k in sorted(Counter(topics).items(), key=lambda p: (-p[1], p[0])):\n    print(f\"{topic} {k} of {n} {100 * k / n:.1f} percent\")\n"
+   },
+   "starter": {
+    "python": "from collections import Counter\n\nn = int(input())\ntopics = [input().strip() for _ in range(n)]\n\n# count each topic; print the biggest first with its share\n"
+   },
+   "mistake": {
+    "text": "Sorting by the name only, so food comes first though delivery is the biggest.",
+    "why": "The boss wants the biggest complaint first. Sort by count, and use the name only to break a tie."
+   }
+  },
+  {
+   "id": "nl-5-1-q5",
+   "display": "5.1.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "The pairs that keep coming together",
+   "prompt": "The first line has stop words, separated by spaces. The second line is n. Then n messages.\nFor each message take its different words without the stop words, sorted, and count every pair of two of them (itertools.combinations(words, 2) gives each pair once, the words in alphabetical order). Print the 3 pairs seen in the most messages, like food taste 3: the most first, equal counts in alphabetical order of the pair.",
+   "tests": [
+    {
+     "in": "is the and my to ga too very\n10\nfood cold and bad taste\nfood taste super\nbiryani taste bad\nfood came cold\ntaste super food super\ndelivery late rider rude\norder delivery late\nrider rude order late\ndelivery late again\norder late delivery rider\n",
+     "out": "delivery late 4\nfood taste 3\nlate order 3"
+    },
+    {
+     "in": "is the and my to ga too very\n6\nmoney cut payment failed\nrefund money cut\npayment failed refund\nmoney cut refund kavali\npayment failed money\nrefund inka raledu\n",
+     "out": "cut money 3\nfailed payment 3\ncut refund 2"
+    },
+    {
+     "in": "is the and my to ga too very\n9\ndelivery late rider rude\norder delivery late\nrider rude order late\ndelivery late again\norder late delivery rider\nparcel late ayindi\nbattery drain fast\ncharge lasts two hours\nbattery charge drain hours\n",
+     "out": "delivery late 4\nlate order 3\nlate rider 3"
+    },
+    {
+     "in": "is the and my to ga too very\n6\nfood came cold\ntaste super food super\nfood too spicy bad taste\ncurry cold ga undi\nfood taste asalu baledu\nbiryani super tasty\n",
+     "out": "food taste 3\nasalu baledu 1\nasalu food 1"
+    },
+    {
+     "in": "is the and my to ga too very\n9\nbattery drain fast\ncharge lasts two hours\nbattery charge drain hours\nphone battery drain\nbattery hours very less\ncharge slow battery drain\nmoney cut payment failed\nrefund money cut\npayment failed refund\n",
+     "out": "battery drain 4\nbattery charge 2\nbattery hours 2"
+    },
+    {
+     "in": "is the and my to ga too very\n8\norder late delivery rider\nparcel late ayindi\nrider did not come\norder inka raledu delivery late\ndelivery boy rude\nlate order late delivery\nfood cold and bad taste\nfood taste super\n",
+     "out": "delivery late 3\ndelivery order 3\nlate order 3"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each message gives every pair of its different words once (stop words left out, each pair in alphabetical order); the pairs seen most often: delivery late 4; food taste 3; late order 3."
+    },
+    {
+     "test": 1,
+     "why": "Each message gives every pair of its different words once (stop words left out, each pair in alphabetical order); the pairs seen most often: cut money 3; failed payment 3; cut refund 2."
+    },
+    {
+     "test": 2,
+     "why": "Each message gives every pair of its different words once (stop words left out, each pair in alphabetical order); the pairs seen most often: delivery late 4; late order 3; late rider 3."
+    }
+   ],
+   "hints": {
+    "idea": "Topic modelling by hand, step 1: the pairs of words that meet most often are the core of a topic.",
+    "approach": "sorted(set(words) - stop) gives the words once, in order; combinations(..., 2) gives the pairs; a Counter adds them up.",
+    "outline": "stop; pairs = Counter(); for each message: words = sorted(set(split) - stop); pairs.update(combinations(words, 2)); sort by (-count, pair); print 3."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the stop words as a set, then n.",
+     "For each message: its different words minus the stop words, sorted.",
+     "Add every pair from combinations(words, 2) to a Counter.",
+     "Sort the pairs by count (biggest first), then by the pair, and print the first 3 with their counts."
+    ],
+    "why": "Sorting the words first makes (cold, food) and (food, cold) the same pair. Stop words (is, the) are in everything and would make the biggest, empty pairs. The top pairs point at the topics: food taste, delivery late, money cut. Time O(messages x words squared)."
+   },
+   "solution": {
+    "python": "from collections import Counter\nfrom itertools import combinations\n\nstop = set(input().split())\nn = int(input())\n\npairs = Counter()\nfor _ in range(n):\n    words = sorted(set(input().split()) - stop)\n    pairs.update(combinations(words, 2))\n\nfor (a, b), k in sorted(pairs.items(), key=lambda p: (-p[1], p[0]))[:3]:\n    print(a, b, k)\n"
+   },
+   "starter": {
+    "python": "from collections import Counter\nfrom itertools import combinations\n\nstop = set(input().split())\nn = int(input())\n\npairs = Counter()\nfor _ in range(n):\n    words = input().split()\n    # count every pair of different words in this message (stop words left out)\n\nprint(\"none\")\n"
+   },
+   "mistake": {
+    "text": "Not sorting the words, so food cold and cold food are counted as two different pairs.",
+    "why": "A pair has no order here. Sort the words of a message before making pairs, so each pair has one spelling."
+   }
+  },
+  {
+   "id": "nl-5-1-q6",
+   "display": "5.1.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Read the real messages of a topic",
+   "prompt": "The first line is t, a topic number (from 1). The second line is n. Then n lines: a message's weight in every topic (separated by spaces), then \" | \", then the message, like 0.00 0.91 0.02 | delivery late rider rude.\nPrint the 2 messages with the biggest weight in topic t, biggest first, each as <weight with 2 decimals> <message>. (The weights of topic t are all different.)",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "2\n6\n0.00 0.91 0.02 | delivery late rider rude\n0.75 0.00 0.10 | food cold and bad taste\n0.03 0.62 0.00 | order delivery late\n0.00 0.05 0.88 | money cut payment failed\n0.40 0.35 0.00 | food came cold and late\n0.00 0.70 0.12 | rider did not come\n",
+     "out": "0.91 delivery late rider rude\n0.70 rider did not come"
+    },
+    {
+     "in": "4\n5\n0.60 0.42 0.68 0.34 | charge lasts two hours\n0.69 0.25 0.72 0.66 | rider did not come\n0.37 0.48 0.61 0.17 | biryani taste bad\n0.50 0.72 0.24 0.72 | food cold and bad taste\n0.62 0.76 0.30 0.08 | rice cold and food bad\n",
+     "out": "0.72 food cold and bad taste\n0.66 rider did not come"
+    },
+    {
+     "in": "1\n6\n0.81 0.75 0.82 | curry cold ga undi\n0.44 0.75 0.17 | rider rude order late\n0.52 0.87 0.80 | delivery boy rude\n0.45 0.82 0.57 | charge slow battery drain\n0.22 0.39 0.32 | biryani taste bad\n0.11 0.45 0.61 | phone battery drain\n",
+     "out": "0.81 curry cold ga undi\n0.52 delivery boy rude"
+    },
+    {
+     "in": "2\n7\n0.54 0.75 | order inka raledu delivery late\n0.79 0.47 | late order late delivery\n0.17 0.15 | rider rude order late\n0.58 0.50 | payment failed money\n0.60 0.56 | battery drain fast\n0.34 0.47 | food taste asalu baledu\n0.26 0.61 | taste super food super\n",
+     "out": "0.75 order inka raledu delivery late\n0.61 taste super food super"
+    },
+    {
+     "in": "2\n5\n0.73 0.08 | payment twice cut refund\n0.54 0.78 | refund inka raledu\n0.40 0.71 | curry cold ga undi\n0.34 0.07 | money not returned refund\n0.38 0.27 | parcel late ayindi\n",
+     "out": "0.78 refund inka raledu\n0.71 curry cold ga undi"
+    },
+    {
+     "in": "2\n5\n0.02 0.11 | order inka raledu delivery late\n0.53 0.32 | money not returned refund\n0.23 0.41 | charge lasts two hours\n0.83 0.23 | order delivery late\n0.37 0.79 | food taste super\n",
+     "out": "0.79 food taste super\n0.41 charge lasts two hours"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Only column 2 (topic 2) matters; sorted by it, the 2 biggest: 0.91 delivery late rider rude / 0.70 rider did not come. Read these before you name the topic."
+    },
+    {
+     "test": 1,
+     "why": "Only column 4 (topic 4) matters; sorted by it, the 2 biggest: 0.72 food cold and bad taste / 0.66 rider did not come. Read these before you name the topic."
+    },
+    {
+     "test": 2,
+     "why": "Only column 1 (topic 1) matters; sorted by it, the 2 biggest: 0.81 curry cold ga undi / 0.52 delivery boy rude. Read these before you name the topic."
+    }
+   ],
+   "hints": {
+    "idea": "Never name a topic from its words alone: read the messages that belong to it most.",
+    "approach": "split(\" | \") separates the weights from the text; weights.split()[t - 1] is topic t (numbered from 1).",
+    "outline": "rows = [(weight of topic t, text)]; sort by weight, reverse; print the first 2."
+   },
+   "tutorial": {
+    "steps": [
+     "Read t and n.",
+     "For each line split at \" | \" and keep (the weight of topic t, the text).",
+     "Sort the pairs by weight, biggest first.",
+     "Print the first 2 with the weight to 2 decimals."
+    ],
+    "why": "This is W[:, 1].argsort()[::-1][:5] from the video: W = m.transform(X) has one row per message and one column per topic; the top rows of a column are the messages that belong to that topic most. Here 2 instead of 5. Time O(n log n)."
+   },
+   "solution": {
+    "python": "t = int(input())\nn = int(input())\nrows = []\nfor _ in range(n):\n    weights, text = input().split(\" | \")\n    rows.append((float(weights.split()[t - 1]), text))\n\nrows.sort(key=lambda r: r[0], reverse=True)\nfor w, text in rows[:2]:\n    print(f\"{w:.2f} {text}\")\n"
+   },
+   "starter": {
+    "python": "t = int(input())\nn = int(input())\nrows = []\nfor _ in range(n):\n    weights, text = input().split(\" | \")\n    # keep the weight of topic t and the text\n\n# print the 2 messages with the biggest weight in topic t\n"
+   },
+   "mistake": {
+    "text": "Taking column t instead of t - 1.",
+    "why": "Topics are numbered from 1 for people, but Python lists start at 0: topic 1 is weights.split()[0]."
+   }
+  },
+  {
+   "id": "nl-5-1-q7",
+   "display": "5.1.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Topics with scikit-learn's NMF",
+   "prompt": "The first line is k, the number of topics you want. The second line is n. Then n messages.\nMake TF-IDF rows with TfidfVectorizer() (fit_transform), then m = NMF(n_components=k, random_state=0, solver=\"mu\", max_iter=1000).fit(X). For each topic (each row of m.components_) take its 3 heaviest words (argsort()[::-1][:3] on get_feature_names_out()) joined by spaces. Print the k lines sorted in alphabetical order.",
+   "packages": [
+    "scikit-learn"
+   ],
+   "tests": [
+    {
+     "in": "3\n12\nfood cold and bad taste\nfood taste super\nfood taste bad\nfood came cold\ndelivery late rider rude\norder delivery late\nrider order late\ndelivery late again\nmoney cut payment failed\nrefund money cut\npayment refund\nmoney refund kavali\n",
+     "out": "food taste bad\nlate delivery order\nrefund money cut"
+    },
+    {
+     "in": "2\n8\nrice cold and food bad\ncurry cold ga undi\ncharge slow battery drain\nbattery hours very less\ncharge lasts two hours\nbiryani taste bad\nbattery drain fast\nfood too spicy bad taste\n",
+     "out": "bad taste food\nbattery drain charge"
+    },
+    {
+     "in": "3\n12\nmoney cut payment failed\nbattery drain fast\npayment twice cut refund\ncharge slow battery drain\nlate order late delivery\ndelivery late again\nwallet money cut\nbattery charge drain hours\norder late delivery rider\norder delivery late\nrefund money cut\nbattery hours very less\n",
+     "out": "battery drain charge\ncut money refund\nlate delivery order"
+    },
+    {
+     "in": "4\n16\nrice cold and food bad\nbattery drain fast\nbiryani super tasty\npayment twice cut refund\ntaste super food super\nparcel late ayindi\nrider rude order late\ncharge lasts two hours\nrider did not come\nmoney cut payment failed\nfood taste super\nbattery hours very less\nbattery charge drain hours\norder delivery late\nwallet money cut\nrefund inka raledu\n",
+     "out": "battery hours drain\ncut money payment\nlate order rider\nsuper taste food"
+    },
+    {
+     "in": "2\n8\nwallet money cut\nbiryani taste bad\nupi payment failed\nfood came cold\npayment twice cut refund\nrice cold and food bad\nrefund money cut\nfood taste asalu baledu\n",
+     "out": "cut money refund\nfood cold bad"
+    },
+    {
+     "in": "3\n12\nfood taste asalu baledu\ndelivery late rider rude\nbattery drain fast\ncharge lasts two hours\nrider did not come\nrider rude order late\norder inka raledu delivery late\nfood too spicy bad taste\ncharge slow battery drain\nbattery hours very less\nfood taste super\nbiryani taste bad\n",
+     "out": "battery drain charge\nlate rider rude\ntaste food bad"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "NMF with 3 topics, each line the 3 heaviest words of one topic (lines sorted): food taste bad / late delivery order / refund money cut. You name them: food, delivery, money."
+    },
+    {
+     "test": 1,
+     "why": "NMF with 2 topics, each line the 3 heaviest words of one topic (lines sorted): bad taste food / battery drain charge. The words are clues; you read them and give each topic its name."
+    },
+    {
+     "test": 2,
+     "why": "NMF with 3 topics, each line the 3 heaviest words of one topic (lines sorted): battery drain charge / cut money refund / late delivery order. The words are clues; you read them and give each topic its name."
+    }
+   ],
+   "hints": {
+    "idea": "NMF finds k groups of words that keep appearing together in the TF-IDF rows. No labels are given; k is your choice.",
+    "approach": "m.components_ has one row per topic and one column per word; names[c.argsort()[::-1][:3]] gives its 3 heaviest words.",
+    "outline": "v = TfidfVectorizer(); X = v.fit_transform(messages); m = NMF(...).fit(X); names; topics = [...]; print sorted(topics)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read k, n and the messages.",
+     "X = TfidfVectorizer().fit_transform(messages).",
+     "Fit NMF with n_components=k, random_state=0, solver=\"mu\", max_iter=1000.",
+     "For each row of components_ join its 3 heaviest words.",
+     "Print the lines sorted."
+    ],
+    "why": "This is example 1 of the video on a few messages. random_state=0 keeps the start the same every run; solver=\"mu\" is the simple multiplicative update, plain numpy, so it gives the same topics on every machine. The lines are sorted so the answer does not depend on which topic NMF happens to call number 1. Time: small for a few hundred messages."
+   },
+   "solution": {
+    "python": "from sklearn.decomposition import NMF\nfrom sklearn.feature_extraction.text import TfidfVectorizer\n\nk = int(input())\nn = int(input())\nmessages = [input() for _ in range(n)]\n\nv = TfidfVectorizer()\nX = v.fit_transform(messages)\nm = NMF(n_components=k, random_state=0, solver=\"mu\", max_iter=1000).fit(X)\nnames = v.get_feature_names_out()\n\ntopics = [\" \".join(names[c.argsort()[::-1][:3]]) for c in m.components_]\nfor t in sorted(topics):\n    print(t)\n"
+   },
+   "starter": {
+    "python": "from sklearn.decomposition import NMF\nfrom sklearn.feature_extraction.text import TfidfVectorizer\n\nk = int(input())\nn = int(input())\nmessages = [input() for _ in range(n)]\n\n# TF-IDF, then NMF with k topics; print each topic's 3 heaviest words, the lines sorted\n"
+   },
+   "mistake": {
+    "text": "Reading the words from names[c.argsort()[:3]], without [::-1].",
+    "why": "argsort sorts from the smallest weight up, so that gives the 3 words that matter least. Turn it around first."
+   }
+  },
+  {
+   "id": "nl-5-1-q8",
+   "display": "5.1.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Too many topics?",
+   "prompt": "The first line is n, the number of topics. Then n lines, each the top words of one topic (separated by spaces).\nCompare every pair of topics i < j (numbered from 1). If they share 2 or more words, print topics <i> and <j> share and the shared words in the order of topic i, like topics 1 and 3 share delivery late. After all pairs print try fewer topics if any pair was printed, else no overlaps.",
+   "tests": [
+    {
+     "in": "3\nfood taste cold bad super\ndelivery late rider order rude\nmoney payment cut refund failed\n",
+     "out": "no overlaps"
+    },
+    {
+     "in": "4\ndelivery late rider order rude\nfood taste cold bad super\nlate order delivery again parcel\nmoney payment cut refund failed\n",
+     "out": "topics 1 and 3 share delivery late order\ntry fewer topics"
+    },
+    {
+     "in": "4\nbattery drain fast hours charge\ncharge hours battery slow lasts\nscreen cracked glass week display\nbattery drain phone hours very\n",
+     "out": "topics 1 and 2 share battery hours charge\ntopics 1 and 4 share battery drain hours\ntopics 2 and 4 share hours battery\ntry fewer topics"
+    },
+    {
+     "in": "2\nfood money taste refund super\ndelivery late rider order rude\n",
+     "out": "no overlaps"
+    },
+    {
+     "in": "3\nrefund money cut kavali wallet\npayment failed upi money cut\nfood taste super biryani bad\n",
+     "out": "topics 1 and 2 share money cut\ntry fewer topics"
+    },
+    {
+     "in": "4\nrider rude boy delivery come\nfood cold curry rice spicy\nmoney refund returned not cut\nlate order delivery parcel rider\n",
+     "out": "topics 1 and 4 share rider delivery\ntry fewer topics"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "No two topics share 2 or more of their top words: each is its own subject, so this number of topics looks clear."
+    },
+    {
+     "test": 1,
+     "why": "Shared top words mean one subject was cut into pieces: topics 1 and 3 share delivery late order. So: try fewer topics."
+    },
+    {
+     "test": 2,
+     "why": "Shared top words mean one subject was cut into pieces: topics 1 and 2 share battery hours charge; topics 1 and 4 share battery drain hours; topics 2 and 4 share hours battery. So: try fewer topics."
+    }
+   ],
+   "hints": {
+    "idea": "With too many topics one subject is split into pieces: two topics end up with the same top words.",
+    "approach": "Two loops, j from i + 1, visit every pair once; a list comprehension finds the shared words.",
+    "outline": "topics = [line.split()]; for i, for j > i: shared = [...]; if 2 or more: print; at the end print the advice."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the n topics as word lists.",
+     "For every pair i < j list the words of topic i that are also in topic j.",
+     "Print the pair when 2 or more words are shared.",
+     "Print try fewer topics if anything was printed, else no overlaps."
+    ],
+    "why": "There is no formula for the number of topics (example 3 of the video): too few and subjects mix, too many and one subject splits. Comparing the top words is a quick sign of the second; reading messages decides. Time O(topics squared x words squared)."
+   },
+   "solution": {
+    "python": "n = int(input())\ntopics = [input().split() for _ in range(n)]\n\nfound = False\nfor i in range(n):\n    for j in range(i + 1, n):\n        shared = [w for w in topics[i] if w in topics[j]]\n        if len(shared) >= 2:\n            print(f\"topics {i + 1} and {j + 1} share\", \" \".join(shared))\n            found = True\nprint(\"try fewer topics\" if found else \"no overlaps\")\n"
+   },
+   "starter": {
+    "python": "n = int(input())\ntopics = [input().split() for _ in range(n)]\n\n# compare every pair of topics; 2 or more shared words means one topic was split\nprint(\"no overlaps\")\n"
+   },
+   "mistake": {
+    "text": "Taking many shared words as proof of a good model.",
+    "why": "Two topics with the same words are one subject counted twice; ask for fewer topics and read the messages."
+   }
+  },
+  {
+   "id": "nl-5-1-q9",
+   "display": "5.1.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Topics of the complaints file",
+   "prompt": "messages.csv has the columns msg_id, lang, text and team. The input is k, the number of topics.\nX = TfidfVectorizer(token_pattern=r\"\\S+\").fit_transform(the texts); W = NMF(n_components=k, random_state=0, solver=\"mu\", max_iter=1000).fit_transform(X). A message belongs to the topic where its row of W is biggest (W[i].argmax()); a message whose biggest weight is under 0.05 has no topic.\nA topic's words: its 3 heaviest words, weights rounded to 6 decimals, equal weights in alphabetical order. For each topic make the line <its 3 words> | <m> messages | mostly <team> (<c> of <m>), with 1 message for a topic of one message: the team most of its messages have (equal counts: alphabetical), or <words> | 0 messages. Print the k lines sorted alphabetically, then no topic: <how many messages have no topic>.",
+   "packages": [
+    "scikit-learn"
+   ],
+   "files": {
+    "messages.csv": "msg_id,lang,text,team\n1,en,payment failed refund,refund\n2,en,food taste super,quality\n3,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery\n4,tenglish,order inka raledu delivery late,delivery\n5,en,money cut payment failed,refund\n6,en,rice cold and food bad,quality\n7,tenglish,parcel late ayindi,delivery\n8,en,food too spicy bad taste,quality\n9,te,డబ్బులు కట్ అయ్యాయి,refund\n10,en,order late delivery rider,delivery\n11,tenglish,refund inka raledu,refund\n12,te,చీర రంగు బాలేదు,quality\n"
+   },
+   "tests": [
+    {
+     "in": "3\n",
+     "out": "failed payment refund | 2 messages | mostly refund (2 of 2)\nfood taste bad | 3 messages | mostly quality (3 of 3)\nlate delivery order | 4 messages | mostly delivery (3 of 4)\nno topic: 3",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team\n1,en,payment failed refund,refund\n2,en,food taste super,quality\n3,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery\n4,tenglish,order inka raledu delivery late,delivery\n5,en,money cut payment failed,refund\n6,en,rice cold and food bad,quality\n7,tenglish,parcel late ayindi,delivery\n8,en,food too spicy bad taste,quality\n9,te,డబ్బులు కట్ అయ్యాయి,refund\n10,en,order late delivery rider,delivery\n11,tenglish,refund inka raledu,refund\n12,te,చీర రంగు బాలేదు,quality\n"
+     }
+    },
+    {
+     "in": "3\n",
+     "out": "delivery late order | 4 messages | mostly delivery (3 of 4)\nmoney refund not | 4 messages | mostly refund (3 of 4)\nsuper food taste | 4 messages | mostly quality (4 of 4)\nno topic: 3",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team\n1,en,rider did not come,delivery\n2,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery\n3,te,ఫోన్ బ్యాటరీ బాలేదు,quality\n4,tenglish,refund inka raledu,refund\n5,en,order delivery late,delivery\n6,en,taste super food super,quality\n7,en,money not returned refund,refund\n8,te,డబ్బులు కట్ అయ్యాయి,refund\n9,en,food taste super,quality\n10,tenglish,money cut refund kavali,refund\n11,tenglish,food taste asalu baledu,quality\n12,tenglish,order inka raledu delivery late,delivery\n13,en,delivery boy rude,delivery\n14,en,food came cold,quality\n15,en,payment failed money,refund\n"
+     }
+    },
+    {
+     "in": "2\n",
+     "out": "late delivery order | 4 messages | mostly delivery (4 of 4)\nsuper food taste | 4 messages | mostly quality (4 of 4)\nno topic: 7",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team\n1,en,money cut payment failed,refund\n2,te,డబ్బు వెనక్కి ఇవ్వండి,refund\n3,en,biryani super tasty,quality\n4,tenglish,money cut refund kavali,refund\n5,en,order delivery late,delivery\n6,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery\n7,te,ఫోన్ బ్యాటరీ బాలేదు,quality\n8,en,late order late delivery,delivery\n9,en,food cold and bad taste,quality\n10,en,taste super food super,quality\n11,en,food taste super,quality\n12,en,delivery late rider rude,delivery\n13,tenglish,refund inka raledu,refund\n14,en,rider did not come,delivery\n15,en,payment twice cut refund,refund\n"
+     }
+    },
+    {
+     "in": "3\n",
+     "out": "food taste cold | 5 messages | mostly quality (5 of 5)\nlate delivery order | 5 messages | mostly delivery (5 of 5)\nrefund money failed | 5 messages | mostly refund (5 of 5)\nno topic: 3",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team\n1,en,money not returned refund,refund\n2,tenglish,parcel late ayindi,delivery\n3,en,food taste super,quality\n4,te,డబ్బు వెనక్కి ఇవ్వండి,refund\n5,en,rice cold and food bad,quality\n6,en,order delivery late,delivery\n7,en,payment failed refund,refund\n8,en,money cut payment failed,refund\n9,en,rider did not come,delivery\n10,en,delivery late rider rude,delivery\n11,te,ఫోన్ బ్యాటరీ బాలేదు,quality\n12,en,biryani super tasty,quality\n13,te,డెలివరీ చాలా ఆలస్యం,delivery\n14,tenglish,refund inka raledu,refund\n15,en,food came cold,quality\n16,en,food too spicy bad taste,quality\n17,en,order late delivery rider,delivery\n18,tenglish,money cut refund kavali,refund\n"
+     }
+    },
+    {
+     "in": "4\n",
+     "out": "cold curry ga | 1 message | mostly quality (1 of 1)\ndelivery late order | 4 messages | mostly delivery (4 of 4)\nfood taste bad | 3 messages | mostly quality (3 of 3)\nrefund payment cut | 4 messages | mostly refund (4 of 4)\nno topic: 3",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team\n1,te,డెలివరీ చాలా ఆలస్యం,delivery\n2,tenglish,order inka raledu delivery late,delivery\n3,en,order delivery late,delivery\n4,en,food too spicy bad taste,quality\n5,te,చీర రంగు బాలేదు,quality\n6,en,payment twice cut refund,refund\n7,te,డబ్బు వెనక్కి ఇవ్వండి,refund\n8,en,delivery late rider rude,delivery\n9,en,rice cold and food bad,quality\n10,en,food taste super,quality\n11,en,money not returned refund,refund\n12,en,payment failed refund,refund\n13,en,wallet money cut,refund\n14,tenglish,curry cold ga undi,quality\n15,en,delivery boy rude,delivery\n"
+     }
+    },
+    {
+     "in": "3\n",
+     "out": "failed payment refund | 3 messages | mostly refund (3 of 3)\nfood cold taste | 3 messages | mostly quality (3 of 3)\nlate order rider | 3 messages | mostly delivery (3 of 3)\nno topic: 3",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team\n1,en,money cut payment failed,refund\n2,en,food cold and bad taste,quality\n3,en,food came cold,quality\n4,en,late order late delivery,delivery\n5,te,డబ్బు వెనక్కి ఇవ్వండి,refund\n6,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery\n7,en,order late delivery rider,delivery\n8,te,ఫోన్ బ్యాటరీ బాలేదు,quality\n9,en,payment failed refund,refund\n10,en,rider rude order late,delivery\n11,tenglish,food taste asalu baledu,quality\n12,en,upi payment failed,refund\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "k = 3. Each line: a topic's 3 heaviest words, its messages and the team most of them have: failed payment refund | 2 messages | mostly refund (2 of 2) / food taste bad | 3 messages | mostly quality (3 of 3) / late delivery order | 4 messages | mostly delivery (3 of 4). no topic: 3."
+    },
+    {
+     "test": 1,
+     "why": "k = 3. Each line: a topic's 3 heaviest words, its messages and the team most of them have: delivery late order | 4 messages | mostly delivery (3 of 4) / money refund not | 4 messages | mostly refund (3 of 4) / super food taste | 4 messages | mostly quality (4 of 4). no topic: 3."
+    },
+    {
+     "test": 2,
+     "why": "k = 2. Each line: a topic's 3 heaviest words, its messages and the team most of them have: late delivery order | 4 messages | mostly delivery (4 of 4) / super food taste | 4 messages | mostly quality (4 of 4). no topic: 7."
+    }
+   ],
+   "hints": {
+    "idea": "Topics come without names. Comparing them with labels a person gave (the team) shows whether a topic means something.",
+    "approach": "fit_transform gives W, one row per message and one column per topic. zip(rows, W) walks messages and their mixes together.",
+    "outline": "TF-IDF; W = NMF(...).fit_transform(X); for each topic t: its words; the teams of messages whose argmax is t; Counter; build the line; print sorted; count all-zero rows."
+   },
+   "tutorial": {
+    "steps": [
+     "Read k and messages.csv.",
+     "TF-IDF with token_pattern=r\"\\S+\" (Telugu words stay whole, 2.2), then W = NMF(...).fit_transform(X).",
+     "For each topic: join its 3 heaviest words and collect the team of every message whose biggest weight is in this topic.",
+     "Count the teams with Counter, pick the biggest (ties alphabetical) and build the line.",
+     "Print the lines sorted and the number of all-zero rows."
+    ],
+    "why": "Topic modelling is a first look at text nobody labelled. Here we happen to have labels, so we can check: a topic that is mostly one team is clear. With 2 topics for 3 teams, two teams share one topic (too few); with 4, one team is split. Time: small for a few hundred messages."
+   },
+   "solution": {
+    "python": "import csv\nfrom collections import Counter\nfrom sklearn.decomposition import NMF\nfrom sklearn.feature_extraction.text import TfidfVectorizer\n\nk = int(input())\nrows = list(csv.DictReader(open(\"messages.csv\", encoding=\"utf-8\")))\n\nv = TfidfVectorizer(token_pattern=r\"\\S+\")\nX = v.fit_transform([r[\"text\"] for r in rows])\nm = NMF(n_components=k, random_state=0, solver=\"mu\", max_iter=1000)\nW = m.fit_transform(X)\nnames = v.get_feature_names_out()\n\ndef top(c, n):\n    order = sorted(range(len(names)), key=lambda i: (-round(c[i], 6), names[i]))\n    return \" \".join(names[i] for i in order[:n])\n\nlines = []\nfor t, c in enumerate(m.components_):\n    words = top(c, 3)\n    mine = [r[\"team\"] for r, w in zip(rows, W) if w.max() >= 0.05 and w.argmax() == t]\n    if mine:\n        team, most = sorted(Counter(mine).items(), key=lambda p: (-p[1], p[0]))[0]\n        size = f\"{len(mine)} message\" + (\"\" if len(mine) == 1 else \"s\")\n        lines.append(f\"{words} | {size} | mostly {team} ({most} of {len(mine)})\")\n    else:\n        lines.append(f\"{words} | 0 messages\")\nfor line in sorted(lines):\n    print(line)\nprint(\"no topic:\", sum(1 for w in W if w.max() < 0.05))\n"
+   },
+   "starter": {
+    "python": "import csv\nfrom collections import Counter\nfrom sklearn.decomposition import NMF\nfrom sklearn.feature_extraction.text import TfidfVectorizer\n\nk = int(input())\nrows = list(csv.DictReader(open(\"messages.csv\", encoding=\"utf-8\")))\n\n# 1. TF-IDF (token_pattern=r\"\\S+\") and NMF with k topics; W = fit_transform\n# 2. each message goes to its biggest topic; count the messages and their teams\nprint(\"no topic: 0\")\n"
+   },
+   "mistake": {
+    "text": "Calling the topics by the team names before looking at them.",
+    "why": "NMF does not know the teams; the names come from you, after reading its words and messages. Here the team column is only a check."
+   }
+  },
+  {
+   "id": "nl-5-1-q10",
+   "display": "5.1.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Topics by hand from word pairs",
+   "prompt": "The first line has stop words. The second line is t, the smallest pair count that links two words. The third line is n. Then n messages.\nCount the pairs of different words per message as in 5.1.5 (stop words left out). Link two words when their pair count is at least t. Words linked to each other, directly or through other words, form one group (a topic).\nPrint each group's words in alphabetical order, one group per line, the groups in alphabetical order of their first word; words with no link are left out. Last print groups <how many>.",
+   "tests": [
+    {
+     "in": "is the and my to ga too very\n2\n15\nfood cold and bad taste\nfood taste super\nbiryani taste bad\nfood came cold\ntaste super food super\ndelivery late rider rude\norder delivery late\nrider rude order late\ndelivery late again\norder late delivery rider\nmoney cut payment failed\nrefund money cut\npayment failed refund\nmoney cut refund kavali\npayment failed money\n",
+     "out": "bad cold food super taste\ncut failed money payment refund\ndelivery late order rider rude\ngroups 3"
+    },
+    {
+     "in": "is the and my to ga too very\n2\n10\nfood came cold\ntaste super food super\nbattery drain fast\ncharge lasts two hours\nfood cold and bad taste\nbattery hours very less\nbattery charge drain hours\nphone battery drain\nrice cold and food bad\ncurry cold ga undi\n",
+     "out": "bad cold food taste\nbattery charge drain hours\ngroups 2"
+    },
+    {
+     "in": "is the and my to ga too very\n2\n12\nrider did not come\nmoney not returned refund\ndelivery boy rude\npayment failed money\nparcel late ayindi\nrefund inka raledu\nlate order late delivery\nrider rude order late\npayment twice cut refund\nrefund money cut\ndelivery late again\npayment failed refund\n",
+     "out": "cut failed money payment refund\ndelivery late order\ngroups 2"
+    },
+    {
+     "in": "is the and my to ga too very\n2\n16\nrider did not come\norder inka raledu delivery late\nbiryani super tasty\ncharge lasts two hours\ncharge slow battery drain\nphone battery drain\nbiryani taste bad\nfood came cold\nwallet money cut\nrefund money cut\nbattery drain fast\npayment failed refund\nrefund inka raledu\ndelivery boy rude\ndelivery late again\nfood too spicy bad taste\n",
+     "out": "bad taste\nbattery drain\ncut money\ndelivery late\ninka raledu\ngroups 5"
+    },
+    {
+     "in": "is the and my to ga too very\n3\n15\npayment failed refund\nrice cold and food bad\npayment twice cut refund\nmoney not returned refund\nphone battery drain\nbattery charge drain hours\ncharge slow battery drain\ncurry cold ga undi\nbattery hours very less\nbiryani super tasty\nbiryani taste bad\nmoney cut refund kavali\nfood cold and bad taste\ncharge lasts two hours\nupi payment failed\n",
+     "out": "battery drain\ngroups 1"
+    },
+    {
+     "in": "is the and my to ga too very\n3\n14\ndelivery boy rude\nrice cold and food bad\norder delivery late\nbiryani super tasty\nrider did not come\nrider rude order late\nlate order late delivery\nfood came cold\nparcel late ayindi\ndelivery late rider rude\nfood taste super\nbiryani taste bad\nfood taste asalu baledu\ncurry cold ga undi\n",
+     "out": "delivery late order\ngroups 1"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Pairs seen in 2 or more messages are links; words joined through links form a group: bad cold food super taste / cut failed money payment refund / delivery late order rider rude. groups 3."
+    },
+    {
+     "test": 1,
+     "why": "Pairs seen in 2 or more messages are links; words joined through links form a group: bad cold food taste / battery charge drain hours. groups 2."
+    },
+    {
+     "test": 2,
+     "why": "Pairs seen in 2 or more messages are links; words joined through links form a group: cut failed money payment refund / delivery late order. groups 2."
+    }
+   ],
+   "hints": {
+    "idea": "A topic is a group of words that keep appearing together. Strong pairs are links; words that hang together through links are one topic.",
+    "approach": "A dict word: set of linked words. From each word not seen yet, walk its links with a to-do list to collect its whole group.",
+    "outline": "pairs Counter; links for pairs with count >= t; for w in sorted(links): if not seen: walk to collect the group; add to groups; print the groups and their number."
+   },
+   "tutorial": {
+    "steps": [
+     "Count the word pairs as in 5.1.5.",
+     "Keep the pairs with count >= t as links in both directions.",
+     "Go through the linked words in sorted order; from each new word collect every word reachable through links.",
+     "Mark them seen and keep the group sorted.",
+     "Print the groups and groups <k>."
+    ],
+    "why": "This is the idea behind topic models, in plain Python: no labels, only words that meet often. Unlike NMF you do not choose k here; the threshold t decides, and a low t glues topics together through one shared word. NMF weighs every word instead of a yes or no link. Time O(pairs + words)."
+   },
+   "solution": {
+    "python": "from collections import Counter\nfrom itertools import combinations\n\nstop = set(input().split())\nt = int(input())\nn = int(input())\n\npairs = Counter()\nfor _ in range(n):\n    words = sorted(set(input().split()) - stop)\n    pairs.update(combinations(words, 2))\n\nlinks = {}\nfor (a, b), k in pairs.items():\n    if k >= t:\n        links.setdefault(a, set()).add(b)\n        links.setdefault(b, set()).add(a)\n\nseen = set()\ngroups = []\nfor w in sorted(links):\n    if w in seen:\n        continue\n    group, todo = set(), [w]\n    while todo:\n        x = todo.pop()\n        if x not in group:\n            group.add(x)\n            todo.extend(links[x])\n    seen |= group\n    groups.append(sorted(group))\n\nfor g in groups:\n    print(\" \".join(g))\nprint(\"groups\", len(groups))\n"
+   },
+   "starter": {
+    "python": "from collections import Counter\nfrom itertools import combinations\n\nstop = set(input().split())\nt = int(input())\nn = int(input())\n\n# 1. count the pairs as in 5.1.5\n# 2. link two words when their pair count is at least t\n# 3. words linked directly or through others form one group\nprint(\"groups 0\")\n"
+   },
+   "mistake": {
+    "text": "Putting only the directly linked words in a group.",
+    "why": "food links to taste and taste links to super: all three are one topic even though food and super may never meet. Follow the links all the way."
+   }
+  },
+  {
+   "id": "nl-5-1-q11",
+   "display": "Assignment 5.1",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "A first look at the reviews",
+   "prompt": "reviews.csv has the columns review_id, lang, text and label. The input is k, the number of topics.\nv = TfidfVectorizer(stop_words=[\"a\", \"and\", \"by\", \"in\", \"the\", \"very\", \"two\", \"one\"]); X = v.fit_transform(the texts); W = NMF(n_components=k, random_state=0, solver=\"mu\", max_iter=1000).fit_transform(X). A review belongs to the topic with its biggest weight (none if that weight is under 0.05). A topic's words: its 3 heaviest, weights rounded to 6 decimals, equal weights in alphabetical order.\nPrint the topics, biggest first (equal sizes: by their words), each as <3 heaviest words> | <m> reviews | <share of all reviews, 1 decimal> percent, and under it the 2 reviews of that topic with the biggest weight in it (rounded to 6 decimals; equal weights in file order), as read <review_id>: <text> (fewer if the topic has fewer).",
+   "packages": [
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "reviews.csv": "review_id,lang,text,label\n1,en,battery drain fast,negative\n2,en,delivery boy late again,negative\n3,en,battery charge lasts two hours,negative\n4,en,parcel delivery late,negative\n5,en,screen display very bright,positive\n6,en,delivery fast and good,positive\n7,en,screen glass cracked,negative\n8,en,screen cracked in one week,negative\n9,en,display cracked screen,negative\n10,en,battery charge slow,negative\n11,en,delivery late by two days,negative\n12,en,charger heats battery drain,negative\n"
+   },
+   "tests": [
+    {
+     "in": "3\n",
+     "out": "battery drain charge | 4 reviews | 33.3 percent\nread 1: battery drain fast\nread 12: charger heats battery drain\ndelivery late days | 4 reviews | 33.3 percent\nread 4: parcel delivery late\nread 11: delivery late by two days\nscreen cracked display | 4 reviews | 33.3 percent\nread 9: display cracked screen\nread 7: screen glass cracked",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,battery drain fast,negative\n2,en,delivery boy late again,negative\n3,en,battery charge lasts two hours,negative\n4,en,parcel delivery late,negative\n5,en,screen display very bright,positive\n6,en,delivery fast and good,positive\n7,en,screen glass cracked,negative\n8,en,screen cracked in one week,negative\n9,en,display cracked screen,negative\n10,en,battery charge slow,negative\n11,en,delivery late by two days,negative\n12,en,charger heats battery drain,negative\n"
+     }
+    },
+    {
+     "in": "2\n",
+     "out": "battery drain fast | 4 reviews | 50.0 percent\nread 4: battery drain fast\nread 6: phone battery drain very fast\ncloth colour soft | 4 reviews | 50.0 percent\nread 1: colour bagundi cloth soft\nread 5: soft cloth lovely colour",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,tenglish,colour bagundi cloth soft,positive\n2,en,charger heats battery drain,negative\n3,en,cloth colour faded,negative\n4,en,battery drain fast,negative\n5,en,soft cloth lovely colour,positive\n6,en,phone battery drain very fast,negative\n7,en,battery charge slow,negative\n8,en,cloth quality bad,negative\n"
+     }
+    },
+    {
+     "in": "3\n",
+     "out": "cloth colour soft | 4 reviews | 33.3 percent\nread 7: soft cloth lovely colour\nread 10: colour bagundi cloth soft\ncracked screen display | 4 reviews | 33.3 percent\nread 12: display cracked screen\nread 6: screen cracked in one week\ndelivery late boy | 4 reviews | 33.3 percent\nread 2: late delivery rude boy\nread 3: delivery boy late again",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,cloth colour faded,negative\n2,en,late delivery rude boy,negative\n3,en,delivery boy late again,negative\n4,en,delivery late by two days,negative\n5,en,display colours bright super,positive\n6,en,screen cracked in one week,negative\n7,en,soft cloth lovely colour,positive\n8,en,delivery fast and good,positive\n9,en,cloth quality bad,negative\n10,tenglish,colour bagundi cloth soft,positive\n11,en,screen glass cracked,negative\n12,en,display cracked screen,negative\n"
+     }
+    },
+    {
+     "in": "4\n",
+     "out": "battery drain fast | 3 reviews | 25.0 percent\nread 2: battery drain fast\nread 10: charger heats battery drain\ncloth colour soft | 3 reviews | 25.0 percent\nread 4: colour bagundi cloth soft\nread 8: soft cloth lovely colour\ncracked screen display | 3 reviews | 25.0 percent\nread 11: display cracked screen\nread 6: screen glass cracked\ndelivery late days | 3 reviews | 25.0 percent\nread 1: parcel delivery late\nread 3: delivery late by two days",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,parcel delivery late,negative\n2,en,battery drain fast,negative\n3,en,delivery late by two days,negative\n4,tenglish,colour bagundi cloth soft,positive\n5,en,delivery boy late again,negative\n6,en,screen glass cracked,negative\n7,en,battery charge lasts two hours,negative\n8,en,soft cloth lovely colour,positive\n9,en,cloth colour faded,negative\n10,en,charger heats battery drain,negative\n11,en,display cracked screen,negative\n12,en,display colours bright super,positive\n"
+     }
+    },
+    {
+     "in": "3\n",
+     "out": "battery drain fast | 5 reviews | 33.3 percent\nread 7: battery drain fast\nread 12: phone battery drain very fast\ncloth soft colour | 5 reviews | 33.3 percent\nread 4: colour bagundi cloth soft\nread 10: soft cloth lovely colour\ndelivery late boy | 5 reviews | 33.3 percent\nread 13: delivery boy late again\nread 15: late delivery rude boy",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,parcel delivery late,negative\n2,en,battery charge slow,negative\n3,en,battery charge lasts two hours,negative\n4,tenglish,colour bagundi cloth soft,positive\n5,en,charger heats battery drain,negative\n6,en,quality cloth soft,positive\n7,en,battery drain fast,negative\n8,en,delivery fast and good,positive\n9,en,cloth colour faded,negative\n10,en,soft cloth lovely colour,positive\n11,en,cloth quality bad,negative\n12,en,phone battery drain very fast,negative\n13,en,delivery boy late again,negative\n14,en,delivery late by two days,negative\n15,en,late delivery rude boy,negative\n"
+     }
+    },
+    {
+     "in": "2\n",
+     "out": "cloth soft colour | 5 reviews | 50.0 percent\nread 6: colour bagundi cloth soft\nread 8: soft cloth lovely colour\nscreen cracked display | 5 reviews | 50.0 percent\nread 5: display cracked screen\nread 9: screen display very bright",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,screen glass cracked,negative\n2,en,quality cloth soft,positive\n3,en,screen cracked in one week,negative\n4,en,display colours bright super,positive\n5,en,display cracked screen,negative\n6,tenglish,colour bagundi cloth soft,positive\n7,en,cloth colour faded,negative\n8,en,soft cloth lovely colour,positive\n9,en,screen display very bright,positive\n10,en,cloth quality bad,negative\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "k = 3. Biggest topic first, each with its 3 heaviest words, size and share: battery drain charge | 4 reviews | 33.3 percent / delivery late days | 4 reviews | 33.3 percent / screen cracked display | 4 reviews | 33.3 percent. Under each, the 2 reviews to read before you name it."
+    },
+    {
+     "test": 1,
+     "why": "k = 2. Biggest topic first, each with its 3 heaviest words, size and share: battery drain fast | 4 reviews | 50.0 percent / cloth colour soft | 4 reviews | 50.0 percent. Under each, the 2 reviews to read before you name it."
+    },
+    {
+     "test": 2,
+     "why": "k = 3. Biggest topic first, each with its 3 heaviest words, size and share: cloth colour soft | 4 reviews | 33.3 percent / cracked screen display | 4 reviews | 33.3 percent / delivery late boy | 4 reviews | 33.3 percent. Under each, the 2 reviews to read before you name it."
+    }
+   ],
+   "hints": {
+    "idea": "The whole first look: topics, how big each one is, and the real reviews to read before a person names them.",
+    "approach": "Keep each topic as (-size, words, number, members) so sorted() puts the biggest first and breaks ties by the words; W[i, t] is review i's weight in topic t.",
+    "outline": "TF-IDF with the stop words; W = NMF(...).fit_transform(X); for each topic: members, 3 words; sort; print the line and the 2 members with the biggest W[i, t]."
+   },
+   "tutorial": {
+    "steps": [
+     "Read k and reviews.csv.",
+     "TF-IDF with the given stop words; W = NMF(...).fit_transform(X).",
+     "For each topic: its members (argmax of their row is this topic) and its 3 heaviest words.",
+     "Sort the topics by size (biggest first), then by words.",
+     "Print each topic line with its share, then read lines for its 2 most typical reviews."
+    ],
+    "why": "This is what you hand to a person: which subjects the reviews are about, how big each is, and the reviews to read. The person names them (battery life, screen, delivery); the computer only groups words. Asking for k = 2 on 3 subjects mixes two of them, as in example 3 of the video. Time: small for a few thousand reviews."
+   },
+   "solution": {
+    "python": "import csv\nfrom sklearn.decomposition import NMF\nfrom sklearn.feature_extraction.text import TfidfVectorizer\n\nk = int(input())\nrows = list(csv.DictReader(open(\"reviews.csv\", encoding=\"utf-8\")))\ntexts = [r[\"text\"] for r in rows]\n\nv = TfidfVectorizer(stop_words=[\"a\", \"and\", \"by\", \"in\", \"the\", \"very\", \"two\", \"one\"])\nX = v.fit_transform(texts)\nm = NMF(n_components=k, random_state=0, solver=\"mu\", max_iter=1000)\nW = m.fit_transform(X)\nnames = v.get_feature_names_out()\n\ndef top(c, n):\n    order = sorted(range(len(names)), key=lambda i: (-round(c[i], 6), names[i]))\n    return \" \".join(names[i] for i in order[:n])\n\ntopics = []\nfor t, c in enumerate(m.components_):\n    members = [i for i in range(len(rows)) if W[i].argmax() == t and W[i].max() >= 0.05]\n    words = top(c, 3)\n    topics.append((-len(members), words, t, members))\n\nfor minus, words, t, members in sorted(topics):\n    share = 100 * len(members) / len(rows)\n    print(f\"{words} | {len(members)} reviews | {share:.1f} percent\")\n    for i in sorted(members, key=lambda i: -round(W[i, t], 6))[:2]:\n        print(f\"read {rows[i]['review_id']}: {rows[i]['text']}\")\n"
+   },
+   "starter": {
+    "python": "import csv\nfrom sklearn.decomposition import NMF\nfrom sklearn.feature_extraction.text import TfidfVectorizer\n\nk = int(input())\nrows = list(csv.DictReader(open(\"reviews.csv\", encoding=\"utf-8\")))\n\n# TF-IDF, NMF with k topics; for each topic (biggest first): 3 words, size, share, and its 2 most typical reviews\n"
+   },
+   "mistake": {
+    "text": "Printing the topics in NMF's own order and calling topic 1 the biggest.",
+    "why": "NMF's topic numbers mean nothing. Count the members and sort, so the first line really is the biggest subject."
+   }
+  }
+ ]
+}

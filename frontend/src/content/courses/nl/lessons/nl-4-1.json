@@ -1,0 +1,517 @@
+{
+ "id": "nl-4-1",
+ "course": "nl",
+ "chapter": 4,
+ "n": 1,
+ "title": "Parts of speech",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student names the job of each word (NOUN, VERB, ADJ, ADV, PROPN), tags with a small dictionary and neighbour rules, counts adjectives with Counter, and tags before lowercasing.",
+ "words": [
+  {
+   "te": "భాషా భాగం",
+   "en": "part of speech (POS)",
+   "meaning": "The job a word does in this sentence: a thing, an action, a describing word and so on."
+  },
+  {
+   "te": "నామవాచకం",
+   "en": "noun (NOUN)",
+   "meaning": "A word for a thing or a person: ticket, auto, battery."
+  },
+  {
+   "te": "క్రియ",
+   "en": "verb (VERB)",
+   "meaning": "A word for an action: book (a ticket), read, booked."
+  },
+  {
+   "te": "విశేషణం",
+   "en": "adjective (ADJ)",
+   "meaning": "A word that describes a thing: blue, good, slow."
+  },
+  {
+   "te": "క్రియా విశేషణం",
+   "en": "adverb (ADV)",
+   "meaning": "A word that describes an action: quickly, late."
+  },
+  {
+   "te": "సంజ్ఞా నామవాచకం",
+   "en": "proper noun (PROPN)",
+   "meaning": "The name of one person or place: Ravi, Guntur."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "One word, two jobs",
+   "text": "ఒకే పదం, రెండు పాత్రలు: book అంటే పుస్తకం, కానీ \"ticket book చేయి\" అంటే అది ఒక పని. భాషా భాగం (part of speech) అంటే ఈ వాక్యంలో ఆ పదం చేసే పని: నామవాచకం (NOUN) ఒక వస్తువు లేదా మనిషి, క్రియ (VERB) ఒక పని, విశేషణం (ADJ) వస్తువు ఎలా ఉందో చెప్పేది. Cricket team లో అందరూ ఆటగాళ్ళే, కానీ ఒకడు bat, ఒకడు bowling, ఒకడు keeping; వాక్యంలో పదాలకీ అలాగే పాత్రలు. కోడ్ లో ఒక చిన్న dictionary ప్రతి పదానికి ఒకే tag ఇస్తుంది: tags[w.lower()] చూసి word/TAG print చేస్తుంది. ఫలితం చూడండి: రెండు వాక్యాల్లోనూ book NOUN అంది. మొదటి వాక్యంలో అది తప్పు, అక్కడ book ఒక పని. అంటే పదం ఒక్కటే చూస్తే సరిపోదు.",
+   "program": true,
+   "prompt": [
+    "tags = {\"i\": \"PRON\", \"will\": \"AUX\", \"book\": \"NOUN\", \"a\": \"DET\",",
+    "        \"ticket\": \"NOUN\", \"read\": \"VERB\"}      # one tag per word",
+    "",
+    "for s in [\"I will book a ticket\", \"I read a book\"]:",
+    "    print(\" \".join(f\"{w}/{tags[w.lower()]}\" for w in s.split()))"
+   ],
+   "newLine": 3,
+   "answer": [
+    "I/PRON will/AUX book/NOUN a/DET ticket/NOUN",
+    "I/PRON read/VERB a/DET book/NOUN"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "tags = {\"i\": \"PRON\", \"will\": \"AUX\", \"book\": \"NOUN\", \"a\": \"DET\",",
+        "        \"ticket\": \"NOUN\", \"read\": \"VERB\"}      # one tag per word",
+        "",
+        "for s in [\"I will book a ticket\", \"I read a book\"]:",
+        "    print(\" \".join(f\"{w}/{tags[w.lower()]}\" for w in s.split()))"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "I/PRON will/AUX book/NOUN a/DET ticket/NOUN",
+        "I/PRON read/VERB a/DET book/NOUN"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Example 1: the neighbours decide",
+   "text": "ఎందుకు కావాలి? వెయ్యి reviews లో జనం ఏ వస్తువుల గురించి మాట్లాడుతున్నారో nouns చెప్తాయి, ఎలా ఉందంటున్నారో adjectives చెప్తాయి. ఎక్కడ? Keyboard లో grammar తప్పులు పట్టడంలో, shopping site review సారాంశాల్లో, 1.3 లోని సరైన lemma లో. spaCy లో nlp(...) ప్రతి పదానికి w.pos_ ఇస్తుంది; ఆ code comments లో ఉంది: ఇది browser లో నడవదు, Google Colab లో try చేయండి. వీడియోలో నిజంగా నడిపినప్పుడు \"I will BOOK a ticket\" లో VERB, \"I read a BOOK\" లో NOUN అని సరిగ్గా చెప్పింది. కింద అదే ఆలోచన చేత్తో: job() ముందు పదం (before) చూస్తుంది; will లేదా to అయితే VERB, a, an, the అయితే NOUN, లేకపోతే ?. index(\"book\") తో పదం ఎక్కడుందో కనుక్కుంటాం.",
+   "program": true,
+   "prompt": [
+    "# spaCy, to read (try it in Google Colab):",
+    "# import spacy",
+    "# nlp = spacy.load(\"en_core_web_sm\")",
+    "# for w in nlp(\"I will book a ticket\"):",
+    "#     print(w.text, w.pos_)",
+    "",
+    "def job(words, i):",
+    "    before = words[i - 1].lower() if i > 0 else \"\"",
+    "    if before in (\"will\", \"to\"):",
+    "        return \"VERB\"        # an action comes after will or to",
+    "    if before in (\"a\", \"an\", \"the\"):",
+    "        return \"NOUN\"        # a thing comes after a, an, the",
+    "    return \"?\"",
+    "",
+    "for s in [\"I will book a ticket\", \"I read a book\"]:",
+    "    words = s.split()",
+    "    i = [w.lower() for w in words].index(\"book\")",
+    "    print(s, \"gives book\", job(words, i))"
+   ],
+   "newLine": 6,
+   "answer": [
+    "I will book a ticket gives book VERB",
+    "I read a book gives book NOUN"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# spaCy, to read (try it in Google Colab):",
+        "# import spacy",
+        "# nlp = spacy.load(\"en_core_web_sm\")",
+        "# for w in nlp(\"I will book a ticket\"):",
+        "#     print(w.text, w.pos_)",
+        "",
+        "def job(words, i):",
+        "    before = words[i - 1].lower() if i > 0 else \"\"",
+        "    if before in (\"will\", \"to\"):",
+        "        return \"VERB\"        # an action comes after will or to",
+        "    if before in (\"a\", \"an\", \"the\"):",
+        "        return \"NOUN\"        # a thing comes after a, an, the",
+        "    return \"?\"",
+        "",
+        "for s in [\"I will book a ticket\", \"I read a book\"]:",
+        "    words = s.split()",
+        "    i = [w.lower() for w in words].index(\"book\")",
+        "    print(s, \"gives book\", job(words, i))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "I will book a ticket gives book VERB",
+        "I read a book gives book NOUN"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Example 2: Ravi quickly booked a blue auto",
+   "text": "రెండో example: \"రవి త్వరగా నీలం auto book చేశాడు\". వీడియోలో నిజంగా నడిపినప్పుడు spaCy: quickly ADV (క్రియా విశేషణం, ఎలా చేశాడు), booked VERB (పని), blue ADJ (రంగు), auto NOUN (వస్తువు). కానీ Ravi ని మామూలు NOUN అంది; పేరు కాబట్టి సంజ్ఞా నామవాచకం (PROPN) రావాలి. మన పేర్లు దానికి తక్కువ తెలుసు. కోడ్ లో: tags ఒక చిన్న dictionary, names మన సొంత పేర్ల జాబితా. ప్రతి పదానికి ముందు names లో ఉందా చూస్తాం (PROPN), లేకపోతే tags.get(..., \"NOUN\"). spacy_said లో వీడియో ఫలితం ఉంది, పక్కన చూపించడానికి. పాఠం: పెద్ద model కూడా మన పేర్లు తప్పుతుంది; సొంత జాబితా చిన్న సహాయం (4.2 లో ఇంకా).",
+   "program": true,
+   "prompt": [
+    "tags = {\"quickly\": \"ADV\", \"booked\": \"VERB\", \"a\": \"DET\", \"blue\": \"ADJ\", \"auto\": \"NOUN\"}",
+    "names = {\"ravi\", \"sita\", \"priya\", \"kiran\"}     # our own list of names",
+    "spacy_said = {\"Ravi\": \"NOUN\"}                  # the video's real run",
+    "",
+    "for w in \"Ravi quickly booked a blue auto\".split():",
+    "    tag = \"PROPN\" if w.lower() in names else tags.get(w.lower(), \"NOUN\")",
+    "    note = f\" (spaCy in the video: {spacy_said[w]})\" if w in spacy_said else \"\"",
+    "    print(w, tag + note)"
+   ],
+   "newLine": 4,
+   "answer": [
+    "Ravi PROPN (spaCy in the video: NOUN)",
+    "quickly ADV",
+    "booked VERB",
+    "a DET",
+    "blue ADJ",
+    "auto NOUN"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "tags = {\"quickly\": \"ADV\", \"booked\": \"VERB\", \"a\": \"DET\", \"blue\": \"ADJ\", \"auto\": \"NOUN\"}",
+        "names = {\"ravi\", \"sita\", \"priya\", \"kiran\"}     # our own list of names",
+        "spacy_said = {\"Ravi\": \"NOUN\"}                  # the video's real run",
+        "",
+        "for w in \"Ravi quickly booked a blue auto\".split():",
+        "    tag = \"PROPN\" if w.lower() in names else tags.get(w.lower(), \"NOUN\")",
+        "    note = f\" (spaCy in the video: {spacy_said[w]})\" if w in spacy_said else \"\"",
+        "    print(w, tag + note)"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Ravi PROPN (spaCy in the video: NOUN)",
+        "quickly ADV",
+        "booked VERB",
+        "a DET",
+        "blue ADJ",
+        "auto NOUN"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Example 3: what do people say?",
+   "text": "మూడో example, నిజమైన పని: అన్ని reviews లో adjectives మాత్రమే తీసి లెక్కపెట్టడం. spaCy తో: w.pos_ == \"ADJ\" అయిన పదాల lemma_ తీసుకుని Counter(good).most_common(5); ఆ code comments లో ఉంది: ఇది browser లో నడవదు, Google Colab లో try చేయండి. కింద మన చిన్న tag dictionary (ADJ set) దాని పని చేస్తుంది. good అనే list comprehension ప్రతి review ని lower().split() చేసి, ADJ లో ఉన్న పదాలనే ఉంచుతుంది. Counter వాటిని లెక్కిస్తుంది; most_common(3) పెద్ద మూడు ఇస్తుంది. ఆరు reviews లో good మూడుసార్లు, slow రెండుసార్లు: జనం ఎక్కువగా ఏమంటున్నారో ఐదు పదాల్లో తెలిసిపోతుంది. వెయ్యి reviews కీ ఇదే code.",
+   "program": true,
+   "prompt": [
+    "from collections import Counter",
+    "",
+    "# spaCy, to read (try it in Google Colab):",
+    "# good = [w.lemma_ for r in reviews for w in nlp(r) if w.pos_ == \"ADJ\"]",
+    "# Counter(good).most_common(5)",
+    "",
+    "reviews = [\"battery is very good\", \"slow delivery and bad packing\", \"good camera\",",
+    "           \"the charger is slow\", \"lovely colour and good cloth\", \"soft cloth\"]",
+    "ADJ = {\"good\", \"bad\", \"lovely\", \"soft\", \"slow\", \"great\", \"weak\"}   # our small tag dictionary",
+    "good = [w for r in reviews for w in r.lower().split() if w in ADJ]",
+    "print(Counter(good).most_common(3))"
+   ],
+   "newLine": 9,
+   "answer": [
+    "[('good', 3), ('slow', 2), ('bad', 1)]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from collections import Counter",
+        "",
+        "# spaCy, to read (try it in Google Colab):",
+        "# good = [w.lemma_ for r in reviews for w in nlp(r) if w.pos_ == \"ADJ\"]",
+        "# Counter(good).most_common(5)",
+        "",
+        "reviews = [\"battery is very good\", \"slow delivery and bad packing\", \"good camera\",",
+        "           \"the charger is slow\", \"lovely colour and good cloth\", \"soft cloth\"]",
+        "ADJ = {\"good\", \"bad\", \"lovely\", \"soft\", \"slow\", \"great\", \"weak\"}   # our small tag dictionary",
+        "good = [w for r in reviews for w in r.lower().split() if w in ADJ]",
+        "print(Counter(good).most_common(3))"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "[('good', 3), ('slow', 2), ('bad', 1)]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Check: open the window",
+   "text": "ఇప్పుడు మీరు ఊహించండి. \"Open the window\" లో open ఏ పని చేస్తోంది, VERB ఆ ADJ ఆ? కోడ్ చూడండి: open_job() open తర్వాతి పదం చూస్తుంది. తర్వాత the, a, an, my వస్తే open ఒక వస్తువు మీద పని చేస్తోంది, VERB. లేకపోతే తర్వాతి పదాన్ని వివరిస్తోంది, ADJ: \"an open window\" అంటే తెరిచి ఉన్న కిటికీ. ఇక్కడ పక్క పదం ముందు కాదు, తర్వాత ఉన్నది చూశాం; నిజమైన model రెండు వైపులా చూస్తుంది.",
+   "program": true,
+   "prompt": [
+    "def open_job(words):",
+    "    i = words.index(\"open\")",
+    "    after = words[i + 1]",
+    "    if after in (\"the\", \"a\", \"an\", \"my\"):",
+    "        return \"VERB\"    # it acts on a thing",
+    "    return \"ADJ\"         # it describes the next word",
+    "",
+    "for s in [\"open the window\", \"an open window\", \"please open my bag\"]:",
+    "    print(s, \"gives open\", open_job(s.split()))"
+   ],
+   "newLine": 2,
+   "answer": [
+    "open the window gives open VERB",
+    "an open window gives open ADJ",
+    "please open my bag gives open VERB"
+   ],
+   "guess": {
+    "question": "\"Open the window.\" Is open a VERB or an ADJ here?",
+    "options": [
+     "VERB",
+     "ADJ",
+     "NOUN"
+    ],
+    "answer": 0,
+    "explain": "Here open is an action: someone has to open the window, so VERB. In an open window it describes the window, so ADJ. The word is the same; its job changes."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "def open_job(words):",
+        "    i = words.index(\"open\")",
+        "    after = words[i + 1]",
+        "    if after in (\"the\", \"a\", \"an\", \"my\"):",
+        "        return \"VERB\"    # it acts on a thing",
+        "    return \"ADJ\"         # it describes the next word",
+        "",
+        "for s in [\"open the window\", \"an open window\", \"please open my bag\"]:",
+        "    print(s, \"gives open\", open_job(s.split()))"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "def open_job(words):",
+        "    i = words.index(\"open\")",
+        "    after = words[i + 1]",
+        "    if after in (\"the\", \"a\", \"an\", \"my\"):",
+        "        return \"VERB\"    # it acts on a thing",
+        "    return \"ADJ\"         # it describes the next word",
+        "",
+        "for s in [\"open the window\", \"an open window\", \"please open my bag\"]:",
+        "    print(s, \"gives open\", open_job(s.split()))"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "open the window gives open VERB",
+        "an open window gives open ADJ",
+        "please open my bag gives open VERB"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: lowercasing before tagging",
+   "text": "ఒక common mistake: tag చేసే ముందే అన్నీ చిన్న అక్షరాలు (lower) చేసేయడం. పేర్లు గుర్తించడానికి పెద్ద అక్షరం పెద్ద సహాయం: mango ఒక పండు, Mango Garden Stationery ఒక shop పేరు. కోడ్ లో names() మొదటి పదం తప్ప, పెద్ద అక్షరంతో మొదలయ్యే పదాలు ఇస్తుంది (ప్రతి వాక్యం పెద్ద అక్షరంతోనే మొదలవుతుంది కాబట్టి మొదటిది వదిలేస్తాం). రాసినట్టే ఇస్తే Sita, Mango, Garden, Stationery, Guntur దొరుకుతాయి. lower() చేశాక ఇస్తే ఖాళీ list: అన్ని పేర్లూ పోయాయి. పరిష్కారం: ముందు tag చేయండి, తర్వాతే lower() చేయండి.",
+   "program": true,
+   "prompt": [
+    "def names(text):",
+    "    words = text.split()",
+    "    return [w for w in words[1:] if w[0].isupper()]   # a capital after the first word",
+    "",
+    "s = \"Yesterday Sita bought a mango at Mango Garden Stationery in Guntur\"",
+    "print(\"as written:\", names(s))",
+    "print(\"lowercased first:\", names(s.lower()))"
+   ],
+   "newLine": 2,
+   "answer": [
+    "as written: ['Sita', 'Mango', 'Garden', 'Stationery', 'Guntur']",
+    "lowercased first: []"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "def names(text):",
+        "    words = text.split()",
+        "    return [w for w in words[1:] if w[0].isupper()]   # a capital after the first word",
+        "",
+        "s = \"Yesterday Sita bought a mango at Mango Garden Stationery in Guntur\"",
+        "print(\"as written:\", names(s))",
+        "print(\"lowercased first:\", names(s.lower()))"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "as written: ['Sita', 'Mango', 'Garden', 'Stationery', 'Guntur']",
+        "lowercased first: []"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Parts of speech: classification for every word",
+   "text": "ఈ lesson లో పేర్లు: noun, verb, adjective, adverb, PROPN, pos. spaCy కి ఎలా తెలుసు? మనుషులు tags పెట్టిన వేల వాక్యాల నుంచి నేర్చుకుంది. నిజానికి ఇది కూడా classification (3.1): వాక్యానికి ఒక label కాదు, ప్రతి పదానికి ఒక label. కోడ్ లో చిన్న రూపం: tags ఉన్న నాలుగు వాక్యాల నుంచి ప్రతి పదానికి ఏ tag ఎన్నిసార్లు వచ్చిందో seen లో లెక్కపెడతాం. book కి VERB ఒకసారి, NOUN మూడుసార్లు. కానీ bagundi ఎప్పుడూ చూడలేదు: ఏమీ తెలియదు. en_core_web_sm కి English మాత్రమే వచ్చు; తెలుగు, Tenglish ఇస్తే ఏదో tag చెప్తుంది, కానీ దానికి అర్థం ఉండదు, నమ్మకండి. గుర్తుంచుకోండి: పదం కాదు, ఆ వాక్యంలో దాని పని ముఖ్యం.",
+   "program": true,
+   "prompt": [
+    "from collections import Counter, defaultdict",
+    "",
+    "tagged = [\"I/PRON will/AUX book/VERB a/DET ticket/NOUN\", \"I/PRON read/VERB a/DET book/NOUN\",",
+    "          \"the/DET book/NOUN is/AUX new/ADJ\", \"she/PRON lost/VERB the/DET book/NOUN\"]",
+    "seen = defaultdict(Counter)",
+    "for s in tagged:",
+    "    for p in s.split():",
+    "        w, t = p.split(\"/\")",
+    "        seen[w][t] += 1      # how often each word had each tag",
+    "",
+    "for w in [\"book\", \"read\", \"ticket\", \"bagundi\"]:",
+    "    print(w, dict(seen[w]) if w in seen else \"never seen: no idea\")"
+   ],
+   "newLine": 4,
+   "answer": [
+    "book {'VERB': 1, 'NOUN': 3}",
+    "read {'VERB': 1}",
+    "ticket {'NOUN': 1}",
+    "bagundi never seen: no idea"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from collections import Counter, defaultdict",
+        "",
+        "tagged = [\"I/PRON will/AUX book/VERB a/DET ticket/NOUN\", \"I/PRON read/VERB a/DET book/NOUN\",",
+        "          \"the/DET book/NOUN is/AUX new/ADJ\", \"she/PRON lost/VERB the/DET book/NOUN\"]",
+        "seen = defaultdict(Counter)",
+        "for s in tagged:",
+        "    for p in s.split():",
+        "        w, t = p.split(\"/\")",
+        "        seen[w][t] += 1      # how often each word had each tag",
+        "",
+        "for w in [\"book\", \"read\", \"ticket\", \"bagundi\"]:",
+        "    print(w, dict(seen[w]) if w in seen else \"never seen: no idea\")"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "book {'VERB': 1, 'NOUN': 3}",
+        "read {'VERB': 1}",
+        "ticket {'NOUN': 1}",
+        "bagundi never seen: no idea"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A part of speech is the job a word does in this sentence: NOUN a thing, VERB an action, ADJ describes a thing, ADV describes an action, PROPN a name.",
+  "The same word can do two jobs; the neighbours decide. In the video spaCy tagged BOOK a VERB in I will BOOK a ticket and a NOUN in I read a BOOK.",
+  "In the video spaCy got quickly ADV, booked VERB, blue ADJ and auto NOUN right, but called Ravi a NOUN instead of PROPN: our names are less known to it.",
+  "Nouns tell what people talk about and adjectives what they say about it: count them with Counter.",
+  "spaCy (pos_, lemma_) runs in Google Colab; in the browser a small tag dictionary with neighbour rules shows the same idea.",
+  "Tag before you lowercase: the capital letter is a free hint for names. en_core_web_sm knows English only."
+ ],
+ "recap": [
+  "Parts of speech = the job of each word in this sentence; a tagger is a classifier for every word, learned from sentences people tagged.",
+  "Look at the neighbours (will book, a book), keep the capital letters until after tagging, and keep your own list of names.",
+  "Do not trust the English model on Telugu or Tenglish: it gives a tag, but the tag means nothing."
+ ]
+}

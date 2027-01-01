@@ -1,0 +1,581 @@
+{
+ "id": "nl-6-1",
+ "course": "nl",
+ "chapter": 6,
+ "n": 1,
+ "title": "Keyword search",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student builds an inverted index, scores documents with BM25 by hand the way rank_bm25 does, cleans the question and the documents the same way, and fixes near misses with synonyms, stems and spelling.",
+ "words": [
+  {
+   "te": "కీవర్డ్ శోధన",
+   "en": "keyword search",
+   "meaning": "Finding documents by the exact words of the question: score every document, show the highest first."
+  },
+  {
+   "te": "పద-పత్రాల పట్టిక",
+   "en": "inverted index",
+   "meaning": "A table from each word to the documents that have it, built once so a search never opens every document."
+  },
+  {
+   "te": "బీఎం25 మార్కు",
+   "en": "BM25",
+   "meaning": "A search score: rare words, repeated words (slowly) and short documents count more. A smarter TF-IDF."
+  },
+  {
+   "te": "పర్యాయ పదాల జాబితా",
+   "en": "synonym list",
+   "meaning": "A small hand-made list that turns a word people type (cash) into the word the documents use (fee)."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Search = score every notice, show the best first",
+   "text": "కాలేజీ website లో \"exam fee date\" అని వెతికారు. వంద notices లో సరైనది మొదట రావాలి. కీవర్డ్ శోధన (keyword search) అంటే ప్రతి notice కి ఒక మార్కు వేసి, ఎక్కువ మార్కు వచ్చినది మొదట చూపించడం; అంతే. కోడ్ లో సులభమైన మార్కు: ప్రశ్నలోని ఎన్ని పదాలు notice లో ఉన్నాయి (set లు, & గుర్తు). sorted(..., reverse=True) పెద్ద మార్కుని పైకి తెస్తుంది. ఎందుకు? వేగం, ఉచితం, అచ్చం అదే పదం, ఎందుకు దొరికిందో కూడా చూపించగలదు. ఎక్కడ? Shopping sites, college notices, help pages, company files. Library లో పుస్తకం పేరు చెబితే ఆమె నేరుగా ఆ అరకి వెళ్తుంది, ప్రతి పుస్తకం తెరవదు. Search కూడా ముందే ఒక పట్టిక తయారు చేసుకుంటుంది.",
+   "program": true,
+   "prompt": [
+    "notices = [",
+    "    \"last date for exam fee payment is 20 march\",",
+    "    \"hostel fee for the new term is paid at the office\",",
+    "    \"the library opens at 8 am on working days\",",
+    "]",
+    "q = set(\"exam fee date\".split())",
+    "",
+    "scores = []",
+    "for i, t in enumerate(notices, 1):",
+    "    scores.append((len(q & set(t.split())), i))   # shared words",
+    "for s, i in sorted(scores, reverse=True):",
+    "    print(\"notice\", i, \"marks\", s)"
+   ],
+   "newLine": 8,
+   "answer": [
+    "notice 1 marks 3",
+    "notice 2 marks 1",
+    "notice 3 marks 0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "notices = [",
+        "    \"last date for exam fee payment is 20 march\",",
+        "    \"hostel fee for the new term is paid at the office\",",
+        "    \"the library opens at 8 am on working days\",",
+        "]",
+        "q = set(\"exam fee date\".split())",
+        "",
+        "scores = []",
+        "for i, t in enumerate(notices, 1):",
+        "    scores.append((len(q & set(t.split())), i))   # shared words",
+        "for s, i in sorted(scores, reverse=True):",
+        "    print(\"notice\", i, \"marks\", s)"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "notice 1 marks 3",
+        "notice 2 marks 1",
+        "notice 3 marks 0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "The secret table: an inverted index",
+   "text": "రహస్యం ఇదే: పద-పత్రాల పట్టిక (inverted index). ప్రతి పదానికి, అది ఏ notices లో ఉందో ఒక జాబితా. కోడ్ line by line: index = {} ఖాళీ dict. ప్రతి notice ని enumerate(notices, 1) తో నంబరుతో తీసుకుంటాం. set(t.split()) ఒక పదాన్ని ఒక notice లో ఒక్కసారే లెక్కపెడుతుంది. index.setdefault(w, set()).add(i) అంటే: w కి set లేకపోతే కొత్తది పెట్టు, అందులో i కలుపు. చివర వీడియో పట్టికే వస్తుంది: exam 1, fee 1 2, hostel 2, library 3. ఇప్పుడు లక్ష notices ఉన్నా, \"fee\" అడిగితే ఒక్క dict చూపు చాలు; ఏ notice తెరవక్కర్లేదు.",
+   "program": true,
+   "prompt": [
+    "notices = [",
+    "    \"last date for exam fee payment is 20 march\",",
+    "    \"hostel fee for the new term is paid at the office\",",
+    "    \"the library opens at 8 am on working days\",",
+    "]",
+    "index = {}",
+    "for i, t in enumerate(notices, 1):",
+    "    for w in set(t.split()):",
+    "        index.setdefault(w, set()).add(i)",
+    "",
+    "for w in [\"exam\", \"fee\", \"hostel\", \"library\"]:",
+    "    print(w, sorted(index[w]))"
+   ],
+   "newLine": 5,
+   "answer": [
+    "exam [1]",
+    "fee [1, 2]",
+    "hostel [2]",
+    "library [3]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "notices = [",
+        "    \"last date for exam fee payment is 20 march\",",
+        "    \"hostel fee for the new term is paid at the office\",",
+        "    \"the library opens at 8 am on working days\",",
+        "]",
+        "index = {}",
+        "for i, t in enumerate(notices, 1):",
+        "    for w in set(t.split()):",
+        "        index.setdefault(w, set()).add(i)",
+        "",
+        "for w in [\"exam\", \"fee\", \"hostel\", \"library\"]:",
+        "    print(w, sorted(index[w]))"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "exam [1]",
+        "fee [1, 2]",
+        "hostel [2]",
+        "library [3]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Example 1 and 2: BM25 marks, by hand",
+   "text": "మార్కు ఎలా? బీఎం25 (BM25) పద్ధతి, TF-IDF కి తెలివైన తమ్ముడు. మూడు నియమాలు: పదం అరుదైతే ఎక్కువ (idf); ఎక్కువసార్లు వస్తే ఎక్కువ, కానీ నెమ్మదిగా; చిన్న notice అయితే ఎక్కువ (len(d) / avg). rank_bm25 లోని BM25Okapi ఇదే లెక్క; ఆ code comments లో ఉంది: ఇది browser లో నడవదు, Google Colab లో try చేయండి. వీడియోలో ఆరు notices మీద నిజంగా నడిపినప్పుడు: \"exam fee date\" కి exam fee notice 2.78 తో మొదట; \"money for hostel\" కి hostel fee 1.39, exam fee 0.63. ఇక్కడ మన సొంత 8 notices, కాబట్టి numbers వేరు: 2.88; hostel fee 1.78. మొదట వచ్చే notice మాత్రం అదే. money ఎక్కడా లేదు; hostel వల్లే దొరికింది.",
+   "program": true,
+   "prompt": [
+    "import math",
+    "",
+    "# rank_bm25, to read (try it in Google Colab):",
+    "# from rank_bm25 import BM25Okapi",
+    "# b = BM25Okapi([t.lower().split() for t in notices])",
+    "# b.get_scores(\"exam fee date\".split())",
+    "",
+    "notices = [",
+    "    \"last date for exam fee payment is 20 march\",",
+    "    \"hostel fee for the new term is paid at the office\",",
+    "    \"the library opens at 8 am on working days\",",
+    "    \"college bus timings change from monday\",",
+    "    \"vehicle parking rules for students and staff\",",
+    "    \"the canteen stays closed on sunday\",",
+    "    \"exam hall tickets are given in the library\",",
+    "    \"sports day fee is paid to the class teacher\",",
+    "]",
+    "docs = [t.split() for t in notices]",
+    "def bm25(docs, q, k1=1.5, b=0.75):",
+    "    n, avg = len(docs), sum(map(len, docs)) / len(docs)",
+    "    df = {w: sum(w in d for d in docs) for d in docs for w in d}",
+    "    idf = {w: math.log((n - m + 0.5) / (m + 0.5)) for w, m in df.items()}",
+    "    eps = 0.25 * sum(idf.values()) / len(idf)          # for negative IDFs",
+    "    idf = {w: (v if v >= 0 else eps) for w, v in idf.items()}",
+    "    return [sum(idf.get(w, 0) * d.count(w) * (k1 + 1) / (d.count(w) + k1 * (1 - b + b * len(d) / avg)) for w in q) for d in docs]",
+    "",
+    "for q in [\"exam fee date\", \"money for hostel\"]:",
+    "    s = bm25(docs, q.split())",
+    "    top = sorted(range(8), key=lambda i: -s[i])[:3]",
+    "    print(q, \"|\", \" \".join(f\"{i + 1}:{s[i]:.2f}\" for i in top))"
+   ],
+   "newLine": 17,
+   "answer": [
+    "exam fee date | 1:2.88 7:0.96 8:0.43",
+    "money for hostel | 2:1.78 5:0.48 1:0.43"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import math",
+        "",
+        "# rank_bm25, to read (try it in Google Colab):",
+        "# from rank_bm25 import BM25Okapi",
+        "# b = BM25Okapi([t.lower().split() for t in notices])",
+        "# b.get_scores(\"exam fee date\".split())",
+        "",
+        "notices = [",
+        "    \"last date for exam fee payment is 20 march\",",
+        "    \"hostel fee for the new term is paid at the office\",",
+        "    \"the library opens at 8 am on working days\",",
+        "    \"college bus timings change from monday\",",
+        "    \"vehicle parking rules for students and staff\",",
+        "    \"the canteen stays closed on sunday\",",
+        "    \"exam hall tickets are given in the library\",",
+        "    \"sports day fee is paid to the class teacher\",",
+        "]",
+        "docs = [t.split() for t in notices]",
+        "def bm25(docs, q, k1=1.5, b=0.75):",
+        "    n, avg = len(docs), sum(map(len, docs)) / len(docs)",
+        "    df = {w: sum(w in d for d in docs) for d in docs for w in d}",
+        "    idf = {w: math.log((n - m + 0.5) / (m + 0.5)) for w, m in df.items()}",
+        "    eps = 0.25 * sum(idf.values()) / len(idf)          # for negative IDFs",
+        "    idf = {w: (v if v >= 0 else eps) for w, v in idf.items()}",
+        "    return [sum(idf.get(w, 0) * d.count(w) * (k1 + 1) / (d.count(w) + k1 * (1 - b + b * len(d) / avg)) for w in q) for d in docs]",
+        "",
+        "for q in [\"exam fee date\", \"money for hostel\"]:",
+        "    s = bm25(docs, q.split())",
+        "    top = sorted(range(8), key=lambda i: -s[i])[:3]",
+        "    print(q, \"|\", \" \".join(f\"{i + 1}:{s[i]:.2f}\" for i in top))"
+       ],
+       "cur": 17
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "exam fee date | 1:2.88 7:0.96 8:0.43",
+        "money for hostel | 2:1.78 5:0.48 1:0.43"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Example 3: where it fails, and three quick helps",
+   "text": "మూడో example, ఎక్కడ ఓడిపోతుంది? Cash అని రాస్తే fee దొరకదు; libary (spelling తప్పు) కి సున్నా; పరీక్ష అని తెలుగులో అడిగితే సున్నా. వీడియోలో ఈ మూడూ 0. పదం అచ్చం ఒకటే ఉండాలి. ఇప్పటికే తెలిసిన వాటితో సగం సరిచేయొచ్చు: ఒక చిన్న పర్యాయ పదాల జాబితా (synonym list, cash fee); spelling కి difflib.get_close_matches (2.4), cutoff=0.8 అంటే 80 శాతం దగ్గరైతేనే; fees లాంటివి చివరి s తీసి (1.3). కోడ్ ప్రతి పదాన్ని ఈ వరుసలో ప్రయత్నిస్తుంది. పరీక్ష మాత్రం అలాగే ఉంటుంది: దీనికి మందు తర్వాతి lesson, అర్థంతో వెతకడం (6.2).",
+   "program": true,
+   "prompt": [
+    "import difflib",
+    "",
+    "notices = [",
+    "    \"last date for exam fee payment is 20 march\",",
+    "    \"hostel fee for the new term is paid at the office\",",
+    "    \"the library opens at 8 am on working days\",",
+    "]",
+    "vocab = sorted({w for t in notices for w in t.split()})",
+    "synonyms = {\"cash\": \"fee\", \"money\": \"fee\"}",
+    "",
+    "def fix(w):",
+    "    if w in synonyms:",
+    "        return synonyms[w]",
+    "    if w not in vocab and w.endswith(\"s\") and w[:-1] in vocab:",
+    "        return w[:-1]",
+    "    close = difflib.get_close_matches(w, vocab, n=1, cutoff=0.8)",
+    "    return w if w in vocab or not close else close[0]",
+    "",
+    "for w in [\"cash\", \"libary\", \"fees\", \"పరీక్ష\"]:",
+    "    print(w, \"in notices:\", w in vocab, \"| fixed:\", fix(w))"
+   ],
+   "newLine": 7,
+   "answer": [
+    "cash in notices: False | fixed: fee",
+    "libary in notices: False | fixed: library",
+    "fees in notices: False | fixed: fee",
+    "పరీక్ష in notices: False | fixed: పరీక్ష"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import difflib",
+        "",
+        "notices = [",
+        "    \"last date for exam fee payment is 20 march\",",
+        "    \"hostel fee for the new term is paid at the office\",",
+        "    \"the library opens at 8 am on working days\",",
+        "]",
+        "vocab = sorted({w for t in notices for w in t.split()})",
+        "synonyms = {\"cash\": \"fee\", \"money\": \"fee\"}",
+        "",
+        "def fix(w):",
+        "    if w in synonyms:",
+        "        return synonyms[w]",
+        "    if w not in vocab and w.endswith(\"s\") and w[:-1] in vocab:",
+        "        return w[:-1]",
+        "    close = difflib.get_close_matches(w, vocab, n=1, cutoff=0.8)",
+        "    return w if w in vocab or not close else close[0]",
+        "",
+        "for w in [\"cash\", \"libary\", \"fees\", \"పరీక్ష\"]:",
+        "    print(w, \"in notices:\", w in vocab, \"| fixed:\", fix(w))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "cash in notices: False | fixed: fee",
+        "libary in notices: False | fixed: library",
+        "fees in notices: False | fixed: fee",
+        "పరీక్ష in notices: False | fixed: పరీక్ష"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Check: \"the refund\"",
+   "text": "ఇప్పుడు మీరు ఊహించండి. ఎవరో \"the refund\" అని వెతికారు. ఏ పదం ఎక్కువ ముఖ్యం? కోడ్ ఐదు messages మీద BM25 idf లెక్కిస్తుంది: the అన్నిటిలో ఉంది, refund ఒక్కదానిలోనే. the కి log విలువ minus లోకి వెళ్తుంది; అప్పుడు rank_bm25 దాన్ని 0.25 x సగటు idf తో మారుస్తుంది, ఒక చిన్న number. refund కి పెద్ద number.",
+   "program": true,
+   "prompt": [
+    "import math",
+    "",
+    "msgs = [\"the food is cold\", \"the refund is late\", \"the rider is rude\",",
+    "        \"the order is late\", \"the bill is wrong\"]",
+    "docs = [set(m.split()) for m in msgs]",
+    "n = len(docs)",
+    "idf = {}",
+    "for w in set().union(*docs):",
+    "    m = sum(w in d for d in docs)",
+    "    idf[w] = math.log((n - m + 0.5) / (m + 0.5))",
+    "eps = 0.25 * sum(idf.values()) / len(idf)",
+    "for w in [\"the\", \"refund\"]:",
+    "    print(w, f\"log value {idf[w]:.2f}\", f\"used {idf[w] if idf[w] >= 0 else eps:.2f}\")"
+   ],
+   "newLine": 10,
+   "answer": [
+    "the log value -2.40 used 0.10",
+    "refund log value 1.10 used 1.10"
+   ],
+   "guess": {
+    "question": "Search: \"the refund\". Which word matters more to BM25?",
+    "options": [
+     "the",
+     "refund",
+     "Both the same"
+    ],
+    "answer": 1,
+    "explain": "refund is rare (in 1 of 5 messages) and gets a big IDF; the is in every message, its IDF goes negative and is replaced by a small number."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import math",
+        "",
+        "msgs = [\"the food is cold\", \"the refund is late\", \"the rider is rude\",",
+        "        \"the order is late\", \"the bill is wrong\"]",
+        "docs = [set(m.split()) for m in msgs]",
+        "n = len(docs)",
+        "idf = {}",
+        "for w in set().union(*docs):",
+        "    m = sum(w in d for d in docs)",
+        "    idf[w] = math.log((n - m + 0.5) / (m + 0.5))",
+        "eps = 0.25 * sum(idf.values()) / len(idf)",
+        "for w in [\"the\", \"refund\"]:",
+        "    print(w, f\"log value {idf[w]:.2f}\", f\"used {idf[w] if idf[w] >= 0 else eps:.2f}\")"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import math",
+        "",
+        "msgs = [\"the food is cold\", \"the refund is late\", \"the rider is rude\",",
+        "        \"the order is late\", \"the bill is wrong\"]",
+        "docs = [set(m.split()) for m in msgs]",
+        "n = len(docs)",
+        "idf = {}",
+        "for w in set().union(*docs):",
+        "    m = sum(w in d for d in docs)",
+        "    idf[w] = math.log((n - m + 0.5) / (m + 0.5))",
+        "eps = 0.25 * sum(idf.values()) / len(idf)",
+        "for w in [\"the\", \"refund\"]:",
+        "    print(w, f\"log value {idf[w]:.2f}\", f\"used {idf[w] if idf[w] >= 0 else eps:.2f}\")"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "the log value -2.40 used 0.10",
+        "refund log value 1.10 used 1.10"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: cleaning only one side",
+   "text": "ఒక common mistake: notices ని చిన్న అక్షరాలు చేసి, ప్రశ్నని మర్చిపోవడం. Python కి \"Exam\", \"exam\" వేరు వేరు; error రాదు, ఫలితం మాత్రం సున్నా. కోడ్ లో మొదట ప్రశ్న \"Exam Fee\" ని అలాగే వెతికాం: notice 1 తో 0 పదాలు కలిశాయి. పరిష్కారం: ఒకే clean function రాసి, notices కీ ప్రశ్నకీ రెండిటికీ వాడండి. clean లో lower() చిన్న అక్షరాలు, re.findall(r\"\\w+\", ...) పదాలు మాత్రమే తీస్తుంది, \"?\" లాంటి గుర్తులు పోతాయి. ఇప్పుడు 2 పదాలు కలిశాయి.",
+   "program": true,
+   "prompt": [
+    "import re",
+    "",
+    "def clean(t):",
+    "    return set(re.findall(r\"\\w+\", t.lower()))",
+    "",
+    "notice = clean(\"Last date for Exam fee payment is 20 March.\")",
+    "question = \"Exam Fee?\"",
+    "print(\"question as typed:\", len(notice & set(question.split())))",
+    "print(\"same cleaning:\", len(notice & clean(question)))"
+   ],
+   "newLine": 8,
+   "answer": [
+    "question as typed: 0",
+    "same cleaning: 2"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import re",
+        "",
+        "def clean(t):",
+        "    return set(re.findall(r\"\\w+\", t.lower()))",
+        "",
+        "notice = clean(\"Last date for Exam fee payment is 20 March.\")",
+        "question = \"Exam Fee?\"",
+        "print(\"question as typed:\", len(notice & set(question.split())))",
+        "print(\"same cleaning:\", len(notice & clean(question)))"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "question as typed: 0",
+        "same cleaning: 2"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Inverted index and BM25: when exact wins",
+   "text": "ఈ lesson లో పేర్లు: inverted index, BM25. ఇది ఎప్పుడు అందరికంటే మేలు? Order number, model number, పేర్లు. \"SB-1042\" అని అడిగితే అదే bill కావాలి, దగ్గరిది SB-1024 కాదు. కోడ్ లో bills నుంచి re.findall(r\"[A-Z]+-\\d+\", ...) తో bill numbers తీసి, అచ్చం సమానమైనదే చూపిస్తాం. అర్థంతో వెతికే search కి ఈ రెండు numbers దాదాపు ఒకటే అనిపించవచ్చు; keyword search కి ఎప్పుడూ కాదు. గుర్తుంచుకోండి: అచ్చం అదే పదం కావాలంటే దీన్ని మించింది లేదు. ప్రశ్నకీ notices కీ ఒకే శుభ్రత, index ఒక్కసారే కట్టాలి.",
+   "program": true,
+   "prompt": [
+    "import re",
+    "",
+    "bills = [\"Sri Balaji Electricals Invoice No: SB-1024 Total Rs. 1,250.00\",",
+    "         \"Sri Balaji Electricals Invoice No: SB-1042 Total Rs. 3,422.00\",",
+    "         \"Kaveri Textiles Invoice No: KT-1042 Total Rs. 899.00\"]",
+    "asked = \"SB-1042\"",
+    "for b in bills:",
+    "    codes = re.findall(r\"[A-Z]+-\\d+\", b)",
+    "    print(codes[0], \"match\" if asked in codes else \"-\")"
+   ],
+   "newLine": 7,
+   "answer": [
+    "SB-1024 -",
+    "SB-1042 match",
+    "KT-1042 -"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import re",
+        "",
+        "bills = [\"Sri Balaji Electricals Invoice No: SB-1024 Total Rs. 1,250.00\",",
+        "         \"Sri Balaji Electricals Invoice No: SB-1042 Total Rs. 3,422.00\",",
+        "         \"Kaveri Textiles Invoice No: KT-1042 Total Rs. 899.00\"]",
+        "asked = \"SB-1042\"",
+        "for b in bills:",
+        "    codes = re.findall(r\"[A-Z]+-\\d+\", b)",
+        "    print(codes[0], \"match\" if asked in codes else \"-\")"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "SB-1024 -",
+        "SB-1042 match",
+        "KT-1042 -"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Search scores every document and shows the highest first; an inverted index (word to documents) makes it fast.",
+  "BM25 goes up when the word is rare, appears more (but slowly) and the document is short: k1 1.5, b 0.75, IDF log((N - n + 0.5) / (n + 0.5)).",
+  "In the video rank_bm25 put \"last date for exam fee payment\" first for exam fee date with 2.78; money for hostel found the hostel fee notice (1.39) only through hostel.",
+  "It needs the exact word: cash, libary and పరీక్ష scored 0. Quick helps: a synonym list, stemming (1.3), edit distance (2.4).",
+  "Clean the question and the documents the same way, or Exam never matches exam.",
+  "For order numbers, model numbers and names like SB-1042, keyword search is the best tool."
+ ],
+ "recap": [
+  "Keyword search = an inverted index plus BM25: fast, free, exact, and it can show why it matched.",
+  "It fails when people use other words, misspell or type in Telugu; cheap helps fix half, search by meaning (6.2) fixes more.",
+  "Use one cleaning function for the question and the documents."
+ ]
+}

@@ -1,0 +1,864 @@
+{
+ "lesson": "nl-4-2",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Three highlighter colours on one news line: yellow for the person Virat Kohli, green for the city Hyderabad, pink for the day Sunday."
+  },
+  "example": "Virat Kohli scored 82 runs in Hyderabad on Sunday: a small English model found the person, the number and the day, but called Hyderabad a company (ORG), and in another sentence it missed Sita.",
+  "name": "Named entity recognition (NER)",
+  "definition": "Finding the names in a text and saying what kind each one is: a person (PERSON), a city or country (GPE), a company (ORG), a date (DATE), money (MONEY).",
+  "usedIn": "News alerts in Telugu apps, reading resumes, filling tables from reports, and hiding customer names and numbers before messages are shared."
+ },
+ "questions": [
+  {
+   "id": "nl-4-2-q1",
+   "display": "4.2.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Look it up in your own list",
+   "prompt": "The first line is n. Then n lines, each a name and its label, like Hyderabad GPE (PERSON is a person, GPE a city, state or country). The last line is a sentence.\nGo through the words of the sentence in order (re.findall(r\"\\w+\", sentence), capitals kept) and print every word that is in your list, with its label, like Sita PERSON. A word that appears twice is printed twice. If no word is in the list, print no names found.",
+   "tests": [
+    {
+     "in": "3\nHyderabad GPE\nSita PERSON\nVijayawada GPE\nSita joined a shop in Vijayawada on Monday\n",
+     "out": "Sita PERSON\nVijayawada GPE"
+    },
+    {
+     "in": "3\nRavi PERSON\nGuntur GPE\nPune GPE\nRavi paid Rs 500 in Pune\n",
+     "out": "Ravi PERSON\nPune GPE"
+    },
+    {
+     "in": "2\nAsha PERSON\nWarangal GPE\nThe bus to Nellore is late again\n",
+     "out": "no names found"
+    },
+    {
+     "in": "3\nKiran PERSON\nMeena PERSON\nTirupati GPE\nMeena and Kiran reached Tirupati and Kiran called home\n",
+     "out": "Meena PERSON\nKiran PERSON\nTirupati GPE\nKiran PERSON"
+    },
+    {
+     "in": "2\nHyderabad GPE\nAnil PERSON\nAnil says Hyderabad traffic is bad in Hyderabad today\n",
+     "out": "Anil PERSON\nHyderabad GPE\nHyderabad GPE"
+    },
+    {
+     "in": "3\nPriya PERSON\nNellore GPE\nKurnool GPE\nPriya moved from Kurnool to Nellore\n",
+     "out": "Priya PERSON\nKurnool GPE\nNellore GPE"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The list has Hyderabad, Sita, Vijayawada. Going through the words in order, the ones in the list are printed with their label: Sita PERSON; Vijayawada GPE."
+    },
+    {
+     "test": 1,
+     "why": "The list has Ravi, Guntur, Pune. Going through the words in order, the ones in the list are printed with their label: Ravi PERSON; Pune GPE."
+    },
+    {
+     "test": 2,
+     "why": "The list has Asha, Warangal. None of them is a word of the sentence (Nellore is a place, but it is not in the list), so: no names found."
+    }
+   ],
+   "hints": {
+    "idea": "Your own list of names and places (a gazetteer) is looked up before any model: it never misses a name it knows.",
+    "approach": "Keep the list in a dict name: label. re.findall(r\"\\w+\", sentence) gives the words in order; \"w in known\" looks one up.",
+    "outline": "known = {}; read n pairs; for w in the words: if w in known: print(w, known[w]); count; if the count is 0 print no names found."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n and the n lines into a dict known[name] = label.",
+     "Read the sentence and find its words with re.findall(r\"\\w+\", sentence).",
+     "For each word in order, if it is in known, print the word and its label.",
+     "If nothing was printed, print no names found."
+    ],
+    "why": "This is what spaCy's entity ruler does before the model: a list you trust wins. It never calls Hyderabad a company, but it only knows the names you gave it (Nellore was missed in test 3). Time O(words)."
+   },
+   "solution": {
+    "python": "import re\n\nn = int(input())\nknown = {}\nfor _ in range(n):\n    name, label = input().split()\n    known[name] = label\nsentence = input()\n\nfound = 0\nfor w in re.findall(r\"\\w+\", sentence):\n    if w in known:\n        print(w, known[w])\n        found += 1\nif found == 0:\n    print(\"no names found\")\n"
+   },
+   "starter": {
+    "python": "import re\n\nn = int(input())\nknown = {}\nfor _ in range(n):\n    name, label = input().split()\n    known[name] = label\nsentence = input()\n\n# look up every word of the sentence in your own list\nprint(\"no names found\")\n"
+   },
+   "mistake": {
+    "text": "Lowercasing the sentence first, so Sita becomes sita and is not found in the list.",
+    "why": "Capitals help with names: tag first, lowercase later (as in 4.1). Keep the words as they are written."
+   }
+  },
+  {
+   "id": "nl-4-2-q2",
+   "display": "4.2.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "The capital-letter guess",
+   "prompt": "The input is one sentence. A very simple name finder guesses that a word starting with a capital letter is a name, except the first word (every sentence starts with a capital).\nFind the words with re.findall(r\"[A-Za-z]+\", sentence). Print the words after the first one that start with a capital letter, in order, separated by spaces. If there are none, print none.",
+   "tests": [
+    {
+     "in": "Virat Kohli scored 82 runs in Hyderabad on Sunday\n",
+     "out": "Kohli Hyderabad Sunday"
+    },
+    {
+     "in": "Apple prices rose in Guntur market\n",
+     "out": "Guntur"
+    },
+    {
+     "in": "my friend sita lives in guntur\n",
+     "out": "none"
+    },
+    {
+     "in": "Yesterday Asha and I went to Vijayawada\n",
+     "out": "Asha I Vijayawada"
+    },
+    {
+     "in": "the new phone from Station Road Mobiles is fast\n",
+     "out": "Station Road Mobiles"
+    },
+    {
+     "in": "Ravi met Meena at the Tirupati bus stand\n",
+     "out": "Meena Tirupati"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The first word (Virat) is skipped, because every sentence starts with a capital. After it, the capital words are: Kohli Hyderabad Sunday. Virat is missed and Sunday is caught: capitals guess, they do not know."
+    },
+    {
+     "test": 1,
+     "why": "The first word (Apple) is skipped, because every sentence starts with a capital. After it, the capital words are: Guntur. Apple is skipped only because it is first; Guntur is right."
+    },
+    {
+     "test": 2,
+     "why": "No word after the first starts with a capital letter, so none: sita and guntur are a name and a place written small, and the guess misses both."
+    }
+   ],
+   "hints": {
+    "idea": "Capital letters are a clue for names in English, but only a clue: the first word, days, I and company names also have capitals.",
+    "approach": "words[1:] skips the first word; w[0].isupper() is True when the word starts with a capital letter.",
+    "outline": "words = re.findall(...); guess = [w for w in words[1:] if w[0].isupper()]; print them joined, or none."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the sentence and find its words with re.findall(r\"[A-Za-z]+\", ...).",
+     "Skip the first word with words[1:].",
+     "Keep the words whose first letter is a capital (w[0].isupper()).",
+     "Print them joined by spaces, or none."
+    ],
+    "why": "This shows where the capital-letter clue fails, the same clue that also fooled the video's model: a name at the start is missed (Virat), a day is caught (Sunday), and names typed in small letters (sita, common in Tenglish chats) are never found. Time O(words)."
+   },
+   "solution": {
+    "python": "import re\n\nwords = re.findall(r\"[A-Za-z]+\", input())\n\nguess = [w for w in words[1:] if w[0].isupper()]\nprint(\" \".join(guess) if guess else \"none\")\n"
+   },
+   "starter": {
+    "python": "import re\n\nwords = re.findall(r\"[A-Za-z]+\", input())\n\n# keep the words after the first one that start with a capital letter\nguess = []\nprint(\" \".join(guess) if guess else \"none\")\n"
+   },
+   "mistake": {
+    "text": "Keeping the first word too, so every sentence starts with a \"name\".",
+    "why": "The first word always has a capital; Yesterday or The are not names. That is why the model took Apple at the start of the sentence for a company."
+   }
+  },
+  {
+   "id": "nl-4-2-q3",
+   "display": "4.2.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Phones and PINs by their shape",
+   "prompt": "The input is one line of text. Some details have a fixed shape, so a regex finds them better than any model: an Indian mobile number is 10 digits starting with 6, 7, 8 or 9 (r\"\\b[6-9]\\d{9}\\b\"), a PIN code is 6 digits not starting with 0 (r\"\\b[1-9]\\d{5}\\b\").\nPrint every phone number as PHONE <number>, in order, then every PIN as PIN <number>, in order. If there is neither, print none.",
+   "tests": [
+    {
+     "in": "Call 9876543210 or send it to PIN 500032\n",
+     "out": "PHONE 9876543210\nPIN 500032"
+    },
+    {
+     "in": "Order 45821 reached 520010 today\n",
+     "out": "PIN 520010"
+    },
+    {
+     "in": "My number is 7013456789 and my PIN is 522002, office 8123456780\n",
+     "out": "PHONE 7013456789\nPHONE 8123456780\nPIN 522002"
+    },
+    {
+     "in": "Account 1234567890 has no phone here\n",
+     "out": "none"
+    },
+    {
+     "in": "Ship to 500081 or 500032 before 12-03-2026\n",
+     "out": "PIN 500081\nPIN 500032"
+    },
+    {
+     "in": "PIN 012345 is wrong, call 6300123456\n",
+     "out": "PHONE 6300123456"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "9876543210 has 10 digits and starts with 9: a phone. 500032 has 6 digits and does not start with 0: a PIN. \\b stops the PIN pattern from matching inside the phone number."
+    },
+    {
+     "test": 1,
+     "why": "45821 has only 5 digits, so it is neither. 520010 has 6 digits: a PIN. No 10-digit number starting with 6 to 9, so no phone."
+    },
+    {
+     "test": 2,
+     "why": "Phones first, in order: 7013456789 and 8123456780 (10 digits, start with 7 and 8). Then the PIN 522002. A fixed shape needs no model, only a regex."
+    }
+   ],
+   "hints": {
+    "idea": "Things with a fixed shape (phone, PIN, GSTIN) need no model: a regex is exact, free and instant.",
+    "approach": "re.findall with the two patterns from 1.1; \\b on both sides so a pattern never matches a piece of a longer number.",
+    "outline": "phones = re.findall(phone pattern, text); pins = re.findall(PIN pattern, text); print each with its label; none if both are empty."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the line.",
+     "phones = re.findall(r\"\\b[6-9]\\d{9}\\b\", text).",
+     "pins = re.findall(r\"\\b[1-9]\\d{5}\\b\", text).",
+     "Print PHONE lines, then PIN lines, or none."
+    ],
+    "why": "This is fix 3 of the video: for phone numbers, PIN codes and GST numbers use a regex, not NER. The \\b (word edge) matters: without it, 123456 inside 1234567890 would look like a PIN. Time O(length of the text)."
+   },
+   "solution": {
+    "python": "import re\n\ntext = input()\n\nphones = re.findall(r\"\\b[6-9]\\d{9}\\b\", text)\npins = re.findall(r\"\\b[1-9]\\d{5}\\b\", text)\nfor p in phones:\n    print(\"PHONE\", p)\nfor p in pins:\n    print(\"PIN\", p)\nif not phones and not pins:\n    print(\"none\")\n"
+   },
+   "starter": {
+    "python": "import re\n\ntext = input()\n\n# an Indian mobile: 10 digits starting with 6 to 9; a PIN: 6 digits, not starting with 0\nphones = []\npins = []\nfor p in phones:\n    print(\"PHONE\", p)\nfor p in pins:\n    print(\"PIN\", p)\nif not phones and not pins:\n    print(\"none\")\n"
+   },
+   "mistake": {
+    "text": "Leaving out \\b, so 6 digits inside a phone or account number are reported as a PIN.",
+    "why": "A pattern without edges matches anywhere inside a longer number. \\b says the number must start and end there."
+   }
+  },
+  {
+   "id": "nl-4-2-q4",
+   "display": "4.2.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Found and missed",
+   "prompt": "The first line has the person names that are really in a text (the truth, written by a person), separated by spaces. The second line has the names a model found, separated by spaces, or the single word none.\nPrint found <k> of <n>: how many true names are among the model's names. Then print missed: and the true names the model did not find, in the order of the first line, or missed: none.",
+   "tests": [
+    {
+     "in": "Virat Sita\nVirat\n",
+     "out": "found 1 of 2\nmissed: Sita"
+    },
+    {
+     "in": "Asha Ravi Meena\nRavi Meena Asha\n",
+     "out": "found 3 of 3\nmissed: none"
+    },
+    {
+     "in": "Kiran Priya Anil\nnone\n",
+     "out": "found 0 of 3\nmissed: Kiran Priya Anil"
+    },
+    {
+     "in": "Sneha Arjun\nArjun Hyderabad\n",
+     "out": "found 1 of 2\nmissed: Sneha"
+    },
+    {
+     "in": "Ravi Sita Kiran Asha\nSita Asha\n",
+     "out": "found 2 of 4\nmissed: Ravi Kiran"
+    },
+    {
+     "in": "Meena\nMeena Guntur\n",
+     "out": "found 1 of 1\nmissed: none"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "True names: Virat Sita. The model gave: Virat. found 1 of 2; missed: Sita. Only true names are counted; a wrong extra (like Hyderabad) does not make up for a missed one."
+    },
+    {
+     "test": 1,
+     "why": "True names: Asha Ravi Meena. The model gave: Ravi Meena Asha. found 3 of 3; missed: none. Only true names are counted; a wrong extra (like Hyderabad) does not make up for a missed one."
+    },
+    {
+     "test": 2,
+     "why": "True names: Kiran Priya Anil. The model gave: none. found 0 of 3; missed: Kiran Priya Anil. Only true names are counted; a wrong extra (like Hyderabad) does not make up for a missed one."
+    }
+   ],
+   "hints": {
+    "idea": "\"Found\" is not enough: also count what the model MISSED. The video's model found 1 of 2 person names.",
+    "approach": "A list comprehension with \"n in found\" keeps the found ones; \"n not in found\" keeps the missed ones.",
+    "outline": "true, found = the two lines split; hit = [...]; missed = [...]; print found len(hit) of len(true); print missed."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the true names and the model's names as lists.",
+     "hit = the true names that are in the model's list.",
+     "missed = the true names that are not.",
+     "Print found k of n and the missed names (or none)."
+    ],
+    "why": "A model that shows only what it found looks good. Counting the missed names tells you how much you can trust it, for example before using it to hide private names. Time O(n x m)."
+   },
+   "solution": {
+    "python": "true = input().split()\nfound = input().split()\n\nhit = [n for n in true if n in found]\nmissed = [n for n in true if n not in found]\nprint(f\"found {len(hit)} of {len(true)}\")\nprint(\"missed:\", \" \".join(missed) if missed else \"none\")\n"
+   },
+   "starter": {
+    "python": "true = input().split()\nfound = input().split()\n\n# count the true names the model found, and list the ones it missed\nprint(f\"found 0 of {len(true)}\")\nprint(\"missed: none\")\n"
+   },
+   "mistake": {
+    "text": "Dividing by the number of names the model found instead of the true names.",
+    "why": "The question is how many real names it caught. If it found 1 name and that one is right, it still missed the other true name."
+   }
+  },
+  {
+   "id": "nl-4-2-q5",
+   "display": "4.2.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Hide the names and phone numbers",
+   "prompt": "The first line has the names to hide, separated by spaces. The second line is n. Then n messages, one per line.\nIn each message replace every listed name, as a whole word only (r\"\\b\" + re.escape(name) + r\"\\b\"), with [NAME], and every Indian mobile number (r\"\\b[6-9]\\d{9}\\b\") with [PHONE]. Print each message after hiding. Last print hidden <k>: how many replacements were made in all.",
+   "tests": [
+    {
+     "in": "Sita Ravi\n3\nSita called from 9876543210\nRavi says the fan is broken\nno name here\n",
+     "out": "[NAME] called from [PHONE]\n[NAME] says the fan is broken\nno name here\nhidden 3"
+    },
+    {
+     "in": "Asha\n2\nAsha paid twice, call Asha on 7013456789\nAnil asked about the refund\n",
+     "out": "[NAME] paid twice, call [NAME] on [PHONE]\nAnil asked about the refund\nhidden 3"
+    },
+    {
+     "in": "Kiran Meena\n3\nMeena and Kiran want a refund\ncall 6300123456 or 8123456780\nKiran\n",
+     "out": "[NAME] and [NAME] want a refund\ncall [PHONE] or [PHONE]\n[NAME]\nhidden 5"
+    },
+    {
+     "in": "Priya\n2\nPriyanka is not Priya\nPriya 9988776655\n",
+     "out": "Priyanka is not [NAME]\n[NAME] [PHONE]\nhidden 3"
+    },
+    {
+     "in": "Arjun Sneha\n4\nSneha moved to Pune\nArjun Arjun Arjun\nphone 9000000001 please\nall good\n",
+     "out": "[NAME] moved to Pune\n[NAME] [NAME] [NAME]\nphone [PHONE] please\nall good\nhidden 5"
+    },
+    {
+     "in": "Ravi\n2\nthe rider Ravi was rude\nRavindra called twice\n",
+     "out": "the rider [NAME] was rude\nRavindra called twice\nhidden 1"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each listed name (whole word only) becomes [NAME] and each mobile number [PHONE]: [NAME] called from [PHONE] / [NAME] says the fan is broken / no name here. hidden 3."
+    },
+    {
+     "test": 1,
+     "why": "Each listed name (whole word only) becomes [NAME] and each mobile number [PHONE]: [NAME] paid twice, call [NAME] on [PHONE] / Anil asked about the refund. hidden 3."
+    },
+    {
+     "test": 2,
+     "why": "Each listed name (whole word only) becomes [NAME] and each mobile number [PHONE]: [NAME] and [NAME] want a refund / call [PHONE] or [PHONE] / [NAME]. hidden 5."
+    }
+   ],
+   "hints": {
+    "idea": "Before sharing messages (with a vendor, a class, a report), hide names and numbers. Your own list and a regex do it exactly.",
+    "approach": "re.subn(pattern, \"[NAME]\", text) replaces and also tells how many it replaced. \\b keeps Priyanka from losing its Priya.",
+    "outline": "names; for each message: for each name: text, k = re.subn(...); add k; the same for the phone pattern; print text; at the end print hidden total."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the names and n.",
+     "For each message, for each name: re.subn with \\b around re.escape(name), add the count.",
+     "Then re.subn the phone pattern with [PHONE], add the count.",
+     "Print the message; after the loop print hidden and the total."
+    ],
+    "why": "Privacy first (0.2 and 1.1): a name or a number in a shared file can reach the wrong person. Whole-word matching keeps Ravindra as it is when only Ravi is listed. Names you do not know (Anil, Sneha) stay visible: that is why a person still checks. Time O(messages x names x length)."
+   },
+   "solution": {
+    "python": "import re\n\nnames = input().split()\nn = int(input())\n\nhidden = 0\nfor _ in range(n):\n    text = input()\n    for name in names:\n        text, k = re.subn(r\"\\b\" + re.escape(name) + r\"\\b\", \"[NAME]\", text)\n        hidden += k\n    text, k = re.subn(r\"\\b[6-9]\\d{9}\\b\", \"[PHONE]\", text)\n    hidden += k\n    print(text)\nprint(\"hidden\", hidden)\n"
+   },
+   "starter": {
+    "python": "import re\n\nnames = input().split()\nn = int(input())\n\nhidden = 0\nfor _ in range(n):\n    text = input()\n    # replace every listed name with [NAME] and every phone number with [PHONE]\n    print(text)\nprint(\"hidden\", hidden)\n"
+   },
+   "mistake": {
+    "text": "Using text.replace(name, \"[NAME]\"), which also cuts Priya out of Priyanka.",
+    "why": "replace works on letters, not words. The \\b edges make the pattern match the whole word only."
+   }
+  },
+  {
+   "id": "nl-4-2-q6",
+   "display": "4.2.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Dates in three shapes",
+   "prompt": "The input is one line. A DATE can be written three ways here: dd-mm-yyyy (14-02-2026), a day number, a month name and a year (5 March 2026, the month with a capital letter), or a day name (Monday to Sunday).\nMake one pattern with the three shapes joined by | inside (?: ) and \\b at both ends, and print every match from left to right as DATE <the date>. If there is none, print no dates. (10 June has no year, so it is not a date here.)",
+   "tests": [
+    {
+     "in": "Sita joined on 5 March 2026 and left on 30-04-2026\n",
+     "out": "DATE 5 March 2026\nDATE 30-04-2026"
+    },
+    {
+     "in": "The shop is closed on Sunday\n",
+     "out": "DATE Sunday"
+    },
+    {
+     "in": "Order 45821 is on the way\n",
+     "out": "no dates"
+    },
+    {
+     "in": "Exam on Monday 16-03-2026, results on 2 April 2026\n",
+     "out": "DATE Monday\nDATE 16-03-2026\nDATE 2 April 2026"
+    },
+    {
+     "in": "Pay by 12 May 2026 or Friday\n",
+     "out": "DATE 12 May 2026\nDATE Friday"
+    },
+    {
+     "in": "Sale from 10 June till Saturday, call 9876543210\n",
+     "out": "DATE Saturday"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "One pattern with three shapes, found left to right: 5 March 2026, 30-04-2026."
+    },
+    {
+     "test": 1,
+     "why": "One pattern with three shapes, found left to right: Sunday."
+    },
+    {
+     "test": 2,
+     "why": "45821 is a number, not a date, and there is no day name or month: no dates."
+    }
+   ],
+   "hints": {
+    "idea": "A date has a few fixed shapes, so a regex finds it: no model needed. The video's model marked Sunday and 5 March 2026 as DATE.",
+    "approach": "Join the shapes with | inside a non-capturing group (?: ), so re.findall returns the whole match and the left-to-right order is kept.",
+    "outline": "months = \"January|...|December\"; days = \"Monday|...|Sunday\"; date = re.compile(r\"\\b(?:dd-mm-yyyy|d month yyyy|day)\\b\"); print each match."
+   },
+   "tutorial": {
+    "steps": [
+     "Write the month names and the day names joined by |.",
+     "Build one pattern: \\d{2}-\\d{2}-\\d{4}, or \\d{1,2} (months) \\d{4}, or a day name, inside (?: ) with \\b at both ends.",
+     "findall on the line gives the dates in order.",
+     "Print DATE and each date, or no dates."
+    ],
+    "why": "One pattern with alternatives keeps the order in which dates appear, which matters when you fill a table (joined on, left on). Each inner group is (?: ) so findall gives the whole date, not a piece. Time O(length)."
+   },
+   "solution": {
+    "python": "import re\n\nmonths = \"January|February|March|April|May|June|July|August|September|October|November|December\"\ndays = \"Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday\"\ndate = re.compile(r\"\\b(?:\\d{2}-\\d{2}-\\d{4}|\\d{1,2} (?:\" + months + r\") \\d{4}|\" + days + r\")\\b\")\n\nfound = date.findall(input())\nfor d in found:\n    print(\"DATE\", d)\nif not found:\n    print(\"no dates\")\n"
+   },
+   "starter": {
+    "python": "import re\n\nmonths = \"January|February|March|April|May|June|July|August|September|October|November|December\"\ndays = \"Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday\"\n\n# one pattern with three shapes: 14-02-2026, 5 March 2026 and a day name\nfound = []\nfor d in found:\n    print(\"DATE\", d)\nif not found:\n    print(\"no dates\")\n"
+   },
+   "mistake": {
+    "text": "Writing the month part as (January|...) with a normal group, so findall returns only the month names.",
+    "why": "When a pattern has a capturing group, re.findall returns the group, not the whole match. Use (?: ) for groups you do not want back."
+   }
+  },
+  {
+   "id": "nl-4-2-q7",
+   "display": "4.2.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Your list before the model",
+   "prompt": "The input has three parts. First n, then n lines of your own list, each text = LABEL (like Hyderabad = GPE). Then m, then m lines: what a model found, in the same form. The last line is the sentence; every model text is in it.\nMerge them like spaCy's entity ruler: start with the model's texts and labels; then every text of your list that is in the sentence as a whole word (re.search with \\b around re.escape(text)) gets your label, and a text the model missed is added. Print every text, its label and where the label came from (list or model), in the order the texts first appear in the sentence, like Hyderabad GPE list.",
+   "tests": [
+    {
+     "in": "2\nHyderabad = GPE\nSita = PERSON\n4\nVirat Kohli = PERSON\n82 = CARDINAL\nHyderabad = ORG\nSunday = DATE\nVirat Kohli scored 82 runs in Hyderabad on Sunday\n",
+     "out": "Virat Kohli PERSON model\n82 CARDINAL model\nHyderabad GPE list\nSunday DATE model"
+    },
+    {
+     "in": "2\nSita = PERSON\nVijayawada = GPE\n3\nKaveri Textiles = ORG\nVijayawada = GPE\n5 March 2026 = DATE\nSita joined Kaveri Textiles in Vijayawada on 5 March 2026\n",
+     "out": "Sita PERSON list\nKaveri Textiles ORG model\nVijayawada GPE list\n5 March 2026 DATE model"
+    },
+    {
+     "in": "1\nGuntur = GPE\n2\nApple = ORG\nGuntur = GPE\nApple prices rose in Guntur market\n",
+     "out": "Apple ORG model\nGuntur GPE list"
+    },
+    {
+     "in": "2\nKaveri Textiles = ORG\nMeena = PERSON\n2\nMeena = GPE\nMonday = DATE\nMeena opened Kaveri Textiles on Monday\n",
+     "out": "Meena PERSON list\nKaveri Textiles ORG list\nMonday DATE model"
+    },
+    {
+     "in": "3\nRavi = PERSON\nPune = GPE\nWarangal = GPE\n2\nRs 500 = MONEY\nPune = ORG\nRavi paid Rs 500 in Pune\n",
+     "out": "Ravi PERSON list\nRs 500 MONEY model\nPune GPE list"
+    },
+    {
+     "in": "3\nTirupati = GPE\nAsha = PERSON\nKiran = PERSON\n3\nKiran = PERSON\nTirupati = GPE\n2 = CARDINAL\nKiran and Asha took 2 buses to Tirupati\n",
+     "out": "Kiran PERSON list\nAsha PERSON list\n2 CARDINAL model\nTirupati GPE list"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Your list is looked at first and wins: Hyderabad GPE list. The rest keep the model's label. Printed in the order they appear in the sentence."
+    },
+    {
+     "test": 1,
+     "why": "Your list is looked at first and wins: Sita PERSON list; Vijayawada GPE list. The rest keep the model's label. Printed in the order they appear in the sentence."
+    },
+    {
+     "test": 2,
+     "why": "Your list is looked at first and wins: Guntur GPE list. The rest keep the model's label. Printed in the order they appear in the sentence."
+    }
+   ],
+   "hints": {
+    "idea": "The entity ruler runs before the model: your list of our cities and customers wins, so Hyderabad is always a city and Sita is never missed.",
+    "approach": "A dict text: (label, source). Fill it from the model, then overwrite or add from your list. m.start() of re.search gives the position for sorting.",
+    "outline": "read both lists; final = {} from the model; for each of yours in the sentence: final[text] = (label, \"list\"); sort the texts by their position; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Write read_pairs() that reads a count and that many \"text = LABEL\" lines (split(\" = \")).",
+     "Read your list, the model's list and the sentence.",
+     "Put the model's texts in a dict with source model.",
+     "For each text of your list that is in the sentence, set it with source list.",
+     "Sort the texts by where they start in the sentence and print text, label, source."
+    ],
+    "why": "This is fix 1 of the video, nlp.add_pipe(\"entity_ruler\", before=\"ner\"), done by hand. It fixes Hyderabad (ORG to GPE) and adds Sita. Your list is exact but small; the model covers names you never listed. Warangal is in the list but not in the sentence, so it is not printed. Time O(names x length)."
+   },
+   "solution": {
+    "python": "import re\n\ndef read_pairs():\n    pairs = []\n    for _ in range(int(input())):\n        text, label = input().split(\" = \")\n        pairs.append((text, label))\n    return pairs\n\nmine = read_pairs()\nmodel = read_pairs()\nsentence = input()\n\ndef at(text):\n    m = re.search(r\"\\b\" + re.escape(text) + r\"\\b\", sentence)\n    return m.start() if m else -1\n\nfinal = {}\nfor text, label in model:\n    final[text] = (label, \"model\")\nfor text, label in mine:\n    if at(text) >= 0:\n        final[text] = (label, \"list\")      # your list wins\n\nfor text in sorted(final, key=at):\n    label, source = final[text]\n    print(text, label, source)\n"
+   },
+   "starter": {
+    "python": "import re\n\ndef read_pairs():\n    pairs = []\n    for _ in range(int(input())):\n        text, label = input().split(\" = \")\n        pairs.append((text, label))\n    return pairs\n\nmine = read_pairs()\nmodel = read_pairs()\nsentence = input()\n\n# start from the model's names; a name in your list (and in the sentence) takes your label\nfor text, label in model:\n    print(text, label, \"model\")\n"
+   },
+   "mistake": {
+    "text": "Letting the model's label win when both have the same text.",
+    "why": "The list is what you know for sure about your own cities and customers; the ruler runs before the model exactly so that your label is kept."
+   }
+  },
+  {
+   "id": "nl-4-2-q8",
+   "display": "4.2.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Check the names against the truth",
+   "prompt": "The input has two parts, each a count and then that many lines text = LABEL. First the truth (written by a person), then what a model found.\nFor each true text, in order, print <text> right (the model has it with the same label), <text> wrong label: <model label> for <true label>, or <text> missed. Then, in the model's order, print <text> extra for every model text that is not a true text. Last print right <k> of <n> (n = true texts).",
+   "tests": [
+    {
+     "in": "4\nVirat Kohli = PERSON\n82 = CARDINAL\nHyderabad = GPE\nSunday = DATE\n4\nVirat Kohli = PERSON\n82 = CARDINAL\nSunday = DATE\nHyderabad = ORG\n",
+     "out": "Virat Kohli right\n82 right\nHyderabad wrong label: ORG for GPE\nSunday right\nright 3 of 4"
+    },
+    {
+     "in": "4\nSita = PERSON\nKaveri Textiles = ORG\nVijayawada = GPE\n5 March 2026 = DATE\n3\nKaveri Textiles = ORG\nVijayawada = GPE\n5 March 2026 = DATE\n",
+     "out": "Sita missed\nKaveri Textiles right\nVijayawada right\n5 March 2026 right\nright 3 of 4"
+    },
+    {
+     "in": "1\nGuntur = GPE\n2\nApple = ORG\nGuntur = GPE\n",
+     "out": "Guntur right\nApple extra\nright 1 of 1"
+    },
+    {
+     "in": "3\nRavi = PERSON\nRs 500 = MONEY\nPune = GPE\n3\nRavi = PERSON\nRs 500 = MONEY\nPune = GPE\n",
+     "out": "Ravi right\nRs 500 right\nPune right\nright 3 of 3"
+    },
+    {
+     "in": "3\nMeena = PERSON\nKaveri Textiles = ORG\nMonday = DATE\n3\nMeena = GPE\nMonday = DATE\nTextiles = ORG\n",
+     "out": "Meena wrong label: GPE for PERSON\nKaveri Textiles missed\nMonday right\nTextiles extra\nright 1 of 3"
+    },
+    {
+     "in": "3\nAsha = PERSON\nKiran = PERSON\nTirupati = GPE\n1\nKiran = PERSON\n",
+     "out": "Asha missed\nKiran right\nTirupati missed\nright 1 of 3"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each true name is checked: Virat Kohli right; 82 right; Hyderabad wrong label: ORG for GPE; Sunday right. right 3 of 4."
+    },
+    {
+     "test": 1,
+     "why": "Each true name is checked: Sita missed; Kaveri Textiles right; Vijayawada right; 5 March 2026 right. right 3 of 4."
+    },
+    {
+     "test": 2,
+     "why": "Each true name is checked: Guntur right; Apple extra. right 1 of 1."
+    }
+   ],
+   "hints": {
+    "idea": "Score a name finder the honest way: right, wrong label, missed and extra are four different things.",
+    "approach": "Turn the model's pairs into a dict text: label, so each true text is one lookup.",
+    "outline": "truth = list of pairs; found = dict(pairs); for each true pair: missed / right / wrong label; then extras; then the right count."
+   },
+   "tutorial": {
+    "steps": [
+     "Write read_pairs() for \"text = LABEL\" lines.",
+     "Read the truth as a list, the model's answer as a dict.",
+     "For each true text print missed, right or wrong label with both labels; count the right ones.",
+     "Print extra for model texts that are not true texts, then right k of n."
+    ],
+    "why": "This is the table of the video: Virat Kohli right, Hyderabad wrong label (ORG for GPE), Sita missed. A wrong label and a missed name need different fixes (a list entry, a bigger model), so count them apart. Time O(n + m)."
+   },
+   "solution": {
+    "python": "def read_pairs():\n    pairs = []\n    for _ in range(int(input())):\n        text, label = input().split(\" = \")\n        pairs.append((text, label))\n    return pairs\n\ntruth = read_pairs()\nfound = dict(read_pairs())\n\nright = 0\nfor text, label in truth:\n    if text not in found:\n        print(text, \"missed\")\n    elif found[text] == label:\n        print(text, \"right\")\n        right += 1\n    else:\n        print(text, \"wrong label:\", found[text], \"for\", label)\ntrue_texts = [t for t, _ in truth]\nfor text in found:\n    if text not in true_texts:\n        print(text, \"extra\")\nprint(f\"right {right} of {len(truth)}\")\n"
+   },
+   "starter": {
+    "python": "def read_pairs():\n    pairs = []\n    for _ in range(int(input())):\n        text, label = input().split(\" = \")\n        pairs.append((text, label))\n    return pairs\n\ntruth = read_pairs()\nfound = dict(read_pairs())\n\n# for each true text: right, wrong label or missed; then the extra ones\nprint(f\"right 0 of {len(truth)}\")\n"
+   },
+   "mistake": {
+    "text": "Counting a text as right when only the text matches and the label is different.",
+    "why": "Hyderabad was found, but as a company. For a news alert or a table that is a wrong answer: check the label too."
+   }
+  },
+  {
+   "id": "nl-4-2-q9",
+   "display": "4.2.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Hide known names, then flag the rest",
+   "prompt": "messages.csv has the columns msg_id and text (customer messages). The input is one line: the customer names you know, separated by spaces.\nFor each message, in file order, hide in this order: mobile numbers r\"\\b[6-9]\\d{9}\\b\" as [PHONE], PIN codes r\"\\b[1-9]\\d{5}\\b\" as [PIN], then each known name as a whole word as [NAME]. Print <msg_id> <hidden text>.\nA name you did not know is still there, so after all messages print, for every message that still has capital words, check <msg_id>: and those words: the words of re.findall(r\"[A-Za-z]+\", ...) after the first one that start with a capital and are not all capitals (PIN, I), after removing the [TAGS]. Last print hidden <k> details in <m> messages.",
+   "files": {
+    "messages.csv": "msg_id,text\n1,Sita called from 9876543210 about the refund\n2,please ask Ravi to call 7013456789\n3,parcel for Anil at PIN 500032 not delivered\n4,Hello this is Meena and my friend Sita also waiting\n5,పార్సెల్ ఎప్పుడు వస్తుంది\n6,my order is still not delivered\n"
+   },
+   "tests": [
+    {
+     "in": "Sita Ravi Meena\n",
+     "out": "1 [NAME] called from [PHONE] about the refund\n2 please ask [NAME] to call [PHONE]\n3 parcel for Anil at PIN [PIN] not delivered\n4 Hello this is [NAME] and my friend [NAME] also waiting\n5 పార్సెల్ ఎప్పుడు వస్తుంది\n6 my order is still not delivered\ncheck 3: Anil\nhidden 7 details in 6 messages",
+     "files": {
+      "messages.csv": "msg_id,text\n1,Sita called from 9876543210 about the refund\n2,please ask Ravi to call 7013456789\n3,parcel for Anil at PIN 500032 not delivered\n4,Hello this is Meena and my friend Sita also waiting\n5,పార్సెల్ ఎప్పుడు వస్తుంది\n6,my order is still not delivered\n"
+     }
+    },
+    {
+     "in": "Ravi Asha Arjun Priya\n",
+     "out": "1 order inka raledu, [NAME] number [PHONE]\n2 parcel for [NAME] at PIN [PIN] not delivered\n3 mixer pani cheyatledu, [NAME] garu check cheyandi\n4 please ask Sita to call [PHONE]\n5 Sita Sneha both paid twice\ncheck 4: Sita\ncheck 5: Sneha\nhidden 6 details in 5 messages",
+     "files": {
+      "messages.csv": "msg_id,text\n1,\"order inka raledu, Ravi number 6013389083\"\n2,parcel for Ravi at PIN 416475 not delivered\n3,\"mixer pani cheyatledu, Priya garu check cheyandi\"\n4,please ask Sita to call 9242388496\n5,Sita Sneha both paid twice\n"
+     }
+    },
+    {
+     "in": "Arjun Sita Asha Meena\n",
+     "out": "1 డబ్బు వెనక్కి ఇవ్వండి [PHONE]\n2 Dear team Anil here, PIN [PIN]\n3 the rider [NAME] was rude\n4 order inka raledu, Ravi number [PHONE]\n5 [NAME] called from [PHONE] about the refund\n6 పార్సెల్ ఎప్పుడు వస్తుంది\ncheck 2: Anil\ncheck 4: Ravi\nhidden 6 details in 6 messages",
+     "files": {
+      "messages.csv": "msg_id,text\n1,డబ్బు వెనక్కి ఇవ్వండి 9182278248\n2,\"Dear team Anil here, PIN 863116\"\n3,the rider Arjun was rude\n4,\"order inka raledu, Ravi number 7677360260\"\n5,Asha called from 9882081219 about the refund\n6,పార్సెల్ ఎప్పుడు వస్తుంది\n"
+     }
+    },
+    {
+     "in": "Anil Sneha Sita\n",
+     "out": "1 [NAME] Ravi both paid twice\n2 Asha called from [PHONE] about the refund\n3 పార్సెల్ ఎప్పుడు వస్తుంది\n4 డబ్బు వెనక్కి ఇవ్వండి [PHONE]\n5 the rider Arjun was rude\n6 please ask Kiran to call [PHONE]\n7 parcel for Kiran at PIN [PIN] not delivered\ncheck 5: Arjun\ncheck 6: Kiran\ncheck 7: Kiran\nhidden 5 details in 7 messages",
+     "files": {
+      "messages.csv": "msg_id,text\n1,Sneha Ravi both paid twice\n2,Asha called from 6280598262 about the refund\n3,పార్సెల్ ఎప్పుడు వస్తుంది\n4,డబ్బు వెనక్కి ఇవ్వండి 6142940196\n5,the rider Arjun was rude\n6,please ask Kiran to call 8777387214\n7,parcel for Kiran at PIN 679868 not delivered\n"
+     }
+    },
+    {
+     "in": "Priya Sita Kiran\n",
+     "out": "1 Dear team [NAME] here, PIN [PIN]\n2 order inka raledu, Asha number [PHONE]\n3 పార్సెల్ ఎప్పుడు వస్తుంది\n4 the rider [NAME] was rude\n5 Ravi [NAME] both paid twice\n6 Hello this is Anil and my friend [NAME] also waiting\ncheck 2: Asha\ncheck 6: Anil\nhidden 6 details in 6 messages",
+     "files": {
+      "messages.csv": "msg_id,text\n1,\"Dear team Kiran here, PIN 860366\"\n2,\"order inka raledu, Asha number 9054668893\"\n3,పార్సెల్ ఎప్పుడు వస్తుంది\n4,the rider Kiran was rude\n5,Ravi Kiran both paid twice\n6,Hello this is Anil and my friend Sita also waiting\n"
+     }
+    },
+    {
+     "in": "Sneha Asha Anil Ravi\n",
+     "out": "1 order inka raledu, Kiran number [PHONE]\n2 mixer pani cheyatledu, Arjun garu check cheyandi\n3 my order is still not delivered\n4 Hello this is Kiran and my friend Meena also waiting\n5 [NAME] [NAME] both paid twice\ncheck 1: Kiran\ncheck 2: Arjun\ncheck 4: Kiran Meena\nhidden 3 details in 5 messages",
+     "files": {
+      "messages.csv": "msg_id,text\n1,\"order inka raledu, Kiran number 9701436349\"\n2,\"mixer pani cheyatledu, Arjun garu check cheyandi\"\n3,my order is still not delivered\n4,Hello this is Kiran and my friend Meena also waiting\n5,Sneha Asha both paid twice\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Phones, PINs and the listed names are hidden. check 3: Anil: a name not in the list stays visible, so a person checks it. hidden 7 details in 6 messages."
+    },
+    {
+     "test": 1,
+     "why": "Phones, PINs and the listed names are hidden. check 4: Sita; check 5: Sneha: a name not in the list stays visible, so a person checks it. hidden 6 details in 5 messages."
+    },
+    {
+     "test": 2,
+     "why": "Phones, PINs and the listed names are hidden. check 2: Anil; check 4: Ravi: a name not in the list stays visible, so a person checks it. hidden 6 details in 6 messages."
+    }
+   ],
+   "hints": {
+    "idea": "Never trust one tool to hide private details: a list and regex hide what they know, and the capital-letter clue points a person at what may be left.",
+    "approach": "A list of (pattern, tag) pairs and re.subn for each; remove the tags with re.sub(r\"\\[[A-Z]+\\]\", \" \", text) before looking for capital words.",
+    "outline": "shapes = phone, PIN, then one per name; for each row: subn each, add counts, print; words after removing tags; left = capital words after the first (not all capitals); save a check line; print checks; print the total."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the names and the CSV rows with csv.DictReader.",
+     "Make the (pattern, tag) list: phone, PIN, then r\"\\b\" + re.escape(name) + r\"\\b\" for each name.",
+     "For each row apply every pattern with re.subn, add up the counts and print the id and the hidden text.",
+     "Remove the [TAGS], find the words, keep the words after the first that start with a capital but are not all capitals (w[0].isupper() and not w.isupper()); if any, save a check line.",
+     "Print the check lines and the total."
+    ],
+    "why": "The video's mistake was trusting NER to hide names: it missed Sita, and one missed name is a privacy leak. Here the known names are hidden for sure, and unknown ones (Anil, or a name written in Telugu letters) are pointed out or left for a person. The phone goes first so its digits are never taken as a PIN. Time O(rows x patterns x length)."
+   },
+   "solution": {
+    "python": "import csv\nimport re\n\nnames = input().split()\nrows = list(csv.DictReader(open(\"messages.csv\", encoding=\"utf-8\")))\n\nshapes = [(r\"\\b[6-9]\\d{9}\\b\", \"[PHONE]\"), (r\"\\b[1-9]\\d{5}\\b\", \"[PIN]\")]\nshapes += [(r\"\\b\" + re.escape(n) + r\"\\b\", \"[NAME]\") for n in names]\nhidden = 0\nchecks = []\nfor r in rows:\n    text = r[\"text\"]\n    for pattern, tag in shapes:\n        text, k = re.subn(pattern, tag, text)\n        hidden += k\n    print(r[\"msg_id\"], text)\n    words = re.findall(r\"[A-Za-z]+\", re.sub(r\"\\[[A-Z]+\\]\", \" \", text))\n    left = [w for w in words[1:] if w[0].isupper() and not w.isupper()]\n    if left:\n        checks.append(f\"check {r['msg_id']}: \" + \" \".join(left))\nfor c in checks:\n    print(c)\nprint(f\"hidden {hidden} details in {len(rows)} messages\")\n"
+   },
+   "starter": {
+    "python": "import csv\nimport re\n\nnames = input().split()\nrows = list(csv.DictReader(open(\"messages.csv\", encoding=\"utf-8\")))\n\n# 1. hide phones [PHONE], PINs [PIN], then the listed names [NAME]\n# 2. list the capital words left (not the first word) for a person to check\nfor r in rows:\n    print(r[\"msg_id\"], r[\"text\"])\nprint(f\"hidden 0 details in {len(rows)} messages\")\n"
+   },
+   "mistake": {
+    "text": "Hiding PINs before phones, so six digits inside a phone number could be changed first.",
+    "why": "With \\b edges a PIN never matches inside a phone, but doing the longer shape first is the safe habit: the phone is hidden whole."
+   }
+  },
+  {
+   "id": "nl-4-2-q10",
+   "display": "4.2.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Tag every sentence",
+   "prompt": "First n, then n lines of your own list, each text = LABEL. Then m, then m sentences.\nTag each sentence with rules in this order: every text of your list (as a whole word, \\b around re.escape(text)) with its label; MONEY r\"\\bRs\\.? ?[\\d,]*\\d\"; DATE (dd-mm-yyyy, a day number with a month name and a year, or a day name Monday to Sunday, as in 4.2.6); CARDINAL r\"\\b\\d+\\b\". Use re.finditer; a match is taken only if it does not overlap a match already taken (earlier rules win).\nFor sentence i print i: and its matches from left to right as <text> <LABEL> joined by \" | \", or i: none. Then print every label used and how many times, in alphabetical order, one per line, like DATE 2.",
+   "tests": [
+    {
+     "in": "7\nRavi = PERSON\nSita = PERSON\nVirat Kohli = PERSON\nPune = GPE\nHyderabad = GPE\nVijayawada = GPE\nKaveri Textiles = ORG\n3\nRavi paid Rs 500 in Pune\nVirat Kohli scored 82 runs in Hyderabad on Sunday\nSita joined Kaveri Textiles in Vijayawada on 5 March 2026\n",
+     "out": "1: Ravi PERSON | Rs 500 MONEY | Pune GPE\n2: Virat Kohli PERSON | 82 CARDINAL | Hyderabad GPE | Sunday DATE\n3: Sita PERSON | Kaveri Textiles ORG | Vijayawada GPE | 5 March 2026 DATE\nCARDINAL 1\nDATE 2\nGPE 3\nMONEY 1\nORG 1\nPERSON 3"
+    },
+    {
+     "in": "2\nAsha = PERSON\nGuntur = GPE\n3\nAsha bought 3 sarees for Rs. 2,500 in Guntur\nthe shop opens on 14-02-2026\nnothing here\n",
+     "out": "1: Asha PERSON | 3 CARDINAL | Rs. 2,500 MONEY | Guntur GPE\n2: 14-02-2026 DATE\n3: none\nCARDINAL 1\nDATE 1\nGPE 1\nMONEY 1\nPERSON 1"
+    },
+    {
+     "in": "4\nKiran = PERSON\nMeena = PERSON\nWarangal = GPE\nSri Balaji Electricals = ORG\n2\nKiran and Meena paid Rs 1,450 at Sri Balaji Electricals\nWarangal got 120 buses on Monday\n",
+     "out": "1: Kiran PERSON | Meena PERSON | Rs 1,450 MONEY | Sri Balaji Electricals ORG\n2: Warangal GPE | 120 CARDINAL | Monday DATE\nCARDINAL 1\nDATE 1\nGPE 1\nMONEY 1\nORG 1\nPERSON 2"
+    },
+    {
+     "in": "2\nAnil = PERSON\nTirupati = GPE\n2\nAnil took 2 buses to Tirupati on 30-04-2026 and paid Rs 250\nTirupati Tirupati\n",
+     "out": "1: Anil PERSON | 2 CARDINAL | Tirupati GPE | 30-04-2026 DATE | Rs 250 MONEY\n2: Tirupati GPE | Tirupati GPE\nCARDINAL 1\nDATE 1\nGPE 3\nMONEY 1\nPERSON 1"
+    },
+    {
+     "in": "3\nSneha = PERSON\nNellore = GPE\nLake View Hardware = ORG\n3\nSneha ordered 4 pipes from Lake View Hardware\nRs 1,200 was paid on Friday\n10 June 2026 is the last date in Nellore\n",
+     "out": "1: Sneha PERSON | 4 CARDINAL | Lake View Hardware ORG\n2: Rs 1,200 MONEY | Friday DATE\n3: 10 June 2026 DATE | Nellore GPE\nCARDINAL 1\nDATE 2\nGPE 1\nMONEY 1\nORG 1\nPERSON 1"
+    },
+    {
+     "in": "3\nPriya = PERSON\nArjun = PERSON\nKurnool = GPE\n3\nPriya and Arjun met in Kurnool at 5\nthe fee is Rs. 900 and the date is 2 April 2026\nArjun paid Rs 45821\n",
+     "out": "1: Priya PERSON | Arjun PERSON | Kurnool GPE | 5 CARDINAL\n2: Rs. 900 MONEY | 2 April 2026 DATE\n3: Arjun PERSON | Rs 45821 MONEY\nCARDINAL 1\nDATE 1\nGPE 1\nMONEY 2\nPERSON 3"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Your list first, then MONEY, DATE, CARDINAL; the 500 in Rs 500 is not taken again. 1: Ravi PERSON | Rs 500 MONEY | Pune GPE / 2: Virat Kohli PERSON | 82 CARDINAL | Hyderabad GPE | Sunday DATE / 3: Sita PERSON | Kaveri Textiles ORG | Vijayawada GPE | 5 March 2026 DATE"
+    },
+    {
+     "test": 1,
+     "why": "Your list first, then MONEY, DATE, CARDINAL; the 500 in Rs 500 is not taken again. 1: Asha PERSON | 3 CARDINAL | Rs. 2,500 MONEY | Guntur GPE / 2: 14-02-2026 DATE / 3: none"
+    },
+    {
+     "test": 2,
+     "why": "Your list first, then MONEY, DATE, CARDINAL; the 500 in Rs 500 is not taken again. 1: Kiran PERSON | Meena PERSON | Rs 1,450 MONEY | Sri Balaji Electricals ORG / 2: Warangal GPE | 120 CARDINAL | Monday DATE"
+    }
+   ],
+   "hints": {
+    "idea": "A small rule-based NER: your list for names and places, regex for money, dates and numbers. The order decides who wins.",
+    "approach": "Keep the taken matches as (start, end, text, label). A new match is free when it ends before or starts after every taken one.",
+    "outline": "rules = list rules + MONEY + DATE + CARDINAL; for each sentence: taken = []; for each rule, for each finditer match: if free, take it and count; sort; print; then the counts."
+   },
+   "tutorial": {
+    "steps": [
+     "Read your list and the sentences.",
+     "Make the rules in order: one per list text, then MONEY, DATE, CARDINAL.",
+     "For each sentence go through the rules and their re.finditer matches; take a match only if it overlaps nothing taken.",
+     "Sort the taken matches by start and print them joined by \" | \" (or none).",
+     "Print each label with its count, labels in sorted order."
+    ],
+    "why": "Order matters: MONEY before CARDINAL keeps 500 inside Rs 500 from becoming a plain number, and DATE before CARDINAL keeps 14-02-2026 whole. This is how rule-based NER and the entity ruler work, and for fixed shapes it is exact. Time O(sentences x rules x length)."
+   },
+   "solution": {
+    "python": "import re\n\ndef read_pairs():\n    pairs = []\n    for _ in range(int(input())):\n        text, label = input().split(\" = \")\n        pairs.append((text, label))\n    return pairs\n\nmine = read_pairs()\nsentences = [input() for _ in range(int(input()))]\n\nmonths = \"January|February|March|April|May|June|July|August|September|October|November|December\"\ndays = \"Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday\"\nrules = [(r\"\\b\" + re.escape(t) + r\"\\b\", label) for t, label in mine]\nrules += [(r\"\\bRs\\.? ?[\\d,]*\\d\", \"MONEY\"),\n          (r\"\\b(?:\\d{2}-\\d{2}-\\d{4}|\\d{1,2} (?:\" + months + r\") \\d{4}|\" + days + r\")\\b\", \"DATE\"),\n          (r\"\\b\\d+\\b\", \"CARDINAL\")]\n\ncounts = {}\nfor i, s in enumerate(sentences, start=1):\n    taken = []                                   # (start, end, text, label)\n    for pattern, label in rules:                 # earlier rules win\n        for m in re.finditer(pattern, s):\n            if all(m.end() <= a or m.start() >= b for a, b, _, _ in taken):\n                taken.append((m.start(), m.end(), m.group(), label))\n                counts[label] = counts.get(label, 0) + 1\n    taken.sort()\n    print(f\"{i}:\", \" | \".join(f\"{t} {label}\" for _, _, t, label in taken) if taken else \"none\")\nfor label in sorted(counts):\n    print(label, counts[label])\n"
+   },
+   "starter": {
+    "python": "import re\n\ndef read_pairs():\n    pairs = []\n    for _ in range(int(input())):\n        text, label = input().split(\" = \")\n        pairs.append((text, label))\n    return pairs\n\nmine = read_pairs()\nsentences = [input() for _ in range(int(input()))]\n\n# rules in order: your list, MONEY, DATE, CARDINAL; a later match may not overlap an earlier one\nfor i, s in enumerate(sentences, start=1):\n    print(f\"{i}:\", \"none\")\n"
+   },
+   "mistake": {
+    "text": "Running CARDINAL first, so 500 is a CARDINAL and Rs 500 is never a MONEY.",
+    "why": "A match taken early blocks the others. Put the longer, more exact shapes (MONEY, DATE) before the plain number rule."
+   }
+  },
+  {
+   "id": "nl-4-2-q11",
+   "display": "Assignment 4.2",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "News headlines to a table",
+   "prompt": "headlines.csv has the columns headline_id, text, topic and split. The input is your own list: n, then n lines text = LABEL (PERSON or GPE).\nTurn every headline, in file order, into one row: <id> | <person> | <place> | <when> | <number>. person and place are the list texts with that label found in the headline as whole words (the one that starts first); when is the first match of r\"\\b(?:\\d{2}-\\d{2}-\\d{4}|Monday|...|Sunday)\\b\"; number is the first r\"\\b\\d+\\b\" after removing the dd-mm-yyyy dates; - when missing.\nThen, for a person to check, print check <id>: <word> for every word after the first (re.findall(r\"[A-Za-z]+\", text)) that starts with a capital and is not a word of your list or a day name. Last print rows <r> and, on the next line, to a person <p> (p = headlines with a check line).",
+   "files": {
+    "headlines.csv": "headline_id,text,topic,split\n1,Ravi hits 82 runs in Hyderabad on Sunday,cricket,train\n2,minister Anil opens a new road in Guntur,politics,train\n3,director Meena announces a sequel on 05-03-2026,films,train\n4,the company hires 500 freshers,business,train\n5,Sita and Kiran win the series in Vijayawada,cricket,train\n6,Actor Arjun visits Warangal on Friday,films,train\n"
+   },
+   "tests": [
+    {
+     "in": "7\nRavi = PERSON\nMeena = PERSON\nAnil = PERSON\nSita = PERSON\nHyderabad = GPE\nGuntur = GPE\nVijayawada = GPE\n",
+     "out": "1 | Ravi | Hyderabad | Sunday | 82\n2 | Anil | Guntur | - | -\n3 | Meena | - | 05-03-2026 | -\n4 | - | - | - | 500\n5 | Sita | Vijayawada | - | -\n6 | - | - | Friday | -\ncheck 5: Kiran\ncheck 6: Arjun\ncheck 6: Warangal\nrows 6\nto a person 2",
+     "files": {
+      "headlines.csv": "headline_id,text,topic,split\n1,Ravi hits 82 runs in Hyderabad on Sunday,cricket,train\n2,minister Anil opens a new road in Guntur,politics,train\n3,director Meena announces a sequel on 05-03-2026,films,train\n4,the company hires 500 freshers,business,train\n5,Sita and Kiran win the series in Vijayawada,cricket,train\n6,Actor Arjun visits Warangal on Friday,films,train\n"
+     }
+    },
+    {
+     "in": "9\nSita = PERSON\nTirupati = GPE\nMeena = PERSON\nRavi = PERSON\nSneha = PERSON\nAsha = PERSON\nVijayawada = GPE\nHyderabad = GPE\nKurnool = GPE\n",
+     "out": "1 | Ravi | - | - | 100\n2 | Meena | Kurnool | - | -\n3 | Meena | Hyderabad | Friday | 120\n4 | - | Kurnool | - | -\n5 | - | Tirupati | 05-09-2026 | -\n6 | Sneha | - | - | -\ncheck 4: Arjun\ncheck 6: Nellore\nrows 6\nto a person 2",
+     "files": {
+      "headlines.csv": "headline_id,text,topic,split\n1,company of Ravi hires 100 freshers,business,train\n2,Kiran and Meena win the series in Kurnool,cricket,train\n3,Meena hits 120 runs in Hyderabad on Friday,cricket,train\n4,minister Arjun opens a road in Kurnool,politics,train\n5,new mall opens in Tirupati on 05-09-2026,business,train\n6,Actor Sneha visits Nellore,films,train\n"
+     }
+    },
+    {
+     "in": "9\nWarangal = GPE\nGuntur = GPE\nAnil = PERSON\nRavi = PERSON\nSita = PERSON\nArjun = PERSON\nMeena = PERSON\nNellore = GPE\nTirupati = GPE\n",
+     "out": "1 | Sita | - | - | 3\n2 | - | Warangal | Thursday | -\n3 | Ravi | - | - | -\n4 | Sita | - | 23-06-2026 | -\n5 | - | - | - | -\ncheck 3: Kurnool\nrows 5\nto a person 1",
+     "files": {
+      "headlines.csv": "headline_id,text,topic,split\n1,company of Sita hires 3 freshers,business,train\n2,rain stops the match in Warangal on Thursday,cricket,train\n3,minister Ravi opens a road in Kurnool,politics,train\n4,director Sita announces a sequel on 23-06-2026,films,train\n5,gold price falls today,business,train\n"
+     }
+    },
+    {
+     "in": "9\nKurnool = GPE\nArjun = PERSON\nAsha = PERSON\nTirupati = GPE\nRavi = PERSON\nSita = PERSON\nWarangal = GPE\nNellore = GPE\nPriya = PERSON\n",
+     "out": "1 | Arjun | Warangal | Friday | 100\n2 | - | - | Saturday | -\n3 | Arjun | - | 22-07-2026 | -\n4 | - | - | - | 5\n5 | - | - | 10-01-2026 | -\n6 | - | - | - | -\ncheck 2: Guntur\ncheck 4: Anil\nrows 6\nto a person 2",
+     "files": {
+      "headlines.csv": "headline_id,text,topic,split\n1,Arjun hits 100 runs in Warangal on Friday,cricket,train\n2,rain stops the match in Guntur on Saturday,cricket,train\n3,director Arjun announces a sequel on 22-07-2026,films,train\n4,company of Anil hires 5 freshers,business,train\n5,the election date is 10-01-2026,politics,train\n6,gold price falls today,business,train\n"
+     }
+    },
+    {
+     "in": "9\nSita = PERSON\nNellore = GPE\nSneha = PERSON\nGuntur = GPE\nAnil = PERSON\nAsha = PERSON\nVijayawada = GPE\nTirupati = GPE\nRavi = PERSON\n",
+     "out": "1 | Anil | - | - | 3\n2 | - | Guntur | - | -\n3 | - | - | - | 100\n4 | - | Nellore | Wednesday | 3\n5 | - | - | 27-12-2026 | -\n6 | - | - | 05-12-2026 | -\ncheck 2: Kiran\ncheck 6: Hyderabad\nrows 6\nto a person 2",
+     "files": {
+      "headlines.csv": "headline_id,text,topic,split\n1,company of Anil hires 3 freshers,business,train\n2,minister Kiran opens a road in Guntur,politics,train\n3,the film crosses 100 crore,films,train\n4,Priya hits 3 runs in Nellore on Wednesday,cricket,train\n5,the election date is 27-12-2026,politics,train\n6,new mall opens in Hyderabad on 05-12-2026,business,train\n"
+     }
+    },
+    {
+     "in": "9\nAsha = PERSON\nKiran = PERSON\nArjun = PERSON\nAnil = PERSON\nVijayawada = GPE\nNellore = GPE\nGuntur = GPE\nTirupati = GPE\nPriya = PERSON\n",
+     "out": "1 | - | Nellore | Friday | -\n2 | - | Guntur | - | -\n3 | - | Guntur | 08-08-2026 | -\n4 | - | - | - | -\n5 | - | - | - | 5\n6 | Arjun | - | Thursday | 100\n7 | - | Vijayawada | Friday | 3\ncheck 2: Sita\nrows 7\nto a person 1",
+     "files": {
+      "headlines.csv": "headline_id,text,topic,split\n1,rain stops the match in Nellore on Friday,cricket,train\n2,Actor Sita visits Guntur,films,train\n3,new mall opens in Guntur on 08-08-2026,business,train\n4,gold price falls today,business,train\n5,the film crosses 5 crore,films,train\n6,Arjun takes 100 wickets on Thursday,cricket,train\n7,Meena hits 3 runs in Vijayawada on Friday,cricket,train\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each headline becomes one row: 1 | Ravi | Hyderabad | Sunday | 82 / 2 | Anil | Guntur | - | - ... Capital words not in your list go to a person: check 5: Kiran; check 6: Arjun; check 6: Warangal. rows 6, to a person 2."
+    },
+    {
+     "test": 1,
+     "why": "Each headline becomes one row: 1 | Ravi | - | - | 100 / 2 | Meena | Kurnool | - | - ... Capital words not in your list go to a person: check 4: Arjun; check 6: Nellore. rows 6, to a person 2."
+    },
+    {
+     "test": 2,
+     "why": "Each headline becomes one row: 1 | Sita | - | - | 3 / 2 | - | Warangal | Thursday | - ... Capital words not in your list go to a person: check 3: Kurnool. rows 5, to a person 1."
+    }
+   ],
+   "hints": {
+    "idea": "NER turns a story into a table: who, where, when, how many. Your list makes it exact for names you know; the capital clue sends the rest to a person.",
+    "approach": "A helper first(text, label) returns the list text with that label that starts first (m.start()). Remove dates before looking for a plain number, so 05 is not a number.",
+    "outline": "read the list and the rows; for each row: person, place, when, number; print the row; collect check lines; print them; print the summary."
+   },
+   "tutorial": {
+    "steps": [
+     "Read your list (read_pairs) and headlines.csv with csv.DictReader.",
+     "Write first(text, label): the earliest list text with that label, as a whole word, or \"-\".",
+     "when = the first date or day name; number = the first \\d+ after the dd-mm-yyyy dates are removed.",
+     "Print the row with \" | \" between the parts.",
+     "Collect check lines for capital words not in your list and not day names; print them, then rows r and to a person p."
+    ],
+    "why": "This is NER at work in a news alert: a table from text, with nothing typed by hand. Your list gives no wrong labels, but it knows only the names you gave it; Kiran or Arjun in a headline are not guessed, they go to a person. Time O(rows x list x length)."
+   },
+   "solution": {
+    "python": "import csv\nimport re\n\ndef read_pairs():\n    pairs = []\n    for _ in range(int(input())):\n        text, label = input().split(\" = \")\n        pairs.append((text, label))\n    return pairs\n\nmine = read_pairs()\nrows = list(csv.DictReader(open(\"headlines.csv\", encoding=\"utf-8\")))\ndays = \"Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday\"\n\ndef first(text, label):\n    best = None\n    for t, l in mine:\n        m = re.search(r\"\\b\" + re.escape(t) + r\"\\b\", text)\n        if l == label and m and (best is None or m.start() < best[0]):\n            best = (m.start(), t)\n    return best[1] if best else \"-\"\n\nchecks = []\nfor r in rows:\n    text = r[\"text\"]\n    when = re.search(r\"\\b(?:\\d{2}-\\d{2}-\\d{4}|\" + days + r\")\\b\", text)\n    rest = re.sub(r\"\\d{2}-\\d{2}-\\d{4}\", \" \", text)\n    number = re.search(r\"\\b\\d+\\b\", rest)\n    print(r[\"headline_id\"], \"|\", first(text, \"PERSON\"), \"|\", first(text, \"GPE\"), \"|\", when.group() if when else \"-\", \"|\", number.group() if number else \"-\")\n    known = {w for t, _ in mine for w in t.split()} | set(days.split(\"|\"))\n    words = re.findall(r\"[A-Za-z]+\", text)\n    for w in words[1:]:\n        if w[0].isupper() and w not in known:\n            checks.append(f\"check {r['headline_id']}: {w}\")\nfor c in checks:\n    print(c)\nprint(f\"rows {len(rows)}\")\nprint(f\"to a person {len({c.split(':')[0] for c in checks})}\")\n"
+   },
+   "starter": {
+    "python": "import csv\nimport re\n\ndef read_pairs():\n    pairs = []\n    for _ in range(int(input())):\n        text, label = input().split(\" = \")\n        pairs.append((text, label))\n    return pairs\n\nmine = read_pairs()\nrows = list(csv.DictReader(open(\"headlines.csv\", encoding=\"utf-8\")))\n\n# for each headline: person | place | when | number, \"-\" when missing\n# then the capital words that are not in your list, for a person to check\nfor r in rows:\n    print(r[\"headline_id\"], \"|\", \"-\", \"|\", \"-\", \"|\", \"-\", \"|\", \"-\")\nprint(f\"rows {len(rows)}\")\nprint(\"to a person 0\")\n"
+   },
+   "mistake": {
+    "text": "Filling a missing person with a guess (the first capital word) instead of -.",
+    "why": "A guess looks like a real answer in the table (Actor, Minister). Leave it empty with - and let a person check the capital words."
+   }
+  }
+ ]
+}

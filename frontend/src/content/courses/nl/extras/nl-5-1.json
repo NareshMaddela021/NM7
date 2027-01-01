@@ -1,0 +1,100 @@
+{
+ "lesson": "nl-5-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "A topic is a group of words that keep appearing together; no labels are needed.",
+   "NMF on TF-IDF: NMF(n_components=k, random_state=0, solver=\"mu\").fit(X); k is your choice.",
+   "Top words of topic c: names[c.argsort()[::-1][:5]]; top messages of topic t: W[:, t].argsort()[::-1][:5] with W = m.transform(X).",
+   "LDA is another topic model (better for long texts); NMF is usually better for short messages.",
+   "Always read real messages of a topic before naming it; you asked for k topics, so you get k."
+  ],
+  "syntax": [
+   {
+    "code": "from sklearn.decomposition import NMF\nfrom sklearn.feature_extraction.text import TfidfVectorizer\n\ndocs = [\"bus late today\", \"bus late again\", \"exam fee date\", \"fee date exam hall\"]\nv = TfidfVectorizer()\nX = v.fit_transform(docs)\nm = NMF(n_components=2, random_state=0, solver=\"mu\").fit(X)\nprint(m.components_.shape)\n",
+    "note": "components_ has one row per topic and one column per vocabulary word."
+   },
+   {
+    "code": "import numpy as np\n\nc = np.array([0.1, 0.9, 0.4])\nnames = np.array([\"exam\", \"bus\", \"late\"])\nprint(names[c.argsort()[::-1]])\n",
+    "note": "argsort sorts from small to big; [::-1] turns it around, so the heaviest word comes first."
+   },
+   {
+    "code": "import numpy as np\n\nW = np.array([[0.9, 0.0], [0.1, 0.7], [0.6, 0.2]])\nprint(W.argmax(axis=1))\n",
+    "note": "W (from m.transform(X)) has one row per message; argmax(axis=1) gives each message's main topic."
+   },
+   {
+    "code": "# scikit-learn LDA, to read (try it in Google Colab):\n#   from sklearn.decomposition import LatentDirichletAllocation\n#   from sklearn.feature_extraction.text import CountVectorizer\n#   X = CountVectorizer().fit_transform(docs)\n#   lda = LatentDirichletAllocation(n_components=3, random_state=0).fit(X)\nprint(\"LDA works on plain counts\")\n",
+    "note": "LDA is usually given plain word counts, not TF-IDF."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Saying \"the computer found three topics\".",
+    "fix": "You asked for three. Try a few values of k and keep the one whose topics make sense to you."
+   },
+   {
+    "mistake": "Naming a topic from its top words alone.",
+    "fix": "Read five real messages with the biggest weight in that topic first."
+   },
+   {
+    "mistake": "Taking names[c.argsort()[:5]], the lightest words.",
+    "fix": "Turn the order around: c.argsort()[::-1][:5]."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "What does topic modelling need from you before it runs?",
+   "options": [
+    "A label for every message",
+    "The number of topics you want",
+    "The names of the topics",
+    "A trained spam filter"
+   ],
+   "answer": 1,
+   "explain": "It needs no labels and no names; you only choose k, the number of topics. You name them afterwards."
+  },
+  {
+   "q": "In the video, NMF on 120 messages gave money payment cut refund failed as one topic. Who says it is about payments?",
+   "options": [
+    "A person, after reading its words and some messages",
+    "NMF writes the name",
+    "TF-IDF",
+    "The argsort function"
+   ],
+   "answer": 0,
+   "explain": "The computer gives only the group of words. Naming it is your job."
+  },
+  {
+   "q": "You run NMF with n_components=10 on messages about 3 subjects. What happens?",
+   "options": [
+    "It stops at 3 topics",
+    "It raises an error",
+    "It gives 10 topics; some are one subject split into pieces"
+   ],
+   "answer": 2,
+   "explain": "You asked for 10, so it gives 10. Too many topics split one subject; too few mix subjects together."
+  },
+  {
+   "q": "A topic's words are battery, charge, hours, drain. What is the best name?",
+   "options": [
+    "Delivery",
+    "Refunds",
+    "Food",
+    "Battery life"
+   ],
+   "answer": 3,
+   "explain": "All four words are about how long the battery lasts. Check a few messages before you fix the name."
+  },
+  {
+   "q": "In the video, which method mixed food and money words into one topic (food money taste refund super)?",
+   "options": [
+    "NMF",
+    "LDA",
+    "TF-IDF",
+    "Regex"
+   ],
+   "answer": 1,
+   "explain": "LDA mixed them on the same short messages; NMF kept food, delivery and money apart. NMF is often better for short messages, LDA for long articles."
+  }
+ ]
+}

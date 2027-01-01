@@ -1,0 +1,884 @@
+{
+ "lesson": "nl-4-1",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "One cricket team, eleven players, each with a role: one bats, one bowls, one keeps. Words in a sentence also have jobs: NOUN a thing, VERB an action, ADJ describes."
+  },
+  "example": "The same word, two jobs: in I will BOOK a ticket, book is a VERB (after will); in I read a BOOK it is a NOUN (after a). The neighbours decide.",
+  "name": "Parts of speech",
+  "definition": "The job a word does in this sentence: NOUN (a thing or person), VERB (an action), ADJ (describes a thing), ADV (describes an action), PROPN (a name).",
+  "usedIn": "Grammar checkers in keyboards, review summaries on shopping sites (the adjectives people use), correct lemmas for search, and the first step of finding names in 4.2."
+ },
+ "questions": [
+  {
+   "id": "nl-4-1-q1",
+   "display": "4.1.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Look up each word's job",
+   "prompt": "The first line is n. Then n lines, each a word (lowercase) and its tag, like blue ADJ. The last line is a sentence (words separated by spaces, no punctuation).\nLook up every word of the sentence in the dictionary by its lowercase form and print the sentence as word/TAG pairs separated by spaces, keeping each word as it was written, like Ravi/X quickly/ADV. A word that is not in the dictionary gets the tag X.",
+   "tests": [
+    {
+     "in": "5\nquickly ADV\nbooked VERB\na DET\nblue ADJ\nauto NOUN\nRavi quickly booked a blue auto\n",
+     "out": "Ravi/X quickly/ADV booked/VERB a/DET blue/ADJ auto/NOUN"
+    },
+    {
+     "in": "4\nthe DET\nfood NOUN\nis AUX\nhot ADJ\nThe food is very hot\n",
+     "out": "The/DET food/NOUN is/AUX very/X hot/ADJ"
+    },
+    {
+     "in": "4\ni PRON\nread VERB\na DET\nbook NOUN\nI read a book\n",
+     "out": "I/PRON read/VERB a/DET book/NOUN"
+    },
+    {
+     "in": "5\nthe DET\nbus NOUN\ncame VERB\nlate ADV\ntoday NOUN\nThe bus came late today\n",
+     "out": "The/DET bus/NOUN came/VERB late/ADV today/NOUN"
+    },
+    {
+     "in": "5\nsita PROPN\nbought VERB\na DET\nred ADJ\nsaree NOUN\nSita bought a lovely red saree\n",
+     "out": "Sita/PROPN bought/VERB a/DET lovely/X red/ADJ saree/NOUN"
+    },
+    {
+     "in": "5\nscreen NOUN\ncracked VERB\nin ADP\none NUM\nweek NOUN\nScreen cracked in one week\n",
+     "out": "Screen/NOUN cracked/VERB in/ADP one/NUM week/NOUN"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each word is looked up in lowercase (Ravi as ravi). Not in the dictionary, so X: Ravi."
+    },
+    {
+     "test": 1,
+     "why": "Each word is looked up in lowercase (The as the). Not in the dictionary, so X: very."
+    },
+    {
+     "test": 2,
+     "why": "Each word is looked up in lowercase (I as i). Every word is in the dictionary."
+    }
+   ],
+   "hints": {
+    "idea": "The simplest tagger is a dictionary: word in, tag out.",
+    "approach": "Keep the tags in a dict; tags.get(w.lower(), \"X\") gives the tag or X.",
+    "outline": "Read n pairs into a dict; split the sentence; print \" \".join of w + \"/\" + tag."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n, then n lines of word and tag into a dict.",
+     "Read the sentence and split it into words.",
+     "For each word look up w.lower(), with X when it is missing.",
+     "Join the word/TAG pieces with spaces and print."
+    ],
+    "why": "A dictionary knows one job per word, so it cannot tell book the action from book the thing; the next problems add neighbour rules. Lowercasing only for the lookup keeps the capital letters in the output for later rules. Time O(words)."
+   },
+   "solution": {
+    "python": "n = int(input())\ntags = {}\nfor _ in range(n):\n    word, tag = input().split()\n    tags[word] = tag\nwords = input().split()\n\nprint(\" \".join(f\"{w}/{tags.get(w.lower(), 'X')}\" for w in words))\n"
+   },
+   "starter": {
+    "python": "n = int(input())\ntags = {}\nfor _ in range(n):\n    word, tag = input().split()\n    tags[word] = tag\nwords = input().split()\n\n# look up each word (in lowercase) and print word/TAG, X for a word not in the dictionary\nprint(\" \".join(words))\n"
+   },
+   "mistake": {
+    "text": "Looking up w without lower(), so The or Sita at the start of a sentence gets X.",
+    "why": "The dictionary has lowercase words; the first word of a sentence starts with a capital letter."
+   }
+  },
+  {
+   "id": "nl-4-1-q2",
+   "display": "4.1.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Book: an action or a thing?",
+   "prompt": "The first line is a word, like book. The second line is n. Then n sentences, lowercase, words separated by spaces; each has the word once.\nLook at the word just before it. After will or to, the word is an action: VERB. After a, an or the, it is a thing: NOUN. Anything else (or nothing before it): ?. Print one line per sentence: its number (from 1) and the tag, like 1 VERB.",
+   "tests": [
+    {
+     "in": "book\n4\ni will book a ticket\ni read a book\nplease book the hall\nshe wants to book a room\n",
+     "out": "1 VERB\n2 NOUN\n3 ?\n4 VERB"
+    },
+    {
+     "in": "watch\n4\ni will watch the match\nhe lost the watch\nwe like to watch films\na watch is a gift\n",
+     "out": "1 VERB\n2 NOUN\n3 VERB\n4 NOUN"
+    },
+    {
+     "in": "cook\n4\nthe cook is late\ni will cook rice\nshe wants to cook dinner\nwe need a cook\n",
+     "out": "1 NOUN\n2 VERB\n3 VERB\n4 NOUN"
+    },
+    {
+     "in": "play\n5\nthe play starts at six\nkids want to play cricket\nwe will play today\na play about farmers\nthey play well\n",
+     "out": "1 NOUN\n2 VERB\n3 VERB\n4 NOUN\n5 ?"
+    },
+    {
+     "in": "call\n5\ni will call you\nthe call was long\nplease call the shop\nhe wants to call ravi\na call from the bank\n",
+     "out": "1 VERB\n2 NOUN\n3 ?\n4 VERB\n5 NOUN"
+    },
+    {
+     "in": "order\n5\nthe order is late\ni will order food\nwe want to order a cake\nan order came today\nmy order is lost\n",
+     "out": "1 NOUN\n2 VERB\n3 VERB\n4 NOUN\n5 ?"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "book: \"will\" before it gives VERB; \"a\" before it gives NOUN; \"please\" before it gives ?; \"to\" before it gives VERB."
+    },
+    {
+     "test": 1,
+     "why": "watch: \"will\" before it gives VERB; \"the\" before it gives NOUN; \"to\" before it gives VERB; \"a\" before it gives NOUN."
+    },
+    {
+     "test": 2,
+     "why": "cook: \"the\" before it gives NOUN; \"will\" before it gives VERB; \"to\" before it gives VERB; \"a\" before it gives NOUN."
+    }
+   ],
+   "hints": {
+    "idea": "A word's job depends on its neighbours: will book is an action, a book is a thing.",
+    "approach": "words.index(word) finds the position; words[i - 1] is the neighbour before it (check i > 0 first).",
+    "outline": "Read the word and n; for each sentence: i = index; before = words[i - 1] or \"\"; choose VERB, NOUN or ?; print k and the tag."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the word and n.",
+     "For each sentence split it and find i = words.index(word).",
+     "before = words[i - 1] when i > 0, else an empty string.",
+     "will or to gives VERB; a, an or the gives NOUN; else ?. Print the number and the tag."
+    ],
+    "why": "This is the video's rule in two lines: in the video spaCy called BOOK a VERB in I will BOOK a ticket and a NOUN in I read a BOOK by looking at the same neighbours. Saying ? when no rule fits is honest: please book and my order need more rules. Time O(words)."
+   },
+   "solution": {
+    "python": "word = input().strip()\nn = int(input())\n\nfor k in range(1, n + 1):\n    words = input().split()\n    i = words.index(word)\n    before = words[i - 1] if i > 0 else \"\"\n    if before in (\"will\", \"to\"):\n        tag = \"VERB\"\n    elif before in (\"a\", \"an\", \"the\"):\n        tag = \"NOUN\"\n    else:\n        tag = \"?\"\n    print(k, tag)\n"
+   },
+   "starter": {
+    "python": "word = input().strip()\nn = int(input())\n\nfor k in range(1, n + 1):\n    words = input().split()\n    # look at the word just before it: will or to gives VERB, a, an or the gives NOUN, else ?\n    print(k, \"NOUN\")\n"
+   },
+   "mistake": {
+    "text": "Writing words[i - 1] without checking i > 0.",
+    "why": "When the word is first, words[-1] is the LAST word of the sentence in Python, so the rule looks at the wrong neighbour."
+   }
+  },
+  {
+   "id": "nl-4-1-q3",
+   "display": "4.1.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Count the tags",
+   "prompt": "One line: a tagged sentence, word/TAG pairs separated by spaces, like Ravi/PROPN quickly/ADV.\nCount how many words have each tag. Print one line per tag, tags in alphabetical order: the tag and its count, like ADJ 1.",
+   "tests": [
+    {
+     "in": "Ravi/PROPN quickly/ADV booked/VERB a/DET blue/ADJ auto/NOUN\n",
+     "out": "ADJ 1\nADV 1\nDET 1\nNOUN 1\nPROPN 1\nVERB 1"
+    },
+    {
+     "in": "the/DET food/NOUN is/AUX hot/ADJ and/CCONJ the/DET rice/NOUN is/AUX cold/ADJ\n",
+     "out": "ADJ 2\nAUX 2\nCCONJ 1\nDET 2\nNOUN 2"
+    },
+    {
+     "in": "I/PRON will/AUX book/VERB a/DET ticket/NOUN\n",
+     "out": "AUX 1\nDET 1\nNOUN 1\nPRON 1\nVERB 1"
+    },
+    {
+     "in": "Sita/PROPN and/CCONJ Kiran/PROPN bought/VERB a/DET new/ADJ red/ADJ saree/NOUN\n",
+     "out": "ADJ 2\nCCONJ 1\nDET 1\nNOUN 1\nPROPN 2\nVERB 1"
+    },
+    {
+     "in": "battery/NOUN is/AUX very/ADV good/ADJ but/CCONJ screen/NOUN is/AUX weak/ADJ and/CCONJ camera/NOUN is/AUX bad/ADJ\n",
+     "out": "ADJ 3\nADV 1\nAUX 3\nCCONJ 2\nNOUN 3"
+    },
+    {
+     "in": "the/DET bus/NOUN came/VERB late/ADV today/NOUN again/ADV\n",
+     "out": "ADV 2\nDET 1\nNOUN 2\nVERB 1"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The tag is the part after /: ADJ 1; ADV 1; DET 1; NOUN 1; PROPN 1; VERB 1, tags in alphabetical order."
+    },
+    {
+     "test": 1,
+     "why": "The tag is the part after /: ADJ 2; AUX 2; CCONJ 1; DET 2; NOUN 2, tags in alphabetical order."
+    },
+    {
+     "test": 2,
+     "why": "The tag is the part after /: AUX 1; DET 1; NOUN 1; PRON 1; VERB 1, tags in alphabetical order."
+    }
+   ],
+   "hints": {
+    "idea": "Counting tags tells you what a text is made of: many ADJ means many describing words.",
+    "approach": "p.split(\"/\")[1] takes the tag of one pair; collections.Counter counts them all.",
+    "outline": "pairs = input().split(); counts = Counter(tag of each pair); for tag in sorted(counts): print tag and count."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the line and split it into word/TAG pairs.",
+     "Take the tag of each pair with split(\"/\")[1].",
+     "Count with Counter.",
+     "Print the tags in sorted order with their counts."
+    ],
+    "why": "This is the step before the video's example 3: once every word has a tag, a Counter answers questions like how many describing words. Time O(words)."
+   },
+   "solution": {
+    "python": "from collections import Counter\n\npairs = input().split()\ncounts = Counter(p.split(\"/\")[1] for p in pairs)\nfor tag in sorted(counts):\n    print(tag, counts[tag])\n"
+   },
+   "starter": {
+    "python": "from collections import Counter\n\npairs = input().split()\n# take the tag after the / of every pair and count them\nprint(\"NOUN\", 0)\n"
+   },
+   "mistake": {
+    "text": "Counting the words instead of the tags, or the pairs as whole strings.",
+    "why": "The question is about jobs: the and a are two different words but both are DET."
+   }
+  },
+  {
+   "id": "nl-4-1-q4",
+   "display": "4.1.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "A capital letter in the middle",
+   "prompt": "One line: an English sentence with punctuation.\nSplit it with split() and strip \".,!?\" from each word. Every word AFTER the first one that starts with a capital letter is a likely name (PROPN). Print them in order separated by spaces, or none if there are none. The first word is skipped because every sentence starts with a capital letter.",
+   "tests": [
+    {
+     "in": "Yesterday Ravi met Sita in Guntur.\n",
+     "out": "Ravi Sita Guntur"
+    },
+    {
+     "in": "The phone is good but the battery is weak.\n",
+     "out": "none"
+    },
+    {
+     "in": "Priya and Arjun took the bus to Vijayawada!\n",
+     "out": "Arjun Vijayawada"
+    },
+    {
+     "in": "Meena said the food from Station Road Mobiles canteen was cold.\n",
+     "out": "Station Road Mobiles"
+    },
+    {
+     "in": "Kiran paid Rs 500 to Anil on Monday, not Sunday.\n",
+     "out": "Rs Anil Monday Sunday"
+    },
+    {
+     "in": "Please call the shop before five.\n",
+     "out": "none"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The first word (Yesterday) is skipped: every sentence starts with a capital. After it, the words with a capital letter: Ravi Sita Guntur."
+    },
+    {
+     "test": 1,
+     "why": "The first word (The) is skipped; no other word starts with a capital, so none."
+    },
+    {
+     "test": 2,
+     "why": "The first word (Priya) is skipped: every sentence starts with a capital. After it, the words with a capital letter: Arjun Vijayawada."
+    }
+   ],
+   "hints": {
+    "idea": "A capital letter in the middle of an English sentence is a strong hint of a name, PROPN.",
+    "approach": "words[1:] skips the first word; w[:1].isupper() is True when the first letter is a capital.",
+    "outline": "words = stripped words; names = those in words[1:] with a capital first letter; print them or none."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the line, split it and strip \".,!?\" from each word.",
+     "Skip the first word (words[1:]).",
+     "Keep the words whose first letter is a capital.",
+     "Print them joined with spaces, or none."
+    ],
+    "why": "This is why you tag before lowercasing: after lower() this hint is gone. It is only a hint: Monday and Rs also start with capitals, and a name at the start of the sentence is missed (in the video spaCy called Ravi, the first word, a NOUN). Time O(words)."
+   },
+   "solution": {
+    "python": "words = [w.strip(\".,!?\") for w in input().split()]\n\nnames = [w for w in words[1:] if w[:1].isupper()]\nprint(\" \".join(names) if names else \"none\")\n"
+   },
+   "starter": {
+    "python": "words = [w.strip(\".,!?\") for w in input().split()]\n\n# a word after the first one that starts with a capital letter is probably a name\nprint(\"none\")\n"
+   },
+   "mistake": {
+    "text": "Calling lower() on the sentence first.",
+    "why": "Then no word has a capital letter and every name is lost; tag first, lowercase after."
+   }
+  },
+  {
+   "id": "nl-4-1-q5",
+   "display": "4.1.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "A small tagger with neighbour rules",
+   "prompt": "The first line is n. Then n lines, each a word (lowercase) and its tag; a word that can do two jobs has the tag NOUN|VERB. The last line is a sentence (words separated by spaces, no punctuation).\nRules, in this order, for the word at position i (words are counted from 0):\n1. i > 0 and the word starts with a capital letter: PROPN.\n2. Its dictionary tag is NOUN|VERB (two jobs): VERB if the word before it is will or to, NOUN if it is a, an or the, else NOUN.\n3. Otherwise its dictionary tag (look it up in lowercase); a word not in the dictionary is NOUN.\nPrint the sentence as word/TAG pairs separated by spaces, words as written.",
+   "tests": [
+    {
+     "in": "6\ni PRON\nwill AUX\nbook NOUN|VERB\na DET\nticket NOUN\nfor ADP\nI will book a ticket for Ravi\n",
+     "out": "I/PRON will/AUX book/VERB a/DET ticket/NOUN for/ADP Ravi/PROPN"
+    },
+    {
+     "in": "5\nravi PROPN\nquickly ADV\nbooked VERB\na DET\nblue ADJ\nRavi quickly booked a blue auto\n",
+     "out": "Ravi/PROPN quickly/ADV booked/VERB a/DET blue/ADJ auto/NOUN"
+    },
+    {
+     "in": "7\nwe PRON\nwant VERB\nto PART\nwatch NOUN|VERB\nthe DET\nmatch NOUN|VERB\nin ADP\nWe want to watch the match in Hyderabad\n",
+     "out": "We/PRON want/VERB to/PART watch/VERB the/DET match/NOUN in/ADP Hyderabad/PROPN"
+    },
+    {
+     "in": "6\nthe DET\ncook NOUN|VERB\nwill AUX\nrice NOUN\nand CCONJ\ndal NOUN\nThe cook will cook rice and dal\n",
+     "out": "The/DET cook/NOUN will/AUX cook/VERB rice/NOUN and/CCONJ dal/NOUN"
+    },
+    {
+     "in": "6\nsita PROPN\nlost VERB\nher PRON\nnew ADJ\nwatch NOUN|VERB\nat ADP\nSita lost her new watch at Guntur station\n",
+     "out": "Sita/PROPN lost/VERB her/PRON new/ADJ watch/NOUN at/ADP Guntur/PROPN station/NOUN"
+    },
+    {
+     "in": "9\nkiran PROPN\nwill AUX\norder NOUN|VERB\na DET\ncake NOUN\nand CCONJ\nwants VERB\nto PART\ncall NOUN|VERB\nKiran will order a cake and wants to call Anil\n",
+     "out": "Kiran/PROPN will/AUX order/VERB a/DET cake/NOUN and/CCONJ wants/VERB to/PART call/VERB Anil/PROPN"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Rules at work: book after will: VERB; Ravi capital: PROPN."
+    },
+    {
+     "test": 1,
+     "why": "Rules at work: auto unknown: NOUN."
+    },
+    {
+     "test": 2,
+     "why": "Rules at work: watch after to: VERB; match after the: NOUN; Hyderabad capital: PROPN."
+    }
+   ],
+   "hints": {
+    "idea": "A real tagger also looks at the neighbours and the letters: here three small rules do that.",
+    "approach": "enumerate(words) gives i and w; keep the rules in the given order with if, elif and else.",
+    "outline": "Read the dictionary; for each i, w: before = previous word lowercased; tag = tags.get(w.lower(), \"NOUN\"); capital rule; NOUN|VERB rule; collect w/tag; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the dictionary into a dict and split the sentence.",
+     "For each position i take the word before it, lowercased (\"\" for the first word).",
+     "Start from tags.get(w.lower(), \"NOUN\").",
+     "If i > 0 and w[0].isupper(): PROPN. Else if the tag is NOUN|VERB: VERB after will or to, else NOUN.",
+     "Join the word/TAG pairs with spaces and print."
+    ],
+    "why": "Order matters: the capital rule comes first so Anil is PROPN even though he is in no rule; the neighbour rule only runs for two-job words. spaCy learned thousands of such hints from tagged sentences; these three show the idea in a few lines. Time O(words)."
+   },
+   "solution": {
+    "python": "n = int(input())\ntags = {}\nfor _ in range(n):\n    word, tag = input().split()\n    tags[word] = tag\nwords = input().split()\n\nout = []\nfor i, w in enumerate(words):\n    before = words[i - 1].lower() if i > 0 else \"\"\n    tag = tags.get(w.lower(), \"NOUN\")\n    if i > 0 and w[0].isupper():\n        tag = \"PROPN\"\n    elif tag == \"NOUN|VERB\":\n        tag = \"VERB\" if before in (\"will\", \"to\") else \"NOUN\"\n    out.append(f\"{w}/{tag}\")\nprint(\" \".join(out))\n"
+   },
+   "starter": {
+    "python": "n = int(input())\ntags = {}\nfor _ in range(n):\n    word, tag = input().split()\n    tags[word] = tag\nwords = input().split()\n\nout = []\nfor i, w in enumerate(words):\n    # rule 1: capital letter after the first word; rule 2: NOUN|VERB by the word before; rule 3: the dictionary\n    out.append(f\"{w}/NOUN\")\nprint(\" \".join(out))\n"
+   },
+   "mistake": {
+    "text": "Checking the capital letter on the first word too.",
+    "why": "Every sentence starts with a capital letter (The, We, Please), so the first word would always become PROPN."
+   }
+  },
+  {
+   "id": "nl-4-1-q6",
+   "display": "4.1.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "What do people say? Count the adjectives",
+   "prompt": "reviews.csv has the columns review_id, lang, text and label. The input is one line: the adjectives (describing words) of our small tag dictionary, separated by spaces.\nSplit every review into words with the course rule re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower()). Count the words that are in the adjective list, over all reviews. Print the top 3, most first, one per line: the word and its count, like good 4. Equal counts: alphabetical order.",
+   "files": {
+    "reviews.csv": "review_id,lang,text,label\n1,en,battery is very good,positive\n2,en,this phone is not good at all,negative\n3,en,very good quality cloth,positive\n4,en,lovely colour and soft cloth,positive\n5,en,the mixer stopped working,negative\n6,en,screen cracked in one week,negative\n7,en,bad battery and slow charger,negative\n8,en,good camera and bright screen,positive\n9,en,the saree is lovely,positive\n10,en,poor quality and bad stitching,negative\n11,en,fast delivery and good packing,positive\n12,en,the food was cold and bad,negative\n"
+   },
+   "tests": [
+    {
+     "in": "good bad lovely soft slow bright poor great small fast weak cheap\n",
+     "out": "good 5\nbad 3\nlovely 2",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,battery is very good,positive\n2,en,this phone is not good at all,negative\n3,en,very good quality cloth,positive\n4,en,lovely colour and soft cloth,positive\n5,en,the mixer stopped working,negative\n6,en,screen cracked in one week,negative\n7,en,bad battery and slow charger,negative\n8,en,good camera and bright screen,positive\n9,en,the saree is lovely,positive\n10,en,poor quality and bad stitching,negative\n11,en,fast delivery and good packing,positive\n12,en,the food was cold and bad,negative\n"
+     }
+    },
+    {
+     "in": "good bad lovely soft slow bright poor great small fast weak cheap heavy silent cold hot tasty wrong rude tight hard long nice worst super\n",
+     "out": "good 3\ngreat 2\nlovely 2",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,bad smell and wrong size,negative\n2,en,the cooker is heavy and slow,negative\n3,en,fast delivery and good packing,positive\n4,tenglish,\"price takkuva, quality bagundi\",positive\n5,en,great price for a good phone,positive\n6,en,cheap plastic and weak handle,negative\n7,en,the saree is lovely,positive\n8,en,great sound and good bass,positive\n9,en,lovely design and soft strap,positive\n10,tenglish,\"worst product, waste\",negative\n11,en,bright light and long battery,positive\n12,te,బ్యాటరీ బాలేదు,negative\n"
+     }
+    },
+    {
+     "in": "bright poor great small fast weak cheap heavy silent cold hot tasty wrong rude tight hard long nice worst super\n",
+     "out": "bright 2\nfast 1\nhard 1",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,soft cloth and bright colour,positive\n2,en,this phone is not good at all,negative\n3,en,the shoes are tight and hard,negative\n4,en,poor quality and bad stitching,negative\n5,en,bright light and long battery,positive\n6,tenglish,\"worst product, waste\",negative\n7,en,fast delivery and good packing,positive\n8,en,screen cracked in one week,negative\n9,en,the saree is lovely,positive\n10,en,the rice was hot and tasty,positive\n"
+     }
+    },
+    {
+     "in": "good bad lovely soft slow bright poor great\n",
+     "out": "good 4\nbad 3\nsoft 3",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,lovely colour and soft cloth,positive\n2,en,good camera and bright screen,positive\n3,en,very good quality cloth,positive\n4,en,lovely design and soft strap,positive\n5,en,great price for a good phone,positive\n6,en,weak battery and poor camera,negative\n7,tenglish,\"worst product, waste\",negative\n8,en,bad battery and slow charger,negative\n9,en,the charger is slow,negative\n10,en,\"good shoes, bad laces\",negative\n11,en,the food was cold and bad,negative\n12,te,ఫోన్ చాలా బాగుంది,positive\n13,en,soft cloth and bright colour,positive\n14,en,the mixer stopped working,negative\n"
+     }
+    },
+    {
+     "in": "lovely soft slow bright poor great small fast weak cheap heavy silent cold hot tasty wrong rude tight\n",
+     "out": "poor 3\nslow 2\nbright 1",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,this phone is not good at all,negative\n2,en,good camera and bright screen,positive\n3,en,bad battery and slow charger,negative\n4,en,poor quality and bad stitching,negative\n5,en,the food was cold and bad,negative\n6,en,poor packing and wrong colour,negative\n7,en,the saree is lovely,positive\n8,en,fast delivery and good packing,positive\n9,en,nice colour but small size,positive\n10,en,slow delivery and rude rider,negative\n11,en,battery is very good,positive\n12,en,weak battery and poor camera,negative\n13,en,great price for a good phone,positive\n14,en,screen cracked in one week,negative\n"
+     }
+    },
+    {
+     "in": "good bad lovely soft slow bright poor great small fast weak cheap heavy silent cold hot tasty wrong rude tight hard long nice worst super\n",
+     "out": "bad 3\ngood 3\npoor 2",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,lovely colour and soft cloth,positive\n2,en,slow delivery and rude rider,negative\n3,en,\"wow great service, I waited two hours\",negative\n4,en,poor quality and bad stitching,negative\n5,en,bad battery and slow charger,negative\n6,en,bad smell and wrong size,negative\n7,en,very good quality cloth,positive\n8,en,small screen but good battery,positive\n9,en,battery is very good,positive\n10,te,ఫోన్ చాలా బాగుంది,positive\n11,en,weak battery and poor camera,negative\n12,en,soft cloth and bright colour,positive\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Only words on the adjective line are counted, over all 12 reviews: good 5; bad 3; lovely 2 (most first, ties alphabetical)."
+    },
+    {
+     "test": 1,
+     "why": "Only words on the adjective line are counted, over all 12 reviews: good 3; great 2; lovely 2 (most first, ties alphabetical)."
+    },
+    {
+     "test": 2,
+     "why": "Only words on the adjective line are counted, over all 10 reviews: bright 2; fast 1; hard 1 (most first, ties alphabetical)."
+    }
+   ],
+   "hints": {
+    "idea": "The video's example 3: keep only the describing words of all the reviews and count them; the top few tell you what people say.",
+    "approach": "A set of adjectives makes \"w in adjectives\" fast; Counter counts; sort by (-count, word).",
+    "outline": "adjectives = set(input().split()); rows with csv.DictReader; Counter over all words in the set; sorted(..., key=lambda x: (-x[1], x[0]))[:3]; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the adjective line into a set.",
+     "Read reviews.csv with csv.DictReader.",
+     "Split each review with the course word rule and count the words that are in the set.",
+     "Sort by count (biggest first), then word, and print the first 3."
+    ],
+    "why": "In the video spaCy found the adjectives itself (w.pos_ == \"ADJ\") and took their lemmas; here our dictionary plays the tagger. Counter.most_common does not break ties by the word, so sorting with (-count, word) keeps the answer the same on every machine. Time O(total words)."
+   },
+   "solution": {
+    "python": "import csv\nimport re\nfrom collections import Counter\n\ndef words(text):\n    return re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower())\n\nadjectives = set(input().split())\nrows = list(csv.DictReader(open(\"reviews.csv\", encoding=\"utf-8\")))\n\ngood = Counter(w for r in rows for w in words(r[\"text\"]) if w in adjectives)\nfor word, c in sorted(good.items(), key=lambda x: (-x[1], x[0]))[:3]:\n    print(word, c)\n"
+   },
+   "starter": {
+    "python": "import csv\nimport re\nfrom collections import Counter\n\ndef words(text):\n    return re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower())\n\nadjectives = set(input().split())\nrows = list(csv.DictReader(open(\"reviews.csv\", encoding=\"utf-8\")))\n\n# count only the words that are adjectives, then print the top 3\nprint(\"good\", 0)\n"
+   },
+   "mistake": {
+    "text": "Using Counter.most_common(3) directly.",
+    "why": "most_common keeps equal counts in the order they were first seen, not alphabetical, so a tie can print a different word than the task asks."
+   }
+  },
+  {
+   "id": "nl-4-1-q7",
+   "display": "4.1.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Score a tagger word by word",
+   "prompt": "Two lines, each the same sentence as word/TAG pairs separated by spaces: the first line has the right tags (the truth), the second the tags a tagger gave (the guess).\nGo word by word. For every word whose tags differ print <word>: said <guess>, truth <truth>, like Ravi: said NOUN, truth PROPN. Last print right <k> of <n> (words with the same tag, out of all words).",
+   "tests": [
+    {
+     "in": "Ravi/PROPN quickly/ADV booked/VERB a/DET blue/ADJ auto/NOUN\nRavi/NOUN quickly/ADV booked/VERB a/DET blue/ADJ auto/NOUN\n",
+     "out": "Ravi: said NOUN, truth PROPN\nright 5 of 6"
+    },
+    {
+     "in": "I/PRON will/AUX book/VERB a/DET ticket/NOUN\nI/PRON will/AUX book/NOUN a/DET ticket/NOUN\n",
+     "out": "book: said NOUN, truth VERB\nright 4 of 5"
+    },
+    {
+     "in": "Open/VERB the/DET window/NOUN\nOpen/ADJ the/DET window/NOUN\n",
+     "out": "Open: said ADJ, truth VERB\nright 2 of 3"
+    },
+    {
+     "in": "Sita/PROPN joined/VERB in/ADP Vijayawada/PROPN on/ADP Monday/PROPN\nSita/NOUN joined/VERB in/ADP Vijayawada/PROPN on/ADP Monday/NOUN\n",
+     "out": "Sita: said NOUN, truth PROPN\nMonday: said NOUN, truth PROPN\nright 4 of 6"
+    },
+    {
+     "in": "the/DET food/NOUN is/AUX very/ADV hot/ADJ\nthe/DET food/NOUN is/AUX very/ADV hot/ADJ\n",
+     "out": "right 5 of 5"
+    },
+    {
+     "in": "an/DET open/ADJ window/NOUN lets/VERB cold/ADJ air/NOUN in/ADV\nan/DET open/VERB window/NOUN lets/VERB cold/NOUN air/NOUN in/ADP\n",
+     "out": "open: said VERB, truth ADJ\ncold: said NOUN, truth ADJ\nin: said ADP, truth ADV\nright 4 of 7"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Wrong: Ravi: said NOUN, truth PROPN. Then right 5 of 6."
+    },
+    {
+     "test": 1,
+     "why": "Wrong: book: said NOUN, truth VERB. Then right 4 of 5."
+    },
+    {
+     "test": 2,
+     "why": "Wrong: Open: said ADJ, truth VERB. Then right 2 of 3."
+    }
+   ],
+   "hints": {
+    "idea": "A tagger is a classifier for every word, so it is scored like one: right words out of all words, and read the wrong ones.",
+    "approach": "split(\"/\") turns Ravi/PROPN into [\"Ravi\", \"PROPN\"]; zip walks the two lines together.",
+    "outline": "truth and guess as lists of [word, tag]; loop with zip; print the wrong ones; count the right ones; print the score."
+   },
+   "tutorial": {
+    "steps": [
+     "Split both lines into [word, tag] pairs.",
+     "zip the two lists and compare the tags.",
+     "Print each word whose tags differ, with the guess and the truth.",
+     "Print right k of n."
+    ],
+    "why": "Reading the wrong words is the habit of lesson 3.2: here it shows at once that names (Ravi, Sita) are the weak spot, as in the video where spaCy called Ravi a NOUN. Time O(words)."
+   },
+   "solution": {
+    "python": "truth = [p.split(\"/\") for p in input().split()]\nguess = [p.split(\"/\") for p in input().split()]\n\nright = 0\nfor (w, t), (_, g) in zip(truth, guess):\n    if t == g:\n        right += 1\n    else:\n        print(f\"{w}: said {g}, truth {t}\")\nprint(f\"right {right} of {len(truth)}\")\n"
+   },
+   "starter": {
+    "python": "truth = [p.split(\"/\") for p in input().split()]\nguess = [p.split(\"/\") for p in input().split()]\n\n# compare the tags word by word; print each wrong one, then the score\nprint(f\"right 0 of {len(truth)}\")\n"
+   },
+   "mistake": {
+    "text": "Printing only the score.",
+    "why": "A score of 5 of 6 says nothing about what to fix; the list of wrong words does."
+   }
+  },
+  {
+   "id": "nl-4-1-q8",
+   "display": "4.1.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "A describing word, then a thing",
+   "prompt": "The first line is n. Then n tagged sentences, word/TAG pairs separated by spaces.\nFind every place where a word tagged ADJ is directly followed by a word tagged NOUN (like blue auto). Print each pair on its own line, the two words separated by a space, in the order they appear. Last print pairs <k>, the number of pairs found.",
+   "tests": [
+    {
+     "in": "2\nRavi/PROPN booked/VERB a/DET blue/ADJ auto/NOUN\ngood/ADJ camera/NOUN and/CCONJ bright/ADJ screen/NOUN\n",
+     "out": "blue auto\ngood camera\nbright screen\npairs 3"
+    },
+    {
+     "in": "3\nthe/DET saree/NOUN is/AUX lovely/ADJ\nsoft/ADJ cloth/NOUN and/CCONJ lovely/ADJ colour/NOUN\nvery/ADV good/ADJ quality/NOUN\n",
+     "out": "soft cloth\nlovely colour\ngood quality\npairs 3"
+    },
+    {
+     "in": "2\nthe/DET mixer/NOUN stopped/VERB working/VERB\nbattery/NOUN is/AUX weak/ADJ\n",
+     "out": "pairs 0"
+    },
+    {
+     "in": "3\nbad/ADJ battery/NOUN and/CCONJ slow/ADJ charger/NOUN\ncheap/ADJ plastic/NOUN\nthe/DET fan/NOUN is/AUX silent/ADJ\n",
+     "out": "bad battery\nslow charger\ncheap plastic\npairs 3"
+    },
+    {
+     "in": "3\nan/DET open/ADJ window/NOUN\nopen/VERB the/DET window/NOUN\nfresh/ADJ cold/ADJ air/NOUN\n",
+     "out": "open window\ncold air\npairs 2"
+    },
+    {
+     "in": "3\nsmall/ADJ screen/NOUN but/CCONJ good/ADJ battery/NOUN\ngreat/ADJ price/NOUN for/ADP a/DET good/ADJ phone/NOUN\nthe/DET rice/NOUN was/AUX hot/ADJ\n",
+     "out": "small screen\ngood battery\ngreat price\ngood phone\npairs 4"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "An ADJ right before a NOUN: blue auto; good camera; bright screen. pairs 3. An ADJ after is (is lovely) is not right before a noun."
+    },
+    {
+     "test": 1,
+     "why": "An ADJ right before a NOUN: soft cloth; lovely colour; good quality. pairs 3. An ADJ after is (is lovely) is not right before a noun."
+    },
+    {
+     "test": 2,
+     "why": "No ADJ is right before a NOUN. pairs 0. An ADJ after is (is lovely) is not right before a noun."
+    }
+   ],
+   "hints": {
+    "idea": "An adjective right before a noun says what people think of which thing: bad battery, lovely colour.",
+    "approach": "zip(pairs, pairs[1:]) gives every two neighbours, as the bigrams of 2.3.",
+    "outline": "For each line: pairs as [word, tag]; for neighbours (a, b): if a is ADJ and b is NOUN print both words; count; print pairs k at the end."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n.",
+     "For each sentence split it into [word, tag] pairs.",
+     "Walk the neighbours with zip(pairs, pairs[1:]).",
+     "Print and count each ADJ followed by a NOUN; print pairs k at the end."
+    ],
+    "why": "Review summaries use exactly this: the thing (noun) and what is said about it (adjective). zip with the list shifted by one is the bigram trick of 2.3; here on tags instead of words. Time O(words)."
+   },
+   "solution": {
+    "python": "n = int(input())\nfound = 0\nfor _ in range(n):\n    pairs = [p.split(\"/\") for p in input().split()]\n    for (w1, t1), (w2, t2) in zip(pairs, pairs[1:]):\n        if t1 == \"ADJ\" and t2 == \"NOUN\":\n            print(w1, w2)\n            found += 1\nprint(\"pairs\", found)\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nfound = 0\nfor _ in range(n):\n    pairs = [p.split(\"/\") for p in input().split()]\n    # look at every two neighbours: an ADJ right before a NOUN is a pair\nprint(\"pairs\", found)\n"
+   },
+   "mistake": {
+    "text": "Joining all the sentences into one list first.",
+    "why": "Then the last word of one sentence and the first word of the next look like neighbours, and a false pair can appear."
+   }
+  },
+  {
+   "id": "nl-4-1-q9",
+   "display": "4.1.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Tag first, lowercase later",
+   "prompt": "The first line is n. Then n lines of a tag dictionary (a lowercase word and its tag). Then a line with m, and m sentences with the right tags, word/TAG pairs separated by spaces.\nThe tagger: the word at position i (from 0) is PROPN if i > 0 and it starts with a capital letter; otherwise its dictionary tag, looked up in lowercase, or NOUN if it is not there.\nTag every sentence twice: once with the words as written, once with every word lowercased first. Print:\nas written: right <a> of <n>\nlowercased first: right <b> of <n>\nwrong after lowercasing: <the words, as written, that are wrong in the lowercased run, in order, separated by spaces, or none>",
+   "tests": [
+    {
+     "in": "4\nmet VERB\nin ADP\nand CCONJ\nyesterday NOUN\n2\nYesterday/NOUN Ravi/PROPN met/VERB Sita/PROPN in/ADP Guntur/PROPN\nPriya/PROPN and/CCONJ Arjun/PROPN met/VERB\n",
+     "out": "as written: right 9 of 10\nlowercased first: right 5 of 10\nwrong after lowercasing: Ravi Sita Guntur Priya Arjun"
+    },
+    {
+     "in": "5\nthe DET\nbus NOUN\nto ADP\nis AUX\nlate ADJ\n1\nThe/DET bus/NOUN to/ADP Vijayawada/PROPN is/AUX late/ADJ\n",
+     "out": "as written: right 6 of 6\nlowercased first: right 5 of 6\nwrong after lowercasing: Vijayawada"
+    },
+    {
+     "in": "7\napple NOUN\nprices NOUN\nrose VERB\nin ADP\nopened VERB\na DET\nshop NOUN\n2\nApple/NOUN prices/NOUN rose/VERB in/ADP Guntur/PROPN\nKiran/PROPN opened/VERB a/DET shop/NOUN in/ADP Hyderabad/PROPN\n",
+     "out": "as written: right 10 of 11\nlowercased first: right 8 of 11\nwrong after lowercasing: Guntur Kiran Hyderabad"
+    },
+    {
+     "in": "7\nthe DET\nfood NOUN\nis AUX\nhot ADJ\nand CCONJ\nrice NOUN\ncold ADJ\n2\nThe/DET food/NOUN is/AUX hot/ADJ\nrice/NOUN is/AUX cold/ADJ\n",
+     "out": "as written: right 7 of 7\nlowercased first: right 7 of 7\nwrong after lowercasing: none"
+    },
+    {
+     "in": "4\ncalled VERB\nfrom ADP\non ADP\nkiran PROPN\n2\nMeena/PROPN called/VERB Anil/PROPN from/ADP Guntur/PROPN on/ADP Monday/PROPN\nKiran/PROPN called/VERB Sita/PROPN\n",
+     "out": "as written: right 9 of 10\nlowercased first: right 5 of 10\nwrong after lowercasing: Meena Anil Guntur Monday Sita"
+    },
+    {
+     "in": "5\nsneha PROPN\npaid VERB\nthe DET\nshop NOUN\nin ADP\n2\nSneha/PROPN paid/VERB the/DET shop/NOUN in/ADP Vijayawada/PROPN\nRavi/PROPN paid/VERB Priya/PROPN\n",
+     "out": "as written: right 8 of 9\nlowercased first: right 6 of 9\nwrong after lowercasing: Vijayawada Ravi Priya"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "as written: right 9 of 10; lowercased first: right 5 of 10. Wrong after lowercasing: Ravi Sita Guntur Priya Arjun: without capitals the PROPN rule cannot fire, so names fall back to the dictionary or NOUN."
+    },
+    {
+     "test": 1,
+     "why": "as written: right 6 of 6; lowercased first: right 5 of 6. Wrong after lowercasing: Vijayawada: without capitals the PROPN rule cannot fire, so names fall back to the dictionary or NOUN."
+    },
+    {
+     "test": 2,
+     "why": "as written: right 10 of 11; lowercased first: right 8 of 11. Wrong after lowercasing: Guntur Kiran Hyderabad: without capitals the PROPN rule cannot fire, so names fall back to the dictionary or NOUN."
+    }
+   ],
+   "hints": {
+    "idea": "The capital letter is a free hint for names; lowercasing before tagging throws it away.",
+    "approach": "Write one tag(words) function and call it twice, on the words as written and on the lowercased words; compare both with the truth.",
+    "outline": "Read the dictionary and the gold sentences; tag(words) with the two rules; loop over the two versions; count right; collect the lost words in the lowercased run; print three lines."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the dictionary, m and the m gold sentences as [word, tag] pairs.",
+     "Write tag(words): PROPN for a capital after the first word, else tags.get(w.lower(), \"NOUN\").",
+     "Run it on the words as written and count the tags equal to the truth.",
+     "Run it on the lowercased words; count again and keep the words that are wrong.",
+     "Print the two scores and the list (or none)."
+    ],
+    "why": "This is the video's common mistake, measured: the same tagger loses every name it found by the capital letter. Names at the start of a sentence are wrong in both runs unless the dictionary knows them, which is why a real system also keeps a list of names (4.2). Time O(words)."
+   },
+   "solution": {
+    "python": "n = int(input())\ntags = {}\nfor _ in range(n):\n    word, tag = input().split()\n    tags[word] = tag\nm = int(input())\ngold = [[p.split(\"/\") for p in input().split()] for _ in range(m)]\n\ndef tag(words):\n    out = []\n    for i, w in enumerate(words):\n        if i > 0 and w[0].isupper():\n            out.append(\"PROPN\")\n        else:\n            out.append(tags.get(w.lower(), \"NOUN\"))\n    return out\n\ntotal = sum(len(s) for s in gold)\nfor name, fix in [(\"as written\", str), (\"lowercased first\", str.lower)]:\n    right, lost = 0, []\n    for s in gold:\n        guess = tag([fix(w) for w, _ in s])\n        for (w, t), g in zip(s, guess):\n            if g == t:\n                right += 1\n            elif name == \"lowercased first\":\n                lost.append(w)\n    print(f\"{name}: right {right} of {total}\")\nprint(\"wrong after lowercasing:\", \" \".join(lost) if lost else \"none\")\n"
+   },
+   "starter": {
+    "python": "n = int(input())\ntags = {}\nfor _ in range(n):\n    word, tag = input().split()\n    tags[word] = tag\nm = int(input())\ngold = [[p.split(\"/\") for p in input().split()] for _ in range(m)]\n\n# tag every sentence twice: the words as written, and the words lowercased first; compare with the truth\nprint(\"as written: right 0 of 0\")\nprint(\"lowercased first: right 0 of 0\")\nprint(\"wrong after lowercasing: none\")\n"
+   },
+   "mistake": {
+    "text": "Lowercasing the gold sentences too, and comparing words instead of tags.",
+    "why": "The truth never changes; only the tagger's input is lowercased. Compare the tags position by position."
+   }
+  },
+  {
+   "id": "nl-4-1-q10",
+   "display": "4.1.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "What is liked and what is not",
+   "prompt": "reviews.csv has the columns review_id, lang, text and label (positive or negative). The input has two lines: the adjectives of our tag dictionary, then its nouns, each separated by spaces.\nSplit every review with the course rule re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower()). For each label, in alphabetical order, find the most common adjective and the most common noun in that label's reviews (equal counts: the alphabetically first word). Print one line per label: <label>: ADJ <word> <count> NOUN <word> <count>, like negative: ADJ bad 3 NOUN battery 2.",
+   "files": {
+    "reviews.csv": "review_id,lang,text,label\n1,en,battery is very good,positive\n2,en,this phone is not good at all,negative\n3,en,very good quality cloth,positive\n4,en,lovely colour and soft cloth,positive\n5,en,the mixer stopped working,negative\n6,en,screen cracked in one week,negative\n7,en,bad battery and slow charger,negative\n8,en,good camera and bright screen,positive\n9,en,the saree is lovely,positive\n10,en,poor quality and bad stitching,negative\n11,en,fast delivery and good packing,positive\n12,en,the food was cold and bad,negative\n13,en,great sound and good bass,positive\n14,en,small screen but good battery,positive\n"
+   },
+   "tests": [
+    {
+     "in": "good bad lovely soft slow bright poor great small fast weak cheap heavy silent cold hot tasty wrong rude tight hard long nice worst super\nbattery phone quality cloth colour mixer screen week charger camera saree stitching delivery packing food sound bass cooker fan plastic handle price rider rice smell size product service hours design strap shoes laces light\n",
+     "out": "negative: ADJ bad 3 NOUN battery 1\npositive: ADJ good 6 NOUN battery 2",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,battery is very good,positive\n2,en,this phone is not good at all,negative\n3,en,very good quality cloth,positive\n4,en,lovely colour and soft cloth,positive\n5,en,the mixer stopped working,negative\n6,en,screen cracked in one week,negative\n7,en,bad battery and slow charger,negative\n8,en,good camera and bright screen,positive\n9,en,the saree is lovely,positive\n10,en,poor quality and bad stitching,negative\n11,en,fast delivery and good packing,positive\n12,en,the food was cold and bad,negative\n13,en,great sound and good bass,positive\n14,en,small screen but good battery,positive\n"
+     }
+    },
+    {
+     "in": "good bad lovely soft slow bright poor great small fast weak cheap heavy silent cold\nbattery phone quality cloth colour mixer screen week charger camera saree stitching delivery packing food sound bass cooker fan plastic handle price rider rice smell size product service hours design strap shoes laces light\n",
+     "out": "negative: ADJ slow 4 NOUN charger 2\npositive: ADJ bright 1 NOUN battery 2",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,slow delivery and rude rider,negative\n2,en,this phone is not good at all,negative\n3,en,bad smell and wrong size,negative\n4,en,screen cracked in one week,negative\n5,en,poor packing and wrong colour,negative\n6,en,the charger is slow,negative\n7,tenglish,\"camera quality super, battery good\",positive\n8,en,the cooker is heavy and slow,negative\n9,en,bad battery and slow charger,negative\n10,en,lovely design and soft strap,positive\n11,en,bright light and long battery,positive\n12,en,\"wow great service, I waited two hours\",negative\n"
+     }
+    },
+    {
+     "in": "good bad lovely soft slow bright poor great small fast weak cheap heavy silent cold hot tasty wrong rude tight hard long nice worst super\nbattery phone quality cloth colour mixer screen week charger camera saree stitching delivery packing food sound bass cooker fan plastic\n",
+     "out": "negative: ADJ poor 2 NOUN battery 1\npositive: ADJ good 2 NOUN camera 2",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,lovely colour and soft cloth,positive\n2,en,the rice was hot and tasty,positive\n3,en,the cooker is heavy and slow,negative\n4,en,weak battery and poor camera,negative\n5,en,the shoes are tight and hard,negative\n6,en,poor packing and wrong colour,negative\n7,en,cheap plastic and weak handle,negative\n8,en,the mixer stopped working,negative\n9,en,\"good shoes, bad laces\",negative\n10,en,the charger is slow,negative\n11,tenglish,\"camera quality super, battery good\",positive\n12,en,\"wow great service, I waited two hours\",negative\n13,en,good camera and bright screen,positive\n14,en,screen cracked in one week,negative\n"
+     }
+    },
+    {
+     "in": "soft slow bright poor great small fast weak cheap heavy silent cold hot tasty wrong rude tight hard long nice worst super\nquality cloth colour mixer screen week charger camera saree stitching delivery packing food sound bass cooker fan plastic handle price rider rice smell size product service hours design strap shoes laces light\n",
+     "out": "negative: ADJ poor 2 NOUN shoes 2\npositive: ADJ soft 2 NOUN cloth 2",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,poor packing and wrong colour,negative\n2,en,battery is very good,positive\n3,en,screen cracked in one week,negative\n4,en,\"good shoes, bad laces\",negative\n5,en,slow delivery and rude rider,negative\n6,en,great price for a good phone,positive\n7,en,the rice was hot and tasty,positive\n8,en,small screen but good battery,positive\n9,en,the shoes are tight and hard,negative\n10,en,the mixer stopped working,negative\n11,en,lovely colour and soft cloth,positive\n12,en,poor quality and bad stitching,negative\n13,en,the food was cold and bad,negative\n14,en,soft cloth and bright colour,positive\n"
+     }
+    },
+    {
+     "in": "good bad lovely soft slow bright poor great small fast weak cheap heavy silent cold hot tasty wrong rude tight hard long nice worst super\nbattery phone quality cloth colour mixer screen week charger camera saree stitching delivery packing food sound bass cooker fan plastic handle price rider rice smell size product service hours design strap shoes laces light\n",
+     "out": "negative: ADJ bad 2 NOUN delivery 1\npositive: ADJ good 3 NOUN cloth 2",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,nice colour but small size,positive\n2,en,the fan is silent and fast,positive\n3,en,slow delivery and rude rider,negative\n4,en,poor quality and bad stitching,negative\n5,en,soft cloth and bright colour,positive\n6,en,very good quality cloth,positive\n7,en,cheap plastic and weak handle,negative\n8,en,\"good shoes, bad laces\",negative\n9,en,the saree is lovely,positive\n10,en,fast delivery and good packing,positive\n11,en,great sound and good bass,positive\n12,en,this phone is not good at all,negative\n13,te,ఫోన్ చాలా బాగుంది,positive\n14,tenglish,\"price takkuva, quality bagundi\",positive\n"
+     }
+    },
+    {
+     "in": "good bad lovely soft slow bright poor great small fast weak cheap heavy silent cold hot tasty wrong rude tight\nbattery phone quality cloth colour mixer screen week charger camera saree stitching delivery packing food sound bass cooker fan plastic handle price rider rice smell\n",
+     "out": "negative: ADJ slow 2 NOUN battery 1\npositive: ADJ good 6 NOUN battery 3",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,the cooker is heavy and slow,negative\n2,en,great price for a good phone,positive\n3,en,the charger is slow,negative\n4,en,the fan is silent and fast,positive\n5,en,fast delivery and good packing,positive\n6,en,weak battery and poor camera,negative\n7,en,lovely colour and soft cloth,positive\n8,en,the mixer stopped working,negative\n9,en,lovely design and soft strap,positive\n10,en,very good quality cloth,positive\n11,en,battery is very good,positive\n12,en,small screen but good battery,positive\n13,te,ఫోన్ చాలా బాగుంది,positive\n14,tenglish,\"camera quality super, battery good\",positive\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Counted separately for each label: negative: ADJ bad 3 NOUN battery 1; positive: ADJ good 6 NOUN battery 2. Equal counts go to the alphabetically first word."
+    },
+    {
+     "test": 1,
+     "why": "Counted separately for each label: negative: ADJ slow 4 NOUN charger 2; positive: ADJ bright 1 NOUN battery 2. Equal counts go to the alphabetically first word."
+    },
+    {
+     "test": 2,
+     "why": "Counted separately for each label: negative: ADJ poor 2 NOUN battery 1; positive: ADJ good 2 NOUN camera 2. Equal counts go to the alphabetically first word."
+    }
+   ],
+   "hints": {
+    "idea": "Nouns tell what people talk about, adjectives what they say about it; split by label you see what is liked and what is not.",
+    "approach": "One helper best(texts, vocab) returns the top (word, count); call it twice per label.",
+    "outline": "Read the two word lists as sets and the CSV; for each sorted label: its texts; best adjective; best noun; print the line."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the adjective and noun lines into two sets.",
+     "Read reviews.csv with csv.DictReader.",
+     "Write best(texts, vocab): a Counter of the words in vocab, then the item with the biggest count (alphabetical on ties).",
+     "For each label in sorted order call best twice and print the line."
+    ],
+    "why": "This is the video's why for tags: nouns for the things, adjectives for the opinions. min with key (-count, word) gives the biggest count and, on a tie, the first word alphabetically, the same on every machine. Time O(total words)."
+   },
+   "solution": {
+    "python": "import csv\nimport re\nfrom collections import Counter\n\ndef words(text):\n    return re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower())\n\nadjectives = set(input().split())\nnouns = set(input().split())\nrows = list(csv.DictReader(open(\"reviews.csv\", encoding=\"utf-8\")))\n\ndef best(texts, vocab):\n    c = Counter(w for t in texts for w in words(t) if w in vocab)\n    return min(c.items(), key=lambda x: (-x[1], x[0]))\n\nfor label in sorted({r[\"label\"] for r in rows}):\n    texts = [r[\"text\"] for r in rows if r[\"label\"] == label]\n    a, ac = best(texts, adjectives)\n    n, nc = best(texts, nouns)\n    print(f\"{label}: ADJ {a} {ac} NOUN {n} {nc}\")\n"
+   },
+   "starter": {
+    "python": "import csv\nimport re\nfrom collections import Counter\n\ndef words(text):\n    return re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower())\n\nadjectives = set(input().split())\nnouns = set(input().split())\nrows = list(csv.DictReader(open(\"reviews.csv\", encoding=\"utf-8\")))\n\nfor label in sorted({r[\"label\"] for r in rows}):\n    # the most common adjective and the most common noun of this label's reviews\n    print(f\"{label}: ADJ ? 0 NOUN ? 0\")\n"
+   },
+   "mistake": {
+    "text": "Counting over all reviews together and then printing the same words for both labels.",
+    "why": "Filter the rows of one label first; positive and negative reviews talk about different things."
+   }
+  },
+  {
+   "id": "nl-4-1-q11",
+   "display": "Assignment 4.1",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Review summary: what is said about which thing",
+   "prompt": "reviews.csv has the columns review_id, lang, text and label. The input has three lines of our tag dictionary, words separated by spaces: the adjectives, the nouns, and the two-job words (NOUN or VERB).\nTag each word (the course rule re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower()) gives the words): a word on the adjective line is ADJ, on the noun line NOUN, on the two-job line NOUN|VERB, anything else X. A NOUN|VERB word becomes VERB after will or to, else NOUN.\nIn every review find each ADJ directly followed by a NOUN, as the pair \"<adjective> <noun>\". Print the 3 most common pairs over all reviews, one per line: the pair and its count, like good battery 3 (most first, equal counts in alphabetical order of the pair). Last print reviews with a pair <k> of <n>: reviews that have at least one pair, out of all reviews.",
+   "files": {
+    "reviews.csv": "review_id,lang,text,label\n1,en,battery is very good,positive\n2,en,this phone is not good at all,negative\n3,en,very good quality cloth,positive\n4,en,lovely colour and soft cloth,positive\n5,en,the mixer stopped working,negative\n6,en,screen cracked in one week,negative\n7,en,bad battery and slow charger,negative\n8,en,good camera and bright screen,positive\n9,en,the saree is lovely,positive\n10,en,poor quality and bad stitching,negative\n11,en,i will order a good phone again,positive\n12,en,the order came with bad packing,negative\n13,en,good fit and soft cloth,positive\n14,en,easy to use and good battery,positive\n15,en,hard to charge and slow charger,negative\n16,en,nice watch with bright light,positive\n17,en,the watch has a weak strap,negative\n18,en,i want to cook good rice,positive\n"
+   },
+   "tests": [
+    {
+     "in": "good bad lovely soft slow bright poor great small fast weak cheap heavy silent cold hot tasty wrong rude tight hard long nice worst super\nbattery phone quality cloth colour mixer screen week charger camera saree stitching delivery packing food sound bass cooker fan plastic handle price rider rice smell size product service hours design strap shoes laces light\ncook watch order call book charge use fit\n",
+     "out": "slow charger 2\nsoft cloth 2\nbad battery 1\nreviews with a pair 13 of 18",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,battery is very good,positive\n2,en,this phone is not good at all,negative\n3,en,very good quality cloth,positive\n4,en,lovely colour and soft cloth,positive\n5,en,the mixer stopped working,negative\n6,en,screen cracked in one week,negative\n7,en,bad battery and slow charger,negative\n8,en,good camera and bright screen,positive\n9,en,the saree is lovely,positive\n10,en,poor quality and bad stitching,negative\n11,en,i will order a good phone again,positive\n12,en,the order came with bad packing,negative\n13,en,good fit and soft cloth,positive\n14,en,easy to use and good battery,positive\n15,en,hard to charge and slow charger,negative\n16,en,nice watch with bright light,positive\n17,en,the watch has a weak strap,negative\n18,en,i want to cook good rice,positive\n"
+     }
+    },
+    {
+     "in": "good bad lovely soft slow bright poor great small fast weak cheap heavy silent cold hot tasty wrong rude tight hard long nice worst super\nbattery phone quality cloth colour mixer screen week charger camera saree stitching delivery packing food sound bass cooker fan plastic handle price rider rice smell size product service hours design strap shoes laces light\ncook watch order call book charge use fit\n",
+     "out": "good battery 2\nbad laces 1\nbad stitching 1\nreviews with a pair 11 of 16",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"good shoes, bad laces\",negative\n2,en,small screen but good battery,positive\n3,en,the saree is lovely,positive\n4,tenglish,\"price takkuva, quality bagundi\",positive\n5,en,fast delivery and good packing,positive\n6,en,the charger is slow,negative\n7,tenglish,\"worst product, waste\",negative\n8,en,\"wow great service, I waited two hours\",negative\n9,en,hard to charge and slow charger,negative\n10,en,battery is very good,positive\n11,en,great sound and good bass,positive\n12,en,i want to cook good rice,positive\n13,en,the cooker is heavy and slow,negative\n14,en,easy to use and good battery,positive\n15,en,slow delivery and rude rider,negative\n16,en,poor quality and bad stitching,negative\n"
+     }
+    },
+    {
+     "in": "good bad lovely soft slow bright poor great small fast weak cheap heavy silent cold hot tasty wrong rude tight hard long nice worst super\nbattery phone quality cloth colour mixer screen week charger camera saree stitching delivery packing food sound bass cooker fan plastic handle price rider rice smell size product service hours design strap shoes laces light\ncook watch order call book charge use fit\n",
+     "out": "good phone 2\nbad battery 1\nbad laces 1\nreviews with a pair 8 of 14",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"good shoes, bad laces\",negative\n2,en,the saree is lovely,positive\n3,en,bad smell and wrong size,negative\n4,en,lovely design and soft strap,positive\n5,en,the mixer stopped working,negative\n6,en,bad battery and slow charger,negative\n7,en,lovely colour and soft cloth,positive\n8,en,i will order a good phone again,positive\n9,en,the shoes are tight and hard,negative\n10,tenglish,\"price takkuva, quality bagundi\",positive\n11,en,great price for a good phone,positive\n12,en,nice colour but small size,positive\n13,en,this phone is not good at all,negative\n14,en,the fan is silent and fast,positive\n"
+     }
+    },
+    {
+     "in": "good bad lovely soft slow bright poor great small fast weak cheap heavy silent cold hot tasty wrong rude tight hard long nice worst super\nbattery phone quality cloth colour mixer screen week charger camera saree stitching delivery packing food sound bass cooker fan plastic handle price rider rice smell size product service hours design strap shoes laces light\ncook watch order call book charge use fit\n",
+     "out": "bad smell 1\nbad stitching 1\nbright light 1\nreviews with a pair 9 of 16",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,great sound and good bass,positive\n2,en,this phone is not good at all,negative\n3,en,the saree is lovely,positive\n4,en,poor quality and bad stitching,negative\n5,en,bad smell and wrong size,negative\n6,tenglish,\"camera quality super, battery good\",positive\n7,en,poor packing and wrong colour,negative\n8,en,cheap plastic and weak handle,negative\n9,en,nice watch with bright light,positive\n10,en,good fit and soft cloth,positive\n11,tenglish,\"price takkuva, quality bagundi\",positive\n12,te,బ్యాటరీ బాలేదు,negative\n13,en,screen cracked in one week,negative\n14,en,the charger is slow,negative\n15,en,small screen but good battery,positive\n16,en,the shoes are tight and hard,negative\n"
+     }
+    },
+    {
+     "in": "good bad lovely soft slow bright poor great small fast weak cheap heavy silent cold hot tasty wrong rude tight hard long nice worst super\nbattery phone quality cloth colour mixer screen week charger camera saree stitching delivery packing food sound bass cooker fan plastic handle price rider rice smell size product service hours design strap shoes laces light\ncook watch order call book charge use fit\n",
+     "out": "bad packing 1\nbad stitching 1\nbright light 1\nreviews with a pair 12 of 18",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,the shoes are tight and hard,negative\n2,en,the mixer stopped working,negative\n3,en,battery is very good,positive\n4,en,nice colour but small size,positive\n5,en,\"wow great service, I waited two hours\",negative\n6,en,cheap plastic and weak handle,negative\n7,en,poor packing and wrong colour,negative\n8,en,easy to use and good battery,positive\n9,te,ఫోన్ చాలా బాగుంది,positive\n10,en,slow delivery and rude rider,negative\n11,tenglish,\"camera quality super, battery good\",positive\n12,en,the cooker is heavy and slow,negative\n13,en,poor quality and bad stitching,negative\n14,tenglish,\"price takkuva, quality bagundi\",positive\n15,en,hard to charge and slow charger,negative\n16,en,good camera and bright screen,positive\n17,en,the order came with bad packing,negative\n18,en,bright light and long battery,positive\n"
+     }
+    },
+    {
+     "in": "good bad lovely soft slow bright poor great small fast weak cheap heavy silent cold hot tasty wrong rude tight hard long nice worst super\nbattery phone quality cloth colour mixer screen week charger camera saree stitching delivery packing food sound bass cooker fan plastic handle price rider rice smell size product service hours design strap shoes laces light\ncook watch order call book charge use fit\n",
+     "out": "soft cloth 2\nbad laces 1\nbad smell 1\nreviews with a pair 9 of 14",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,the saree is lovely,positive\n2,en,the shoes are tight and hard,negative\n3,te,ఫోన్ చాలా బాగుంది,positive\n4,en,the fan is silent and fast,positive\n5,en,easy to use and good battery,positive\n6,en,poor packing and wrong colour,negative\n7,en,the food was cold and bad,negative\n8,en,i will order a good phone again,positive\n9,en,lovely design and soft strap,positive\n10,en,\"good shoes, bad laces\",negative\n11,en,soft cloth and bright colour,positive\n12,tenglish,\"worst product, waste\",negative\n13,en,lovely colour and soft cloth,positive\n14,en,bad smell and wrong size,negative\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Top pairs (ADJ right before NOUN, counted over all reviews): slow charger 2; soft cloth 2; bad battery 1. reviews with a pair 13 of 18."
+    },
+    {
+     "test": 1,
+     "why": "Top pairs (ADJ right before NOUN, counted over all reviews): good battery 2; bad laces 1; bad stitching 1. reviews with a pair 11 of 16."
+    },
+    {
+     "test": 2,
+     "why": "Top pairs (ADJ right before NOUN, counted over all reviews): good phone 2; bad battery 1; bad laces 1. reviews with a pair 8 of 14."
+    }
+   ],
+   "hints": {
+    "idea": "Tag, then pick the pattern: a describing word right before a thing is what people say about that thing.",
+    "approach": "Write tag(words) with the three word sets and the neighbour rule; then look at every i and i + 1 for ADJ then NOUN.",
+    "outline": "Read the three sets and the CSV; for each review: words, tags, pairs; Counter.update(pairs); count reviews with a pair; print the top 3 sorted by (-count, pair) and the last line."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the three word lines into sets and reviews.csv with csv.DictReader.",
+     "Write tag(ws): ADJ, NOUN, the neighbour rule for two-job words (VERB after will or to, else NOUN), else X.",
+     "For each review make the words and tags and collect \"adj noun\" for each ADJ at i with a NOUN at i + 1.",
+     "Add the pairs to a Counter and count the reviews that had at least one.",
+     "Sort by (-count, pair), print the first 3, then reviews with a pair k of n."
+    ],
+    "why": "This joins the lesson: a tag dictionary, a neighbour rule (order is a thing after the, an action after will), and counting with Counter, giving a one-screen summary of many reviews. spaCy would tag the words itself (pos_), but it knows English only: the Tenglish and Telugu reviews get X here and add no pairs, which is honest. Time O(total words)."
+   },
+   "solution": {
+    "python": "import csv\nimport re\nfrom collections import Counter\n\ndef words(text):\n    return re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower())\n\nadjectives = set(input().split())\nnouns = set(input().split())\ntwo_jobs = set(input().split())\nrows = list(csv.DictReader(open(\"reviews.csv\", encoding=\"utf-8\")))\n\ndef tag(ws):\n    out = []\n    for i, w in enumerate(ws):\n        if w in adjectives:\n            out.append(\"ADJ\")\n        elif w in nouns:\n            out.append(\"NOUN\")\n        elif w in two_jobs:\n            before = ws[i - 1] if i > 0 else \"\"\n            out.append(\"VERB\" if before in (\"will\", \"to\") else \"NOUN\")\n        else:\n            out.append(\"X\")\n    return out\n\npairs = Counter()\nhave = 0\nfor r in rows:\n    ws = words(r[\"text\"])\n    tags = tag(ws)\n    found = [f\"{ws[i]} {ws[i + 1]}\" for i in range(len(ws) - 1) if tags[i] == \"ADJ\" and tags[i + 1] == \"NOUN\"]\n    pairs.update(found)\n    have += 1 if found else 0\n\nfor p, c in sorted(pairs.items(), key=lambda x: (-x[1], x[0]))[:3]:\n    print(p, c)\nprint(f\"reviews with a pair {have} of {len(rows)}\")\n"
+   },
+   "starter": {
+    "python": "import csv\nimport re\nfrom collections import Counter\n\ndef words(text):\n    return re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower())\n\nadjectives = set(input().split())\nnouns = set(input().split())\ntwo_jobs = set(input().split())\nrows = list(csv.DictReader(open(\"reviews.csv\", encoding=\"utf-8\")))\n\n# 1. tag the words of every review  2. find ADJ then NOUN pairs  3. count them\nprint(f\"reviews with a pair 0 of {len(rows)}\")\n"
+   },
+   "mistake": {
+    "text": "Leaving the two-job words (order, watch) out of the tagger as X.",
+    "why": "Then nice watch is never found. After a describing word they are things (NOUN); only after will or to are they actions, which the neighbour rule keeps out of the pairs."
+   }
+  }
+ ]
+}

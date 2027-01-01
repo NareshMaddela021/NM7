@@ -1,0 +1,898 @@
+{
+ "lesson": "nl-5-2",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Mangoes sorted into baskets: similar ones go into the same basket, even when nobody knows the names of the kinds."
+  },
+  "example": "A hundred people write about the same late order in a hundred ways. Group the similar messages and answer the group once; in the video the food group came out clean while delivery and refund got mixed.",
+  "name": "Grouping similar messages (clustering)",
+  "definition": "Put messages whose numbers are close into one group, with no labels: K-means when you choose how many groups, DBSCAN when you cannot (-1 for no group).",
+  "usedIn": "Support desks of shopping and food apps, news apps showing one story from twenty papers, survey answers, and spotting a new problem after an app update."
+ },
+ "questions": [
+  {
+   "id": "nl-5-2-q1",
+   "display": "5.2.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "The nearest centre",
+   "prompt": "The first line is k. Then k lines, the centres of k groups (numbers separated by spaces). The last line is one message's numbers.\nThe squared distance is the sum of (difference)^2 over the numbers. Print group <number of the nearest centre, from 1>, then squared distance <its squared distance with exactly 2 decimals>. (No two centres are equally near.)",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "2\n0.9 0.1\n0.1 0.9\n0.8 0.3\n",
+     "out": "group 1\nsquared distance 0.05"
+    },
+    {
+     "in": "3\n1 0 0\n0 1 0\n0 0 1\n0.2 0.1 0.7\n",
+     "out": "group 3\nsquared distance 0.14"
+    },
+    {
+     "in": "2\n0.5 0.5\n0.9 0.0\n0.6 0.6\n",
+     "out": "group 1\nsquared distance 0.02"
+    },
+    {
+     "in": "3\n0.2 0.8 0.1 0.0\n0.7 0.1 0.1 0.1\n0.1 0.1 0.2 0.9\n0.6 0.3 0.0 0.2\n",
+     "out": "group 2\nsquared distance 0.07"
+    },
+    {
+     "in": "4\n0 0\n1 0\n0 1\n1 1\n0.9 0.8\n",
+     "out": "group 4\nsquared distance 0.05"
+    },
+    {
+     "in": "2\n0.3 0.3 0.3\n0.9 0.1 0.0\n0.35 0.2 0.3\n",
+     "out": "group 1\nsquared distance 0.01"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Squared distance to each centre = sum of (difference)^2; the smallest wins: group 1, squared distance 0.05. K-means puts every message into its nearest centre's group."
+    },
+    {
+     "test": 1,
+     "why": "Squared distance to each centre = sum of (difference)^2; the smallest wins: group 3, squared distance 0.14. K-means puts every message into its nearest centre's group."
+    },
+    {
+     "test": 2,
+     "why": "Squared distance to each centre = sum of (difference)^2; the smallest wins: group 1, squared distance 0.02. K-means puts every message into its nearest centre's group."
+    }
+   ],
+   "hints": {
+    "idea": "K-means step 1: every message joins the group whose centre is nearest.",
+    "approach": "A dist2 function and min over the centre numbers with key.",
+    "outline": "centres; p; d = [dist2(p, c)]; best = argmin; print group best + 1 and d[best]."
+   },
+   "tutorial": {
+    "steps": [
+     "Read k and the k centres.",
+     "Read the message's numbers.",
+     "Work out the squared distance to every centre.",
+     "Print the number of the smallest (from 1) and its squared distance."
+    ],
+    "why": "The square root is not needed to find the nearest: squared distances keep the same order. This one step, repeated for every message, is half of K-means (Machine learning course 13.1 K-means). Time O(k x numbers)."
+   },
+   "solution": {
+    "python": "k = int(input())\ncentres = [[float(x) for x in input().split()] for _ in range(k)]\np = [float(x) for x in input().split()]\n\ndef dist2(a, b):\n    return sum((x - y) ** 2 for x, y in zip(a, b))\n\nd = [dist2(p, c) for c in centres]\nbest = min(range(k), key=lambda i: d[i])\nprint(\"group\", best + 1)\nprint(f\"squared distance {d[best]:.2f}\")\n"
+   },
+   "starter": {
+    "python": "k = int(input())\ncentres = [[float(x) for x in input().split()] for _ in range(k)]\np = [float(x) for x in input().split()]\n# the centre with the smallest squared distance to p\nprint(\"group\", 1)\nprint(f\"squared distance {0:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Adding the differences without squaring them.",
+    "why": "Then +0.5 and -0.5 cancel and a far point looks near. Square each difference first."
+   }
+  },
+  {
+   "id": "nl-5-2-q2",
+   "display": "5.2.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "How big is each group?",
+   "prompt": "One line: the group label of each message, as K-means or DBSCAN gives them (0, 1, 2 ... and -1 for no group).\nPrint group <g>: <count> for every label g except -1, in increasing order, then no group: <count of -1> (0 if there is none).",
+   "tests": [
+    {
+     "in": "0 1 0 2 -1 1 0\n",
+     "out": "group 0: 3\ngroup 1: 2\ngroup 2: 1\nno group: 1"
+    },
+    {
+     "in": "2 2 1 0 0 0 1 -1 -1\n",
+     "out": "group 0: 3\ngroup 1: 2\ngroup 2: 2\nno group: 2"
+    },
+    {
+     "in": "0 0 0 1 1\n",
+     "out": "group 0: 3\ngroup 1: 2\nno group: 0"
+    },
+    {
+     "in": "-1 -1 0 -1\n",
+     "out": "group 0: 1\nno group: 3"
+    },
+    {
+     "in": "3 1 2 0 1 3 3 2 -1 0\n",
+     "out": "group 0: 2\ngroup 1: 2\ngroup 2: 2\ngroup 3: 3\nno group: 1"
+    },
+    {
+     "in": "1 0 1 0 1 0 -1\n",
+     "out": "group 0: 3\ngroup 1: 3\nno group: 1"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Counting each label: group 0: 3; group 1: 2; group 2: 1; no group: 1. -1 is DBSCAN's mark for a message that belongs to no group."
+    },
+    {
+     "test": 1,
+     "why": "Counting each label: group 0: 3; group 1: 2; group 2: 2; no group: 2. -1 is DBSCAN's mark for a message that belongs to no group."
+    },
+    {
+     "test": 2,
+     "why": "Counting each label: group 0: 3; group 1: 2; no group: 0. -1 is DBSCAN's mark for a message that belongs to no group."
+    }
+   ],
+   "hints": {
+    "idea": "The first report of any grouping: how many messages fell into each group, and how many fit nowhere.",
+    "approach": "collections.Counter counts the labels; a Counter gives 0 for a missing label.",
+    "outline": "c = Counter(labels); for g in sorted(c) except -1: print; print c[-1]."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the labels as ints.",
+     "Count them with Counter.",
+     "Print every group except -1 in increasing order.",
+     "Print the no group count last."
+    ],
+    "why": "A big group is the problem many people have today; a small group may be new; -1 messages match nobody and are worth reading first (they can be a new problem). Time O(n)."
+   },
+   "solution": {
+    "python": "from collections import Counter\n\nlabels = [int(x) for x in input().split()]\nc = Counter(labels)\nfor g in sorted(c):\n    if g != -1:\n        print(f\"group {g}: {c[g]}\")\nprint(f\"no group: {c[-1]}\")\n"
+   },
+   "starter": {
+    "python": "labels = [int(x) for x in input().split()]\n# count each group; -1 means no group\nprint(f\"no group: 0\")\n"
+   },
+   "mistake": {
+    "text": "Treating -1 as one more group.",
+    "why": "DBSCAN's -1 means no group: those messages are not similar to each other, only left over."
+   }
+  },
+  {
+   "id": "nl-5-2-q3",
+   "display": "5.2.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "The most typical message",
+   "prompt": "The first line is a group's centre (numbers). The second line is n. Then n messages: numbers | text.\nScore each message by its dot product with the centre (multiply matching numbers and add). Print the text of the message with the biggest score, then the score with exactly 2 decimals. (No two scores are equal.)",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "0.6 0.7 0.1\n3\n0.5 0.8 0.1 | food cold ga vachindi\n0.7 0.6 0.2 | food taste baledu\n0.2 0.9 0.3 | cold food again\n",
+     "out": "food cold ga vachindi\n0.87"
+    },
+    {
+     "in": "0.1 0.2 0.9\n4\n0.0 0.1 1.0 | refund kavali\n0.3 0.2 0.9 | money cut ayindi\n0.1 0.4 0.8 | where is my refund\n0.2 0.1 0.7 | refund eppudu\n",
+     "out": "refund kavali\n0.92"
+    },
+    {
+     "in": "0.8 0.1 0.3\n2\n0.9 0.1 0.2 | order inka raledu\n0.7 0.3 0.3 | delivery late ayindi\n",
+     "out": "order inka raledu\n0.79"
+    },
+    {
+     "in": "0.5 0.5 0.5 0.1\n3\n0.6 0.4 0.5 0.0 | a\n0.4 0.6 0.6 0.1 | b\n0.5 0.5 0.3 0.4 | c\n",
+     "out": "b\n0.81"
+    },
+    {
+     "in": "0.2 0.7\n3\n0.1 0.8 | app crash after update\n0.3 0.6 | app crash ayindi\n0.2 0.9 | app open avvatledu\n",
+     "out": "app open avvatledu\n0.67"
+    },
+    {
+     "in": "0.9 0.2 0.1\n3\n0.8 0.3 0.0 | rider came late\n0.9 0.1 0.3 | delivery is late\n1.0 0.1 0.1 | order late\n",
+     "out": "order late\n0.93"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Dot product of each message with the centre; the biggest is the most typical: \"food cold ga vachindi\" (0.87). Reading it tells what the group is about."
+    },
+    {
+     "test": 1,
+     "why": "Dot product of each message with the centre; the biggest is the most typical: \"refund kavali\" (0.92). Reading it tells what the group is about."
+    },
+    {
+     "test": 2,
+     "why": "Dot product of each message with the centre; the biggest is the most typical: \"order inka raledu\" (0.79). Reading it tells what the group is about."
+    }
+   ],
+   "hints": {
+    "idea": "A group gets its name from its most typical message: the one nearest the centre.",
+    "approach": "The video's line (E @ center).argmax() is a dot product per message and the index of the biggest.",
+    "outline": "centre; for each message: s = dot(v, centre); keep the best; print text and score."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the centre.",
+     "For each message split at | into numbers and text.",
+     "Work out the dot product with the centre; keep the biggest.",
+     "Print the text and the score."
+    ],
+    "why": "The computer gives numbers, a person gives the name: reading the most typical message is the quickest way to name a group (delivery, refund, app crash). Time O(n x numbers)."
+   },
+   "solution": {
+    "python": "centre = [float(x) for x in input().split()]\nn = int(input())\nbest, best_s = \"\", None\nfor _ in range(n):\n    nums, text = input().split(\"|\")\n    v = [float(x) for x in nums.split()]\n    s = sum(x * y for x, y in zip(v, centre))\n    if best_s is None or s > best_s:\n        best, best_s = text.strip(), s\nprint(best)\nprint(f\"{best_s:.2f}\")\n"
+   },
+   "starter": {
+    "python": "centre = [float(x) for x in input().split()]\nn = int(input())\nrows = [input().split(\"|\") for _ in range(n)]\n# the message with the biggest dot product with the centre\nprint(rows[0][1].strip())\nprint(f\"{0:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Taking the first message of the group as its name.",
+    "why": "The first one may be an odd one; the message nearest the centre is the typical one."
+   }
+  },
+  {
+   "id": "nl-5-2-q4",
+   "display": "5.2.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Nearest by which distance?",
+   "prompt": "The first line is k. Then k lines, the centres of k groups (numbers separated by spaces). The last line is one message's numbers. No row is all zeros.\nFind the nearest centre twice: by squared distance (the sum of (difference)^2, as K-means does) and by cosine distance (1 - cosine, as DBSCAN with metric=\"cosine\" does). Print squared distance: group <g1> and cosine distance: group <g2> (groups from 1), then same or different. (No two centres are equally near.)",
+   "tests": [
+    {
+     "in": "2\n1 0\n5 5\n1 1\n",
+     "out": "squared distance: group 1\ncosine distance: group 2\ndifferent"
+    },
+    {
+     "in": "2\n1 1\n0 3\n2 2\n",
+     "out": "squared distance: group 1\ncosine distance: group 1\nsame"
+    },
+    {
+     "in": "3\n1 0 0\n0 4 4\n0 1 0\n0 2 2\n",
+     "out": "squared distance: group 3\ncosine distance: group 2\ndifferent"
+    },
+    {
+     "in": "2\n10 10\n0.5 0\n2 2\n",
+     "out": "squared distance: group 2\ncosine distance: group 1\ndifferent"
+    },
+    {
+     "in": "3\n1 0 0\n0 1 0\n0 0 1\n0.2 0.9 0.1\n",
+     "out": "squared distance: group 2\ncosine distance: group 2\nsame"
+    },
+    {
+     "in": "2\n6 1\n1 0.5\n5 3\n",
+     "out": "squared distance: group 1\ncosine distance: group 2\ndifferent"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The two distances can disagree: squared distance: group 1 / cosine distance: group 2 / different. Squared distance cares how long the rows are; cosine distance only looks at the direction, so a short and a long message about the same thing stay near."
+    },
+    {
+     "test": 1,
+     "why": "The two distances can disagree: squared distance: group 1 / cosine distance: group 1 / same. Squared distance cares how long the rows are; cosine distance only looks at the direction, so a short and a long message about the same thing stay near."
+    },
+    {
+     "test": 2,
+     "why": "The two distances can disagree: squared distance: group 3 / cosine distance: group 2 / different. Squared distance cares how long the rows are; cosine distance only looks at the direction, so a short and a long message about the same thing stay near."
+    }
+   ],
+   "hints": {
+    "idea": "K-means measures straight-line distance; metric=\"cosine\" measures the angle. The nearest centre can change with the measure.",
+    "approach": "Write two small functions, squared(a, b) and cos_dist(a, b) = 1 - cosine (2.4), and take min over the centres with each.",
+    "outline": "k; centres; p; g1 = min(range(k), key=squared) + 1; g2 = min(range(k), key=cos_dist) + 1; print both and same or different."
+   },
+   "tutorial": {
+    "steps": [
+     "Read k, the centres and the message row.",
+     "Squared distance: add (x - y) ** 2 over the numbers.",
+     "Cosine distance: 1 - dot / (length a x length b).",
+     "Take the nearest centre with each, print both and same or different."
+    ],
+    "why": "TF-IDF rows already have length 1, so the two measures agree there; on raw numbers they can differ, because squared distance also counts how big the numbers are. eps=0.2 in the video's DBSCAN means a cosine distance of at most 0.2. Time O(k x numbers)."
+   },
+   "solution": {
+    "python": "import math\n\nk = int(input())\ncentres = [[float(x) for x in input().split()] for _ in range(k)]\np = [float(x) for x in input().split()]\n\ndef squared(a, b):\n    return sum((x - y) ** 2 for x, y in zip(a, b))\n\ndef cos_dist(a, b):\n    dot = sum(x * y for x, y in zip(a, b))\n    return 1 - dot / (math.sqrt(sum(x * x for x in a)) * math.sqrt(sum(y * y for y in b)))\n\ng1 = min(range(k), key=lambda j: squared(p, centres[j])) + 1\ng2 = min(range(k), key=lambda j: cos_dist(p, centres[j])) + 1\nprint(\"squared distance: group\", g1)\nprint(\"cosine distance: group\", g2)\nprint(\"same\" if g1 == g2 else \"different\")\n"
+   },
+   "starter": {
+    "python": "import math\n\nk = int(input())\ncentres = [[float(x) for x in input().split()] for _ in range(k)]\np = [float(x) for x in input().split()]\n\n# nearest centre by squared distance, then by 1 - cosine\nprint(\"squared distance: group\", 1)\nprint(\"cosine distance: group\", 1)\nprint(\"same\")\n"
+   },
+   "mistake": {
+    "text": "Using the cosine itself where a distance is needed.",
+    "why": "A cosine of 1 means the same direction, which is distance 0. The nearest centre has the smallest 1 - cosine, the biggest cosine."
+   }
+  },
+  {
+   "id": "nl-5-2-q5",
+   "display": "5.2.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "One round of K-means by hand",
+   "prompt": "The first line is n and k. Then n points (numbers separated by spaces), then k starting centres.\nDo one round of K-means: (1) each point joins the group of its nearest centre (smallest squared distance); (2) each centre moves to the mean of its group's points. Print the groups of the n points (numbers from 1) on one line, then the k new centres, one per line, each number with exactly 2 decimals. (Every group gets at least one point and there are no ties.)",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "5 2\n0.9 0.1\n0.8 0.2\n0.1 0.9\n0.2 0.7\n0.7 0.3\n1 0\n0 1\n",
+     "out": "1 1 2 2 1\n0.80 0.20\n0.15 0.80"
+    },
+    {
+     "in": "6 3\n1 1\n1 2\n5 5\n6 5\n9 1\n8 2\n0 0\n5 6\n9 0\n",
+     "out": "1 1 2 2 3 3\n1.00 1.50\n5.50 5.00\n8.50 1.50"
+    },
+    {
+     "in": "4 2\n0.2 0.1 0.9\n0.1 0.2 0.8\n0.9 0.1 0.1\n0.8 0.3 0.2\n0 0 1\n1 0 0\n",
+     "out": "1 1 2 2\n0.15 0.15 0.85\n0.85 0.20 0.15"
+    },
+    {
+     "in": "6 2\n2 3\n3 3\n8 8\n9 7\n2 2\n8 9\n0 0\n10 10\n",
+     "out": "1 1 2 2 1 2\n2.33 2.67\n8.33 8.00"
+    },
+    {
+     "in": "5 3\n0.5 0.5\n0.6 0.4\n0.1 0.1\n0.2 0.0\n0.9 0.9\n0.5 0.6\n0 0\n1 1\n",
+     "out": "1 1 2 2 3\n0.55 0.45\n0.15 0.05\n0.90 0.90"
+    },
+    {
+     "in": "6 3\n1 0 0\n0.9 0.2 0\n0 1 0.1\n0.1 0.8 0\n0 0.1 1\n0.2 0 0.9\n1 0 0\n0 1 0\n0 0 1\n",
+     "out": "1 1 2 2 3 3\n0.95 0.10 0.00\n0.05 0.90 0.05\n0.10 0.05 0.95"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Step 1, each point to its nearest centre: groups 1 1 2 2 1. Step 2, each centre moves to the mean of its points: 0.80 0.20; 0.15 0.80."
+    },
+    {
+     "test": 1,
+     "why": "Step 1, each point to its nearest centre: groups 1 1 2 2 3 3. Step 2, each centre moves to the mean of its points: 1.00 1.50; 5.50 5.00; 8.50 1.50."
+    },
+    {
+     "test": 2,
+     "why": "Step 1, each point to its nearest centre: groups 1 1 2 2. Step 2, each centre moves to the mean of its points: 0.15 0.15 0.85; 0.85 0.20 0.15."
+    }
+   ],
+   "hints": {
+    "idea": "K-means repeats two steps: assign to the nearest centre, move each centre to the middle of its group.",
+    "approach": "labels with min over centres; new centre = column means with zip(*mine).",
+    "outline": "labels; print them; for each group: mine; new = [sum(col) / len(mine) for col in zip(*mine)]; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n, k, the points and the centres.",
+     "For each point find the nearest centre: its label.",
+     "Print the labels from 1.",
+     "For each group take its points and the mean of each column.",
+     "Print each new centre with 2 decimals."
+    ],
+    "why": "KMeans(3, n_init=10) in the video does exactly these two steps many times, from 10 different starts, and keeps the best. Seeing one round by hand shows why the groups are round blobs around a centre (Machine learning course 13.1). Time O(n x k x numbers)."
+   },
+   "solution": {
+    "python": "n, k = map(int, input().split())\npts = [[float(x) for x in input().split()] for _ in range(n)]\ncentres = [[float(x) for x in input().split()] for _ in range(k)]\n\ndef dist2(a, b):\n    return sum((x - y) ** 2 for x, y in zip(a, b))\n\nlabels = [min(range(k), key=lambda j: dist2(p, centres[j])) for p in pts]\nprint(\" \".join(str(g + 1) for g in labels))\nfor j in range(k):\n    mine = [p for p, g in zip(pts, labels) if g == j]\n    new = [sum(col) / len(mine) for col in zip(*mine)]\n    print(\" \".join(f\"{x:.2f}\" for x in new))\n"
+   },
+   "starter": {
+    "python": "n, k = map(int, input().split())\npts = [[float(x) for x in input().split()] for _ in range(n)]\ncentres = [[float(x) for x in input().split()] for _ in range(k)]\n# 1. each point joins its nearest centre  2. each centre moves to the mean of its points\nprint(\" \".join(\"1\" for _ in pts))\n"
+   },
+   "mistake": {
+    "text": "Moving the centres while you are still assigning the points.",
+    "why": "Assign every point with the old centres first, then move all the centres; mixing the two gives a different, order-dependent answer."
+   }
+  },
+  {
+   "id": "nl-5-2-q6",
+   "display": "5.2.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "K-means until nothing moves",
+   "prompt": "The first line is n and k. Then n messages: numbers | text.\nRun K-means by hand: the starting centres are the numbers of the first k messages. Repeat: assign every message to its nearest centre (smallest squared distance); if no label changed, stop; else move each centre to the mean of its messages. Print rounds <number of assign steps done, the last one included>, then for each group group <j>: <its texts joined by \", \" in input order>. (No ties and no empty group happen.)",
+   "tests": [
+    {
+     "in": "6 2\n0.9 0.1 | order inka raledu\n0.1 0.9 | refund kavali\n0.8 0.3 | delivery late ayindi\n0.2 0.8 | money cut ayindi\n0.6 0.5 | parcel eppudu\n0.3 0.7 | where is my refund\n",
+     "out": "rounds 2\ngroup 1: order inka raledu, delivery late ayindi, parcel eppudu\ngroup 2: refund kavali, money cut ayindi, where is my refund"
+    },
+    {
+     "in": "7 3\n1 0 0 | food cold\n0 1 0 | order late\n0 0 1 | refund kavali\n0.9 0.2 0 | taste baledu\n0.1 0.9 0.1 | rider late\n0 0.2 0.9 | money cut\n0.8 0 0.3 | food cold and refund\n",
+     "out": "rounds 2\ngroup 1: food cold, taste baledu, food cold and refund\ngroup 2: order late, rider late\ngroup 3: refund kavali, money cut"
+    },
+    {
+     "in": "5 2\n0.5 0.5 | app crash\n0.1 0.1 | order late\n0.6 0.6 | app open avvatledu\n0.2 0.0 | delivery late\n0.0 0.2 | rider raledu\n",
+     "out": "rounds 2\ngroup 1: app crash, app open avvatledu\ngroup 2: order late, delivery late, rider raledu"
+    },
+    {
+     "in": "7 2\n0.2 0.8 | a\n0.9 0.2 | b\n0.3 0.7 | c\n0.8 0.1 | d\n0.5 0.5 | e\n0.4 0.6 | f\n0.7 0.4 | g\n",
+     "out": "rounds 2\ngroup 1: a, c, e, f\ngroup 2: b, d, g"
+    },
+    {
+     "in": "7 2\n1 1 | p\n5 5 | q\n1 2 | r\n6 5 | s\n2 1 | t\n5 6 | u\n3 3 | v\n",
+     "out": "rounds 2\ngroup 1: p, r, t, v\ngroup 2: q, s, u"
+    },
+    {
+     "in": "8 3\n0 0 | x1\n4 0 | x2\n0 4 | x3\n1 0 | x4\n4 1 | x5\n0 3 | x6\n1 1 | x7\n3 0 | x8\n",
+     "out": "rounds 2\ngroup 1: x1, x4, x7\ngroup 2: x2, x5, x8\ngroup 3: x3, x6"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Starting from the first messages as centres, assign and move until nothing changes: rounds 2; group 1: order inka raledu, delivery late ayindi, parcel eppudu; group 2: refund kavali, money cut ayindi, where is my refund."
+    },
+    {
+     "test": 1,
+     "why": "Starting from the first messages as centres, assign and move until nothing changes: rounds 2; group 1: food cold, taste baledu, food cold and refund; group 2: order late, rider late; group 3: refund kavali, money cut."
+    },
+    {
+     "test": 2,
+     "why": "Starting from the first messages as centres, assign and move until nothing changes: rounds 2; group 1: app crash, app open avvatledu; group 2: order late, delivery late, rider raledu."
+    }
+   ],
+   "hints": {
+    "idea": "K-means stops when an assign step changes nothing: the groups are stable.",
+    "approach": "Keep the previous labels; compare the new list with it (==) after every assign step.",
+    "outline": "centres = first k points; loop: new labels; rounds += 1; stop if same; else move centres; print rounds and groups."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the messages; the first k vectors are the starting centres.",
+     "Assign every message to its nearest centre; count the round.",
+     "If the labels did not change, stop.",
+     "Otherwise move each centre to the mean of its messages and repeat.",
+     "Print the rounds and each group's texts."
+    ],
+    "why": "This is the whole K-means loop. It always stops, because each round makes the total squared distance smaller or leaves it. scikit-learn's KMeans does the same with a smarter start (k-means++) and keeps the best of n_init starts. Time O(rounds x n x k x numbers)."
+   },
+   "solution": {
+    "python": "n, k = map(int, input().split())\nrows = [input().split(\"|\") for _ in range(n)]\npts = [[float(x) for x in r[0].split()] for r in rows]\ntexts = [r[1].strip() for r in rows]\ncentres = [p[:] for p in pts[:k]]\n\ndef dist2(a, b):\n    return sum((x - y) ** 2 for x, y in zip(a, b))\n\nlabels, rounds = None, 0\nwhile True:\n    new = [min(range(k), key=lambda j: dist2(p, centres[j])) for p in pts]\n    rounds += 1\n    if new == labels:\n        break\n    labels = new\n    for j in range(k):\n        mine = [p for p, g in zip(pts, labels) if g == j]\n        centres[j] = [sum(col) / len(mine) for col in zip(*mine)]\nprint(\"rounds\", rounds)\nfor j in range(k):\n    print(f\"group {j + 1}:\", \", \".join(t for t, g in zip(texts, labels) if g == j))\n"
+   },
+   "starter": {
+    "python": "n, k = map(int, input().split())\nrows = [input().split(\"|\") for _ in range(n)]\n# start: the first k messages are the centres; repeat assign and move until the groups stop changing\nfor j in range(k):\n    print(f\"group {j + 1}:\")\n"
+   },
+   "mistake": {
+    "text": "Stopping after a fixed 2 rounds.",
+    "why": "Some data needs more rounds. Stop when the labels stop changing, not after a guess."
+   }
+  },
+  {
+   "id": "nl-5-2-q7",
+   "display": "5.2.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Which messages are core?",
+   "prompt": "The first line is n. The second is eps and min_samples. Then n messages: numbers | text.\nTwo messages are neighbours when their cosine distance (1 - cosine) is at most eps; a message is its own neighbour. For each message print its text, its number of neighbours and core if that number is at least min_samples, else not core.",
+   "tests": [
+    {
+     "in": "5\n0.2 3\n0.9 0.1 0.1 | order inka raledu\n0.8 0.2 0.1 | delivery late\n0.9 0.2 0.0 | rider late\n0.1 0.9 0.2 | refund kavali\n0.1 0.1 0.9 | app crash after update\n",
+     "out": "order inka raledu 3 core\ndelivery late 3 core\nrider late 3 core\nrefund kavali 1 not core\napp crash after update 1 not core"
+    },
+    {
+     "in": "4\n0.1 2\n1 0 | food cold\n0.9 0.2 | food taste baledu\n0 1 | refund kavali\n0.7 0.7 | food cold refund kavali\n",
+     "out": "food cold 2 core\nfood taste baledu 2 core\nrefund kavali 1 not core\nfood cold refund kavali 1 not core"
+    },
+    {
+     "in": "6\n0.3 3\n0.5 0.5 0 | a\n0.6 0.4 0.1 | b\n0.4 0.6 0 | c\n0 0 1 | d\n0.1 0.1 0.9 | e\n0.9 0 0 | f\n",
+     "out": "a 4 core\nb 4 core\nc 3 core\nd 2 not core\ne 2 not core\nf 3 core"
+    },
+    {
+     "in": "5\n0.05 2\n1 0 0 | x\n0.99 0.05 0 | y\n0 1 0 | z\n0 0.98 0.1 | w\n0.5 0.5 0.5 | v\n",
+     "out": "x 2 core\ny 2 core\nz 2 core\nw 2 core\nv 1 not core"
+    },
+    {
+     "in": "6\n0.15 4\n0.9 0.1 | m1\n0.8 0.3 | m2\n0.95 0.2 | m3\n0.85 0.15 | m4\n0.2 0.9 | m5\n0.3 0.9 | m6\n",
+     "out": "m1 4 core\nm2 4 core\nm3 4 core\nm4 4 core\nm5 2 not core\nm6 2 not core"
+    },
+    {
+     "in": "4\n0.25 2\n0.2 0.3 0.9 | n1\n0.9 0.1 0.2 | n2\n0.1 0.9 0.3 | n3\n0.3 0.2 0.8 | n4\n",
+     "out": "n1 2 core\nn2 1 not core\nn3 1 not core\nn4 2 core"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Neighbours within cosine distance 0.2 (itself included), core if at least 3: order inka raledu 3 core; delivery late 3 core; rider late 3 core; refund kavali 1 not core; app crash after update 1 not core."
+    },
+    {
+     "test": 1,
+     "why": "Neighbours within cosine distance 0.1 (itself included), core if at least 2: food cold 2 core; food taste baledu 2 core; refund kavali 1 not core; food cold refund kavali 1 not core."
+    },
+    {
+     "test": 2,
+     "why": "Neighbours within cosine distance 0.3 (itself included), core if at least 3: a 4 core; b 4 core; c 3 core; d 2 not core; e 2 not core; f 3 core."
+    }
+   ],
+   "hints": {
+    "idea": "DBSCAN grows groups from core messages: ones with enough close neighbours.",
+    "approach": "Compare every message with every message (itself too) using the cosine distance of 5.2.4.",
+    "outline": "cos_dist(a, b); for each message: near = count with cos_dist <= eps; print text, near, core or not core."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n, eps, min_samples and the messages.",
+     "Write cos_dist(a, b) = 1 - cosine.",
+     "For each message count the messages within eps (itself included).",
+     "Print the text, the count and core or not core."
+    ],
+    "why": "In the video DBSCAN(eps=0.2, min_samples=3, metric=\"cosine\") is used when nobody can say how many groups there are. Core messages start groups; a message near a core joins it; a message near no core is -1, no group. An odd message like app crash after update is where a new problem shows first (Machine learning course 13.4 DBSCAN). Time O(n^2 x numbers)."
+   },
+   "solution": {
+    "python": "import math\n\nn = int(input())\neps, min_samples = input().split()\neps, min_samples = float(eps), int(min_samples)\nrows = [input().split(\"|\") for _ in range(n)]\nvecs = [[float(x) for x in r[0].split()] for r in rows]\n\ndef cos_dist(a, b):\n    dot = sum(x * y for x, y in zip(a, b))\n    return 1 - dot / (math.sqrt(sum(x * x for x in a)) * math.sqrt(sum(y * y for y in b)))\n\nfor i, (v, r) in enumerate(zip(vecs, rows)):\n    near = sum(1 for w in vecs if cos_dist(v, w) <= eps)\n    print(r[1].strip(), near, \"core\" if near >= min_samples else \"not core\")\n"
+   },
+   "starter": {
+    "python": "import math\n\nn = int(input())\neps, min_samples = input().split()\nrows = [input().split(\"|\") for _ in range(n)]\n# neighbours: messages (itself too) with cosine distance <= eps; core if at least min_samples\nfor r in rows:\n    print(r[1].strip(), 1, \"not core\")\n"
+   },
+   "mistake": {
+    "text": "Not counting the message itself.",
+    "why": "scikit-learn's DBSCAN counts the point itself in min_samples; leaving it out makes fewer core messages than the library finds."
+   }
+  },
+  {
+   "id": "nl-5-2-q8",
+   "display": "5.2.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Which groups came out mixed?",
+   "prompt": "The first line is n. Then n lines: a message's group label and the team a person gave it afterwards (delivery, refund or quality).\nFor each group, in increasing order, print group <g>: <most common team> <its count> of <group size>, then clean if every message has that team, else mixed. If two teams tie for most common, take the one first in alphabetical order.",
+   "tests": [
+    {
+     "in": "8\n0 quality\n0 quality\n0 quality\n1 delivery\n1 refund\n1 delivery\n1 refund\n1 refund\n",
+     "out": "group 0: quality 3 of 3 clean\ngroup 1: refund 3 of 5 mixed"
+    },
+    {
+     "in": "7\n1 refund\n0 delivery\n2 quality\n0 delivery\n1 refund\n2 quality\n0 refund\n",
+     "out": "group 0: delivery 2 of 3 mixed\ngroup 1: refund 2 of 2 clean\ngroup 2: quality 2 of 2 clean"
+    },
+    {
+     "in": "4\n0 delivery\n0 refund\n1 quality\n1 quality\n",
+     "out": "group 0: delivery 1 of 2 mixed\ngroup 1: quality 2 of 2 clean"
+    },
+    {
+     "in": "7\n2 quality\n2 quality\n0 delivery\n1 refund\n1 delivery\n1 refund\n0 delivery\n",
+     "out": "group 0: delivery 2 of 2 clean\ngroup 1: refund 2 of 3 mixed\ngroup 2: quality 2 of 2 clean"
+    },
+    {
+     "in": "5\n0 refund\n0 refund\n0 refund\n0 quality\n1 delivery\n",
+     "out": "group 0: refund 3 of 4 mixed\ngroup 1: delivery 1 of 1 clean"
+    },
+    {
+     "in": "8\n3 delivery\n1 quality\n3 delivery\n1 refund\n2 refund\n1 quality\n2 refund\n0 delivery\n",
+     "out": "group 0: delivery 1 of 1 clean\ngroup 1: quality 2 of 3 mixed\ngroup 2: refund 2 of 2 clean\ngroup 3: delivery 2 of 2 clean"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "For each group the most common team and how many of the group have it: group 0: quality 3 of 3 clean; group 1: refund 3 of 5 mixed."
+    },
+    {
+     "test": 1,
+     "why": "For each group the most common team and how many of the group have it: group 0: delivery 2 of 3 mixed; group 1: refund 2 of 2 clean; group 2: quality 2 of 2 clean."
+    },
+    {
+     "test": 2,
+     "why": "For each group the most common team and how many of the group have it: group 0: delivery 1 of 2 mixed; group 1: quality 2 of 2 clean."
+    }
+   ],
+   "hints": {
+    "idea": "Clustering uses no labels, but a person can read a sample and check if a group is one problem or several.",
+    "approach": "A dict from group to its list of teams; Counter per group; sort the counts by (-count, team).",
+    "outline": "groups dict; for g in sorted: Counter; top team; size; print with clean or mixed."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the (group, team) lines into a dict of lists.",
+     "For each group in order count the teams with Counter.",
+     "Take the most common team (alphabetical on a tie).",
+     "Print the team, its count, the size and clean or mixed."
+    ],
+    "why": "The video's real run on 9 messages: the food group came out clean, delivery and refund got mixed into one. The first test has that shape. A mixed group is a signal: more messages, clean the text first (1.4), try another number of groups, or read and label (3.1). Time O(n)."
+   },
+   "solution": {
+    "python": "from collections import Counter\n\nn = int(input())\ngroups = {}\nfor _ in range(n):\n    g, team = input().split()\n    groups.setdefault(int(g), []).append(team)\nfor g in sorted(groups):\n    c = Counter(groups[g])\n    team, top = sorted(c.items(), key=lambda x: (-x[1], x[0]))[0]\n    size = len(groups[g])\n    print(f\"group {g}: {team} {top} of {size}\", \"clean\" if top == size else \"mixed\")\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nrows = [input().split() for _ in range(n)]\n# for each group: its most common team, how many, the size, clean or mixed\nprint(\"group 0: mixed\")\n"
+   },
+   "mistake": {
+    "text": "Calling a group clean because its top team is the majority.",
+    "why": "A group of 3 delivery and 2 refund is mixed: two teams would get the same answer. Clean means every message has the same team."
+   }
+  },
+  {
+   "id": "nl-5-2-q9",
+   "display": "5.2.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Group the complaints with K-means",
+   "prompt": "messages.csv has msg_id, lang, text, team and split. The input is one line: the msg_ids of the messages to start from, one per group (k ids give k groups).\nMake TF-IDF rows of the lowercased texts with TfidfVectorizer(token_pattern=r\"\\S+\") and group them with KMeans(n_clusters=k, init=<the start messages' rows as a dense table>, n_init=1). Do not use the team column. For each group, ordered by its first msg_id in the file, print: group of <size>: <its msg_ids in file order> | <the text of its most typical message, the one with the biggest dot product with the group's centre>.",
+   "packages": [
+    "scikit-learn"
+   ],
+   "files": {
+    "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,food cold ga vachindi,quality,train\n2,en,food is cold,quality,train\n3,tenglish,delivery late ayindi,delivery,train\n4,en,order is very late,delivery,train\n5,tenglish,refund kavali,refund,train\n6,tenglish,food taste baledu,quality,train\n7,tenglish,money cut ayindi refund kavali,refund,train\n8,tenglish,order late ayindi,delivery,train\n9,tenglish,refund inka raledu,refund,train\n"
+   },
+   "tests": [
+    {
+     "in": "3 7 6\n",
+     "out": "group of 3: 1 2 6 | food is cold\ngroup of 3: 3 4 8 | order late ayindi\ngroup of 3: 5 7 9 | refund kavali",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,food cold ga vachindi,quality,train\n2,en,food is cold,quality,train\n3,tenglish,delivery late ayindi,delivery,train\n4,en,order is very late,delivery,train\n5,tenglish,refund kavali,refund,train\n6,tenglish,food taste baledu,quality,train\n7,tenglish,money cut ayindi refund kavali,refund,train\n8,tenglish,order late ayindi,delivery,train\n9,tenglish,refund inka raledu,refund,train\n"
+     }
+    },
+    {
+     "in": "13 4 9\n",
+     "out": "group of 4: 1 8 9 11 | food taste baledu\ngroup of 5: 2 4 7 12 15 | refund kavali\ngroup of 6: 3 5 6 10 13 14 | order chala late",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,food cold ga vachindi,quality,train\n2,en,please refund my money,refund,train\n3,en,rider came late,delivery,train\n4,tenglish,money cut ayindi refund kavali,refund,train\n5,tenglish,naa order late,delivery,train\n6,tenglish,food taste chala worst,quality,train\n7,en,where is my refund,refund,train\n8,tenglish,food taste baledu,quality,train\n9,en,food was cold and bad,quality,train\n10,en,my order is late again,delivery,train\n11,tenglish,food asalu baledu,quality,train\n12,tenglish,refund kavali,refund,train\n13,tenglish,delivery chala late,delivery,train\n14,tenglish,order chala late,delivery,train\n15,tenglish,refund inka raledu,refund,train\n"
+     }
+    },
+    {
+     "in": "5 12\n",
+     "out": "group of 8: 1 2 4 5 6 8 10 11 | food chala cold\ngroup of 4: 3 7 9 12 | refund kavali",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,delivery chala late,delivery,train\n2,tenglish,food chala cold,quality,train\n3,en,please refund my money,refund,train\n4,tenglish,naa order late,delivery,train\n5,tenglish,order late ayindi,delivery,train\n6,tenglish,food taste chala worst,quality,train\n7,en,refund not received,refund,train\n8,en,order is very late,delivery,train\n9,tenglish,money cut ayindi refund kavali,refund,train\n10,tenglish,food taste baledu,quality,train\n11,en,food was cold and bad,quality,train\n12,tenglish,refund kavali,refund,train\n"
+     }
+    },
+    {
+     "in": "4 3 8\n",
+     "out": "group of 7: 1 4 6 9 10 13 15 | order late ga vachindi\ngroup of 4: 2 3 5 11 | refund kavali\ngroup of 4: 7 8 12 14 | food chala cold",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,en,rider came late,delivery,train\n2,tenglish,refund kavali,refund,train\n3,tenglish,money cut ayindi refund kavali,refund,train\n4,tenglish,order late ga vachindi,delivery,train\n5,tenglish,naa refund ivvandi,refund,train\n6,tenglish,order chala late,delivery,train\n7,tenglish,food taste baledu,quality,train\n8,tenglish,food taste chala worst,quality,train\n9,tenglish,food cold ga vachindi,quality,train\n10,en,refund for cancelled order,refund,train\n11,tenglish,refund eppudu vastundi,refund,train\n12,en,food was cold and bad,quality,train\n13,en,delivery is late today,delivery,train\n14,tenglish,food chala cold,quality,train\n15,tenglish,order late ayindi,delivery,train\n"
+     }
+    },
+    {
+     "in": "11 3 13\n",
+     "out": "group of 7: 1 3 4 5 6 7 8 | refund kavali\ngroup of 5: 2 9 10 11 12 | order late ayindi\ngroup of 1: 13 | login otp raledu",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,food chala cold,quality,train\n2,en,the food taste is bad,quality,train\n3,tenglish,refund kavali,refund,train\n4,en,refund not received,refund,train\n5,tenglish,food taste chala worst,quality,train\n6,tenglish,money cut ayindi refund kavali,refund,train\n7,tenglish,food taste baledu,quality,train\n8,tenglish,refund status enti,refund,train\n9,tenglish,naa order late,delivery,train\n10,tenglish,delivery chala late,delivery,train\n11,en,my order is late again,delivery,train\n12,tenglish,order late ayindi,delivery,train\n13,tenglish,login otp raledu,quality,train\n"
+     }
+    },
+    {
+     "in": "8 12\n",
+     "out": "group of 11: 1 2 3 5 6 7 8 9 10 13 14 | order is very late\ngroup of 5: 4 11 12 15 16 | please refund my money",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,order late ayindi,delivery,train\n2,en,the food taste is bad,quality,train\n3,tenglish,coupon pani cheyatledu,refund,train\n4,tenglish,refund inka raledu,refund,train\n5,en,cold food again,quality,train\n6,en,delivery is late today,delivery,train\n7,tenglish,food taste chala worst,quality,train\n8,en,rider came late,delivery,train\n9,tenglish,naa order late,delivery,train\n10,tenglish,food asalu baledu,quality,train\n11,tenglish,money cut ayindi refund kavali,refund,train\n12,en,refund not received,refund,train\n13,tenglish,biryani food cold,quality,train\n14,en,order is very late,delivery,train\n15,en,refund for cancelled order,refund,train\n16,en,please refund my money,refund,train\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "TF-IDF rows, then KMeans; each group with its msg_ids and the message nearest its centre: group of 3: 1 2 6 | food is cold / group of 3: 3 4 8 | order late ayindi / group of 3: 5 7 9 | refund kavali."
+    },
+    {
+     "test": 1,
+     "why": "TF-IDF rows, then KMeans; each group with its msg_ids and the message nearest its centre: group of 4: 1 8 9 11 | food taste baledu / group of 5: 2 4 7 12 15 | refund kavali / group of 6: 3 5 6 10 13 14 | order chala late."
+    },
+    {
+     "test": 2,
+     "why": "TF-IDF rows, then KMeans; each group with its msg_ids and the message nearest its centre: group of 8: 1 2 4 5 6 8 10 11 | food chala cold / group of 4: 3 7 9 12 | refund kavali."
+    }
+   ],
+   "hints": {
+    "idea": "Plan of the video: messages to numbers, K-means, groups, and a typical message to name each group.",
+    "approach": "The rows are TF-IDF here (the video used embeddings, which need a model). Starting from chosen messages makes the result the same on every machine. km.labels_ gives the groups; km.cluster_centers_[g] the centre.",
+    "outline": "X = TF-IDF; first = X[[index of each start id]].toarray(); km = KMeans(len(start), init=first, n_init=1).fit(X); groups; order by first id; typical = (X @ centre).argmax(); print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read messages.csv with csv.DictReader; lowercase the texts.",
+     "X = TfidfVectorizer(token_pattern=r\"\\S+\").fit_transform(texts).",
+     "first = X[[ids.index(s) for s in start]].toarray(); km = KMeans(n_clusters=len(start), init=first, n_init=1).fit(X).",
+     "Collect the msg_ids of each label; order the groups by their first id.",
+     "For each group print the size, the ids and the text at (X @ km.cluster_centers_[g]).argmax()."
+    ],
+    "why": "The video used KMeans(3, n_init=10): ten random starts, keep the best. Here you give the starts (one message you expect in each group), so the answer never depends on luck. Ordering the groups by their first message makes the output the same whatever number K-means gives each group. With shared words (refund, late, cold) TF-IDF groups well; with Tenglish spellings and Telugu letters it needs cleaning (1.4) or embeddings (Deep learning course 12.2 Word embeddings). Time O(n_init x rounds x n x k x words)."
+   },
+   "solution": {
+    "python": "import csv\nfrom sklearn.feature_extraction.text import TfidfVectorizer\nfrom sklearn.cluster import KMeans\n\nrows = list(csv.DictReader(open(\"messages.csv\", encoding=\"utf-8\")))\ntexts = [r[\"text\"].lower() for r in rows]\nX = TfidfVectorizer(token_pattern=r\"\\S+\").fit_transform(texts)\nstart = input().split()\nids = [r[\"msg_id\"] for r in rows]\nfirst = X[[ids.index(s) for s in start]].toarray()\nkm = KMeans(n_clusters=len(start), init=first, n_init=1).fit(X)\nlabels = km.labels_\n\ngroups = {}\nfor r, g in zip(rows, labels):\n    groups.setdefault(int(g), []).append(r[\"msg_id\"])\nfor g in sorted(groups, key=lambda g: int(groups[g][0])):\n    i = int((X @ km.cluster_centers_[g]).argmax())\n    print(f\"group of {len(groups[g])}:\", \" \".join(groups[g]), \"|\", rows[i][\"text\"])\n"
+   },
+   "starter": {
+    "python": "import csv\nfrom sklearn.feature_extraction.text import TfidfVectorizer\nfrom sklearn.cluster import KMeans\n\nrows = list(csv.DictReader(open(\"messages.csv\", encoding=\"utf-8\")))\ntexts = [r[\"text\"].lower() for r in rows]\nX = TfidfVectorizer(token_pattern=r\"\\S+\").fit_transform(texts)\nstart = input().split()\n# KMeans starting from the rows of the start messages (init=..., n_init=1); list each group and its most typical message\nprint(\"group of\", len(rows), \":\", \" \".join(r[\"msg_id\"] for r in rows))\n"
+   },
+   "mistake": {
+    "text": "Printing the groups by their K-means label (0, 1, 2).",
+    "why": "The label numbers are arbitrary: another start can call the same group 2 instead of 0. Order the groups by something in the data, like their first message."
+   }
+  },
+  {
+   "id": "nl-5-2-q10",
+   "display": "5.2.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Messages that fit no group",
+   "prompt": "messages.csv has msg_id, lang, text, team and split. The input is eps and min_samples.\nMake TF-IDF rows of the lowercased texts with TfidfVectorizer(token_pattern=r\"\\S+\") (as a dense table with toarray()) and run DBSCAN(eps=eps, min_samples=min_samples, metric=\"cosine\"). For each group (label not -1), ordered by its first msg_id, print group of <size>: <its msg_ids in file order>. Last print no group: <the msg_ids labelled -1, in file order, or none>.",
+   "packages": [
+    "scikit-learn"
+   ],
+   "files": {
+    "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,login otp raledu,quality,train\n2,tenglish,order late ga vachindi,delivery,train\n3,en,my order is late again,delivery,train\n4,tenglish,money cut ayindi refund kavali,refund,train\n5,tenglish,food chala cold,quality,train\n6,en,refund for cancelled order,refund,train\n7,tenglish,food asalu baledu,quality,train\n8,tenglish,refund inka raledu,refund,train\n9,tenglish,order late ayindi,delivery,train\n10,en,change my address please,delivery,train\n11,en,where is my refund,refund,train\n12,tenglish,coupon pani cheyatledu,refund,train\n13,en,food is cold,quality,train\n14,en,cold food again,quality,train\n15,tenglish,delivery chala late,delivery,train\n16,tenglish,refund eppudu vastundi,refund,train\n17,tenglish,naa order late,delivery,train\n18,tenglish,food taste chala worst,quality,train\n"
+   },
+   "tests": [
+    {
+     "in": "0.6 2\n",
+     "out": "group of 5: 2 3 9 11 17\ngroup of 4: 5 13 14 18\nno group: 1 4 6 7 8 10 12 15 16",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,login otp raledu,quality,train\n2,tenglish,order late ga vachindi,delivery,train\n3,en,my order is late again,delivery,train\n4,tenglish,money cut ayindi refund kavali,refund,train\n5,tenglish,food chala cold,quality,train\n6,en,refund for cancelled order,refund,train\n7,tenglish,food asalu baledu,quality,train\n8,tenglish,refund inka raledu,refund,train\n9,tenglish,order late ayindi,delivery,train\n10,en,change my address please,delivery,train\n11,en,where is my refund,refund,train\n12,tenglish,coupon pani cheyatledu,refund,train\n13,en,food is cold,quality,train\n14,en,cold food again,quality,train\n15,tenglish,delivery chala late,delivery,train\n16,tenglish,refund eppudu vastundi,refund,train\n17,tenglish,naa order late,delivery,train\n18,tenglish,food taste chala worst,quality,train\n"
+     }
+    },
+    {
+     "in": "0.5 2\n",
+     "out": "group of 2: 3 12\ngroup of 2: 4 10\ngroup of 3: 9 11 13\nno group: 1 2 5 6 7 8",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,en,please refund my money,refund,train\n2,tenglish,food asalu baledu,quality,train\n3,en,cold food again,quality,train\n4,tenglish,money cut ayindi refund kavali,refund,train\n5,en,where is my refund,refund,train\n6,en,rider came late,delivery,train\n7,en,change my address please,delivery,train\n8,tenglish,food cold ga vachindi,quality,train\n9,tenglish,delivery chala late,delivery,train\n10,tenglish,refund kavali,refund,train\n11,tenglish,order chala late,delivery,train\n12,en,food is cold,quality,train\n13,tenglish,delivery late ayindi,delivery,train\n"
+     }
+    },
+    {
+     "in": "0.6 2\n",
+     "out": "group of 4: 1 8 10 11\ngroup of 5: 2 4 9 13 15\ngroup of 2: 5 14\nno group: 3 6 7 12 16",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,biryani food cold,quality,train\n2,en,delivery is late today,delivery,train\n3,tenglish,refund status enti,refund,train\n4,tenglish,naa order late,delivery,train\n5,tenglish,money cut ayindi refund kavali,refund,train\n6,en,refund not received,refund,train\n7,tenglish,login otp raledu,quality,train\n8,en,cold food again,quality,train\n9,tenglish,order chala late,delivery,train\n10,tenglish,food cold ga vachindi,quality,train\n11,en,food is cold,quality,train\n12,tenglish,naa refund ivvandi,refund,train\n13,tenglish,delivery late ayindi,delivery,train\n14,tenglish,refund kavali,refund,train\n15,tenglish,delivery chala late,delivery,train\n16,tenglish,food taste baledu,quality,train\n"
+     }
+    },
+    {
+     "in": "0.5 2\n",
+     "out": "group of 4: 5 8 12 15\ngroup of 2: 6 16\ngroup of 2: 10 17\nno group: 1 2 3 4 7 9 11 13 14",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,coupon pani cheyatledu,refund,train\n2,tenglish,refund status enti,refund,train\n3,en,where is my refund,refund,train\n4,en,the food taste is bad,quality,train\n5,tenglish,order chala late,delivery,train\n6,tenglish,money cut ayindi refund kavali,refund,train\n7,en,refund for cancelled order,refund,train\n8,tenglish,delivery late ayindi,delivery,train\n9,tenglish,login otp raledu,quality,train\n10,tenglish,food chala cold,quality,train\n11,en,food was cold and bad,quality,train\n12,tenglish,delivery chala late,delivery,train\n13,tenglish,food taste chala worst,quality,train\n14,en,order is very late,delivery,train\n15,tenglish,naa order late,delivery,train\n16,tenglish,refund kavali,refund,train\n17,tenglish,biryani food cold,quality,train\n"
+     }
+    },
+    {
+     "in": "0.7 2\n",
+     "out": "group of 4: 5 6 9 11\ngroup of 3: 7 8 12\nno group: 1 2 3 4 10 13 14",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,money cut ayindi refund kavali,refund,train\n2,en,refund for cancelled order,refund,train\n3,tenglish,food asalu baledu,quality,train\n4,en,refund not received,refund,train\n5,tenglish,biryani food cold,quality,train\n6,tenglish,food cold ga vachindi,quality,train\n7,tenglish,delivery late ayindi,delivery,train\n8,en,delivery is late today,delivery,train\n9,tenglish,order late ga vachindi,delivery,train\n10,en,change my address please,delivery,train\n11,en,food was cold and bad,quality,train\n12,tenglish,delivery chala late,delivery,train\n13,tenglish,coupon pani cheyatledu,refund,train\n14,tenglish,refund eppudu vastundi,refund,train\n"
+     }
+    },
+    {
+     "in": "0.5 2\n",
+     "out": "group of 2: 2 9\ngroup of 2: 7 11\nno group: 1 3 4 5 6 8 10 12",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,en,my order is late again,delivery,train\n2,en,cold food again,quality,train\n3,en,app crash after update,quality,train\n4,en,change my address please,delivery,train\n5,en,refund for cancelled order,refund,train\n6,tenglish,coupon pani cheyatledu,refund,train\n7,tenglish,order chala late,delivery,train\n8,tenglish,food asalu baledu,quality,train\n9,tenglish,food chala cold,quality,train\n10,tenglish,refund status enti,refund,train\n11,tenglish,naa order late,delivery,train\n12,en,please refund my money,refund,train\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "DBSCAN with cosine distance groups the messages with enough close neighbours; the rest are -1: group of 5: 2 3 9 11 17 / group of 4: 5 13 14 18 / no group: 1 4 6 7 8 10 12 15 16."
+    },
+    {
+     "test": 1,
+     "why": "DBSCAN with cosine distance groups the messages with enough close neighbours; the rest are -1: group of 2: 3 12 / group of 2: 4 10 / group of 3: 9 11 13 / no group: 1 2 5 6 7 8."
+    },
+    {
+     "test": 2,
+     "why": "DBSCAN with cosine distance groups the messages with enough close neighbours; the rest are -1: group of 4: 1 8 10 11 / group of 5: 2 4 9 13 15 / group of 2: 5 14 / no group: 3 6 7 12 16."
+    }
+   ],
+   "hints": {
+    "idea": "When nobody can say how many groups there are, DBSCAN finds them and leaves the odd messages out as -1.",
+    "approach": "DBSCAN needs no k; its labels_ has -1 for messages with no group. Order the real groups by their first id.",
+    "outline": "X dense TF-IDF; labels = DBSCAN(...).fit(X).labels_; groups dict; print the groups; print the -1 ids."
+   },
+   "tutorial": {
+    "steps": [
+     "Read messages.csv and lowercase the texts.",
+     "X = TfidfVectorizer(token_pattern=r\"\\S+\").fit_transform(texts).toarray().",
+     "labels = DBSCAN(eps, min_samples, metric=\"cosine\").fit(X).labels_.",
+     "Collect the ids per label; print the groups ordered by their first id.",
+     "Print the -1 ids, or none."
+    ],
+    "why": "The video's example 3. The -1 messages share too few words with anyone: app crash after update or login otp raledu are exactly the new problems a support desk wants to see first, before they become a group of 40 (the Tuesday example). Time O(n^2 x words)."
+   },
+   "solution": {
+    "python": "import csv\nfrom sklearn.feature_extraction.text import TfidfVectorizer\nfrom sklearn.cluster import DBSCAN\n\nrows = list(csv.DictReader(open(\"messages.csv\", encoding=\"utf-8\")))\ntexts = [r[\"text\"].lower() for r in rows]\nX = TfidfVectorizer(token_pattern=r\"\\S+\").fit_transform(texts).toarray()\neps, m = input().split()\nlabels = DBSCAN(eps=float(eps), min_samples=int(m), metric=\"cosine\").fit(X).labels_\n\ngroups = {}\nfor r, g in zip(rows, labels):\n    groups.setdefault(int(g), []).append(r[\"msg_id\"])\nfor g in sorted((g for g in groups if g != -1), key=lambda g: int(groups[g][0])):\n    print(f\"group of {len(groups[g])}:\", \" \".join(groups[g]))\nprint(\"no group:\", \" \".join(groups.get(-1, [])) or \"none\")\n"
+   },
+   "starter": {
+    "python": "import csv\nfrom sklearn.feature_extraction.text import TfidfVectorizer\nfrom sklearn.cluster import DBSCAN\n\nrows = list(csv.DictReader(open(\"messages.csv\", encoding=\"utf-8\")))\ntexts = [r[\"text\"].lower() for r in rows]\nX = TfidfVectorizer(token_pattern=r\"\\S+\").fit_transform(texts).toarray()\neps, m = input().split()\n# DBSCAN(eps, min_samples, metric=\"cosine\"); groups by their first msg_id, then the -1 ones\nprint(\"no group:\", \" \".join(r[\"msg_id\"] for r in rows))\n"
+   },
+   "mistake": {
+    "text": "Reading only the big groups and ignoring the -1 list.",
+    "why": "The -1 messages are the ones nobody has seen before. Read them first; one of them may be next week's biggest group."
+   }
+  },
+  {
+   "id": "nl-5-2-q11",
+   "display": "Assignment 5.2",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "The weekly group report",
+   "prompt": "messages.csv has msg_id, lang, text, team and split. The input is the msg_ids to start from, one per group.\nGroup the messages as in 5.2.9 (TF-IDF with token_pattern=r\"\\S+\" on the lowercased texts, KMeans with init = the start messages' rows, n_init=1); the team column is used only to check the groups afterwards. Order the groups biggest first (the one with the smaller first msg_id first on equal sizes). For each group print two lines:\n<size> messages | <typical message: biggest dot product with the centre> | <most common team> <its count> of <size> clean or mixed (alphabetical on a team tie)\n  read: <the first 5 msg_ids of the group in file order> (the line starts with two spaces)",
+   "packages": [
+    "scikit-learn"
+   ],
+   "files": {
+    "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,login otp raledu,quality,train\n2,en,refund not received,refund,train\n3,tenglish,food taste baledu,quality,train\n4,tenglish,food chala cold,quality,train\n5,tenglish,money cut ayindi refund kavali,refund,train\n6,tenglish,delivery chala late,delivery,train\n7,tenglish,biryani food cold,quality,train\n8,tenglish,food asalu baledu,quality,train\n9,en,rider came late,delivery,train\n10,tenglish,order late ga vachindi,delivery,train\n11,tenglish,refund kavali,refund,train\n12,en,delivery is late today,delivery,train\n13,tenglish,refund eppudu vastundi,refund,train\n"
+   },
+   "tests": [
+    {
+     "in": "12 13 7\n",
+     "out": "5 messages | delivery chala late | delivery 4 of 5 mixed\n  read: 1 6 9 10 12\n4 messages | refund kavali | refund 4 of 4 clean\n  read: 2 5 11 13\n4 messages | food chala cold | quality 4 of 4 clean\n  read: 3 4 7 8",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,login otp raledu,quality,train\n2,en,refund not received,refund,train\n3,tenglish,food taste baledu,quality,train\n4,tenglish,food chala cold,quality,train\n5,tenglish,money cut ayindi refund kavali,refund,train\n6,tenglish,delivery chala late,delivery,train\n7,tenglish,biryani food cold,quality,train\n8,tenglish,food asalu baledu,quality,train\n9,en,rider came late,delivery,train\n10,tenglish,order late ga vachindi,delivery,train\n11,tenglish,refund kavali,refund,train\n12,en,delivery is late today,delivery,train\n13,tenglish,refund eppudu vastundi,refund,train\n"
+     }
+    },
+    {
+     "in": "12 4\n",
+     "out": "10 messages | food chala cold | quality 5 of 10 mixed\n  read: 1 2 3 4 5\n4 messages | order chala late | delivery 4 of 4 clean\n  read: 10 12 13 14",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,login otp raledu,quality,train\n2,en,change my address please,delivery,train\n3,tenglish,food taste chala worst,quality,train\n4,en,refund not received,refund,train\n5,tenglish,refund status enti,refund,train\n6,tenglish,food chala cold,quality,train\n7,en,refund for cancelled order,refund,train\n8,tenglish,biryani food cold,quality,train\n9,en,food was cold and bad,quality,train\n10,tenglish,order late ga vachindi,delivery,train\n11,tenglish,refund kavali,refund,train\n12,tenglish,order late ayindi,delivery,train\n13,tenglish,order chala late,delivery,train\n14,tenglish,naa order late,delivery,train\n"
+     }
+    },
+    {
+     "in": "1 11\n",
+     "out": "10 messages | food is cold | delivery 5 of 10 mixed\n  read: 1 2 3 5 6\n5 messages | refund kavali | refund 5 of 5 clean\n  read: 4 9 11 14 15",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,delivery chala late,delivery,train\n2,tenglish,food taste chala worst,quality,train\n3,tenglish,order late ayindi,delivery,train\n4,en,where is my refund,refund,train\n5,en,delivery is late today,delivery,train\n6,en,cold food again,quality,train\n7,tenglish,food cold ga vachindi,quality,train\n8,en,food was cold and bad,quality,train\n9,en,refund for cancelled order,refund,train\n10,en,rider came late,delivery,train\n11,tenglish,refund eppudu vastundi,refund,train\n12,en,my order is late again,delivery,train\n13,en,food is cold,quality,train\n14,tenglish,money cut ayindi refund kavali,refund,train\n15,tenglish,refund kavali,refund,train\n"
+     }
+    },
+    {
+     "in": "17 7\n",
+     "out": "11 messages | food is cold | quality 6 of 11 mixed\n  read: 3 6 7 8 9\n8 messages | order chala late | delivery 6 of 8 mixed\n  read: 1 2 4 5 10",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,food taste chala worst,quality,train\n2,tenglish,order late ga vachindi,delivery,train\n3,tenglish,login otp raledu,quality,train\n4,tenglish,delivery late ayindi,delivery,train\n5,en,rider came late,delivery,train\n6,en,food is cold,quality,train\n7,tenglish,refund eppudu vastundi,refund,train\n8,tenglish,food asalu baledu,quality,train\n9,tenglish,food cold ga vachindi,quality,train\n10,en,order is very late,delivery,train\n11,en,food was cold and bad,quality,train\n12,en,refund for cancelled order,refund,train\n13,tenglish,money cut ayindi refund kavali,refund,train\n14,tenglish,naa refund ivvandi,refund,train\n15,tenglish,food taste baledu,quality,train\n16,tenglish,delivery chala late,delivery,train\n17,tenglish,order chala late,delivery,train\n18,tenglish,refund kavali,refund,train\n19,tenglish,refund inka raledu,refund,train\n"
+     }
+    },
+    {
+     "in": "2 12 16\n",
+     "out": "8 messages | food is cold | quality 7 of 8 mixed\n  read: 5 6 9 10 11\n7 messages | order late ayindi | delivery 6 of 7 mixed\n  read: 1 2 8 13 15\n5 messages | naa refund ivvandi | refund 5 of 5 clean\n  read: 3 4 7 12 14",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,en,refund for cancelled order,refund,train\n2,tenglish,order late ayindi,delivery,train\n3,tenglish,refund inka raledu,refund,train\n4,tenglish,refund eppudu vastundi,refund,train\n5,en,cold food again,quality,train\n6,en,the food taste is bad,quality,train\n7,tenglish,refund status enti,refund,train\n8,en,my order is late again,delivery,train\n9,tenglish,food asalu baledu,quality,train\n10,en,app crash after update,quality,train\n11,en,food is cold,quality,train\n12,tenglish,naa refund ivvandi,refund,train\n13,tenglish,delivery late ayindi,delivery,train\n14,en,where is my refund,refund,train\n15,tenglish,order chala late,delivery,train\n16,en,food was cold and bad,quality,train\n17,tenglish,naa order late,delivery,train\n18,tenglish,biryani food cold,quality,train\n19,tenglish,coupon pani cheyatledu,refund,train\n20,en,order is very late,delivery,train\n"
+     }
+    },
+    {
+     "in": "11 1\n",
+     "out": "13 messages | food chala cold | delivery 6 of 13 mixed\n  read: 2 4 5 6 7\n5 messages | please refund my money | refund 5 of 5 clean\n  read: 1 3 13 14 18",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,naa refund ivvandi,refund,train\n2,en,refund for cancelled order,refund,train\n3,tenglish,refund eppudu vastundi,refund,train\n4,tenglish,food taste chala worst,quality,train\n5,en,food was cold and bad,quality,train\n6,tenglish,delivery late ayindi,delivery,train\n7,tenglish,delivery chala late,delivery,train\n8,en,food is cold,quality,train\n9,tenglish,food chala cold,quality,train\n10,tenglish,biryani food cold,quality,train\n11,tenglish,naa order late,delivery,train\n12,en,cold food again,quality,train\n13,en,where is my refund,refund,train\n14,en,please refund my money,refund,train\n15,tenglish,order late ayindi,delivery,train\n16,en,my order is late again,delivery,train\n17,en,rider came late,delivery,train\n18,tenglish,money cut ayindi refund kavali,refund,train\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Biggest first: 5 messages | delivery chala late | delivery 4 of 5 mixed / 4 messages | refund kavali | refund 4 of 4 clean / 4 messages | food chala cold | quality 4 of 4 clean."
+    },
+    {
+     "test": 1,
+     "why": "Biggest first: 10 messages | food chala cold | quality 5 of 10 mixed / 4 messages | order chala late | delivery 4 of 4 clean."
+    },
+    {
+     "test": 2,
+     "why": "Biggest first: 10 messages | food is cold | delivery 5 of 10 mixed / 5 messages | refund kavali | refund 5 of 5 clean."
+    }
+   ],
+   "hints": {
+    "idea": "A grouping is only useful with a report a person can act on: how big, what about, how clean, and which messages to read.",
+    "approach": "Reuse 5.2.9 for the groups and 5.2.8 for the team check; keep row indices per group so every column is at hand.",
+    "outline": "X; km; groups of indices; order by (-size, first id); typical; Counter of teams; print two lines per group."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the messages and make the TF-IDF rows.",
+     "Fit KMeans with the given k.",
+     "Collect the row indices of each group and order the groups biggest first.",
+     "For each group: the typical message, the most common team with its count, clean or mixed.",
+     "Print the two lines: the summary and the first five ids to read."
+    ],
+    "why": "This joins 2.2 (TF-IDF), 5.2 (K-means, the typical message) and the video's rule: never send a group report without reading at least five messages of every group. The team check shows where the grouping mixed two problems, like delivery and refund in the video's real run. Time O(n_init x rounds x n x k x words)."
+   },
+   "solution": {
+    "python": "import csv\nfrom sklearn.feature_extraction.text import TfidfVectorizer\nfrom sklearn.cluster import KMeans\n\nrows = list(csv.DictReader(open(\"messages.csv\", encoding=\"utf-8\")))\ntexts = [r[\"text\"].lower() for r in rows]\nX = TfidfVectorizer(token_pattern=r\"\\S+\").fit_transform(texts)\nfrom collections import Counter\n\nstart = input().split()\nids = [r[\"msg_id\"] for r in rows]\nkm = KMeans(n_clusters=len(start), init=X[[ids.index(s) for s in start]].toarray(), n_init=1).fit(X)\n\ngroups = {}\nfor i, g in enumerate(km.labels_):\n    groups.setdefault(int(g), []).append(i)\norder = sorted(groups, key=lambda g: (-len(groups[g]), int(rows[groups[g][0]][\"msg_id\"])))\nfor g in order:\n    idx = groups[g]\n    typical = rows[int((X @ km.cluster_centers_[g]).argmax())][\"text\"]\n    c = Counter(rows[i][\"team\"] for i in idx)\n    team, top = sorted(c.items(), key=lambda x: (-x[1], x[0]))[0]\n    print(f\"{len(idx)} messages | {typical} | {team} {top} of {len(idx)}\", \"clean\" if top == len(idx) else \"mixed\")\n    print(\"  read:\", \" \".join(rows[i][\"msg_id\"] for i in idx[:5]))\n"
+   },
+   "starter": {
+    "python": "import csv\nfrom sklearn.feature_extraction.text import TfidfVectorizer\nfrom sklearn.cluster import KMeans\n\nrows = list(csv.DictReader(open(\"messages.csv\", encoding=\"utf-8\")))\ntexts = [r[\"text\"].lower() for r in rows]\nX = TfidfVectorizer(token_pattern=r\"\\S+\").fit_transform(texts)\nfrom collections import Counter\n\nstart = input().split()\n# 1. KMeans from the start messages, as in 5.2.9\n# 2. groups biggest first; for each: size | typical message | top team k of n clean or mixed\n# 3. the first 5 msg_ids to read\n"
+   },
+   "mistake": {
+    "text": "Sending the report without reading any message.",
+    "why": "The numbers look tidy even when a group mixes two problems. Read five from every group before anyone acts on it."
+   }
+  }
+ ]
+}

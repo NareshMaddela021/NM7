@@ -1,0 +1,502 @@
+{
+ "id": "nl-6-2",
+ "course": "nl",
+ "chapter": 6,
+ "n": 2,
+ "title": "Search by meaning",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student searches by meaning with length-1 embeddings and cosine, reads the video's real scores (Tenglish found, Telugu unsure, a 0.40 wrong answer), chooses a not sure line on own questions, and mixes keyword and meaning scores.",
+ "words": [
+  {
+   "te": "అర్థంతో వెతకడం",
+   "en": "semantic search",
+   "meaning": "Search that compares what the question and the answers mean, not their letters."
+  },
+  {
+   "te": "అర్థ సంఖ్యలు",
+   "en": "embedding",
+   "meaning": "A list of numbers a model gives a sentence, so that sentences with close meanings get close numbers."
+  },
+  {
+   "te": "తెలియదు గీత",
+   "en": "threshold",
+   "meaning": "The score below which the search says not sure instead of giving its best guess."
+  },
+  {
+   "te": "మిశ్రమ శోధన",
+   "en": "hybrid search",
+   "meaning": "Keyword and meaning scores mixed, so exact codes and other words are both found."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Same meaning, different words",
+   "text": "కిరాణా కొట్టులో ఒకాయన \"గొంతు నొప్పి, ఏదైనా ఇవ్వండి\" అన్నాడు. తేనె, అల్లం అని ఎవరూ అనలేదు; కొట్టు ఆయనకి అర్థమైంది. అర్థంతో వెతకడం (semantic search) అంటే ఇదే: అక్షరాలు కాదు, అర్థం పోల్చడం. ఎందుకు? మీ website లో ఏ పదం వాడారో జనానికి తెలియదు. కోడ్ చూడండి: \"where to keep my bike\" కీ parking notice కీ ఒక్క పదం కూడా కలవదు (set & set ఖాళీ), కాబట్టి keyword search (6.1) కి 0. \"money for hostel room\" కి hostel, for మాత్రమే కలిశాయి, money, fee వేరు. మనిషికి రెండూ సులభం. ఎక్కడ వాడతారు? FAQ bots లో, shopping search లో, company help desks లో, Tenglish ప్రశ్నలకి.",
+   "program": true,
+   "prompt": [
+    "pairs = [(\"where to keep my bike\", \"vehicle parking rules for students and staff\"),",
+    "         (\"money for hostel room\", \"hostel fee for the new term is paid at the office\")]",
+    "for asked, notice in pairs:",
+    "    shared = set(asked.split()) & set(notice.split())",
+    "    print(asked, \"| shared words:\", sorted(shared))"
+   ],
+   "newLine": 3,
+   "answer": [
+    "where to keep my bike | shared words: []",
+    "money for hostel room | shared words: ['for', 'hostel']"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "pairs = [(\"where to keep my bike\", \"vehicle parking rules for students and staff\"),",
+        "         (\"money for hostel room\", \"hostel fee for the new term is paid at the office\")]",
+        "for asked, notice in pairs:",
+        "    shared = set(asked.split()) & set(notice.split())",
+        "    print(asked, \"| shared words:\", sorted(shared))"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "where to keep my bike | shared words: []",
+        "money for hostel room | shared words: ['for', 'hostel']"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "How: embeddings, cosine, the best answer",
+   "text": "ఎలా? ప్రశ్నని అర్థ సంఖ్యలు (embedding) గా మార్చు; embeddings అంటే ఏమిటో Deep learning course 12.2 Word embeddings లో చూశాం. ప్రతి జవాబుని ముందే ఒక్కసారి మార్చి ఉంచు. Cosine తో పోల్చు (2.4), దగ్గరిది ఇవ్వు. sentence-transformers code comments లో ఉంది: ఇది browser లో నడవదు, Google Colab లో try చేయండి; normalize_embeddings=True అంటే ప్రతి vector పొడవు 1, కాబట్టి A @ q గుణకారమే cosine. ఇక్కడ model బదులు 3 numbers ఉన్న ఉదాహరణ vectors (ఉదాహరణకు మాత్రమే, model వి కాదు): unit() పొడవు 1 చేస్తుంది, dot() గుణించి కలుపుతుంది, max పెద్దదాన్ని తీస్తుంది. money, fee ఒకే అర్థం దిశలో ఉన్నాయి కాబట్టి hostel fee గెలిచింది.",
+   "program": true,
+   "prompt": [
+    "import math",
+    "",
+    "# sentence-transformers, to read (try it in Google Colab):",
+    "# e = SentenceTransformer(\"paraphrase-multilingual-MiniLM-L12-v2\")",
+    "# A = e.encode(answers, normalize_embeddings=True)",
+    "# q = e.encode([\"money for hostel room\"], normalize_embeddings=True)",
+    "# s = A @ q[0]",
+    "",
+    "# made-up meaning numbers (money, books, travel), an example only",
+    "answers = {\"hostel fee is paid at the office\": [0.9, 0.0, 0.1],",
+    "           \"the library opens at 8 am\": [0.0, 0.9, 0.1],",
+    "           \"college bus timings change\": [0.1, 0.0, 0.9]}",
+    "q = [0.8, 0.1, 0.2]          # \"money for hostel room\"",
+    "",
+    "def unit(v):",
+    "    n = math.sqrt(sum(x * x for x in v))",
+    "    return [x / n for x in v]",
+    "",
+    "def dot(a, b):",
+    "    return sum(x * y for x, y in zip(a, b))",
+    "",
+    "s = {a: dot(unit(v), unit(q)) for a, v in answers.items()}",
+    "best = max(s, key=s.get)",
+    "print(best, f\"{s[best]:.2f}\")"
+   ],
+   "newLine": 14,
+   "answer": [
+    "hostel fee is paid at the office 0.98"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import math",
+        "",
+        "# sentence-transformers, to read (try it in Google Colab):",
+        "# e = SentenceTransformer(\"paraphrase-multilingual-MiniLM-L12-v2\")",
+        "# A = e.encode(answers, normalize_embeddings=True)",
+        "# q = e.encode([\"money for hostel room\"], normalize_embeddings=True)",
+        "# s = A @ q[0]",
+        "",
+        "# made-up meaning numbers (money, books, travel), an example only",
+        "answers = {\"hostel fee is paid at the office\": [0.9, 0.0, 0.1],",
+        "           \"the library opens at 8 am\": [0.0, 0.9, 0.1],",
+        "           \"college bus timings change\": [0.1, 0.0, 0.9]}",
+        "q = [0.8, 0.1, 0.2]          # \"money for hostel room\"",
+        "",
+        "def unit(v):",
+        "    n = math.sqrt(sum(x * x for x in v))",
+        "    return [x / n for x in v]",
+        "",
+        "def dot(a, b):",
+        "    return sum(x * y for x, y in zip(a, b))",
+        "",
+        "s = {a: dot(unit(v), unit(q)) for a, v in answers.items()}",
+        "best = max(s, key=s.get)",
+        "print(best, f\"{s[best]:.2f}\")"
+       ],
+       "cur": 14
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "hostel fee is paid at the office 0.98"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Example 2 and 3: the video's real scores",
+   "text": "వీడియోలో ఈ model ని నిజంగా నడిపినప్పుడు వచ్చిన numbers ఇవి (కోడ్ లో ఆ ఫలితాలే ఉన్నాయి). Money అన్నా fee దొరికింది; Tenglish లో \"hostel fee ela kattali\" కి కూడా 0.86; ఇంగ్లీష్, Tenglish నాలుగూ సరైనవే. తెలుగు అక్షరాల్లో అడిగితే జవాబు సరైనదే, కానీ మార్కు 0.30, 0.38: ఈ model కి తెలుగు అంత బాగా రాదు, దొరికింది కానీ నమ్మకం తక్కువ. Biryani కి 0.14, తెలియదు అనాలి. Canteen ధరలు అడిగితే 0.40 తో hostel fee చూపించింది, తప్పు! కోడ్ 0.5 గీత పెడుతుంది: గీత పైన జవాబు, కింద \"not sure\". చూడండి, గీత కొన్ని సరైనవాటిని కూడా ఆపుతుంది. అందుకే గీత ఎక్కడ పెట్టాలో మీ సొంత 50 ప్రశ్నలతో చూసి నిర్ణయించండి.",
+   "program": true,
+   "prompt": [
+    "# the video's real run: question, score, was the answer right?",
+    "video = [(\"when does the library open\", 0.87, True), (\"money for hostel room\", 0.86, True),",
+    "         (\"hostel fee ela kattali\", 0.86, True), (\"college bus eppudu vastundi\", 0.54, True),",
+    "         (\"లైబ్రరీ ఎప్పుడు తెరుస్తారు\", 0.30, True), (\"పరీక్ష ఫీజు చివరి తేదీ ఎప్పుడు\", 0.38, True),",
+    "         (\"best biryani in town\", 0.14, False), (\"canteen food rates\", 0.40, False)]",
+    "line = 0.5",
+    "for asked, s, right in video:",
+    "    said = \"answers\" if s >= line else \"not sure\"",
+    "    print(f\"{s:.2f} {said:8} {'right' if right else 'WRONG'} | {asked}\")"
+   ],
+   "newLine": 5,
+   "answer": [
+    "0.87 answers  right | when does the library open",
+    "0.86 answers  right | money for hostel room",
+    "0.86 answers  right | hostel fee ela kattali",
+    "0.54 answers  right | college bus eppudu vastundi",
+    "0.30 not sure right | లైబ్రరీ ఎప్పుడు తెరుస్తారు",
+    "0.38 not sure right | పరీక్ష ఫీజు చివరి తేదీ ఎప్పుడు",
+    "0.14 not sure WRONG | best biryani in town",
+    "0.40 not sure WRONG | canteen food rates"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# the video's real run: question, score, was the answer right?",
+        "video = [(\"when does the library open\", 0.87, True), (\"money for hostel room\", 0.86, True),",
+        "         (\"hostel fee ela kattali\", 0.86, True), (\"college bus eppudu vastundi\", 0.54, True),",
+        "         (\"లైబ్రరీ ఎప్పుడు తెరుస్తారు\", 0.30, True), (\"పరీక్ష ఫీజు చివరి తేదీ ఎప్పుడు\", 0.38, True),",
+        "         (\"best biryani in town\", 0.14, False), (\"canteen food rates\", 0.40, False)]",
+        "line = 0.5",
+        "for asked, s, right in video:",
+        "    said = \"answers\" if s >= line else \"not sure\"",
+        "    print(f\"{s:.2f} {said:8} {'right' if right else 'WRONG'} | {asked}\")"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "0.87 answers  right | when does the library open",
+        "0.86 answers  right | money for hostel room",
+        "0.86 answers  right | hostel fee ela kattali",
+        "0.54 answers  right | college bus eppudu vastundi",
+        "0.30 not sure right | లైబ్రరీ ఎప్పుడు తెరుస్తారు",
+        "0.38 not sure right | పరీక్ష ఫీజు చివరి తేదీ ఎప్పుడు",
+        "0.14 not sure WRONG | best biryani in town",
+        "0.40 not sure WRONG | canteen food rates"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Extra example: close, but opposite",
+   "text": "ఇంకో example, ఒక ఉచ్చు. వీడియోలో నిజంగా నడిపినప్పుడు: \"food is great\", \"the meal was excellent\" కి 0.75, సరే, మాటలు వేరు, అర్థం ఒకటే. కానీ \"phone is good\", \"phone is not good\" కి 0.71! వ్యతిరేక అర్థం, అయినా దగ్గర; విషయం (phone) ఒకటే కదా, అందుకే. కోడ్ ఇదే జతలకి పదాల లెక్కల cosine (2.4) చేస్తుంది: Counter ప్రతి పదాన్ని లెక్కిస్తుంది, పంచుకున్న పదాల గుణకారాల మొత్తాన్ని పొడవులతో భాగిస్తుంది. పదాలకి మొదటి జత 0.00 (ఒక్క పదం కలవదు), రెండో జత 0.87. అర్థం search మొదటి జతని పట్టుకుంది, కానీ \"not\" ని రెండూ పట్టించుకోలేదు. అందుకే సమీక్షల్లో మంచి చెడ్డలు తెలుసుకోవాలంటే ఇది కాదు, classifier (3.1) కావాలి.",
+   "program": true,
+   "prompt": [
+    "import math",
+    "from collections import Counter",
+    "",
+    "def word_cosine(a, b):",
+    "    ca, cb = Counter(a.split()), Counter(b.split())",
+    "    top = sum(ca[w] * cb[w] for w in ca)",
+    "    return top / math.sqrt(sum(x * x for x in ca.values()) * sum(x * x for x in cb.values()))",
+    "",
+    "video = {(\"food is great\", \"the meal was excellent\"): 0.75, (\"phone is good\", \"phone is not good\"): 0.71}",
+    "for (a, b), s in video.items():",
+    "    print(f\"{a} | {b} | words {word_cosine(a, b):.2f} | meaning (video) {s:.2f}\")"
+   ],
+   "newLine": 3,
+   "answer": [
+    "food is great | the meal was excellent | words 0.00 | meaning (video) 0.75",
+    "phone is good | phone is not good | words 0.87 | meaning (video) 0.71"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import math",
+        "from collections import Counter",
+        "",
+        "def word_cosine(a, b):",
+        "    ca, cb = Counter(a.split()), Counter(b.split())",
+        "    top = sum(ca[w] * cb[w] for w in ca)",
+        "    return top / math.sqrt(sum(x * x for x in ca.values()) * sum(x * x for x in cb.values()))",
+        "",
+        "video = {(\"food is great\", \"the meal was excellent\"): 0.75, (\"phone is good\", \"phone is not good\"): 0.71}",
+        "for (a, b), s in video.items():",
+        "    print(f\"{a} | {b} | words {word_cosine(a, b):.2f} | meaning (video) {s:.2f}\")"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "food is great | the meal was excellent | words 0.00 | meaning (video) 0.75",
+        "phone is good | phone is not good | words 0.87 | meaning (video) 0.71"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Check: keyword or meaning?",
+   "text": "ఇప్పుడు మీరు ఊహించండి. Notice: \"Vehicle parking rules\". విద్యార్థి అడిగింది: \"where to keep my bike\". ఏ search దీన్ని కనుక్కుంటుంది, keyword search ఆ meaning search? కోడ్ రెండిటిలో కలిసే పదాలు లెక్కిస్తుంది.",
+   "program": true,
+   "prompt": [
+    "notice = \"vehicle parking rules\"",
+    "asked = \"where to keep my bike\"",
+    "shared = set(notice.split()) & set(asked.split())",
+    "print(\"shared words:\", len(shared))",
+    "print(\"keyword search finds it:\", len(shared) > 0)"
+   ],
+   "newLine": 2,
+   "answer": [
+    "shared words: 0",
+    "keyword search finds it: False"
+   ],
+   "guess": {
+    "question": "Notice: \"Vehicle parking rules\". Asked: \"where to keep my bike\". Which search can find it?",
+    "options": [
+     "Keyword search",
+     "Meaning search",
+     "Neither"
+    ],
+    "answer": 1,
+    "explain": "No word is shared, so keyword search scores 0. Meaning search compares what the sentences are about: bike and vehicle, keep and parking."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "notice = \"vehicle parking rules\"",
+        "asked = \"where to keep my bike\"",
+        "shared = set(notice.split()) & set(asked.split())",
+        "print(\"shared words:\", len(shared))",
+        "print(\"keyword search finds it:\", len(shared) > 0)"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "notice = \"vehicle parking rules\"",
+        "asked = \"where to keep my bike\"",
+        "shared = set(notice.split()) & set(asked.split())",
+        "print(\"shared words:\", len(shared))",
+        "print(\"keyword search finds it:\", len(shared) > 0)"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "shared words: 0",
+        "keyword search finds it: False"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: two different models",
+   "text": "ఒక common mistake: జవాబులకి ఒక model, ప్రశ్నలకి ఇంకో model. వాటి numbers కి సంబంధమే ఉండదు, రెండు వేరు ప్రపంచాలు; error రాదు, తప్పు జవాబు మాత్రం వస్తుంది. కోడ్ లో ఉదాహరణ numbers: model A మొదటి number లో money, రెండో దానిలో books పెడుతుంది; model B అదే వరుస తిప్పి పెడుతుంది. జవాబులు A తో, ప్రశ్న B తో చేస్తే \"money for hostel\" కి library notice వచ్చింది! రెండూ A తో చేస్తే సరైన hostel fee వచ్చింది. పరిష్కారం: జవాబులకీ ప్రశ్నలకీ ఒకే model, ఒకే settings (normalize కూడా). Model మార్చితే జవాబులన్నీ మళ్ళీ encode చేయాలి.",
+   "program": true,
+   "prompt": [
+    "answers_by_A = {\"hostel fee notice\": [0.9, 0.1], \"library notice\": [0.1, 0.9]}   # (money, books)",
+    "q_by_A = [0.8, 0.2]     # \"money for hostel\", model A: (money, books)",
+    "q_by_B = [0.2, 0.8]     # the same question, model B: (books, money)",
+    "",
+    "def best(q):",
+    "    return max(answers_by_A, key=lambda a: sum(x * y for x, y in zip(answers_by_A[a], q)))",
+    "",
+    "print(\"answers A, question B:\", best(q_by_B))",
+    "print(\"answers A, question A:\", best(q_by_A))"
+   ],
+   "newLine": 7,
+   "answer": [
+    "answers A, question B: library notice",
+    "answers A, question A: hostel fee notice"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "answers_by_A = {\"hostel fee notice\": [0.9, 0.1], \"library notice\": [0.1, 0.9]}   # (money, books)",
+        "q_by_A = [0.8, 0.2]     # \"money for hostel\", model A: (money, books)",
+        "q_by_B = [0.2, 0.8]     # the same question, model B: (books, money)",
+        "",
+        "def best(q):",
+        "    return max(answers_by_A, key=lambda a: sum(x * y for x, y in zip(answers_by_A[a], q)))",
+        "",
+        "print(\"answers A, question B:\", best(q_by_B))",
+        "print(\"answers A, question A:\", best(q_by_A))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "answers A, question B: library notice",
+        "answers A, question A: hostel fee notice"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Semantic search, embedding, hybrid",
+   "text": "ఈ lesson లో పేర్లు: semantic search, embedding, hybrid. ఏది వాడాలి? Order number, SB-1042 లాంటి codes కి keyword; మామూలు మాటలకి meaning; meaning search నెమ్మదిగా ఉంటుంది, keyword చాలా వేగం. నిజమైన companies రెండూ కలిపి వాడతాయి: మిశ్రమ శోధన (hybrid search). కోడ్ లో hybrid = 0.5 x keyword వాటా + 0.5 x meaning (ఉదాహరణ numbers): SB-1042 కి keyword గెలిపిస్తుంది, \"money for hostel\" కి meaning. GenAI engineering course 7.1 RAG in pictures లో RAG కి ఇదే పునాది. గుర్తుంచుకోండి: మాట వేరైనా అర్థం దొరకాలి, తెలియకపోతే \"not sure\" అనాలి.",
+   "program": true,
+   "prompt": [
+    "# made-up scores for two questions against two answers (an example)",
+    "rows = [(\"SB-1042\", \"bill SB-1042\", 1.00, 0.62), (\"SB-1042\", \"bill SB-1024\", 0.00, 0.64),",
+    "        (\"money for hostel\", \"hostel fee notice\", 0.33, 0.85), (\"money for hostel\", \"exam fee notice\", 0.33, 0.41)]",
+    "for asked, answer, keyword, meaning in rows:",
+    "    hybrid = 0.5 * keyword + 0.5 * meaning",
+    "    print(f\"{asked} | {answer} | keyword {keyword:.2f} meaning {meaning:.2f} hybrid {hybrid:.2f}\")"
+   ],
+   "newLine": 4,
+   "answer": [
+    "SB-1042 | bill SB-1042 | keyword 1.00 meaning 0.62 hybrid 0.81",
+    "SB-1042 | bill SB-1024 | keyword 0.00 meaning 0.64 hybrid 0.32",
+    "money for hostel | hostel fee notice | keyword 0.33 meaning 0.85 hybrid 0.59",
+    "money for hostel | exam fee notice | keyword 0.33 meaning 0.41 hybrid 0.37"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# made-up scores for two questions against two answers (an example)",
+        "rows = [(\"SB-1042\", \"bill SB-1042\", 1.00, 0.62), (\"SB-1042\", \"bill SB-1024\", 0.00, 0.64),",
+        "        (\"money for hostel\", \"hostel fee notice\", 0.33, 0.85), (\"money for hostel\", \"exam fee notice\", 0.33, 0.41)]",
+        "for asked, answer, keyword, meaning in rows:",
+        "    hybrid = 0.5 * keyword + 0.5 * meaning",
+        "    print(f\"{asked} | {answer} | keyword {keyword:.2f} meaning {meaning:.2f} hybrid {hybrid:.2f}\")"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "SB-1042 | bill SB-1042 | keyword 1.00 meaning 0.62 hybrid 0.81",
+        "SB-1042 | bill SB-1024 | keyword 0.00 meaning 0.64 hybrid 0.32",
+        "money for hostel | hostel fee notice | keyword 0.33 meaning 0.85 hybrid 0.59",
+        "money for hostel | exam fee notice | keyword 0.33 meaning 0.41 hybrid 0.37"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Semantic search turns the question and every answer into embeddings, makes them length 1 and takes the dot product (the cosine); the biggest wins.",
+  "In the video money for hostel room found hostel fee (0.86) and Tenglish hostel fee ela kattali too (0.86); Telugu letters found the right answer with low scores, 0.30 and 0.38.",
+  "Learn to say not sure: best biryani in town scored 0.14, but canteen food rates scored 0.40 and got the hostel fee. Pick the line on your own 50 questions.",
+  "A catch: phone is good and phone is not good score 0.71; same topic, opposite meaning.",
+  "Use the same model for questions and answers. Mix keyword (codes like SB-1042) and meaning (other words): hybrid search, the base of RAG (GenAI engineering course 7.1)."
+ ],
+ "recap": [
+  "Search by meaning finds answers in other words and in Tenglish; keyword search finds exact codes; real systems use both.",
+  "A meaning search always returns something: keep a not sure line chosen on your own questions.",
+  "One model for both sides, embeddings made length 1, cosine as a dot product, argmax for the answer."
+ ]
+}

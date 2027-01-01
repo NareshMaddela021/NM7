@@ -1,0 +1,101 @@
+{
+ "lesson": "nl-5-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "Clustering groups messages with no labels; a classifier needs labels.",
+   "K-means: each message joins the nearest centre, each centre moves to its group's mean, repeat until nothing changes.",
+   "DBSCAN needs no k: eps (how near is a neighbour) and min_samples; -1 means no group.",
+   "Typical message of a group: the biggest dot product with its centre.",
+   "Group numbers are arbitrary; order groups by size or by their first message."
+  ],
+  "syntax": [
+   {
+    "code": "# sentence-transformers, to read (try it in Google Colab):\n# E = SentenceTransformer(\"paraphrase-multilingual-MiniLM-L12-v2\").encode(messages)\n# k = KMeans(3, n_init=10).fit(E)\n",
+    "note": "The video's code with embeddings; the model download needs Google Colab."
+   },
+   {
+    "code": "from sklearn.cluster import KMeans\n\nk = KMeans(n_clusters=2, n_init=10, random_state=0).fit([[0, 1], [0, 2], [9, 9], [8, 9]])\nprint(k.labels_, k.cluster_centers_)\n",
+    "note": "labels_ is the group of every row; cluster_centers_ holds the centres."
+   },
+   {
+    "code": "from sklearn.cluster import DBSCAN\n\nX = [[1, 0], [1, 0.1], [0.9, 0], [0, 1]]\nd = DBSCAN(eps=0.2, min_samples=3, metric=\"cosine\").fit(X)\nprint(d.labels_)   # -1 = belongs to no group\n",
+    "note": "DBSCAN with cosine distance, as in the video."
+   },
+   {
+    "code": "from collections import Counter\n\nprint(Counter([0, 1, 0, -1]))\n",
+    "note": "Counter counts how many messages each label has."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Sending the group report without reading any message.",
+    "fix": "Read five from every group first."
+   },
+   {
+    "mistake": "Trusting the group numbers 0, 1, 2 to mean the same thing on every run.",
+    "fix": "Name groups by their typical message; order them by size or first message."
+   },
+   {
+    "mistake": "Ignoring the -1 messages.",
+    "fix": "Read them first: a new problem shows there before it becomes a group."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "You have 5,000 messages and no labels. What do you use to find what people complain about?",
+   "options": [
+    "A classifier",
+    "Clustering",
+    "A stop word list",
+    "Translation"
+   ],
+   "answer": 1,
+   "explain": "A classifier needs labels to learn from; clustering groups messages without any."
+  },
+  {
+   "q": "What does DBSCAN's label -1 mean?",
+   "options": [
+    "The first group",
+    "An error",
+    "A message that belongs to no group",
+    "The biggest group"
+   ],
+   "answer": 2,
+   "explain": "-1 marks messages with too few close neighbours; they may be a new problem."
+  },
+  {
+   "q": "In the video's real run on 9 messages, what happened?",
+   "options": [
+    "Food came out clean; delivery and refund got mixed up",
+    "All three groups were perfect",
+    "Every group was mixed",
+    "DBSCAN found 9 groups"
+   ],
+   "answer": 0,
+   "explain": "Only 9 messages with Telugu and Tenglish mixed: the food group was clean, delivery and refund merged."
+  },
+  {
+   "q": "How do you find the most typical message of a group?",
+   "options": [
+    "Take the first message",
+    "Take the longest message",
+    "Pick one at random",
+    "Take the message with the biggest dot product with the group's centre"
+   ],
+   "answer": 3,
+   "explain": "(E @ center).argmax() gives the message nearest the centre; reading it names the group."
+  },
+  {
+   "q": "A group came out mixed. Which is NOT one of the fixes from the lesson?",
+   "options": [
+    "Use hundreds of messages",
+    "Clean the text first (1.4)",
+    "Delete the messages that do not fit",
+    "Try another number of groups"
+   ],
+   "answer": 2,
+   "explain": "More messages, cleaning, another k, or reading and labelling help. Deleting messages hides the problem."
+  }
+ ]
+}

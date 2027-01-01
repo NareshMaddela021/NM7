@@ -1,0 +1,100 @@
+{
+ "lesson": "nl-6-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "A test set: real questions people typed plus the right answers for each (queries.csv: query_id, query, relevant).",
+   "Precision at k = right in the first k / k.",
+   "Recall at k = right in the first k / all the right answers that exist.",
+   "Reciprocal rank = 1 / place of the first right result (0 if none); MRR = its mean over the questions.",
+   "Pick the measure for the app: shop precision and MRR, law and medicine recall, FAQ bot MRR."
+  ],
+  "syntax": [
+   {
+    "code": "marks = [\"yes\", \"no\", \"yes\"]\nr = [1 if m == \"yes\" else 0 for m in marks]\nprint(r)   # [1, 0, 1]\n",
+    "note": "Turn yes and no marks into 1 and 0; then sums and slices like r[:3] do the counting."
+   },
+   {
+    "code": "found = [\"4\", \"9\", \"1\"]\nkey = {\"1\", \"2\"}\nprint([d in key for d in found])   # [False, False, True]\n",
+    "note": "Mark returned ids against the answer key: keep both as strings (or both as int)."
+   },
+   {
+    "code": "import csv\n\nkey = {}\nfor row in csv.DictReader(open(\"queries.csv\", encoding=\"utf-8\")):\n    key[row[\"query_id\"]] = row[\"relevant\"].split()\n",
+    "note": "Read the answer key: the right notice ids of each question, separated by spaces."
+   },
+   {
+    "code": "for place, mark in enumerate([\"no\", \"no\", \"yes\"], 1):\n    print(place, mark)\n",
+    "note": "enumerate(..., 1) counts places from 1, as a person reading the results does."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Writing the test questions yourself with the words of the documents.",
+    "fix": "Collect what people really typed in the search box, with their right answers."
+   },
+   {
+    "mistake": "Dividing recall by k, or precision by the number of right answers.",
+    "fix": "Precision divides by k; recall divides by all the right answers that exist."
+   },
+   {
+    "mistake": "Dropping questions with no right result from MRR.",
+    "fix": "They count with a mark of 0; divide by all the questions."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Search A gives yes, no, yes, no, no. What is its precision at 3?",
+   "options": [
+    "0.33",
+    "0.67",
+    "0.4",
+    "1.0"
+   ],
+   "answer": 1,
+   "explain": "2 of the first 3 results are right: 2 / 3 = 0.67."
+  },
+  {
+   "q": "Search B gives no, no, yes, yes, yes and 3 right answers exist. What is its recall at 3?",
+   "options": [
+    "1.0",
+    "0.67",
+    "0.2",
+    "0.33"
+   ],
+   "answer": 3,
+   "explain": "The first 3 results hold 1 of the 3 right answers: 1 / 3 = 0.33."
+  },
+  {
+   "q": "Four questions find their first right answer at place 1, place 3, place 2 and never. What is the MRR?",
+   "options": [
+    "0.46",
+    "0.61",
+    "0.25",
+    "1.83"
+   ],
+   "answer": 0,
+   "explain": "(1 + 1/3 + 1/2 + 0) / 4 = 0.46."
+  },
+  {
+   "q": "A legal search must never miss a right document. Which measure should it watch first?",
+   "options": [
+    "Precision at 3",
+    "MRR",
+    "Recall"
+   ],
+   "answer": 2,
+   "explain": "Recall asks how many of the right documents were found; in law and medicine a miss is costly."
+  },
+  {
+   "q": "Your search scores MRR 1.0 on questions you wrote from the notices' own words. What does it tell you?",
+   "options": [
+    "The search is perfect",
+    "Little: the questions share the notices' words; test with what people really type",
+    "That recall is also 1.0",
+    "That BM25 is not needed"
+   ],
+   "answer": 1,
+   "explain": "Copied words always match, so the marks look great and lie. Real typed questions like where to keep my bike show the true picture."
+  }
+ ]
+}

@@ -1,0 +1,96 @@
+{
+ "lesson": "nl-6-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "Semantic search: embed the answers once, embed the question, cosine, take the best.",
+   "normalize_embeddings=True makes every vector length 1, so A @ q is the cosine.",
+   "A score under your line means not sure; choose the line on your own questions (right and wrong answers counted).",
+   "Same model, same settings for questions and answers.",
+   "Hybrid = w x keyword score + (1 - w) x meaning score, both on 0 to 1."
+  ],
+  "syntax": [
+   {
+    "code": "# sentence-transformers, to read (try it in Google Colab):\n# from sentence_transformers import SentenceTransformer\n# e = SentenceTransformer(\"paraphrase-multilingual-MiniLM-L12-v2\")\n# A = e.encode(answers, normalize_embeddings=True)\n# q = e.encode([\"money for hostel room\"], normalize_embeddings=True)\n# s = A @ q[0]; print(answers[s.argmax()], s.max())\n",
+    "note": "The video's code. It needs a model download, so it runs in Google Colab, not in the browser."
+   },
+   {
+    "code": "import numpy as np\n\nv = np.array([3.0, 4.0])\nprint(v / np.linalg.norm(v))   # [0.6 0.8]\n",
+    "note": "Length 1 with numpy: divide by the norm."
+   },
+   {
+    "code": "scores = {\"library\": 0.87, \"bus\": 0.54, \"canteen\": 0.40}\ntop = max(scores, key=scores.get)\nprint(top)\n",
+    "note": "max with key picks the answer with the biggest score (argmax on a dict)."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Trusting the best answer whatever its score.",
+    "fix": "Keep a not sure line; in the video canteen food rates got the hostel fee at 0.40."
+   },
+   {
+    "mistake": "Encoding the answers with one model and the questions with another.",
+    "fix": "Use the same model and settings for both; re-encode the answers when you change the model."
+   },
+   {
+    "mistake": "Using meaning scores to tell good from bad reviews.",
+    "fix": "phone is good and phone is not good score 0.71: use a classifier for sentiment."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Both vectors are length 1. What is their dot product?",
+   "options": [
+    "Their cosine",
+    "Their distance",
+    "Always 1",
+    "The number of shared words"
+   ],
+   "answer": 0,
+   "explain": "For length-1 vectors the dot product equals the cosine; that is why normalize_embeddings=True is used."
+  },
+  {
+   "q": "In the video, Telugu questions found the right answer but with scores 0.30 and 0.38. What does that tell you?",
+   "options": [
+    "The answers were wrong",
+    "Telugu is not allowed",
+    "The model knows Telugu less well: found, but with low confidence",
+    "The line should be 0.9"
+   ],
+   "answer": 2,
+   "explain": "The answers were right, but the scores were low: the multilingual model handles Telugu letters less well than English and Tenglish."
+  },
+  {
+   "q": "canteen food rates scored 0.40 and got the hostel fee notice. best biryani in town scored 0.14. What should you do?",
+   "options": [
+    "Remove the canteen question",
+    "Use a not sure line chosen on your own questions",
+    "Always answer",
+    "Switch to keyword search only"
+   ],
+   "answer": 1,
+   "explain": "A meaning search always returns something; a line chosen on your own 50 questions decides when to say not sure."
+  },
+  {
+   "q": "phone is good and phone is not good score 0.71. Why so high?",
+   "options": [
+    "The model is broken",
+    "They have the same length",
+    "Cosine ignores numbers",
+    "They are about the same thing (the phone), even though the meaning is opposite"
+   ],
+   "answer": 3,
+   "explain": "Embeddings capture the topic strongly; a not can flip the meaning but move the numbers only a little."
+  },
+  {
+   "q": "A customer types the order code SB-1042, another types money for hostel. What should a real search use?",
+   "options": [
+    "Keyword only",
+    "Meaning only",
+    "Hybrid: keyword and meaning together"
+   ],
+   "answer": 2,
+   "explain": "Keyword finds exact codes, meaning finds other words; hybrid search mixes the two."
+  }
+ ]
+}

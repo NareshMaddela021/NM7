@@ -1,0 +1,908 @@
+{
+ "lesson": "nl-6-2",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "At a kirana shop a man says \"something for my throat\" and the shopkeeper picks honey and ginger: nobody said those words, the meaning was enough."
+  },
+  "example": "A student types money for hostel room; the notice says hostel fee. Search by meaning still finds it (0.86 in the video), and even hostel fee ela kattali in Tenglish scores 0.86.",
+  "name": "Search by meaning (semantic search)",
+  "definition": "Turn the question and every answer into embeddings (numbers that carry meaning), compare them with cosine, give the closest, and say not sure under a chosen line.",
+  "usedIn": "FAQ bots on college and company help desks, shopping app search for things said in other words, Tenglish questions, and the search step of RAG apps."
+ },
+ "questions": [
+  {
+   "id": "nl-6-2-q1",
+   "display": "6.2.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Make a vector length one",
+   "prompt": "One line: the meaning numbers of a sentence (an embedding), separated by spaces.\nIts length is the square root of the sum of the squares. Print length <length> with exactly 2 decimals, then the numbers divided by the length, each with 2 decimals, separated by spaces.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "3 4\n",
+     "out": "length 5.00\n0.60 0.80"
+    },
+    {
+     "in": "0.6 0.8 0\n",
+     "out": "length 1.00\n0.60 0.80 0.00"
+    },
+    {
+     "in": "1 2 2\n",
+     "out": "length 3.00\n0.33 0.67 0.67"
+    },
+    {
+     "in": "0.2 0.9 0.1 0.3\n",
+     "out": "length 0.97\n0.21 0.92 0.10 0.31"
+    },
+    {
+     "in": "2 0 0 1\n",
+     "out": "length 2.24\n0.89 0.00 0.00 0.45"
+    },
+    {
+     "in": "0.5 0.5 0.5 0.4\n",
+     "out": "length 0.95\n0.52 0.52 0.52 0.42"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Length = sqrt(3^2 + 4^2) = 5.00; dividing each number by it gives 0.60 0.80, a vector of length 1."
+    },
+    {
+     "test": 1,
+     "why": "Length = sqrt(0.6^2 + 0.8^2 + 0^2) = 1.00; dividing each number by it gives 0.60 0.80 0.00, a vector of length 1."
+    },
+    {
+     "test": 2,
+     "why": "Length = sqrt(1^2 + 2^2 + 2^2) = 3.00; dividing each number by it gives 0.33 0.67 0.67, a vector of length 1."
+    }
+   ],
+   "hints": {
+    "idea": "normalize_embeddings=True makes every vector length 1, so a dot product is already the cosine.",
+    "approach": "math.sqrt(sum(x * x for x in v)) is the length; divide each number by it.",
+    "outline": "v = floats; length; print length; print [x / length] with 2 decimals."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the numbers as floats.",
+     "length = math.sqrt(sum of squares).",
+     "Print the length with 2 decimals.",
+     "Print every number divided by the length, 2 decimals each."
+    ],
+    "why": "After this step every sentence has length 1, so comparing two sentences is a plain dot product (2.2 and 2.4 used the same trick for TF-IDF rows). A long sentence and a short one become fair to compare. Time O(numbers)."
+   },
+   "solution": {
+    "python": "import math\n\nv = [float(x) for x in input().split()]\nlength = math.sqrt(sum(x * x for x in v))\nprint(f\"length {length:.2f}\")\nprint(\" \".join(f\"{x / length:.2f}\" for x in v))\n"
+   },
+   "starter": {
+    "python": "import math\n\nv = [float(x) for x in input().split()]\n# length = square root of the sum of squares; then divide every number by it\nprint(f\"length {0:.2f}\")\nprint(\" \".join(f\"{x:.2f}\" for x in v))\n"
+   },
+   "mistake": {
+    "text": "Dividing by the sum of the numbers instead of the square root of the sum of squares.",
+    "why": "That gives numbers that add to 1, not a vector of length 1; the dot product is then not the cosine."
+   }
+  },
+  {
+   "id": "nl-6-2-q2",
+   "display": "6.2.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Cosine as a dot product",
+   "prompt": "Two lines: two embeddings (same number of values). Make each one length 1 (divide by its length), then print their dot product (multiply matching numbers and add) with exactly 2 decimals. This is the cosine of 2.4.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "0.9 0.1 0\n0.8 0.3 0.1\n",
+     "out": "0.96"
+    },
+    {
+     "in": "1 0 0\n0 1 0\n",
+     "out": "0.00"
+    },
+    {
+     "in": "2 1 0\n4 2 0\n",
+     "out": "1.00"
+    },
+    {
+     "in": "0.2 0.7 0.1 0.4\n0.1 0.8 0.3 0.2\n",
+     "out": "0.93"
+    },
+    {
+     "in": "1 1 1\n1 -1 1\n",
+     "out": "0.33"
+    },
+    {
+     "in": "0.5 0.2 0.9\n0.9 0.1 0.2\n",
+     "out": "0.67"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Make both vectors length 1, then multiply number by number and add: 0.96. Same direction gives 1.00, no shared direction 0.00, whatever the lengths."
+    },
+    {
+     "test": 1,
+     "why": "Make both vectors length 1, then multiply number by number and add: 0.00. Same direction gives 1.00, no shared direction 0.00, whatever the lengths."
+    },
+    {
+     "test": 2,
+     "why": "Make both vectors length 1, then multiply number by number and add: 1.00. Same direction gives 1.00, no shared direction 0.00, whatever the lengths."
+    }
+   ],
+   "hints": {
+    "idea": "For length-1 vectors the dot product IS the cosine; that is why A @ q[0] in the video gives cosine scores.",
+    "approach": "A small unit(v) function; then sum of products.",
+    "outline": "def unit(v); a = unit(line 1); b = unit(line 2); print the dot product."
+   },
+   "tutorial": {
+    "steps": [
+     "Write unit(v): divide every number by the length.",
+     "Read both lines and make them length 1.",
+     "Multiply the matching numbers and add.",
+     "Print with 2 decimals."
+    ],
+    "why": "Models like paraphrase-multilingual-MiniLM-L12-v2 give hundreds of numbers per sentence; with normalize_embeddings=True the search is just dot products. [2, 1, 0] and [4, 2, 0] point the same way: 1.00 (2.4's example). Time O(numbers)."
+   },
+   "solution": {
+    "python": "import math\n\ndef unit(v):\n    n = math.sqrt(sum(x * x for x in v))\n    return [x / n for x in v]\n\na = unit([float(x) for x in input().split()])\nb = unit([float(x) for x in input().split()])\nprint(f\"{sum(x * y for x, y in zip(a, b)):.2f}\")\n"
+   },
+   "starter": {
+    "python": "a = [float(x) for x in input().split()]\nb = [float(x) for x in input().split()]\n# make both length 1, then the dot product is the cosine\nprint(f\"{sum(x * y for x, y in zip(a, b)):.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Taking the dot product of the raw vectors.",
+    "why": "Without length 1, a longer vector scores higher just for being long; the cosine needs both normalised."
+   }
+  },
+  {
+   "id": "nl-6-2-q3",
+   "display": "6.2.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Pick the best answer",
+   "prompt": "The first line is n. Then n lines: a score (the cosine with the question) and an answer text, separated by the first space.\nPrint the answer with the biggest score, then the score with exactly 2 decimals. (Scores are never equal.)",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "3\n0.31 the library opens at 8 am\n0.86 hostel fee is paid at the office\n0.12 bus timings change\n",
+     "out": "hostel fee is paid at the office\n0.86"
+    },
+    {
+     "in": "4\n0.54 college bus timings change from monday\n0.22 the canteen stays closed on sunday\n0.18 exam hall tickets\n0.09 sports day fee\n",
+     "out": "college bus timings change from monday\n0.54"
+    },
+    {
+     "in": "2\n0.14 the canteen stays closed on sunday\n0.11 hostel fee is paid at the office\n",
+     "out": "the canteen stays closed on sunday\n0.14"
+    },
+    {
+     "in": "3\n0.40 hostel fee is paid at the office\n0.38 the canteen stays closed on sunday\n0.05 the library opens at 8 am\n",
+     "out": "hostel fee is paid at the office\n0.40"
+    },
+    {
+     "in": "5\n0.20 a\n0.87 the library opens at 8 am\n0.61 library books must be returned\n0.30 exam hall tickets\n0.02 bus pass\n",
+     "out": "the library opens at 8 am\n0.87"
+    },
+    {
+     "in": "3\n0.33 scholarship forms are due\n0.35 semester results on friday\n0.29 placement training starts\n",
+     "out": "semester results on friday\n0.35"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The biggest score wins: \"hostel fee is paid at the office\" with 0.86. This is argmax: the position of the largest number."
+    },
+    {
+     "test": 1,
+     "why": "The biggest score wins: \"college bus timings change from monday\" with 0.54. This is argmax: the position of the largest number."
+    },
+    {
+     "test": 2,
+     "why": "The biggest score wins: \"the canteen stays closed on sunday\" with 0.14. This is argmax: the position of the largest number."
+    }
+   ],
+   "hints": {
+    "idea": "Semantic search ends with argmax: the answer whose meaning is closest.",
+    "approach": "split(\" \", 1) cuts off only the score; keep the best score and its answer while you read.",
+    "outline": "best = -2; for each line: s, answer; if float(s) > best: keep; print answer and score."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n.",
+     "For each line split off the score with split(\" \", 1).",
+     "Keep the answer with the biggest score so far.",
+     "Print the answer and the score with 2 decimals."
+    ],
+    "why": "In the video s.argmax() did this in one call on numpy scores. Starting the best at -2 works because a cosine is never below -1. Time O(n)."
+   },
+   "solution": {
+    "python": "n = int(input())\nbest_s, best_a = -2, \"\"\nfor _ in range(n):\n    s, answer = input().split(\" \", 1)\n    if float(s) > best_s:\n        best_s, best_a = float(s), answer\nprint(best_a)\nprint(f\"{best_s:.2f}\")\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nrows = [input().split(\" \", 1) for _ in range(n)]\n# the answer with the biggest score (the first one if equal)\nprint(rows[0][1])\nprint(rows[0][0])\n"
+   },
+   "mistake": {
+    "text": "Comparing the scores as strings, so \"0.9\" beats \"0.87\" correctly but \"1.0\" loses to \"0.9\".",
+    "why": "Turn the score into a float before comparing."
+   }
+  },
+  {
+   "id": "nl-6-2-q4",
+   "display": "6.2.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Learn to say not sure",
+   "prompt": "The first line is the line (threshold). The second line is n. Then n lines: the best score for a question and the answer it found, separated by the first space.\nFor each line print the answer if its score is at least the line, else not sure.",
+   "tests": [
+    {
+     "in": "0.5\n4\n0.87 the library opens at 8 am\n0.14 the canteen stays closed on sunday\n0.40 hostel fee is paid at the office\n0.54 college bus timings change\n",
+     "out": "the library opens at 8 am\nnot sure\nnot sure\ncollege bus timings change"
+    },
+    {
+     "in": "0.35\n3\n0.30 the library opens at 8 am\n0.38 last date for exam fee payment is 20 march\n0.14 sports day fee\n",
+     "out": "not sure\nlast date for exam fee payment is 20 march\nnot sure"
+    },
+    {
+     "in": "0.6\n2\n0.86 hostel fee is paid at the office\n0.59 vehicle parking rules\n",
+     "out": "hostel fee is paid at the office\nnot sure"
+    },
+    {
+     "in": "0.45\n4\n0.44 bus pass renewal\n0.46 the computer lab is open\n0.90 semester results on friday\n0.10 placement training\n",
+     "out": "not sure\nthe computer lab is open\nsemester results on friday\nnot sure"
+    },
+    {
+     "in": "0.2\n3\n0.14 exam hall tickets\n0.21 the hostel mess menu\n0.75 scholarship forms are due\n",
+     "out": "not sure\nthe hostel mess menu\nscholarship forms are due"
+    },
+    {
+     "in": "0.7\n3\n0.71 lost id cards at the office\n0.69 bus timings change\n0.95 the library opens\n",
+     "out": "lost id cards at the office\nnot sure\nthe library opens"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Scores at or above 0.5 give the answer, the rest say not sure: the library opens at 8 am; not sure; not sure; college bus timings change."
+    },
+    {
+     "test": 1,
+     "why": "Scores at or above 0.35 give the answer, the rest say not sure: not sure; last date for exam fee payment is 20 march; not sure."
+    },
+    {
+     "test": 2,
+     "why": "Scores at or above 0.6 give the answer, the rest say not sure: hostel fee is paid at the office; not sure."
+    }
+   ],
+   "hints": {
+    "idea": "A meaning search always finds something; the score tells whether to trust it.",
+    "approach": "One comparison per line: float(s) >= line.",
+    "outline": "line = float(input()); for each: print answer or not sure."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the line and n.",
+     "For each question split off its score.",
+     "If the score is at least the line print the answer, else not sure."
+    ],
+    "why": "In the video best biryani in town scored 0.14 and the bot should say it does not know. But canteen food rates scored 0.40 and got the hostel fee: a wrong answer with a middling score. Where to put the line is decided on your own 50 questions (6.2.7). Time O(n)."
+   },
+   "solution": {
+    "python": "line = float(input())\nn = int(input())\nfor _ in range(n):\n    s, answer = input().split(\" \", 1)\n    print(answer if float(s) >= line else \"not sure\")\n"
+   },
+   "starter": {
+    "python": "line = float(input())\nn = int(input())\nfor _ in range(n):\n    s, answer = input().split(\" \", 1)\n    # below the line the bot says not sure\n    print(answer)\n"
+   },
+   "mistake": {
+    "text": "Copying someone else's line (like 0.5) to your own data.",
+    "why": "Scores depend on the model and the texts: the video's right Telugu answers scored only 0.30 and 0.38. Choose the line on your own questions."
+   }
+  },
+  {
+   "id": "nl-6-2-q5",
+   "display": "6.2.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Search by meaning on made-up embeddings",
+   "prompt": "The first line is n. Then n answers, one per line: meaning numbers, then |, then the answer text. The last line is the question in the same form (numbers | text). The numbers are made-up embeddings of the same model.\nMake every vector length 1, score each answer by its dot product with the question, and print: <question text> | <best answer text> <score with 2 decimals>.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "4\n0.77 0.65 0.08 -0.04 -0.01 0.06 | last date for exam fee payment is 20 march\n0.68 0.00 -0.05 0.07 0.08 0.65 | hostel fee for the new term is paid at the office\n-0.06 -0.00 0.90 0.04 -0.03 0.11 | the library opens at 8 am on working days\n-0.05 -0.05 -0.07 0.91 0.01 0.02 | college bus timings change from monday\n0.59 0.10 0.08 -0.07 -0.00 0.68 | money for hostel room\n",
+     "out": "money for hostel room | hostel fee for the new term is paid at the office 0.96"
+    },
+    {
+     "in": "5\n-0.06 -0.00 0.90 0.04 -0.03 0.11 | the library opens at 8 am on working days\n-0.05 -0.05 -0.07 0.91 0.01 0.02 | college bus timings change from monday\n0.07 -0.03 -0.03 0.79 0.07 0.17 | vehicle parking rules for students and staff\n-0.03 -0.01 0.03 -0.04 0.85 0.24 | the canteen stays closed on sunday\n0.01 0.81 0.32 -0.04 -0.06 -0.02 | exam hall tickets are given in the library\n0.14 0.13 -0.13 0.68 0.10 0.27 | where to keep my bike\n",
+     "out": "where to keep my bike | vehicle parking rules for students and staff 0.95"
+    },
+    {
+     "in": "4\n0.77 0.65 0.08 -0.04 -0.01 0.06 | last date for exam fee payment is 20 march\n-0.03 -0.01 0.03 -0.04 0.85 0.24 | the canteen stays closed on sunday\n0.03 0.86 0.10 -0.03 0.02 -0.06 | semester results will be out on friday\n0.07 0.07 -0.04 -0.02 0.56 0.73 | the hostel mess menu changes every week\n-0.10 0.02 -0.05 0.04 0.65 0.53 | hostel food\n",
+     "out": "hostel food | the hostel mess menu changes every week 0.95"
+    },
+    {
+     "in": "5\n0.67 0.28 0.13 -0.03 -0.00 -0.02 | scholarship forms are due on 15 april\n0.05 0.20 0.64 -0.08 0.02 -0.06 | the computer lab is open till 8 pm\n0.09 0.03 -0.04 0.08 0.08 0.57 | lost id cards can be collected at the office\n0.37 0.07 0.01 0.85 -0.02 -0.07 | bus pass renewal is at the transport desk\n-0.06 0.32 0.13 0.03 -0.03 0.02 | placement training starts on 2 june\n0.22 -0.12 -0.03 0.70 -0.13 -0.03 | bus pass eppudu\n",
+     "out": "bus pass eppudu | bus pass renewal is at the transport desk 0.95"
+    },
+    {
+     "in": "4\n0.68 0.00 -0.05 0.07 0.08 0.65 | hostel fee for the new term is paid at the office\n-0.06 -0.00 0.90 0.04 -0.03 0.11 | the library opens at 8 am on working days\n0.66 0.08 0.06 -0.02 0.21 0.26 | sports day fee is paid to the class teacher\n-0.05 0.35 0.83 -0.02 0.05 -0.00 | library books must be returned before the exam\n0.05 0.40 1.02 0.18 0.10 0.17 | books return date\n",
+     "out": "books return date | library books must be returned before the exam 0.97"
+    },
+    {
+     "in": "5\n0.77 0.65 0.08 -0.04 -0.01 0.06 | last date for exam fee payment is 20 march\n-0.05 -0.05 -0.07 0.91 0.01 0.02 | college bus timings change from monday\n-0.03 -0.01 0.03 -0.04 0.85 0.24 | the canteen stays closed on sunday\n0.03 0.86 0.10 -0.03 0.02 -0.06 | semester results will be out on friday\n0.09 0.03 -0.04 0.08 0.08 0.57 | lost id cards can be collected at the office\n0.09 1.00 0.10 -0.07 -0.15 0.05 | marks eppudu vastayi\n",
+     "out": "marks eppudu vastayi | semester results will be out on friday 0.98"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Every answer's numbers and the question's are made length 1; the dot products are cosines and the biggest wins: money for hostel room | hostel fee for the new term is paid at the office 0.96. No word needs to match."
+    },
+    {
+     "test": 1,
+     "why": "Every answer's numbers and the question's are made length 1; the dot products are cosines and the biggest wins: where to keep my bike | vehicle parking rules for students and staff 0.95. No word needs to match."
+    },
+    {
+     "test": 2,
+     "why": "Every answer's numbers and the question's are made length 1; the dot products are cosines and the biggest wins: hostel food | the hostel mess menu changes every week 0.95. No word needs to match."
+    }
+   ],
+   "hints": {
+    "idea": "Embed every answer once, embed the question, compare with cosine, give the closest.",
+    "approach": "parse(line) gives (unit vector, text). Scores are dot products; max over the indices picks the best.",
+    "outline": "answers = [parse(line)]; q = parse(question); scores; best = argmax; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Write unit(v) and parse(line) that splits at | into numbers and text.",
+     "Read the n answers and the question.",
+     "Score every answer: the dot product with the question.",
+     "Pick the index of the biggest score; print the question, the answer and the score."
+    ],
+    "why": "This is the video's example 1 with the model's numbers written out: A @ q[0], then argmax. money for hostel room finds the hostel fee notice though only hostel is shared; where to keep my bike finds parking with no word shared. Time O(answers x numbers)."
+   },
+   "solution": {
+    "python": "import math\n\ndef unit(v):\n    n = math.sqrt(sum(x * x for x in v))\n    return [x / n for x in v]\n\ndef parse(line):\n    nums, text = line.split(\"|\")\n    return unit([float(x) for x in nums.split()]), text.strip()\n\nn = int(input())\nanswers = [parse(input()) for _ in range(n)]\nq, asked = parse(input())\nscores = [sum(x * y for x, y in zip(v, q)) for v, _ in answers]\nbest = max(range(n), key=lambda i: scores[i])\nprint(asked, \"|\", answers[best][1], f\"{scores[best]:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import math\n\ndef unit(v):\n    n = math.sqrt(sum(x * x for x in v))\n    return [x / n for x in v]\n\ndef parse(line):\n    nums, text = line.split(\"|\")\n    return unit([float(x) for x in nums.split()]), text.strip()\n\nn = int(input())\nanswers = [parse(input()) for _ in range(n)]\nq, asked = parse(input())\n# cosine of q with every answer; print the best\nprint(asked, \"|\", answers[0][1], f\"{0:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Normalising the answers but not the question.",
+    "why": "All the scores are then multiplied by the question's length: the best answer stays the same, but the scores are no longer cosines and a not sure line (6.2.4) breaks."
+   }
+  },
+  {
+   "id": "nl-6-2-q6",
+   "display": "6.2.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Top 3 and a not sure line",
+   "prompt": "The first line is n. Then n answers (meaning numbers | text). Then a line with the threshold. The last line is the question (numbers | text).\nScore every answer by cosine (make all vectors length 1, then dot product). Print the top 3 as <score with 2 decimals> <answer text>, best first. Then print answer: <best answer text> if the best score is at least the threshold, else answer: not sure.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "5\n0.77 0.65 0.08 -0.04 -0.01 0.06 | last date for exam fee payment is 20 march\n0.68 0.00 -0.05 0.07 0.08 0.65 | hostel fee for the new term is paid at the office\n-0.06 -0.00 0.90 0.04 -0.03 0.11 | the library opens at 8 am on working days\n-0.05 -0.05 -0.07 0.91 0.01 0.02 | college bus timings change from monday\n-0.03 -0.01 0.03 -0.04 0.85 0.24 | the canteen stays closed on sunday\n0.5\n0.57 -0.02 -0.08 -0.02 -0.07 0.81 | hostel fee ela kattali\n",
+     "out": "0.96 hostel fee for the new term is paid at the office\n0.46 last date for exam fee payment is 20 march\n0.13 the canteen stays closed on sunday\nanswer: hostel fee for the new term is paid at the office"
+    },
+    {
+     "in": "5\n0.77 0.65 0.08 -0.04 -0.01 0.06 | last date for exam fee payment is 20 march\n0.68 0.00 -0.05 0.07 0.08 0.65 | hostel fee for the new term is paid at the office\n-0.06 -0.00 0.90 0.04 -0.03 0.11 | the library opens at 8 am on working days\n-0.05 -0.05 -0.07 0.91 0.01 0.02 | college bus timings change from monday\n-0.03 -0.01 0.03 -0.04 0.85 0.24 | the canteen stays closed on sunday\n0.5\n-0.20 -0.10 -0.20 0.10 0.15 -0.30 | best biryani in town\n",
+     "out": "0.27 college bus timings change from monday\n0.13 the canteen stays closed on sunday\n-0.48 the library opens at 8 am on working days\nanswer: not sure"
+    },
+    {
+     "in": "5\n0.68 0.00 -0.05 0.07 0.08 0.65 | hostel fee for the new term is paid at the office\n-0.03 -0.01 0.03 -0.04 0.85 0.24 | the canteen stays closed on sunday\n0.66 0.08 0.06 -0.02 0.21 0.26 | sports day fee is paid to the class teacher\n0.07 0.07 -0.04 -0.02 0.56 0.73 | the hostel mess menu changes every week\n0.09 0.03 -0.04 0.08 0.08 0.57 | lost id cards can be collected at the office\n0.8\n0.20 0.00 0.05 0.00 0.50 0.50 | canteen food rates\n",
+     "out": "0.96 the hostel mess menu changes every week\n0.83 the canteen stays closed on sunday\n0.78 lost id cards can be collected at the office\nanswer: the hostel mess menu changes every week"
+    },
+    {
+     "in": "5\n-0.06 -0.00 0.90 0.04 -0.03 0.11 | the library opens at 8 am on working days\n0.01 0.81 0.32 -0.04 -0.06 -0.02 | exam hall tickets are given in the library\n0.05 0.20 0.64 -0.08 0.02 -0.06 | the computer lab is open till 8 pm\n0.03 0.86 0.10 -0.03 0.02 -0.06 | semester results will be out on friday\n-0.05 0.35 0.83 -0.02 0.05 -0.00 | library books must be returned before the exam\n0.6\n0.02 1.00 0.27 -0.00 -0.01 -0.15 | results eppudu\n",
+     "out": "0.99 semester results will be out on friday\n0.98 exam hall tickets are given in the library\n0.61 library books must be returned before the exam\nanswer: semester results will be out on friday"
+    },
+    {
+     "in": "5\n-0.05 -0.05 -0.07 0.91 0.01 0.02 | college bus timings change from monday\n0.07 -0.03 -0.03 0.79 0.07 0.17 | vehicle parking rules for students and staff\n0.37 0.07 0.01 0.85 -0.02 -0.07 | bus pass renewal is at the transport desk\n0.67 0.28 0.13 -0.03 -0.00 -0.02 | scholarship forms are due on 15 april\n-0.06 0.32 0.13 0.03 -0.03 0.02 | placement training starts on 2 june\n0.7\n0.10 0.10 -0.20 0.20 -0.30 0.10 | what is new this week\n",
+     "out": "0.51 bus pass renewal is at the transport desk\n0.45 college bus timings change from monday\n0.45 vehicle parking rules for students and staff\nanswer: not sure"
+    },
+    {
+     "in": "6\n0.77 0.65 0.08 -0.04 -0.01 0.06 | last date for exam fee payment is 20 march\n0.67 0.28 0.13 -0.03 -0.00 -0.02 | scholarship forms are due on 15 april\n0.09 0.03 -0.04 0.08 0.08 0.57 | lost id cards can be collected at the office\n0.07 0.07 -0.04 -0.02 0.56 0.73 | the hostel mess menu changes every week\n-0.06 0.32 0.13 0.03 -0.03 0.02 | placement training starts on 2 june\n0.07 -0.03 -0.03 0.79 0.07 0.17 | vehicle parking rules for students and staff\n0.5\n0.11 0.23 0.05 -0.03 0.09 -0.02 | job training kosam\n",
+     "out": "0.84 last date for exam fee payment is 20 march\n0.71 scholarship forms are due on 15 april\n0.71 placement training starts on 2 june\nanswer: last date for exam fee payment is 20 march"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Top 3 by cosine: 0.96 hostel fee for the new term is paid at the office; 0.46 last date for exam fee payment is 20 march; 0.13 the canteen stays closed on sunday. The best score against the line gives answer: hostel fee for the new term is paid at the office."
+    },
+    {
+     "test": 1,
+     "why": "Top 3 by cosine: 0.27 college bus timings change from monday; 0.13 the canteen stays closed on sunday; -0.48 the library opens at 8 am on working days. The best score against the line gives answer: not sure."
+    },
+    {
+     "test": 2,
+     "why": "Top 3 by cosine: 0.96 the hostel mess menu changes every week; 0.83 the canteen stays closed on sunday; 0.78 lost id cards can be collected at the office. The best score against the line gives answer: the hostel mess menu changes every week."
+    }
+   ],
+   "hints": {
+    "idea": "Show the top few for a person, but let the bot answer only when it is sure enough.",
+    "approach": "Sort the indices by -score; the first is the best; compare it with the line.",
+    "outline": "parse answers; line; parse question; scores; order; print 3; print answer or not sure."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the answers, the line and the question.",
+     "Score every answer by cosine.",
+     "Sort the answers by score, biggest first, and print the top 3.",
+     "Print the best answer if its score is at least the line, else not sure."
+    ],
+    "why": "The second test is like the video's best biryani in town: the closest notice is far away, so the bot says not sure instead of inventing an answer. The third is a canteen question whose best match is a hostel notice, like the video's 0.40 wrong answer; a higher line catches it. Time O(n log n)."
+   },
+   "solution": {
+    "python": "import math\n\ndef unit(v):\n    n = math.sqrt(sum(x * x for x in v))\n    return [x / n for x in v]\n\ndef parse(line):\n    nums, text = line.split(\"|\")\n    return unit([float(x) for x in nums.split()]), text.strip()\n\nn = int(input())\nanswers = [parse(input()) for _ in range(n)]\nline = float(input())\nq, asked = parse(input())\nscores = [sum(x * y for x, y in zip(v, q)) for v, _ in answers]\norder = sorted(range(n), key=lambda i: -scores[i])\nfor i in order[:3]:\n    print(f\"{scores[i]:.2f}\", answers[i][1])\nprint(\"answer:\", answers[order[0]][1] if scores[order[0]] >= line else \"not sure\")\n"
+   },
+   "starter": {
+    "python": "import math\n\ndef unit(v):\n    n = math.sqrt(sum(x * x for x in v))\n    return [x / n for x in v]\n\ndef parse(line):\n    nums, text = line.split(\"|\")\n    return unit([float(x) for x in nums.split()]), text.strip()\n\nn = int(input())\nanswers = [parse(input()) for _ in range(n)]\nline = float(input())\nq, asked = parse(input())\n# top 3 by cosine, then the answer or not sure\nprint(\"answer: not sure\")\n"
+   },
+   "mistake": {
+    "text": "Showing the best answer even when its score is tiny.",
+    "why": "A meaning search always returns something; without a line a biryani question gets a hostel notice. Say not sure below the line."
+   }
+  },
+  {
+   "id": "nl-6-2-q7",
+   "display": "6.2.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Choose the line on your own questions",
+   "prompt": "The first line is n. Then n lines: the best score the search gave a question and whether that answer was right or wrong (checked by a person). The last line is a few candidate lines (thresholds).\nA decision is good when the score is at least the line and the answer was right (the bot answers), or the score is below the line and the answer was wrong (the bot says not sure). For each candidate print it with 2 decimals and its number of good decisions. Then print use <the line with the most> with 2 decimals: <k> of <n> decisions good. (One line always has the most.)",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "8\n0.87 right\n0.86 right\n0.86 right\n0.54 right\n0.30 right\n0.38 right\n0.14 wrong\n0.40 wrong\n0.20 0.35 0.45 0.60\n",
+     "out": "0.20 7\n0.35 6\n0.45 6\n0.60 5\nuse 0.20: 7 of 8 decisions good"
+    },
+    {
+     "in": "10\n0.49 right\n0.11 wrong\n0.68 right\n0.44 right\n0.65 right\n0.07 wrong\n0.14 wrong\n0.33 wrong\n0.15 wrong\n0.40 right\n0.30 0.45 0.50 0.70\n",
+     "out": "0.30 9\n0.45 8\n0.50 7\n0.70 5\nuse 0.30: 9 of 10 decisions good"
+    },
+    {
+     "in": "10\n0.08 wrong\n0.59 wrong\n0.57 wrong\n0.48 right\n0.79 right\n0.26 wrong\n0.07 wrong\n0.37 right\n0.94 right\n0.94 right\n0.20 0.45 0.55 0.70\n",
+     "out": "0.20 7\n0.45 7\n0.55 6\n0.70 8\nuse 0.70: 8 of 10 decisions good"
+    },
+    {
+     "in": "8\n0.67 right\n0.64 right\n0.84 right\n0.35 right\n0.13 wrong\n0.55 wrong\n0.18 wrong\n0.31 wrong\n0.20 0.30 0.45 0.60\n",
+     "out": "0.20 6\n0.30 6\n0.45 6\n0.60 7\nuse 0.60: 7 of 8 decisions good"
+    },
+    {
+     "in": "8\n0.74 right\n0.05 wrong\n0.86 right\n0.82 right\n0.84 right\n0.42 right\n0.43 right\n0.40 wrong\n0.40 0.50 0.60 0.70\n",
+     "out": "0.40 7\n0.50 6\n0.60 6\n0.70 6\nuse 0.40: 7 of 8 decisions good"
+    },
+    {
+     "in": "9\n0.75 right\n0.68 right\n0.26 wrong\n0.15 wrong\n0.67 right\n0.23 wrong\n0.46 right\n0.91 right\n0.75 right\n0.20 0.45 0.55 0.70\n",
+     "out": "0.20 7\n0.45 9\n0.55 8\n0.70 6\nuse 0.45: 9 of 9 decisions good"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Good decisions per line (answer a right one, or not sure for a wrong one): 0.20 7, 0.35 6, 0.45 6, 0.60 5. use 0.20: 7 of 8 decisions good."
+    },
+    {
+     "test": 1,
+     "why": "Good decisions per line (answer a right one, or not sure for a wrong one): 0.30 9, 0.45 8, 0.50 7, 0.70 5. use 0.30: 9 of 10 decisions good."
+    },
+    {
+     "test": 2,
+     "why": "Good decisions per line (answer a right one, or not sure for a wrong one): 0.20 7, 0.45 7, 0.55 6, 0.70 8. use 0.70: 8 of 10 decisions good."
+    }
+   ],
+   "hints": {
+    "idea": "The line is not a guess: test each candidate on questions whose right answers you know.",
+    "approach": "(s >= line) == ok is True exactly for a good decision.",
+    "outline": "rows (score, right?); for each line: good = count; print; keep the best; print use ..."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the n (score, right or wrong) rows.",
+     "Read the candidate lines.",
+     "For each line count the good decisions with (s >= line) == ok.",
+     "Print each line and its count; keep the best.",
+     "Print the chosen line and its count."
+    ],
+    "why": "The first test is the video's eight questions. 0.20 answers everything except biryani (0.14) and makes one bad decision: the canteen mistake (0.40). 0.45 catches it but also sends both right Telugu answers (0.30, 0.38) to not sure. No line is perfect; the numbers say which mistakes each line makes. Time O(lines x n)."
+   },
+   "solution": {
+    "python": "n = int(input())\nrows = []\nfor _ in range(n):\n    s, ok = input().split()\n    rows.append((float(s), ok == \"right\"))\nlines = [float(x) for x in input().split()]\n\nbest_line, best_good = None, -1\nfor line in lines:\n    good = sum(1 for s, ok in rows if (s >= line) == ok)\n    print(f\"{line:.2f}\", good)\n    if good > best_good:\n        best_line, best_good = line, good\nprint(f\"use {best_line:.2f}: {best_good} of {n} decisions good\")\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nrows = [input().split() for _ in range(n)]\nlines = [float(x) for x in input().split()]\n# good decision = answer a right one, or say not sure to a wrong one\nprint(f\"use {lines[0]:.2f}: 0 of {n} decisions good\")\n"
+   },
+   "mistake": {
+    "text": "Choosing the line on the same few questions you will report the score on.",
+    "why": "Like tuning on the test set (3.2), the number then looks better than it will be. Pick the line on one set and check it on fresh questions."
+   }
+  },
+  {
+   "id": "nl-6-2-q8",
+   "display": "6.2.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Hybrid: keyword plus meaning",
+   "prompt": "The first line is n. Then n answers: meaning numbers | text (the text's first word is its name). Then a line with the weight w. The last line is the question: numbers | text.\nFor each answer: keyword = different question words found in the answer text / different question words (lowercase, split on spaces); meaning = cosine (both vectors made length 1); hybrid = w x keyword + (1 - w) x meaning. For keyword, meaning and hybrid in that order print the name of the best answer (the first one on a tie) and its score with 2 decimals.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "3\n0.10 0.00 0.00 0.00 0.20 0.02 | SB-1024 mixer bill paid\n0.10 0.00 0.00 0.00 0.20 0.00 | SB-1042 fan bill paid\n0.30 0.00 0.00 0.10 0.00 0.10 | KT-2210 saree bill paid\n0.5\n0.10 0.00 0.00 0.00 0.20 0.01 | SB-1042\n",
+     "out": "keyword SB-1042 1.00\nmeaning SB-1024 1.00\nhybrid SB-1042 1.00"
+    },
+    {
+     "in": "4\n0.77 0.65 0.08 -0.04 -0.01 0.06 | notice1 last date for exam fee payment is 20 march\n0.68 0.00 -0.05 0.07 0.08 0.65 | notice2 hostel fee for the new term is paid at the office\n0.07 -0.03 -0.03 0.79 0.07 0.17 | notice5 vehicle parking rules for students and staff\n-0.03 -0.01 0.03 -0.04 0.85 0.24 | notice6 the canteen stays closed on sunday\n0.5\n0.68 -0.06 0.08 0.03 0.01 0.74 | money for hostel room\n",
+     "out": "keyword notice2 0.50\nmeaning notice2 0.98\nhybrid notice2 0.74"
+    },
+    {
+     "in": "4\n-0.06 -0.00 0.90 0.04 -0.03 0.11 | notice3 the library opens at 8 am on working days\n0.07 -0.03 -0.03 0.79 0.07 0.17 | notice5 vehicle parking rules for students and staff\n-0.05 -0.05 -0.07 0.91 0.01 0.02 | notice4 college bus timings change from monday\n0.37 0.07 0.01 0.85 -0.02 -0.07 | notice13 bus pass renewal is at the transport desk\n0.5\n0.07 0.04 -0.07 0.90 -0.08 0.13 | where to keep my bike\n",
+     "out": "keyword notice3 0.00\nmeaning notice5 0.98\nhybrid notice5 0.49"
+    },
+    {
+     "in": "4\n0.77 0.65 0.08 -0.04 -0.01 0.06 | notice1 last date for exam fee payment is 20 march\n0.01 0.81 0.32 -0.04 -0.06 -0.02 | notice7 exam hall tickets are given in the library\n0.03 0.86 0.10 -0.03 0.02 -0.06 | notice11 semester results will be out on friday\n-0.05 0.35 0.83 -0.02 0.05 -0.00 | notice15 library books must be returned before the exam\n0.3\n-0.10 0.77 0.45 -0.11 -0.10 -0.01 | exam hall ticket ekkada\n",
+     "out": "keyword notice7 0.50\nmeaning notice7 0.98\nhybrid notice7 0.83"
+    },
+    {
+     "in": "4\n0.68 0.00 -0.05 0.07 0.08 0.65 | notice2 hostel fee for the new term is paid at the office\n-0.03 -0.01 0.03 -0.04 0.85 0.24 | notice6 the canteen stays closed on sunday\n0.66 0.08 0.06 -0.02 0.21 0.26 | notice8 sports day fee is paid to the class teacher\n0.07 0.07 -0.04 -0.02 0.56 0.73 | notice14 the hostel mess menu changes every week\n0.7\n0.11 -0.13 0.12 -0.08 0.71 0.62 | hostel food menu\n",
+     "out": "keyword notice14 0.67\nmeaning notice14 0.94\nhybrid notice14 0.75"
+    },
+    {
+     "in": "4\n0.67 0.28 0.13 -0.03 -0.00 -0.02 | notice9 scholarship forms are due on 15 april\n0.05 0.20 0.64 -0.08 0.02 -0.06 | notice10 the computer lab is open till 8 pm\n-0.06 0.32 0.13 0.03 -0.03 0.02 | notice16 placement training starts on 2 june\n0.09 0.03 -0.04 0.08 0.08 0.57 | notice12 lost id cards can be collected at the office\n0.5\n0.13 0.35 0.84 0.04 0.14 0.09 | computer lab timings\n",
+     "out": "keyword notice10 0.67\nmeaning notice10 0.96\nhybrid notice10 0.81"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The best by each score: keyword SB-1042 1.00; meaning SB-1024 1.00; hybrid SB-1042 1.00. Keyword wins on exact codes, meaning on other words, the mix keeps both."
+    },
+    {
+     "test": 1,
+     "why": "The best by each score: keyword notice2 0.50; meaning notice2 0.98; hybrid notice2 0.74. Keyword wins on exact codes, meaning on other words, the mix keeps both."
+    },
+    {
+     "test": 2,
+     "why": "The best by each score: keyword notice3 0.00; meaning notice5 0.98; hybrid notice5 0.49. Keyword wins on exact codes, meaning on other words, the mix keeps both."
+    }
+   ],
+   "hints": {
+    "idea": "Real search mixes both: keyword for exact codes and names, meaning for everything said in other words.",
+    "approach": "Three lists of scores; the same max for each.",
+    "outline": "kw list; meaning list; hybrid list; for each list: best index; print the name and score."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the answers, w and the question.",
+     "keyword(text): shared different words / question words.",
+     "meaning: dot product of length-1 vectors.",
+     "hybrid = w x keyword + (1 - w) x meaning.",
+     "Print the best name and score for each of the three."
+    ],
+    "why": "The video's table: SB-1042 is found by keyword and may be missed by meaning (SB-1024 has almost the same numbers); money for hostel is found by meaning. The hybrid keeps both. Real companies tune w on their own test set (6.3). Time O(n x numbers)."
+   },
+   "solution": {
+    "python": "import math\n\ndef unit(v):\n    n = math.sqrt(sum(x * x for x in v))\n    return [x / n for x in v]\n\ndef parse(line):\n    nums, text = line.split(\"|\")\n    return unit([float(x) for x in nums.split()]), text.strip()\n\nn = int(input())\nanswers = [parse(input()) for _ in range(n)]\nw = float(input())\nq, asked = parse(input())\nqw = set(asked.lower().split())\n\ndef keyword(text):\n    return len(qw & set(text.lower().split())) / len(qw)\n\nkw = [keyword(t) for _, t in answers]\nmeaning = [sum(x * y for x, y in zip(v, q)) for v, _ in answers]\nhybrid = [w * a + (1 - w) * b for a, b in zip(kw, meaning)]\nfor name, s in [(\"keyword\", kw), (\"meaning\", meaning), (\"hybrid\", hybrid)]:\n    i = max(range(n), key=lambda k: (s[k], -k))\n    print(name, answers[i][1].split()[0], f\"{s[i]:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import math\n\ndef unit(v):\n    n = math.sqrt(sum(x * x for x in v))\n    return [x / n for x in v]\n\ndef parse(line):\n    nums, text = line.split(\"|\")\n    return unit([float(x) for x in nums.split()]), text.strip()\n\nn = int(input())\nanswers = [parse(input()) for _ in range(n)]\nw = float(input())\nq, asked = parse(input())\n# keyword = shared words / question words; meaning = cosine; hybrid = w x keyword + (1 - w) x meaning\nfor name in [\"keyword\", \"meaning\", \"hybrid\"]:\n    print(name, answers[0][1].split()[0], f\"{0:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Adding raw BM25 scores (like 2.88) to cosines (at most 1) without scaling.",
+    "why": "The bigger scale wins every time. Bring both to the same range first, as the keyword share here (0 to 1) does."
+   }
+  },
+  {
+   "id": "nl-6-2-q9",
+   "display": "6.2.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "The notice board, searched by meaning",
+   "prompt": "notices.csv has notice_id and text. The input: one line per notice, in any order: notice_id and its meaning numbers (made-up embeddings). Then the line (threshold). Then q, and q questions: meaning numbers | question text.\nMake all vectors length 1. For each question find the notice with the biggest dot product and print: <question text> | <that notice's text, or not sure if the score is below the line> <score with 2 decimals>.",
+   "tolerance": 0.01,
+   "files": {
+    "notices.csv": "notice_id,text\n1,last date for exam fee payment is 20 march\n2,hostel fee for the new term is paid at the office\n3,the library opens at 8 am on working days\n4,college bus timings change from monday\n5,vehicle parking rules for students and staff\n6,the canteen stays closed on sunday\n7,exam hall tickets are given in the library\n8,sports day fee is paid to the class teacher\n"
+   },
+   "tests": [
+    {
+     "in": "1 0.77 0.65 0.08 -0.04 -0.01 0.06\n2 0.68 0.00 -0.05 0.07 0.08 0.65\n3 -0.06 -0.00 0.90 0.04 -0.03 0.11\n4 -0.05 -0.05 -0.07 0.91 0.01 0.02\n5 0.07 -0.03 -0.03 0.79 0.07 0.17\n6 -0.03 -0.01 0.03 -0.04 0.85 0.24\n7 0.01 0.81 0.32 -0.04 -0.06 -0.02\n8 0.66 0.08 0.06 -0.02 0.21 0.26\n0.5\n5\n0.59 0.10 0.08 -0.07 -0.00 0.68 | money for hostel room\n0.05 0.09 -0.12 0.66 0.10 0.18 | where to keep my bike\n-0.20 -0.10 -0.20 0.10 0.15 -0.30 | best biryani in town\n0.10 -0.20 0.88 0.09 -0.11 0.28 | library eppudu open\n0.16 0.61 0.21 0.02 0.18 -0.05 | hall ticket ekkada\n",
+     "out": "money for hostel room | hostel fee for the new term is paid at the office 0.96\nwhere to keep my bike | vehicle parking rules for students and staff 0.97\nbest biryani in town | not sure 0.27\nlibrary eppudu open | the library opens at 8 am on working days 0.94\nhall ticket ekkada | exam hall tickets are given in the library 0.91",
+     "files": {
+      "notices.csv": "notice_id,text\n1,last date for exam fee payment is 20 march\n2,hostel fee for the new term is paid at the office\n3,the library opens at 8 am on working days\n4,college bus timings change from monday\n5,vehicle parking rules for students and staff\n6,the canteen stays closed on sunday\n7,exam hall tickets are given in the library\n8,sports day fee is paid to the class teacher\n"
+     }
+    },
+    {
+     "in": "1 0.77 0.65 0.08 -0.04 -0.01 0.06\n2 0.68 0.00 -0.05 0.07 0.08 0.65\n3 -0.06 -0.00 0.90 0.04 -0.03 0.11\n4 -0.05 -0.05 -0.07 0.91 0.01 0.02\n5 0.07 -0.03 -0.03 0.79 0.07 0.17\n6 -0.03 -0.01 0.03 -0.04 0.85 0.24\n7 0.01 0.81 0.32 -0.04 -0.06 -0.02\n8 0.66 0.08 0.06 -0.02 0.21 0.26\n9 0.67 0.28 0.13 -0.03 -0.00 -0.02\n10 0.05 0.20 0.64 -0.08 0.02 -0.06\n11 0.03 0.86 0.10 -0.03 0.02 -0.06\n12 0.09 0.03 -0.04 0.08 0.08 0.57\n13 0.37 0.07 0.01 0.85 -0.02 -0.07\n14 0.07 0.07 -0.04 -0.02 0.56 0.73\n15 -0.05 0.35 0.83 -0.02 0.05 -0.00\n16 -0.06 0.32 0.13 0.03 -0.03 0.02\n0.6\n4\n0.48 0.18 -0.18 0.63 0.13 0.09 | bus pass kavali\n0.07 0.82 0.14 0.04 0.03 -0.14 | semester marks\n-0.03 -0.04 0.09 0.20 0.78 0.72 | hostel food\n-0.30 0.10 -0.20 0.05 -0.10 -0.20 | cricket match score\n",
+     "out": "bus pass kavali | bus pass renewal is at the transport desk 0.91\nsemester marks | semester results will be out on friday 0.99\nhostel food | the hostel mess menu changes every week 0.94\ncricket match score | not sure 0.17",
+     "files": {
+      "notices.csv": "notice_id,text\n1,last date for exam fee payment is 20 march\n2,hostel fee for the new term is paid at the office\n3,the library opens at 8 am on working days\n4,college bus timings change from monday\n5,vehicle parking rules for students and staff\n6,the canteen stays closed on sunday\n7,exam hall tickets are given in the library\n8,sports day fee is paid to the class teacher\n9,scholarship forms are due on 15 april\n10,the computer lab is open till 8 pm\n11,semester results will be out on friday\n12,lost id cards can be collected at the office\n13,bus pass renewal is at the transport desk\n14,the hostel mess menu changes every week\n15,library books must be returned before the exam\n16,placement training starts on 2 june\n"
+     }
+    },
+    {
+     "in": "2 0.68 0.00 -0.05 0.07 0.08 0.65\n5 0.07 -0.03 -0.03 0.79 0.07 0.17\n8 0.66 0.08 0.06 -0.02 0.21 0.26\n12 0.09 0.03 -0.04 0.08 0.08 0.57\n13 0.37 0.07 0.01 0.85 -0.02 -0.07\n14 0.07 0.07 -0.04 -0.02 0.56 0.73\n0.5\n4\n0.60 0.02 -0.05 0.04 0.05 0.53 | fees ekkada kattali\n-0.15 0.10 -0.07 0.72 0.15 0.19 | bike parking\n0.23 -0.01 0.06 -0.14 0.05 0.65 | lost my card\n-0.20 -0.30 0.05 -0.10 0.10 -0.10 | movie tonight\n",
+     "out": "fees ekkada kattali | hostel fee for the new term is paid at the office 1.00\nbike parking | vehicle parking rules for students and staff 0.94\nlost my card | lost id cards can be collected at the office 0.91\nmovie tonight | not sure -0.14",
+     "files": {
+      "notices.csv": "notice_id,text\n2,hostel fee for the new term is paid at the office\n5,vehicle parking rules for students and staff\n8,sports day fee is paid to the class teacher\n12,lost id cards can be collected at the office\n13,bus pass renewal is at the transport desk\n14,the hostel mess menu changes every week\n"
+     }
+    },
+    {
+     "in": "1 0.77 0.65 0.08 -0.04 -0.01 0.06\n3 -0.06 -0.00 0.90 0.04 -0.03 0.11\n7 0.01 0.81 0.32 -0.04 -0.06 -0.02\n9 0.67 0.28 0.13 -0.03 -0.00 -0.02\n10 0.05 0.20 0.64 -0.08 0.02 -0.06\n15 -0.05 0.35 0.83 -0.02 0.05 -0.00\n16 -0.06 0.32 0.13 0.03 -0.03 0.02\n0.55\n4\n0.59 0.54 -0.04 -0.14 -0.17 -0.04 | exam fees\n0.08 0.36 0.95 -0.06 0.01 -0.04 | books return\n-0.07 0.12 0.64 0.09 0.07 0.06 | lab timings\n0.82 0.18 0.02 0.05 0.09 0.14 | scholarship last date\n",
+     "out": "exam fees | last date for exam fee payment is 20 march 0.96\nbooks return | the computer lab is open till 8 pm 1.00\nlab timings | the library opens at 8 am on working days 0.97\nscholarship last date | scholarship forms are due on 15 april 0.94",
+     "files": {
+      "notices.csv": "notice_id,text\n1,last date for exam fee payment is 20 march\n3,the library opens at 8 am on working days\n7,exam hall tickets are given in the library\n9,scholarship forms are due on 15 april\n10,the computer lab is open till 8 pm\n15,library books must be returned before the exam\n16,placement training starts on 2 june\n"
+     }
+    },
+    {
+     "in": "4 -0.05 -0.05 -0.07 0.91 0.01 0.02\n6 -0.03 -0.01 0.03 -0.04 0.85 0.24\n11 0.03 0.86 0.10 -0.03 0.02 -0.06\n13 0.37 0.07 0.01 0.85 -0.02 -0.07\n16 -0.06 0.32 0.13 0.03 -0.03 0.02\n3 -0.06 -0.00 0.90 0.04 -0.03 0.11\n0.5\n4\n0.05 0.10 0.12 0.18 1.00 0.37 | canteen sunday open\n-0.19 -0.01 0.18 0.96 0.16 -0.15 | bus eppudu\n-0.01 0.80 0.12 0.03 -0.19 -0.11 | results\n-0.10 -0.20 -0.30 0.15 -0.20 0.05 | weather today\n",
+     "out": "canteen sunday open | the canteen stays closed on sunday 0.96\nbus eppudu | college bus timings change from monday 0.93\nresults | semester results will be out on friday 0.96\nweather today | not sure 0.41",
+     "files": {
+      "notices.csv": "notice_id,text\n4,college bus timings change from monday\n6,the canteen stays closed on sunday\n11,semester results will be out on friday\n13,bus pass renewal is at the transport desk\n16,placement training starts on 2 june\n3,the library opens at 8 am on working days\n"
+     }
+    },
+    {
+     "in": "2 0.68 0.00 -0.05 0.07 0.08 0.65\n6 -0.03 -0.01 0.03 -0.04 0.85 0.24\n9 0.67 0.28 0.13 -0.03 -0.00 -0.02\n10 0.05 0.20 0.64 -0.08 0.02 -0.06\n12 0.09 0.03 -0.04 0.08 0.08 0.57\n14 0.07 0.07 -0.04 -0.02 0.56 0.73\n15 -0.05 0.35 0.83 -0.02 0.05 -0.00\n0.6\n4\n0.82 0.13 -0.01 -0.10 -0.20 0.77 | hostel fee\n-0.01 0.25 0.67 0.05 -0.05 0.06 | computer lab\n0.81 0.26 0.12 0.09 -0.15 0.03 | free money for study\n0.22 -0.09 0.12 0.07 0.14 0.43 | id card poyindi\n",
+     "out": "hostel fee | hostel fee for the new term is paid at the office 0.95\ncomputer lab | library books must be returned before the exam 0.98\nfree money for study | scholarship forms are due on 15 april 0.97\nid card poyindi | lost id cards can be collected at the office 0.88",
+     "files": {
+      "notices.csv": "notice_id,text\n2,hostel fee for the new term is paid at the office\n6,the canteen stays closed on sunday\n9,scholarship forms are due on 15 april\n10,the computer lab is open till 8 pm\n12,lost id cards can be collected at the office\n14,the hostel mess menu changes every week\n15,library books must be returned before the exam\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Best notice by cosine, or not sure under the line: money for hostel room: found 0.96; where to keep my bike: found 0.97; best biryani in town: not sure 0.27; library eppudu open: found 0.94; hall ticket ekkada: found 0.91."
+    },
+    {
+     "test": 1,
+     "why": "Best notice by cosine, or not sure under the line: bus pass kavali: found 0.91; semester marks: found 0.99; hostel food: found 0.94; cricket match score: not sure 0.17."
+    },
+    {
+     "test": 2,
+     "why": "Best notice by cosine, or not sure under the line: fees ekkada kattali: found 1.00; bike parking: found 0.94; lost my card: found 0.91; movie tonight: not sure -0.14."
+    }
+   ],
+   "hints": {
+    "idea": "Embed the notices once (the input gives those numbers), then answer every question by the closest meaning, with an honest not sure.",
+    "approach": "A dict notice_id: unit vector; for each question a dict of scores and max(s, key=s.get).",
+    "outline": "read the CSV; read the vectors; line; for each question: q; scores; best; print text or not sure with the score."
+   },
+   "tutorial": {
+    "steps": [
+     "Read notices.csv into a dict id: text.",
+     "Read one vector line per notice into a dict id: unit vector.",
+     "Read the line and the questions.",
+     "For each question score every notice by dot product; take the best.",
+     "Print the question, the notice text or not sure, and the score."
+    ],
+    "why": "This is the video's FAQ search on the college notices. where to keep my bike reaches the parking notice with no shared word, which keyword search (6.1) could not do; a biryani or movie question stays under the line. The vectors come from a model in real life; here they are given, so the practice runs in the browser. Time O(questions x notices x numbers)."
+   },
+   "solution": {
+    "python": "import csv, math\n\nnotices = {r[\"notice_id\"]: r[\"text\"] for r in csv.DictReader(open(\"notices.csv\", encoding=\"utf-8\"))}\n\ndef unit(v):\n    n = math.sqrt(sum(x * x for x in v))\n    return [x / n for x in v]\n\nvec = {}\nfor _ in range(len(notices)):\n    nid, *nums = input().split()\n    vec[nid] = unit([float(x) for x in nums])\nline = float(input())\nfor _ in range(int(input())):\n    nums, asked = input().split(\"|\")\n    q = unit([float(x) for x in nums.split()])\n    s = {nid: sum(x * y for x, y in zip(v, q)) for nid, v in vec.items()}\n    best = max(s, key=s.get)\n    print(asked.strip(), \"|\", notices[best] if s[best] >= line else \"not sure\", f\"{s[best]:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import csv, math\n\nnotices = {r[\"notice_id\"]: r[\"text\"] for r in csv.DictReader(open(\"notices.csv\", encoding=\"utf-8\"))}\n\ndef unit(v):\n    n = math.sqrt(sum(x * x for x in v))\n    return [x / n for x in v]\n\nvec = {}\nfor _ in range(len(notices)):\n    nid, *nums = input().split()\n    vec[nid] = unit([float(x) for x in nums])\nline = float(input())\nfor _ in range(int(input())):\n    nums, asked = input().split(\"|\")\n    # cosine with every notice; the best notice text or not sure\n    print(asked.strip(), \"|\", \"not sure\", f\"{0:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Embedding the notices again for every question.",
+    "why": "The notices do not change: embed them once and keep the vectors; only the question is new."
+   }
+  },
+  {
+   "id": "nl-6-2-q10",
+   "display": "6.2.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Keyword, meaning or both?",
+   "prompt": "notices.csv (notice_id, text) and queries.csv (query_id, query, relevant). The input: one line per notice (notice_id and made-up meaning numbers), then one line per query (query_id and meaning numbers).\nFor each query score every notice three ways: keyword = different query words in the notice / different query words (lowercase, split); meaning = cosine of the length-1 vectors; hybrid = 0.5 x keyword + 0.5 x meaning. Print the query_id and the best notice_id of each (the smaller id on a tie; keyword prints none if every keyword score is 0). Then print keyword, meaning and hybrid with <k> of <n>: how many best ids are right notices.",
+   "files": {
+    "notices.csv": "notice_id,text\n1,last date for exam fee payment is 20 march\n2,hostel fee for the new term is paid at the office\n3,the library opens at 8 am on working days\n4,college bus timings change from monday\n5,vehicle parking rules for students and staff\n6,the canteen stays closed on sunday\n7,exam hall tickets are given in the library\n8,sports day fee is paid to the class teacher\n",
+    "queries.csv": "query_id,query,relevant\n1,exam fee date,1\n2,money for hostel,2\n3,when does the library open,3\n4,college bus eppudu vastundi,4\n5,where to keep my bike,5\n6,is the canteen open on sunday,6\n7,fee payment,1 2 8\n8,hall ticket,7\n"
+   },
+   "tests": [
+    {
+     "in": "1 0.77 0.65 0.08 -0.04 -0.01 0.06\n2 0.68 0.00 -0.05 0.07 0.08 0.65\n3 -0.06 -0.00 0.90 0.04 -0.03 0.11\n4 -0.05 -0.05 -0.07 0.91 0.01 0.02\n5 0.07 -0.03 -0.03 0.79 0.07 0.17\n6 -0.03 -0.01 0.03 -0.04 0.85 0.24\n7 0.01 0.81 0.32 -0.04 -0.06 -0.02\n8 0.66 0.08 0.06 -0.02 0.21 0.26\n1 0.73 0.67 0.03 -0.13 0.14 0.14\n2 0.77 -0.15 0.01 -0.08 -0.11 0.90\n3 0.22 -0.20 1.06 0.05 -0.05 0.00\n4 0.08 -0.02 0.08 0.97 -0.16 0.12\n5 0.21 0.21 0.05 0.60 -0.22 0.04\n6 0.19 -0.09 -0.06 0.18 0.82 0.22\n7 0.67 0.51 0.04 0.15 -0.15 -0.12\n8 -0.04 0.60 0.40 0.14 0.07 0.01\n",
+     "out": "1 1 1 1\n2 2 2 2\n3 3 3 3\n4 4 5 4\n5 8 5 5\n6 6 6 6\n7 1 1 1\n8 7 7 7\nkeyword 7 of 8\nmeaning 7 of 8\nhybrid 8 of 8",
+     "files": {
+      "notices.csv": "notice_id,text\n1,last date for exam fee payment is 20 march\n2,hostel fee for the new term is paid at the office\n3,the library opens at 8 am on working days\n4,college bus timings change from monday\n5,vehicle parking rules for students and staff\n6,the canteen stays closed on sunday\n7,exam hall tickets are given in the library\n8,sports day fee is paid to the class teacher\n",
+      "queries.csv": "query_id,query,relevant\n1,exam fee date,1\n2,money for hostel,2\n3,when does the library open,3\n4,college bus eppudu vastundi,4\n5,where to keep my bike,5\n6,is the canteen open on sunday,6\n7,fee payment,1 2 8\n8,hall ticket,7\n"
+     }
+    },
+    {
+     "in": "2 0.68 0.00 -0.05 0.07 0.08 0.65\n3 -0.06 -0.00 0.90 0.04 -0.03 0.11\n6 -0.03 -0.01 0.03 -0.04 0.85 0.24\n7 0.01 0.81 0.32 -0.04 -0.06 -0.02\n8 0.66 0.08 0.06 -0.02 0.21 0.26\n9 0.67 0.28 0.13 -0.03 -0.00 -0.02\n10 0.05 0.20 0.64 -0.08 0.02 -0.06\n11 0.03 0.86 0.10 -0.03 0.02 -0.06\n12 0.09 0.03 -0.04 0.08 0.08 0.57\n13 0.37 0.07 0.01 0.85 -0.02 -0.07\n16 -0.06 0.32 0.13 0.03 -0.03 0.02\n1 0.89 -0.14 -0.03 0.17 0.15 0.87\n2 0.67 0.49 -0.10 -0.06 0.20 0.19\n3 0.21 -0.13 -0.15 -0.19 0.12 0.72\n4 0.46 0.12 0.17 0.67 -0.16 0.08\n5 -0.22 0.75 0.40 0.21 -0.19 -0.13\n6 -0.09 0.05 0.69 -0.11 -0.21 0.26\n",
+     "out": "1 2 2 2\n2 9 9 9\n3 12 12 12\n4 13 13 13\n5 7 16 7\n6 2 3 3\nkeyword 5 of 6\nmeaning 5 of 6\nhybrid 6 of 6",
+     "files": {
+      "notices.csv": "notice_id,text\n2,hostel fee for the new term is paid at the office\n3,the library opens at 8 am on working days\n6,the canteen stays closed on sunday\n7,exam hall tickets are given in the library\n8,sports day fee is paid to the class teacher\n9,scholarship forms are due on 15 april\n10,the computer lab is open till 8 pm\n11,semester results will be out on friday\n12,lost id cards can be collected at the office\n13,bus pass renewal is at the transport desk\n16,placement training starts on 2 june\n",
+      "queries.csv": "query_id,query,relevant\n1,fee payment,2 8\n2,scholarship last date,9\n3,lost my id card,12\n4,bus pass,13\n5,exam hall ticket library,7\n6,timings for the library,3\n"
+     }
+    },
+    {
+     "in": "1 0.77 0.65 0.08 -0.04 -0.01 0.06\n2 0.68 0.00 -0.05 0.07 0.08 0.65\n3 -0.06 -0.00 0.90 0.04 -0.03 0.11\n5 0.07 -0.03 -0.03 0.79 0.07 0.17\n9 0.67 0.28 0.13 -0.03 -0.00 -0.02\n10 0.05 0.20 0.64 -0.08 0.02 -0.06\n11 0.03 0.86 0.10 -0.03 0.02 -0.06\n12 0.09 0.03 -0.04 0.08 0.08 0.57\n14 0.07 0.07 -0.04 -0.02 0.56 0.73\n15 -0.05 0.35 0.83 -0.02 0.05 -0.00\n16 -0.06 0.32 0.13 0.03 -0.03 0.02\n1 0.71 0.56 -0.06 -0.13 0.17 -0.15\n2 -0.11 -0.09 1.06 -0.19 0.16 -0.10\n3 0.78 0.56 0.04 -0.18 -0.13 0.12\n4 0.21 0.19 -0.16 0.04 0.50 0.66\n5 0.52 0.12 0.04 -0.12 -0.08 0.72\n6 -0.02 0.33 1.00 0.07 0.04 0.04\n",
+     "out": "1 1 1 1\n2 3 3 3\n3 1 1 1\n4 14 14 14\n5 2 2 2\n6 3 15 15\nkeyword 5 of 6\nmeaning 6 of 6\nhybrid 6 of 6",
+     "files": {
+      "notices.csv": "notice_id,text\n1,last date for exam fee payment is 20 march\n2,hostel fee for the new term is paid at the office\n3,the library opens at 8 am on working days\n5,vehicle parking rules for students and staff\n9,scholarship forms are due on 15 april\n10,the computer lab is open till 8 pm\n11,semester results will be out on friday\n12,lost id cards can be collected at the office\n14,the hostel mess menu changes every week\n15,library books must be returned before the exam\n16,placement training starts on 2 june\n",
+      "queries.csv": "query_id,query,relevant\n1,exam fee date,1\n2,when does the library open,3\n3,fee payment,1 2\n4,hostel food menu,14\n5,office timings,2 12\n6,exam at the library,15\n"
+     }
+    },
+    {
+     "in": "1 0.77 0.65 0.08 -0.04 -0.01 0.06\n2 0.68 0.00 -0.05 0.07 0.08 0.65\n4 -0.05 -0.05 -0.07 0.91 0.01 0.02\n6 -0.03 -0.01 0.03 -0.04 0.85 0.24\n7 0.01 0.81 0.32 -0.04 -0.06 -0.02\n8 0.66 0.08 0.06 -0.02 0.21 0.26\n11 0.03 0.86 0.10 -0.03 0.02 -0.06\n12 0.09 0.03 -0.04 0.08 0.08 0.57\n13 0.37 0.07 0.01 0.85 -0.02 -0.07\n14 0.07 0.07 -0.04 -0.02 0.56 0.73\n16 -0.06 0.32 0.13 0.03 -0.03 0.02\n1 0.54 0.77 -0.21 -0.03 0.01 -0.12\n2 0.82 -0.16 -0.15 -0.06 0.02 0.65\n3 0.14 -0.18 0.18 0.83 -0.16 -0.01\n4 0.14 -0.14 0.20 -0.03 1.07 0.17\n5 0.20 0.20 0.00 -0.20 -0.01 0.52\n6 -0.06 0.76 0.19 0.12 0.02 -0.11\n",
+     "out": "1 1 1 1\n2 2 2 2\n3 4 4 4\n4 6 6 6\n5 12 12 12\n6 7 11 7\nkeyword 6 of 6\nmeaning 5 of 6\nhybrid 6 of 6",
+     "files": {
+      "notices.csv": "notice_id,text\n1,last date for exam fee payment is 20 march\n2,hostel fee for the new term is paid at the office\n4,college bus timings change from monday\n6,the canteen stays closed on sunday\n7,exam hall tickets are given in the library\n8,sports day fee is paid to the class teacher\n11,semester results will be out on friday\n12,lost id cards can be collected at the office\n13,bus pass renewal is at the transport desk\n14,the hostel mess menu changes every week\n16,placement training starts on 2 june\n",
+      "queries.csv": "query_id,query,relevant\n1,exam fee date,1\n2,money for hostel,2\n3,college bus eppudu vastundi,4\n4,is the canteen open on sunday,6\n5,lost my id card,12\n6,exam hall ticket library,7\n"
+     }
+    },
+    {
+     "in": "1 0.77 0.65 0.08 -0.04 -0.01 0.06\n4 -0.05 -0.05 -0.07 0.91 0.01 0.02\n5 0.07 -0.03 -0.03 0.79 0.07 0.17\n6 -0.03 -0.01 0.03 -0.04 0.85 0.24\n8 0.66 0.08 0.06 -0.02 0.21 0.26\n9 0.67 0.28 0.13 -0.03 -0.00 -0.02\n10 0.05 0.20 0.64 -0.08 0.02 -0.06\n12 0.09 0.03 -0.04 0.08 0.08 0.57\n13 0.37 0.07 0.01 0.85 -0.02 -0.07\n15 -0.05 0.35 0.83 -0.02 0.05 -0.00\n16 -0.06 0.32 0.13 0.03 -0.03 0.02\n1 0.53 0.79 0.07 0.19 -0.10 -0.11\n2 0.80 0.37 0.01 0.08 -0.05 0.12\n3 -0.17 0.28 0.28 0.04 -0.11 0.13\n4 0.16 -0.15 0.02 0.07 -0.15 0.57\n5 -0.17 0.23 0.72 -0.13 0.21 -0.04\n6 0.22 0.27 0.95 0.16 0.08 -0.17\n",
+     "out": "1 1 1 1\n2 1 9 1\n3 16 16 16\n4 4 12 12\n5 15 15 15\n6 15 10 15\nkeyword 4 of 6\nmeaning 5 of 6\nhybrid 5 of 6",
+     "files": {
+      "notices.csv": "notice_id,text\n1,last date for exam fee payment is 20 march\n4,college bus timings change from monday\n5,vehicle parking rules for students and staff\n6,the canteen stays closed on sunday\n8,sports day fee is paid to the class teacher\n9,scholarship forms are due on 15 april\n10,the computer lab is open till 8 pm\n12,lost id cards can be collected at the office\n13,bus pass renewal is at the transport desk\n15,library books must be returned before the exam\n16,placement training starts on 2 june\n",
+      "queries.csv": "query_id,query,relevant\n1,fee payment,1 8\n2,scholarship last date,9\n3,placement training date,16\n4,office timings,12\n5,books to return at the library,15\n6,exam at the library,15\n"
+     }
+    },
+    {
+     "in": "1 0.77 0.65 0.08 -0.04 -0.01 0.06\n3 -0.06 -0.00 0.90 0.04 -0.03 0.11\n4 -0.05 -0.05 -0.07 0.91 0.01 0.02\n7 0.01 0.81 0.32 -0.04 -0.06 -0.02\n8 0.66 0.08 0.06 -0.02 0.21 0.26\n11 0.03 0.86 0.10 -0.03 0.02 -0.06\n14 0.07 0.07 -0.04 -0.02 0.56 0.73\n15 -0.05 0.35 0.83 -0.02 0.05 -0.00\n1 0.56 0.73 0.10 -0.17 0.10 -0.00\n2 0.16 0.94 0.34 0.07 0.04 0.01\n3 0.07 0.38 0.79 -0.08 0.02 -0.05\n4 0.09 -0.12 0.79 -0.02 -0.20 0.20\n5 -0.11 0.58 0.48 -0.05 0.00 -0.14\n",
+     "out": "1 1 1 1\n2 7 7 7\n3 3 15 15\n4 3 3 3\n5 3 7 7\nkeyword 3 of 5\nmeaning 5 of 5\nhybrid 5 of 5",
+     "files": {
+      "notices.csv": "notice_id,text\n1,last date for exam fee payment is 20 march\n3,the library opens at 8 am on working days\n4,college bus timings change from monday\n7,exam hall tickets are given in the library\n8,sports day fee is paid to the class teacher\n11,semester results will be out on friday\n14,the hostel mess menu changes every week\n15,library books must be returned before the exam\n",
+      "queries.csv": "query_id,query,relevant\n1,exam fee date,1\n2,hall ticket,7\n3,books to return at the library,15\n4,timings for the library,3\n5,exam at the library,7 15\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The best notice per query by keyword, meaning and hybrid (0.5 each): 1 1 1 1; 2 2 2 2; 3 3 3 3; ... keyword 7 of 8, meaning 7 of 8, hybrid 8 of 8."
+    },
+    {
+     "test": 1,
+     "why": "The best notice per query by keyword, meaning and hybrid (0.5 each): 1 2 2 2; 2 9 9 9; 3 12 12 12; ... keyword 5 of 6, meaning 5 of 6, hybrid 6 of 6."
+    },
+    {
+     "test": 2,
+     "why": "The best notice per query by keyword, meaning and hybrid (0.5 each): 1 1 1 1; 2 3 3 3; 3 1 1 1; ... keyword 5 of 6, meaning 6 of 6, hybrid 6 of 6."
+    }
+   ],
+   "hints": {
+    "idea": "Measure before you choose: run the three searches on the same questions and count the right answers.",
+    "approach": "Three dicts of scores per query; one best() with the tie rule; a counter per method.",
+    "outline": "read files and vectors; for each query: kw, mn, hy; picks; print; count right; print the three counts."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the two CSV files, then the notice vectors and the query vectors (made length 1).",
+     "For each query build the keyword, meaning and hybrid score dicts.",
+     "best(scores): the biggest score, the smaller id on a tie; keyword gives none when all are 0.",
+     "Print the three picks; count those in the query's relevant ids.",
+     "Print the three counts."
+    ],
+    "why": "The video's advice, with numbers: keyword alone misses questions in other words (where to keep my bike), meaning alone can drift to a near topic, and the hybrid often gets both. Which one wins depends on your questions; 6.3 turns this count into precision, recall and MRR. Time O(queries x notices x words)."
+   },
+   "solution": {
+    "python": "import csv, math\n\nnotices = {r[\"notice_id\"]: r[\"text\"] for r in csv.DictReader(open(\"notices.csv\", encoding=\"utf-8\"))}\n\ndef unit(v):\n    n = math.sqrt(sum(x * x for x in v))\n    return [x / n for x in v]\n\nqueries = list(csv.DictReader(open(\"queries.csv\", encoding=\"utf-8\")))\nvec = {}\nfor _ in range(len(notices)):\n    nid, *nums = input().split()\n    vec[nid] = unit([float(x) for x in nums])\nqvec = {}\nfor _ in range(len(queries)):\n    qid, *nums = input().split()\n    qvec[qid] = unit([float(x) for x in nums])\n\ndef best(scores):\n    return max(scores, key=lambda nid: (scores[nid], -int(nid)))\n\nright = {\"keyword\": 0, \"meaning\": 0, \"hybrid\": 0}\nfor row in queries:\n    qw = set(row[\"query\"].lower().split())\n    kw = {nid: len(qw & set(t.lower().split())) / len(qw) for nid, t in notices.items()}\n    mn = {nid: sum(x * y for x, y in zip(vec[nid], qvec[row[\"query_id\"]])) for nid in notices}\n    hy = {nid: 0.5 * kw[nid] + 0.5 * mn[nid] for nid in notices}\n    picks = [best(kw) if max(kw.values()) > 0 else \"none\", best(mn), best(hy)]\n    print(row[\"query_id\"], *picks)\n    for name, p in zip(right, picks):\n        right[name] += p in row[\"relevant\"].split()\nfor name, k in right.items():\n    print(name, k, \"of\", len(queries))\n"
+   },
+   "starter": {
+    "python": "import csv, math\n\nnotices = {r[\"notice_id\"]: r[\"text\"] for r in csv.DictReader(open(\"notices.csv\", encoding=\"utf-8\"))}\n\ndef unit(v):\n    n = math.sqrt(sum(x * x for x in v))\n    return [x / n for x in v]\n\nqueries = list(csv.DictReader(open(\"queries.csv\", encoding=\"utf-8\")))\nvec = {}\nfor _ in range(len(notices)):\n    nid, *nums = input().split()\n    vec[nid] = unit([float(x) for x in nums])\nqvec = {}\nfor _ in range(len(queries)):\n    qid, *nums = input().split()\n    qvec[qid] = unit([float(x) for x in nums])\n\nfor row in queries:\n    # keyword share, cosine and 0.5 x both: the best notice of each\n    print(row[\"query_id\"], \"none\", \"none\", \"none\")\n"
+   },
+   "mistake": {
+    "text": "Judging the three methods on two questions you remember.",
+    "why": "Each method has questions it wins. Only the whole test set shows which one to ship."
+   }
+  },
+  {
+   "id": "nl-6-2-q11",
+   "display": "Assignment 6.2",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "An FAQ bot that knows when to say not sure",
+   "prompt": "notices.csv (notice_id, text) and queries.csv (query_id, query, relevant). The input: one line per notice (notice_id and made-up meaning numbers), one line per query (query_id and meaning numbers), then a line of candidate thresholds.\n1. For every query find the notice with the biggest cosine (vectors made length 1) and whether it is one of the relevant ids.\n2. A decision is good when the score is at least the line and the notice is right, or below the line and wrong. Choose the candidate with the most good decisions (the smaller line on a tie). Print line <line with 2 decimals>: <k> of <n> good.\n3. Then for each query in file order print query_id notice_id score right (or wrong) when the score is at least the line, else query_id not sure score (scores with 2 decimals).",
+   "tolerance": 0.01,
+   "files": {
+    "notices.csv": "notice_id,text\n1,last date for exam fee payment is 20 march\n2,hostel fee for the new term is paid at the office\n3,the library opens at 8 am on working days\n4,college bus timings change from monday\n5,vehicle parking rules for students and staff\n6,the canteen stays closed on sunday\n7,exam hall tickets are given in the library\n8,sports day fee is paid to the class teacher\n",
+    "queries.csv": "query_id,query,relevant\n1,exam fee date,1\n2,money for hostel,2\n3,when does the library open,3\n4,college bus eppudu vastundi,4\n5,where to keep my bike,5\n6,is the canteen open on sunday,6\n7,fee payment,1 2 8\n8,hall ticket,7\n"
+   },
+   "tests": [
+    {
+     "in": "1 0.77 0.65 0.08 -0.04 -0.01 0.06\n2 0.68 0.00 -0.05 0.07 0.08 0.65\n3 -0.06 -0.00 0.90 0.04 -0.03 0.11\n4 -0.05 -0.05 -0.07 0.91 0.01 0.02\n5 0.07 -0.03 -0.03 0.79 0.07 0.17\n6 -0.03 -0.01 0.03 -0.04 0.85 0.24\n7 0.01 0.81 0.32 -0.04 -0.06 -0.02\n8 0.66 0.08 0.06 -0.02 0.21 0.26\n1 0.74 0.55 0.17 -0.01 0.03 0.04\n2 0.36 -0.37 0.69 -0.04 0.47 0.67\n3 -0.11 -0.14 1.07 -0.04 -0.19 0.21\n4 0.10 0.04 -0.08 0.71 0.15 -0.01\n5 0.30 0.59 -0.15 1.22 -0.08 0.81\n6 -0.40 -0.36 -0.28 0.47 0.84 0.33\n7 0.62 1.03 0.07 0.03 -0.09 -0.27\n8 0.18 1.23 0.76 0.49 0.17 -0.34\n0.50 0.60 0.70 0.80 0.90\n",
+     "out": "line 0.70: 7 of 8 good\n1 1 0.99 right\n2 not sure 0.61\n3 3 0.98 right\n4 5 0.96 wrong\n5 5 0.84 right\n6 6 0.75 right\n7 1 0.91 right\n8 7 0.88 right",
+     "files": {
+      "notices.csv": "notice_id,text\n1,last date for exam fee payment is 20 march\n2,hostel fee for the new term is paid at the office\n3,the library opens at 8 am on working days\n4,college bus timings change from monday\n5,vehicle parking rules for students and staff\n6,the canteen stays closed on sunday\n7,exam hall tickets are given in the library\n8,sports day fee is paid to the class teacher\n",
+      "queries.csv": "query_id,query,relevant\n1,exam fee date,1\n2,money for hostel,2\n3,when does the library open,3\n4,college bus eppudu vastundi,4\n5,where to keep my bike,5\n6,is the canteen open on sunday,6\n7,fee payment,1 2 8\n8,hall ticket,7\n"
+     }
+    },
+    {
+     "in": "2 0.68 0.00 -0.05 0.07 0.08 0.65\n3 -0.06 -0.00 0.90 0.04 -0.03 0.11\n4 -0.05 -0.05 -0.07 0.91 0.01 0.02\n5 0.07 -0.03 -0.03 0.79 0.07 0.17\n6 -0.03 -0.01 0.03 -0.04 0.85 0.24\n10 0.05 0.20 0.64 -0.08 0.02 -0.06\n11 0.03 0.86 0.10 -0.03 0.02 -0.06\n13 0.37 0.07 0.01 0.85 -0.02 -0.07\n16 -0.06 0.32 0.13 0.03 -0.03 0.02\n1 0.03 -0.08 0.89 0.01 -0.06 0.08\n2 0.18 0.19 0.76 -0.16 -0.05 -0.00\n3 0.49 0.46 0.46 -0.42 0.30 -0.03\n4 1.07 0.62 0.63 -0.22 -0.40 0.78\n5 0.55 0.54 -0.39 0.62 -0.15 -0.31\n6 -0.07 0.44 0.48 -0.34 -0.49 -0.03\n0.40 0.60 0.70 0.80\n",
+     "out": "line 0.70: 5 of 6 good\n1 3 0.99 right\n2 10 0.98 right\n3 not sure 0.69\n4 2 0.74 right\n5 13 0.76 wrong\n6 not sure 0.68",
+     "files": {
+      "notices.csv": "notice_id,text\n2,hostel fee for the new term is paid at the office\n3,the library opens at 8 am on working days\n4,college bus timings change from monday\n5,vehicle parking rules for students and staff\n6,the canteen stays closed on sunday\n10,the computer lab is open till 8 pm\n11,semester results will be out on friday\n13,bus pass renewal is at the transport desk\n16,placement training starts on 2 june\n",
+      "queries.csv": "query_id,query,relevant\n1,when does the library open,3\n2,lab timings,10 3\n3,results eppudu,11\n4,office timings,2\n5,marks of the semester,11\n6,timings for the library,3\n"
+     }
+    },
+    {
+     "in": "1 0.77 0.65 0.08 -0.04 -0.01 0.06\n2 0.68 0.00 -0.05 0.07 0.08 0.65\n3 -0.06 -0.00 0.90 0.04 -0.03 0.11\n4 -0.05 -0.05 -0.07 0.91 0.01 0.02\n5 0.07 -0.03 -0.03 0.79 0.07 0.17\n7 0.01 0.81 0.32 -0.04 -0.06 -0.02\n9 0.67 0.28 0.13 -0.03 -0.00 -0.02\n10 0.05 0.20 0.64 -0.08 0.02 -0.06\n11 0.03 0.86 0.10 -0.03 0.02 -0.06\n12 0.09 0.03 -0.04 0.08 0.08 0.57\n15 -0.05 0.35 0.83 -0.02 0.05 -0.00\n16 -0.06 0.32 0.13 0.03 -0.03 0.02\n1 -0.03 0.01 0.86 -0.02 0.03 0.06\n2 -0.04 -0.07 -0.10 0.76 0.07 0.13\n3 0.20 0.22 0.59 0.33 0.25 0.26\n4 -0.03 0.77 0.33 -0.03 0.06 0.05\n5 -0.44 0.50 0.47 0.38 -0.13 0.13\n6 0.04 0.09 0.85 -0.18 -0.07 0.08\n7 -0.24 0.16 -0.07 0.70 0.46 -0.25\n0.40 0.50 0.60 0.80\n",
+     "out": "line 0.80: 5 of 7 good\n1 3 0.99 right\n2 4 0.98 wrong\n3 not sure 0.76\n4 7 0.99 right\n5 16 0.82 wrong\n6 3 0.96 right\n7 not sure 0.76",
+     "files": {
+      "notices.csv": "notice_id,text\n1,last date for exam fee payment is 20 march\n2,hostel fee for the new term is paid at the office\n3,the library opens at 8 am on working days\n4,college bus timings change from monday\n5,vehicle parking rules for students and staff\n7,exam hall tickets are given in the library\n9,scholarship forms are due on 15 april\n10,the computer lab is open till 8 pm\n11,semester results will be out on friday\n12,lost id cards can be collected at the office\n15,library books must be returned before the exam\n16,placement training starts on 2 june\n",
+      "queries.csv": "query_id,query,relevant\n1,when does the library open,3\n2,where to keep my bike,5\n3,placement training date,16\n4,exam hall ticket library,7 15\n5,books to return at the library,15\n6,timings for the library,3\n7,exam at the library,7 15\n"
+     }
+    },
+    {
+     "in": "2 0.68 0.00 -0.05 0.07 0.08 0.65\n4 -0.05 -0.05 -0.07 0.91 0.01 0.02\n5 0.07 -0.03 -0.03 0.79 0.07 0.17\n6 -0.03 -0.01 0.03 -0.04 0.85 0.24\n7 0.01 0.81 0.32 -0.04 -0.06 -0.02\n8 0.66 0.08 0.06 -0.02 0.21 0.26\n10 0.05 0.20 0.64 -0.08 0.02 -0.06\n11 0.03 0.86 0.10 -0.03 0.02 -0.06\n12 0.09 0.03 -0.04 0.08 0.08 0.57\n13 0.37 0.07 0.01 0.85 -0.02 -0.07\n15 -0.05 0.35 0.83 -0.02 0.05 -0.00\n1 0.50 0.59 -0.01 0.66 -0.22 0.42\n2 -0.12 0.20 0.13 0.99 -0.04 -0.20\n3 0.22 1.24 0.65 -0.03 0.11 -0.08\n4 -0.21 -0.24 0.83 0.21 -0.03 0.03\n5 0.35 0.69 -0.44 0.19 0.06 0.01\n6 -0.19 0.83 0.59 0.14 0.05 0.09\n7 0.05 -0.11 -0.36 0.59 0.67 0.55\n8 0.41 0.63 1.22 -0.47 0.02 0.12\n0.40 0.70 0.85 0.90\n",
+     "out": "line 0.85: 7 of 8 good\n1 not sure 0.73\n2 4 0.92 right\n3 7 0.97 right\n4 not sure 0.74\n5 not sure 0.70\n6 7 0.92 right\n7 not sure 0.69\n8 10 0.93 wrong",
+     "files": {
+      "notices.csv": "notice_id,text\n2,hostel fee for the new term is paid at the office\n4,college bus timings change from monday\n5,vehicle parking rules for students and staff\n6,the canteen stays closed on sunday\n7,exam hall tickets are given in the library\n8,sports day fee is paid to the class teacher\n10,the computer lab is open till 8 pm\n11,semester results will be out on friday\n12,lost id cards can be collected at the office\n13,bus pass renewal is at the transport desk\n15,library books must be returned before the exam\n",
+      "queries.csv": "query_id,query,relevant\n1,money for hostel,2\n2,college bus eppudu vastundi,4\n3,hall ticket,7\n4,lab timings,10\n5,lost my id card,12\n6,exam hall ticket library,7 15\n7,office timings,2 12\n8,books to return at the library,15\n"
+     }
+    },
+    {
+     "in": "1 0.77 0.65 0.08 -0.04 -0.01 0.06\n3 -0.06 -0.00 0.90 0.04 -0.03 0.11\n4 -0.05 -0.05 -0.07 0.91 0.01 0.02\n5 0.07 -0.03 -0.03 0.79 0.07 0.17\n6 -0.03 -0.01 0.03 -0.04 0.85 0.24\n7 0.01 0.81 0.32 -0.04 -0.06 -0.02\n8 0.66 0.08 0.06 -0.02 0.21 0.26\n9 0.67 0.28 0.13 -0.03 -0.00 -0.02\n11 0.03 0.86 0.10 -0.03 0.02 -0.06\n14 0.07 0.07 -0.04 -0.02 0.56 0.73\n15 -0.05 0.35 0.83 -0.02 0.05 -0.00\n16 -0.06 0.32 0.13 0.03 -0.03 0.02\n1 0.71 0.81 -0.03 0.04 -0.13 -0.11\n2 -0.20 -0.17 0.94 0.00 0.02 -0.05\n3 -0.64 0.42 -0.04 1.17 -0.41 0.47\n4 0.08 0.08 0.95 0.03 -0.03 0.17\n5 -0.22 0.98 0.53 0.03 0.11 0.47\n6 -0.13 0.46 0.87 -0.05 0.20 -0.47\n7 -0.02 0.77 0.39 -0.01 -0.04 0.10\n0.60 0.70 0.80 0.85\n",
+     "out": "line 0.80: 6 of 7 good\n1 1 0.96 right\n2 3 0.96 right\n3 not sure 0.77\n4 3 0.98 right\n5 16 0.92 wrong\n6 15 0.89 right\n7 7 0.98 right",
+     "files": {
+      "notices.csv": "notice_id,text\n1,last date for exam fee payment is 20 march\n3,the library opens at 8 am on working days\n4,college bus timings change from monday\n5,vehicle parking rules for students and staff\n6,the canteen stays closed on sunday\n7,exam hall tickets are given in the library\n8,sports day fee is paid to the class teacher\n9,scholarship forms are due on 15 april\n11,semester results will be out on friday\n14,the hostel mess menu changes every week\n15,library books must be returned before the exam\n16,placement training starts on 2 june\n",
+      "queries.csv": "query_id,query,relevant\n1,exam fee date,1\n2,when does the library open,3\n3,where to keep my bike,5\n4,lab timings,3\n5,results eppudu,11\n6,books to return at the library,15\n7,exam at the library,7 15\n"
+     }
+    },
+    {
+     "in": "1 0.77 0.65 0.08 -0.04 -0.01 0.06\n2 0.68 0.00 -0.05 0.07 0.08 0.65\n4 -0.05 -0.05 -0.07 0.91 0.01 0.02\n5 0.07 -0.03 -0.03 0.79 0.07 0.17\n6 -0.03 -0.01 0.03 -0.04 0.85 0.24\n7 0.01 0.81 0.32 -0.04 -0.06 -0.02\n9 0.67 0.28 0.13 -0.03 -0.00 -0.02\n10 0.05 0.20 0.64 -0.08 0.02 -0.06\n11 0.03 0.86 0.10 -0.03 0.02 -0.06\n14 0.07 0.07 -0.04 -0.02 0.56 0.73\n15 -0.05 0.35 0.83 -0.02 0.05 -0.00\n1 0.48 0.63 0.19 0.49 0.66 0.59\n2 -0.01 0.01 -0.01 0.86 0.05 0.23\n3 0.06 -0.37 -0.20 -0.32 1.27 -0.12\n4 0.09 0.33 -0.46 0.41 -0.28 0.04\n5 -0.39 0.35 0.49 0.00 0.02 -0.15\n6 0.05 -0.00 -0.06 0.05 0.69 0.80\n7 0.12 0.37 1.03 0.05 -0.02 -0.18\n0.40 0.70 0.80 0.85\n",
+     "out": "line 0.85: 6 of 7 good\n1 not sure 0.72\n2 5 0.99 right\n3 6 0.87 right\n4 not sure 0.55\n5 not sure 0.83\n6 14 0.99 right\n7 10 0.98 wrong",
+     "files": {
+      "notices.csv": "notice_id,text\n1,last date for exam fee payment is 20 march\n2,hostel fee for the new term is paid at the office\n4,college bus timings change from monday\n5,vehicle parking rules for students and staff\n6,the canteen stays closed on sunday\n7,exam hall tickets are given in the library\n9,scholarship forms are due on 15 april\n10,the computer lab is open till 8 pm\n11,semester results will be out on friday\n14,the hostel mess menu changes every week\n15,library books must be returned before the exam\n",
+      "queries.csv": "query_id,query,relevant\n1,college bus eppudu vastundi,4\n2,where to keep my bike,5\n3,is the canteen open on sunday,6\n4,scholarship last date,9\n5,results eppudu,11\n6,hostel food menu,14\n7,books to return at the library,15\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each query's best notice and score come first; then every candidate line is tried and line 0.70: 7 of 8 good. 1 1 0.99 right / 2 not sure 0.61 / 3 3 0.98 right ..."
+    },
+    {
+     "test": 1,
+     "why": "Each query's best notice and score come first; then every candidate line is tried and line 0.70: 5 of 6 good. 1 3 0.99 right / 2 10 0.98 right / 3 not sure 0.69 ..."
+    },
+    {
+     "test": 2,
+     "why": "Each query's best notice and score come first; then every candidate line is tried and line 0.80: 5 of 7 good. 1 3 0.99 right / 2 4 0.98 wrong / 3 not sure 0.76 ..."
+    }
+   ],
+   "hints": {
+    "idea": "A bot that answers by meaning, with a line chosen on questions whose answers a person checked.",
+    "approach": "First keep (best notice, score, right?) per query; the line search and the printing reuse it.",
+    "outline": "read files and vectors; best per query; good(line); line = max(lines, key=(good, -line)); print the line; print each query."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the CSVs, the notice vectors, the query vectors and the candidate lines.",
+     "For every query find the best notice by cosine and whether it is relevant.",
+     "good(line): count the good decisions.",
+     "Choose the line with the most good decisions, the smaller on a tie; print it.",
+     "Print each query: the notice and right or wrong, or not sure, with the score."
+    ],
+    "why": "This joins 6.2 and 6.3: the meaning search, the not sure line, and the answer key of queries.csv. The video's lesson in numbers: right Telugu answers scored 0.30 and 0.38 while a wrong one scored 0.40, so no line is perfect; the one chosen on your own questions makes the fewest bad decisions. Time O(queries x notices x numbers + lines x queries)."
+   },
+   "solution": {
+    "python": "import csv, math\n\nnotices = {r[\"notice_id\"]: r[\"text\"] for r in csv.DictReader(open(\"notices.csv\", encoding=\"utf-8\"))}\n\ndef unit(v):\n    n = math.sqrt(sum(x * x for x in v))\n    return [x / n for x in v]\n\nqueries = list(csv.DictReader(open(\"queries.csv\", encoding=\"utf-8\")))\nvec = {}\nfor _ in range(len(notices)):\n    nid, *nums = input().split()\n    vec[nid] = unit([float(x) for x in nums])\nqvec = {}\nfor _ in range(len(queries)):\n    qid, *nums = input().split()\n    qvec[qid] = unit([float(x) for x in nums])\nlines = [float(x) for x in input().split()]\n\nbest = {}\nfor row in queries:\n    s = {nid: sum(x * y for x, y in zip(vec[nid], qvec[row[\"query_id\"]])) for nid in notices}\n    nid = max(s, key=s.get)\n    best[row[\"query_id\"]] = (nid, s[nid], nid in row[\"relevant\"].split())\n\ndef good(line):\n    return sum(1 for nid, sc, ok in best.values() if (sc >= line) == ok)\n\nline = max(lines, key=lambda x: (good(x), -x))\nprint(f\"line {line:.2f}: {good(line)} of {len(queries)} good\")\nfor row in queries:\n    nid, sc, ok = best[row[\"query_id\"]]\n    if sc >= line:\n        print(row[\"query_id\"], nid, f\"{sc:.2f}\", \"right\" if ok else \"wrong\")\n    else:\n        print(row[\"query_id\"], \"not sure\", f\"{sc:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import csv, math\n\nnotices = {r[\"notice_id\"]: r[\"text\"] for r in csv.DictReader(open(\"notices.csv\", encoding=\"utf-8\"))}\n\ndef unit(v):\n    n = math.sqrt(sum(x * x for x in v))\n    return [x / n for x in v]\n\nqueries = list(csv.DictReader(open(\"queries.csv\", encoding=\"utf-8\")))\nvec = {}\nfor _ in range(len(notices)):\n    nid, *nums = input().split()\n    vec[nid] = unit([float(x) for x in nums])\nqvec = {}\nfor _ in range(len(queries)):\n    qid, *nums = input().split()\n    qvec[qid] = unit([float(x) for x in nums])\nlines = [float(x) for x in input().split()]\n# 1. the best notice and score for every query  2. the line with the most good decisions\n# 3. print the line, then each query: id, notice id and right or wrong, or not sure\nprint(f\"line {lines[0]:.2f}: 0 of {len(queries)} good\")\n"
+   },
+   "mistake": {
+    "text": "Using one model for the notices and another for the questions.",
+    "why": "Their numbers live in different worlds and the cosines mean nothing. Embed both with the same model (here: the same made-up numbers for both)."
+   }
+  }
+ ]
+}
