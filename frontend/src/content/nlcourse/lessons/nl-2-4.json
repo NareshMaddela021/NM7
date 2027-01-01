@@ -1,0 +1,897 @@
+{
+ "lesson": "nl-2-4",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A saree shop: two maroon sarees side by side are close, the green one is far. Your eyes see it at once; similarity puts the same idea into one number."
+  },
+  "example": "{phone, good} and {phone, bad} share 1 of 3 words: Jaccard 0.33. refnd is 1 letter away from refund. The counts [2, 1, 0] and [4, 2, 0] have cosine 1.00 though one text is twice as long.",
+  "name": "Text similarity",
+  "definition": "One number that says how close two texts or words are: Jaccard for shared words, edit distance for spellings, cosine for count or TF-IDF rows.",
+  "usedIn": "Search boxes and FAQ bots, spelling help in Tenglish, catching copied exam answers, finding repeat complaints and merging the same customer entered twice."
+ },
+ "questions": [
+  {
+   "id": "nl-2-4-q1",
+   "display": "2.4.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Jaccard of two texts",
+   "prompt": "The input is two texts, one per line (lowercase words separated by spaces).\nTake the set of different words of each text. Jaccard similarity = the number of words in both sets / the number of different words in either set. Print it with exactly 2 decimals: 0.00 means nothing in common, 1.00 the same words.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "phone good\nphone bad\n",
+     "out": "0.33"
+    },
+    {
+     "in": "bus late today\nbus late again today\n",
+     "out": "0.75"
+    },
+    {
+     "in": "refund inka raledu\norder inka raledu\n",
+     "out": "0.50"
+    },
+    {
+     "in": "exam fee last date\nhostel fee date\n",
+     "out": "0.40"
+    },
+    {
+     "in": "food cold ga vachindi\nfood chala bagundi\n",
+     "out": "0.17"
+    },
+    {
+     "in": "mixer pani cheyatledu\nfan pani cheyatledu ani\n",
+     "out": "0.40"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "In both: 1 (phone); in either: 3. 1 / 3 = 0.33."
+    },
+    {
+     "test": 1,
+     "why": "In both: 3 (bus, late, today); in either: 4. 3 / 4 = 0.75."
+    },
+    {
+     "test": 2,
+     "why": "In both: 2 (inka, raledu); in either: 4. 2 / 4 = 0.50."
+    }
+   ],
+   "hints": {
+    "idea": "Jaccard compares two bags of words as sets: shared words over all words.",
+    "approach": "Python sets: a & b is the words in both, a | b the words in either.",
+    "outline": "a = set(input().split()); b = set(...); print(len(a & b) / len(a | b)) with 2 decimals."
+   },
+   "tutorial": {
+    "steps": [
+     "Read both texts as sets of words.",
+     "Shared = len(a & b); together = len(a | b).",
+     "Divide and print with 2 decimals."
+    ],
+    "why": "The video's way 1: {phone, good} and {phone, bad} share 1 word of 3, so 0.33. Sets ignore repeats and order, so Jaccard is best for tags and short lists. Time O(words)."
+   },
+   "solution": {
+    "python": "a = set(input().split())\nb = set(input().split())\n\nj = len(a & b) / len(a | b)        # shared words / all different words\nprint(f\"{j:.2f}\")\n"
+   },
+   "starter": {
+    "python": "a = set(input().split())\nb = set(input().split())\n\n# Jaccard = words in both / words in either\nj = 0\nprint(f\"{j:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Dividing by len(a) + len(b), which counts the shared words twice.",
+    "why": "The bottom is the different words of both together, the union: phone good and phone bad have 3, not 4."
+   }
+  },
+  {
+   "id": "nl-2-4-q2",
+   "display": "2.4.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Cosine of two count rows",
+   "prompt": "The input is two rows of numbers of the same length, one row per line, numbers separated by spaces (like the word counts of two texts). No row is all zeros.\nCosine similarity = (sum of the products place by place) / (size of the first x size of the second), where a size is the square root of the sum of squares. Print it with exactly 2 decimals.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "2 1 0\n1 1 1\n",
+     "out": "0.77"
+    },
+    {
+     "in": "2 1 0\n4 2 0\n",
+     "out": "1.00"
+    },
+    {
+     "in": "3 0 1 2\n1 2 0 2\n",
+     "out": "0.62"
+    },
+    {
+     "in": "1 0 0\n0 0 3\n",
+     "out": "0.00"
+    },
+    {
+     "in": "1 2 3\n2 0 1\n",
+     "out": "0.60"
+    },
+    {
+     "in": "0.5 1.5 2\n1 1 0\n",
+     "out": "0.55"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Multiply place by place and add: 3. Sizes sqrt(5) = 2.24 and sqrt(3) = 1.73. 3 / (2.24 x 1.73) = 0.77."
+    },
+    {
+     "test": 1,
+     "why": "Multiply place by place and add: 10. Sizes sqrt(5) = 2.24 and sqrt(20) = 4.47. 10 / (2.24 x 4.47) = 1.00."
+    },
+    {
+     "test": 2,
+     "why": "Multiply place by place and add: 7. Sizes sqrt(14) = 3.74 and sqrt(9) = 3.00. 7 / (3.74 x 3.00) = 0.62."
+    }
+   ],
+   "hints": {
+    "idea": "Cosine looks at the mix of the numbers, not their size: [2, 1, 0] and [4, 2, 0] point the same way and score 1.",
+    "approach": "zip the two rows for the products; math.sqrt of the sum of squares for each size.",
+    "outline": "dot = sum(x * y); size_a, size_b = sqrt of sums of squares; print dot / (size_a * size_b)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the two rows as float lists.",
+     "dot = sum of x * y over zip(a, b).",
+     "Each size = math.sqrt(sum of squares).",
+     "Print dot / (size_a x size_b) with 2 decimals."
+    ],
+    "why": "The video's example 2: [2, 1, 0] and [1, 1, 1] give 3 / (2.24 x 1.73) = 0.77. Dividing by the sizes makes a long text and a short text fair. Time O(length)."
+   },
+   "solution": {
+    "python": "import math\n\na = [float(x) for x in input().split()]\nb = [float(x) for x in input().split()]\n\ndot = sum(x * y for x, y in zip(a, b))\nsize_a = math.sqrt(sum(x * x for x in a))\nsize_b = math.sqrt(sum(y * y for y in b))\nprint(f\"{dot / (size_a * size_b):.2f}\")\n"
+   },
+   "starter": {
+    "python": "import math\n\na = [float(x) for x in input().split()]\nb = [float(x) for x in input().split()]\n\n# multiply place by place and add, then divide by the two sizes\nprint(f\"{0:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Stopping at the sum of products (3), which grows with the length of the texts.",
+    "why": "The dot product alone favours long texts; dividing by both sizes gives a number from 0 to 1 that only depends on the mix of words."
+   }
+  },
+  {
+   "id": "nl-2-4-q3",
+   "display": "2.4.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Edit distance",
+   "prompt": "The input is two words, one per line.\nPrint their edit distance: the smallest number of one-letter changes (insert a letter, delete a letter, or change a letter into another) that turn the first word into the second. Fill a table row by row: box (i, j) is the distance between the first i letters of word 1 and the first j letters of word 2.",
+   "tests": [
+    {
+     "in": "refnd\nrefund\n",
+     "out": "1"
+    },
+    {
+     "in": "kitten\nsitting\n",
+     "out": "3"
+    },
+    {
+     "in": "bagundi\nbagundhi\n",
+     "out": "1"
+    },
+    {
+     "in": "libary\nlibrary\n",
+     "out": "1"
+    },
+    {
+     "in": "cheyatledu\ncheyadamledu\n",
+     "out": "3"
+    },
+    {
+     "in": "chala\nbaledu\n",
+     "out": "5"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The smallest number of one-letter inserts, deletes and changes that turn refnd into refund is 1; the last box of the table holds it."
+    },
+    {
+     "test": 1,
+     "why": "The smallest number of one-letter inserts, deletes and changes that turn kitten into sitting is 3; the last box of the table holds it."
+    },
+    {
+     "test": 2,
+     "why": "The smallest number of one-letter inserts, deletes and changes that turn bagundi into bagundhi is 1; the last box of the table holds it."
+    }
+   ],
+   "hints": {
+    "idea": "Build the answer from smaller answers: the distance of the first i and j letters comes from three neighbours in the table.",
+    "approach": "Row 0 is 0, 1, 2, ... (inserts). Each next row starts with i (deletes). A box is the smallest of: the box above + 1, the box to the left + 1, the box up-left + (0 if the letters match, else 1).",
+    "outline": "prev = list(range(len(b) + 1)); for each letter of a: cur = [i]; for each letter of b: append the min of the three; prev = cur; print prev[-1]."
+   },
+   "tutorial": {
+    "steps": [
+     "Start with the row 0, 1, ..., len(b).",
+     "For each letter i of a, start a new row with i.",
+     "For each letter j of b, take the smallest of delete (above + 1), insert (left + 1) and change (up-left + 0 or 1).",
+     "Keep only the last row; its last box is the answer."
+    ],
+    "why": "The video's table: refnd to refund is 1 (insert u), kitten to sitting is 3. Only two rows are kept at a time, so memory is small. Time O(len(a) x len(b))."
+   },
+   "solution": {
+    "python": "def edit_distance(a, b):\n    prev = list(range(len(b) + 1))             # row 0: make b[:j] from nothing\n    for i in range(1, len(a) + 1):\n        cur = [i]                                # column 0: delete i letters\n        for j in range(1, len(b) + 1):\n            change = prev[j - 1] + (a[i - 1] != b[j - 1])\n            cur.append(min(prev[j] + 1, cur[j - 1] + 1, change))\n        prev = cur\n    return prev[-1]\n\nprint(edit_distance(input().strip(), input().strip()))\n"
+   },
+   "starter": {
+    "python": "def edit_distance(a, b):\n    # a table: row i, column j = the changes to turn a[:i] into b[:j]\n    return 0\n\nprint(edit_distance(input().strip(), input().strip()))\n"
+   },
+   "mistake": {
+    "text": "Counting the positions where the letters differ.",
+    "why": "That breaks after one missing letter: refnd and refund differ at almost every position after ref, yet one insert fixes it."
+   }
+  },
+  {
+   "id": "nl-2-4-q4",
+   "display": "2.4.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Fix a spelling with difflib",
+   "prompt": "The first line is a list of correct words (separated by spaces). The second line is one typed word.\nUse Python's difflib.get_close_matches(typed, words, n=1) with its default cutoff. Print the word it returns, or no match when it returns an empty list.",
+   "tests": [
+    {
+     "in": "refund return order payment delivery\nrefnd\n",
+     "out": "refund"
+    },
+    {
+     "in": "refund return order payment delivery\ndelivary\n",
+     "out": "delivery"
+    },
+    {
+     "in": "refund return order payment delivery\ncash\n",
+     "out": "no match"
+    },
+    {
+     "in": "library hostel canteen exam\nlibary\n",
+     "out": "library"
+    },
+    {
+     "in": "bagundi baledu chala super\nbagundhi\n",
+     "out": "bagundi"
+    },
+    {
+     "in": "library hostel canteen exam\nhostal\n",
+     "out": "hostel"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "difflib.get_close_matches(\"refnd\", words, n=1) gives ['refund']: the closest spelling in the list."
+    },
+    {
+     "test": 1,
+     "why": "difflib.get_close_matches(\"delivary\", words, n=1) gives ['delivery']: the closest spelling in the list."
+    },
+    {
+     "test": 2,
+     "why": "difflib.get_close_matches(\"cash\", words, n=1) gives [] because no word is close enough (the default cutoff is 0.6), so no match."
+    }
+   ],
+   "hints": {
+    "idea": "Python already has a spelling helper in the standard library: difflib.",
+    "approach": "get_close_matches returns a list of the best matches (n=1 keeps one); an empty list means nothing was close enough.",
+    "outline": "best = difflib.get_close_matches(typed, words, n=1); print best[0] or no match."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the word list and the typed word.",
+     "Call difflib.get_close_matches(typed, words, n=1).",
+     "Print the first result, or no match for an empty list."
+    ],
+    "why": "The video's example 1: refnd gives ['refund'] in two lines. The default cutoff 0.6 stops wild guesses: cash gets no match instead of a wrong word. A search box can show \"did you mean refund?\"."
+   },
+   "solution": {
+    "python": "import difflib\n\nwords = input().split()\ntyped = input().strip()\n\nbest = difflib.get_close_matches(typed, words, n=1)\nprint(best[0] if best else \"no match\")\n"
+   },
+   "starter": {
+    "python": "import difflib\n\nwords = input().split()\ntyped = input().strip()\n\n# the closest word of the list, or no match\nprint(\"no match\")\n"
+   },
+   "mistake": {
+    "text": "Printing best without checking, which fails with an IndexError when the list is empty.",
+    "why": "get_close_matches returns [] when nothing passes the cutoff; check the list before taking best[0]."
+   }
+  },
+  {
+   "id": "nl-2-4-q5",
+   "display": "2.4.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Closest word by edit distance",
+   "prompt": "The first line is a list of correct words (separated by spaces). The next line is m, then m typed words, one per line.\nFor each typed word find the list word with the smallest edit distance (if two tie, the one earlier in the list). If that distance is 2 or less print <typed> <word> <distance>; otherwise print <typed> no match.",
+   "tests": [
+    {
+     "in": "refund order payment delivery parcel\n4\nrefnd\noder\nparsel\ncash\n",
+     "out": "refnd refund 1\noder order 1\nparsel parcel 1\ncash no match"
+    },
+    {
+     "in": "library hostel canteen exam fee\n4\nlibary\nhostal\nexm\nbus\n",
+     "out": "libary library 1\nhostal hostel 1\nexm exam 1\nbus no match"
+    },
+    {
+     "in": "bagundi baledu chala super\n4\nbagundhi\nchaala\nsupr\nwaste\n",
+     "out": "bagundhi bagundi 1\nchaala chala 1\nsupr super 1\nwaste no match"
+    },
+    {
+     "in": "refund order payment delivery parcel\n3\npaymnt\ndelivry\nrefund\n",
+     "out": "paymnt payment 1\ndelivry delivery 1\nrefund refund 0"
+    },
+    {
+     "in": "mixer cooker charger screen\n5\nmixr\nscrean\nphone\nchargr\ncookar\n",
+     "out": "mixr mixer 1\nscrean screen 1\nphone no match\nchargr charger 1\ncookar cooker 1"
+    },
+    {
+     "in": "monday friday sunday\n3\nmondy\nsundai\nholiday\n",
+     "out": "mondy monday 1\nsundai sunday 1\nholiday no match"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each typed word against every list word: refnd refund 1; oder order 1; parsel parcel 1; cash no match. A distance above 2 is treated as a different word, not a spelling slip."
+    },
+    {
+     "test": 1,
+     "why": "Each typed word against every list word: libary library 1; hostal hostel 1; exm exam 1; bus no match. A distance above 2 is treated as a different word, not a spelling slip."
+    },
+    {
+     "test": 2,
+     "why": "Each typed word against every list word: bagundhi bagundi 1; chaala chala 1; supr super 1; waste no match. A distance above 2 is treated as a different word, not a spelling slip."
+    }
+   ],
+   "hints": {
+    "idea": "Spelling fixes pick the closest known word, but only when it is close: a limit stops cash from becoming fee.",
+    "approach": "min(words, key=...) gives the word with the smallest distance, and the first one on a tie.",
+    "outline": "edit_distance(a, b) as in 2.4.3; for each typed word: best = min(words, key=lambda w: edit_distance(typed, w)); print it with the distance, or no match when d > 2."
+   },
+   "tutorial": {
+    "steps": [
+     "Write edit_distance as in 2.4.3.",
+     "Read the list and m.",
+     "For each typed word find best = min(words, key=...).",
+     "d = the distance to best; print the match if d <= 2, else no match."
+    ],
+    "why": "This is the spelling helper behind \"did you mean\": refnd is 1 change from refund. The limit matters, because every word has some closest word. Time O(m x list x letters squared)."
+   },
+   "solution": {
+    "python": "def edit_distance(a, b):\n    prev = list(range(len(b) + 1))             # row 0: make b[:j] from nothing\n    for i in range(1, len(a) + 1):\n        cur = [i]                                # column 0: delete i letters\n        for j in range(1, len(b) + 1):\n            change = prev[j - 1] + (a[i - 1] != b[j - 1])\n            cur.append(min(prev[j] + 1, cur[j - 1] + 1, change))\n        prev = cur\n    return prev[-1]\n\nwords = input().split()\nm = int(input())\nfor _ in range(m):\n    typed = input().strip()\n    best = min(words, key=lambda w: edit_distance(typed, w))    # the first one wins a tie\n    d = edit_distance(typed, best)\n    if d <= 2:\n        print(typed, best, d)\n    else:\n        print(typed, \"no match\")\n"
+   },
+   "starter": {
+    "python": "def edit_distance(a, b):\n    prev = list(range(len(b) + 1))             # row 0: make b[:j] from nothing\n    for i in range(1, len(a) + 1):\n        cur = [i]                                # column 0: delete i letters\n        for j in range(1, len(b) + 1):\n            change = prev[j - 1] + (a[i - 1] != b[j - 1])\n            cur.append(min(prev[j] + 1, cur[j - 1] + 1, change))\n        prev = cur\n    return prev[-1]\n\nwords = input().split()\nm = int(input())\nfor _ in range(m):\n    typed = input().strip()\n    # the list word with the smallest edit distance; a match only if it is 2 or less\n    print(typed, \"no match\")\n"
+   },
+   "mistake": {
+    "text": "Always printing the closest word, even when it is 4 or 5 changes away.",
+    "why": "A typed word that is far from every list word is probably a different word (bus is not exam); forcing a match hides that."
+   }
+  },
+  {
+   "id": "nl-2-4-q6",
+   "display": "2.4.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Cosine of two texts",
+   "prompt": "The input is two texts, one per line (lowercase words separated by spaces).\nBuild the bag of words by hand: the vocabulary is the different words of both texts, sorted. Print the vocabulary (words separated by spaces), then the count row of the first text, then the count row of the second (numbers separated by spaces), then cosine <the cosine of the two rows with exactly 2 decimals>.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "food food good\nfood good late\n",
+     "out": "food good late\n2 1 0\n1 1 1\ncosine 0.77"
+    },
+    {
+     "in": "phone is good\nphone is not good\n",
+     "out": "good is not phone\n1 1 0 1\n1 1 1 1\ncosine 0.87"
+    },
+    {
+     "in": "refund refund kavali\nrefund kavali\n",
+     "out": "kavali refund\n1 2\n1 1\ncosine 0.95"
+    },
+    {
+     "in": "bus late today\nexam fee date\n",
+     "out": "bus date exam fee late today\n1 0 0 0 1 1\n0 1 1 1 0 0\ncosine 0.00"
+    },
+    {
+     "in": "order inka raledu\norder order inka raledu raledu inka\n",
+     "out": "inka order raledu\n1 1 1\n2 2 2\ncosine 1.00"
+    },
+    {
+     "in": "money cut ayindi refund kavali\nrefund inka raledu money cut\n",
+     "out": "ayindi cut inka kavali money raledu refund\n1 1 0 1 1 0 1\n0 1 1 0 1 1 1\ncosine 0.60"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Columns food good late; rows 2 1 0 and 1 1 1; cosine 0.77. Cosine works on the count rows of 2.1, so repeats count but the length of the text does not."
+    },
+    {
+     "test": 1,
+     "why": "Columns good is not phone; rows 1 1 0 1 and 1 1 1 1; cosine 0.87. Cosine works on the count rows of 2.1, so repeats count but the length of the text does not."
+    },
+    {
+     "test": 2,
+     "why": "Columns kavali refund; rows 1 2 and 1 1; cosine 0.95. Cosine works on the count rows of 2.1, so repeats count but the length of the text does not."
+    }
+   ],
+   "hints": {
+    "idea": "Texts become count rows (2.1); cosine compares the rows.",
+    "approach": "Counter for each text; the union of the keys, sorted, is the vocabulary; a Counter gives 0 for a missing word.",
+    "outline": "a, b = Counters; vocab = sorted(set(a) | set(b)); rows; dot; sizes; print the four lines."
+   },
+   "tutorial": {
+    "steps": [
+     "Count both texts with Counter.",
+     "vocab = sorted union of the words.",
+     "row_a, row_b = the counts in vocab order.",
+     "Cosine = dot / (size_a x size_b); print the vocabulary, the rows and the cosine."
+    ],
+    "why": "This is the video's way 3 on real text: food food good and food good late are [2, 1, 0] and [1, 1, 1] on food, good, late, so 0.77. print(*row) prints a list's items with spaces. Time O(words)."
+   },
+   "solution": {
+    "python": "import math\nfrom collections import Counter\n\na = Counter(input().split())\nb = Counter(input().split())\n\nvocab = sorted(set(a) | set(b))\nrow_a = [a[w] for w in vocab]\nrow_b = [b[w] for w in vocab]\ndot = sum(x * y for x, y in zip(row_a, row_b))\ncos = dot / (math.sqrt(sum(x * x for x in row_a)) * math.sqrt(sum(y * y for y in row_b)))\nprint(\" \".join(vocab))\nprint(*row_a)\nprint(*row_b)\nprint(f\"cosine {cos:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import math\nfrom collections import Counter\n\na = Counter(input().split())\nb = Counter(input().split())\n\nvocab = sorted(set(a) | set(b))\n# the two count rows, then their cosine\nprint(\" \".join(vocab))\n"
+   },
+   "mistake": {
+    "text": "Using sets instead of counts, which is Jaccard again.",
+    "why": "Cosine on counts gives weight to repeated words (food food); a set would drop the repeat."
+   }
+  },
+  {
+   "id": "nl-2-4-q7",
+   "display": "2.4.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "The closest pair",
+   "prompt": "The first line is n, then n texts, one per line (lowercase words separated by spaces). Texts are numbered from 1.\nCompare every pair of texts i < j with Jaccard similarity (shared different words / all different words of the two). Print the pair with the highest score as i j score, the score with exactly 2 decimals, like 1 4 0.75. The tests have one clear best pair.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "4\norder inka raledu\nrefund inka raledu\nfood chala bagundi\nnaa order inka raledu\n",
+     "out": "1 4 0.75"
+    },
+    {
+     "in": "4\nbus late today\nexam fee date\nbus late again today\nexam hall ticket\n",
+     "out": "1 3 0.75"
+    },
+    {
+     "in": "4\nphone good\nphone bad\nphone battery good\nscreen bright\n",
+     "out": "1 3 0.67"
+    },
+    {
+     "in": "4\nmoney cut ayindi\nrefund kavali\nmoney cut ayindi refund kavali\npayment failed kani money cut\n",
+     "out": "1 3 0.60"
+    },
+    {
+     "in": "5\nmixer pani cheyatledu\nfan pani cheyatledu\nmixer chala bagundi\nfan sound chala ekkuva\nmixer sound ekkuva\n",
+     "out": "1 2 0.50"
+    },
+    {
+     "in": "4\nhostel fee date\nexam fee last date\nexam fee date\nlibrary opens today\n",
+     "out": "2 3 0.75"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Of all 6 pairs, texts 1 (\"order inka raledu\") and 4 (\"naa order inka raledu\") share the largest part of their words: Jaccard 0.75."
+    },
+    {
+     "test": 1,
+     "why": "Of all 6 pairs, texts 1 (\"bus late today\") and 3 (\"bus late again today\") share the largest part of their words: Jaccard 0.75."
+    },
+    {
+     "test": 2,
+     "why": "Of all 6 pairs, texts 1 (\"phone good\") and 3 (\"phone battery good\") share the largest part of their words: Jaccard 0.67."
+    }
+   ],
+   "hints": {
+    "idea": "Finding repeats means comparing every pair: n texts have n x (n - 1) / 2 pairs.",
+    "approach": "Two loops, j starting after i, so each pair is checked once; keep the best as a tuple.",
+    "outline": "texts = list of word sets; best = (-1, 0, 0); for i: for j > i: score; keep the highest; print i + 1, j + 1 and the score."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the texts as sets of words.",
+     "Loop i from 0 and j from i + 1, so each pair is seen once.",
+     "Jaccard of the pair; keep it if it beats the best so far.",
+     "Print the two numbers (from 1) and the score."
+    ],
+    "why": "A complaint desk uses this to spot the same complaint sent twice. Checking every pair is fine for a few hundred messages; for more, search methods (Chapter 6) avoid comparing everything. Time O(n squared x words)."
+   },
+   "solution": {
+    "python": "n = int(input())\ntexts = [set(input().split()) for _ in range(n)]\n\nbest = (-1, 0, 0)\nfor i in range(n):\n    for j in range(i + 1, n):\n        score = len(texts[i] & texts[j]) / len(texts[i] | texts[j])\n        if score > best[0]:\n            best = (score, i + 1, j + 1)\nprint(best[1], best[2], f\"{best[0]:.2f}\")\n"
+   },
+   "starter": {
+    "python": "n = int(input())\ntexts = [set(input().split()) for _ in range(n)]\n\n# try every pair i < j and keep the highest Jaccard\nprint(1, 2, f\"{0:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Letting j start at 0, so a text is compared with itself and scores 1.00.",
+    "why": "Every text is identical to itself; start j at i + 1 so only different texts are compared."
+   }
+  },
+  {
+   "id": "nl-2-4-q8",
+   "display": "2.4.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Length does not matter",
+   "prompt": "The first line is a query (lowercase words separated by spaces). The next line is n, then n texts, one per line. Texts are numbered from 1.\nUse word counts (a word counted as many times as it appears). For each text print <k> dot <sum of query count x text count over the query's words> cosine <dot / (size of the query counts x size of the text counts), 2 decimals>. Then print most by dot: <k> and most by cosine: <k>, the text with the highest score of each kind. The tests have no ties.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "food good\n3\nfood good\nfood food food good late late late late\ngood late\n",
+     "out": "1 dot 2 cosine 1.00\n2 dot 4 cosine 0.55\n3 dot 1 cosine 0.50\nmost by dot: 2\nmost by cosine: 1"
+    },
+    {
+     "in": "refund kavali\n3\nrefund refund refund inka raledu inka raledu naa\nrefund kavali please\nmoney kavali\n",
+     "out": "1 dot 3 cosine 0.50\n2 dot 2 cosine 0.82\n3 dot 1 cosine 0.50\nmost by dot: 1\nmost by cosine: 2"
+    },
+    {
+     "in": "bus late\n3\nbus late\nbus bus bus bus exam exam hall\nlate again\n",
+     "out": "1 dot 2 cosine 1.00\n2 dot 4 cosine 0.62\n3 dot 1 cosine 0.50\nmost by dot: 2\nmost by cosine: 1"
+    },
+    {
+     "in": "exam fee date\n3\nexam exam exam exam exam hall ticket\nexam fee last date\nfee paid\n",
+     "out": "1 dot 5 cosine 0.56\n2 dot 3 cosine 0.87\n3 dot 1 cosine 0.41\nmost by dot: 1\nmost by cosine: 2"
+    },
+    {
+     "in": "phone battery\n3\nphone phone phone phone screen camera\nphone battery weak\nbattery\n",
+     "out": "1 dot 4 cosine 0.67\n2 dot 2 cosine 0.82\n3 dot 1 cosine 0.71\nmost by dot: 1\nmost by cosine: 2"
+    },
+    {
+     "in": "mixer broken\n3\nmixer broken again\nmixer mixer mixer mixer new model mixer sale\ncooker broken\n",
+     "out": "1 dot 2 cosine 0.82\n2 dot 5 cosine 0.67\n3 dot 1 cosine 0.50\nmost by dot: 2\nmost by cosine: 1"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Scores per text: 1 dot 2 cosine 1.00; 2 dot 4 cosine 0.55; 3 dot 1 cosine 0.50. most by dot: 2 but most by cosine: 1: the long text wins the plain dot product only by repeating words."
+    },
+    {
+     "test": 1,
+     "why": "Scores per text: 1 dot 3 cosine 0.50; 2 dot 2 cosine 0.82; 3 dot 1 cosine 0.50. most by dot: 1 but most by cosine: 2: the long text wins the plain dot product only by repeating words."
+    },
+    {
+     "test": 2,
+     "why": "Scores per text: 1 dot 2 cosine 1.00; 2 dot 4 cosine 0.62; 3 dot 1 cosine 0.50. most by dot: 2 but most by cosine: 1: the long text wins the plain dot product only by repeating words."
+    }
+   ],
+   "hints": {
+    "idea": "The plain dot product grows when a text repeats words; cosine divides by the sizes, so only the mix of words counts.",
+    "approach": "Counters for the query and each text; a size is the square root of the sum of squared counts.",
+    "outline": "query = Counter; for each text: dot, size, cos; print the line; track the best of each; print both winners."
+   },
+   "tutorial": {
+    "steps": [
+     "Count the query words.",
+     "For each text count its words and compute the dot product over the query's words.",
+     "Divide by the two sizes for the cosine.",
+     "Print the line and keep the best dot and the best cosine.",
+     "Print both winners."
+    ],
+    "why": "The video's example 3: [2, 1, 0] and [4, 2, 0] score cosine 1.00 though one is twice as long. That is what lets a short question match a long notice fairly. Time O(words)."
+   },
+   "solution": {
+    "python": "import math\nfrom collections import Counter\n\nquery = Counter(input().split())\nn = int(input())\nbest_dot = best_cos = None\nfor k in range(1, n + 1):\n    text = Counter(input().split())\n    dot = sum(query[w] * text[w] for w in query)\n    size = math.sqrt(sum(c * c for c in query.values())) * math.sqrt(sum(c * c for c in text.values()))\n    cos = dot / size\n    print(k, \"dot\", dot, \"cosine\", f\"{cos:.2f}\")\n    if best_dot is None or dot > best_dot[0]:\n        best_dot = (dot, k)\n    if best_cos is None or cos > best_cos[0]:\n        best_cos = (cos, k)\nprint(\"most by dot:\", best_dot[1])\nprint(\"most by cosine:\", best_cos[1])\n"
+   },
+   "starter": {
+    "python": "import math\nfrom collections import Counter\n\nquery = Counter(input().split())\nn = int(input())\nfor k in range(1, n + 1):\n    text = Counter(input().split())\n    # the dot product of the count rows, and the cosine\n    print(k, \"dot\", 0, \"cosine\", f\"{0:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Ranking texts by the dot product alone.",
+    "why": "A long text that repeats one query word many times wins, even when a short text has exactly the words asked for."
+   }
+  },
+  {
+   "id": "nl-2-4-q9",
+   "display": "2.4.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Spell-fix the search questions",
+   "prompt": "notices.csv has the columns notice_id and text (the notices of a made-up college). The first input line is q, then q search questions, one per line.\nThe vocabulary is every different word of the notices (text.lower().split()), sorted. For each question, lowercase it and go word by word: a word in the vocabulary stays; otherwise find the vocabulary word with the smallest edit distance (on a tie the alphabetically first one) and use it if the distance is at most the limit (1 for a word of 4 letters or fewer, 2 for a longer word), else keep the word as typed. Print each fixed question. Last print fixed <number of words that were replaced>.",
+   "files": {
+    "notices.csv": "notice_id,text\n1,last date for exam fee payment is 20 march\n2,hostel fee for the new term is paid at the office\n3,the library opens at 8 am on working days\n4,college bus timings change from monday\n5,vehicle parking rules for students and staff\n6,the canteen stays closed on sunday\n7,exam hall tickets are given in the library\n8,sports day fee is paid to the class teacher\n"
+   },
+   "tests": [
+    {
+     "in": "4\nlibary timings\nexm fee date\nhostal fee\ncash counter\n",
+     "out": "library timings\nexam fee date\nhostel fee\ncash counter\nfixed 3",
+     "files": {
+      "notices.csv": "notice_id,text\n1,last date for exam fee payment is 20 march\n2,hostel fee for the new term is paid at the office\n3,the library opens at 8 am on working days\n4,college bus timings change from monday\n5,vehicle parking rules for students and staff\n6,the canteen stays closed on sunday\n7,exam hall tickets are given in the library\n8,sports day fee is paid to the class teacher\n"
+     }
+    },
+    {
+     "in": "3\nlibary books\nplacment talk\nlab recod\n",
+     "out": "library books\nplacement talk\nlab record\nfixed 3",
+     "files": {
+      "notices.csv": "notice_id,text\n1,the library opens at 8 am on working days\n2,exam hall tickets are given in the library\n3,lab record submission before the exam\n4,new books arrived in the library\n5,the placement talk is in the seminar hall\n"
+     }
+    },
+    {
+     "in": "3\nscolarship forms\nhostel roms\ncanteen closd on sunday\n",
+     "out": "scholarship forms\nhostel rooms\ncanteen closed on sunday\nfixed 3",
+     "files": {
+      "notices.csv": "notice_id,text\n1,hostel fee for the new term is paid at the office\n2,the canteen stays closed on sunday\n3,scholarship forms are given at the office\n4,hostel rooms are cleaned on saturday\n5,bus pass forms are given at the office\n"
+     }
+    },
+    {
+     "in": "3\ncolege fest\nsports dy fee\nbus timngs\n",
+     "out": "college fest\nsports day fee\nbus timings\nfixed 3",
+     "files": {
+      "notices.csv": "notice_id,text\n1,last date for exam fee payment is 20 march\n2,college bus timings change from monday\n3,sports day fee is paid to the class teacher\n4,the college fest starts on friday\n"
+     }
+    },
+    {
+     "in": "4\nparkng rules\nhall tickts\nseminar hal\nmy bike\n",
+     "out": "parking rules\nhall tickets\nseminar hall\nmy bike\nfixed 3",
+     "files": {
+      "notices.csv": "notice_id,text\n1,vehicle parking rules for students and staff\n2,exam hall tickets are given in the library\n3,scholarship forms are given at the office\n4,the placement talk is in the seminar hall\n"
+     }
+    },
+    {
+     "in": "3\nbus pas forms\nhostel fee ofice\nwhen does the libary open\n",
+     "out": "bus pass forms\nhostel fee office\nwhen does the library opens\nfixed 4",
+     "files": {
+      "notices.csv": "notice_id,text\n1,hostel fee for the new term is paid at the office\n2,the library opens at 8 am on working days\n3,college bus timings change from monday\n4,bus pass forms are given at the office\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "libary timings gives library timings; exm fee date gives exam fee date; hostal fee gives hostel fee; cash counter gives cash counter. fixed 3. Words far from every notice word are kept as typed."
+    },
+    {
+     "test": 1,
+     "why": "libary books gives library books; placment talk gives placement talk; lab recod gives lab record. fixed 3. Words far from every notice word are kept as typed."
+    },
+    {
+     "test": 2,
+     "why": "scolarship forms gives scholarship forms; hostel roms gives hostel rooms; canteen closd on sunday gives canteen closed on sunday. fixed 3. Words far from every notice word are kept as typed."
+    }
+   ],
+   "hints": {
+    "idea": "A search box fixes spellings against the words its documents really use, so libary finds the library notice.",
+    "approach": "The sorted vocabulary makes min() return the alphabetically first word on a tie. Reuse edit_distance from 2.4.3.",
+    "outline": "vocab = sorted set of notice words; for each question word not in vocab: best = min(vocab, key=distance); limit = 1 or 2 by length; replace if within the limit and count it; print the fixed question; print fixed."
+   },
+   "tutorial": {
+    "steps": [
+     "Read notices.csv with csv.DictReader and build the sorted vocabulary.",
+     "Read q and loop over the questions, lowercased and split.",
+     "A known word stays; an unknown word looks for the closest vocabulary word.",
+     "Replace it when the distance is within the limit (1 for short words, 2 for longer ones) and count the fix.",
+     "Print each fixed question and, at the end, fixed and the count."
+    ],
+    "why": "In 6.1 keyword search, libary and hostal score 0 because they match no notice word. Fixing them first against the notices' own words is one of the quick helps (edit distance from 2.4). The limit keeps cash, my and when as typed: with 2 changes allowed, cash would become class and when would become the."
+   },
+   "solution": {
+    "python": "def edit_distance(a, b):\n    prev = list(range(len(b) + 1))             # row 0: make b[:j] from nothing\n    for i in range(1, len(a) + 1):\n        cur = [i]                                # column 0: delete i letters\n        for j in range(1, len(b) + 1):\n            change = prev[j - 1] + (a[i - 1] != b[j - 1])\n            cur.append(min(prev[j] + 1, cur[j - 1] + 1, change))\n        prev = cur\n    return prev[-1]\n\nimport csv\n\nrows = list(csv.DictReader(open(\"notices.csv\", encoding=\"utf-8\")))\nvocab = sorted({w for r in rows for w in r[\"text\"].lower().split()})\n\nfixed = 0\nq = int(input())\nfor _ in range(q):\n    out = []\n    for word in input().lower().split():\n        if word not in vocab:\n            best = min(vocab, key=lambda v: edit_distance(word, v))      # sorted, so a tie goes to the first\n            limit = 1 if len(word) <= 4 else 2              # short words: one change only\n            if edit_distance(word, best) <= limit:\n                word = best\n                fixed += 1\n        out.append(word)\n    print(\" \".join(out))\nprint(\"fixed\", fixed)\n"
+   },
+   "starter": {
+    "python": "def edit_distance(a, b):\n    prev = list(range(len(b) + 1))             # row 0: make b[:j] from nothing\n    for i in range(1, len(a) + 1):\n        cur = [i]                                # column 0: delete i letters\n        for j in range(1, len(b) + 1):\n            change = prev[j - 1] + (a[i - 1] != b[j - 1])\n            cur.append(min(prev[j] + 1, cur[j - 1] + 1, change))\n        prev = cur\n    return prev[-1]\n\nimport csv\n\nrows = list(csv.DictReader(open(\"notices.csv\", encoding=\"utf-8\")))\n\nq = int(input())\nfor _ in range(q):\n    # replace each unknown word by the closest notice word when it is 2 changes or less\n    print(input().lower())\nprint(\"fixed\", 0)\n"
+   },
+   "mistake": {
+    "text": "Fixing words against a general English dictionary instead of the notices' words.",
+    "why": "The search can only find words the notices have; a fix to a word that is in no notice still finds nothing."
+   }
+  },
+  {
+   "id": "nl-2-4-q10",
+   "display": "2.4.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Repeat complaints",
+   "prompt": "messages.csv has the columns msg_id, lang, text, team and split. There is no input.\nWords are text.lower().split(). Compare every pair of messages (all rows, in file order, the first message of the pair earlier in the file) with Jaccard similarity of their word sets. For every pair with a score of 0.5 or more (test it with whole numbers, 2 x shared >= all different words, so no rounding can move a pair at exactly 0.5) print <msg_id 1> <msg_id 2> <score with 2 decimals> and then same team or different team (their team columns). Last print pairs <number of such pairs>.",
+   "tolerance": 0.01,
+   "files": {
+    "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,order inka raledu,delivery,train\n2,tenglish,refund inka raledu,refund,train\n3,tenglish,naa order ekkada undi,delivery,train\n4,tenglish,naa parcel ekkada,delivery,train\n5,tenglish,money cut ayindi refund kavali,refund,train\n6,tenglish,refund kavali,refund,train\n7,tenglish,mixer pani cheyatledu,quality,train\n8,tenglish,mobile pani cheyadam ledu,quality,test\n9,en,the phone screen cracked,quality,train\n10,tenglish,screen cracked screen,quality,test\n11,tenglish,parcel inka raledu,delivery,test\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "1 2 0.50 different team\n1 11 0.50 same team\n2 11 0.50 different team\n9 10 0.50 same team\npairs 4",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,order inka raledu,delivery,train\n2,tenglish,refund inka raledu,refund,train\n3,tenglish,naa order ekkada undi,delivery,train\n4,tenglish,naa parcel ekkada,delivery,train\n5,tenglish,money cut ayindi refund kavali,refund,train\n6,tenglish,refund kavali,refund,train\n7,tenglish,mixer pani cheyatledu,quality,train\n8,tenglish,mobile pani cheyadam ledu,quality,test\n9,en,the phone screen cracked,quality,train\n10,tenglish,screen cracked screen,quality,test\n11,tenglish,parcel inka raledu,delivery,test\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "2 13 0.50 same team\npairs 1",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,en,where is my refund,refund,test\n2,en,the phone screen cracked,quality,test\n3,te,డెలివరీ చాలా ఆలస్యం,delivery,train\n4,te,ఫోన్ బ్యాటరీ బాలేదు,quality,train\n5,en,delivery is late again,delivery,train\n6,en,bad quality cloth,quality,train\n7,en,refund refund please,refund,train\n8,tenglish,naa parcel ekkada,delivery,train\n9,en,courier not reached yet,delivery,test\n10,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,test\n11,tenglish,refund kavali,refund,train\n12,tenglish,taste asalu baledu,quality,train\n13,tenglish,screen cracked screen,quality,train\n14,te,మిక్సర్ పని చేయడం లేదు,quality,test\n15,te,డబ్బులు కట్ అయ్యాయి,refund,train\n16,te,డబ్బు వెనక్కి ఇవ్వండి,refund,train\n17,tenglish,delivery boy raledu,delivery,train\n18,te,డబ్బు ఇంకా రాలేదు,refund,test\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "14 20 0.50 same team\npairs 1",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,te,రీఫండ్ ఎప్పుడు వస్తుంది,refund,train\n2,en,shirt size is wrong,quality,train\n3,en,I was charged twice,refund,train\n4,te,బట్ట నాణ్యత బాలేదు,quality,test\n5,te,డెలివరీ చాలా ఆలస్యం,delivery,test\n6,en,the rider did not come today,delivery,train\n7,te,నా పార్సెల్ రాలేదు,delivery,train\n8,en,where is my refund,refund,train\n9,en,delivery is late again,delivery,train\n10,tenglish,delivery late ayindi,delivery,train\n11,tenglish,delivery boy raledu,delivery,train\n12,te,డబ్బు వెనక్కి ఇవ్వండి,refund,test\n13,te,మిక్సర్ పని చేయడం లేదు,quality,train\n14,tenglish,screen cracked screen,quality,train\n15,en,courier not reached yet,delivery,train\n16,tenglish,food cold ga vachindi,quality,train\n17,tenglish,mobile pani cheyadam ledu,quality,test\n18,te,డబ్బులు కట్ అయ్యాయి,refund,train\n19,tenglish,naa parcel ekkada,delivery,test\n20,en,the phone screen cracked,quality,train\n21,te,ఫోన్ బ్యాటరీ బాలేదు,quality,train\n22,tenglish,money cut ayindi refund kavali,refund,test\n23,tenglish,money inka tirigi raledu,refund,train\n24,tenglish,payment failed kani money cut,refund,train\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "5 12 0.50 same team\npairs 1",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,te,బట్ట నాణ్యత బాలేదు,quality,train\n2,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n3,tenglish,money cut ayindi refund kavali,refund,train\n4,en,courier not reached yet,delivery,train\n5,en,the phone screen cracked,quality,train\n6,te,పార్సెల్ ఎప్పుడు వస్తుంది,delivery,train\n7,en,the rider did not come today,delivery,train\n8,en,refund refund please,refund,train\n9,tenglish,amount debited twice,refund,train\n10,tenglish,order late order late,delivery,train\n11,tenglish,refund kavali,refund,train\n12,tenglish,screen cracked screen,quality,train\n13,en,the shoes are torn,quality,train\n14,tenglish,mixer pani cheyatledu,quality,train\n15,tenglish,refund inka raledu,refund,train\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "4 5 0.50 same team\npairs 1",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,mobile pani cheyadam ledu,quality,train\n2,te,పార్సెల్ ఎప్పుడు వస్తుంది,delivery,train\n3,tenglish,payment failed kani money cut,refund,train\n4,tenglish,screen cracked screen,quality,train\n5,en,the phone screen cracked,quality,train\n6,en,payment cut but no order,refund,train\n7,te,మిక్సర్ పని చేయడం లేదు,quality,train\n8,tenglish,order inka raledu,delivery,train\n9,te,డబ్బు ఇంకా రాలేదు,refund,train\n10,te,నా పార్సెల్ రాలేదు,delivery,train\n11,tenglish,taste asalu baledu,quality,train\n12,tenglish,delivery late ayindi,delivery,train\n13,tenglish,money cut ayindi refund kavali,refund,train\n14,tenglish,quality chala worst,quality,train\n15,tenglish,refund kavali,refund,train\n16,te,డెలివరీ చాలా ఆలస్యం,delivery,train\n17,en,please return my money,refund,train\n18,tenglish,naa order ekkada undi,delivery,train\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "9 10 0.50 same team\npairs 1",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,te,ఫోన్ బ్యాటరీ బాలేదు,quality,train\n2,te,రీఫండ్ ఎప్పుడు వస్తుంది,refund,train\n3,tenglish,food cold ga vachindi,quality,test\n4,tenglish,refund inka raledu,refund,test\n5,te,నా పార్సెల్ రాలేదు,delivery,train\n6,en,courier not reached yet,delivery,train\n7,en,refund refund please,refund,test\n8,en,the rider did not come today,delivery,train\n9,en,the phone screen cracked,quality,train\n10,tenglish,screen cracked screen,quality,train\n11,tenglish,quality chala worst,quality,train\n12,tenglish,amount debited twice,refund,train\n13,en,bad quality cloth,quality,test\n14,tenglish,delivery late ayindi,delivery,test\n15,te,డెలివరీ చాలా ఆలస్యం,delivery,train\n16,tenglish,payment failed kani money cut,refund,train\n17,en,please return my money,refund,train\n18,tenglish,delivery boy raledu,delivery,test\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Pairs with Jaccard 0.5 or more: 1 2 0.50 different team; 1 11 0.50 same team; 2 11 0.50 different team; 9 10 0.50 same team. pairs 4. Close words do not always mean the same team: a person checks before merging."
+    },
+    {
+     "test": 1,
+     "why": "Pairs with Jaccard 0.5 or more: 2 13 0.50 same team. pairs 1. Close words do not always mean the same team: a person checks before merging."
+    },
+    {
+     "test": 2,
+     "why": "Pairs with Jaccard 0.5 or more: 14 20 0.50 same team. pairs 1. Close words do not always mean the same team: a person checks before merging."
+    }
+   ],
+   "hints": {
+    "idea": "Repeat complaints share most of their words; Jaccard finds them without any model.",
+    "approach": "Make every word set once, then two loops over the rows with j after i.",
+    "outline": "rows = DictReader; sets = word sets; for i, for j > i: shared, all, score; if 2 * shared >= all print ids, score, same or different team; count; print pairs."
+   },
+   "tutorial": {
+    "steps": [
+     "Read messages.csv with csv.DictReader.",
+     "Make the set of words of every message once.",
+     "Loop over every pair i < j and compute Jaccard.",
+     "Print the pair when the score is 0.5 or more, with same team or different team.",
+     "Print pairs and the count."
+    ],
+    "why": "A support lead merges repeats so one person answers once. The team check is the honest part: refund inka raledu and order inka raledu share inka raledu but go to different teams, the video's warning that close numbers can hide different meanings. Time O(n squared x words)."
+   },
+   "solution": {
+    "python": "import csv\n\nrows = list(csv.DictReader(open(\"messages.csv\", encoding=\"utf-8\")))\nsets = [set(r[\"text\"].lower().split()) for r in rows]\n\ncount = 0\nfor i in range(len(rows)):\n    for j in range(i + 1, len(rows)):\n        shared, both = len(sets[i] & sets[j]), len(sets[i] | sets[j])\n        score = shared / both\n        if 2 * shared >= both:          # 0.5 or more, with whole numbers\n            same = \"same team\" if rows[i][\"team\"] == rows[j][\"team\"] else \"different team\"\n            print(rows[i][\"msg_id\"], rows[j][\"msg_id\"], f\"{score:.2f}\", same)\n            count += 1\nprint(\"pairs\", count)\n"
+   },
+   "starter": {
+    "python": "import csv\n\nrows = list(csv.DictReader(open(\"messages.csv\", encoding=\"utf-8\")))\n# every pair of messages with Jaccard 0.5 or more\nprint(\"pairs\", 0)\n"
+   },
+   "mistake": {
+    "text": "Comparing only the train rows, or only neighbouring rows.",
+    "why": "A repeat can be anywhere in the file; every pair has to be compared once."
+   }
+  },
+  {
+   "id": "nl-2-4-q11",
+   "display": "Assignment 2.4",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Which measure finds the notice?",
+   "prompt": "notices.csv has the columns notice_id and text; queries.csv has query_id, query and relevant (the ids of the right notices, separated by spaces). There is no input.\nWords are text.lower().split(). For each query, in file order, score every notice twice: Jaccard of the word sets, and cosine of the word counts. For each measure take the notice with the highest score (the first in the file on a tie). Print one line: <query_id> jaccard <notice_id> <right or wrong> cosine <notice_id> <right or wrong>, where right means the id is in relevant; if a measure's best score is 0, print none in place of the id and the word. Last print jaccard right <k> of <queries> and cosine right <k> of <queries>.",
+   "tolerance": 0.01,
+   "files": {
+    "notices.csv": "notice_id,text\n1,last date for exam fee payment is 20 march\n2,hostel fee for the new term is paid at the office\n3,the library opens at 8 am on working days\n4,college bus timings change from monday\n5,vehicle parking rules for students and staff\n6,the canteen stays closed on sunday\n7,exam hall tickets are given in the library\n8,sports day fee is paid to the class teacher\n",
+    "queries.csv": "query_id,query,relevant\n1,exam fee date,1\n2,money for hostel,2\n3,when does the library open,3\n4,college bus eppudu vastundi,4\n5,where to keep my bike,5\n6,is the canteen open on sunday,6\n7,hall ticket,7\n8,fee payment,1 2 8\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "1 jaccard 1 right cosine 1 right\n2 jaccard 2 right cosine 2 right\n3 jaccard 7 wrong cosine 7 wrong\n4 jaccard 4 right cosine 4 right\n5 jaccard 8 wrong cosine 8 wrong\n6 jaccard 6 right cosine 6 right\n7 jaccard 7 right cosine 7 right\n8 jaccard 1 right cosine 1 right\njaccard right 6 of 8\ncosine right 6 of 8",
+     "files": {
+      "notices.csv": "notice_id,text\n1,last date for exam fee payment is 20 march\n2,hostel fee for the new term is paid at the office\n3,the library opens at 8 am on working days\n4,college bus timings change from monday\n5,vehicle parking rules for students and staff\n6,the canteen stays closed on sunday\n7,exam hall tickets are given in the library\n8,sports day fee is paid to the class teacher\n",
+      "queries.csv": "query_id,query,relevant\n1,exam fee date,1\n2,money for hostel,2\n3,when does the library open,3\n4,college bus eppudu vastundi,4\n5,where to keep my bike,5\n6,is the canteen open on sunday,6\n7,hall ticket,7\n8,fee payment,1 2 8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 jaccard 2 right cosine 2 right\n2 jaccard 4 right cosine 4 right\n3 jaccard 5 right cosine 5 right\n4 jaccard 6 right cosine 6 right\n5 jaccard 2 right cosine 2 right\njaccard right 5 of 5\ncosine right 5 of 5",
+     "files": {
+      "notices.csv": "notice_id,text\n1,last date for exam fee payment is 20 march\n2,the library opens at 8 am on working days\n3,college bus timings change from monday\n4,lab record submission before the exam\n5,scholarship forms are given at the office\n6,the placement talk is in the seminar hall\n",
+      "queries.csv": "query_id,query,relevant\n1,when does the library open,2\n2,lab record,4\n3,scholarship form,5\n4,placement talk,6\n5,library books,2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 jaccard 5 right cosine 5 right\n2 jaccard 5 wrong cosine 5 wrong\n3 jaccard 2 right cosine 2 right\n4 jaccard 1 right cosine 1 right\n5 jaccard 5 right cosine 5 right\njaccard right 4 of 5\ncosine right 4 of 5",
+     "files": {
+      "notices.csv": "notice_id,text\n1,the library opens at 8 am on working days\n2,college bus timings change from monday\n3,vehicle parking rules for students and staff\n4,the canteen stays closed on sunday\n5,sports day fee is paid to the class teacher\n6,the placement talk is in the seminar hall\n",
+      "queries.csv": "query_id,query,relevant\n1,sports fee,5\n2,where to keep my bike,3\n3,college bus eppudu vastundi,2\n4,when does the library open,1\n5,fee payment,5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 jaccard 4 right cosine 4 right\n2 jaccard 7 right cosine 7 right\n3 jaccard 3 right cosine 3 right\n4 jaccard 6 right cosine 6 right\n5 jaccard none cosine none\n6 jaccard 1 right cosine 1 right\njaccard right 5 of 6\ncosine right 5 of 6",
+     "files": {
+      "notices.csv": "notice_id,text\n1,last date for exam fee payment is 20 march\n2,sports day fee is paid to the class teacher\n3,lab record submission before the exam\n4,new books arrived in the library\n5,hostel rooms are cleaned on saturday\n6,bus pass forms are given at the office\n7,the placement talk is in the seminar hall\n",
+      "queries.csv": "query_id,query,relevant\n1,library books,4\n2,placement talk,7\n3,lab record,3\n4,bus pass,6\n5,room cleaning,5\n6,fee payment,1 2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 jaccard 4 right cosine 4 right\n2 jaccard 6 right cosine 6 right\n3 jaccard 5 right cosine 5 right\n4 jaccard 1 right cosine 1 right\n5 jaccard 6 wrong cosine 2 right\n6 jaccard 2 right cosine 2 right\njaccard right 5 of 6\ncosine right 6 of 6",
+     "files": {
+      "notices.csv": "notice_id,text\n1,college bus timings change from monday\n2,exam hall tickets are given in the library\n3,scholarship forms are given at the office\n4,the college fest starts on friday\n5,bus pass forms are given at the office\n6,the placement talk is in the seminar hall\n",
+      "queries.csv": "query_id,query,relevant\n1,fest day,4\n2,placement talk,6\n3,bus pass,5\n4,college bus eppudu vastundi,1\n5,hall ticket,2\n6,the exam hall,2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 jaccard 2 right cosine 2 right\n2 jaccard 6 right cosine 6 right\n3 jaccard 1 right cosine 1 right\n4 jaccard 2 right cosine 2 right\n5 jaccard 3 right cosine 3 right\njaccard right 5 of 5\ncosine right 5 of 5",
+     "files": {
+      "notices.csv": "notice_id,text\n1,last date for exam fee payment is 20 march\n2,the library opens at 8 am on working days\n3,sports day fee is paid to the class teacher\n4,lab record submission before the exam\n5,hostel rooms are cleaned on saturday\n6,bus pass forms are given at the office\n",
+      "queries.csv": "query_id,query,relevant\n1,when does the library open,2\n2,bus pass,6\n3,fee payment,1 3\n4,library books,2\n5,sports fee,3\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "8 queries, each scored against every notice by both measures. jaccard right 6 of 8; cosine right 6 of 8. Repeats count in cosine, not in Jaccard, so the two can pick different notices."
+    },
+    {
+     "test": 1,
+     "why": "Best notice per query, by each measure: 1 jaccard 2 right cosine 2 right; 2 jaccard 4 right cosine 4 right; 3 jaccard 5 right cosine 5 right; 4 jaccard 6 right cosine 6 right; 5 jaccard 2 right cosine 2 right. jaccard right 5 of 5; cosine right 5 of 5."
+    },
+    {
+     "test": 2,
+     "why": "Best notice per query, by each measure: 1 jaccard 5 right cosine 5 right; 2 jaccard 5 wrong cosine 5 wrong; 3 jaccard 2 right cosine 2 right; 4 jaccard 1 right cosine 1 right; 5 jaccard 5 right cosine 5 right. jaccard right 4 of 5; cosine right 4 of 5."
+    }
+   ],
+   "hints": {
+    "idea": "Two similarity measures can pick different answers; a small test set with the right answers tells you which one to trust.",
+    "approach": "Write jaccard(a, b) and cosine(a, b) once; loop over the queries and over the two measures.",
+    "outline": "Read both CSVs; for each query and each measure: scores, best = max index, none if 0, else right or wrong; print the line; print the two totals."
+   },
+   "tutorial": {
+    "steps": [
+     "Read notices.csv and queries.csv with csv.DictReader.",
+     "Write jaccard on word sets and cosine on word counts.",
+     "For each query, score every notice with each measure and take the best (max with a key keeps the first on a tie).",
+     "Print none for a best score of 0; otherwise the id and right or wrong against the relevant ids.",
+     "Print how many each measure got right."
+    ],
+    "why": "This joins 2.1 (counts), 2.4 (Jaccard and cosine) and a first taste of 6.3 (measuring a search with the right answers). Neither measure knows that money means fee or bike means vehicle: those queries score none or wrong, which is why Chapter 6 adds meaning."
+   },
+   "solution": {
+    "python": "import csv\nimport math\nfrom collections import Counter\n\nnotices = list(csv.DictReader(open(\"notices.csv\", encoding=\"utf-8\")))\nqueries = list(csv.DictReader(open(\"queries.csv\", encoding=\"utf-8\")))\n\ndef jaccard(a, b):\n    a, b = set(a.split()), set(b.split())\n    return len(a & b) / len(a | b)\n\ndef cosine(a, b):\n    a, b = Counter(a.split()), Counter(b.split())\n    dot = sum(a[w] * b[w] for w in a)\n    return dot / (math.sqrt(sum(c * c for c in a.values())) * math.sqrt(sum(c * c for c in b.values())))\n\nright = {\"jaccard\": 0, \"cosine\": 0}\nfor q in queries:\n    good = q[\"relevant\"].split()\n    line = [q[\"query_id\"]]\n    for name, score in [(\"jaccard\", jaccard), (\"cosine\", cosine)]:\n        s = [score(q[\"query\"].lower(), n[\"text\"].lower()) for n in notices]\n        k = max(range(len(s)), key=lambda i: s[i])\n        if s[k] == 0:\n            line += [name, \"none\"]\n        else:\n            hit = notices[k][\"notice_id\"] in good\n            right[name] += hit\n            line += [name, notices[k][\"notice_id\"], \"right\" if hit else \"wrong\"]\n    print(*line)\nfor name in right:\n    print(name, \"right\", right[name], \"of\", len(queries))\n"
+   },
+   "starter": {
+    "python": "import csv\nimport math\nfrom collections import Counter\n\nnotices = list(csv.DictReader(open(\"notices.csv\", encoding=\"utf-8\")))\nqueries = list(csv.DictReader(open(\"queries.csv\", encoding=\"utf-8\")))\n\n# for each query: the best notice by Jaccard and by cosine of counts; right if its id is in relevant\nfor name in [\"jaccard\", \"cosine\"]:\n    print(name, \"right\", 0, \"of\", len(queries))\n"
+   },
+   "mistake": {
+    "text": "Judging a measure by the scores it prints instead of by the right answers.",
+    "why": "A high score can still point at the wrong notice; only the relevant column says whether the answer was right."
+   }
+  }
+ ]
+}

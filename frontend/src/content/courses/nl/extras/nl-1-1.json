@@ -1,0 +1,101 @@
+{
+ "lesson": "nl-1-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "What kind: \\d digit, \\w letter or digit or _, \\s space, . anything, [abc] one of them, [6-9] a digit from 6 to 9.",
+   "How many: + one or more, * zero or more, ? maybe one, {n} exactly n, {m,n} from m to n.",
+   "Always write a pattern as a raw string r\"...\"; \\. is a real dot, ( ) is a group.",
+   "Shapes from the video: mobile [6-9]\\d{9}, PIN [1-9]\\d{5}, date \\d{2}-\\d{2}-\\d{4}, amount Rs\\.? ?([\\d,]+), email \\w+@\\w+\\.\\w+.",
+   "Regex finds shape, not meaning; test a pattern on about ten real examples before you trust it."
+  ],
+  "syntax": [
+   {
+    "code": "import re\n\nprint(re.findall(r\"\\d+\", \"Bus 5 at 9:45\"))   # ['5', '9', '45']\n",
+    "note": "re.findall(pattern, text) returns a list of every piece with that shape (an empty list when there is none)."
+   },
+   {
+    "code": "import re\n\nm = re.search(r\"Invoice No: (\\w+-\\d+)\", \"Invoice No: SB-1042\")\nprint(m.group(1) if m else \"-\")   # SB-1042\n",
+    "note": "re.search gives the first match or None. group() is the whole match, group(1) the part in the first round brackets."
+   },
+   {
+    "code": "import re\n\nprint(re.sub(r\"\\d\", \"X\", \"seat A12\"))   # seat AXX\n",
+    "note": "re.sub(pattern, new, text) returns a new string with every match replaced; the old string does not change."
+   },
+   {
+    "code": "import re\n\nprint(re.findall(r\"<(.*)>\", \"<a> <b>\"))    # ['a> <b']  greedy\nprint(re.findall(r\"<(.*?)>\", \"<a> <b>\"))   # ['a', 'b']  lazy\n",
+    "note": ".* takes as much as it can; .*? as little as it can. Use the lazy one when there can be more than one piece."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Testing a pattern on one clean example: \\S+@\\S+ then takes ravi@shop.in. with the full stop.",
+    "fix": "Try it on about ten real lines, with full stops, commas and missing parts, and write what you want first."
+   },
+   {
+    "mistake": "Using \\d{10} or \\d+ for a mobile number, so helplines, dates and order numbers are caught too.",
+    "fix": "Say the exact shape: [6-9]\\d{9}."
+   },
+   {
+    "mistake": "Calling int() on an amount with commas, like int(\"1,250\").",
+    "fix": "Remove the commas first: int(s.replace(\",\", \"\"))."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Which pattern finds an Indian mobile number: 10 digits, the first one 6, 7, 8 or 9?",
+   "options": [
+    "\\d+",
+    "\\d{10}",
+    "[6-9]\\d{9}",
+    "[6-9]\\d{10}"
+   ],
+   "answer": 2,
+   "explain": "[6-9] is the first digit and \\d{9} the other nine: 10 in all. \\d{10} also takes numbers that start with 1 to 5; [6-9]\\d{10} needs 11 digits."
+  },
+  {
+   "q": "re.findall(r\"\\d+\", \"Paid Rs. 1,250\") gives what?",
+   "options": [
+    "['1,250']",
+    "['1', '250']",
+    "['1250']",
+    "['Rs. 1,250']"
+   ],
+   "answer": 1,
+   "explain": "\\d+ is a run of digits and the comma is not a digit, so the amount breaks into 1 and 250, as in the video. The amount pattern Rs\\.? ?([\\d,]+) keeps 1,250."
+  },
+  {
+   "q": "What do the round brackets in Rs\\.? ?([\\d,]+) do?",
+   "options": [
+    "They make the part inside optional",
+    "They give back only the part inside: the amount without Rs",
+    "They repeat the part inside twice",
+    "Nothing, they are ignored"
+   ],
+   "answer": 1,
+   "explain": "( ) is a group: findall and group(1) return only what it matched, 1,250, not the Rs. in front."
+  },
+  {
+   "q": "On \"a1b a2b\", what does re.findall(r\"a.*?b\", ...) give?",
+   "options": [
+    "['a1b', 'a2b']",
+    "['a1b a2b']",
+    "['1', '2']",
+    "[]"
+   ],
+   "answer": 0,
+   "explain": "The question mark makes .* lazy: each match is as short as possible, a1b and then a2b. The greedy a.*b gives one piece, a1b a2b."
+  },
+  {
+   "q": "A message says \"I am very angry, call 9876543210\". What can a regex tell you about it?",
+   "options": [
+    "That the person is angry",
+    "Who the caller is",
+    "Whether the complaint is fair",
+    "That it contains a 10-digit mobile number"
+   ],
+   "answer": 3,
+   "explain": "A regex sees shape only. It finds and can hide the phone number; who called and how they feel is meaning, which needs a model."
+  }
+ ]
+}

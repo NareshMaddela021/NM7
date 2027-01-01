@@ -1,0 +1,474 @@
+{
+ "id": "nl-2-4",
+ "course": "nl",
+ "chapter": 2,
+ "n": 4,
+ "title": "Text similarity",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student measures how close two texts or words are with Jaccard, edit distance (a table filled row by row), difflib and cosine on count and TF-IDF rows, picks the right one for the job and checks the meaning.",
+ "words": [
+  {
+   "te": "పోలిక",
+   "en": "similarity",
+   "meaning": "One number for how close two texts are: 0 nothing in common, 1 the same."
+  },
+  {
+   "te": "జాకార్డ్ పోలిక",
+   "en": "Jaccard similarity",
+   "meaning": "Words in both sets divided by the different words in either set."
+  },
+  {
+   "te": "మార్పుల దూరం",
+   "en": "edit distance",
+   "meaning": "The fewest one-letter inserts, deletes and changes that turn one word into another; small means close."
+  },
+  {
+   "te": "కోణ పోలిక",
+   "en": "cosine similarity",
+   "meaning": "The sum of products of two number rows divided by both sizes; it looks at the mix of words, not the length."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Close or far: one number",
+   "text": "రెండు వాక్యాలు ఎంత దగ్గరగా ఉన్నాయి? కళ్ళతో చూస్తే తెలుస్తుంది; computer కి ఒక number కావాలి. పోలిక (similarity) అంటే ఒక number: 0 అంటే ఏ పోలికా లేదు, 1 అంటే ఒకటే. చీరల షాపు: ఈ రెండు మెరూన్ చీరలు దగ్గర, ఆ పచ్చ చీర దూరం; ఇప్పుడు అదే లెక్కలో. ఎందుకు? ఒకే complaint మళ్ళీ వచ్చిందా, దీనికి దగ్గరి జవాబు ఏది, spelling తప్పా, copy కొట్టారా: అన్నిటికీ ఇదే. ఎక్కడ? College search box, FAQ bot, exam copy పట్టుకోవడం, ఒకే customer పేరు రెండుసార్లు ఉంటే కలపడం. మొదటి పద్ధతి, జాకార్డ్ పోలిక (Jaccard): రెండిట్లో ఉన్న పదాలు, భాగించు మొత్తం వేరు పదాలు. కోడ్ లో a & b రెండిట్లో ఉన్నవి (phone), a | b అన్నీ కలిపి (phone, good, bad): 1 / 3 = 0.33.",
+   "program": true,
+   "prompt": [
+    "a = {\"phone\", \"good\"}",
+    "b = {\"phone\", \"bad\"}",
+    "common = a & b                 # in both",
+    "together = a | b               # in either",
+    "print(\"common\", len(common), sorted(common))",
+    "print(\"together\", len(together), sorted(together))",
+    "print(f\"Jaccard {len(common)} / {len(together)} = {len(common) / len(together):.2f}\")"
+   ],
+   "newLine": 2,
+   "answer": [
+    "common 1 ['phone']",
+    "together 3 ['bad', 'good', 'phone']",
+    "Jaccard 1 / 3 = 0.33"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "a = {\"phone\", \"good\"}",
+        "b = {\"phone\", \"bad\"}",
+        "common = a & b                 # in both",
+        "together = a | b               # in either",
+        "print(\"common\", len(common), sorted(common))",
+        "print(\"together\", len(together), sorted(together))",
+        "print(f\"Jaccard {len(common)} / {len(together)} = {len(common) / len(together):.2f}\")"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "common 1 ['phone']",
+        "together 3 ['bad', 'good', 'phone']",
+        "Jaccard 1 / 3 = 0.33"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Way 2: edit distance, filled row by row",
+   "text": "రెండో పద్ధతి, మార్పుల దూరం (edit distance): ఒక పదాన్ని ఇంకో పదంగా మార్చడానికి ఎన్ని అక్షరాలు మార్చాలి? ఒక్కో మార్పు అంటే ఒక అక్షరం కలపడం, తీసేయడం, లేదా మార్చడం. refnd కి ఒక u కలిపితే చాలు: 1. ఇక్కడ చిన్న number అంటే దగ్గర. కోడ్ ఒక పట్టికను వరుస వరుసగా నింపుతుంది. prev మొదటి వరుస: 0, 1, 2, ... (ఏమీ లేని దాని నుంచి b ని కట్టడానికి అన్ని కలపాలి). ప్రతి కొత్త వరుస i తో మొదలవుతుంది. ప్రతి గడి మూడింటిలో చిన్నది: పైన గడి + 1 (తీసేయడం), ఎడమ గడి + 1 (కలపడం), పైన ఎడమ గడి + 0 లేదా 1 (అక్షరాలు ఒకటైతే 0, వేరైతే మార్చడం). చివరి గడి జవాబు. kitten, sitting కి 3: k ని s, e ని i, చివర g కలపడం.",
+   "program": true,
+   "prompt": [
+    "def edit_distance(a, b):",
+    "    prev = list(range(len(b) + 1))            # row 0: build b from nothing",
+    "    for i in range(1, len(a) + 1):",
+    "        cur = [i]                             # column 0: delete i letters",
+    "        for j in range(1, len(b) + 1):",
+    "            change = prev[j - 1] + (a[i - 1] != b[j - 1])",
+    "            cur.append(min(prev[j] + 1, cur[j - 1] + 1, change))",
+    "        prev = cur",
+    "    return prev[-1]",
+    "",
+    "for a, b in [(\"cat\", \"bat\"), (\"refnd\", \"refund\"), (\"bagundi\", \"bagundhi\"), (\"kitten\", \"sitting\")]:",
+    "    print(a, b, edit_distance(a, b))"
+   ],
+   "newLine": 5,
+   "answer": [
+    "cat bat 1",
+    "refnd refund 1",
+    "bagundi bagundhi 1",
+    "kitten sitting 3"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "def edit_distance(a, b):",
+        "    prev = list(range(len(b) + 1))            # row 0: build b from nothing",
+        "    for i in range(1, len(a) + 1):",
+        "        cur = [i]                             # column 0: delete i letters",
+        "        for j in range(1, len(b) + 1):",
+        "            change = prev[j - 1] + (a[i - 1] != b[j - 1])",
+        "            cur.append(min(prev[j] + 1, cur[j - 1] + 1, change))",
+        "        prev = cur",
+        "    return prev[-1]",
+        "",
+        "for a, b in [(\"cat\", \"bat\"), (\"refnd\", \"refund\"), (\"bagundi\", \"bagundhi\"), (\"kitten\", \"sitting\")]:",
+        "    print(a, b, edit_distance(a, b))"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "cat bat 1",
+        "refnd refund 1",
+        "bagundi bagundhi 1",
+        "kitten sitting 3"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Example 1: fix a spelling with difflib",
+   "text": "మొదటి example, spelling సరిచేయడం. Python లోనే ఉన్న difflib, install అవసరం లేదు. W లో సరైన పదాల జాబితా ఉంది. difflib.get_close_matches(\"refnd\", W) జాబితాలో దగ్గరి పదాలు ఇస్తుంది: ['refund']. రెండు lines, అంతే. ఇది వేరే లెక్కతో పని చేస్తుంది (ఉమ్మడి అక్షరాల వాటా), కానీ ఆలోచన అదే: దగ్గరి spelling. దూరంగా ఉన్న పదానికి బలవంతంగా జవాబు ఇవ్వదు: cash కి ఖాళీ జాబితా [], ఎందుకంటే default cutoff 0.6 కంటే ఏ పదమూ దగ్గర లేదు. Search box లో \"మీరు refund అన్నారా?\" అని అడగడానికి ఇదే వాడొచ్చు. Tenglish లో ఒకే పదానికి చాలా spellings ఉంటాయి కాబట్టి మనకి ఇది చాలా ఉపయోగం.",
+   "program": true,
+   "prompt": [
+    "import difflib",
+    "",
+    "W = [\"refund\", \"return\", \"order\", \"payment\"]",
+    "print(difflib.get_close_matches(\"refnd\", W))",
+    "print(difflib.get_close_matches(\"cash\", W))         # nothing close enough"
+   ],
+   "newLine": 3,
+   "answer": [
+    "['refund']",
+    "[]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import difflib",
+        "",
+        "W = [\"refund\", \"return\", \"order\", \"payment\"]",
+        "print(difflib.get_close_matches(\"refnd\", W))",
+        "print(difflib.get_close_matches(\"cash\", W))         # nothing close enough"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "['refund']",
+        "[]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Way 3: cosine, for counts",
+   "text": "మూడో పద్ధతి, కోణ పోలిక (cosine): ఇది numbers కోసం, 2.1 లెక్కల rows కోసం. A లో food రెండు, good ఒకటి: [2, 1, 0]; B లో ఒక్కొక్కటి ఒకటి: [1, 1, 1] (columns food, good, late). రెండో example, చేత్తో: ఒకే చోట ఉన్నవి గుణించి కలుపు: 2x1 + 1x1 + 0x1 = 3 (a @ b). రెండిటి పొడవులతో భాగించు: sqrt(5) = 2.24, sqrt(3) = 1.73 (np.linalg.norm). 3 / (2.24 x 1.73) = 0.77, బాగా దగ్గర. మూడో example, మూడు జతలు: [4, 2, 0] రెండు రెట్లు పొడవు, అయినా cosine 1.00! పదాల నిష్పత్తి ఒకటే కాబట్టి. [0, 0, 3] తో ఉమ్మడి పదమే లేదు: 0.00. పెద్ద వ్యాసం, చిన్న వాక్యం కూడా న్యాయంగా పోల్చొచ్చు; అదే దీని గొప్ప.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def cosine(a, b):",
+    "    return a @ b / (np.linalg.norm(a) * np.linalg.norm(b))",
+    "",
+    "A = np.array([2, 1, 0])                  # food, good, late",
+    "B = np.array([1, 1, 1])",
+    "print(\"multiply:\", A @ B, \" sizes:\", round(np.linalg.norm(A), 2), round(np.linalg.norm(B), 2))",
+    "for other in [[4, 2, 0], [1, 1, 1], [0, 0, 3]]:",
+    "    print(A.tolist(), other, f\"{cosine(A, np.array(other)):.2f}\")"
+   ],
+   "newLine": 3,
+   "answer": [
+    "multiply: 3  sizes: 2.24 1.73",
+    "[2, 1, 0] [4, 2, 0] 1.00",
+    "[2, 1, 0] [1, 1, 1] 0.77",
+    "[2, 1, 0] [0, 0, 3] 0.00"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def cosine(a, b):",
+        "    return a @ b / (np.linalg.norm(a) * np.linalg.norm(b))",
+        "",
+        "A = np.array([2, 1, 0])                  # food, good, late",
+        "B = np.array([1, 1, 1])",
+        "print(\"multiply:\", A @ B, \" sizes:\", round(np.linalg.norm(A), 2), round(np.linalg.norm(B), 2))",
+        "for other in [[4, 2, 0], [1, 1, 1], [0, 0, 3]]:",
+        "    print(A.tolist(), other, f\"{cosine(A, np.array(other)):.2f}\")"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "multiply: 3  sizes: 2.24 1.73",
+        "[2, 1, 0] [4, 2, 0] 1.00",
+        "[2, 1, 0] [1, 1, 1] 0.77",
+        "[2, 1, 0] [0, 0, 3] 0.00"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Check: Jaccard of two short lists",
+   "text": "ఇప్పుడు మీరు ఊహించండి. A = {bus, late, today}, B = {bus, late}. Jaccard ఎంత? రెండిట్లో ఉన్నవి ఎన్ని, మొత్తం వేరు పదాలు ఎన్ని అని లెక్కపెట్టండి, తర్వాత భాగించండి. ముందు సమాధానం అనుకోండి, తర్వాత కోడ్ చూడండి.",
+   "program": true,
+   "prompt": [
+    "A = {\"bus\", \"late\", \"today\"}",
+    "B = {\"bus\", \"late\"}",
+    "print(len(A & B), \"/\", len(A | B), \"=\", f\"{len(A & B) / len(A | B):.2f}\")"
+   ],
+   "newLine": 2,
+   "answer": [
+    "2 / 3 = 0.67"
+   ],
+   "guess": {
+    "question": "A = {bus, late, today} and B = {bus, late}. What is their Jaccard similarity?",
+    "options": [
+     "1.00",
+     "0.67",
+     "0.50",
+     "2"
+    ],
+    "answer": 1,
+    "explain": "Two words are in both (bus, late) and three words are in either (bus, late, today): 2 / 3 = 0.67."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "A = {\"bus\", \"late\", \"today\"}",
+        "B = {\"bus\", \"late\"}",
+        "print(len(A & B), \"/\", len(A | B), \"=\", f\"{len(A & B) / len(A | B):.2f}\")"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "A = {\"bus\", \"late\", \"today\"}",
+        "B = {\"bus\", \"late\"}",
+        "print(len(A & B), \"/\", len(A | B), \"=\", f\"{len(A & B) / len(A | B):.2f}\")"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "2 / 3 = 0.67"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: close numbers, opposite meanings",
+   "text": "ఒక common mistake: దగ్గరగా ఉంటే అర్థం ఒకటే అనుకోవడం. phone is good, phone is not good: ఒక్క not తేడా. కోడ్ లో Jaccard 3 / 4 = 0.75, పదాల లెక్కల cosine 0.87: number చాలా ఎక్కువ, అర్థం మాత్రం వ్యతిరేకం. ఈ మూడు పద్ధతులూ పదాలు లేదా అక్షరాలు పోలుస్తాయి, అర్థం కాదు. 6.2 లో అర్థం మీద పనిచేసే embeddings కూడా వీడియోలో ఈ జతకు 0.71 ఇచ్చాయి. అందుకే repeat complaints కలిపే ముందు, ఒక జవాబు పంపే ముందు ఒక మనిషి చూడాలి; ముఖ్యంగా not, never, no ఉన్నప్పుడు. పోలిక ఒక number, అర్థం మాత్రం మీరే చూడాలి.",
+   "program": true,
+   "prompt": [
+    "import math",
+    "from collections import Counter",
+    "",
+    "a, b = \"phone is good\".split(), \"phone is not good\".split()",
+    "jac = len(set(a) & set(b)) / len(set(a) | set(b))",
+    "ca, cb = Counter(a), Counter(b)",
+    "dot = sum(ca[w] * cb[w] for w in ca)",
+    "cos = dot / (math.sqrt(len(a)) * math.sqrt(len(b)))    # every count here is 1",
+    "print(f\"Jaccard {jac:.2f}  cosine {cos:.2f}\")",
+    "print(\"meaning: opposite\")"
+   ],
+   "newLine": 4,
+   "answer": [
+    "Jaccard 0.75  cosine 0.87",
+    "meaning: opposite"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import math",
+        "from collections import Counter",
+        "",
+        "a, b = \"phone is good\".split(), \"phone is not good\".split()",
+        "jac = len(set(a) & set(b)) / len(set(a) | set(b))",
+        "ca, cb = Counter(a), Counter(b)",
+        "dot = sum(ca[w] * cb[w] for w in ca)",
+        "cos = dot / (math.sqrt(len(a)) * math.sqrt(len(b)))    # every count here is 1",
+        "print(f\"Jaccard {jac:.2f}  cosine {cos:.2f}\")",
+        "print(\"meaning: opposite\")"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Jaccard 0.75  cosine 0.87",
+        "meaning: opposite"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Jaccard, edit distance, cosine: which one when",
+   "text": "ఈ lesson లో పేర్లు: Jaccard, edit distance, cosine. ఏది ఎప్పుడు? Spelling కి edit distance. Tags, చిన్న జాబితాలకి Jaccard. Reviews, documents కి TF-IDF తో cosine: 2.2 లో X @ q.T చేసింది ఇదే, rows పొడవు 1 కాబట్టి గుణించి కలపడమే cosine. కోడ్ లో TfidfVectorizer rows తో the food is good, the food is cold పోలిక. మాటలు వేరైనా అర్థం ఒకటైతే (money, fee), embeddings తో cosine: అది 6.2 Search by meaning లో (embeddings అంటే ఏమిటో Deep learning course 12.2 Word embeddings లో). గుర్తుంచుకోండి: పోలిక ఒక number; అర్థం మాత్రం మీరే చూడాలి.",
+   "program": true,
+   "prompt": [
+    "from sklearn.feature_extraction.text import TfidfVectorizer",
+    "",
+    "when = {\"spelling\": \"edit distance\", \"tags, short lists\": \"Jaccard\",",
+    "        \"reviews, documents\": \"cosine + TF-IDF\", \"different words\": \"cosine + embeddings (6.2)\"}",
+    "for k, v in when.items():",
+    "    print(f\"{k:19} {v}\")",
+    "X = TfidfVectorizer().fit_transform([\"the food is good\", \"the food is cold\", \"the delivery is late\"])",
+    "print(f\"TF-IDF cosine, review 1 and 2: {(X[0] @ X[1].T).toarray()[0, 0]:.2f}\")"
+   ],
+   "newLine": 6,
+   "answer": [
+    "spelling            edit distance",
+    "tags, short lists   Jaccard",
+    "reviews, documents  cosine + TF-IDF",
+    "different words     cosine + embeddings (6.2)",
+    "TF-IDF cosine, review 1 and 2: 0.56"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from sklearn.feature_extraction.text import TfidfVectorizer",
+        "",
+        "when = {\"spelling\": \"edit distance\", \"tags, short lists\": \"Jaccard\",",
+        "        \"reviews, documents\": \"cosine + TF-IDF\", \"different words\": \"cosine + embeddings (6.2)\"}",
+        "for k, v in when.items():",
+        "    print(f\"{k:19} {v}\")",
+        "X = TfidfVectorizer().fit_transform([\"the food is good\", \"the food is cold\", \"the delivery is late\"])",
+        "print(f\"TF-IDF cosine, review 1 and 2: {(X[0] @ X[1].T).toarray()[0, 0]:.2f}\")"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "spelling            edit distance",
+        "tags, short lists   Jaccard",
+        "reviews, documents  cosine + TF-IDF",
+        "different words     cosine + embeddings (6.2)",
+        "TF-IDF cosine, review 1 and 2: 0.56"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Similarity is one number: 0 means nothing in common, 1 means the same (for edit distance, small means close).",
+  "Jaccard = shared words / all different words: {phone, good} and {phone, bad} give 1 / 3 = 0.33.",
+  "Edit distance counts one-letter inserts, deletes and changes: refnd to refund 1, kitten to sitting 3; difflib.get_close_matches(\"refnd\", ...) gives refund.",
+  "Cosine = a @ b / (size a x size b): [2, 1, 0] with [1, 1, 1] is 0.77, with [4, 2, 0] 1.00 (length does not matter), with [0, 0, 3] 0.00.",
+  "Which one when: spelling edit distance; tags and short lists Jaccard; reviews and documents cosine with TF-IDF; different words with the same meaning cosine with embeddings (6.2).",
+  "Close numbers can hide opposite meanings: phone is good and phone is not good score Jaccard 0.75."
+ ],
+ "recap": [
+  "Jaccard for sets of words, edit distance for spellings, cosine for count and TF-IDF rows.",
+  "Cosine divides by the sizes, so a long notice and a short question are compared fairly.",
+  "A similarity is a number, not a meaning: a person checks before merging complaints or sending an answer."
+ ]
+}

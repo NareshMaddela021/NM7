@@ -1,0 +1,888 @@
+{
+ "lesson": "nl-1-3",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Cleaning rice: take out the stones (stop words like the, is, at) but not the rice. Throw out not and \"not good at all\" becomes \"phone good\"."
+  },
+  "example": "spaCy's stop word list turned the review \"this phone is not good at all\" into \"phone good\"; keeping not, no and never gives \"phone not good\". playing and plays both become play.",
+  "name": "Stop words, stemming and lemmatisation",
+  "definition": "Stop words: common words that say little, removed before counting. Stemming cuts the ending off a word; lemmatisation gives its dictionary form.",
+  "usedIn": "Search boxes on shopping and college websites (shoes also finds shoe), finding topics in complaints, and small word-count models on reviews."
+ },
+ "questions": [
+  {
+   "id": "nl-1-3-q1",
+   "display": "1.3.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Throw out the stop words",
+   "prompt": "The first line is the stop words, separated by spaces. The second line is a text (lowercase words separated by spaces).\nRemove every word of the text that is a stop word and print the words that are left, in their order, separated by one space. If no word is left, print nothing left.",
+   "tests": [
+    {
+     "in": "this is not at all\nthis phone is not good at all\n",
+     "out": "phone good"
+    },
+    {
+     "in": "the a is of\nthe battery of the phone is a big problem\n",
+     "out": "battery phone big problem"
+    },
+    {
+     "in": "ga ki undi\nfood cold ga vachindi ki\n",
+     "out": "food cold vachindi"
+    },
+    {
+     "in": "the is\nthe bus is late again today\n",
+     "out": "bus late again today"
+    },
+    {
+     "in": "a an the it\nit is an old fan and the noise is loud\n",
+     "out": "is old fan and noise is loud"
+    },
+    {
+     "in": "chala undi\nchala undi\n",
+     "out": "nothing left"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Thrown out: this, is, not, at, all (5 words). Left: phone good."
+    },
+    {
+     "test": 1,
+     "why": "Thrown out: the, of, the, is, a (5 words). Left: battery phone big problem."
+    },
+    {
+     "test": 2,
+     "why": "Thrown out: ga, ki (2 words). Left: food cold vachindi."
+    }
+   ],
+   "hints": {
+    "idea": "Stop words are the stones in the rice: common words that say little. Remove them and keep the rest in order.",
+    "approach": "Put the stop words in a set (fast \"in\" checks) and keep a word only when it is not in the set.",
+    "outline": "stop = set(input().split()); words = input().split(); kept = [w for w in words if w not in stop]; print the kept words or nothing left."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the stop words into a set.",
+     "Read the text and split it into words.",
+     "Keep the words that are not in the set (a list comprehension).",
+     "Print them joined by spaces, or nothing left when the list is empty."
+    ],
+    "why": "A set answers \"is this a stop word?\" in one step, so the whole text takes O(number of words). The order of the kept words stays the same, which matters later for pairs of words (2.3)."
+   },
+   "solution": {
+    "python": "stop = set(input().split())\nwords = input().split()\n\nkept = [w for w in words if w not in stop]\nprint(\" \".join(kept) if kept else \"nothing left\")\n"
+   },
+   "starter": {
+    "python": "stop = set(input().split())\nwords = input().split()\n\n# keep only the words that are not stop words\nkept = words\nprint(\" \".join(kept) if kept else \"nothing left\")\n"
+   },
+   "mistake": {
+    "text": "Removing words from the list while looping over the same list.",
+    "why": "The loop then skips the word after each removed one. Build a new list with a comprehension instead."
+   }
+  },
+  {
+   "id": "nl-1-3-q2",
+   "display": "1.3.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Keep not, no and never",
+   "prompt": "The first line is n. Then n reviews, one per line (lowercase words separated by spaces).\nThe stop word list is: a an the is are was were this that it i to of at all and in on for will very be not no never (the starter has it as STOP). Remove the stop words from each review, BUT keep not, no and never. Print each cleaned review on its own line (words separated by one space), or nothing left if no word is left.",
+   "tests": [
+    {
+     "in": "3\nthis phone is not good at all\ni will never buy this again\nthe battery is very good\n",
+     "out": "phone not good\nnever buy again\nbattery good"
+    },
+    {
+     "in": "4\nno sound at all\nthe fan is not working\nit is a very bad cooker\nnever again\n",
+     "out": "no sound\nfan not working\nbad cooker\nnever again"
+    },
+    {
+     "in": "2\nthe screen is not bright\nthis is the end\n",
+     "out": "screen not bright\nend"
+    },
+    {
+     "in": "3\ni am not happy with the size\nthe colour is not the same\nno bill in the box\n",
+     "out": "am not happy with size\ncolour not same\nno bill box"
+    },
+    {
+     "in": "5\nthe shoes are good\nit was never on time\nthis is not a new phone\nall of it is fine\nno no no\n",
+     "out": "shoes good\nnever time\nnot new phone\nfine\nno no no"
+    },
+    {
+     "in": "2\ni will not order again\nthe rice was cold\n",
+     "out": "not order again\nrice cold"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "\"this phone is not good at all\" becomes \"phone not good\": the stop words go, but not, no and never stay, so the meaning does not flip. 3 reviews in all."
+    },
+    {
+     "test": 1,
+     "why": "\"no sound at all\" becomes \"no sound\": the stop words go, but not, no and never stay, so the meaning does not flip. 4 reviews in all."
+    },
+    {
+     "test": 2,
+     "why": "\"the screen is not bright\" becomes \"screen not bright\": the stop words go, but not, no and never stay, so the meaning does not flip. 2 reviews in all."
+    }
+   ],
+   "hints": {
+    "idea": "Removing not turns \"not good\" into \"good\": the meaning flips. not, no and never must always stay.",
+    "approach": "A word is kept when it is not a stop word, or when it is one of not, no, never.",
+    "outline": "KEEP = {\"not\", \"no\", \"never\"}; for each review: kept = [w for w in words if w not in STOP or w in KEEP]; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Use the STOP set from the starter and make KEEP = {\"not\", \"no\", \"never\"}.",
+     "Read n, then each review, split into words.",
+     "Keep w when w not in STOP or w in KEEP.",
+     "Print the kept words, or nothing left."
+    ],
+    "why": "This is the fix from the video: spaCy's list removed not from \"this phone is not good at all\" and left \"phone good\". Taking the negation words out of the stop list keeps \"phone not good\". You can also do it once with STOP - KEEP."
+   },
+   "solution": {
+    "python": "STOP = {\"a\", \"an\", \"the\", \"is\", \"are\", \"was\", \"were\", \"this\", \"that\", \"it\", \"i\", \"to\", \"of\",\n        \"at\", \"all\", \"and\", \"in\", \"on\", \"for\", \"will\", \"very\", \"be\", \"not\", \"no\", \"never\"}\nKEEP = {\"not\", \"no\", \"never\"}\n\nn = int(input())\nfor _ in range(n):\n    words = input().split()\n    kept = [w for w in words if w not in STOP or w in KEEP]\n    print(\" \".join(kept) if kept else \"nothing left\")\n"
+   },
+   "starter": {
+    "python": "STOP = {\"a\", \"an\", \"the\", \"is\", \"are\", \"was\", \"were\", \"this\", \"that\", \"it\", \"i\", \"to\", \"of\",\n        \"at\", \"all\", \"and\", \"in\", \"on\", \"for\", \"will\", \"very\", \"be\", \"not\", \"no\", \"never\"}\nKEEP = {\"not\", \"no\", \"never\"}\n\nn = int(input())\nfor _ in range(n):\n    words = input().split()\n    # remove the stop words, but keep not, no and never\n    kept = [w for w in words if w not in STOP]\n    print(\" \".join(kept) if kept else \"nothing left\")\n"
+   },
+   "mistake": {
+    "text": "Using the stop list as it is, so \"this phone is not good at all\" becomes \"phone good\".",
+    "why": "A review that says the phone is bad now says it is good. For reviews, never remove not, no or never."
+   }
+  },
+  {
+   "id": "nl-1-3-q3",
+   "display": "1.3.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Cut the ending: a rule stemmer",
+   "prompt": "One line of lowercase words separated by spaces.\nThe rule stemmer: the endings in this order are ies (becomes i), ing, ity, ed, es, s, e. Take the FIRST ending in this order that the word ends with AND that leaves at least 3 letters, and cut it (ies becomes i). If no ending fits, keep the word. Only one ending is cut. (The starter has the list of endings.)\nPrint one line per word: the word and its stem, like playing play.",
+   "tests": [
+    {
+     "in": "playing plays studies university universe\n",
+     "out": "playing play\nplays play\nstudies studi\nuniversity univers\nuniverse univers"
+    },
+    {
+     "in": "booked bookings cities running\n",
+     "out": "booked book\nbookings booking\ncities citi\nrunning runn"
+    },
+    {
+     "in": "fees boxes goes bus\n",
+     "out": "fees fee\nboxes box\ngoes goe\nbus bus"
+    },
+    {
+     "in": "tickets late cancelled quality\n",
+     "out": "tickets ticket\nlate lat\ncancelled cancell\nquality qual"
+    },
+    {
+     "in": "trains timings stations hopes\n",
+     "out": "trains train\ntimings timing\nstations station\nhopes hop"
+    },
+    {
+     "in": "delivered rates is activity\n",
+     "out": "delivered deliver\nrates rat\nis is\nactivity activ"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "playing gives play; plays gives play; studies gives studi; university gives univers; universe gives univers."
+    },
+    {
+     "test": 1,
+     "why": "booked gives book; bookings gives booking; cities gives citi; running gives runn."
+    },
+    {
+     "test": 2,
+     "why": "fees gives fee; boxes gives box; goes gives goe; bus gives bus."
+    }
+   ],
+   "hints": {
+    "idea": "A stemmer cuts the ending off blindly. It is fast, but the result may not be a real word (studies gives studi).",
+    "approach": "Loop over the endings in order; the first one that w.endswith(...) decides. w[:-len(end)] drops the ending.",
+    "outline": "for end, new in ENDINGS: if w.endswith(end) and len(w) - len(end) + len(new) >= 3: return w[:-len(end)] + new. After the loop return w."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the words.",
+     "Write stem(w): loop over ENDINGS in order.",
+     "Skip an ending that would leave fewer than 3 letters.",
+     "At the first ending that fits, cut it and add the replacement (i for ies); if none fits, return the word.",
+     "Print each word and its stem."
+    ],
+    "why": "These rules give the video's stems: playing play, plays play, studies studi, university univers, universe univers. The order matters: ies must be tried before s, or studies would become studie. The 3-letter guard keeps bus from becoming bu, and lets fees skip es and cut only s, so fees and fee both give fee."
+   },
+   "solution": {
+    "python": "words = input().split()\n\nENDINGS = [(\"ies\", \"i\"), (\"ing\", \"\"), (\"ity\", \"\"), (\"ed\", \"\"), (\"es\", \"\"), (\"s\", \"\"), (\"e\", \"\")]\n\ndef stem(w):\n    for end, new in ENDINGS:\n        if w.endswith(end) and len(w) - len(end) + len(new) >= 3:\n            return w[:-len(end)] + new\n    return w\n\nfor w in words:\n    print(w, stem(w))\n"
+   },
+   "starter": {
+    "python": "words = input().split()\n\nENDINGS = [(\"ies\", \"i\"), (\"ing\", \"\"), (\"ity\", \"\"), (\"ed\", \"\"), (\"es\", \"\"), (\"s\", \"\"), (\"e\", \"\")]\n\ndef stem(w):\n    # cut the first ending that matches and leaves at least 3 letters\n    return w\n\nfor w in words:\n    print(w, stem(w))\n"
+   },
+   "mistake": {
+    "text": "Trying s before ies or es, so studies becomes studie and boxes becomes boxe.",
+    "why": "The longer ending must be tried first; the first match wins, so the list order is part of the rule."
+   }
+  },
+  {
+   "id": "nl-1-3-q4",
+   "display": "1.3.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Look it up: lemmas from a dictionary",
+   "prompt": "The first line is a small lemma dictionary: pairs word:lemma separated by spaces, like boys:boy were:be. The second line is a text (lowercase words separated by spaces).\nReplace every word that is in the dictionary by its lemma (its dictionary form) and leave the other words as they are. Print the new text, words separated by one space.",
+   "tests": [
+    {
+     "in": "boys:boy were:be feet:foot\nthe boys were playing with their feet\n",
+     "out": "the boy be playing with their foot"
+    },
+    {
+     "in": "children:child went:go better:good\nthe children went home with better marks\n",
+     "out": "the child go home with good marks"
+    },
+    {
+     "in": "mice:mouse ate:eat\ntwo mice ate the rice\n",
+     "out": "two mouse eat the rice"
+    },
+    {
+     "in": "was:be men:man\nthe men was late\n",
+     "out": "the man be late"
+    },
+    {
+     "in": "teeth:tooth is:be\nmy teeth is fine\n",
+     "out": "my tooth be fine"
+    },
+    {
+     "in": "studies:study were:be better:good\nhis studies were better this year\n",
+     "out": "his study be good this year"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Dictionary words: boys gives boy, were gives be, feet gives foot. Every other word stays as it is."
+    },
+    {
+     "test": 1,
+     "why": "Dictionary words: children gives child, went gives go, better gives good. Every other word stays as it is."
+    },
+    {
+     "test": 2,
+     "why": "Dictionary words: mice gives mouse, ate gives eat. Every other word stays as it is."
+    }
+   ],
+   "hints": {
+    "idea": "A lemma is the dictionary form: were gives be, feet gives foot. A stemmer cannot find these, because there is no ending to cut.",
+    "approach": "Turn the pairs into a dict; dict.get(w, w) gives the lemma, or the word itself when it is not in the dict.",
+    "outline": "lemma = dict(pair.split(\":\") for pair in input().split()); print(\" \".join(lemma.get(w, w) for w in words))."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the pairs and split each at \":\" into a dict.",
+     "Read the text words.",
+     "Map every word with lemma.get(w, w).",
+     "Join with spaces and print."
+    ],
+    "why": "Real lemmatisers (spaCy's lemma_) look at the sentence and a big dictionary; this small dictionary shows the idea. were and feet have no ending to cut, so only a lookup can find be and foot."
+   },
+   "solution": {
+    "python": "lemma = dict(pair.split(\":\") for pair in input().split())\nwords = input().split()\n\nprint(\" \".join(lemma.get(w, w) for w in words))\n"
+   },
+   "starter": {
+    "python": "lemma = dict(pair.split(\":\") for pair in input().split())\nwords = input().split()\n\n# replace each word by its dictionary form when the dictionary has it\nprint(\" \".join(words))\n"
+   },
+   "mistake": {
+    "text": "Writing lemma[w], which stops with a KeyError for a word that is not in the dictionary.",
+    "why": "Most words are not in a small dictionary; get(w, w) keeps them as they are."
+   }
+  },
+  {
+   "id": "nl-1-3-q5",
+   "display": "1.3.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Fewer columns after stemming",
+   "prompt": "The first line is n. Then n texts, one per line (lowercase words separated by spaces).\nThe rule stemmer: the endings in this order are ies (becomes i), ing, ity, ed, es, s, e. Take the FIRST ending in this order that the word ends with AND that leaves at least 3 letters, and cut it (ies becomes i). If no ending fits, keep the word. Only one ending is cut.\nCount the different words of all the texts together before stemming and after stemming (different stems). Print: before <a> after <b>.",
+   "tests": [
+    {
+     "in": "3\ni like playing\nshe plays every day\nwe played and played\n",
+     "out": "before 10 after 8"
+    },
+    {
+     "in": "3\nthe university is big\nuniverse is bigger\ncities and city life\n",
+     "out": "before 10 after 9"
+    },
+    {
+     "in": "4\nbus late\nbuses late again\nthe bus stops here\ntwo stops today\n",
+     "out": "before 9 after 8"
+    },
+    {
+     "in": "3\nbooking tickets\nbooked a ticket\nthe booking is done\n",
+     "out": "before 8 after 6"
+    },
+    {
+     "in": "5\nfees paid\nfee paid today\nthe fees are high\npaying the fee late\nhe pays fees\n",
+     "out": "before 11 after 9"
+    },
+    {
+     "in": "3\ntrains are late\nthe train timings\ntiming of the train\n",
+     "out": "before 8 after 7"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "before 10 after 8. Merged into one column each: played playing plays."
+    },
+    {
+     "test": 1,
+     "why": "before 10 after 9. Merged into one column each: universe university."
+    },
+    {
+     "test": 2,
+     "why": "before 9 after 8. Merged into one column each: bus buses."
+    }
+   ],
+   "hints": {
+    "idea": "Every different word becomes one column of numbers later (2.1). Stemming joins play, plays, played, playing into one column.",
+    "approach": "Collect all the words in one list; len(set(words)) counts the different words; a set of stems counts the different stems.",
+    "outline": "words from all lines; write stem(w) as in 1.3.3; before = len(set(words)); after = len({stem(w) for w in words}); print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read all the texts into one list of words.",
+     "Write the rule stemmer.",
+     "before = the number of different words.",
+     "after = the number of different stems.",
+     "Print both."
+    ],
+    "why": "Fewer columns means a small word-count model needs less data to learn each idea. The price: the stemmer also joins words that should stay apart (university and universe), so look at the groups too."
+   },
+   "solution": {
+    "python": "n = int(input())\nwords = []\nfor _ in range(n):\n    words += input().split()\n\nENDINGS = [(\"ies\", \"i\"), (\"ing\", \"\"), (\"ity\", \"\"), (\"ed\", \"\"), (\"es\", \"\"), (\"s\", \"\"), (\"e\", \"\")]\n\ndef stem(w):\n    for end, new in ENDINGS:\n        if w.endswith(end) and len(w) - len(end) + len(new) >= 3:\n            return w[:-len(end)] + new\n    return w\n\nbefore = len(set(words))\nafter = len({stem(w) for w in words})\nprint(\"before\", before, \"after\", after)\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nwords = []\nfor _ in range(n):\n    words += input().split()\n\nENDINGS = [(\"ies\", \"i\"), (\"ing\", \"\"), (\"ity\", \"\"), (\"ed\", \"\"), (\"es\", \"\"), (\"s\", \"\"), (\"e\", \"\")]\n\ndef stem(w):\n    return w   # write the rule stemmer\n\nbefore = len(set(words))\nafter = before\nprint(\"before\", before, \"after\", after)\n"
+   },
+   "mistake": {
+    "text": "Counting all the words (len(words)) instead of the different words (len(set(words))).",
+    "why": "Columns are the different words; a word used three times is still one column."
+   }
+  },
+  {
+   "id": "nl-1-3-q6",
+   "display": "1.3.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Which words get joined?",
+   "prompt": "One line of lowercase words separated by spaces.\nThe rule stemmer: the endings in this order are ies (becomes i), ing, ity, ed, es, s, e. Take the FIRST ending in this order that the word ends with AND that leaves at least 3 letters, and cut it (ies becomes i). If no ending fits, keep the word. Only one ending is cut.\nGroup the DIFFERENT words by their stem. For every stem shared by 2 or more different words, print the stem, a colon and the words in alphabetical order, like univers: universe university. Print the groups in alphabetical order of the stem. If no stem is shared, print no groups.",
+   "tests": [
+    {
+     "in": "university universe universal studies study\n",
+     "out": "univers: universe university"
+    },
+    {
+     "in": "playing plays played player\n",
+     "out": "play: played playing plays"
+    },
+    {
+     "in": "booking booked books book bookstore\n",
+     "out": "book: book booked booking books"
+    },
+    {
+     "in": "news new nets net\n",
+     "out": "net: net nets\nnew: new news"
+    },
+    {
+     "in": "cities city citizen\n",
+     "out": "no groups"
+    },
+    {
+     "in": "fan fans fine fined\n",
+     "out": "fan: fan fans\nfin: fine fined"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Words with the same stem: univers: universe university. Check each group by eye: is it really one idea?"
+    },
+    {
+     "test": 1,
+     "why": "Words with the same stem: play: played playing plays. Check each group by eye: is it really one idea?"
+    },
+    {
+     "test": 2,
+     "why": "Words with the same stem: book: book booked booking books. Check each group by eye: is it really one idea?"
+    }
+   ],
+   "hints": {
+    "idea": "A stemmer's mistakes show up as groups: university and universe are joined though they mean different things.",
+    "approach": "A dict from stem to a set of words; setdefault(stem, set()).add(word) builds it. Keep the groups with 2 or more words.",
+    "outline": "groups = {}; for w in set(words): groups.setdefault(stem(w), set()).add(w); for s in sorted(groups): if len(groups[s]) > 1: print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the words and write the rule stemmer.",
+     "Build groups: stem to the set of different words with that stem.",
+     "Go through the stems in sorted order.",
+     "Print the stems whose group has 2 or more words, the words sorted.",
+     "Print no groups when there are none."
+    ],
+    "why": "This is how you \"look at ten results by eye\", as the video says: the groups show what the stemmer joined, right (playing, plays) and wrong (university, universe; news and new)."
+   },
+   "solution": {
+    "python": "words = input().split()\n\nENDINGS = [(\"ies\", \"i\"), (\"ing\", \"\"), (\"ity\", \"\"), (\"ed\", \"\"), (\"es\", \"\"), (\"s\", \"\"), (\"e\", \"\")]\n\ndef stem(w):\n    for end, new in ENDINGS:\n        if w.endswith(end) and len(w) - len(end) + len(new) >= 3:\n            return w[:-len(end)] + new\n    return w\n\ngroups = {}\nfor w in set(words):\n    groups.setdefault(stem(w), set()).add(w)\n\nshared = [(s, sorted(g)) for s, g in sorted(groups.items()) if len(g) > 1]\nfor s, g in shared:\n    print(f\"{s}: {' '.join(g)}\")\nif not shared:\n    print(\"no groups\")\n"
+   },
+   "starter": {
+    "python": "words = input().split()\n\nENDINGS = [(\"ies\", \"i\"), (\"ing\", \"\"), (\"ity\", \"\"), (\"ed\", \"\"), (\"es\", \"\"), (\"s\", \"\"), (\"e\", \"\")]\n\ndef stem(w):\n    return w   # write the rule stemmer\n\n# group the different words by their stem; print the stems shared by 2 or more words\nprint(\"no groups\")\n"
+   },
+   "mistake": {
+    "text": "Grouping the words with repeats, so the same word twice makes a group of one idea.",
+    "why": "Use set(words) first: a group means two DIFFERENT words share a stem."
+   }
+  },
+  {
+   "id": "nl-1-3-q7",
+   "display": "1.3.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Stop words from your own messages",
+   "prompt": "The first line is n. Then n texts, one per line (lowercase words separated by spaces).\nA word is a stop word for THESE messages when it is in at least 3 of every 5 texts: (texts that have it) x 5 >= n x 3. A text counts once even if the word is there twice. never, no and not are never stop words. Print the stop words in alphabetical order on one line, separated by spaces, or none.",
+   "tests": [
+    {
+     "in": "5\nthe food is good\nthe food is cold\nthe delivery is late\nthe rider is not polite\nnot the same taste\n",
+     "out": "is the"
+    },
+    {
+     "in": "4\norder inka raledu\nrefund inka raledu\nparcel inka raledu\nmoney vachindi\n",
+     "out": "inka raledu"
+    },
+    {
+     "in": "5\nthe bus is late\nbus is full\nno bus today\nis it the last bus\nno seat no bus\n",
+     "out": "bus is"
+    },
+    {
+     "in": "6\nbattery bagundi\ncamera bagundi\nscreen bagundi\nsound baledu\nprice bagundi\nnot bagundi\n",
+     "out": "bagundi"
+    },
+    {
+     "in": "4\nthe exam is on monday\nexam fee date\nlibrary is open\nhostel fee\n",
+     "out": "none"
+    },
+    {
+     "in": "5\nphone good\nphone bad\nnot good phone\nnot bad phone\ncharger good\n",
+     "out": "good phone"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "5 texts, so a stop word needs at least 5 x 3 / 5 = 3 texts. is in 4 of 5, the in 5 of 5. Answer: is the (not, no, never never count)."
+    },
+    {
+     "test": 1,
+     "why": "4 texts, so a stop word needs at least 4 x 3 / 5 = 2.4 texts. inka in 3 of 4, raledu in 3 of 4. Answer: inka raledu (not, no, never never count)."
+    },
+    {
+     "test": 2,
+     "why": "5 texts, so a stop word needs at least 5 x 3 / 5 = 3 texts. bus in 5 of 5, is in 3 of 5. Answer: bus is (not, no, never never count)."
+    }
+   ],
+   "hints": {
+    "idea": "A ready-made English list does not know Tenglish: in complaints, inka or raledu can be the words that are everywhere. Your own data tells you.",
+    "approach": "Keep every text as a set of words. For each different word count the texts whose set has it. Compare with whole numbers (x 5 and x 3) so there is no rounding.",
+    "outline": "texts = list of sets; words = sorted union; keep w when 5 * count >= 3 * n and w not in KEEP; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the texts as sets of words (a set counts a word once per text).",
+     "Get all the different words in sorted order.",
+     "For each word count the texts that have it.",
+     "Keep it when count x 5 >= n x 3 and it is not not, no or never.",
+     "Print the list or none."
+    ],
+    "why": "Stop words depend on the messages: in the video's three reviews the and is are in every one. Comparing 5 x count with 3 x n avoids dividing and rounding, so the answer is the same on every machine."
+   },
+   "solution": {
+    "python": "n = int(input())\ntexts = [set(input().split()) for _ in range(n)]\nKEEP = {\"not\", \"no\", \"never\"}\n\nwords = sorted(set().union(*texts))\nstop = [w for w in words if 5 * sum(1 for t in texts if w in t) >= 3 * n and w not in KEEP]\nprint(\" \".join(stop) if stop else \"none\")\n"
+   },
+   "starter": {
+    "python": "n = int(input())\ntexts = [set(input().split()) for _ in range(n)]\nKEEP = {\"not\", \"no\", \"never\"}\n\n# a word in at least 3 of every 5 texts is a stop word (but never not, no, never)\nprint(\"none\")\n"
+   },
+   "mistake": {
+    "text": "Counting every time the word appears instead of the texts that have it.",
+    "why": "A word said three times in one text is still in one text; use the set of each text."
+   }
+  },
+  {
+   "id": "nl-1-3-q8",
+   "display": "1.3.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Dictionary first, stemmer as a backup",
+   "prompt": "The first line is a lemma dictionary: pairs word:lemma separated by spaces. The second line is lowercase words separated by spaces.\nFor each word: if it is in the dictionary, print the word, its lemma and dictionary; otherwise print the word, its stem and rule. The rule stemmer: the endings in this order are ies (becomes i), ing, ity, ed, es, s, e. Take the FIRST ending in this order that the word ends with AND that leaves at least 3 letters, and cut it (ies becomes i). If no ending fits, keep the word. Only one ending is cut.",
+   "tests": [
+    {
+     "in": "were:be feet:foot better:good\nwere feet playing better studies\n",
+     "out": "were be dictionary\nfeet foot dictionary\nplaying play rule\nbetter good dictionary\nstudies studi rule"
+    },
+    {
+     "in": "went:go children:child\nwent children booking tickets\n",
+     "out": "went go dictionary\nchildren child dictionary\nbooking book rule\ntickets ticket rule"
+    },
+    {
+     "in": "mice:mouse was:be\nmice was cities running\n",
+     "out": "mice mouse dictionary\nwas be dictionary\ncities citi rule\nrunning runn rule"
+    },
+    {
+     "in": "ate:eat teeth:tooth\nate teeth plays fees\n",
+     "out": "ate eat dictionary\nteeth tooth dictionary\nplays play rule\nfees fee rule"
+    },
+    {
+     "in": "is:be men:man worse:bad\nis men worse universities\n",
+     "out": "is be dictionary\nmen man dictionary\nworse bad dictionary\nuniversities universiti rule"
+    },
+    {
+     "in": "studies:study\nstudies studied booked\n",
+     "out": "studies study dictionary\nstudied studi rule\nbooked book rule"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "In the dictionary: were, feet, better. Not in it, so the rule stemmer: playing gives play; studies gives studi."
+    },
+    {
+     "test": 1,
+     "why": "In the dictionary: went, children. Not in it, so the rule stemmer: booking gives book; tickets gives ticket."
+    },
+    {
+     "test": 2,
+     "why": "In the dictionary: mice, was. Not in it, so the rule stemmer: cities gives citi; running gives runn."
+    }
+   ],
+   "hints": {
+    "idea": "A dictionary gives real words but only for the words it knows; the stemmer works on any word but may give studi. Use both.",
+    "approach": "Check \"w in lemma\" first; only when it fails, call stem(w).",
+    "outline": "lemma dict from the pairs; write stem(w); for each word print w, lemma[w], \"dictionary\" or w, stem(w), \"rule\"."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the dictionary pairs into a dict.",
+     "Write the rule stemmer.",
+     "For each word check the dictionary first.",
+     "Print the lemma and dictionary, or the stem and rule."
+    ],
+    "why": "This is the stem vs lemma trade in one program: the dictionary fixes the irregular words (were, feet, better) that no rule can cut, and the fast rule covers the rest. Time O(words)."
+   },
+   "solution": {
+    "python": "lemma = dict(pair.split(\":\") for pair in input().split())\nwords = input().split()\n\nENDINGS = [(\"ies\", \"i\"), (\"ing\", \"\"), (\"ity\", \"\"), (\"ed\", \"\"), (\"es\", \"\"), (\"s\", \"\"), (\"e\", \"\")]\n\ndef stem(w):\n    for end, new in ENDINGS:\n        if w.endswith(end) and len(w) - len(end) + len(new) >= 3:\n            return w[:-len(end)] + new\n    return w\n\nfor w in words:\n    if w in lemma:\n        print(w, lemma[w], \"dictionary\")\n    else:\n        print(w, stem(w), \"rule\")\n"
+   },
+   "starter": {
+    "python": "lemma = dict(pair.split(\":\") for pair in input().split())\nwords = input().split()\n\nENDINGS = [(\"ies\", \"i\"), (\"ing\", \"\"), (\"ity\", \"\"), (\"ed\", \"\"), (\"es\", \"\"), (\"s\", \"\"), (\"e\", \"\")]\n\n# the dictionary first; the rule stemmer only for words it does not have\nfor w in words:\n    print(w, w, \"rule\")\n"
+   },
+   "mistake": {
+    "text": "Stemming first and looking the stem up in the dictionary.",
+    "why": "The dictionary has the full words (were, studies); their stems (were, studi) may not be there. Look up the word itself first."
+   }
+  },
+  {
+   "id": "nl-1-3-q9",
+   "display": "1.3.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Top stems of good and bad reviews",
+   "prompt": "reviews.csv has the columns review_id, lang, text and label (positive or negative). There is no input.\nUse only the rows with lang en (English rules on Tenglish would cut bus to bu). For each review: words = re.findall(r\"\\w+\", text.lower()); remove the stop words (a an the is are was were this that it i to of at all and in on for will very be not no never; the starter has them as STOP) but keep not, no and never; stem every word left with the rule stemmer. The rule stemmer: the endings in this order are ies (becomes i), ing, ity, ed, es, s, e. Take the FIRST ending in this order that the word ends with AND that leaves at least 3 letters, and cut it (ies becomes i). If no ending fits, keep the word. Only one ending is cut.\nFor each label in alphabetical order print the label, a colon and its 3 most common stems with their counts, most first, ties in alphabetical order, like negative: not 3 good 2 crack 1.",
+   "files": {
+    "reviews.csv": "review_id,lang,text,label\n1,en,this phone is not good at all,negative\n2,en,battery is very good,positive\n3,tenglish,phone chala bagundi,positive\n4,tenglish,camera baagundhi,positive\n5,te,ఫోన్ చాలా బాగుంది,positive\n6,en,good not bad,positive\n7,en,bad not good,negative\n8,en,I will never buy this again,negative\n9,en,delivery fast and food good,positive\n10,tenglish,\"worst product, waste\",negative\n11,en,screen cracked in one week,negative\n12,en,very good quality cloth,positive\n13,en,the mixer stopped working,negative\n14,en,the screens cracked again,negative\n15,en,battery is not good,negative\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "negative: good 3 not 3 again 2\npositive: good 4 bad 1 battery 1",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,this phone is not good at all,negative\n2,en,battery is very good,positive\n3,tenglish,phone chala bagundi,positive\n4,tenglish,camera baagundhi,positive\n5,te,ఫోన్ చాలా బాగుంది,positive\n6,en,good not bad,positive\n7,en,bad not good,negative\n8,en,I will never buy this again,negative\n9,en,delivery fast and food good,positive\n10,tenglish,\"worst product, waste\",negative\n11,en,screen cracked in one week,negative\n12,en,very good quality cloth,positive\n13,en,the mixer stopped working,negative\n14,en,the screens cracked again,negative\n15,en,battery is not good,negative\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "negative: from 2 stopp 2 work 2\npositive: good 3 delivery 2 fast 2",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,ఫోన్ చాలా బాగుంది,positive\n2,tenglish,\"worst product, waste\",negative\n3,tenglish,camera baagundhi,positive\n4,en,no sound from the speaker,negative\n5,en,the cloth is torn,negative\n6,en,the charger stopped working in two days,negative\n7,en,the shoes fit well,positive\n8,tenglish,charger pani cheyatledu,negative\n9,en,the screen is bright and clear,positive\n10,en,fast delivery and good packing,positive\n11,en,delivery fast and food good,positive\n12,te,బ్యాటరీ బాలేదు,negative\n13,en,lovely colour and soft cloth,positive\n14,tenglish,phone chala bagundi,positive\n15,en,never buying from this shop,negative\n16,en,the mixer stopped working,negative\n17,en,sound is good and loud,positive\n18,en,bad not good,negative\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "negative: good 2 not 2 stopp 2\npositive: good 3 bad 1 cloth 1",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,never buying from this shop,negative\n2,te,ఫోన్ చాలా బాగుంది,positive\n3,tenglish,sound quality baledu,negative\n4,en,the shoes fit well,positive\n5,tenglish,phone chala bagundi,positive\n6,en,good not bad,positive\n7,en,the charger stopped working in two days,negative\n8,en,the mixer stopped working,negative\n9,en,screen cracked in one week,negative\n10,en,battery is not good,negative\n11,te,బ్యాటరీ బాలేదు,negative\n12,tenglish,super undi,positive\n13,en,sound is good and loud,positive\n14,en,very good quality cloth,positive\n15,en,the saree colour is lovely,positive\n16,tenglish,\"worst product, waste\",negative\n17,en,this phone is not good at all,negative\n18,en,the fan is silent and cool,positive\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "negative: not 3 crack 2 good 2\npositive: good 3 bad 1 battery 1",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,tenglish,super undi,positive\n2,en,the shoes fit well,positive\n3,en,the fan is silent and cool,positive\n4,en,bad not good,negative\n5,tenglish,charger pani cheyatledu,negative\n6,te,ఫోన్ చాలా బాగుంది,positive\n7,tenglish,\"price takkuva, quality bagundi\",positive\n8,tenglish,\"worst product, waste\",negative\n9,en,screen cracked in one week,negative\n10,te,బ్యాటరీ బాలేదు,negative\n11,en,it is not working,negative\n12,en,delivery fast and food good,positive\n13,en,the screens cracked again,negative\n14,en,battery is not good,negative\n15,en,battery is very good,positive\n16,en,good not bad,positive\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "negative: from 2 bad 1 buy 1\npositive: good 3 delivery 2 fast 2",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,no sound from the speaker,negative\n2,tenglish,sound quality baledu,negative\n3,en,the charger stopped working in two days,negative\n4,en,the screen is bright and clear,positive\n5,en,the shoes fit well,positive\n6,te,ఫోన్ చాలా బాగుంది,positive\n7,en,bad not good,negative\n8,en,battery is very good,positive\n9,en,fast delivery and good packing,positive\n10,tenglish,\"worst product, waste\",negative\n11,te,బ్యాటరీ బాలేదు,negative\n12,tenglish,phone chala bagundi,positive\n13,en,never buying from this shop,negative\n14,en,screen cracked in one week,negative\n15,tenglish,camera baagundhi,positive\n16,en,delivery fast and food good,positive\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "negative: not 3 good 2 work 2\npositive: good 4 cloth 2 colour 2",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,battery is very good,positive\n2,en,the saree colour is lovely,positive\n3,en,battery is not good,negative\n4,en,very good quality cloth,positive\n5,tenglish,camera baagundhi,positive\n6,en,good not bad,positive\n7,tenglish,\"price takkuva, quality bagundi\",positive\n8,en,never buying from this shop,negative\n9,te,ఫోన్ చాలా బాగుంది,positive\n10,en,lovely colour and soft cloth,positive\n11,en,bad not good,negative\n12,te,బ్యాటరీ బాలేదు,negative\n13,en,the shoes fit well,positive\n14,en,it is not working,negative\n15,en,the charger stopped working in two days,negative\n16,en,fast delivery and good packing,positive\n17,tenglish,sound quality baledu,negative\n18,tenglish,\"worst product, waste\",negative\n19,en,screen cracked in one week,negative\n20,en,the cloth is torn,negative\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Only the en rows; stop words out but not, no, never kept; every word stemmed (screens and screen both give screen). negative: good 3 not 3 again 2 positive: good 4 bad 1 battery 1 (ties go to the alphabetically first stem)."
+    },
+    {
+     "test": 1,
+     "why": "Only the en rows; stop words out but not, no, never kept; every word stemmed (screens and screen both give screen). negative: from 2 stopp 2 work 2 positive: good 3 delivery 2 fast 2 (ties go to the alphabetically first stem)."
+    },
+    {
+     "test": 2,
+     "why": "Only the en rows; stop words out but not, no, never kept; every word stemmed (screens and screen both give screen). negative: good 2 not 2 stopp 2 positive: good 3 bad 1 cloth 1 (ties go to the alphabetically first stem)."
+    }
+   ],
+   "hints": {
+    "idea": "After cleaning, the most common stems of each label show what good and bad reviews talk about. Keeping not is what lets negative reviews show it.",
+    "approach": "One dict of counts per label (counts[label][stem] = get(stem, 0) + 1) for the cleaned stems of each review. sorted(items, key=lambda x: (-x[1], x[0])) gives most first, ties alphabetical.",
+    "outline": "rows with lang en; for each: words, filter, stems, add 1 per stem to counts[label]; for each label sorted: top 3; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read reviews.csv with csv.DictReader and keep the en rows.",
+     "Cut words with re.findall(r\"\\w+\", text.lower()) (1.2).",
+     "Drop stop words but keep not, no, never; stem the rest.",
+     "Add 1 to the count of each stem in the dict of the review's label.",
+     "For each label print its top 3 stems with counts."
+    ],
+    "why": "This is the clean-then-count step that small word-count models (2.1) and topic finding (5.1) need. The steps are in the right order: words first, then stop words (which are whole words), then stems. Time O(total words)."
+   },
+   "solution": {
+    "python": "import csv\nimport re\n\nSTOP = {\"a\", \"an\", \"the\", \"is\", \"are\", \"was\", \"were\", \"this\", \"that\", \"it\", \"i\", \"to\", \"of\",\n        \"at\", \"all\", \"and\", \"in\", \"on\", \"for\", \"will\", \"very\", \"be\", \"not\", \"no\", \"never\"}\nKEEP = {\"not\", \"no\", \"never\"}\n\nENDINGS = [(\"ies\", \"i\"), (\"ing\", \"\"), (\"ity\", \"\"), (\"ed\", \"\"), (\"es\", \"\"), (\"s\", \"\"), (\"e\", \"\")]\n\ndef stem(w):\n    for end, new in ENDINGS:\n        if w.endswith(end) and len(w) - len(end) + len(new) >= 3:\n            return w[:-len(end)] + new\n    return w\n\nrows = [r for r in csv.DictReader(open(\"reviews.csv\", encoding=\"utf-8\")) if r[\"lang\"] == \"en\"]\ncounts = {}\nfor r in rows:\n    words = re.findall(r\"\\w+\", r[\"text\"].lower())\n    stems = [stem(w) for w in words if w not in STOP or w in KEEP]\n    box = counts.setdefault(r[\"label\"], {})\n    for s in stems:\n        box[s] = box.get(s, 0) + 1\n\nfor label in sorted(counts):\n    top = sorted(counts[label].items(), key=lambda x: (-x[1], x[0]))[:3]\n    print(label + \":\", \" \".join(f\"{s} {c}\" for s, c in top))\n"
+   },
+   "starter": {
+    "python": "import csv\nimport re\n\nSTOP = {\"a\", \"an\", \"the\", \"is\", \"are\", \"was\", \"were\", \"this\", \"that\", \"it\", \"i\", \"to\", \"of\",\n        \"at\", \"all\", \"and\", \"in\", \"on\", \"for\", \"will\", \"very\", \"be\", \"not\", \"no\", \"never\"}\nKEEP = {\"not\", \"no\", \"never\"}\n\nrows = [r for r in csv.DictReader(open(\"reviews.csv\", encoding=\"utf-8\")) if r[\"lang\"] == \"en\"]\n\n# words, stop words out (keep not, no, never), stems, then count per label\nfor label in sorted({r[\"label\"] for r in rows}):\n    print(label + \":\")\n"
+   },
+   "mistake": {
+    "text": "Stemming before removing stop words, so this becomes thi and is no longer found in the stop list.",
+    "why": "The stop list has whole words; remove them first, then stem what is left."
+   }
+  },
+  {
+   "id": "nl-1-3-q10",
+   "display": "1.3.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Search the notices with stems",
+   "prompt": "notices.csv has the columns notice_id and text (a made-up college's notices). The first input line is q; then q questions, one per line.\nClean every notice and every question the SAME way: words = re.findall(r\"\\w+\", text.lower()); drop the stop words (a an the is are was were this that it i to of at all and in on for will very be not no never; STOP in the starter); stem the rest with the rule stemmer and keep the set of stems. The rule stemmer: the endings in this order are ies (becomes i), ing, ity, ed, es, s, e. Take the FIRST ending in this order that the word ends with AND that leaves at least 3 letters, and cut it (ies becomes i). If no ending fits, keep the word. Only one ending is cut.\nFor each question print the notice_ids (in file order, separated by spaces) whose stems include EVERY stem of the question, or none.",
+   "files": {
+    "notices.csv": "notice_id,text\n1,last date for exam fees is monday\n2,hostel rooms are given on friday\n3,the library is opening at 8 am\n4,college buses leave at 5 pm\n5,exam timings for first year students\n6,sports day fee paid to the class teacher\n7,the canteen is closed on sunday\n8,new library books arrived today\n"
+   },
+   "tests": [
+    {
+     "in": "4\nexam fee\nlibrary opens\nhostel room\nsports fees\n",
+     "out": "1\n3\n2\n6",
+     "files": {
+      "notices.csv": "notice_id,text\n1,last date for exam fees is monday\n2,hostel rooms are given on friday\n3,the library is opening at 8 am\n4,college buses leave at 5 pm\n5,exam timings for first year students\n6,sports day fee paid to the class teacher\n7,the canteen is closed on sunday\n8,new library books arrived today\n"
+     }
+    },
+    {
+     "in": "4\nbus pass\nlibrary book\nexam fees date\ncanteen closed\n",
+     "out": "7\n6\nnone\n5",
+     "files": {
+      "notices.csv": "notice_id,text\n1,the library is opening at 8 am\n2,college buses leave at 5 pm\n3,exam timings for first year students\n4,sports day fee paid to the class teacher\n5,the canteen is closed on sunday\n6,new library books arrived today\n7,bus pass forms at the office\n8,hostel fee payment closes on monday\n"
+     }
+    },
+    {
+     "in": "4\nrecord book\nexam timing\nhostel fees\nlibrary\n",
+     "out": "7\nnone\n6\n4",
+     "files": {
+      "notices.csv": "notice_id,text\n1,exam timings for first year students\n2,sports day fee paid to the class teacher\n3,the canteen is closed on sunday\n4,new library books arrived today\n5,bus pass forms at the office\n6,hostel fee payment closes on monday\n7,lab record books due friday\n8,the exam hall tickets are ready\n"
+     }
+    },
+    {
+     "in": "4\nhostel\nexam\nbus pass\ncanteen open\n",
+     "out": "none\n1 3\n5\nnone",
+     "files": {
+      "notices.csv": "notice_id,text\n1,last date for exam fees is monday\n2,the library is opening at 8 am\n3,exam timings for first year students\n4,the canteen is closed on sunday\n5,bus pass forms at the office\n6,lab record books due friday\n"
+     }
+    },
+    {
+     "in": "4\nexam ticket\nsports\nbooks\nlab records\n",
+     "out": "6\n3\n4\nnone",
+     "files": {
+      "notices.csv": "notice_id,text\n1,hostel rooms are given on friday\n2,college buses leave at 5 pm\n3,sports day fee paid to the class teacher\n4,new library books arrived today\n5,hostel fee payment closes on monday\n6,the exam hall tickets are ready\n"
+     }
+    },
+    {
+     "in": "4\nfee\nthe library\ncollege bus\nhall ticket\n",
+     "out": "3 7\n5\n9\n1",
+     "files": {
+      "notices.csv": "notice_id,text\n1,the exam hall tickets are ready\n2,lab record books due friday\n3,hostel fee payment closes on monday\n4,bus pass forms at the office\n5,new library books arrived today\n6,the canteen is closed on sunday\n7,sports day fee paid to the class teacher\n8,exam timings for first year students\n9,college buses leave at 5 pm\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Question and notices cleaned the same way (stop words out, stems). exam fee: 1; library opens: 3; hostel room: 2; sports fees: 6."
+    },
+    {
+     "test": 1,
+     "why": "Question and notices cleaned the same way (stop words out, stems). bus pass: 7; library book: 6; exam fees date: none; canteen closed: 5."
+    },
+    {
+     "test": 2,
+     "why": "Question and notices cleaned the same way (stop words out, stems). record book: 7; exam timing: none; hostel fees: 6; library: 4."
+    }
+   ],
+   "hints": {
+    "idea": "Search is where stemming helps most: a student who types fees should also find the notice that says fee.",
+    "approach": "One clean(text) function for both sides returns a set of stems; need <= stems is True when every question stem is in the notice.",
+    "outline": "def clean(text): set of stems of the non-stop words; notices = [(id, clean(text))]; for each question: need = clean(q); print the ids with need <= stems."
+   },
+   "tutorial": {
+    "steps": [
+     "Write the rule stemmer and clean(text), which returns a set of stems.",
+     "Read notices.csv and clean every notice once.",
+     "Read q and each question; clean it with the same function.",
+     "Keep the notices whose stem set contains the whole question set (subset test <=).",
+     "Print the ids or none."
+    ],
+    "why": "The same cleaning on both sides is the whole trick: exam fees and exam fee both become {exam, fee}. Cleaning only the notices would make fees never match. Keyword search with scores (BM25) comes in 6.1."
+   },
+   "solution": {
+    "python": "import csv\nimport re\n\nSTOP = {\"a\", \"an\", \"the\", \"is\", \"are\", \"was\", \"were\", \"this\", \"that\", \"it\", \"i\", \"to\", \"of\",\n        \"at\", \"all\", \"and\", \"in\", \"on\", \"for\", \"will\", \"very\", \"be\", \"not\", \"no\", \"never\"}\n\nENDINGS = [(\"ies\", \"i\"), (\"ing\", \"\"), (\"ity\", \"\"), (\"ed\", \"\"), (\"es\", \"\"), (\"s\", \"\"), (\"e\", \"\")]\n\ndef stem(w):\n    for end, new in ENDINGS:\n        if w.endswith(end) and len(w) - len(end) + len(new) >= 3:\n            return w[:-len(end)] + new\n    return w\n\ndef clean(text):\n    return {stem(w) for w in re.findall(r\"\\w+\", text.lower()) if w not in STOP}\n\nnotices = [(r[\"notice_id\"], clean(r[\"text\"])) for r in csv.DictReader(open(\"notices.csv\", encoding=\"utf-8\"))]\nq = int(input())\nfor _ in range(q):\n    need = clean(input())\n    found = [i for i, stems in notices if need <= stems]\n    print(\" \".join(found) if found else \"none\")\n"
+   },
+   "starter": {
+    "python": "import csv\nimport re\n\nSTOP = {\"a\", \"an\", \"the\", \"is\", \"are\", \"was\", \"were\", \"this\", \"that\", \"it\", \"i\", \"to\", \"of\",\n        \"at\", \"all\", \"and\", \"in\", \"on\", \"for\", \"will\", \"very\", \"be\", \"not\", \"no\", \"never\"}\n\nnotices = list(csv.DictReader(open(\"notices.csv\", encoding=\"utf-8\")))\nq = int(input())\nfor _ in range(q):\n    question = input()\n    # clean the question and every notice the same way, then keep the notices that have every question stem\n    print(\"none\")\n"
+   },
+   "mistake": {
+    "text": "Stemming the notices but not the question.",
+    "why": "Then the question word fees never equals the notice stem fee. Clean questions and documents with the same function."
+   }
+  },
+  {
+   "id": "nl-1-3-q11",
+   "display": "Assignment 1.3",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Clean the reviews for a word-count model",
+   "prompt": "reviews.csv has the columns review_id, lang, text and label. There is no input.\nFor every row with lang en, in file order: words = re.findall(r\"\\w+\", text.lower()); drop the stop words (STOP in the starter) but keep not, no and never; then replace each word by its lemma when the LEMMA dictionary has it (were:be was:be is:be are:be feet:foot better:good worse:bad went:go children:child), else by its stem. The rule stemmer: the endings in this order are ies (becomes i), ing, ity, ed, es, s, e. Take the FIRST ending in this order that the word ends with AND that leaves at least 3 letters, and cut it (ies becomes i). If no ending fits, keep the word. Only one ending is cut.\nPrint the review_id and the cleaned words separated by spaces (or (empty)). Last print columns <a> then <b>: a = different words before cleaning (the words of all en rows), b = different cleaned words.",
+   "files": {
+    "reviews.csv": "review_id,lang,text,label\n1,en,this phone is not good at all,negative\n2,en,battery is very good,positive\n3,tenglish,phone chala bagundi,positive\n4,en,the children loved the better games,positive\n5,en,I will never buy this again,negative\n6,en,the colours were worse after washing,negative\n7,te,ఫోన్ చాలా బాగుంది,positive\n8,en,the screens cracked again,negative\n9,en,lovely colour and soft cloth,positive\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "1 phon not good\n2 battery good\n4 child lov good gam\n5 never buy again\n6 colour bad after wash\n8 screen crack again\n9 lovely colour soft cloth\ncolumns 31 then 19",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,this phone is not good at all,negative\n2,en,battery is very good,positive\n3,tenglish,phone chala bagundi,positive\n4,en,the children loved the better games,positive\n5,en,I will never buy this again,negative\n6,en,the colours were worse after washing,negative\n7,te,ఫోన్ చాలా బాగుంది,positive\n8,en,the screens cracked again,negative\n9,en,lovely colour and soft cloth,positive\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 sare colour lovely\n2 never buy again\n5 cloth torn\n6 my foot feel good thes sho\n9 colour bad after wash\n10 sho fit well\n11 cooker work well\n12 no sound from speaker\ncolumns 33 then 25",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,the saree colour is lovely,positive\n2,en,I will never buy this again,negative\n3,tenglish,charger pani cheyatledu,negative\n4,te,ఫోన్ చాలా బాగుంది,positive\n5,en,the cloth is torn,negative\n6,en,my feet feel better in these shoes,positive\n7,te,బ్యాటరీ బాలేదు,negative\n8,tenglish,camera baagundhi,positive\n9,en,the colours were worse after washing,negative\n10,en,the shoes fit well,positive\n11,en,the cooker works well,positive\n12,en,no sound from the speaker,negative\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "2 cloth torn\n3 never buy from shop\n4 sare colour lovely\n6 bad not good\n7 fast delivery good pack\n8 phon not good\n11 my foot feel good thes sho\n12 fan silent cool\ncolumns 32 then 24",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,ఫోన్ చాలా బాగుంది,positive\n2,en,the cloth is torn,negative\n3,en,never buying from this shop,negative\n4,en,the saree colour is lovely,positive\n5,tenglish,camera baagundhi,positive\n6,en,bad not good,negative\n7,en,fast delivery and good packing,positive\n8,en,this phone is not good at all,negative\n9,te,బ్యాటరీ బాలేదు,negative\n10,tenglish,\"worst product, waste\",negative\n11,en,my feet feel better in these shoes,positive\n12,en,the fan is silent and cool,positive\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "2 battery good\n3 screen crack again\n5 bad not good\n6 cloth torn\n7 battery not good\n8 cooker work well\n9 lovely colour soft cloth\n11 mixer stopp work\n12 fan silent cool\n14 good not bad\ncolumns 25 then 20",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,ఫోన్ చాలా బాగుంది,positive\n2,en,battery is very good,positive\n3,en,the screens cracked again,negative\n4,tenglish,charger pani cheyatledu,negative\n5,en,bad not good,negative\n6,en,the cloth is torn,negative\n7,en,battery is not good,negative\n8,en,the cooker works well,positive\n9,en,lovely colour and soft cloth,positive\n10,te,బ్యాటరీ బాలేదు,negative\n11,en,the mixer stopped working,negative\n12,en,the fan is silent and cool,positive\n13,tenglish,\"price takkuva, quality bagundi\",positive\n14,en,good not bad,positive\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "2 battery good\n4 my foot feel good thes sho\n5 no sound from speaker\n6 screen crack one week\n8 fan silent cool\n10 phon not good\ncolumns 29 then 20",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,tenglish,camera baagundhi,positive\n2,en,battery is very good,positive\n3,tenglish,sound quality baledu,negative\n4,en,my feet feel better in these shoes,positive\n5,en,no sound from the speaker,negative\n6,en,screen cracked in one week,negative\n7,te,ఫోన్ చాలా బాగుంది,positive\n8,en,the fan is silent and cool,positive\n9,te,బ్యాటరీ బాలేదు,negative\n10,en,this phone is not good at all,negative\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 screen bright clear\n2 phon not good\n3 screen crack one week\n5 battery good\n8 good not bad\n9 bad not good\n10 sound good loud\n12 not work\ncolumns 23 then 14",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,the screen is bright and clear,positive\n2,en,this phone is not good at all,negative\n3,en,screen cracked in one week,negative\n4,te,ఫోన్ చాలా బాగుంది,positive\n5,en,battery is very good,positive\n6,tenglish,camera baagundhi,positive\n7,tenglish,\"worst product, waste\",negative\n8,en,good not bad,positive\n9,en,bad not good,negative\n10,en,sound is good and loud,positive\n11,te,బ్యాటరీ బాలేదు,negative\n12,en,it is not working,negative\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Only the en rows, in file order; LEMMA first (were gives be), the stem otherwise. 1 phon not good; 2 battery good; 4 child lov good gam; ... columns 31 then 19."
+    },
+    {
+     "test": 1,
+     "why": "Only the en rows, in file order; LEMMA first (were gives be), the stem otherwise. 1 sare colour lovely; 2 never buy again; 5 cloth torn; ... columns 33 then 25."
+    },
+    {
+     "test": 2,
+     "why": "Only the en rows, in file order; LEMMA first (were gives be), the stem otherwise. 2 cloth torn; 3 never buy from shop; 4 sare colour lovely; ... columns 32 then 24."
+    }
+   ],
+   "hints": {
+    "idea": "The whole lesson in one pipeline: stones out (stop words, but never not), the dictionary form when known, a stem otherwise, and fewer columns at the end.",
+    "approach": "Two sets collect the different words before and after. The order of the steps matters: words, stop words, then lemma or stem.",
+    "outline": "rows with lang en; for each: words; before.update(words); clean = [LEMMA[w] if w in LEMMA else stem(w) for the kept words]; after.update(clean); print; last the column counts."
+   },
+   "tutorial": {
+    "steps": [
+     "Read reviews.csv and keep the en rows.",
+     "Cut each text into words with re.findall(r\"\\w+\", text.lower()).",
+     "Skip a stop word unless it is not, no or never.",
+     "Use LEMMA[w] when it is there, else stem(w).",
+     "Print the id and the cleaned words; collect the sets; print the column counts last."
+    ],
+    "why": "This is what \"clean before counting\" means for a small model such as TF-IDF (2.2): fewer columns, the same meaning, negations kept. Never do this before BERT or GPT, which need every small word. Tenglish rows are left out because English endings cut Telugu words wrongly."
+   },
+   "solution": {
+    "python": "import csv\nimport re\n\nSTOP = {\"a\", \"an\", \"the\", \"is\", \"are\", \"was\", \"were\", \"this\", \"that\", \"it\", \"i\", \"to\", \"of\",\n        \"at\", \"all\", \"and\", \"in\", \"on\", \"for\", \"will\", \"very\", \"be\", \"not\", \"no\", \"never\"}\nKEEP = {\"not\", \"no\", \"never\"}\nLEMMA = {\"were\": \"be\", \"was\": \"be\", \"is\": \"be\", \"are\": \"be\", \"feet\": \"foot\", \"better\": \"good\",\n         \"worse\": \"bad\", \"went\": \"go\", \"children\": \"child\"}\n\nENDINGS = [(\"ies\", \"i\"), (\"ing\", \"\"), (\"ity\", \"\"), (\"ed\", \"\"), (\"es\", \"\"), (\"s\", \"\"), (\"e\", \"\")]\n\ndef stem(w):\n    for end, new in ENDINGS:\n        if w.endswith(end) and len(w) - len(end) + len(new) >= 3:\n            return w[:-len(end)] + new\n    return w\n\nrows = [r for r in csv.DictReader(open(\"reviews.csv\", encoding=\"utf-8\")) if r[\"lang\"] == \"en\"]\nbefore, after = set(), set()\nfor r in rows:\n    words = re.findall(r\"\\w+\", r[\"text\"].lower())\n    before.update(words)\n    clean = []\n    for w in words:\n        if w in STOP and w not in KEEP:\n            continue\n        clean.append(LEMMA[w] if w in LEMMA else stem(w))\n    after.update(clean)\n    print(r[\"review_id\"], \" \".join(clean) if clean else \"(empty)\")\nprint(\"columns\", len(before), \"then\", len(after))\n"
+   },
+   "starter": {
+    "python": "import csv\nimport re\n\nSTOP = {\"a\", \"an\", \"the\", \"is\", \"are\", \"was\", \"were\", \"this\", \"that\", \"it\", \"i\", \"to\", \"of\",\n        \"at\", \"all\", \"and\", \"in\", \"on\", \"for\", \"will\", \"very\", \"be\", \"not\", \"no\", \"never\"}\nKEEP = {\"not\", \"no\", \"never\"}\nLEMMA = {\"were\": \"be\", \"was\": \"be\", \"is\": \"be\", \"are\": \"be\", \"feet\": \"foot\", \"better\": \"good\",\n         \"worse\": \"bad\", \"went\": \"go\", \"children\": \"child\"}\n\nrows = [r for r in csv.DictReader(open(\"reviews.csv\", encoding=\"utf-8\")) if r[\"lang\"] == \"en\"]\n\n# for each review: words, stop words out (keep not, no, never), the lemma if LEMMA has it, else the stem\nfor r in rows:\n    print(r[\"review_id\"], r[\"text\"].lower())\nprint(\"columns\", 0, \"then\", 0)\n"
+   },
+   "mistake": {
+    "text": "Looking up the lemma after stemming, so were is stemmed first and the dictionary never sees it.",
+    "why": "The dictionary knows whole words; check it first and stem only the words it does not know."
+   }
+  }
+ ]
+}

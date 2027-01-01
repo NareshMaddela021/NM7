@@ -1,0 +1,479 @@
+{
+ "id": "nl-2-1",
+ "course": "nl",
+ "chapter": 2,
+ "n": 1,
+ "title": "Bag of words",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student builds a vocabulary and a count row per text by hand and with CountVectorizer, fits on training text and transforms new text, and knows that unknown words are dropped and word order is lost.",
+ "words": [
+  {
+   "te": "పదాల సంచి",
+   "en": "bag of words",
+   "meaning": "A text turned into numbers by counting each vocabulary word in it; the order of the words is thrown away."
+  },
+  {
+   "te": "పదాల జాబితా",
+   "en": "vocabulary",
+   "meaning": "Every different word learned from the training texts, sorted; each word is one column."
+  },
+  {
+   "te": "లెక్కల వరుస",
+   "en": "count row",
+   "meaning": "One text as numbers: for each vocabulary word, how many times it is in the text."
+  },
+  {
+   "te": "విరళ పట్టిక",
+   "en": "sparse matrix",
+   "meaning": "A table that stores only its non-zero boxes, because almost every box of a word count table is 0."
+  },
+  {
+   "te": "పదాలు లెక్కపెట్టే యంత్రం",
+   "en": "CountVectorizer",
+   "meaning": "The scikit-learn tool that learns the vocabulary (fit) and turns texts into count rows (transform)."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Tip out the bag and count",
+   "text": "మనం model కి పదాలు ఇవ్వలేం, numbers మాత్రమే ఇవ్వగలం. పదాల్ని numbers గా మార్చే మొదటి, అతి సులభమైన పద్ధతి: పదాల సంచి (bag of words). కూరగాయల సంచి కుమ్మరించండి: 5 టమాటాలు, 3 ఉల్లిపాయలు, 2 వంకాయలు, 1 మిర్చి. ఏది ముందు కొన్నారో తెలియదు, లెక్క మాత్రం తెలుసు. కోడ్ లో Counter(bag) అదే చేస్తుంది: ప్రతి దాన్ని లెక్కపెడుతుంది, most_common() ఎక్కువ నుంచి తక్కువకు చూపిస్తుంది; వరుస పోతుంది. ఎందుకు? చాలా సులభం, చాలా వేగం, ప్రతి number ఏమిటో మీరే చదవగలరు. ఎక్కడ? SMS, email spam filter లో (Machine learning course 7.4 Spam filter with Naive Bayes లో చూశారు), shopping app reviews వేరు చేయడంలో, complaint desk లో. ఏ project అయినా మొదటి model ఇదే.",
+   "program": true,
+   "prompt": [
+    "from collections import Counter",
+    "",
+    "bag = [\"tomato\", \"onion\", \"tomato\", \"brinjal\", \"tomato\", \"onion\",",
+    "       \"chilli\", \"tomato\", \"brinjal\", \"onion\", \"tomato\"]",
+    "counts = Counter(bag)                # how many of each, the order is gone",
+    "for item, c in counts.most_common():",
+    "    print(item, c)"
+   ],
+   "newLine": 4,
+   "answer": [
+    "tomato 5",
+    "onion 3",
+    "brinjal 2",
+    "chilli 1"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from collections import Counter",
+        "",
+        "bag = [\"tomato\", \"onion\", \"tomato\", \"brinjal\", \"tomato\", \"onion\",",
+        "       \"chilli\", \"tomato\", \"brinjal\", \"onion\", \"tomato\"]",
+        "counts = Counter(bag)                # how many of each, the order is gone",
+        "for item, c in counts.most_common():",
+        "    print(item, c)"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "tomato 5",
+        "onion 3",
+        "brinjal 2",
+        "chilli 1"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "By hand: the vocabulary, then the counts",
+   "text": "చేత్తో చేద్దాం. మూడు చిన్న reviews: food super food, food cold, delivery late. మొదటి step: వేరు వేరు పదాల జాబితా; దీన్ని పదాల జాబితా (vocabulary) అంటారు. కోడ్ లో {w for d in docs for w in d} ఒక set, ప్రతి పదాన్ని ఒకసారే ఉంచుతుంది; sorted దాన్ని అక్షర క్రమంలో పెడుతుంది: cold, delivery, food, late, super, ఐదు పదాలు. ప్రతి పదం ఒక column. రెండో step: లెక్క. d.count(w) ఒక review లో ఆ పదం ఎన్నిసార్లు ఉందో చెబుతుంది. మొదటి review లో food రెండుసార్లు, super ఒకసారి, మిగతావి సున్నా: [0, 0, 2, 0, 1]. ప్రతి review ఇప్పుడు ఐదు numbers, అన్నీ ఒకే పొడవు. Model కి ఇవ్వడానికి సిద్ధం.",
+   "program": true,
+   "prompt": [
+    "reviews = [\"food super food\", \"food cold\", \"delivery late\"]",
+    "docs = [r.split() for r in reviews]",
+    "",
+    "vocab = sorted({w for d in docs for w in d})   # each word once, sorted",
+    "print(\"vocabulary:\", vocab, len(vocab))",
+    "for d in docs:",
+    "    row = [d.count(w) for w in vocab]          # one count per column",
+    "    print(row)"
+   ],
+   "newLine": 3,
+   "answer": [
+    "vocabulary: ['cold', 'delivery', 'food', 'late', 'super'] 5",
+    "[0, 0, 2, 0, 1]",
+    "[1, 0, 1, 0, 0]",
+    "[0, 1, 0, 1, 0]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "reviews = [\"food super food\", \"food cold\", \"delivery late\"]",
+        "docs = [r.split() for r in reviews]",
+        "",
+        "vocab = sorted({w for d in docs for w in d})   # each word once, sorted",
+        "print(\"vocabulary:\", vocab, len(vocab))",
+        "for d in docs:",
+        "    row = [d.count(w) for w in vocab]          # one count per column",
+        "    print(row)"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "vocabulary: ['cold', 'delivery', 'food', 'late', 'super'] 5",
+        "[0, 0, 2, 0, 1]",
+        "[1, 0, 1, 0, 0]",
+        "[0, 1, 0, 1, 0]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Example 1: CountVectorizer makes the same table",
+   "text": "మొదటి example, scikit-learn తో. CountVectorizer ఒక పదాలు-లెక్కపెట్టే యంత్రం (vectorizer). fit_transform(R) రెండు పనులు చేస్తుంది: fit పదాల జాబితా నేర్చుకుంటుంది, transform ప్రతి review ని లెక్కల row గా మారుస్తుంది. get_feature_names_out() columns పేర్లు ఇస్తుంది: మనం చేత్తో చేసిన జాబితానే. X ఒక విరళ పట్టిక (sparse matrix): సున్నా కాని గళ్ళు మాత్రమే దాచుకుంటుంది; X.toarray() దాన్ని మామూలు పట్టికగా చూపిస్తుంది. చేత్తో చేసిన పట్టికే వచ్చింది. X.shape (3, 5): 3 reviews, 5 columns. గమనిక: CountVectorizer default గా అక్షరాల్ని చిన్నవి చేస్తుంది, ఒకే అక్షరం ఉన్న పదాల్ని (I, a) వదిలేస్తుంది.",
+   "program": true,
+   "prompt": [
+    "from sklearn.feature_extraction.text import CountVectorizer",
+    "",
+    "R = [\"food super food\", \"food cold\", \"delivery late\"]",
+    "v = CountVectorizer()",
+    "X = v.fit_transform(R)               # learn the words + count them",
+    "print(\" \".join(v.get_feature_names_out()))",
+    "print(X.toarray())",
+    "print(\"shape\", X.shape)"
+   ],
+   "newLine": 3,
+   "answer": [
+    "cold delivery food late super",
+    "[[0 0 2 0 1]",
+    " [1 0 1 0 0]",
+    " [0 1 0 1 0]]",
+    "shape (3, 5)"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from sklearn.feature_extraction.text import CountVectorizer",
+        "",
+        "R = [\"food super food\", \"food cold\", \"delivery late\"]",
+        "v = CountVectorizer()",
+        "X = v.fit_transform(R)               # learn the words + count them",
+        "print(\" \".join(v.get_feature_names_out()))",
+        "print(X.toarray())",
+        "print(\"shape\", X.shape)"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "cold delivery food late super",
+        "[[0 0 2 0 1]",
+        " [1 0 1 0 0]",
+        " [0 1 0 1 0]]",
+        "shape (3, 5)"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Example 2 and 3: a new word, and the lost order",
+   "text": "రెండో example, కొత్త review: food late refund. దానికి v.transform మాత్రమే (మళ్ళీ fit కాదు). food, late లెక్కలోకి వచ్చాయి; refund మాత్రం రాలేదు: [0 0 1 1 0]. ఎందుకంటే fit లో ఆ పదం లేదు, దానికి column లేదు. కొత్త పదాల్ని ఇది పట్టించుకోదు, హెచ్చరిక కూడా ఇవ్వదు. మూడో example, పెద్ద లోపం: good not bad, bad not good. అర్థాలు వ్యతిరేకం, కానీ numbers అచ్చం ఒకటే, [1 1 1], columns bad, good, not. పదాల వరుస (order) పోయింది కాబట్టి. కోడ్ లో (X[0] == X[1]).all() రెండు rows ప్రతి గడిలో సమానమా అని చూస్తుంది: True. దీనికి మందు 2.3 N-grams లో.",
+   "program": true,
+   "prompt": [
+    "from sklearn.feature_extraction.text import CountVectorizer",
+    "",
+    "v = CountVectorizer()",
+    "v.fit([\"food super food\", \"food cold\", \"delivery late\"])",
+    "print(v.transform([\"food late refund\"]).toarray())   # refund has no column",
+    "",
+    "w = CountVectorizer()",
+    "X = w.fit_transform([\"good not bad\", \"bad not good\"]).toarray()",
+    "print(\" \".join(w.get_feature_names_out()), X[0], X[1])",
+    "print(\"same row:\", (X[0] == X[1]).all())"
+   ],
+   "newLine": 4,
+   "answer": [
+    "[[0 0 1 1 0]]",
+    "bad good not [1 1 1] [1 1 1]",
+    "same row: True"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from sklearn.feature_extraction.text import CountVectorizer",
+        "",
+        "v = CountVectorizer()",
+        "v.fit([\"food super food\", \"food cold\", \"delivery late\"])",
+        "print(v.transform([\"food late refund\"]).toarray())   # refund has no column",
+        "",
+        "w = CountVectorizer()",
+        "X = w.fit_transform([\"good not bad\", \"bad not good\"]).toarray()",
+        "print(\" \".join(w.get_feature_names_out()), X[0], X[1])",
+        "print(\"same row:\", (X[0] == X[1]).all())"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "[[0 0 1 1 0]]",
+        "bad good not [1 1 1] [1 1 1]",
+        "same row: True"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Check: good good bad",
+   "text": "ఇప్పుడు మీరు ఊహించండి. Review: good good bad. Columns అక్షర క్రమంలో: bad, good. ఈ review row ఏమిటి? ముందు మీ సమాధానం అనుకోండి. తర్వాత కోడ్ చూడండి: Counter ప్రతి పదాన్ని లెక్కిస్తుంది, columns వరుసలో ఒక్కో number తీస్తాం. గుర్తుంచుకోండి: row లో numbers columns వరుసలోనే ఉంటాయి, review లోని పదాల వరుసలో కాదు.",
+   "program": true,
+   "prompt": [
+    "from collections import Counter",
+    "",
+    "counts = Counter(\"good good bad\".split())",
+    "columns = [\"bad\", \"good\"]",
+    "print([counts[c] for c in columns])"
+   ],
+   "newLine": 2,
+   "answer": [
+    "[1, 2]"
+   ],
+   "guess": {
+    "question": "The review is good good bad and the columns are bad, good. What is its row?",
+    "options": [
+     "[2, 1]",
+     "[1, 2]",
+     "[1, 1]",
+     "[3]"
+    ],
+    "answer": 1,
+    "explain": "bad appears once and good twice, and the numbers follow the columns: [1, 2]. [2, 1] follows the review's word order, which a bag of words throws away."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from collections import Counter",
+        "",
+        "counts = Counter(\"good good bad\".split())",
+        "columns = [\"bad\", \"good\"]",
+        "print([counts[c] for c in columns])"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from collections import Counter",
+        "",
+        "counts = Counter(\"good good bad\".split())",
+        "columns = [\"bad\", \"good\"]",
+        "print([counts[c] for c in columns])"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "[1, 2]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: fitting again on the test",
+   "text": "ఒక common mistake: test కి మళ్ళీ fit చేయడం. కొత్త CountVectorizer ని test మీద fit చేస్తే పదాల జాబితా మారిపోతుంది. కోడ్ చూడండి: train columns cold, delivery, food, late, super. Test మీద కొత్తగా fit చేస్తే columns food, late, refund. మొదటి column అర్థమే వేరైంది: train లో cold, ఇక్కడ food. Row పొడవు కూడా 5 కాదు, 3. Train rows మీద నేర్చుకున్న model ఈ row ని తప్పుగా చదువుతుంది, error కూడా రాదు. సరైనది: test కి v.transform మాత్రమే. నియమం: train మీద fit, కొత్తవాటి మీద transform.",
+   "program": true,
+   "prompt": [
+    "from sklearn.feature_extraction.text import CountVectorizer",
+    "",
+    "train = [\"food super food\", \"food cold\", \"delivery late\"]",
+    "test = [\"food late refund\"]",
+    "v = CountVectorizer().fit(train)",
+    "new = CountVectorizer()",
+    "X2 = new.fit_transform(test)              # WRONG: a new word list",
+    "print(\"wrong:\", \" \".join(new.get_feature_names_out()), X2.toarray()[0])",
+    "X2 = v.transform(test)                    # right: the train word list",
+    "print(\"right:\", \" \".join(v.get_feature_names_out()), X2.toarray()[0])"
+   ],
+   "newLine": 6,
+   "answer": [
+    "wrong: food late refund [1 1 1]",
+    "right: cold delivery food late super [0 0 1 1 0]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from sklearn.feature_extraction.text import CountVectorizer",
+        "",
+        "train = [\"food super food\", \"food cold\", \"delivery late\"]",
+        "test = [\"food late refund\"]",
+        "v = CountVectorizer().fit(train)",
+        "new = CountVectorizer()",
+        "X2 = new.fit_transform(test)              # WRONG: a new word list",
+        "print(\"wrong:\", \" \".join(new.get_feature_names_out()), X2.toarray()[0])",
+        "X2 = v.transform(test)                    # right: the train word list",
+        "print(\"right:\", \" \".join(v.get_feature_names_out()), X2.toarray()[0])"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "wrong: food late refund [1 1 1]",
+        "right: cold delivery food late super [0 0 1 1 0]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Bag of words: count, and the order is gone",
+   "text": "ఈ lesson లో పేర్లు: CountVectorizer, పదాల జాబితా (vocabulary), విరళ పట్టిక (sparse). ఒక practical విషయం: పది వేల reviews, ఇరవై వేల పదాలు అంటే ఇరవై కోట్ల గళ్ళు, దాదాపు అన్నీ సున్నాలే. అందుకే scikit-learn సున్నా కాని గళ్ళు మాత్రమే దాచుకుంటుంది. కోడ్ లో X.nnz సున్నా కాని గళ్ళ సంఖ్య: మన చిన్న పట్టికలో 15 గళ్ళలో 6 మాత్రమే. toarray() చిన్న పట్టికలకే; పెద్దదానికి వాడితే memory నిండిపోతుంది. గుర్తుంచుకోండి: సంచి కుమ్మరించు, లెక్కపెట్టు; వరుస మాత్రం పోతుంది. తర్వాత 2.2 TF-IDF లో the, is లాంటి అందరూ వాడే పదాలకు తక్కువ మార్కు ఇస్తాం.",
+   "program": true,
+   "prompt": [
+    "from sklearn.feature_extraction.text import CountVectorizer",
+    "",
+    "X = CountVectorizer().fit_transform([\"food super food\", \"food cold\", \"delivery late\"])",
+    "rows, cols = X.shape",
+    "print(\"boxes\", rows * cols, \"non-zero\", X.nnz)         # only these are stored",
+    "print(f\"10,000 reviews x 20,000 words = {10_000 * 20_000:,} boxes\")"
+   ],
+   "newLine": 4,
+   "answer": [
+    "boxes 15 non-zero 6",
+    "10,000 reviews x 20,000 words = 200,000,000 boxes"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from sklearn.feature_extraction.text import CountVectorizer",
+        "",
+        "X = CountVectorizer().fit_transform([\"food super food\", \"food cold\", \"delivery late\"])",
+        "rows, cols = X.shape",
+        "print(\"boxes\", rows * cols, \"non-zero\", X.nnz)         # only these are stored",
+        "print(f\"10,000 reviews x 20,000 words = {10_000 * 20_000:,} boxes\")"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "boxes 15 non-zero 6",
+        "10,000 reviews x 20,000 words = 200,000,000 boxes"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A bag of words counts how many times each vocabulary word is in a text; the order of the words is thrown away.",
+  "The vocabulary is every different word of the training texts, sorted: food super food, food cold and delivery late give cold, delivery, food, late, super.",
+  "Each text becomes one row of the same length: food super food is [0, 0, 2, 0, 1].",
+  "CountVectorizer: fit_transform on the training texts, transform on new ones; a new word like refund is silently ignored.",
+  "good not bad and bad not good give the same row [1, 1, 1]: the order, and with it the meaning, is lost (2.3 fixes this).",
+  "Most boxes are 0 (10,000 reviews x 20,000 words = 200 million boxes), so scikit-learn stores a sparse matrix; use toarray() only for small tables."
+ ],
+ "recap": [
+  "Bag of words: tip out the bag and count; the order is gone.",
+  "Fit on training text only and transform everything new, or the columns stop meaning the same words.",
+  "It is simple, fast and readable, the right first model for spam filters and review sorting; its limits are lost order and unknown words."
+ ]
+}

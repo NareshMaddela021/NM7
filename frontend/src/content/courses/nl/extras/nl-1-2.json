@@ -1,0 +1,104 @@
+{
+ "lesson": "nl-1-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "A token is one piece of cut text; tokenising is the cutting. It is the first step of every NLP program.",
+   "text.split() cuts at spaces only, so marks stay glued: \"it,\" is not \"it\".",
+   "re.findall(r\"\\w+\", text.lower()) keeps runs of letters and digits (English and Tenglish); it cuts don't into don and t.",
+   "Sentences: a word ending in . ! or ? ends one, except short forms like Dr., Mr., Rs.",
+   "Decide about emojis, hashtags and links first, and cut training and new text with the same function."
+  ],
+  "syntax": [
+   {
+    "code": "print(\"naa order, inka raledu!\".split())\n# ['naa', 'order,', 'inka', 'raledu!']\n",
+    "note": "split() with no argument: any run of spaces is one cut; everything else stays in the pieces."
+   },
+   {
+    "code": "import re\n\nprint(re.findall(r\"\\w+\", \"Naa ORDER, inka!\".lower()))\n# ['naa', 'order', 'inka']\n",
+    "note": "Lowercase first, then \\w+: marks fall away and Order and order become one word."
+   },
+   {
+    "code": "print(\"raledu!!\".strip(\".,!?\"))    # raledu\nprint(\"1,250.\".strip(\".,!?\"))     # 1,250\n",
+    "note": "strip(chars) removes those characters from the two ends only; the comma inside 1,250 stays."
+   },
+   {
+    "code": "print(\"Rs.\".rstrip(\".\").lower() in {\"dr\", \"mr\", \"rs\"})   # True: not a sentence end\n",
+    "note": "A short form check: take the full stop off, lowercase, look it up in a small set."
+   },
+   {
+    "code": "# spaCy, to read (try it in Google Colab):\n# import spacy\n# nlp = spacy.load(\"en_core_web_sm\")\n# doc = nlp(\"Dr. Rao didn't like the 5G phone.\")\n# print([t.text for t in doc])\n# for s in doc.sents: print(s)\n",
+    "note": "spaCy's tokens and sentences. In the video it gave Dr. | Rao | did | n't | like | the | 5 | G | phone | . and the right sentences."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Counting words straight after split(), so \"good,\" and \"good\" are different words.",
+    "fix": "Clean first: re.findall(r\"\\w+\", text.lower()) or strip(\".,!?\") on every piece."
+   },
+   {
+    "mistake": "Cutting sentences at every \". \", so Dr. and Rs. end sentences.",
+    "fix": "Keep a small set of short forms and do not end a sentence at them."
+   },
+   {
+    "mistake": "One tokenizer for training and another for new messages.",
+    "fix": "Write the rule once as a function and call it for every text."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "What does \"don't buy it, waste!\".split() give?",
+   "options": [
+    "don't | buy | it | waste",
+    "don't | buy | it, | waste!",
+    "don | t | buy | it | waste",
+    "don't buy it, waste!"
+   ],
+   "answer": 1,
+   "explain": "split() cuts only at spaces, so the comma stays on it, and the ! on waste!, exactly as in the video."
+  },
+  {
+   "q": "Cutting \"Dr. Rao paid Rs. 1,250. He was happy!\" at \". \" gives how many pieces?",
+   "options": [
+    "2",
+    "3",
+    "4",
+    "5"
+   ],
+   "answer": 2,
+   "explain": "It cuts after Dr, after Rs and after 1,250: Dr | Rao paid Rs | 1,250 | He was happy!, four pieces for two sentences."
+  },
+  {
+   "q": "In the video, spaCy tokenised \"Dr. Rao didn't like the 5G phone.\" Which cut was a mistake?",
+   "options": [
+    "It split 5G into 5 and G",
+    "It kept Dr. with its full stop",
+    "It split didn't into did and n't",
+    "It kept phone as one token"
+   ],
+   "answer": 0,
+   "explain": "Keeping Dr. whole and splitting didn't are on purpose. Splitting 5G is wrong: even a smart tool cuts wrong sometimes, so look at the tokens."
+  },
+  {
+   "q": "A model was trained on words from re.findall(r\"\\w+\", t.lower()). New messages are cut with split(). What happens?",
+   "options": [
+    "Python raises an error",
+    "Nothing changes",
+    "Words like Refund!! no longer match the training words, silently"
+   ],
+   "answer": 2,
+   "explain": "Nothing crashes; the new tokens just stop matching (Refund!! is not refund). Use one tokenizer function for training and new text."
+  },
+  {
+   "q": "Big models like BERT and GPT cut text into which size of piece?",
+   "options": [
+    "Whole sentences",
+    "Single letters only",
+    "Only the words in a dictionary",
+    "Word pieces, like bag + undi"
+   ],
+   "answer": 3,
+   "explain": "They use word pieces (Deep learning course, 12.1 Tokens). Words are for counting and sorting, letters for spelling."
+  }
+ ]
+}

@@ -1,0 +1,101 @@
+{
+ "lesson": "nl-2-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "zip(words, words[1:]) walks neighbouring words; zip(w, w[1:], w[2:]) walks three in a row.",
+   "A text of n words has n - 1 bigrams and n - 2 trigrams.",
+   "CountVectorizer(ngram_range=(1, 2)) gives single words and pairs; (2, 2) gives pairs only.",
+   "min_df=2 keeps a column only if 2 or more texts have it.",
+   "analyzer=\"char_wb\", ngram_range=(2, 4) gives letter pieces inside each word, good for Tenglish spellings."
+  ],
+  "syntax": [
+   {
+    "code": "w = \"new delhi train late\".split()\nprint(list(zip(w, w[1:])))\n",
+    "note": "Each word with its right neighbour: (new, delhi), (delhi, train), (train, late)."
+   },
+   {
+    "code": "from sklearn.feature_extraction.text import CountVectorizer\n\nv = CountVectorizer(ngram_range=(1, 2)).fit([\"exam fee date\", \"hostel fee date\"])\nprint(v.get_feature_names_out())\n",
+    "note": "ngram_range=(1, 2): the columns are the words and the pairs, sorted."
+   },
+   {
+    "code": "from sklearn.feature_extraction.text import CountVectorizer\n\nv = CountVectorizer(ngram_range=(1, 2), min_df=2).fit([\"exam fee date\", \"hostel fee date\", \"exam hall\"])\nprint(v.get_feature_names_out())\n",
+    "note": "min_df=2: only columns that two or more texts have stay (here date, exam, fee, fee date)."
+   },
+   {
+    "code": "from sklearn.feature_extraction.text import CountVectorizer\n\nv = CountVectorizer(analyzer=\"char_wb\", ngram_range=(3, 3)).fit([\"chala\"])\nprint(v.get_feature_names_out())\n",
+    "note": "Letter pieces of 3 inside the word; char_wb adds a space at each end, so \" ch\" and \"la \" are pieces too."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Removing stop words (not, no) before making pairs.",
+    "fix": "Make the pairs first; drop a pair only if both of its words are stop words."
+   },
+   {
+    "mistake": "Adding pairs and trigrams to a big dataset with no limit, so the columns explode.",
+    "fix": "Use min_df=2 (or more) so pairs seen once are dropped."
+   },
+   {
+    "mistake": "Reading words[i + 1] up to the last word, which has no neighbour.",
+    "fix": "Use zip(words, words[1:]); it stops at the last pair by itself."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "How many bigrams does a text of 6 words have?",
+   "options": [
+    "6",
+    "5",
+    "3",
+    "12"
+   ],
+   "answer": 1,
+   "explain": "A window two words wide fits in 6 - 2 + 1 = 5 places; the last word has no right neighbour."
+  },
+  {
+   "q": "What does CountVectorizer(ngram_range=(1, 2)) use as columns?",
+   "options": [
+    "Only pairs of words",
+    "Letters 1 and 2 of each word",
+    "Single words and pairs of neighbouring words",
+    "Only the first two words of each text"
+   ],
+   "answer": 2,
+   "explain": "(1, 2) means n-grams from 1 word to 2 words: every single word and every bigram. service not good and service good not bad give 9 columns."
+  },
+  {
+   "q": "What does min_df=2 do?",
+   "options": [
+    "Keeps a column only if at least 2 texts have it",
+    "Keeps only words with 2 or more letters",
+    "Makes pairs of 2 words",
+    "Drops the 2 most common words"
+   ],
+   "answer": 0,
+   "explain": "df is the number of texts with the column; pairs seen in only one text give a model nothing to learn, so min_df=2 drops them."
+  },
+  {
+   "q": "bagundi has the letter pieces bag, agu, gun, und, ndi and bagundhi has bag, agu, gun, und, ndh, dhi. How many pieces do they share?",
+   "options": [
+    "0",
+    "5",
+    "6",
+    "4"
+   ],
+   "answer": 3,
+   "explain": "bag, agu, gun and und are in both. As words they are two unrelated columns; as letter pieces they share 4, which links the spellings."
+  },
+  {
+   "q": "Why make the pairs before removing stop words?",
+   "options": [
+    "It is faster",
+    "Because not is often a stop word: removed first, the pair not good can never appear",
+    "Stop words have no pairs",
+    "scikit-learn needs that order"
+   ],
+   "answer": 1,
+   "explain": "this phone is not good at all becomes phone good if the stop words go first; not good is lost and phone good is a false pair."
+  }
+ ]
+}

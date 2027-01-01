@@ -72,13 +72,14 @@ describe('the course shape', () => {
     expect(COURSE.title).toBe('NLP, step by step');
   });
 
-  it('every file belongs to a lesson in order.json, and 2.2 (the sample) is finished', () => {
+  it('every file belongs to a lesson in order.json; Chapters 1 to 3 (with the sample 2.2) are finished', () => {
     for (const id of [...Object.keys(COURSE_FILES), ...Object.keys(STEPS), ...Object.keys(EXTRAS)]) expect(lessonEntry(id), id).not.toBeNull();
-    expect(FINISHED).toEqual(['nl-2-2']);
+    const done = CHAPTERS.filter((c) => c.n <= 3).flatMap((c) => c.lessons.map((l) => l.id));
+    expect([...FINISHED].sort()).toEqual([...done].sort());
   });
 
-  it('a chapter lists its quiz only once its file is written (none yet)', () => {
-    expect(COURSE.chapters.filter((c) => c.quiz)).toEqual([]);
+  it('a chapter lists its quiz only once its file is written (Chapters 1 to 3)', () => {
+    expect(COURSE.chapters.filter((c) => c.quiz).map((c) => [c.id, c.quiz])).toEqual([1, 2, 3].map((n) => [`nl-ch${n}`, `nl-q${n}`]));
   });
 
   it('Start here has its three pages, with the same titles as order.json', () => {

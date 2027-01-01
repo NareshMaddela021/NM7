@@ -1,0 +1,888 @@
+{
+ "lesson": "nl-2-3",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Chappals outside a temple: one chappal alone tells you little, a pair makes sense. Some words are the same: not alone says nothing, not good says a lot."
+  },
+  "example": "service not good and service good not bad share the words good and not; only the pairs not good and not bad tell them apart. Both texts with ngram_range=(1, 2) give 9 columns.",
+  "name": "N-grams",
+  "definition": "n words (or letters) in a row used as one column: a unigram is 1 word, a bigram 2, a trigram 3.",
+  "usedIn": "Review sorting that must see not good, keyboard next-word guesses, names like New Delhi, and letter pieces that link Tenglish spellings like bagundi and bagundhi."
+ },
+ "questions": [
+  {
+   "id": "nl-2-3-q1",
+   "display": "2.3.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Bigrams of a sentence",
+   "prompt": "The input is one text of two or more lowercase words separated by spaces.\nA bigram is two words in a row. Print every bigram of the text, in order, one per line (the two words separated by one space). Then print count <number of bigrams>.",
+   "tests": [
+    {
+     "in": "service not good\n",
+     "out": "service not\nnot good\ncount 2"
+    },
+    {
+     "in": "phone is very good\n",
+     "out": "phone is\nis very\nvery good\ncount 3"
+    },
+    {
+     "in": "not good\n",
+     "out": "not good\ncount 1"
+    },
+    {
+     "in": "order inka raledu ani message vachindi\n",
+     "out": "order inka\ninka raledu\nraledu ani\nani message\nmessage vachindi\ncount 5"
+    },
+    {
+     "in": "bus late today\n",
+     "out": "bus late\nlate today\ncount 2"
+    },
+    {
+     "in": "this phone is not good at all\n",
+     "out": "this phone\nphone is\nis not\nnot good\ngood at\nat all\ncount 6"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "3 words give 2 bigrams: slide a window two words wide one step at a time: service not, not good."
+    },
+    {
+     "test": 1,
+     "why": "4 words give 3 bigrams: slide a window two words wide one step at a time: phone is, is very, very good."
+    },
+    {
+     "test": 2,
+     "why": "2 words give 1 bigram: slide a window two words wide one step at a time: not good."
+    }
+   ],
+   "hints": {
+    "idea": "A window two words wide slides over the text one word at a time; each stop is a bigram.",
+    "approach": "zip(words, words[1:]) pairs every word with the next one.",
+    "outline": "words = input().split(); pairs = [a + \" \" + b for a, b in zip(words, words[1:])]; print each; print count."
+   },
+   "tutorial": {
+    "steps": [
+     "Split the text into words.",
+     "zip(words, words[1:]) gives each word with its right neighbour.",
+     "Join each pair with a space and print it.",
+     "Print count and len(pairs)."
+    ],
+    "why": "service not good gives service not and not good: 3 words, 2 bigrams. n words always give n - 1 bigrams, because the last word has no right neighbour. zip stops at the shorter list, so there is no index error. Time O(words)."
+   },
+   "solution": {
+    "python": "words = input().split()\n\npairs = [a + \" \" + b for a, b in zip(words, words[1:])]\nfor p in pairs:\n    print(p)\nprint(\"count\", len(pairs))\n"
+   },
+   "starter": {
+    "python": "words = input().split()\n\n# every two neighbouring words: zip(words, words[1:])\npairs = []\nfor p in pairs:\n    print(p)\nprint(\"count\", len(pairs))\n"
+   },
+   "mistake": {
+    "text": "Writing a loop for i in range(len(words)) and reading words[i + 1], which fails on the last word.",
+    "why": "The last word has no neighbour. Use range(len(words) - 1), or zip(words, words[1:]) which stops by itself."
+   }
+  },
+  {
+   "id": "nl-2-3-q2",
+   "display": "2.3.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "How many n-grams?",
+   "prompt": "The first line is n (1, 2, 3 or 4). The second line is a text (words separated by spaces).\nAn n-gram is n words in a row. Print how many n-grams the text has: a text of w words has w - n + 1 of them, and 0 when it has fewer than n words.",
+   "tests": [
+    {
+     "in": "2\nphone is very good\n",
+     "out": "3"
+    },
+    {
+     "in": "3\nthis phone is not good at all\n",
+     "out": "5"
+    },
+    {
+     "in": "4\nbus late today\n",
+     "out": "0"
+    },
+    {
+     "in": "1\norder inka raledu\n",
+     "out": "3"
+    },
+    {
+     "in": "3\nnot at all\n",
+     "out": "1"
+    },
+    {
+     "in": "2\nexam fee last date is monday\n",
+     "out": "5"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "4 words and n = 2: a window 2 words wide fits in 4 - 2 + 1 = 3 places."
+    },
+    {
+     "test": 1,
+     "why": "7 words and n = 3: a window 3 words wide fits in 7 - 3 + 1 = 5 places."
+    },
+    {
+     "test": 2,
+     "why": "3 words and n = 4: a window 4 words wide fits in 3 - 4 + 1 = 0 places, so 0."
+    }
+   ],
+   "hints": {
+    "idea": "unigram = 1 word, bigram = 2, trigram = 3: each n-gram is one place a window n words wide can stand.",
+    "approach": "The window can start at word 1, 2, ... up to word w - n + 1.",
+    "outline": "n = int(input()); words = input().split(); print(max(0, len(words) - n + 1))."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n and split the text into words.",
+     "Count the starting places: len(words) - n + 1.",
+     "If that is below 0 (a short text) print 0."
+    ],
+    "why": "phone is very good has 4 words and 3 bigrams (the video's check). A text shorter than n has no n-gram at all, which is why max(0, ...) is needed. This count is also the number of columns one text can add."
+   },
+   "solution": {
+    "python": "n = int(input())\nwords = input().split()\n\nprint(max(0, len(words) - n + 1))\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nwords = input().split()\n\n# a window n words wide: how many places can it stand?\nprint(len(words))\n"
+   },
+   "mistake": {
+    "text": "Printing len(words) - n, one too few.",
+    "why": "With 4 words and n = 2 the window stands at 1-2, 2-3 and 3-4: three places, 4 - 2 + 1."
+   }
+  },
+  {
+   "id": "nl-2-3-q3",
+   "display": "2.3.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Letter pieces",
+   "prompt": "The input is one word of three or more letters (Tenglish, lowercase).\nPrint its letter trigrams: every 3 letters in a row, from the start, separated by one space. For bagundi that is bag agu gun und ndi.",
+   "tests": [
+    {
+     "in": "bagundi\n",
+     "out": "bag agu gun und ndi"
+    },
+    {
+     "in": "bagundhi\n",
+     "out": "bag agu gun und ndh dhi"
+    },
+    {
+     "in": "refund\n",
+     "out": "ref efu fun und"
+    },
+    {
+     "in": "chala\n",
+     "out": "cha hal ala"
+    },
+    {
+     "in": "baledu\n",
+     "out": "bal ale led edu"
+    },
+    {
+     "in": "super\n",
+     "out": "sup upe per"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "bagundi has 7 letters, so 5 pieces of 3: bag agu gun und ndi. Each piece starts one letter later than the one before."
+    },
+    {
+     "test": 1,
+     "why": "bagundhi has 8 letters, so 6 pieces of 3: bag agu gun und ndh dhi. Each piece starts one letter later than the one before."
+    },
+    {
+     "test": 2,
+     "why": "refund has 6 letters, so 4 pieces of 3: ref efu fun und. Each piece starts one letter later than the one before."
+    }
+   ],
+   "hints": {
+    "idea": "N-grams work on letters too: pieces of 3 letters stay mostly the same when a Tenglish spelling changes a little.",
+    "approach": "word[i:i + 3] is the piece that starts at letter i; i goes from 0 to len(word) - 3.",
+    "outline": "pieces = [word[i:i + 3] for i in range(len(word) - 2)]; print them joined by spaces."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the word and strip spaces.",
+     "For i from 0 to len(word) - 3 take word[i:i + 3].",
+     "Print the pieces joined by spaces."
+    ],
+    "why": "bagundi gives bag agu gun und ndi, and bagundhi gives bag agu gun und ndh dhi: four pieces are the same (the video). A word of L letters has L - 2 pieces, the same rule as n words giving n - n + 1 n-grams."
+   },
+   "solution": {
+    "python": "word = input().strip()\n\npieces = [word[i:i + 3] for i in range(len(word) - 2)]\nprint(\" \".join(pieces))\n"
+   },
+   "starter": {
+    "python": "word = input().strip()\n\n# every 3 letters in a row: word[i:i + 3]\npieces = [word]\nprint(\" \".join(pieces))\n"
+   },
+   "mistake": {
+    "text": "Using range(len(word)), which adds short pieces like di and i at the end.",
+    "why": "A letter trigram has exactly 3 letters; the last one starts at len(word) - 3, so the range stops at len(word) - 2."
+   }
+  },
+  {
+   "id": "nl-2-3-q4",
+   "display": "2.3.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Count one pair",
+   "prompt": "The first line is a text (lowercase words separated by spaces). The second line is two words, a bigram like not good.\nPrint how many times the bigram appears in the text: the first word followed right away by the second word.",
+   "tests": [
+    {
+     "in": "not good but not good enough\nnot good\n",
+     "out": "2"
+    },
+    {
+     "in": "service not good\ngood not\n",
+     "out": "0"
+    },
+    {
+     "in": "order inka raledu inka raledu ani cheppanu\ninka raledu\n",
+     "out": "2"
+    },
+    {
+     "in": "bus late bus late bus late\nlate bus\n",
+     "out": "2"
+    },
+    {
+     "in": "new delhi to new york via new delhi\nnew delhi\n",
+     "out": "2"
+    },
+    {
+     "in": "very very good\nvery good\n",
+     "out": "1"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Going through the bigrams of \"not good but not good enough\", \"not good\" stands side by side 2 times. The order counts: good not is not not good."
+    },
+    {
+     "test": 1,
+     "why": "Going through the bigrams of \"service not good\", \"good not\" stands side by side 0 times. The order counts: good not is not not good."
+    },
+    {
+     "test": 2,
+     "why": "Going through the bigrams of \"order inka raledu inka raledu ani cheppanu\", \"inka raledu\" stands side by side 2 times. The order counts: good not is not not good."
+    }
+   ],
+   "hints": {
+    "idea": "A bigram column counts one pair of neighbours, in that order.",
+    "approach": "Walk the bigrams with zip(words, words[1:]) and compare each pair with the one asked for.",
+    "outline": "words; pair = input().split(); k = sum of 1 for every (a, b) equal to pair; print(k)."
+   },
+   "tutorial": {
+    "steps": [
+     "Split the text and the pair into words.",
+     "Make the bigrams with zip(words, words[1:]).",
+     "Count the bigrams equal to the pair.",
+     "Print the count."
+    ],
+    "why": "This is one box of the bigram count table. service not good has not good but not good not, so order matters, which is exactly what a bag of single words lost (2.1). Time O(words)."
+   },
+   "solution": {
+    "python": "words = input().split()\npair = input().split()\n\nk = sum(1 for a, b in zip(words, words[1:]) if [a, b] == pair)\nprint(k)\n"
+   },
+   "starter": {
+    "python": "words = input().split()\npair = input().split()\n\n# count the places where the two words stand side by side, in this order\nprint(0)\n"
+   },
+   "mistake": {
+    "text": "Using text.count(\"not good\") on the string.",
+    "why": "A string search also finds the pair inside longer words, like not goods or cannot gooder; counting bigrams of the split words counts whole words only."
+   }
+  },
+  {
+   "id": "nl-2-3-q5",
+   "display": "2.3.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Words and pairs table",
+   "prompt": "The first line is text A, the second line is text B (lowercase words separated by spaces).\nThe columns are every single word and every bigram (two neighbouring words joined by a space) of both texts, sorted alphabetically as strings (so not comes before not bad). For each column print the column, its count in A and its count in B, like not good 1 0. Last print columns <number of columns>.",
+   "tests": [
+    {
+     "in": "service not good\nservice good not bad\n",
+     "out": "bad 0 1\ngood 1 1\ngood not 0 1\nnot 1 1\nnot bad 0 1\nnot good 1 0\nservice 1 1\nservice good 0 1\nservice not 1 0\ncolumns 9"
+    },
+    {
+     "in": "good not bad\nbad not good\n",
+     "out": "bad 1 1\nbad not 0 1\ngood 1 1\ngood not 1 0\nnot 1 1\nnot bad 1 0\nnot good 0 1\ncolumns 7"
+    },
+    {
+     "in": "phone is good\nphone is not good\n",
+     "out": "good 1 1\nis 1 1\nis good 1 0\nis not 0 1\nnot 0 1\nnot good 0 1\nphone 1 1\nphone is 1 1\ncolumns 8"
+    },
+    {
+     "in": "refund inka raledu\norder inka raledu\n",
+     "out": "inka 1 1\ninka raledu 1 1\norder 0 1\norder inka 0 1\nraledu 1 1\nrefund 1 0\nrefund inka 1 0\ncolumns 7"
+    },
+    {
+     "in": "new delhi train late\ndelhi train on time\n",
+     "out": "delhi 1 1\ndelhi train 1 1\nlate 1 0\nnew 1 0\nnew delhi 1 0\non 0 1\non time 0 1\ntime 0 1\ntrain 1 1\ntrain late 1 0\ntrain on 0 1\ncolumns 11"
+    },
+    {
+     "in": "bus late bus\nlate bus today\n",
+     "out": "bus 2 1\nbus late 1 0\nbus today 0 1\nlate 1 1\nlate bus 1 1\ntoday 0 1\ncolumns 6"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Words and pairs of both texts, sorted: columns 9. The columns that tell the two texts apart: bad, good not, not bad, not good, service good, service not."
+    },
+    {
+     "test": 1,
+     "why": "Words and pairs of both texts, sorted: columns 7. The columns that tell the two texts apart: bad not, good not, not bad, not good."
+    },
+    {
+     "test": 2,
+     "why": "Words and pairs of both texts, sorted: columns 8. The columns that tell the two texts apart: is good, is not, not, not good."
+    }
+   ],
+   "hints": {
+    "idea": "This is ngram_range=(1, 2) by hand: single words AND pairs as columns.",
+    "approach": "One Counter per text holding its words plus its bigrams; the columns are the union of the keys, sorted.",
+    "outline": "def columns(text): Counter(words + bigrams); a, b; names = sorted(set(a) | set(b)); print name a[name] b[name]; print columns."
+   },
+   "tutorial": {
+    "steps": [
+     "Write columns(text): the words plus the joined bigrams, counted with Counter.",
+     "Make the Counters of A and B.",
+     "names = sorted(set(a) | set(b)).",
+     "Print each name with its two counts (a Counter gives 0 for a missing key).",
+     "Print columns and len(names)."
+    ],
+    "why": "The video's example 1: service not good and service good not bad share good and not, but not good is only in A and not bad only in B, so a model can now tell them apart. Both texts give 9 columns, as CountVectorizer(ngram_range=(1, 2)) does."
+   },
+   "solution": {
+    "python": "from collections import Counter\n\ndef columns(text):\n    words = text.split()\n    return Counter(words + [a + \" \" + b for a, b in zip(words, words[1:])])\n\na = columns(input())\nb = columns(input())\nnames = sorted(set(a) | set(b))\nfor name in names:\n    print(name, a[name], b[name])\nprint(\"columns\", len(names))\n"
+   },
+   "starter": {
+    "python": "from collections import Counter\n\na = Counter(input().split())\nb = Counter(input().split())\n# add the bigrams of each text too\nnames = sorted(set(a) | set(b))\nfor name in names:\n    print(name, a[name], b[name])\nprint(\"columns\", len(names))\n"
+   },
+   "mistake": {
+    "text": "Making the bigrams after joining A and B into one text, which adds a fake pair across the two texts.",
+    "why": "A pair is two neighbours inside one text; the last word of A and the first word of B were never next to each other."
+   }
+  },
+  {
+   "id": "nl-2-3-q6",
+   "display": "2.3.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Shared letter pieces",
+   "prompt": "The input is two words, one per line (Tenglish, lowercase, three or more letters each).\nTake the set of letter trigrams of each word (every 3 letters in a row). Print shared <pieces in both> of <different pieces in either>, then the shared pieces sorted alphabetically and separated by spaces, or none.",
+   "tests": [
+    {
+     "in": "bagundi\nbagundhi\n",
+     "out": "shared 4 of 7\nagu bag gun und"
+    },
+    {
+     "in": "refund\nrefnd\n",
+     "out": "shared 1 of 6\nref"
+    },
+    {
+     "in": "chala\nchaala\n",
+     "out": "shared 2 of 5\nala cha"
+    },
+    {
+     "in": "baledu\nbagundi\n",
+     "out": "shared 0 of 9\nnone"
+    },
+    {
+     "in": "quality\nqualty\n",
+     "out": "shared 2 of 7\nqua ual"
+    },
+    {
+     "in": "super\nsuppar\n",
+     "out": "shared 1 of 6\nsup"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "bagundi and bagundhi: shared 4 of 7 different pieces (agu bag gun und). A changed letter breaks only the pieces around it; the rest stay shared."
+    },
+    {
+     "test": 1,
+     "why": "refund and refnd: shared 1 of 6 different pieces (ref). A changed letter breaks only the pieces around it; the rest stay shared."
+    },
+    {
+     "test": 2,
+     "why": "chala and chaala: shared 2 of 5 different pieces (ala cha). A changed letter breaks only the pieces around it; the rest stay shared."
+    }
+   ],
+   "hints": {
+    "idea": "Two spellings of the same Tenglish word share most of their letter pieces, so letter n-gram columns link them.",
+    "approach": "Sets: a & b is the pieces in both, a | b the pieces in either.",
+    "outline": "def pieces(w): the set of w[i:i + 3]; a, b; print shared len(a & b) of len(a | b); print sorted(a & b) or none."
+   },
+   "tutorial": {
+    "steps": [
+     "Write pieces(word) that returns the set of letter trigrams.",
+     "Make the sets of both words.",
+     "Print the shared count and the union count.",
+     "Print the shared pieces sorted, or none."
+    ],
+    "why": "Word columns see bagundi and bagundhi as two unrelated words; letter pieces bag, agu, gun, und are in both (the video). That is why analyzer=\"char_wb\" helps with Tenglish spellings. 2.4 turns shared of all into a similarity number."
+   },
+   "solution": {
+    "python": "def pieces(word):\n    return {word[i:i + 3] for i in range(len(word) - 2)}\n\na = pieces(input().strip())\nb = pieces(input().strip())\nprint(\"shared\", len(a & b), \"of\", len(a | b))\nprint(\" \".join(sorted(a & b)) if a & b else \"none\")\n"
+   },
+   "starter": {
+    "python": "def pieces(word):\n    return {word[i:i + 3] for i in range(len(word) - 2)}\n\na = pieces(input().strip())\nb = pieces(input().strip())\n# pieces in both, and pieces in either\nprint(\"shared\", 0, \"of\", 0)\nprint(\"none\")\n"
+   },
+   "mistake": {
+    "text": "Keeping the pieces in a list, so a piece that repeats (like ala in chalala) is counted twice.",
+    "why": "The question is which pieces the words share, so each piece counts once: use a set."
+   }
+  },
+  {
+   "id": "nl-2-3-q7",
+   "display": "2.3.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Keep pairs seen twice",
+   "prompt": "The first line is n, then n texts, one per line (lowercase words separated by spaces).\nFor every different bigram, count the texts that have it (a text with the pair twice counts once). Keep the bigrams that are in at least 2 texts, as min_df=2 does. Print each kept bigram with its text count, sorted alphabetically, like inka raledu 3. Last print kept <kept bigrams> of <all different bigrams>.",
+   "tests": [
+    {
+     "in": "4\norder inka raledu\nrefund inka raledu\nparcel inka raledu\nrefund kavali\n",
+     "out": "inka raledu 3\nkept 1 of 5"
+    },
+    {
+     "in": "4\nmoney cut ayindi\nmoney cut ayindi refund kavali\npayment failed kani money cut\nrefund kavali\n",
+     "out": "cut ayindi 2\nmoney cut 3\nrefund kavali 2\nkept 3 of 7"
+    },
+    {
+     "in": "3\nbus late today\nbus late again today\nexam today\n",
+     "out": "bus late 2\nkept 1 of 5"
+    },
+    {
+     "in": "4\nnot good at all\nthis phone is not good\nnot bad\nphone is good\n",
+     "out": "not good 2\nphone is 2\nkept 2 of 8"
+    },
+    {
+     "in": "4\nmixer pani cheyatledu\nfan pani cheyatledu\nphone pani chestundi\nfan sound ekkuva\n",
+     "out": "pani cheyatledu 2\nkept 1 of 7"
+    },
+    {
+     "in": "4\nexam fee date\nhostel fee date\nfee date extended\nsports fee\n",
+     "out": "fee date 3\nkept 1 of 5"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each text counts a pair once. Pairs in 2 or more texts: inka raledu 3. kept 1 of 5: the rest appear once and give a model nothing to learn from."
+    },
+    {
+     "test": 1,
+     "why": "Each text counts a pair once. Pairs in 2 or more texts: cut ayindi 2; money cut 3; refund kavali 2. kept 3 of 7: the rest appear once and give a model nothing to learn from."
+    },
+    {
+     "test": 2,
+     "why": "Each text counts a pair once. Pairs in 2 or more texts: bus late 2. kept 1 of 5: the rest appear once and give a model nothing to learn from."
+    }
+   ],
+   "hints": {
+    "idea": "Most pairs appear only once; min_df=2 keeps a pair only if at least two texts have it, so the table stays small.",
+    "approach": "A dict from bigram to the number of texts; use a set of each text's bigrams so a text adds 1 at most.",
+    "outline": "df = {}; for each text: for p in set(its bigrams): df[p] += 1; kept = sorted pairs with df >= 2; print; print kept k of len(df)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the n texts as word lists.",
+     "For each text make the set of its bigrams.",
+     "Add 1 to df[p] for every pair in the set.",
+     "Keep the pairs with df >= 2, sorted, and print them with their counts.",
+     "Print kept and the two totals."
+    ],
+    "why": "Adding pairs can multiply the columns about ten times (20,000 words to 200,000 with pairs are typical sizes, an example). A pair seen once teaches nothing; min_df=2 drops it. Time O(total words)."
+   },
+   "solution": {
+    "python": "n = int(input())\ntexts = [input().split() for _ in range(n)]\n\ndf = {}\nfor words in texts:\n    for p in set(a + \" \" + b for a, b in zip(words, words[1:])):\n        df[p] = df.get(p, 0) + 1\nkept = sorted(p for p in df if df[p] >= 2)\nfor p in kept:\n    print(p, df[p])\nprint(\"kept\", len(kept), \"of\", len(df))\n"
+   },
+   "starter": {
+    "python": "n = int(input())\ntexts = [input().split() for _ in range(n)]\n\n# count, for every bigram, how many texts have it; keep those in 2 or more\nprint(\"kept\", 0, \"of\", 0)\n"
+   },
+   "mistake": {
+    "text": "Counting every appearance of a pair instead of the texts that have it.",
+    "why": "min_df counts documents (texts): a pair repeated inside one message is still one message."
+   }
+  },
+  {
+   "id": "nl-2-3-q8",
+   "display": "2.3.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Pairs first, stop words later",
+   "prompt": "The first line is a list of stop words (separated by spaces). The second line is a text (lowercase words separated by spaces).\nRight order: make the bigrams of the whole text, then drop only the bigrams whose two words are both stop words. Wrong order: remove the stop words from the text first, then make bigrams. Print pairs first: <the right bigrams in order, joined by \", \">, then stop words first: <the wrong-order bigrams, joined by \", \">, then lost: <the right bigrams that the wrong order does not have, in order, joined by \", \">. Print none for an empty list.",
+   "tests": [
+    {
+     "in": "this is a the at all not no very\nthis phone is not good at all\n",
+     "out": "pairs first: this phone, phone is, not good, good at\nstop words first: phone good\nlost: this phone, phone is, not good, good at"
+    },
+    {
+     "in": "this is a the at all not no very\nthe food is not hot\n",
+     "out": "pairs first: the food, food is, not hot\nstop words first: food hot\nlost: the food, food is, not hot"
+    },
+    {
+     "in": "is the a of\nprice of the phone is good\n",
+     "out": "pairs first: price of, the phone, phone is, is good\nstop words first: price phone, phone good\nlost: price of, the phone, phone is, is good"
+    },
+    {
+     "in": "this is a the at all not no very\nnot bad the camera is very good\n",
+     "out": "pairs first: not bad, bad the, the camera, camera is, very good\nstop words first: bad camera, camera good\nlost: not bad, bad the, the camera, camera is, very good"
+    },
+    {
+     "in": "the is to in not\ndelivery is not on time\n",
+     "out": "pairs first: delivery is, not on, on time\nstop words first: delivery on, on time\nlost: delivery is, not on"
+    },
+    {
+     "in": "the is in a\nthe saree is good in the shop\n",
+     "out": "pairs first: the saree, saree is, is good, good in, the shop\nstop words first: saree good, good shop\nlost: the saree, saree is, is good, good in, the shop"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "pairs first: this phone, phone is, not good, good at. stop words first: phone good. lost: this phone, phone is, not good, good at: removing the stop words first glues words that were never neighbours and throws away pairs like not good."
+    },
+    {
+     "test": 1,
+     "why": "pairs first: the food, food is, not hot. stop words first: food hot. lost: the food, food is, not hot: removing the stop words first glues words that were never neighbours and throws away pairs like not good."
+    },
+    {
+     "test": 2,
+     "why": "pairs first: price of, the phone, phone is, is good. stop words first: price phone, phone good. lost: price of, the phone, phone is, is good: removing the stop words first glues words that were never neighbours and throws away pairs like not good."
+    }
+   ],
+   "hints": {
+    "idea": "If not is removed first, the pair not good can never appear: make pairs before removing stop words.",
+    "approach": "Write one pairs(words) helper and call it on the whole text and on the text without stop words.",
+    "outline": "first = pairs(words) without all-stop pairs; later = pairs(words without stop words); lost = first minus later; print the three lines."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the stop words into a set and the text into words.",
+     "first: bigrams of the whole text, dropping pairs where both words are stop words.",
+     "later: remove the stop words, then make bigrams.",
+     "lost: pairs of first that are not in later.",
+     "Print the three lines (none for an empty list)."
+    ],
+    "why": "The video's common mistake: spaCy's stop words include not (1.3), so removing them first turns this phone is not good at all into phone good, and not good is gone. Later also makes false pairs like phone good that were never neighbours."
+   },
+   "solution": {
+    "python": "stop = set(input().split())\nwords = input().split()\n\ndef pairs(ws):\n    return [a + \" \" + b for a, b in zip(ws, ws[1:])]\n\nfirst = [p for p in pairs(words) if not all(w in stop for w in p.split())]\nlater = pairs([w for w in words if w not in stop])\nlost = [p for p in first if p not in later]\nprint(\"pairs first:\", \", \".join(first) if first else \"none\")\nprint(\"stop words first:\", \", \".join(later) if later else \"none\")\nprint(\"lost:\", \", \".join(lost) if lost else \"none\")\n"
+   },
+   "starter": {
+    "python": "stop = set(input().split())\nwords = input().split()\n\ndef pairs(ws):\n    return [a + \" \" + b for a, b in zip(ws, ws[1:])]\n\n# right: make the pairs first, drop only pairs made of two stop words\n# wrong: drop the stop words first, then make pairs\nprint(\"pairs first:\", \"none\")\nprint(\"stop words first:\", \"none\")\nprint(\"lost:\", \"none\")\n"
+   },
+   "mistake": {
+    "text": "Dropping every pair that has any stop word in it.",
+    "why": "not good has one stop word and it is the most useful pair of all; drop a pair only when both of its words are stop words."
+   }
+  },
+  {
+   "id": "nl-2-3-q9",
+   "display": "2.3.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "The column price on the complaint desk",
+   "prompt": "messages.csv has the columns msg_id, lang, text, team and split (Telugu, English and Tenglish complaints). There is no input.\nUse the texts of the train rows only, in file order. Fit three scikit-learn CountVectorizer objects, all with token_pattern=r\"\\S+\" (so Telugu words stay whole): the default ngram_range; ngram_range=(1, 2); and ngram_range=(1, 2) with min_df=2. Print words <columns of the first>, words and pairs <columns of the second>, with min_df=2 <columns of the third>. Then print the bigram columns of the third (the names with a space in them), one per line in get_feature_names_out() order, or no pairs kept.",
+   "packages": [
+    "scikit-learn"
+   ],
+   "files": {
+    "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,order inka raledu,delivery,train\n2,en,delivery is late again,delivery,train\n3,tenglish,parcel eppudu vastundi,delivery,train\n4,en,the rider did not come today,delivery,train\n5,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n6,tenglish,refund inka raledu,refund,train\n7,en,payment cut but no order,refund,train\n8,tenglish,money cut ayindi refund kavali,refund,train\n9,en,please return my money,refund,train\n10,te,డబ్బు వెనక్కి ఇవ్వండి,refund,train\n11,en,shirt size is wrong,quality,train\n12,tenglish,mixer pani cheyatledu,quality,train\n13,en,the phone screen cracked,quality,train\n14,tenglish,food cold ga vachindi,quality,train\n15,te,చీర రంగు బాలేదు,quality,train\n16,tenglish,parcel inka raledu,delivery,train\n17,en,courier not reached yet,delivery,test\n18,en,where is my refund,refund,test\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "words 50\nwords and pairs 93\nwith min_df=2 10\ninka raledu",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,order inka raledu,delivery,train\n2,en,delivery is late again,delivery,train\n3,tenglish,parcel eppudu vastundi,delivery,train\n4,en,the rider did not come today,delivery,train\n5,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n6,tenglish,refund inka raledu,refund,train\n7,en,payment cut but no order,refund,train\n8,tenglish,money cut ayindi refund kavali,refund,train\n9,en,please return my money,refund,train\n10,te,డబ్బు వెనక్కి ఇవ్వండి,refund,train\n11,en,shirt size is wrong,quality,train\n12,tenglish,mixer pani cheyatledu,quality,train\n13,en,the phone screen cracked,quality,train\n14,tenglish,food cold ga vachindi,quality,train\n15,te,చీర రంగు బాలేదు,quality,train\n16,tenglish,parcel inka raledu,delivery,train\n17,en,courier not reached yet,delivery,test\n18,en,where is my refund,refund,test\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "words 49\nwords and pairs 92\nwith min_df=2 14\nmoney cut\nrefund kavali",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,te,ఫోన్ బ్యాటరీ బాలేదు,quality,test\n2,te,పార్సెల్ ఎప్పుడు వస్తుంది,delivery,train\n3,tenglish,payment failed kani money cut,refund,train\n4,tenglish,naa order ekkada undi,delivery,test\n5,tenglish,delivery boy raledu,delivery,train\n6,tenglish,amount debited twice,refund,train\n7,tenglish,money cut ayindi refund kavali,refund,train\n8,en,shirt size is wrong,quality,train\n9,en,delivery is late again,delivery,train\n10,tenglish,delivery late ayindi,delivery,train\n11,en,I was charged twice,refund,train\n12,tenglish,taste asalu baledu,quality,train\n13,tenglish,order inka raledu,delivery,train\n14,te,బట్ట నాణ్యత బాలేదు,quality,train\n15,tenglish,refund kavali,refund,train\n16,en,please return my money,refund,train\n17,tenglish,mixer pani cheyatledu,quality,train\n18,tenglish,mobile pani cheyadam ledu,quality,train\n19,te,నా పార్సెల్ రాలేదు,delivery,train\n20,en,where is my refund,refund,test\n21,tenglish,food cold ga vachindi,quality,train\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "words 45\nwords and pairs 85\nwith min_df=2 11\nmoney cut\nscreen cracked",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,te,డబ్బు వెనక్కి ఇవ్వండి,refund,train\n2,en,bad quality cloth,quality,train\n3,tenglish,delivery boy raledu,delivery,train\n4,en,shirt size is wrong,quality,train\n5,en,where is my refund,refund,train\n6,tenglish,parcel eppudu vastundi,delivery,train\n7,tenglish,refund inka raledu,refund,train\n8,tenglish,food cold ga vachindi,quality,train\n9,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n10,te,మిక్సర్ పని చేయడం లేదు,quality,test\n11,tenglish,payment failed kani money cut,refund,train\n12,en,my order is still not delivered,delivery,train\n13,en,delivery is late again,delivery,test\n14,tenglish,screen cracked screen,quality,train\n15,te,డబ్బు ఇంకా రాలేదు,refund,test\n16,en,the phone screen cracked,quality,train\n17,tenglish,naa parcel ekkada,delivery,train\n18,tenglish,money cut ayindi refund kavali,refund,train\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "words 54\nwords and pairs 103\nwith min_df=2 13\nఎప్పుడు వస్తుంది",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,te,డబ్బు ఇంకా రాలేదు,refund,test\n2,tenglish,quality chala worst,quality,train\n3,te,ఫోన్ బ్యాటరీ బాలేదు,quality,train\n4,tenglish,order inka raledu,delivery,train\n5,te,బట్ట నాణ్యత బాలేదు,quality,train\n6,en,the cooker is broken,quality,test\n7,en,the shoes are torn,quality,train\n8,tenglish,money inka tirigi raledu,refund,train\n9,en,my order is still not delivered,delivery,train\n10,en,I was charged twice,refund,train\n11,en,delivery is late again,delivery,train\n12,tenglish,food cold ga vachindi,quality,train\n13,en,the rider did not come today,delivery,train\n14,tenglish,delivery boy raledu,delivery,test\n15,tenglish,payment failed kani money cut,refund,train\n16,tenglish,parcel eppudu vastundi,delivery,train\n17,te,రీఫండ్ ఎప్పుడు వస్తుంది,refund,train\n18,tenglish,amount debited twice,refund,train\n19,en,please return my money,refund,train\n20,te,పార్సెల్ ఎప్పుడు వస్తుంది,delivery,train\n21,tenglish,screen cracked screen,quality,train\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "words 60\nwords and pairs 116\nwith min_df=2 15\nmoney cut\nrefund kavali\nscreen cracked",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,refund kavali,refund,train\n2,en,refund refund please,refund,train\n3,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,test\n4,tenglish,delivery boy raledu,delivery,train\n5,en,shirt size is wrong,quality,train\n6,te,డబ్బు వెనక్కి ఇవ్వండి,refund,test\n7,te,పార్సెల్ ఎప్పుడు వస్తుంది,delivery,train\n8,en,bad quality cloth,quality,train\n9,tenglish,naa order ekkada undi,delivery,train\n10,en,my order is still not delivered,delivery,train\n11,en,the phone screen cracked,quality,train\n12,tenglish,taste asalu baledu,quality,test\n13,tenglish,screen cracked screen,quality,train\n14,en,where is my refund,refund,train\n15,tenglish,mobile pani cheyadam ledu,quality,train\n16,tenglish,refund inka raledu,refund,train\n17,en,the shoes are torn,quality,train\n18,tenglish,money cut ayindi refund kavali,refund,train\n19,en,courier not reached yet,delivery,train\n20,en,I was charged twice,refund,train\n21,tenglish,parcel eppudu vastundi,delivery,train\n22,tenglish,payment failed kani money cut,refund,train\n23,te,ఫోన్ బ్యాటరీ బాలేదు,quality,train\n24,en,the rider did not come today,delivery,train\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "words 40\nwords and pairs 71\nwith min_df=2 1\nno pairs kept",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,en,courier not reached yet,delivery,train\n2,tenglish,naa order ekkada undi,delivery,train\n3,tenglish,food cold ga vachindi,quality,train\n4,tenglish,mobile pani cheyadam ledu,quality,train\n5,tenglish,order late order late,delivery,train\n6,tenglish,money inka tirigi raledu,refund,train\n7,tenglish,refund inka raledu,refund,test\n8,en,payment cut but no order,refund,train\n9,tenglish,refund kavali,refund,train\n10,te,మిక్సర్ పని చేయడం లేదు,quality,test\n11,en,the shoes are torn,quality,train\n12,te,డెలివరీ చాలా ఆలస్యం,delivery,test\n13,te,రీఫండ్ ఎప్పుడు వస్తుంది,refund,train\n14,tenglish,parcel eppudu vastundi,delivery,train\n15,te,ఫోన్ బ్యాటరీ బాలేదు,quality,train\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "words 50; words and pairs 93: pairs add many columns. with min_df=2 10: only pairs in 2 or more train messages stay: inka raledu."
+    },
+    {
+     "test": 1,
+     "why": "words 49; words and pairs 92: pairs add many columns. with min_df=2 14: only pairs in 2 or more train messages stay: money cut, refund kavali."
+    },
+    {
+     "test": 2,
+     "why": "words 45; words and pairs 85: pairs add many columns. with min_df=2 11: only pairs in 2 or more train messages stay: money cut, screen cracked."
+    }
+   ],
+   "hints": {
+    "idea": "Pairs cost columns; min_df=2 keeps only the pairs that come back, which are the ones worth learning.",
+    "approach": "len(v.vocabulary_) is the number of columns after fit. A bigram column name has a space in it.",
+    "outline": "Read the train texts; fit the three vectorizers; print the three sizes; print the names with \" \" from the third, or no pairs kept."
+   },
+   "tutorial": {
+    "steps": [
+     "Read messages.csv with csv.DictReader and keep the train texts.",
+     "Fit CountVectorizer(token_pattern=r\"\\S+\") three times with the three settings.",
+     "Print the three column counts with len(v.vocabulary_).",
+     "From the third, print the names that contain a space (the bigrams).",
+     "If there are none, print no pairs kept."
+    ],
+    "why": "On real data the same happens at scale: 20,000 word columns can grow to about 200,000 with pairs (typical sizes, an example). min_df=2 cuts the one-time pairs. token_pattern=r\"\\S+\" is the 2.2 fix, so Telugu words are not cut into pieces."
+   },
+   "solution": {
+    "python": "import csv\nfrom sklearn.feature_extraction.text import CountVectorizer\n\nrows = list(csv.DictReader(open(\"messages.csv\", encoding=\"utf-8\")))\ntrain = [r[\"text\"] for r in rows if r[\"split\"] == \"train\"]\n\nwords = CountVectorizer(token_pattern=r\"\\S+\").fit(train)\nboth = CountVectorizer(token_pattern=r\"\\S+\", ngram_range=(1, 2)).fit(train)\nsmall = CountVectorizer(token_pattern=r\"\\S+\", ngram_range=(1, 2), min_df=2).fit(train)\nprint(\"words\", len(words.vocabulary_))\nprint(\"words and pairs\", len(both.vocabulary_))\nprint(\"with min_df=2\", len(small.vocabulary_))\npairs = [c for c in small.get_feature_names_out() if \" \" in c]\nfor p in pairs:\n    print(p)\nif not pairs:\n    print(\"no pairs kept\")\n"
+   },
+   "starter": {
+    "python": "import csv\nfrom sklearn.feature_extraction.text import CountVectorizer\n\nrows = list(csv.DictReader(open(\"messages.csv\", encoding=\"utf-8\")))\ntrain = [r[\"text\"] for r in rows if r[\"split\"] == \"train\"]\n\n# three CountVectorizer(token_pattern=r\"\\S+\") fits: words; ngram_range=(1, 2); and (1, 2) with min_df=2\nprint(\"words\", 0)\n"
+   },
+   "mistake": {
+    "text": "Fitting on all the rows, test rows included.",
+    "why": "The columns must come from the training texts only; the test messages are new text and are only transformed."
+   }
+  },
+  {
+   "id": "nl-2-3-q10",
+   "display": "2.3.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Find the other spellings",
+   "prompt": "reviews.csv has the columns review_id, lang, text and label. The input is one Tenglish word, the target.\nCollect the different words of all the reviews with the course word rule re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower()). For every word with 3 or more letters that is not the target itself, count its shared letter trigrams with the target (sets of every 3 letters in a row, as in 2.3.6). Keep a word when 2 x shared is at least the number of the target's different pieces. Print each kept word and its shared count, most shared first (equal counts: alphabetical), or none.",
+   "files": {
+    "reviews.csv": "review_id,lang,text,label\n1,en,this phone is not good at all,negative\n2,en,battery is very good,positive\n3,tenglish,phone chala bagundi,positive\n4,tenglish,camera baagundhi,positive\n5,tenglish,display bagundiii,positive\n6,te,ఫోన్ చాలా బాగుంది,positive\n7,te,బ్యాటరీ బాలేదు,negative\n8,en,good not bad,positive\n9,en,bad not good,negative\n10,en,I will never buy this again,negative\n11,tenglish,super undi,positive\n12,en,delivery fast and food good,positive\n13,tenglish,\"worst product, waste\",negative\n14,te,చీర రంగు చాలా బాగుంది,positive\n15,en,screen cracked in one week,negative\n16,tenglish,sound quality baledu,negative\n17,en,very good quality cloth,positive\n18,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n19,tenglish,\"price takkuva, quality bagundi\",positive\n20,en,the mixer stopped working,negative\n21,en,\"wow great service, I waited two hours\",negative\n22,te,కుక్కర్ బాగా పని చేస్తుంది,positive\n23,tenglish,charger pani cheyatledu,negative\n24,en,lovely colour and soft cloth,positive\n"
+   },
+   "tests": [
+    {
+     "in": "bagundi\n",
+     "out": "bagundiii 5\nbaagundhi 3",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,this phone is not good at all,negative\n2,en,battery is very good,positive\n3,tenglish,phone chala bagundi,positive\n4,tenglish,camera baagundhi,positive\n5,tenglish,display bagundiii,positive\n6,te,ఫోన్ చాలా బాగుంది,positive\n7,te,బ్యాటరీ బాలేదు,negative\n8,en,good not bad,positive\n9,en,bad not good,negative\n10,en,I will never buy this again,negative\n11,tenglish,super undi,positive\n12,en,delivery fast and food good,positive\n13,tenglish,\"worst product, waste\",negative\n14,te,చీర రంగు చాలా బాగుంది,positive\n15,en,screen cracked in one week,negative\n16,tenglish,sound quality baledu,negative\n17,en,very good quality cloth,positive\n18,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n19,tenglish,\"price takkuva, quality bagundi\",positive\n20,en,the mixer stopped working,negative\n21,en,\"wow great service, I waited two hours\",negative\n22,te,కుక్కర్ బాగా పని చేస్తుంది,positive\n23,tenglish,charger pani cheyatledu,negative\n24,en,lovely colour and soft cloth,positive\n"
+     }
+    },
+    {
+     "in": "baledu\n",
+     "out": "baaledu 3\ncheyatledu 2",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,tenglish,super undi,positive\n2,en,the mixer stopped working,negative\n3,tenglish,\"mixer baagundi, sound takkuva\",positive\n4,en,battery is very good,positive\n5,en,the screen is not bright,negative\n6,tenglish,\"bagundii, value for money\",positive\n7,en,good phone for the price,positive\n8,tenglish,\"taste baaledu, oil ekkuva\",negative\n9,en,the battery is not bad,positive\n10,tenglish,cooker super ga undi,positive\n11,en,very good quality cloth,positive\n12,tenglish,battery thondaraga ayipotundi,negative\n13,en,this phone is not good at all,negative\n14,en,delivery fast and food good,positive\n15,te,కుక్కర్ బాగా పని చేస్తుంది,positive\n16,tenglish,charger pani cheyatledu,negative\n17,te,బ్యాటరీ బాలేదు,negative\n18,en,never buying this brand again,negative\n19,en,no bill in the box,negative\n20,te,రంగు బాలేదు,negative\n"
+     }
+    },
+    {
+     "in": "batery\n",
+     "out": "battery 3",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,the mixer stopped working,negative\n2,en,delivery fast and food good,positive\n3,en,bad not good,negative\n4,tenglish,\"taste baaledu, oil ekkuva\",negative\n5,te,ఫ్యాన్ బాగా తిరుగుతుంది,positive\n6,tenglish,saree colour chaala baagundhi,positive\n7,tenglish,\"packing bagundhi, delivery late\",positive\n8,tenglish,\"price takkuva, quality bagundi\",positive\n9,te,కుక్కర్ బాగా పని చేస్తుంది,positive\n10,tenglish,phone chala bagundi,positive\n11,en,battery is very good,positive\n12,tenglish,cooker super ga undi,positive\n13,tenglish,super undi,positive\n14,en,not worth the money,negative\n15,tenglish,charger pani cheyatledu,negative\n16,tenglish,sound quality baledu,negative\n17,en,very good quality cloth,positive\n18,en,I will never buy this again,negative\n19,en,good not bad,positive\n20,en,lovely colour and soft cloth,positive\n"
+     }
+    },
+    {
+     "in": "qualty\n",
+     "out": "quality 2",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,never buying this brand again,negative\n2,tenglish,\"fan sound ekkuva, not good\",negative\n3,en,good not bad,positive\n4,tenglish,\"bagundii, value for money\",positive\n5,en,the battery is not bad,positive\n6,tenglish,\"packing bagundhi, delivery late\",positive\n7,te,ఫ్యాన్ బాగా తిరుగుతుంది,positive\n8,en,\"wow great service, I waited two hours\",negative\n9,en,this phone is not good at all,negative\n10,en,very good quality cloth,positive\n11,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n12,te,రంగు బాలేదు,negative\n13,te,కుక్కర్ బాగా పని చేస్తుంది,positive\n14,en,delivery fast and food good,positive\n15,tenglish,display bagundiii,positive\n16,tenglish,battery thondaraga ayipotundi,negative\n17,te,చీర రంగు చాలా బాగుంది,positive\n18,te,బ్యాటరీ బాలేదు,negative\n19,tenglish,phone chala bagundi,positive\n20,tenglish,camera baagundhi,positive\n"
+     }
+    },
+    {
+     "in": "delivary\n",
+     "out": "none",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,tenglish,\"price takkuva, quality bagundi\",positive\n2,en,not worth the money,negative\n3,en,I will never buy this again,negative\n4,en,lovely colour and soft cloth,positive\n5,te,ఫ్యాన్ బాగా తిరుగుతుంది,positive\n6,te,కుక్కర్ బాగా పని చేస్తుంది,positive\n7,tenglish,cooker super ga undi,positive\n8,en,\"wow great service, I waited two hours\",negative\n9,en,very good quality cloth,positive\n10,tenglish,\"worst product, waste\",negative\n11,en,good phone for the price,positive\n12,en,screen cracked in one week,negative\n13,tenglish,sound quality baledu,negative\n14,en,bad not good,negative\n15,en,the screen is not bright,negative\n16,te,ఫోన్ చాలా బాగుంది,positive\n17,tenglish,\"bagundii, value for money\",positive\n18,tenglish,camera baagundhi,positive\n19,tenglish,display bagundiii,positive\n20,tenglish,saree colour chaala baagundhi,positive\n"
+     }
+    },
+    {
+     "in": "chaala\n",
+     "out": "chala 2",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,tenglish,super undi,positive\n2,en,good not bad,positive\n3,tenglish,\"mixer baagundi, sound takkuva\",positive\n4,tenglish,\"bagundii, value for money\",positive\n5,en,\"wow great service, I waited two hours\",negative\n6,tenglish,display bagundiii,positive\n7,tenglish,phone chala bagundi,positive\n8,te,బ్యాటరీ బాలేదు,negative\n9,en,I will never buy this again,negative\n10,te,ఫోన్ చాలా బాగుంది,positive\n11,tenglish,cooker super ga undi,positive\n12,tenglish,sound quality baledu,negative\n13,en,never buying this brand again,negative\n14,te,ఫ్యాన్ బాగా తిరుగుతుంది,positive\n15,tenglish,camera baagundhi,positive\n16,te,చీర రంగు చాలా బాగుంది,positive\n17,tenglish,saree colour chaala baagundhi,positive\n18,en,the battery is not bad,positive\n19,en,battery is very good,positive\n20,en,very good quality cloth,positive\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "bagundi has 5 pieces (bag agu gun und ndi); words sharing at least half of them: bagundiii 5; baagundhi 3. Spelling variants surface; word columns would keep them apart."
+    },
+    {
+     "test": 1,
+     "why": "baledu has 4 pieces (bal ale led edu); words sharing at least half of them: baaledu 3; cheyatledu 2. Spelling variants surface; word columns would keep them apart."
+    },
+    {
+     "test": 2,
+     "why": "batery has 4 pieces (bat ate ter ery); words sharing at least half of them: battery 3. Spelling variants surface; word columns would keep them apart."
+    }
+   ],
+   "hints": {
+    "idea": "Letter pieces find the spellings people really type: bagundhi, baagundi and bagundiii all share pieces with bagundi.",
+    "approach": "A set of all the words, then the piece sets of each against the target's; sort (-shared, word) tuples.",
+    "outline": "pieces(); target and its set; words = set of all words; keep (-shared, w) when 2 * shared >= len(mine); print sorted or none."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the target and make its set of pieces.",
+     "Read reviews.csv and collect the different words by the course word rule.",
+     "Skip the target and words shorter than 3 letters.",
+     "Count the shared pieces; keep the word if 2 x shared >= the target's piece count.",
+     "Sort by most shared, then alphabetically, and print; none if nothing was kept."
+    ],
+    "why": "This is what analyzer=\"char_wb\" gives a model without any list of spellings: words that share letter pieces share columns. It also finds look-alike words that mean something else (baledu against bagundi), so a person still checks the list before making it a cleaning rule."
+   },
+   "solution": {
+    "python": "import csv\nimport re\n\ndef pieces(word):\n    return {word[i:i + 3] for i in range(len(word) - 2)}\n\ntarget = input().strip()\nmine = pieces(target)\nrows = list(csv.DictReader(open(\"reviews.csv\", encoding=\"utf-8\")))\nwords = {w for r in rows for w in re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", r[\"text\"].lower())}\nfound = []\nfor w in words:\n    if w == target or len(w) < 3:\n        continue\n    shared = len(pieces(w) & mine)\n    if 2 * shared >= len(mine):\n        found.append((-shared, w))\nfor s, w in sorted(found):\n    print(w, -s)\nif not found:\n    print(\"none\")\n"
+   },
+   "starter": {
+    "python": "import csv\nimport re\n\ndef pieces(word):\n    return {word[i:i + 3] for i in range(len(word) - 2)}\n\ntarget = input().strip()\nrows = list(csv.DictReader(open(\"reviews.csv\", encoding=\"utf-8\")))\n# words that share at least half of the target's pieces\nprint(\"none\")\n"
+   },
+   "mistake": {
+    "text": "Comparing the words letter by letter in the same positions.",
+    "why": "One extra letter (baagundi) shifts every later letter; pieces do not care where they sit, so a small change breaks only one or two of them."
+   }
+  },
+  {
+   "id": "nl-2-3-q11",
+   "display": "Assignment 2.3",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Negation pairs at the review desk",
+   "prompt": "reviews.csv has the columns review_id, lang, text and label (positive or negative; Telugu, English and Tenglish). There is no input.\nSplit each text with the course word rule re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower()) (stop words are NOT removed). A negation pair is a bigram whose first word is not, never or no. For every review that has one, in file order, print <review_id> <label> <its negation pairs in order, joined by \", \">. Then print negative with a negation pair: <k> of <negative reviews> and positive with a negation pair: <k> of <positive reviews>.",
+   "files": {
+    "reviews.csv": "review_id,lang,text,label\n1,en,this phone is not good at all,negative\n2,en,battery is very good,positive\n3,tenglish,phone chala bagundi,positive\n4,tenglish,camera baagundhi,positive\n5,tenglish,display bagundiii,positive\n6,te,ఫోన్ చాలా బాగుంది,positive\n7,te,బ్యాటరీ బాలేదు,negative\n8,en,good not bad,positive\n9,en,bad not good,negative\n10,en,I will never buy this again,negative\n11,tenglish,super undi,positive\n12,en,delivery fast and food good,positive\n13,tenglish,\"worst product, waste\",negative\n14,te,చీర రంగు చాలా బాగుంది,positive\n15,en,screen cracked in one week,negative\n16,tenglish,sound quality baledu,negative\n17,en,very good quality cloth,positive\n18,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n19,tenglish,\"price takkuva, quality bagundi\",positive\n20,en,the mixer stopped working,negative\n21,en,\"wow great service, I waited two hours\",negative\n22,te,కుక్కర్ బాగా పని చేస్తుంది,positive\n23,tenglish,charger pani cheyatledu,negative\n24,en,lovely colour and soft cloth,positive\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "1 negative not good\n8 positive not bad\n9 negative not good\n10 negative never buy\nnegative with a negation pair: 3 of 11\npositive with a negation pair: 1 of 13",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,this phone is not good at all,negative\n2,en,battery is very good,positive\n3,tenglish,phone chala bagundi,positive\n4,tenglish,camera baagundhi,positive\n5,tenglish,display bagundiii,positive\n6,te,ఫోన్ చాలా బాగుంది,positive\n7,te,బ్యాటరీ బాలేదు,negative\n8,en,good not bad,positive\n9,en,bad not good,negative\n10,en,I will never buy this again,negative\n11,tenglish,super undi,positive\n12,en,delivery fast and food good,positive\n13,tenglish,\"worst product, waste\",negative\n14,te,చీర రంగు చాలా బాగుంది,positive\n15,en,screen cracked in one week,negative\n16,tenglish,sound quality baledu,negative\n17,en,very good quality cloth,positive\n18,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n19,tenglish,\"price takkuva, quality bagundi\",positive\n20,en,the mixer stopped working,negative\n21,en,\"wow great service, I waited two hours\",negative\n22,te,కుక్కర్ బాగా పని చేస్తుంది,positive\n23,tenglish,charger pani cheyatledu,negative\n24,en,lovely colour and soft cloth,positive\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 negative not good\n8 positive not bad\n9 negative never buying\n10 positive not great\nnegative with a negation pair: 2 of 5\npositive with a negation pair: 2 of 9",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,bad not good,negative\n2,tenglish,saree colour chaala baagundhi,positive\n3,en,\"wow great service, I waited two hours\",negative\n4,te,ఫ్యాన్ బాగా తిరుగుతుంది,positive\n5,en,screen cracked in one week,negative\n6,te,చీర రంగు చాలా బాగుంది,positive\n7,en,the mixer stopped working,negative\n8,en,the battery is not bad,positive\n9,en,never buying this brand again,negative\n10,en,\"the charger is good, not great\",positive\n11,tenglish,\"price takkuva, quality bagundi\",positive\n12,en,lovely colour and soft cloth,positive\n13,te,కుక్కర్ బాగా పని చేస్తుంది,positive\n14,tenglish,\"bagundii, value for money\",positive\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "2 positive not bad\n7 negative no bill\n9 negative not good\n10 positive not great\n11 negative not good\nnegative with a negation pair: 3 of 6\npositive with a negation pair: 2 of 8",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,ఫ్యాన్ బాగా తిరుగుతుంది,positive\n2,en,good not bad,positive\n3,en,battery is very good,positive\n4,tenglish,super undi,positive\n5,tenglish,charger pani cheyatledu,negative\n6,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n7,en,no bill in the box,negative\n8,te,రంగు బాలేదు,negative\n9,en,this phone is not good at all,negative\n10,en,\"the charger is good, not great\",positive\n11,tenglish,\"fan sound ekkuva, not good\",negative\n12,tenglish,\"mixer baagundi, sound takkuva\",positive\n13,te,కుక్కర్ బాగా పని చేస్తుంది,positive\n14,tenglish,cooker super ga undi,positive\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "3 negative not soft\n10 negative not good\n11 positive not bad\n12 positive not bad\n20 negative not good\nnegative with a negation pair: 3 of 10\npositive with a negation pair: 2 of 10",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,tenglish,phone chala bagundi,positive\n2,tenglish,camera baagundhi,positive\n3,en,the cloth is not soft,negative\n4,te,బ్యాటరీ బాలేదు,negative\n5,en,delivery fast and food good,positive\n6,tenglish,charger pani cheyatledu,negative\n7,en,lovely colour and soft cloth,positive\n8,tenglish,battery thondaraga ayipotundi,negative\n9,tenglish,sound quality baledu,negative\n10,tenglish,\"fan sound ekkuva, not good\",negative\n11,en,good not bad,positive\n12,en,the battery is not bad,positive\n13,tenglish,\"taste baaledu, oil ekkuva\",negative\n14,tenglish,super undi,positive\n15,en,very good quality cloth,positive\n16,tenglish,saree colour chaala baagundhi,positive\n17,te,రంగు బాలేదు,negative\n18,en,\"wow great service, I waited two hours\",negative\n19,te,ఫ్యాన్ బాగా తిరుగుతుంది,positive\n20,en,this phone is not good at all,negative\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "5 positive not bad\n10 negative no bill\n14 negative not soft\n15 negative never buy\n17 negative not worth\n18 negative not good\nnegative with a negation pair: 5 of 9\npositive with a negation pair: 1 of 9",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"wow great service, I waited two hours\",negative\n2,tenglish,saree colour chaala baagundhi,positive\n3,te,ఫోన్ చాలా బాగుంది,positive\n4,tenglish,super undi,positive\n5,en,the battery is not bad,positive\n6,tenglish,\"taste baaledu, oil ekkuva\",negative\n7,tenglish,sound quality baledu,negative\n8,en,lovely colour and soft cloth,positive\n9,tenglish,cooker super ga undi,positive\n10,en,no bill in the box,negative\n11,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n12,tenglish,camera baagundhi,positive\n13,tenglish,\"bagundii, value for money\",positive\n14,en,the cloth is not soft,negative\n15,en,I will never buy this again,negative\n16,te,ఫ్యాన్ బాగా తిరుగుతుంది,positive\n17,en,not worth the money,negative\n18,en,this phone is not good at all,negative\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 positive not bad\n3 negative not good\n6 negative no bill\n9 negative never buy\n10 negative never buying\n14 positive not bad\nnegative with a negation pair: 4 of 7\npositive with a negation pair: 2 of 7",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,the battery is not bad,positive\n2,tenglish,charger pani cheyatledu,negative\n3,en,this phone is not good at all,negative\n4,tenglish,camera baagundhi,positive\n5,tenglish,saree colour chaala baagundhi,positive\n6,en,no bill in the box,negative\n7,te,కుక్కర్ బాగా పని చేస్తుంది,positive\n8,te,బ్యాటరీ బాలేదు,negative\n9,en,I will never buy this again,negative\n10,en,never buying this brand again,negative\n11,tenglish,\"bagundii, value for money\",positive\n12,tenglish,\"taste baaledu, oil ekkuva\",negative\n13,en,lovely colour and soft cloth,positive\n14,en,good not bad,positive\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Pairs starting with not, never or no: 1 negative not good; 8 positive not bad; 9 negative not good; 10 negative never buy. negative with a negation pair: 3 of 11; positive with a negation pair: 1 of 13. A negation pair often flips the meaning, but good not bad shows it can be positive."
+    },
+    {
+     "test": 1,
+     "why": "Pairs starting with not, never or no: 1 negative not good; 8 positive not bad; 9 negative never buying; 10 positive not great. negative with a negation pair: 2 of 5; positive with a negation pair: 2 of 9. A negation pair often flips the meaning, but good not bad shows it can be positive."
+    },
+    {
+     "test": 2,
+     "why": "5 reviews have a pair starting with not, never or no. negative with a negation pair: 3 of 6; positive with a negation pair: 2 of 8. good not bad shows a not pair can still be positive."
+    }
+   ],
+   "hints": {
+    "idea": "Single words cannot see \"not good\"; a pair column can. Counting these pairs per label shows how useful they are, and where they mislead.",
+    "approach": "Bigrams with zip, kept only when the first word is a negation word; two small dicts count per label.",
+    "outline": "For each row: words; pairs = [a b for (a, b) in zip if a in negation words]; count the label; print if pairs; at the end print the two summary lines."
+   },
+   "tutorial": {
+    "steps": [
+     "Read reviews.csv with csv.DictReader.",
+     "Split each text with the course word rule; keep every word (no stop word removal).",
+     "Make the bigrams and keep those whose first word is not, never or no.",
+     "Count every review per label, and the ones with a negation pair; print the review line when it has pairs.",
+     "Print the two summary lines, negative first."
+    ],
+    "why": "This joins 1.2 (words), 1.3 (why not must stay) and 2.3 (pairs). Negative reviews carry more negation pairs, but good not bad and the battery is not bad are positive: a pair is a clue for a model, not a rule. A model with ngram_range=(1, 2) learns which pairs lean which way."
+   },
+   "solution": {
+    "python": "import csv\nimport re\n\nrows = list(csv.DictReader(open(\"reviews.csv\", encoding=\"utf-8\")))\nhave = {\"negative\": 0, \"positive\": 0}\ntotal = {\"negative\": 0, \"positive\": 0}\nfor r in rows:\n    words = re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", r[\"text\"].lower())\n    pairs = [a + \" \" + b for a, b in zip(words, words[1:]) if a in (\"not\", \"never\", \"no\")]\n    total[r[\"label\"]] += 1\n    if pairs:\n        have[r[\"label\"]] += 1\n        print(r[\"review_id\"], r[\"label\"], \", \".join(pairs))\nfor label in [\"negative\", \"positive\"]:\n    print(label, \"with a negation pair:\", have[label], \"of\", total[label])\n"
+   },
+   "starter": {
+    "python": "import csv\nimport re\n\nrows = list(csv.DictReader(open(\"reviews.csv\", encoding=\"utf-8\")))\n# words by the course rule; bigrams whose first word is not, never or no; count them per label\nprint(\"negative with a negation pair:\", 0, \"of\", 0)\nprint(\"positive with a negation pair:\", 0, \"of\", 0)\n"
+   },
+   "mistake": {
+    "text": "Removing stop words before making the pairs.",
+    "why": "not is a stop word in most lists, so every negation pair would vanish. Make the pairs first (2.3.8)."
+   }
+  }
+ ]
+}

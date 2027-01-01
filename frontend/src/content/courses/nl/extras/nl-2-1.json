@@ -1,0 +1,105 @@
+{
+ "lesson": "nl-2-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "Vocabulary = sorted(set of every word of the training texts); one column per word.",
+   "A row has one count per vocabulary word, in the vocabulary's order (list.count or Counter does the counting).",
+   "collections.Counter(words) counts every word of a text in one pass.",
+   "CountVectorizer: fit_transform(train), transform(new), get_feature_names_out() for the column names.",
+   "Unknown words get no column; word order is not kept; most boxes are 0 (sparse)."
+  ],
+  "syntax": [
+   {
+    "code": "from collections import Counter\n\nprint(Counter(\"bus late bus\".split()))\n",
+    "note": "Counter gives a dict of word to count: bus 2, late 1."
+   },
+   {
+    "code": "docs = [t.split() for t in [\"hostel fee\", \"exam fee fee\"]]\nvocab = sorted({w for d in docs for w in d})\nprint(vocab, [d.count(\"fee\") for d in docs])\n",
+    "note": "By hand: the sorted vocabulary, and one word counted in every text."
+   },
+   {
+    "code": "from sklearn.feature_extraction.text import CountVectorizer\n\nv = CountVectorizer()\nX = v.fit_transform([\"bus late today\", \"bus on time\"])\nprint(v.get_feature_names_out())\nprint(X.toarray())\n",
+    "note": "fit_transform learns the columns and counts the texts; toarray() shows a small sparse table."
+   },
+   {
+    "code": "from sklearn.feature_extraction.text import CountVectorizer\n\nv = CountVectorizer().fit([\"bus late today\"])\nprint(v.transform([\"bus very late\"]).toarray())\n",
+    "note": "A new text is only transformed: very is not in the vocabulary, so it is ignored."
+   },
+   {
+    "code": "from sklearn.feature_extraction.text import CountVectorizer\n\nX = CountVectorizer().fit_transform([\"fan good\", \"fan noise\"])\nprint(X.shape, X.nnz)\n",
+    "note": "shape is (texts, words); nnz is the number of non-zero boxes the sparse matrix stores."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Fitting a new CountVectorizer on the test texts, so the columns change.",
+    "fix": "Fit once on the training texts; call transform on every new text."
+   },
+   {
+    "mistake": "Calling toarray() on a big table (10,000 x 20,000 = 200 million boxes).",
+    "fix": "Keep the sparse matrix; toarray() only to look at a few small rows."
+   },
+   {
+    "mistake": "Expecting the bag of words to tell good not bad from bad not good.",
+    "fix": "They give the same row; add word pairs (2.3 N-grams) when the order matters."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "The reviews are food super food, food cold and delivery late. How many words does the vocabulary have?",
+   "options": [
+    "7",
+    "5",
+    "3",
+    "2"
+   ],
+   "answer": 1,
+   "explain": "The different words are cold, delivery, food, late, super: 5. The 7 is every word with repeats."
+  },
+  {
+   "q": "A CountVectorizer fitted on those three reviews transforms food late refund. What row comes out?",
+   "options": [
+    "[0, 0, 1, 1, 0]: refund is ignored",
+    "[0, 0, 1, 1, 1]",
+    "An error, because refund is unknown",
+    "[1, 1, 1]"
+   ],
+   "answer": 0,
+   "explain": "Only the learned columns are filled: food 1 and late 1. refund was never seen, so it has no column and is dropped with no warning."
+  },
+  {
+   "q": "What are the bag of words rows of good not bad and bad not good?",
+   "options": [
+    "Opposite rows",
+    "Different rows, because the meanings differ",
+    "Rows of zeros",
+    "The same row, [1, 1, 1]"
+   ],
+   "answer": 3,
+   "explain": "A bag of words keeps only counts: each word once in both, so both rows are [1, 1, 1] on bad, good, not. The order is lost."
+  },
+  {
+   "q": "A CountVectorizer v was fitted on the training reviews. What do you call for the test reviews?",
+   "options": [
+    "CountVectorizer().fit_transform(test)",
+    "v.fit(test)",
+    "v.transform(test)",
+    "v.fit_transform(test)"
+   ],
+   "answer": 2,
+   "explain": "Only transform keeps the training columns. Fitting on the test makes a new word list, so the first column may mean a different word."
+  },
+  {
+   "q": "Why does scikit-learn keep the count table as a sparse matrix?",
+   "options": [
+    "To keep the word order",
+    "Almost every box is 0, so storing only the non-zero ones saves memory",
+    "Sparse matrices are more accurate",
+    "Because Telugu words need it"
+   ],
+   "answer": 1,
+   "explain": "Each text uses only a few of all the words: 10,000 reviews and 20,000 words make 200 million boxes, nearly all 0."
+  }
+ ]
+}

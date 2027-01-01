@@ -1,0 +1,100 @@
+{
+ "lesson": "nl-3-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "Text classification: one label per text, learned from labelled examples.",
+   "make_pipeline(TfidfVectorizer(), LogisticRegression(C=10)): fit on texts and labels, predict on new texts.",
+   "predict_proba gives a chance per topic, in the order of m.classes_.",
+   "list(dict.fromkeys(X)) removes repeats and keeps the order: do it before splitting.",
+   "Report the fresh score, not the score on the training lines."
+  ],
+  "syntax": [
+   {
+    "code": "from sklearn.pipeline import make_pipeline\nfrom sklearn.feature_extraction.text import TfidfVectorizer\nfrom sklearn.linear_model import LogisticRegression\n\nm = make_pipeline(TfidfVectorizer(), LogisticRegression(C=10))\nm.fit([\"the match ends in a draw\", \"the election date is announced\"], [\"cricket\", \"politics\"])\nprint(m.predict([\"rain stops the match\"]))\n",
+    "note": "A pipeline chains TF-IDF and logistic regression; fit and predict take plain texts."
+   },
+   {
+    "code": "p = m.predict_proba([\"rain stops the match\"])[0]\nprint(dict(zip(m.classes_.tolist(), p.round(2).tolist())))\n",
+    "note": "One chance per topic, in the order of m.classes_ (alphabetical)."
+   },
+   {
+    "code": "lines = [\"a\", \"b\", \"a\", \"c\"]\nprint(list(dict.fromkeys(lines)))   # ['a', 'b', 'c']\n",
+    "note": "Remove repeats, keep the first copy of each, in order."
+   },
+   {
+    "code": "from collections import Counter\n\nprint(Counter([\"cricket\", \"films\", \"cricket\"]))\n",
+    "note": "Look at the topic counts before training: 900 cricket and 20 politics teaches the model to say cricket."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Reporting the score on the training headlines (100 percent).",
+    "fix": "Keep fresh headlines aside and report the score on them."
+   },
+   {
+    "mistake": "Splitting first and removing repeats later, so the same line is in both parts.",
+    "fix": "X = list(dict.fromkeys(X)) before any split."
+   },
+   {
+    "mistake": "Training with 900 cricket and 20 politics headlines.",
+    "fix": "Give every topic about the same number of examples."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "What does text classification do?",
+   "options": [
+    "Translates a text",
+    "Puts one label, like a topic, on each text",
+    "Finds names in a text",
+    "Shortens a text"
+   ],
+   "answer": 1,
+   "explain": "It sorts texts into labels learned from examples: cricket, films, politics or business for a headline."
+  },
+  {
+   "q": "In the video the topic model scored 100 percent on its own headlines. On 12 fresh headlines it got:",
+   "options": [
+    "12 of 12",
+    "11 of 12",
+    "6 of 12",
+    "9 of 12 (75 percent)"
+   ],
+   "answer": 3,
+   "explain": "9 of 12. The 100 percent was on lines it had already seen: 240 headlines had only 109 different ones."
+  },
+  {
+   "q": "Your 240 headlines have only 109 different lines. When do you remove the repeats?",
+   "options": [
+    "Before splitting into train and test",
+    "After splitting, only from the test part",
+    "Never, more data is better"
+   ],
+   "answer": 0,
+   "explain": "Before the split, with list(dict.fromkeys(X)); otherwise the same line sits in both parts and the test is a leaked exam paper."
+  },
+  {
+   "q": "You have 900 cricket headlines and 20 politics headlines. What will the model most likely do?",
+   "options": [
+    "Learn both topics equally well",
+    "Say cricket for almost everything",
+    "Refuse to train",
+    "Say politics for everything"
+   ],
+   "answer": 1,
+   "explain": "Saying cricket is right 900 times out of 920, so that is what it learns. Give every topic about the same number of examples."
+  },
+  {
+   "q": "Why start with TF-IDF and logistic regression before a big model like BERT?",
+   "options": [
+    "It is always more accurate",
+    "BERT cannot read headlines",
+    "It trains in a second, is free, and gives a score the big model must beat",
+    "It needs no training data"
+   ],
+   "answer": 2,
+   "explain": "A quick, free model gives a line to beat; then you can see how much a bigger model really adds."
+  }
+ ]
+}

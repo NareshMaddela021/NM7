@@ -1,0 +1,476 @@
+{
+ "id": "nl-2-3",
+ "course": "nl",
+ "chapter": 2,
+ "n": 3,
+ "title": "N-grams",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student makes bigrams and trigrams with zip, builds a words-and-pairs count table by hand and with ngram_range and min_df, uses letter n-grams for Tenglish spellings and makes pairs before removing stop words.",
+ "words": [
+  {
+   "te": "పద గుచ్ఛం",
+   "en": "n-gram",
+   "meaning": "n words (or letters) in a row, used as one column: 1 is a unigram, 2 a bigram, 3 a trigram."
+  },
+  {
+   "te": "రెండు పదాల జత",
+   "en": "bigram",
+   "meaning": "Two neighbouring words, like not good; a text of n words has n - 1 of them."
+  },
+  {
+   "te": "మూడు పదాల గుచ్ఛం",
+   "en": "trigram",
+   "meaning": "Three words in a row, like not at all."
+  },
+  {
+   "te": "కనీస పత్రాల సంఖ్య",
+   "en": "min_df",
+   "meaning": "Keep a column only if at least this many texts have it; min_df=2 drops pairs seen once."
+  },
+  {
+   "te": "అక్షరాల ముక్కలు",
+   "en": "letter n-grams (char_wb)",
+   "meaning": "Pieces of letters inside words, like bag, agu, gun; they link spellings such as bagundi and bagundhi."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "One chappal alone, a pair makes sense",
+   "text": "ఒక్కో పదం విడిగా చూస్తే కొన్నిసార్లు అర్థం పోతుంది: not good లో రెండు పదాలు కలిపి చూడాలి. వరుసగా ఉన్న n పదాలను ఒకటిగా చూడటమే పద గుచ్ఛం (n-gram): ఒక పదం unigram, రెండు bigram, మూడు trigram. గుడి బయట చెప్పులు: జత ఉంటేనే ఉపయోగం, ఒక్కటే ఉంటే పనికిరాదు; not కూడా ఒక్కటే ఏమీ చెప్పదు. ఎందుకు? good సంతోషంగా రాసిన review లోనూ ఉంటుంది, not good అని కోపంగా రాసిన దానిలోనూ ఉంటుంది; పక్క పదం చూస్తేనే తేడా. ఎక్కడ? Shopping app reviews, phone keyboard తర్వాతి పదం సూచించడం, New Delhi లాంటి పేర్లు. కోడ్ లో zip(words, words[1:]) ప్రతి పదాన్ని కుడి పక్క పదంతో జత చేస్తుంది: రెండు పదాల వెడల్పు ఉన్న కిటికీ ఒక్కో అడుగు జరుగుతుంది.",
+   "program": true,
+   "prompt": [
+    "words = \"service not good\".split()",
+    "pairs = list(zip(words, words[1:]))      # each word with its right neighbour",
+    "for a, b in pairs:",
+    "    print(a, b)",
+    "print(len(words), \"words give\", len(pairs), \"bigrams\")"
+   ],
+   "newLine": 1,
+   "answer": [
+    "service not",
+    "not good",
+    "3 words give 2 bigrams"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "words = \"service not good\".split()",
+        "pairs = list(zip(words, words[1:]))      # each word with its right neighbour",
+        "for a, b in pairs:",
+        "    print(a, b)",
+        "print(len(words), \"words give\", len(pairs), \"bigrams\")"
+       ],
+       "cur": 1
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "service not",
+        "not good",
+        "3 words give 2 bigrams"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Example 1: pairs tell two reviews apart",
+   "text": "మొదటి example, రెండు reviews: A = service not good, B = service good not bad. ఒక్కో పదంగా చూస్తే good, not రెండిట్లోనూ ఉన్నాయి, తేడా లేదు. కోడ్ లో columns(text) ఒక text లోని పదాలు, జతలు రెండూ ఒకే Counter లో పెడుతుంది. తర్వాత నాలుగు columns చూపిస్తున్నాం: good, not A లో 1, B లో 1. కానీ not good A లో మాత్రమే, not bad B లో మాత్రమే. ఇప్పుడు model ఈ రెండిటినీ వేరు చేయగలదు. Counter లో లేని key అడిగితే 0 ఇస్తుంది, అందుకే B[\"not good\"] error ఇవ్వదు. 2.1 లో bag of words పోగొట్టుకున్న వరుసలో కొంత భాగం జతలు తిరిగి తెస్తాయి.",
+   "program": true,
+   "prompt": [
+    "from collections import Counter",
+    "",
+    "def columns(text):",
+    "    w = text.split()",
+    "    return Counter(w + [a + \" \" + b for a, b in zip(w, w[1:])])   # words + pairs",
+    "",
+    "A = columns(\"service not good\")",
+    "B = columns(\"service good not bad\")",
+    "for col in [\"good\", \"not\", \"not good\", \"not bad\"]:",
+    "    print(f\"{col:8} A {A[col]}  B {B[col]}\")"
+   ],
+   "newLine": 4,
+   "answer": [
+    "good     A 1  B 1",
+    "not      A 1  B 1",
+    "not good A 1  B 0",
+    "not bad  A 0  B 1"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from collections import Counter",
+        "",
+        "def columns(text):",
+        "    w = text.split()",
+        "    return Counter(w + [a + \" \" + b for a, b in zip(w, w[1:])])   # words + pairs",
+        "",
+        "A = columns(\"service not good\")",
+        "B = columns(\"service good not bad\")",
+        "for col in [\"good\", \"not\", \"not good\", \"not bad\"]:",
+        "    print(f\"{col:8} A {A[col]}  B {B[col]}\")"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "good     A 1  B 1",
+        "not      A 1  B 1",
+        "not good A 1  B 0",
+        "not bad  A 0  B 1"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Example 2: ngram_range and min_df",
+   "text": "రెండో example, code. CountVectorizer(ngram_range=(1, 2)): (1, 2) అంటే ఒక్క పదాలు, జతలు రెండూ. నాలుగు వేరు పదాల నుంచి 9 columns అయ్యాయి: 4 పదాలు, 5 జతలు. TfidfVectorizer లో కూడా ఇదే setting. కానీ ధర ఉంది: జతలు కలిపితే columns చాలా రెట్లు పెరుగుతాయి. ఉదాహరణకు (సుమారు లెక్కలు): ఒక్క పదాలు 20,000, జతలతో 200,000, మూడేసి కూడా కలిపితే 600,000. చాలా జతలు ఒక్కసారే వస్తాయి, వాటి నుంచి నేర్చుకోవడానికి ఏమీ ఉండదు. మందు కనీస పత్రాల సంఖ్య (min_df): min_df=2 అంటే కనీసం రెండు texts లో వచ్చిన column నే ఉంచు. కోడ్ లో మూడు reviews: 8 columns లో 4 మిగిలాయి, not good నిలిచింది ఎందుకంటే అది రెండు reviews లో ఉంది.",
+   "program": true,
+   "prompt": [
+    "from sklearn.feature_extraction.text import CountVectorizer",
+    "",
+    "v = CountVectorizer(ngram_range=(1, 2))              # single words AND pairs",
+    "v.fit([\"service not good\", \"service good not bad\"])",
+    "print(len(v.vocabulary_), \"columns:\", \", \".join(v.get_feature_names_out()))",
+    "",
+    "R = [\"food not good\", \"service not good\", \"food good\"]",
+    "full = CountVectorizer(ngram_range=(1, 2)).fit(R)",
+    "small = CountVectorizer(ngram_range=(1, 2), min_df=2).fit(R)   # in 2 texts or more",
+    "print(len(full.vocabulary_), \"columns, min_df=2 keeps:\", \", \".join(small.get_feature_names_out()))"
+   ],
+   "newLine": 2,
+   "answer": [
+    "9 columns: bad, good, good not, not, not bad, not good, service, service good, service not",
+    "8 columns, min_df=2 keeps: food, good, not, not good"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from sklearn.feature_extraction.text import CountVectorizer",
+        "",
+        "v = CountVectorizer(ngram_range=(1, 2))              # single words AND pairs",
+        "v.fit([\"service not good\", \"service good not bad\"])",
+        "print(len(v.vocabulary_), \"columns:\", \", \".join(v.get_feature_names_out()))",
+        "",
+        "R = [\"food not good\", \"service not good\", \"food good\"]",
+        "full = CountVectorizer(ngram_range=(1, 2)).fit(R)",
+        "small = CountVectorizer(ngram_range=(1, 2), min_df=2).fit(R)   # in 2 texts or more",
+        "print(len(full.vocabulary_), \"columns, min_df=2 keeps:\", \", \".join(small.get_feature_names_out()))"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "9 columns: bad, good, good not, not, not bad, not good, service, service good, service not",
+        "8 columns, min_df=2 keeps: food, good, not, not good"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Example 3: letter pieces for Tenglish spellings",
+   "text": "మూడో example, మనకి చాలా ముఖ్యం: పదాలు కాదు, అక్షరాల ముక్కలు (letter n-grams). bagundi, bagundhi: spelling వేరు, పదాల columns లో ఇవి రెండు వేరు పదాలు. కానీ మూడు అక్షరాల ముక్కలు చాలావరకు ఒకటే. pieces లో word[i:i + 3] i వ స్థానం నుంచి మూడు అక్షరాలు తీస్తుంది. వీడియోలో చూపిన మొదటి ఐదు: bag, agu, gun, und, ndi; bag, agu, gun, und, ndh (bagundhi కి ఆరో ముక్క dhi కూడా ఉంది). నాలుగు ముక్కలు రెండిట్లోనూ ఉన్నాయి. scikit-learn లో ఒక మాటే మారుతుంది: analyzer=\"char_wb\", ngram_range=(2, 4), అంటే పదాల లోపల 2 నుంచి 4 అక్షరాల ముక్కలు (పదం చుట్టూ ఒక space తో). చివరి line రెండు words కి ఎన్ని columns ఉమ్మడిగా ఉన్నాయో లెక్కపెడుతుంది. Tenglish spelling సమస్యకి ఇది మంచి మందు.",
+   "program": true,
+   "prompt": [
+    "from sklearn.feature_extraction.text import CountVectorizer",
+    "",
+    "def pieces(word):",
+    "    return [word[i:i + 3] for i in range(len(word) - 2)]   # 3 letters in a row",
+    "",
+    "a, b = pieces(\"bagundi\"), pieces(\"bagundhi\")",
+    "print(\"bagundi: \", \", \".join(a[:5]))",
+    "print(\"bagundhi:\", \", \".join(b[:5]))",
+    "print(\"shared:\", len(set(a) & set(b)))",
+    "v = CountVectorizer(analyzer=\"char_wb\", ngram_range=(2, 4)).fit([\"bagundi\", \"bagundhi\"])",
+    "X = v.transform([\"bagundi\", \"bagundhi\"]).toarray()",
+    "print(\"char_wb columns\", X.shape[1], \"in both\", int(((X[0] > 0) & (X[1] > 0)).sum()))"
+   ],
+   "newLine": 9,
+   "answer": [
+    "bagundi:  bag, agu, gun, und, ndi",
+    "bagundhi: bag, agu, gun, und, ndh",
+    "shared: 4",
+    "char_wb columns 29 in both 16"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from sklearn.feature_extraction.text import CountVectorizer",
+        "",
+        "def pieces(word):",
+        "    return [word[i:i + 3] for i in range(len(word) - 2)]   # 3 letters in a row",
+        "",
+        "a, b = pieces(\"bagundi\"), pieces(\"bagundhi\")",
+        "print(\"bagundi: \", \", \".join(a[:5]))",
+        "print(\"bagundhi:\", \", \".join(b[:5]))",
+        "print(\"shared:\", len(set(a) & set(b)))",
+        "v = CountVectorizer(analyzer=\"char_wb\", ngram_range=(2, 4)).fit([\"bagundi\", \"bagundhi\"])",
+        "X = v.transform([\"bagundi\", \"bagundhi\"]).toarray()",
+        "print(\"char_wb columns\", X.shape[1], \"in both\", int(((X[0] > 0) & (X[1] > 0)).sum()))"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "bagundi:  bag, agu, gun, und, ndi",
+        "bagundhi: bag, agu, gun, und, ndh",
+        "shared: 4",
+        "char_wb columns 29 in both 16"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Check: how many bigrams?",
+   "text": "ఇప్పుడు మీరు ఊహించండి. phone is very good లో ఎన్ని bigrams ఉన్నాయి? కిటికీ రెండు పదాల వెడల్పు, ఒక్కో అడుగు జరుగుతుంది; అది ఎన్ని చోట్ల నిలబడగలదో లెక్కపెట్టండి. ముందు మీ సమాధానం అనుకోండి, తర్వాత కోడ్ ప్రతి జతను, మొత్తం సంఖ్యను చూపిస్తుంది.",
+   "program": true,
+   "prompt": [
+    "words = \"phone is very good\".split()",
+    "pairs = [a + \" \" + b for a, b in zip(words, words[1:])]",
+    "print(\" / \".join(pairs))",
+    "print(len(pairs), \"bigrams from\", len(words), \"words\")"
+   ],
+   "newLine": 1,
+   "answer": [
+    "phone is / is very / very good",
+    "3 bigrams from 4 words"
+   ],
+   "guess": {
+    "question": "How many bigrams does phone is very good have?",
+    "options": [
+     "4",
+     "2",
+     "3",
+     "6"
+    ],
+    "answer": 2,
+    "explain": "phone is, is very, very good: 3. A text always has one bigram fewer than its words, because the last word has no right neighbour."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "words = \"phone is very good\".split()",
+        "pairs = [a + \" \" + b for a, b in zip(words, words[1:])]",
+        "print(\" / \".join(pairs))",
+        "print(len(pairs), \"bigrams from\", len(words), \"words\")"
+       ],
+       "cur": 1
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "words = \"phone is very good\".split()",
+        "pairs = [a + \" \" + b for a, b in zip(words, words[1:])]",
+        "print(\" / \".join(pairs))",
+        "print(len(pairs), \"bigrams from\", len(words), \"words\")"
+       ],
+       "cur": 1
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "phone is / is very / very good",
+        "3 bigrams from 4 words"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: stop words out before the pairs",
+   "text": "ఒక common mistake: ముందే stop words తీసేసి, తర్వాత జతలు చేయడం. 1.3 లో చూసినట్టు చాలా stop word lists లో not ఉంటుంది. కోడ్ లో stop set లో this, is, not, at, all ఉన్నాయి (1.3 వీడియోలో spaCy తీసేసిన పదాలే). ముందు తీసేస్తే this phone is not good at all phone good అయిపోతుంది; జత ఒక్కటే, phone good, అవి అసలు పక్క పక్క పదాలే కావు. Not వెళ్ళిపోయాక not good ఎక్కడి నుంచి వస్తుంది? సరైన క్రమం: ముందు జతలు చేయండి; అవసరమైతే రెండు పదాలూ stop words అయిన జతలు మాత్రమే తీసేయండి. set(p.split()) <= stop అంటే ఆ జతలో ప్రతి పదం stop word. ఇప్పుడు not good నిలుస్తుంది.",
+   "program": true,
+   "prompt": [
+    "stop = {\"this\", \"is\", \"not\", \"at\", \"all\"}",
+    "words = \"this phone is not good at all\".split()",
+    "",
+    "def pairs(ws):",
+    "    return [a + \" \" + b for a, b in zip(ws, ws[1:])]",
+    "",
+    "wrong = pairs([w for w in words if w not in stop])          # stop words first",
+    "right = [p for p in pairs(words) if not set(p.split()) <= stop]",
+    "print(\"stop words first:\", wrong)",
+    "print(\"pairs first:\", right)"
+   ],
+   "newLine": 6,
+   "answer": [
+    "stop words first: ['phone good']",
+    "pairs first: ['this phone', 'phone is', 'not good', 'good at']"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "stop = {\"this\", \"is\", \"not\", \"at\", \"all\"}",
+        "words = \"this phone is not good at all\".split()",
+        "",
+        "def pairs(ws):",
+        "    return [a + \" \" + b for a, b in zip(ws, ws[1:])]",
+        "",
+        "wrong = pairs([w for w in words if w not in stop])          # stop words first",
+        "right = [p for p in pairs(words) if not set(p.split()) <= stop]",
+        "print(\"stop words first:\", wrong)",
+        "print(\"pairs first:\", right)"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "stop words first: ['phone good']",
+        "pairs first: ['this phone', 'phone is', 'not good', 'good at']"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "N-grams: some words only mean something together",
+   "text": "ఈ lesson లో పేర్లు: bigram, ngram_range, min_df, char_wb. మూడు పదాల గుచ్ఛం (trigram) కూడా అంతే: zip కి మూడు lists ఇస్తే చాలు. కోడ్ లో service was not at all good నుంచి 4 trigrams, వాటిలో not at all ఒకటి: ఒక్కో పదం చూస్తే ఇది ఏమీ చెప్పదు, కలిపి చూస్తే గట్టి కోపం. గుర్తుంచుకోండి: కొన్ని పదాలు జతగా ఉంటేనే అర్థం. జతలు వరుసలో కొంత భాగాన్ని తిరిగి తెస్తాయి, అర్థం మాత్రం కాదు: bagundi, super ఒకటే అని ఇప్పటికీ తెలియదు. రెండు texts ఎంత దగ్గరో ఒక number గా 2.4 Text similarity లో; అర్థం కోసం embeddings 6.2 లో.",
+   "program": true,
+   "prompt": [
+    "words = \"service was not at all good\".split()",
+    "tri = [\" \".join(t) for t in zip(words, words[1:], words[2:])]   # 3 words in a row",
+    "print(len(words), \"words,\", len(tri), \"trigrams\")",
+    "print(\", \".join(tri))"
+   ],
+   "newLine": 1,
+   "answer": [
+    "6 words, 4 trigrams",
+    "service was not, was not at, not at all, at all good"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "words = \"service was not at all good\".split()",
+        "tri = [\" \".join(t) for t in zip(words, words[1:], words[2:])]   # 3 words in a row",
+        "print(len(words), \"words,\", len(tri), \"trigrams\")",
+        "print(\", \".join(tri))"
+       ],
+       "cur": 1
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "6 words, 4 trigrams",
+        "service was not, was not at, not at all, at all good"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "An n-gram is n words in a row: unigram 1, bigram 2, trigram 3; a text of n words has n - 1 bigrams.",
+  "Pairs tell apart what single words cannot: service not good and service good not bad differ only in not good and not bad.",
+  "CountVectorizer(ngram_range=(1, 2)) uses single words and pairs: the two reviews give 9 columns.",
+  "Pairs multiply the columns (20,000 words to about 200,000 with pairs are typical sizes, an example); min_df=2 keeps only pairs seen in 2 or more texts.",
+  "Letter n-grams link Tenglish spellings: bagundi and bagundhi share bag, agu, gun and und; use analyzer=\"char_wb\".",
+  "Make the pairs before removing stop words, or not good can never appear."
+ ],
+ "recap": [
+  "Some words only mean something together: not good, not at all, New Delhi.",
+  "Words and pairs as columns give back part of the order a bag of words loses, at a price in columns that min_df keeps small.",
+  "Letter pieces are a cheap fix for Tenglish spellings; stop words come out only after the pairs are made."
+ ]
+}

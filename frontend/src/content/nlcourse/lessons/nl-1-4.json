@@ -1,0 +1,879 @@
+{
+ "lesson": "nl-1-4",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Avakaya is one pickle but tastes different in every home; bagundi is one word but is typed bagundi, baagundi, bagundhi and bagundiii."
+  },
+  "example": "Four people typed bagundi, baagundi, bagundhi and bagundiii: counted as four words, once each. After five lines of cleaning all four are bagundi, counted 4 times.",
+  "name": "Cleaning Telugu and Tenglish",
+  "definition": "Making the same word look the same every time: keep Telugu words whole with the Telugu range, and fix Tenglish spellings with a few rules and a small dictionary.",
+  "usedIn": "Product reviews, chat style complaints to shopping and food apps, comments on Telugu news sites, and help line messages in Telugu and Tenglish."
+ },
+ "questions": [
+  {
+   "id": "nl-1-4-q1",
+   "display": "1.4.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Count the Telugu words",
+   "prompt": "The first line is n. Then n messages, one per line (Telugu letters, English letters or both).\nFor each message print how many Telugu words it has: runs of Telugu letters and signs, found with re.findall(r\"[\\u0C00-\\u0C7F]+\", text). English words do not count.",
+   "tests": [
+    {
+     "in": "3\nఫోన్ battery బాగుంది\nphone battery bagundi\nవర్షం పడింది\n",
+     "out": "2\n0\n2"
+    },
+    {
+     "in": "3\nనా ఆర్డర్ ఇంకా రాలేదు\norder inka raledu\nrefund కావాలి please\n",
+     "out": "4\n0\n1"
+    },
+    {
+     "in": "4\nచీర రంగు చాలా బాగుంది\nsaree super\nమిక్సర్ pani cheyatledu\nok\n",
+     "out": "4\n0\n1\n0"
+    },
+    {
+     "in": "2\nడెలివరీ చాలా ఆలస్యం అయింది\ndelivery late\n",
+     "out": "4\n0"
+    },
+    {
+     "in": "4\nఫోన్ ఫోన్ ఫోన్\nbus late\nబస్ ఇంకా రాలేదు\nexam ఎప్పుడు\n",
+     "out": "3\n0\n3\n1"
+    },
+    {
+     "in": "3\nకుక్కర్ బాగా పని చేస్తుంది\nపార్సెల్ ఎప్పుడు వస్తుంది\nmoney cut\n",
+     "out": "4\n3\n0"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "\"ఫోన్ battery బాగుంది\": ఫోన్, బాగుంది (2); \"phone battery bagundi\": no Telugu word (0); \"వర్షం పడింది\": వర్షం, పడింది (2)."
+    },
+    {
+     "test": 1,
+     "why": "\"నా ఆర్డర్ ఇంకా రాలేదు\": నా, ఆర్డర్, ఇంకా, రాలేదు (4); \"order inka raledu\": no Telugu word (0); \"refund కావాలి please\": కావాలి (1)."
+    },
+    {
+     "test": 2,
+     "why": "\"చీర రంగు చాలా బాగుంది\": చీర, రంగు, చాలా, బాగుంది (4); \"saree super\": no Telugu word (0); \"మిక్సర్ pani cheyatledu\": మిక్సర్ (1); \"ok\": no Telugu word (0)."
+    }
+   ],
+   "hints": {
+    "idea": "Every Telugu letter and sign (like ్ and ం) has a code between \\u0C00 and \\u0C7F. A run of them is one Telugu word.",
+    "approach": "re.findall with the range [\\u0C00-\\u0C7F]+ returns the Telugu words; len() counts them.",
+    "outline": "for each line: print(len(re.findall(r\"[\\u0C00-\\u0C7F]+\", text)))."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n.",
+     "For each message, find the runs of Telugu letters with the range pattern.",
+     "Print how many there are."
+    ],
+    "why": "\\w+ would cut వర్షం into వర and ష, because Python does not count the signs ్ and ం as word letters, so the count would be wrong. The range keeps every letter and sign together."
+   },
+   "solution": {
+    "python": "import re\n\nn = int(input())\nfor _ in range(n):\n    text = input()\n    print(len(re.findall(r\"[\\u0C00-\\u0C7F]+\", text)))\n"
+   },
+   "starter": {
+    "python": "import re\n\nn = int(input())\nfor _ in range(n):\n    text = input()\n    # \\w+ cuts Telugu words into pieces; use the Telugu range instead\n    print(len(re.findall(r\"\\w+\", text)))\n"
+   },
+   "mistake": {
+    "text": "Using re.findall(r\"\\w+\", text): వర్షం పడింది gives 4 pieces instead of 2 words.",
+    "why": "The vowel signs and the virama are not \\w in Python. Use the Telugu range [\\u0C00-\\u0C7F]+."
+   }
+  },
+  {
+   "id": "nl-1-4-q2",
+   "display": "1.4.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Telugu letters, English letters or both?",
+   "prompt": "The first line is n. Then n messages, one per line.\nFor each message print telugu if it has Telugu letters ([\\u0C00-\\u0C7F]) and no English letters ([A-Za-z]), english letters if it has English letters and no Telugu letters, and mixed if it has both. Every message has at least one letter.",
+   "tests": [
+    {
+     "in": "3\nఫోన్ battery బాగుంది\nphone battery bagundi\nవర్షం పడింది\n",
+     "out": "mixed\nenglish letters\ntelugu"
+    },
+    {
+     "in": "3\norder inka raledu\nనా ఆర్డర్ ఇంకా రాలేదు\nrefund కావాలి\n",
+     "out": "english letters\ntelugu\nmixed"
+    },
+    {
+     "in": "2\nచీర రంగు బాలేదు\nsaree colour baledu\n",
+     "out": "telugu\nenglish letters"
+    },
+    {
+     "in": "4\nbus late\nబస్ late\nబస్ ఆలస్యం\nexam fee\n",
+     "out": "english letters\nmixed\ntelugu\nenglish letters"
+    },
+    {
+     "in": "3\nమిక్సర్ పని చేయడం లేదు\nmixer pani cheyatledu\nmixer పని\n",
+     "out": "telugu\nenglish letters\nmixed"
+    },
+    {
+     "in": "4\nok\nసరే\nok సరే\nthanks andi\n",
+     "out": "english letters\ntelugu\nmixed\nenglish letters"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "ఫోన్ battery బాగుంది: mixed; phone battery bagundi: english letters; వర్షం పడింది: telugu. Tenglish is in English letters, so the Telugu range finds nothing in it."
+    },
+    {
+     "test": 1,
+     "why": "order inka raledu: english letters; నా ఆర్డర్ ఇంకా రాలేదు: telugu; refund కావాలి: mixed. Tenglish is in English letters, so the Telugu range finds nothing in it."
+    },
+    {
+     "test": 2,
+     "why": "చీర రంగు బాలేదు: telugu; saree colour baledu: english letters. Tenglish is in English letters, so the Telugu range finds nothing in it."
+    }
+   ],
+   "hints": {
+    "idea": "The Telugu range also tells you which script a message is in, so you can send it to the right cleaning steps.",
+    "approach": "re.search returns a match or None: one search for the Telugu range, one for [A-Za-z].",
+    "outline": "te = re.search(Telugu range, text); en = re.search(r\"[A-Za-z]\", text); mixed if both, telugu if only te, else english letters."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n and each message.",
+     "Search for one Telugu letter and for one English letter.",
+     "Both found: mixed. Only Telugu: telugu. Otherwise: english letters."
+    ],
+    "why": "Telugu letters and Tenglish need different cleaning: the Tenglish rules (aa, dh) mean nothing for Telugu letters. One search each is enough, O(length of the message)."
+   },
+   "solution": {
+    "python": "import re\n\nn = int(input())\nfor _ in range(n):\n    text = input()\n    te = re.search(r\"[\\u0C00-\\u0C7F]\", text)\n    en = re.search(r\"[A-Za-z]\", text)\n    if te and en:\n        print(\"mixed\")\n    elif te:\n        print(\"telugu\")\n    else:\n        print(\"english letters\")\n"
+   },
+   "starter": {
+    "python": "import re\n\nn = int(input())\nfor _ in range(n):\n    text = input()\n    # Telugu letters, English letters or both?\n    print(\"english letters\")\n"
+   },
+   "mistake": {
+    "text": "Checking only for Telugu letters, so ఫోన్ battery బాగుంది is called telugu.",
+    "why": "Messages often mix both scripts; check both before you decide."
+   }
+  },
+  {
+   "id": "nl-1-4-q3",
+   "display": "1.4.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Squeeze the long letters",
+   "prompt": "The first line is n. Then n messages, one per line.\nPeople stretch words: superrrr, bagundiii. In each message, replace every letter repeated 3 or more times in a row by one copy (re.sub(r\"(.)\\1{2,}\", r\"\\1\", text)); leave double letters alone. Print each message.",
+   "tests": [
+    {
+     "in": "3\nsuperrrr\nbagundiii\ngood\n",
+     "out": "super\nbagundi\ngood"
+    },
+    {
+     "in": "3\nchalaaaa bagundi\nwowww\nsooo baddd\n",
+     "out": "chala bagundi\nwow\nso bad"
+    },
+    {
+     "in": "3\nrefunddd kavaliii\ncoffee\nokkkk\n",
+     "out": "refund kavali\ncoffee\nok"
+    },
+    {
+     "in": "3\nthanksss\nnooooo\nall good\n",
+     "out": "thanks\nno\nall good"
+    },
+    {
+     "in": "3\nhmmm ok\nyesss sirrr\nbus late\n",
+     "out": "hm ok\nyes sir\nbus late"
+    },
+    {
+     "in": "3\ndeliveryyyy lateee\nayyooo\nmoney cut\n",
+     "out": "delivery late\nayyo\nmoney cut"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "superrrr gives super; bagundiii gives bagundi; good gives good. A double letter (good, coffee) stays: only 3 or more become one."
+    },
+    {
+     "test": 1,
+     "why": "chalaaaa bagundi gives chala bagundi; wowww gives wow; sooo baddd gives so bad. A double letter (good, coffee) stays: only 3 or more become one."
+    },
+    {
+     "test": 2,
+     "why": "refunddd kavaliii gives refund kavali; coffee gives coffee; okkkk gives ok. A double letter (good, coffee) stays: only 3 or more become one."
+    }
+   ],
+   "hints": {
+    "idea": "(.) catches one letter, \\1 means \"the same letter again\", {2,} means 2 or more more times: 3 or more in all.",
+    "approach": "re.sub with the replacement r\"\\1\" puts back one copy of the caught letter.",
+    "outline": "for each line: print(re.sub(r\"(.)\\1{2,}\", r\"\\1\", text))."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n and each message.",
+     "Use re.sub(r\"(.)\\1{2,}\", r\"\\1\", text).",
+     "Print the result."
+    ],
+    "why": "Only 3 or more: good and coffee have real double letters. Squeezing every double would turn good into god (the common mistake of the video). ooo in sooo becomes one o, which is what the writer meant."
+   },
+   "solution": {
+    "python": "import re\n\nn = int(input())\nfor _ in range(n):\n    text = input()\n    print(re.sub(r\"(.)\\1{2,}\", r\"\\1\", text))\n"
+   },
+   "starter": {
+    "python": "import re\n\nn = int(input())\nfor _ in range(n):\n    text = input()\n    # a letter repeated 3 or more times in a row becomes one\n    print(text)\n"
+   },
+   "mistake": {
+    "text": "Writing {1,} instead of {2,}, so every double letter is squeezed: good becomes god.",
+    "why": "\\1{1,} matches 2 or more in all; use \\1{2,} for 3 or more."
+   }
+  },
+  {
+   "id": "nl-1-4-q4",
+   "display": "1.4.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "The course word rule",
+   "prompt": "One line of text with Telugu, English, punctuation and numbers.\nCut it into words with the course word rule: words = re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower()) (a Telugu run, or else a run of word characters). Print the number of words, then the words joined by \" | \".",
+   "tests": [
+    {
+     "in": "ఫోన్ battery బాగుంది!\n",
+     "out": "3\nఫోన్ | battery | బాగుంది"
+    },
+    {
+     "in": "Order inka raledu, refund కావాలి.\n",
+     "out": "5\norder | inka | raledu | refund | కావాలి"
+    },
+    {
+     "in": "వర్షం పడింది... bus late!!\n",
+     "out": "4\nవర్షం | పడింది | bus | late"
+    },
+    {
+     "in": "Delivery చాలా late, 2 days.\n",
+     "out": "5\ndelivery | చాలా | late | 2 | days"
+    },
+    {
+     "in": "మిక్సర్ pani cheyatledu :(\n",
+     "out": "3\nమిక్సర్ | pani | cheyatledu"
+    },
+    {
+     "in": "Rs. 500 కట్ అయ్యాయి, no order\n",
+     "out": "6\nrs | 500 | కట్ | అయ్యాయి | no | order"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Lowercase first, then Telugu runs or \\w+ runs: 3 words, ఫోన్ | battery | బాగుంది. The punctuation is dropped and Telugu words stay whole."
+    },
+    {
+     "test": 1,
+     "why": "Lowercase first, then Telugu runs or \\w+ runs: 5 words, order | inka | raledu | refund | కావాలి. The punctuation is dropped and Telugu words stay whole."
+    },
+    {
+     "test": 2,
+     "why": "Lowercase first, then Telugu runs or \\w+ runs: 4 words, వర్షం | పడింది | bus | late. The punctuation is dropped and Telugu words stay whole."
+    }
+   ],
+   "hints": {
+    "idea": "The | in a regex means \"or\": first try a Telugu run, else a \\w run. Telugu words stay whole and the punctuation is dropped.",
+    "approach": "Put the Telugu range first in the pattern so a Telugu word is taken in one piece.",
+    "outline": "words = re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower()); print(len(words)); print(\" | \".join(words))."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the line.",
+     "Lowercase it and use the course word rule with re.findall.",
+     "Print the count and the joined words."
+    ],
+    "why": "This is the word rule the course uses from now on for messages with punctuation or Telugu letters. split() keeps commas glued (1.2) and \\w+ alone cuts Telugu (this lesson)."
+   },
+   "solution": {
+    "python": "import re\n\ntext = input()\nwords = re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower())\nprint(len(words))\nprint(\" | \".join(words))\n"
+   },
+   "starter": {
+    "python": "import re\n\ntext = input()\n# Telugu runs OR word characters, on the lowercase text\nwords = text.split()\nprint(len(words))\nprint(\" | \".join(words))\n"
+   },
+   "mistake": {
+    "text": "Writing the pattern as \\w+|[\\u0C00-\\u0C7F]+, with \\w+ first.",
+    "why": "The regex tries the left side first at each place: \\w+ grabs the Telugu letter pieces before the range gets a chance, so words are cut again."
+   }
+  },
+  {
+   "id": "nl-1-4-q5",
+   "display": "1.4.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "The Tenglish clean",
+   "prompt": "The first line is n. Then n Tenglish messages, one per line.\nWrite clean(t): lowercase and strip; any letter repeated 3 or more times in a row becomes one (re.sub(r\"(.)\\1{2,}\", r\"\\1\", t)); then aa becomes a and dh becomes d; then every run of spaces becomes one space. Print clean(message) for each message.",
+   "tests": [
+    {
+     "in": "4\nbagundi\nbaagundi\nbagundhi\nbagundiii\n",
+     "out": "bagundi\nbagundi\nbagundi\nbagundi"
+    },
+    {
+     "in": "3\nChaalaaa  bagundhi\nOrder   inkaa raaledhu\nSUPERRR\n",
+     "out": "chala bagundi\norder inka raledu\nsuper"
+    },
+    {
+     "in": "3\n  refund kaavali  \nmoney cut aayindhi\nthanks andi\n",
+     "out": "refund kavali\nmoney cut ayindi\nthanks andi"
+    },
+    {
+     "in": "2\nDelivery boy raaledhu!!!\nparcel eppudu vasthundhi\n",
+     "out": "delivery boy raledu!\nparcel eppudu vasthundi"
+    },
+    {
+     "in": "3\nMixer  pani  cheyatledhu\nquality chaala worstttt\nok\n",
+     "out": "mixer pani cheyatledu\nquality chala worst\nok"
+    },
+    {
+     "in": "3\nFood coldgaaa vachindhi\nNaa   parcel ekkada\nHmmm\n",
+     "out": "food coldga vachindi\nna parcel ekkada\nhm"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "\"bagundi\" gives \"bagundi\"; \"baagundi\" gives \"bagundi\"; \"bagundhi\" gives \"bagundi\"; \"bagundiii\" gives \"bagundi\"."
+    },
+    {
+     "test": 1,
+     "why": "\"Chaalaaa  bagundhi\" gives \"chala bagundi\"; \"Order   inkaa raaledhu\" gives \"order inka raledu\"; \"SUPERRR\" gives \"super\"."
+    },
+    {
+     "test": 2,
+     "why": "\"  refund kaavali  \" gives \"refund kavali\"; \"money cut aayindhi\" gives \"money cut ayindi\"; \"thanks andi\" gives \"thanks andi\"."
+    }
+   ],
+   "hints": {
+    "idea": "Cleaning makes the same word look the same every time: bagundi, baagundi, bagundhi and bagundiii all become bagundi.",
+    "approach": "Four small steps in a fixed order: lower and strip, squeeze 3 or more, the two replaces, the spaces.",
+    "outline": "def clean(t): t = t.lower().strip(); t = re.sub(r\"(.)\\1{2,}\", r\"\\1\", t); t = t.replace(\"aa\", \"a\").replace(\"dh\", \"d\"); return re.sub(r\"\\s+\", \" \", t)."
+   },
+   "tutorial": {
+    "steps": [
+     "Write clean(t) with the four steps in order.",
+     "Read n.",
+     "Print clean of each message."
+    ],
+    "why": "The order matters: chaalaaa first loses its aaa (3 or more) and becomes chaala, then aa becomes a: chala. Squeezing runs first also keeps the rule from ever touching real double letters like good."
+   },
+   "solution": {
+    "python": "import re\n\ndef clean(t):\n    t = t.lower().strip()\n    t = re.sub(r\"(.)\\1{2,}\", r\"\\1\", t)      # 3 or more of a letter become 1\n    t = t.replace(\"aa\", \"a\").replace(\"dh\", \"d\")\n    return re.sub(r\"\\s+\", \" \", t)\n\nn = int(input())\nfor _ in range(n):\n    print(clean(input()))\n"
+   },
+   "starter": {
+    "python": "import re\n\ndef clean(t):\n    t = t.lower().strip()\n    # 3 or more of a letter become 1; aa becomes a; dh becomes d; many spaces become one\n    return t\n\nn = int(input())\nfor _ in range(n):\n    print(clean(input()))\n"
+   },
+   "mistake": {
+    "text": "Doing the aa replace before squeezing: chaalaaa gives chalaa, then the squeeze has nothing of 3 left and chalaa stays.",
+    "why": "Squeeze the long runs first, then replace aa, as in the video's five lines."
+   }
+  },
+  {
+   "id": "nl-1-4-q6",
+   "display": "1.4.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Four spellings, one count",
+   "prompt": "The first line is n. Then n Tenglish messages, one per line.\nUse clean(t): lowercase and strip; any letter repeated 3 or more times in a row becomes one (re.sub(r\"(.)\\1{2,}\", r\"\\1\", t)); then aa becomes a and dh becomes d; then every run of spaces becomes one space.\nCount the words (split on spaces) before cleaning (only lowercased) and after cleaning. Print: different words before <a> after <b>. Then print the 3 most common cleaned words with their counts, most first, ties in alphabetical order, like bagundi 4.",
+   "tests": [
+    {
+     "in": "5\nfood bagundi\nfood baagundi\nservice bagundhi\ntaste bagundiii\nfood cold\n",
+     "out": "different words before 8 after 5\nbagundi 4\nfood 3\ncold 1"
+    },
+    {
+     "in": "4\nrefund kaavali\nrefund kavali\nrefund kavaliii please\nmoney cut\n",
+     "out": "different words before 7 after 5\nkavali 3\nrefund 3\ncut 1"
+    },
+    {
+     "in": "4\norder raaledhu\norder raledu\nparcel raledhu\norder late\n",
+     "out": "different words before 6 after 4\norder 3\nraledu 3\nlate 1"
+    },
+    {
+     "in": "4\nchaala bagundi\nchala bagundhi\nchalaaa super\nsuper undi\n",
+     "out": "different words before 7 after 4\nchala 3\nbagundi 2\nsuper 2"
+    },
+    {
+     "in": "5\ndelivery late\ndelivery lateee\nrider raledhu\ndelivery fast\nrider raaledu\n",
+     "out": "different words before 7 after 5\ndelivery 3\nlate 2\nraledu 2"
+    },
+    {
+     "in": "4\nmixer pani cheyatledhu\nfan pani cheyatledu\nphone pani cheyatledu\nphone superrr\n",
+     "out": "different words before 7 after 6\ncheyatledu 3\npani 3\nphone 2"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "different words before 8 after 5: the spellings of one word became one word. Top 3 after cleaning (most first, ties alphabetical): bagundi 4, food 3, cold 1."
+    },
+    {
+     "test": 1,
+     "why": "different words before 7 after 5: the spellings of one word became one word. Top 3 after cleaning (most first, ties alphabetical): kavali 3, refund 3, cut 1."
+    },
+    {
+     "test": 2,
+     "why": "different words before 6 after 4: the spellings of one word became one word. Top 3 after cleaning (most first, ties alphabetical): order 3, raledu 3, late 1."
+    }
+   ],
+   "hints": {
+    "idea": "Before cleaning, four people saying bagundi look like four different words, each said once. After cleaning it is one word said four times.",
+    "approach": "Two dicts of counts (d[w] = d.get(w, 0) + 1): one for the lowercased words, one for the cleaned words. len(d) is the number of different words.",
+    "outline": "add 1 in raw for each word of text.lower().split() and in done for each word of clean(text).split(); print the two lengths; sort done by (-count, word) and print 3."
+   },
+   "tutorial": {
+    "steps": [
+     "Write clean(t).",
+     "Read the messages; count the lowercased words in one dict and the cleaned words in another.",
+     "Print the number of different words before and after.",
+     "Sort the cleaned counts by (-count, word) and print the first 3."
+    ],
+    "why": "This is the video's table: bagundi, baagundi, bagundhi and bagundiii each counted 1 before, and bagundi counted 4 after. Fewer different words means fewer columns and counts that tell the truth."
+   },
+   "solution": {
+    "python": "import re\n\ndef clean(t):\n    t = t.lower().strip()\n    t = re.sub(r\"(.)\\1{2,}\", r\"\\1\", t)      # 3 or more of a letter become 1\n    t = t.replace(\"aa\", \"a\").replace(\"dh\", \"d\")\n    return re.sub(r\"\\s+\", \" \", t)\n\nn = int(input())\nraw, done = {}, {}\nfor _ in range(n):\n    text = input()\n    for w in text.lower().split():\n        raw[w] = raw.get(w, 0) + 1\n    for w in clean(text).split():\n        done[w] = done.get(w, 0) + 1\n\nprint(\"different words before\", len(raw), \"after\", len(done))\nfor w, c in sorted(done.items(), key=lambda x: (-x[1], x[0]))[:3]:\n    print(w, c)\n"
+   },
+   "starter": {
+    "python": "import re\n\ndef clean(t):\n    t = t.lower().strip()\n    t = re.sub(r\"(.)\\1{2,}\", r\"\\1\", t)      # 3 or more of a letter become 1\n    t = t.replace(\"aa\", \"a\").replace(\"dh\", \"d\")\n    return re.sub(r\"\\s+\", \" \", t)\n\nn = int(input())\nraw, done = {}, {}\nfor _ in range(n):\n    text = input()\n    for w in text.lower().split():\n        raw[w] = raw.get(w, 0) + 1\n    # count the words of the cleaned text too, in done\n\nprint(\"different words before\", len(raw), \"after\", len(done))\n"
+   },
+   "mistake": {
+    "text": "Comparing the cleaned words with the raw words that still have capitals.",
+    "why": "Lowercase the raw words too, so the only difference you measure is the Tenglish spelling clean."
+   }
+  },
+  {
+   "id": "nl-1-4-q7",
+   "display": "1.4.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "A small spelling dictionary",
+   "prompt": "The first line is a spelling dictionary: pairs wrong:right separated by spaces, like gud:good plz:please (the wrong spellings are written as they look AFTER cleaning). The second line is n; then n messages.\nFor each message: clean it with clean(t): lowercase and strip; any letter repeated 3 or more times in a row becomes one (re.sub(r\"(.)\\1{2,}\", r\"\\1\", t)); then aa becomes a and dh becomes d; then every run of spaces becomes one space. Then split it into words and replace each word that is in the dictionary. Print the words joined by one space.",
+   "tests": [
+    {
+     "in": "gud:good plz:please ayipoindi:ayipoyindi\n3\nChaalaa gud\nplz refund ivvandi\norder cancel ayipoindi\n",
+     "out": "chala good\nplease refund ivvandi\norder cancel ayipoyindi"
+    },
+    {
+     "in": "tq:thanks gud:good\n2\ntq andi\nfood gud gaa undi\n",
+     "out": "thanks andi\nfood good ga undi"
+    },
+    {
+     "in": "plz:please rply:reply\n3\nplz rply fast\nPleaseee rply\nok\n",
+     "out": "please reply fast\nplease reply\nok"
+    },
+    {
+     "in": "pls:please gud:good vry:very\n3\nvry gud\npls check\nphone gudddd\n",
+     "out": "very good\nplease check\nphone good"
+    },
+    {
+     "in": "msg:message ph:phone\n2\nph lo msg raledhu\nPH not working\n",
+     "out": "phone lo message raledu\nphone not working"
+    },
+    {
+     "in": "bcoz:because gud:good\n3\nlate bcoz rain\nservice not gud\ngud\n",
+     "out": "late because rain\nservice not good\ngood"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "\"Chaalaa gud\" gives \"chala good\"; \"plz refund ivvandi\" gives \"please refund ivvandi\"; \"order cancel ayipoindi\" gives \"order cancel ayipoyindi\"."
+    },
+    {
+     "test": 1,
+     "why": "\"tq andi\" gives \"thanks andi\"; \"food gud gaa undi\" gives \"food good ga undi\"."
+    },
+    {
+     "test": 2,
+     "why": "\"plz rply fast\" gives \"please reply fast\"; \"Pleaseee rply\" gives \"please reply\"; \"ok\" gives \"ok\"."
+    }
+   ],
+   "hints": {
+    "idea": "Rules cannot catch everything (gud, plz); a small dictionary of the most common words in YOUR messages does.",
+    "approach": "Clean first, so the dictionary needs only one entry per word; then fix.get(w, w) on every word.",
+    "outline": "fix = dict of the pairs; for each message: words = clean(msg).split(); print(\" \".join(fix.get(w, w) for w in words))."
+   },
+   "tutorial": {
+    "steps": [
+     "Write clean(t).",
+     "Read the dictionary pairs into a dict.",
+     "For each message clean it and split it into words.",
+     "Replace each word with fix.get(w, w) and print."
+    ],
+    "why": "The video says: start with the 50 most common words of your own messages. Rules first, dictionary second: gudddd is cleaned to gud and then the dictionary makes it good, with one entry."
+   },
+   "solution": {
+    "python": "import re\n\ndef clean(t):\n    t = t.lower().strip()\n    t = re.sub(r\"(.)\\1{2,}\", r\"\\1\", t)      # 3 or more of a letter become 1\n    t = t.replace(\"aa\", \"a\").replace(\"dh\", \"d\")\n    return re.sub(r\"\\s+\", \" \", t)\n\nfix = dict(pair.split(\":\") for pair in input().split())\nn = int(input())\nfor _ in range(n):\n    words = clean(input()).split()\n    print(\" \".join(fix.get(w, w) for w in words))\n"
+   },
+   "starter": {
+    "python": "import re\n\ndef clean(t):\n    t = t.lower().strip()\n    t = re.sub(r\"(.)\\1{2,}\", r\"\\1\", t)      # 3 or more of a letter become 1\n    t = t.replace(\"aa\", \"a\").replace(\"dh\", \"d\")\n    return re.sub(r\"\\s+\", \" \", t)\n\nfix = dict(pair.split(\":\") for pair in input().split())\nn = int(input())\nfor _ in range(n):\n    # clean first, then replace each word the dictionary knows\n    print(clean(input()))\n"
+   },
+   "mistake": {
+    "text": "Replacing inside the text with str.replace(\"gud\", \"good\"), so gudiya also changes.",
+    "why": "Replace whole words only: split into words and look each one up."
+   }
+  },
+  {
+   "id": "nl-1-4-q8",
+   "display": "1.4.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Protect the names",
+   "prompt": "The first line is a few protected words (names, lowercase, separated by spaces). The second line is n; then n messages.\nCleaning can hurt: the name aadi would become adi (that). For each message, split it into words (split()). A word whose lowercase is protected is only lowercased; every other word is cleaned with clean(t): lowercase and strip; any letter repeated 3 or more times in a row becomes one (re.sub(r\"(.)\\1{2,}\", r\"\\1\", t)); then aa becomes a and dh becomes d; then every run of spaces becomes one space. Print the words joined by one space.",
+   "tests": [
+    {
+     "in": "aadi\n3\nAadi ki parcel raaledhu\naadi order vachindi\nadi baagundi\n",
+     "out": "aadi ki parcel raledu\naadi order vachindi\nadi bagundi"
+    },
+    {
+     "in": "saakshi\n2\nSaakshi refund kaavali\nchaala late\n",
+     "out": "saakshi refund kavali\nchala late"
+    },
+    {
+     "in": "aadi baala\n2\nBaala phone superrr\nAadi  baala  iddaru vachaaru\n",
+     "out": "baala phone super\naadi baala iddaru vacharu"
+    },
+    {
+     "in": "dhanush\n2\nDhanush order late\norder dhorikindhi\n",
+     "out": "dhanush order late\norder dorikindi"
+    },
+    {
+     "in": "laasya\n3\nLaasya ki money cut ayindhi\nlaasya raaledhu\nmoney vaapas raaledhu\n",
+     "out": "laasya ki money cut ayindi\nlaasya raledu\nmoney vapas raledu"
+    },
+    {
+     "in": "siddharth\n2\nSiddharth paid\nsiddharth  ki refund kaavaali\n",
+     "out": "siddharth paid\nsiddharth ki refund kavali"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Protected: aadi. \"Aadi ki parcel raaledhu\" gives \"aadi ki parcel raledu\"; \"aadi order vachindi\" gives \"aadi order vachindi\"; \"adi baagundi\" gives \"adi bagundi\"."
+    },
+    {
+     "test": 1,
+     "why": "Protected: saakshi. \"Saakshi refund kaavali\" gives \"saakshi refund kavali\"; \"chaala late\" gives \"chala late\"."
+    },
+    {
+     "test": 2,
+     "why": "Protected: aadi baala. \"Baala phone superrr\" gives \"baala phone super\"; \"Aadi  baala  iddaru vachaaru\" gives \"aadi baala iddaru vacharu\"."
+    }
+   ],
+   "hints": {
+    "idea": "Cleaning can also hurt: names and codes must not be \"fixed\". Keep a list of words the cleaner must not touch, and keep the original text too.",
+    "approach": "Work word by word: check w.lower() in keep before cleaning.",
+    "outline": "keep = set of the protected words; for each message: out = [w.lower() if w.lower() in keep else clean(w) for w in msg.split()]; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Write clean(t).",
+     "Read the protected words into a set.",
+     "For each message go word by word: protected words are only lowercased, others are cleaned.",
+     "Join with one space and print."
+    ],
+    "why": "The video's warning: aadi (a name) becomes adi (that). A protect list fixes the names you know; keeping the original text next to the cleaned text fixes the ones you do not know yet, because you can always go back."
+   },
+   "solution": {
+    "python": "import re\n\ndef clean(t):\n    t = t.lower().strip()\n    t = re.sub(r\"(.)\\1{2,}\", r\"\\1\", t)      # 3 or more of a letter become 1\n    t = t.replace(\"aa\", \"a\").replace(\"dh\", \"d\")\n    return re.sub(r\"\\s+\", \" \", t)\n\nkeep = set(input().split())\nn = int(input())\nfor _ in range(n):\n    out = [w.lower() if w.lower() in keep else clean(w) for w in input().split()]\n    print(\" \".join(out))\n"
+   },
+   "starter": {
+    "python": "import re\n\ndef clean(t):\n    t = t.lower().strip()\n    t = re.sub(r\"(.)\\1{2,}\", r\"\\1\", t)      # 3 or more of a letter become 1\n    t = t.replace(\"aa\", \"a\").replace(\"dh\", \"d\")\n    return re.sub(r\"\\s+\", \" \", t)\n\nkeep = set(input().split())\nn = int(input())\nfor _ in range(n):\n    # clean each word, but only lowercase the protected names\n    print(clean(input()))\n"
+   },
+   "mistake": {
+    "text": "Cleaning the whole message first and then trying to put the names back.",
+    "why": "After cleaning, aadi and adi look the same, so you cannot tell which one was the name. Protect first, then clean."
+   }
+  },
+  {
+   "id": "nl-1-4-q9",
+   "display": "1.4.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "One word, one column",
+   "prompt": "reviews.csv has the columns review_id, lang, text and label (Telugu, English and Tenglish reviews). There is no input.\nCut every review into words with the course word rule re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower()) and clean each word with clean(t): lowercase and strip; any letter repeated 3 or more times in a row becomes one (re.sub(r\"(.)\\1{2,}\", r\"\\1\", t)); then aa becomes a and dh becomes d; then every run of spaces becomes one space.\nPrint: different words before <a> after <b> (a: different words, b: different cleaned words, over all reviews). Then, for every cleaned word that came from 2 or more different words, in alphabetical order, print the cleaned word, a colon and those words in alphabetical order, like bagundi: baagundhi bagundiii. If there are none, print no merges.",
+   "files": {
+    "reviews.csv": "review_id,lang,text,label\n1,tenglish,phone chala bagundi,positive\n2,tenglish,camera baagundhi,positive\n3,tenglish,display bagundiii,positive\n4,te,ఫోన్ చాలా బాగుంది,positive\n5,te,బ్యాటరీ బాలేదు,negative\n6,tenglish,super undi,positive\n7,tenglish,\"worst product, waste\",negative\n8,tenglish,sound quality baledu,negative\n9,tenglish,\"price takkuva, quality bagundi\",positive\n10,tenglish,charger pani cheyatledu,negative\n11,tenglish,Superrr undhi!,positive\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "different words before 27 after 23\nbagundi: baagundhi bagundi bagundiii\nsuper: super superrr\nundi: undhi undi",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,tenglish,phone chala bagundi,positive\n2,tenglish,camera baagundhi,positive\n3,tenglish,display bagundiii,positive\n4,te,ఫోన్ చాలా బాగుంది,positive\n5,te,బ్యాటరీ బాలేదు,negative\n6,tenglish,super undi,positive\n7,tenglish,\"worst product, waste\",negative\n8,tenglish,sound quality baledu,negative\n9,tenglish,\"price takkuva, quality bagundi\",positive\n10,tenglish,charger pani cheyatledu,negative\n11,tenglish,Superrr undhi!,positive\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "different words before 17 after 15\nbagundi: baagundhi bagundi\nchala: chaalaa chala",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,tenglish,wasteee product,negative\n2,tenglish,sound quality baledu,negative\n3,tenglish,\"price takkuva, quality bagundi\",positive\n4,tenglish,quality chala baledu,negative\n5,te,బ్యాటరీ బాలేదు,negative\n6,tenglish,chaalaa worsttt,negative\n7,tenglish,camera baagundhi,positive\n8,tenglish,Superrr undhi!,positive\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "different words before 20 after 17\ncheyatledu: cheyatledhu cheyatledu\nsuper: super superrr\nundi: undhi undi",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,tenglish,charger pani cheyatledu,negative\n2,tenglish,charger pani cheyatledhu,negative\n3,tenglish,Battery baaledhu,negative\n4,tenglish,wasteee product,negative\n5,te,సౌండ్ బాగుంది,positive\n6,tenglish,camera baagundhi,positive\n7,te,బ్యాటరీ బాలేదు,negative\n8,te,ఫోన్ చాలా బాగుంది,positive\n9,tenglish,super undi,positive\n10,tenglish,Superrr undhi!,positive\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "different words before 20 after 16\nbagundi: bagundi bagundiii\nchala: chaalaa chala\nsuper: super superrr\nundi: undhi undi",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,tenglish,chaalaa worsttt,negative\n2,tenglish,wasteee product,negative\n3,te,బ్యాటరీ బాలేదు,negative\n4,tenglish,super undi,positive\n5,tenglish,\"price takkuva, quality bagundi\",positive\n6,tenglish,Superrr undhi!,positive\n7,tenglish,Camera bagundi,positive\n8,tenglish,price thakkuva,positive\n9,tenglish,display bagundiii,positive\n10,tenglish,phone chala bagundi,positive\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "different words before 28 after 23\nbagundi: baagundhi bagundi bagundiii\nchala: chaalaa chala\ncheyatledu: cheyatledhu cheyatledu\nworst: worst worsttt",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,tenglish,display bagundiii,positive\n2,te,ఫోన్ చాలా బాగుంది,positive\n3,tenglish,Superrr undhi!,positive\n4,tenglish,phone chala bagundi,positive\n5,tenglish,camera baagundhi,positive\n6,te,బ్యాటరీ బాలేదు,negative\n7,tenglish,price thakkuva,positive\n8,tenglish,\"worst product, waste\",negative\n9,tenglish,chaalaa worsttt,negative\n10,tenglish,charger pani cheyatledu,negative\n11,tenglish,sound quality baledu,negative\n12,tenglish,charger pani cheyatledhu,negative\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "different words before 23 after 19\nbaledu: baaledhu baledu\nchala: chaalaa chala\nsuper: super superrr\nundi: undhi undi",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,ఫోన్ చాలా బాగుంది,positive\n2,tenglish,chaalaa worsttt,negative\n3,tenglish,super undi,positive\n4,tenglish,quality chala baledu,negative\n5,tenglish,price thakkuva,positive\n6,tenglish,Camera bagundi,positive\n7,tenglish,sound quality baledu,negative\n8,tenglish,\"price takkuva, quality bagundi\",positive\n9,tenglish,Superrr undhi!,positive\n10,te,సౌండ్ బాగుంది,positive\n11,te,బ్యాటరీ బాలేదు,negative\n12,tenglish,Battery baaledhu,negative\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Words by the course word rule, each cleaned: different words before 27 after 23. Spellings that became one word: bagundi: baagundhi bagundi bagundiii; super: super superrr; undi: undhi undi. Telugu words are not changed."
+    },
+    {
+     "test": 1,
+     "why": "Words by the course word rule, each cleaned: different words before 17 after 15. Spellings that became one word: bagundi: baagundhi bagundi; chala: chaalaa chala. Telugu words are not changed."
+    },
+    {
+     "test": 2,
+     "why": "Words by the course word rule, each cleaned: different words before 20 after 17. Spellings that became one word: cheyatledu: cheyatledhu cheyatledu; super: super superrr; undi: undhi undi. Telugu words are not changed."
+    }
+   ],
+   "hints": {
+    "idea": "Each different word becomes one column later (2.1). Cleaning joins the spellings of one word into one column, and the merges show what it joined.",
+    "approach": "A dict from cleaned word to the set of words that gave it; a set of the words before cleaning.",
+    "outline": "for each review: for each word of the course rule: before.add(w); from_words.setdefault(clean(w), set()).add(w); print the sizes; print the groups with 2 or more."
+   },
+   "tutorial": {
+    "steps": [
+     "Read reviews.csv with csv.DictReader.",
+     "Cut each text with the course word rule.",
+     "Add each word to the set before, and to from_words under its cleaned form.",
+     "Print the two sizes.",
+     "Print every cleaned word with 2 or more spellings, or no merges."
+    ],
+    "why": "Printing the merges is how you check the cleaner by eye: bagundi from baagundhi and bagundiii is right; if two different words were merged (aadi and adi), you would see it here. Telugu words pass through the clean unchanged."
+   },
+   "solution": {
+    "python": "import csv\nimport re\n\ndef clean(t):\n    t = t.lower().strip()\n    t = re.sub(r\"(.)\\1{2,}\", r\"\\1\", t)      # 3 or more of a letter become 1\n    t = t.replace(\"aa\", \"a\").replace(\"dh\", \"d\")\n    return re.sub(r\"\\s+\", \" \", t)\n\nfrom_words = {}\nbefore = set()\nfor r in csv.DictReader(open(\"reviews.csv\", encoding=\"utf-8\")):\n    for w in re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", r[\"text\"].lower()):\n        before.add(w)\n        from_words.setdefault(clean(w), set()).add(w)\n\nprint(\"different words before\", len(before), \"after\", len(from_words))\nmerged = [(c, sorted(ws)) for c, ws in sorted(from_words.items()) if len(ws) > 1]\nfor c, ws in merged:\n    print(c + \":\", \" \".join(ws))\nif not merged:\n    print(\"no merges\")\n"
+   },
+   "starter": {
+    "python": "import csv\nimport re\n\ndef clean(t):\n    t = t.lower().strip()\n    t = re.sub(r\"(.)\\1{2,}\", r\"\\1\", t)      # 3 or more of a letter become 1\n    t = t.replace(\"aa\", \"a\").replace(\"dh\", \"d\")\n    return re.sub(r\"\\s+\", \" \", t)\n\nrows = list(csv.DictReader(open(\"reviews.csv\", encoding=\"utf-8\")))\n\n# words by the course word rule; clean each word; which cleaned words came from 2 or more spellings?\nprint(\"different words before\", 0, \"after\", 0)\n"
+   },
+   "mistake": {
+    "text": "Cutting the reviews with \\w+, so the Telugu words are broken into pieces before cleaning.",
+    "why": "Use the course word rule: the Telugu range first, then \\w+."
+   }
+  },
+  {
+   "id": "nl-1-4-q10",
+   "display": "1.4.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Telugu, English or Tenglish?",
+   "prompt": "messages.csv has the columns msg_id, lang, text, team and split; lang is te, en or tenglish. There is no input.\nGuess the language of each message: te if the text has a Telugu letter ([\\u0C00-\\u0C7F]); else en if any word (course word rule re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower())) is in this list of common English words: the is my not please was but where are did bad yet still again i no; else tenglish. For every message whose guess is not its lang, in file order, print msg_id, lang and the guess. Last print correct <k> of <n>.",
+   "files": {
+    "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,order inka raledu,delivery,train\n2,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n3,en,delivery is late again,delivery,train\n4,tenglish,parcel eppudu vastundi,delivery,train\n5,en,the rider did not come today,delivery,train\n6,tenglish,delivery late ayindi,delivery,train\n7,en,courier not reached yet,delivery,train\n8,tenglish,naa order ekkada undi,delivery,train\n9,te,డెలివరీ చాలా ఆలస్యం,delivery,train\n10,tenglish,refund kavali please,refund,train\n11,en,payment cut but no order,refund,train\n12,en,amount debited twice,refund,train\n13,en,I was charged twice,refund,train\n14,tenglish,money cut ayindi refund kavali,refund,train\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "10 tenglish en\n12 en tenglish\ncorrect 12 of 14",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,order inka raledu,delivery,train\n2,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n3,en,delivery is late again,delivery,train\n4,tenglish,parcel eppudu vastundi,delivery,train\n5,en,the rider did not come today,delivery,train\n6,tenglish,delivery late ayindi,delivery,train\n7,en,courier not reached yet,delivery,train\n8,tenglish,naa order ekkada undi,delivery,train\n9,te,డెలివరీ చాలా ఆలస్యం,delivery,train\n10,tenglish,refund kavali please,refund,train\n11,en,payment cut but no order,refund,train\n12,en,amount debited twice,refund,train\n13,en,I was charged twice,refund,train\n14,tenglish,money cut ayindi refund kavali,refund,train\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "correct 14 of 14",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n2,tenglish,money cut ayindi refund kavali,refund,train\n3,tenglish,refund money return cheyyandi,refund,train\n4,tenglish,mixer pani cheyatledu,quality,train\n5,tenglish,order inka raledu,delivery,train\n6,en,courier not reached yet,delivery,train\n7,te,డబ్బులు కట్ అయ్యాయి,refund,train\n8,te,ఫోన్ బ్యాటరీ బాలేదు,quality,train\n9,te,డెలివరీ చాలా ఆలస్యం,delivery,train\n10,tenglish,delivery late ayindi,delivery,train\n11,tenglish,quality chala worst,quality,train\n12,en,where is my refund,refund,train\n13,tenglish,naa order ekkada undi,delivery,train\n14,en,shirt size is wrong,quality,train\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "2 tenglish en\n3 en tenglish\n10 tenglish en\ncorrect 7 of 10",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,naa order ekkada undi,delivery,train\n2,tenglish,phone bad ga undi,quality,train\n3,en,amount debited twice,refund,train\n4,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n5,tenglish,money cut ayindi refund kavali,refund,train\n6,en,the rider did not come today,delivery,train\n7,te,ఫోన్ బ్యాటరీ బాలేదు,quality,train\n8,en,I was charged twice,refund,train\n9,tenglish,quality chala worst,quality,train\n10,tenglish,refund kavali please,refund,train\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "4 en tenglish\n5 tenglish en\n6 en tenglish\n8 tenglish en\ncorrect 10 of 14",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,te,డెలివరీ చాలా ఆలస్యం,delivery,train\n2,te,డబ్బులు కట్ అయ్యాయి,refund,train\n3,tenglish,delivery late ayindi,delivery,train\n4,en,screen cracked on arrival,quality,train\n5,tenglish,refund kavali please,refund,train\n6,en,amount debited twice,refund,train\n7,en,the rider did not come today,delivery,train\n8,tenglish,phone bad ga undi,quality,train\n9,tenglish,naa order ekkada undi,delivery,train\n10,en,shirt size is wrong,quality,train\n11,tenglish,quality chala worst,quality,train\n12,en,courier not reached yet,delivery,train\n13,tenglish,order inka raledu,delivery,train\n14,tenglish,refund money return cheyyandi,refund,train\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "4 tenglish en\n6 en tenglish\ncorrect 8 of 10",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,naa order ekkada undi,delivery,train\n2,en,the rider did not come today,delivery,train\n3,en,courier not reached yet,delivery,train\n4,tenglish,refund kavali please,refund,train\n5,en,shirt size is wrong,quality,train\n6,en,amount debited twice,refund,train\n7,tenglish,food cold ga vachindi,quality,train\n8,en,payment cut but no order,refund,train\n9,te,డబ్బులు కట్ అయ్యాయి,refund,train\n10,tenglish,money cut ayindi refund kavali,refund,train\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "12 tenglish en\ncorrect 11 of 12",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,en,delivery is late again,delivery,train\n2,tenglish,quality chala worst,quality,train\n3,tenglish,mixer pani cheyatledu,quality,train\n4,en,payment cut but no order,refund,train\n5,en,where is my refund,refund,train\n6,tenglish,delivery late ayindi,delivery,train\n7,tenglish,naa order ekkada undi,delivery,train\n8,tenglish,money cut ayindi refund kavali,refund,train\n9,te,ఫోన్ బ్యాటరీ బాలేదు,quality,train\n10,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n11,tenglish,order inka raledu,delivery,train\n12,tenglish,phone bad ga undi,quality,train\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Telugu letters give te; else a word from the English list gives en; else tenglish. 10 is tenglish but guessed en; 12 is en but guessed tenglish. correct 12 of 14."
+    },
+    {
+     "test": 1,
+     "why": "Telugu letters give te; else a word from the English list gives en; else tenglish. none wrong. correct 14 of 14."
+    },
+    {
+     "test": 2,
+     "why": "Telugu letters give te; else a word from the English list gives en; else tenglish. 2 is tenglish but guessed en; 3 is en but guessed tenglish; 10 is tenglish but guessed en. correct 7 of 10."
+    }
+   ],
+   "hints": {
+    "idea": "Telugu letters are easy to spot with the range. Tenglish and English both use English letters, so a small list of very English words is a rough guide, and it makes mistakes.",
+    "approach": "Check the Telugu range first, then any(w in EN for w in words). Compare with the lang column and print the misses.",
+    "outline": "for each row: words by the course rule; guess te / en / tenglish; count right; print the wrong ones; print correct k of n."
+   },
+   "tutorial": {
+    "steps": [
+     "Read messages.csv with csv.DictReader.",
+     "Telugu letter in the text: te.",
+     "Else any word in the EN set: en; else tenglish.",
+     "Print msg_id, lang and guess for each miss.",
+     "Print correct k of n."
+    ],
+    "why": "Knowing the script decides the cleaning: Telugu letters need the range, Tenglish needs the spelling rules, English may get the stop words and stems of 1.3. The misses (amount debited twice has no word from the list; refund kavali please has please) show why a person checks a sample."
+   },
+   "solution": {
+    "python": "import csv\nimport re\n\nEN = {\"the\", \"is\", \"my\", \"not\", \"please\", \"was\", \"but\", \"where\", \"are\", \"did\", \"bad\", \"yet\", \"still\", \"again\", \"i\", \"no\"}\n\nrows = list(csv.DictReader(open(\"messages.csv\", encoding=\"utf-8\")))\nright = 0\nfor r in rows:\n    words = re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", r[\"text\"].lower())\n    if re.search(r\"[\\u0C00-\\u0C7F]\", r[\"text\"]):\n        guess = \"te\"\n    elif any(w in EN for w in words):\n        guess = \"en\"\n    else:\n        guess = \"tenglish\"\n    if guess == r[\"lang\"]:\n        right += 1\n    else:\n        print(r[\"msg_id\"], r[\"lang\"], guess)\nprint(\"correct\", right, \"of\", len(rows))\n"
+   },
+   "starter": {
+    "python": "import csv\nimport re\n\nEN = {\"the\", \"is\", \"my\", \"not\", \"please\", \"was\", \"but\", \"where\", \"are\", \"did\", \"bad\", \"yet\", \"still\", \"again\", \"i\", \"no\"}\n\nrows = list(csv.DictReader(open(\"messages.csv\", encoding=\"utf-8\")))\n# guess te, en or tenglish for each message and compare with the lang column\nprint(\"correct\", 0, \"of\", len(rows))\n"
+   },
+   "mistake": {
+    "text": "Searching for the English words inside the text with \"is\" in text, so this and kavali look English.",
+    "why": "Check whole words: cut the text into words first and test each word against the set."
+   }
+  },
+  {
+   "id": "nl-1-4-q11",
+   "display": "Assignment 1.4",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Spot the repeat complaints",
+   "prompt": "messages.csv has the columns msg_id, lang, text, team and split (complaints in Telugu, English and Tenglish). There is no input.\nFor each message, in file order: cut it into words with the course word rule re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower()); clean each word with clean(t): lowercase and strip; any letter repeated 3 or more times in a row becomes one (re.sub(r\"(.)\\1{2,}\", r\"\\1\", t)); then aa becomes a and dh becomes d; then every run of spaces becomes one space. Then replace a cleaned word by the spelling dictionary FIX (plz:please pls:please rfnd:refund ekada:ekkada) when it is there. The message's key is these words joined by one space. If an earlier message has the same key, print <msg_id> same as <the first msg_id with that key>. Last print different <k> of <n>: k different keys, n messages.",
+   "files": {
+    "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,order inka raledu,delivery,train\n2,tenglish,Order inkaa raaledhu!!,delivery,train\n3,tenglish,order   inka raledhu,delivery,train\n4,tenglish,refund kavali plz,refund,train\n5,tenglish,Refund kaavali please,refund,train\n6,tenglish,rfnd kavaliii pls,refund,train\n7,tenglish,naa parcel ekkada,delivery,train\n8,tenglish,Naa parcel ekada?,delivery,train\n9,tenglish,naa paarcel ekkada undi,delivery,train\n10,tenglish,mixer pani cheyatledu,quality,train\n11,tenglish,Mixer pani cheyatledhu...,quality,train\n12,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n13,te,నా ఆర్డర్ ఇంకా రాలేదు!,delivery,train\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "2 same as 1\n3 same as 1\n5 same as 4\n6 same as 4\n8 same as 7\n11 same as 10\n13 same as 12\ndifferent 6 of 13",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,order inka raledu,delivery,train\n2,tenglish,Order inkaa raaledhu!!,delivery,train\n3,tenglish,order   inka raledhu,delivery,train\n4,tenglish,refund kavali plz,refund,train\n5,tenglish,Refund kaavali please,refund,train\n6,tenglish,rfnd kavaliii pls,refund,train\n7,tenglish,naa parcel ekkada,delivery,train\n8,tenglish,Naa parcel ekada?,delivery,train\n9,tenglish,naa paarcel ekkada undi,delivery,train\n10,tenglish,mixer pani cheyatledu,quality,train\n11,tenglish,Mixer pani cheyatledhu...,quality,train\n12,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n13,te,నా ఆర్డర్ ఇంకా రాలేదు!,delivery,train\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "5 same as 1\n6 same as 4\n7 same as 3\n10 same as 2\ndifferent 7 of 11",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,Mixer pani cheyatledhu...,quality,train\n2,tenglish,Naa parcel ekada?,delivery,train\n3,tenglish,rfnd kavaliii pls,refund,train\n4,te,నా ఆర్డర్ ఇంకా రాలేదు!,delivery,train\n5,tenglish,mixer pani cheyatledu,quality,train\n6,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n7,tenglish,Refund kaavali please,refund,train\n8,tenglish,naa paarcel ekkada undi,delivery,train\n9,tenglish,quality chala worst,quality,train\n10,tenglish,naa parcel ekkada,delivery,train\n11,tenglish,order inka raledu,delivery,train\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "6 same as 3\n7 same as 1\n8 same as 4\ndifferent 6 of 9",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,order inka raledu,delivery,train\n2,tenglish,Money cutt ayindhi,refund,train\n3,tenglish,Refund kaavali please,refund,train\n4,tenglish,quality chaala worsttt,quality,train\n5,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n6,tenglish,rfnd kavaliii pls,refund,train\n7,tenglish,order   inka raledhu,delivery,train\n8,tenglish,quality chala worst,quality,train\n9,tenglish,Mixer pani cheyatledhu...,quality,train\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "7 same as 3\n10 same as 9\n11 same as 3\n12 same as 5\ndifferent 9 of 13",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,en,shirt size is wrong,quality,train\n2,tenglish,Order inkaa raaledhu!!,delivery,train\n3,tenglish,refund kavali plz,refund,train\n4,tenglish,delivery late,delivery,train\n5,tenglish,naa parcel ekkada,delivery,train\n6,tenglish,money cut ayindi,refund,train\n7,tenglish,Refund kaavali please,refund,train\n8,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n9,tenglish,quality chaala worsttt,quality,train\n10,tenglish,quality chala worst,quality,train\n11,tenglish,rfnd kavaliii pls,refund,train\n12,tenglish,Naa parcel ekada?,delivery,train\n13,tenglish,mixer pani cheyatledu,quality,train\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "4 same as 2\n6 same as 1\n9 same as 2\n10 same as 8\n11 same as 5\ndifferent 8 of 13",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,order inka raledu,delivery,train\n2,tenglish,refund kavali plz,refund,train\n3,tenglish,delivery late,delivery,train\n4,tenglish,Refund kaavali please,refund,train\n5,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n6,tenglish,order   inka raledhu,delivery,train\n7,en,shirt size is wrong,quality,train\n8,tenglish,quality chala worst,quality,train\n9,tenglish,rfnd kavaliii pls,refund,train\n10,tenglish,quality chaala worsttt,quality,train\n11,te,నా ఆర్డర్ ఇంకా రాలేదు!,delivery,train\n12,tenglish,money cut ayindi,refund,train\n13,tenglish,mixer pani cheyatledu,quality,train\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "4 same as 3\n5 same as 1\n8 same as 6\ndifferent 6 of 9",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,mixer pani cheyatledu,quality,train\n2,te,నా ఆర్డర్ ఇంకా రాలేదు!,delivery,train\n3,tenglish,Refund kaavali please,refund,train\n4,tenglish,refund kavali plz,refund,train\n5,tenglish,Mixer pani cheyatledhu...,quality,train\n6,tenglish,Order inkaa raaledhu!!,delivery,train\n7,tenglish,naa parcel ekkada,delivery,train\n8,tenglish,order inka raledu,delivery,train\n9,tenglish,Money cutt ayindhi,refund,train\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each message becomes its cleaned, fixed words; the same words as an earlier message means a repeat. 2 same as 1; 3 same as 1; 5 same as 4; 6 same as 4; 8 same as 7; 11 same as 10; 13 same as 12. different 6 of 13."
+    },
+    {
+     "test": 1,
+     "why": "Each message becomes its cleaned, fixed words; the same words as an earlier message means a repeat. 5 same as 1; 6 same as 4; 7 same as 3; 10 same as 2. different 7 of 11."
+    },
+    {
+     "test": 2,
+     "why": "Each message becomes its cleaned, fixed words; the same words as an earlier message means a repeat. 6 same as 3; 7 same as 1; 8 same as 4. different 6 of 9."
+    }
+   ],
+   "hints": {
+    "idea": "The same complaint typed three ways is still one complaint. After the course word rule, the Tenglish clean and a small dictionary, the repeats have the same words.",
+    "approach": "A dict from key to the first msg_id that had it; a key already in the dict is a repeat.",
+    "outline": "seen = {}; for each row: words; key = \" \".join(FIX.get(clean(w), clean(w)) for w in words); print a repeat or remember the key; print different len(seen) of len(rows)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read messages.csv with csv.DictReader.",
+     "Cut each text with the course word rule (punctuation is dropped).",
+     "Clean each word, then fix it with FIX.get.",
+     "Join the words into a key; a key seen before is a repeat of its first message.",
+     "Print the repeats in file order, then different k of n."
+    ],
+    "why": "A support desk uses this to merge repeat complaints before counting them, so one angry customer typing three times is counted once. The original text stays in the file: only the key is cleaned. O(total words)."
+   },
+   "solution": {
+    "python": "import csv\nimport re\n\ndef clean(t):\n    t = t.lower().strip()\n    t = re.sub(r\"(.)\\1{2,}\", r\"\\1\", t)      # 3 or more of a letter become 1\n    t = t.replace(\"aa\", \"a\").replace(\"dh\", \"d\")\n    return re.sub(r\"\\s+\", \" \", t)\nFIX = {\"plz\": \"please\", \"pls\": \"please\", \"rfnd\": \"refund\", \"ekada\": \"ekkada\"}\n\nrows = list(csv.DictReader(open(\"messages.csv\", encoding=\"utf-8\")))\nseen = {}\nfor r in rows:\n    words = re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", r[\"text\"].lower())\n    key = \" \".join(FIX.get(clean(w), clean(w)) for w in words)\n    if key in seen:\n        print(r[\"msg_id\"], \"same as\", seen[key])\n    else:\n        seen[key] = r[\"msg_id\"]\nprint(\"different\", len(seen), \"of\", len(rows))\n"
+   },
+   "starter": {
+    "python": "import csv\nimport re\n\ndef clean(t):\n    t = t.lower().strip()\n    t = re.sub(r\"(.)\\1{2,}\", r\"\\1\", t)      # 3 or more of a letter become 1\n    t = t.replace(\"aa\", \"a\").replace(\"dh\", \"d\")\n    return re.sub(r\"\\s+\", \" \", t)\nFIX = {\"plz\": \"please\", \"pls\": \"please\", \"rfnd\": \"refund\", \"ekada\": \"ekkada\"}\n\nrows = list(csv.DictReader(open(\"messages.csv\", encoding=\"utf-8\")))\n\n# words by the course word rule, each cleaned and fixed; a message with the same words as an earlier one is a repeat\nprint(\"different\", len(rows), \"of\", len(rows))\n"
+   },
+   "mistake": {
+    "text": "Cleaning the whole text before cutting it into words, so order inka raledu!! and order inka raledu differ by the !.",
+    "why": "Cut with the course word rule first (it drops punctuation), then clean each word."
+   }
+  }
+ ]
+}

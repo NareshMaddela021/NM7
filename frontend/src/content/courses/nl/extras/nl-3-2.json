@@ -1,0 +1,97 @@
+{
+ "lesson": "nl-3-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "List every wrong answer with the text, the guess and the truth.",
+   "Count (truth, guess) pairs with Counter to see which topics get confused.",
+   "coef_[i] holds the weight of every word for topic i; argsort()[-4:] gives the 4 biggest.",
+   "Four kinds of mistakes: bad label, missing words, two topics, even people argue.",
+   "Compare the wrong lists before and after a fix; keep a final test set for the end."
+  ],
+  "syntax": [
+   {
+    "code": "names = m[0].get_feature_names_out()\nfor i, c in enumerate(m.classes_):\n    top = m[1].coef_[i].argsort()[-4:]\n    print(c, names[top])\n",
+    "note": "The four heaviest words of each topic (m is a fitted TF-IDF and logistic regression pipeline). Smallest of the four first."
+   },
+   {
+    "code": "from collections import Counter\n\npairs = Counter([(\"politics\", \"films\"), (\"politics\", \"cricket\"), (\"politics\", \"films\")])\nprint(pairs.most_common(1))\n",
+    "note": "Which mix-up happens most often."
+   },
+   {
+    "code": "before = {\"a\", \"b\"}\nafter = {\"b\", \"c\"}\nprint(before - after, after - before)\n",
+    "note": "Set differences: what a change fixed, and what it newly broke."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Looking only at the score after a fix.",
+    "fix": "Compare the wrong lists; the same score can hide a new mistake."
+   },
+   {
+    "mistake": "Reaching for a bigger model when many labels are wrong.",
+    "fix": "Fix the labels first; a bigger model learns the same lie."
+   },
+   {
+    "mistake": "Fixing again and again on the same test headlines.",
+    "fix": "They become practice; test the final model once on new headlines."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "What is error analysis?",
+   "options": [
+    "Training a bigger model",
+    "Reading the wrong answers one by one and asking why",
+    "Removing the test set",
+    "Counting the words of every text"
+   ],
+   "answer": 1,
+   "explain": "Read the mistakes, one by one, and ask why. An hour of it often helps more than a bigger model."
+  },
+  {
+   "q": "In the video, the top words of the cricket topic were the, match and squad. Why is the there?",
+   "options": [
+    "the is a cricket word",
+    "The model is broken",
+    "Cricket headlines in the data used the more often, so the model learned it",
+    "Stop words always win"
+   ],
+   "answer": 2,
+   "explain": "The model learns whatever separates the topics in its data, even a word like the; that is why minister watches the final match was called cricket."
+  },
+  {
+   "q": "After a fix the score stays 10 of 12. What should you check?",
+   "options": [
+    "Nothing, the fix did not matter",
+    "Which headlines are wrong now: one may be fixed and another newly wrong",
+    "Only the training score",
+    "The number of words"
+   ],
+   "answer": 1,
+   "explain": "In the video film star joins a political party was fixed and movie on a cricket captain announced became wrong: same score, different mistakes."
+  },
+  {
+   "q": "50 mistakes; 30 have the wrong label in your data. What do you do first?",
+   "options": [
+    "Fix the labels",
+    "Use a bigger model",
+    "Add more wrong labels",
+    "Delete the test set"
+   ],
+   "answer": 0,
+   "explain": "Fix the labels. A bigger model learns the same lie."
+  },
+  {
+   "q": "film star joins a political party is about films and politics. Which kind of mistake is it?",
+   "options": [
+    "Bad label",
+    "Missing words",
+    "Even people argue",
+    "Two topics in one line"
+   ],
+   "answer": 3,
+   "explain": "Two topics in one headline; the louder word (film) won. The fix is to allow two labels or add such mixed examples."
+  }
+ ]
+}

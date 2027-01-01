@@ -1,0 +1,886 @@
+{
+ "lesson": "nl-2-1",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A bag of vegetables tipped out: 5 tomatoes, 3 onions, 2 brinjals, 1 chilli. You know how many of each, not which came first."
+  },
+  "example": "The reviews food super food, food cold and delivery late share 5 different words; food super food becomes the row 0 0 2 0 1 on the columns cold, delivery, food, late, super.",
+  "name": "Bag of words",
+  "definition": "Turning a text into numbers by counting how many times each vocabulary word appears in it; the order of the words is thrown away.",
+  "usedIn": "Spam filters for email and SMS, sorting product reviews on shopping apps, a first quick model for complaint desks and college feedback forms."
+ },
+ "questions": [
+  {
+   "id": "nl-2-1-q1",
+   "display": "2.1.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "The vocabulary",
+   "prompt": "The first line is n, the number of texts. Then n lines, one text each (lowercase words separated by spaces).\nThe vocabulary is every different word of all the texts, sorted alphabetically (the order scikit-learn uses for its columns). Print the vocabulary on one line, words separated by one space, then a line size <number of words in the vocabulary>.",
+   "tests": [
+    {
+     "in": "3\nfood super food\nfood cold\ndelivery late\n",
+     "out": "cold delivery food late super\nsize 5"
+    },
+    {
+     "in": "3\norder inka raledu\nrefund inka raledu\norder late\n",
+     "out": "inka late order raledu refund\nsize 5"
+    },
+    {
+     "in": "2\nbus late today\nbus late again today\n",
+     "out": "again bus late today\nsize 4"
+    },
+    {
+     "in": "4\nphone chala bagundi\nbattery chala weak\nphone battery bagundi\nscreen bright\n",
+     "out": "bagundi battery bright chala phone screen weak\nsize 7"
+    },
+    {
+     "in": "3\nexam fee last date\nhostel fee date\nexam hall ticket\n",
+     "out": "date exam fee hall hostel last ticket\nsize 7"
+    },
+    {
+     "in": "5\nsaree colour bagundi\nsaree size chinnadi\ncolour bagundi saree bagundi\nsize wrong\nwrong colour\n",
+     "out": "bagundi chinnadi colour saree size wrong\nsize 6"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The texts have 7 words in all, but only 5 different ones. Sorted, they are: cold delivery food late super. Each one becomes one column."
+    },
+    {
+     "test": 1,
+     "why": "The texts have 8 words in all, but only 5 different ones. Sorted, they are: inka late order raledu refund. Each one becomes one column."
+    },
+    {
+     "test": 2,
+     "why": "The texts have 7 words in all, but only 4 different ones. Sorted, they are: again bus late today. Each one becomes one column."
+    }
+   ],
+   "hints": {
+    "idea": "The vocabulary is the list of columns of the bag of words table: each different word once.",
+    "approach": "A set keeps each word once; sorted() puts the set in alphabetical order.",
+    "outline": "Read the n texts as word lists; vocab = sorted(set of every word); print \" \".join(vocab) and size len(vocab)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n, then n lines, each split into words.",
+     "Put every word of every text into one set (repeats vanish).",
+     "Sort the set into a list.",
+     "Print the words joined by spaces, then size and the length."
+    ],
+    "why": "This is the first step of the video's by-hand table: three reviews give 5 different words, cold, delivery, food, late, super. Sorting gives a fixed column order, the same one CountVectorizer uses. Time O(W log W) for W words."
+   },
+   "solution": {
+    "python": "n = int(input())\ntexts = [input().split() for _ in range(n)]\n\nvocab = sorted({w for words in texts for w in words})\nprint(\" \".join(vocab))\nprint(\"size\", len(vocab))\n"
+   },
+   "starter": {
+    "python": "n = int(input())\ntexts = [input().split() for _ in range(n)]\n\n# every different word of every text, sorted\nvocab = []\nprint(\" \".join(vocab))\nprint(\"size\", len(vocab))\n"
+   },
+   "mistake": {
+    "text": "Printing every word as it comes (food super food food cold ...) instead of each different word once.",
+    "why": "The vocabulary has each word once: it is the list of columns, and a column cannot appear twice."
+   }
+  },
+  {
+   "id": "nl-2-1-q2",
+   "display": "2.1.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Count the words of one text",
+   "prompt": "The input is one text (lowercase words separated by spaces).\nCount how many times each different word appears. Print one line per different word, in alphabetical order: the word and its count, like food 2.",
+   "tests": [
+    {
+     "in": "food super food\n",
+     "out": "food 2\nsuper 1"
+    },
+    {
+     "in": "order inka raledu order inka\n",
+     "out": "inka 2\norder 2\nraledu 1"
+    },
+    {
+     "in": "refund refund refund kavali\n",
+     "out": "kavali 1\nrefund 3"
+    },
+    {
+     "in": "bus late bus late today bus\n",
+     "out": "bus 3\nlate 2\ntoday 1"
+    },
+    {
+     "in": "phone chala bagundi phone\n",
+     "out": "bagundi 1\nchala 1\nphone 2"
+    },
+    {
+     "in": "fee date exam fee date fee\n",
+     "out": "date 2\nexam 1\nfee 3"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Counter counts each word; printed in sorted order: food 2; super 1. The order of the words in the text is not kept, only how many."
+    },
+    {
+     "test": 1,
+     "why": "Counter counts each word; printed in sorted order: inka 2; order 2; raledu 1. The order of the words in the text is not kept, only how many."
+    },
+    {
+     "test": 2,
+     "why": "Counter counts each word; printed in sorted order: kavali 1; refund 3. The order of the words in the text is not kept, only how many."
+    }
+   ],
+   "hints": {
+    "idea": "A bag of words only keeps how many times each word came, like counting the vegetables out of a bag.",
+    "approach": "collections.Counter(words) gives a dict of word to count; sorted(counts) gives the words in order.",
+    "outline": "counts = Counter(input().split()); for word in sorted(counts): print(word, counts[word])."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the line and split it into words.",
+     "Counter(words) counts every word.",
+     "Loop over sorted(counts) and print each word with its count."
+    ],
+    "why": "Counter does the counting in one pass, O(W) for W words. Sorting the keys gives the same fixed order as the vocabulary. In the video, food super food is food 2 and super 1."
+   },
+   "solution": {
+    "python": "from collections import Counter\n\ncounts = Counter(input().split())\nfor word in sorted(counts):\n    print(word, counts[word])\n"
+   },
+   "starter": {
+    "python": "from collections import Counter\n\nwords = input().split()\n# count each word with Counter, then print them in sorted order\nfor word in sorted(set(words)):\n    print(word, 1)\n"
+   },
+   "mistake": {
+    "text": "Using words.count(w) inside a loop over words, so a word is printed as many times as it appears.",
+    "why": "Loop over the different words (the Counter's keys), not over every word, so each word is printed once."
+   }
+  },
+  {
+   "id": "nl-2-1-q3",
+   "display": "2.1.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "One row of counts",
+   "prompt": "The first line is a vocabulary: sorted words separated by spaces. The second line is a text (every word of it is in the vocabulary).\nTurn the text into its bag of words row: for each vocabulary word, in the vocabulary's order, how many times it is in the text. Print the numbers separated by one space, like 0 0 2 0 1.",
+   "tests": [
+    {
+     "in": "cold delivery food late super\nfood super food\n",
+     "out": "0 0 2 0 1"
+    },
+    {
+     "in": "cold delivery food late super\ndelivery late\n",
+     "out": "0 1 0 1 0"
+    },
+    {
+     "in": "inka order raledu refund\nrefund inka raledu refund\n",
+     "out": "1 0 1 2"
+    },
+    {
+     "in": "bad good not\ngood not bad not\n",
+     "out": "1 1 2"
+    },
+    {
+     "in": "bagundi battery chala phone\nphone phone chala bagundi\n",
+     "out": "1 0 1 2"
+    },
+    {
+     "in": "date exam fee hostel\nhostel fee hostel fee fee\n",
+     "out": "0 0 3 2"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "One number per vocabulary word, in the vocabulary's order: cold 0, delivery 0, food 2, late 0, super 1. So food super food becomes 0 0 2 0 1."
+    },
+    {
+     "test": 1,
+     "why": "One number per vocabulary word, in the vocabulary's order: cold 0, delivery 1, food 0, late 1, super 0. So delivery late becomes 0 1 0 1 0."
+    },
+    {
+     "test": 2,
+     "why": "One number per vocabulary word, in the vocabulary's order: inka 1, order 0, raledu 1, refund 2. So refund inka raledu refund becomes 1 0 1 2."
+    }
+   ],
+   "hints": {
+    "idea": "A text becomes one row: one number per column, and the columns are the vocabulary words.",
+    "approach": "words.count(w) counts one vocabulary word in the text; a list comprehension does it for every column.",
+    "outline": "vocab = input().split(); words = input().split(); row = [words.count(w) for w in vocab]; print the row joined by spaces."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the vocabulary and the text as word lists.",
+     "For each vocabulary word, in order, count it in the text.",
+     "Print the counts joined by spaces."
+    ],
+    "why": "This is the video's step 2: with columns cold, delivery, food, late, super, the review food super food becomes 0 0 2 0 1. Every text becomes a row of the same length, so a model can take it. Time O(V x W)."
+   },
+   "solution": {
+    "python": "vocab = input().split()\nwords = input().split()\n\nrow = [words.count(w) for w in vocab]\nprint(\" \".join(str(c) for c in row))\n"
+   },
+   "starter": {
+    "python": "vocab = input().split()\nwords = input().split()\n\n# one count per vocabulary word, in the vocabulary's order\nrow = [0 for w in vocab]\nprint(\" \".join(str(c) for c in row))\n"
+   },
+   "mistake": {
+    "text": "Going through the text's words instead of the vocabulary, so the row has the text's length and order.",
+    "why": "The row must follow the columns (the vocabulary), so every text gives a row of the same length with each number in the same place."
+   }
+  },
+  {
+   "id": "nl-2-1-q4",
+   "display": "2.1.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Words the vocabulary ignores",
+   "prompt": "The first line is a vocabulary learned from old texts (words separated by spaces). The second line is a new text.\nA bag of words row only has columns for vocabulary words, so new words are dropped. Print known <k>, the number of the text's words that are in the vocabulary (a repeat counts again), then ignored: followed by the words that are not in the vocabulary, in the order they first appear, each once, separated by spaces. If every word is known, print ignored: none.",
+   "tests": [
+    {
+     "in": "cold delivery food late super\nfood late refund\n",
+     "out": "known 2\nignored: refund"
+    },
+    {
+     "in": "inka order raledu refund\nnaa refund inka raledu\n",
+     "out": "known 3\nignored: naa"
+    },
+    {
+     "in": "cold delivery food late super\nfood cold food\n",
+     "out": "known 3\nignored: none"
+    },
+    {
+     "in": "bagundi chala phone\ncamera chala bagundi camera super\n",
+     "out": "known 2\nignored: camera super"
+    },
+    {
+     "in": "bus date exam fee\nexam fee kattali exam hall\n",
+     "out": "known 3\nignored: kattali hall"
+    },
+    {
+     "in": "late order parcel\nparcel eppudu vastundi order late\n",
+     "out": "known 3\nignored: eppudu vastundi"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Of 3 words in \"food late refund\", 2 are columns of the vocabulary. ignored: refund: a word the vocabulary never saw gets no column, so the row simply leaves it out."
+    },
+    {
+     "test": 1,
+     "why": "Of 4 words in \"naa refund inka raledu\", 3 are columns of the vocabulary. ignored: naa: a word the vocabulary never saw gets no column, so the row simply leaves it out."
+    },
+    {
+     "test": 2,
+     "why": "Of 3 words in \"food cold food\", 3 are columns of the vocabulary. ignored: none: a word the vocabulary never saw gets no column, so the row simply leaves it out."
+    }
+   ],
+   "hints": {
+    "idea": "transform only fills the columns it learned in fit: refund was never seen, so it is silently ignored.",
+    "approach": "Keep the vocabulary as a set for quick \"in\" checks; walk the text once.",
+    "outline": "vocab = set(...); known = words in vocab; ignored = list of new words without repeats; print both lines."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the vocabulary into a set and the text into a list.",
+     "known = how many words of the text are in the set.",
+     "Walk the text; add a word to ignored if it is not in the set and not already listed.",
+     "Print known and the ignored words (or none)."
+    ],
+    "why": "The video's example 2: the vocabulary cold, delivery, food, late, super turns food late refund into [0, 0, 1, 1, 0]; refund is lost with no warning. Printing what was ignored shows how much a new message loses. Time O(W)."
+   },
+   "solution": {
+    "python": "vocab = set(input().split())\nwords = input().split()\n\nknown = sum(1 for w in words if w in vocab)\nignored = []\nfor w in words:\n    if w not in vocab and w not in ignored:\n        ignored.append(w)\nprint(\"known\", known)\nprint(\"ignored:\", \" \".join(ignored) if ignored else \"none\")\n"
+   },
+   "starter": {
+    "python": "vocab = set(input().split())\nwords = input().split()\n\n# count the words that are in the vocabulary; list the others once, in text order\nprint(\"known\", len(words))\nprint(\"ignored:\", \"none\")\n"
+   },
+   "mistake": {
+    "text": "Printing an ignored word twice when it appears twice.",
+    "why": "The prompt asks for each ignored word once, in the order it first appears; check the list before adding."
+   }
+  },
+  {
+   "id": "nl-2-1-q5",
+   "display": "2.1.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "The count table",
+   "prompt": "The first line is n. Then n texts, one per line (lowercase words separated by spaces).\nBuild the bag of words table by hand: the vocabulary is every different word, sorted. Print the vocabulary on the first line (words separated by spaces). Then print one row per text, in input order: the count of each vocabulary word in that text, separated by spaces.",
+   "tests": [
+    {
+     "in": "3\nfood super food\nfood cold\ndelivery late\n",
+     "out": "cold delivery food late super\n0 0 2 0 1\n1 0 1 0 0\n0 1 0 1 0"
+    },
+    {
+     "in": "3\ngood not bad\nbad not good\ngood good bad\n",
+     "out": "bad good not\n1 1 1\n1 1 1\n1 2 0"
+    },
+    {
+     "in": "3\nrefund inka raledu\norder inka raledu\nrefund kavali refund\n",
+     "out": "inka kavali order raledu refund\n1 0 0 1 1\n1 0 1 1 0\n0 1 0 0 2"
+    },
+    {
+     "in": "4\nbus late today\nbus late again\nexam today\nexam fee bus\n",
+     "out": "again bus exam fee late today\n0 1 0 0 1 1\n1 1 0 0 1 0\n0 0 1 0 0 1\n0 1 1 1 0 0"
+    },
+    {
+     "in": "4\nphone bagundi\nphone chala bagundi\nbattery weak\nphone battery phone\n",
+     "out": "bagundi battery chala phone weak\n1 0 0 1 0\n1 0 1 1 0\n0 1 0 0 1\n0 1 0 2 0"
+    },
+    {
+     "in": "3\nsaree bagundi\nsaree colour\ncolour colour bagundi\n",
+     "out": "bagundi colour saree\n1 0 1\n0 1 1\n1 2 0"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Columns: cold delivery food late super. Rows: 0 0 2 0 1; 1 0 1 0 0; 0 1 0 1 0. Each text is now a row of numbers, ready for a model."
+    },
+    {
+     "test": 1,
+     "why": "Columns: bad good not. Rows: 1 1 1; 1 1 1; 1 2 0. Each text is now a row of numbers, ready for a model."
+    },
+    {
+     "test": 2,
+     "why": "Columns: inka kavali order raledu refund. Rows: 1 0 0 1 1; 1 0 1 1 0; 0 1 0 0 2. Each text is now a row of numbers, ready for a model."
+    }
+   ],
+   "hints": {
+    "idea": "This is exactly the table CountVectorizer makes: columns = sorted vocabulary, rows = texts, numbers = counts.",
+    "approach": "First build the vocabulary from all the texts, then one count row per text (2.1.3).",
+    "outline": "vocab = sorted(set of all words); print it; for each text print the counts of the vocabulary words."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the n texts as word lists.",
+     "Build the sorted vocabulary and print it.",
+     "For each text, count every vocabulary word in it.",
+     "Print each row joined by spaces."
+    ],
+    "why": "The video's table: food super food, food cold, delivery late give 0 0 2 0 1, 1 0 1 0 0 and 0 1 0 1 0. Every row has the same length, so the texts can be compared and fed to a model. Time O(n x V x W)."
+   },
+   "solution": {
+    "python": "n = int(input())\ntexts = [input().split() for _ in range(n)]\n\nvocab = sorted({w for words in texts for w in words})\nprint(\" \".join(vocab))\nfor words in texts:\n    print(\" \".join(str(words.count(w)) for w in vocab))\n"
+   },
+   "starter": {
+    "python": "n = int(input())\ntexts = [input().split() for _ in range(n)]\n\nvocab = sorted({w for words in texts for w in words})\nprint(\" \".join(vocab))\n# one row of counts per text\n"
+   },
+   "mistake": {
+    "text": "Building a vocabulary per text, so each row has its own columns.",
+    "why": "All rows share one vocabulary; otherwise the third number of two rows would mean different words."
+   }
+  },
+  {
+   "id": "nl-2-1-q6",
+   "display": "2.1.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Same bag, different order",
+   "prompt": "The first line is p, the number of pairs. Then 2 x p lines: each pair is two texts, one per line (lowercase words separated by spaces).\nFor each pair print one word or phrase: identical if the two texts have the same words in the same order; same bag if the words are in a different order but every word has the same count (so their bag of words rows are equal); otherwise different.",
+   "tests": [
+    {
+     "in": "3\ngood not bad\nbad not good\nfood super food\nfood food super\nservice not good\nservice good\n",
+     "out": "same bag\nsame bag\ndifferent"
+    },
+    {
+     "in": "3\nphone is good\nphone is good\nbus late today\ntoday bus late\nrefund kavali\nrefund refund kavali\n",
+     "out": "identical\nsame bag\ndifferent"
+    },
+    {
+     "in": "3\norder inka raledu\nraledu inka order\nexam fee date\nexam fee date\nnot bad\nbad\n",
+     "out": "same bag\nidentical\ndifferent"
+    },
+    {
+     "in": "3\ngood good bad\ngood bad bad\nfood cold\ncold food\nlate delivery\nlate delivery\n",
+     "out": "different\nsame bag\nidentical"
+    },
+    {
+     "in": "3\nchala bagundi\nbagundi chala\nmoney cut\nmoney cut ayindi\nfee paid\nfee paid\n",
+     "out": "same bag\ndifferent\nidentical"
+    },
+    {
+     "in": "3\nnever buy this again\nbuy this again never\nsize wrong\nwrong size\ncolour bad\ncolour good\n",
+     "out": "same bag\nsame bag\ndifferent"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "\"good not bad\" and \"bad not good\": same bag; \"food super food\" and \"food food super\": same bag; \"service not good\" and \"service good\": different."
+    },
+    {
+     "test": 1,
+     "why": "\"phone is good\" and \"phone is good\": identical; \"bus late today\" and \"today bus late\": same bag; \"refund kavali\" and \"refund refund kavali\": different."
+    },
+    {
+     "test": 2,
+     "why": "\"order inka raledu\" and \"raledu inka order\": same bag; \"exam fee date\" and \"exam fee date\": identical; \"not bad\" and \"bad\": different."
+    }
+   ],
+   "hints": {
+    "idea": "A bag of words throws the order away: good not bad and bad not good give the same row, though they mean opposite things.",
+    "approach": "Compare the word lists for the order; compare Counter objects for the bag (two Counters are equal when every count is equal).",
+    "outline": "For each pair: if a.split() == b.split(): identical; elif Counter(a.split()) == Counter(b.split()): same bag; else different."
+   },
+   "tutorial": {
+    "steps": [
+     "Read p.",
+     "For each pair read the two texts.",
+     "Same list of words: identical.",
+     "Same Counter: same bag. Otherwise different."
+    ],
+    "why": "The video's example 3: good not bad and bad not good are both [1, 1, 1] on the columns bad, good, not. A model fed these rows cannot tell them apart; 2.3 N-grams fixes this. Time O(W) per pair."
+   },
+   "solution": {
+    "python": "from collections import Counter\n\np = int(input())\nfor _ in range(p):\n    a = input()\n    b = input()\n    if a.split() == b.split():\n        print(\"identical\")\n    elif Counter(a.split()) == Counter(b.split()):\n        print(\"same bag\")\n    else:\n        print(\"different\")\n"
+   },
+   "starter": {
+    "python": "from collections import Counter\n\np = int(input())\nfor _ in range(p):\n    a = input()\n    b = input()\n    # identical words in order? the same counts? or different?\n    print(\"different\")\n"
+   },
+   "mistake": {
+    "text": "Comparing set(a.split()) with set(b.split()).",
+    "why": "A set forgets counts too: good good bad and good bad bad have the same set but different bags (2, 1 against 1, 2)."
+   }
+  },
+  {
+   "id": "nl-2-1-q7",
+   "display": "2.1.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "How many boxes are zero?",
+   "prompt": "The first line is n. Then n texts, one per line (lowercase words separated by spaces). The vocabulary is every different word of all the texts.\nThe count table has n x (vocabulary size) boxes. A box is non-zero when that text has that word. Print boxes <number>, then non-zero <number>, then zero share <(boxes - non-zero) / boxes with exactly 2 decimals>.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "3\nfood super food\nfood cold\ndelivery late\n",
+     "out": "boxes 15\nnon-zero 6\nzero share 0.60"
+    },
+    {
+     "in": "4\norder inka raledu\nrefund inka raledu\nparcel eppudu vastundi\nmoney cut ayindi\n",
+     "out": "boxes 40\nnon-zero 12\nzero share 0.70"
+    },
+    {
+     "in": "3\nphone good\nphone bad\nphone good good\n",
+     "out": "boxes 9\nnon-zero 6\nzero share 0.33"
+    },
+    {
+     "in": "5\nthe bus is late today\nexam fee last date monday\nlibrary opens at eight\nhostel fee paid\nsports day friday\n",
+     "out": "boxes 95\nnon-zero 20\nzero share 0.79"
+    },
+    {
+     "in": "4\nbagundi\nsuper bagundi\nchala super bagundi\nchala chala super bagundi\n",
+     "out": "boxes 12\nnon-zero 9\nzero share 0.25"
+    },
+    {
+     "in": "6\nsize wrong\ncolour wrong\nscreen cracked\nmixer broken\ncooker broken\nshirt size wrong\n",
+     "out": "boxes 54\nnon-zero 13\nzero share 0.76"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "boxes 15 (texts x vocabulary words); non-zero 6: each text fills only its own different words. (15 - 6) / 15 = 0.60, the zero share."
+    },
+    {
+     "test": 1,
+     "why": "boxes 40 (texts x vocabulary words); non-zero 12: each text fills only its own different words. (40 - 12) / 40 = 0.70, the zero share."
+    },
+    {
+     "test": 2,
+     "why": "boxes 9 (texts x vocabulary words); non-zero 6: each text fills only its own different words. (9 - 6) / 9 = 0.33, the zero share."
+    }
+   ],
+   "hints": {
+    "idea": "Most boxes of a bag of words table are 0: each text uses only a few of all the words. That is why scikit-learn keeps a sparse matrix.",
+    "approach": "The non-zero boxes of a row are its different words: len(set(words)).",
+    "outline": "vocab = set of all words; boxes = n * len(vocab); non_zero = sum of len(set(words)); print the three lines."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the texts as word lists.",
+     "Vocabulary size from the set of all words; boxes = n x size.",
+     "non-zero = sum of len(set(words)) over the texts.",
+     "Print boxes, non-zero and the zero share with 2 decimals."
+    ],
+    "why": "With 10,000 reviews and 20,000 words there are 200 million boxes, almost all 0 (the video). A sparse matrix stores only the non-zero ones, which is why X.toarray() is only for small tables. Time O(W)."
+   },
+   "solution": {
+    "python": "n = int(input())\ntexts = [input().split() for _ in range(n)]\n\nvocab = sorted({w for words in texts for w in words})\nboxes = n * len(vocab)\nnon_zero = sum(len(set(words)) for words in texts)\nprint(\"boxes\", boxes)\nprint(\"non-zero\", non_zero)\nprint(f\"zero share {(boxes - non_zero) / boxes:.2f}\")\n"
+   },
+   "starter": {
+    "python": "n = int(input())\ntexts = [input().split() for _ in range(n)]\n\n# boxes = texts x vocabulary words; non-zero = different words of each text, added up\nprint(\"boxes\", 0)\nprint(\"non-zero\", 0)\nprint(f\"zero share {0:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Counting non-zero boxes with the number of words (a repeated word counted twice).",
+    "why": "food super food fills 2 boxes (food and super), not 3: a repeat makes one box bigger, not a new box."
+   }
+  },
+  {
+   "id": "nl-2-1-q8",
+   "display": "2.1.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Fit on train, transform test",
+   "prompt": "The first line is m, then m train texts, one per line. The next line is k, then k test texts, one per line. Every word has two or more letters.\nUse scikit-learn: v = CountVectorizer() (default settings), fit_transform on the train texts only. Print the vocabulary (v.get_feature_names_out(), joined by one space). Then transform the test texts (never fit them) and print one row per test text: its counts as whole numbers separated by spaces.",
+   "packages": [
+    "scikit-learn"
+   ],
+   "tests": [
+    {
+     "in": "3\nfood super food\nfood cold\ndelivery late\n2\nfood late refund\ncold cold food\n",
+     "out": "cold delivery food late super\n0 0 1 1 0\n2 0 1 0 0"
+    },
+    {
+     "in": "3\norder inka raledu\nrefund inka raledu\ndelivery fast\n3\nnaa refund raledu\norder late\ndelivery delivery fast\n",
+     "out": "delivery fast inka order raledu refund\n0 0 0 0 1 1\n0 0 0 1 0 0\n2 1 0 0 0 0"
+    },
+    {
+     "in": "3\nbus late today\nexam fee date\nhostel fee paid\n2\nexam today\nbus fee bus\n",
+     "out": "bus date exam fee hostel late paid today\n0 0 1 0 0 0 0 1\n2 0 0 1 0 0 0 0"
+    },
+    {
+     "in": "3\nphone chala bagundi\nbattery weak\nscreen bright\n2\nphone battery chala weak\ncamera super\n",
+     "out": "bagundi battery bright chala phone screen weak\n0 1 0 1 1 0 1\n0 0 0 0 0 0 0"
+    },
+    {
+     "in": "3\nsaree colour bagundi\nsize wrong\ncolour wrong\n3\nwrong wrong saree\ncolour size bagundi\nshirt fits\n",
+     "out": "bagundi colour saree size wrong\n0 0 1 0 2\n1 1 0 1 0\n0 0 0 0 0"
+    },
+    {
+     "in": "4\nmixer broken\ncooker broken\nfan silent\nmixer good\n2\nmixer fan broken\ngood good cooker\n",
+     "out": "broken cooker fan good mixer silent\n1 0 1 0 1 0\n0 1 0 2 0 0"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The vocabulary comes from the train texts only: cold delivery food late super. The test rows: 0 0 1 1 0; 2 0 1 0 0. Words never seen in training get no column."
+    },
+    {
+     "test": 1,
+     "why": "The vocabulary comes from the train texts only: delivery fast inka order raledu refund. The test rows: 0 0 0 0 1 1; 0 0 0 1 0 0; 2 1 0 0 0 0. Words never seen in training get no column."
+    },
+    {
+     "test": 2,
+     "why": "The vocabulary comes from the train texts only: bus date exam fee hostel late paid today. The test rows: 0 0 1 0 0 0 0 1; 2 0 0 1 0 0 0 0. Words never seen in training get no column."
+    }
+   ],
+   "hints": {
+    "idea": "fit learns the columns from old texts; transform turns any text into a row with those same columns.",
+    "approach": "fit_transform(train) once; transform(test) gives a sparse table; .toarray() makes it a small numpy table to print.",
+    "outline": "Read the texts; v = CountVectorizer(); v.fit_transform(train); print the names; for row in v.transform(test).toarray(): print the ints."
+   },
+   "tutorial": {
+    "steps": [
+     "Read m and the train texts, then k and the test texts.",
+     "v = CountVectorizer(); v.fit_transform(train).",
+     "Print \" \".join(v.get_feature_names_out()).",
+     "X_test = v.transform(test); print each row of X_test.toarray() as ints."
+    ],
+    "why": "The video's rule: test texts are only transformed. If you fit again on the test, the columns change and the first column no longer means the same word. toarray() is fine here because the table is tiny."
+   },
+   "solution": {
+    "python": "from sklearn.feature_extraction.text import CountVectorizer\n\nm = int(input())\ntrain = [input() for _ in range(m)]\nk = int(input())\ntest = [input() for _ in range(k)]\n\nv = CountVectorizer()\nv.fit_transform(train)              # learn the vocabulary from the train texts only\nprint(\" \".join(v.get_feature_names_out()))\nX_test = v.transform(test)          # new texts: transform only\nfor row in X_test.toarray():\n    print(\" \".join(str(int(c)) for c in row))\n"
+   },
+   "starter": {
+    "python": "from sklearn.feature_extraction.text import CountVectorizer\n\nm = int(input())\ntrain = [input() for _ in range(m)]\nk = int(input())\ntest = [input() for _ in range(k)]\n\nv = CountVectorizer()\n# fit on train, print the vocabulary, then transform the test texts and print their rows\n"
+   },
+   "mistake": {
+    "text": "Calling CountVectorizer().fit_transform(test) for the test texts.",
+    "why": "That learns a new vocabulary from the test, so its columns do not line up with the train columns and a model trained on train rows reads them wrong."
+   }
+  },
+  {
+   "id": "nl-2-1-q9",
+   "display": "2.1.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Top words of each label",
+   "prompt": "reviews.csv has the columns review_id, lang, text and label (positive or negative); the reviews are in Telugu, English and Tenglish and some have commas. There is no input.\nSplit each text into words with the course word rule: re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower()). For each label, in alphabetical order, add up the word counts of all its reviews and print the label, a colon and its 3 most common words with their counts, like negative: not 3 bad 2 good 2. If counts are equal, the alphabetically first word comes first.",
+   "files": {
+    "reviews.csv": "review_id,lang,text,label\n1,en,this phone is not good at all,negative\n2,en,battery is very good,positive\n3,tenglish,phone chala bagundi,positive\n4,tenglish,camera baagundhi,positive\n5,tenglish,display bagundiii,positive\n6,te,ఫోన్ చాలా బాగుంది,positive\n7,te,బ్యాటరీ బాలేదు,negative\n8,en,good not bad,positive\n9,en,bad not good,negative\n10,en,I will never buy this again,negative\n11,tenglish,super undi,positive\n12,en,delivery fast and food good,positive\n13,tenglish,\"worst product, waste\",negative\n14,te,చీర రంగు చాలా బాగుంది,positive\n15,en,screen cracked in one week,negative\n16,tenglish,sound quality baledu,negative\n17,en,very good quality cloth,positive\n18,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n19,tenglish,\"price takkuva, quality bagundi\",positive\n20,en,the mixer stopped working,negative\n21,en,\"wow great service, I waited two hours\",negative\n22,te,కుక్కర్ బాగా పని చేస్తుంది,positive\n23,tenglish,charger pani cheyatledu,negative\n24,en,lovely colour and soft cloth,positive\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "negative: good 2 i 2 not 2\npositive: good 4 and 2 bagundi 2",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,this phone is not good at all,negative\n2,en,battery is very good,positive\n3,tenglish,phone chala bagundi,positive\n4,tenglish,camera baagundhi,positive\n5,tenglish,display bagundiii,positive\n6,te,ఫోన్ చాలా బాగుంది,positive\n7,te,బ్యాటరీ బాలేదు,negative\n8,en,good not bad,positive\n9,en,bad not good,negative\n10,en,I will never buy this again,negative\n11,tenglish,super undi,positive\n12,en,delivery fast and food good,positive\n13,tenglish,\"worst product, waste\",negative\n14,te,చీర రంగు చాలా బాగుంది,positive\n15,en,screen cracked in one week,negative\n16,tenglish,sound quality baledu,negative\n17,en,very good quality cloth,positive\n18,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n19,tenglish,\"price takkuva, quality bagundi\",positive\n20,en,the mixer stopped working,negative\n21,en,\"wow great service, I waited two hours\",negative\n22,te,కుక్కర్ బాగా పని చేస్తుంది,positive\n23,tenglish,charger pani cheyatledu,negative\n24,en,lovely colour and soft cloth,positive\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "negative: not 2 the 2 all 1\npositive: for 2 good 2 price 2",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,the battery is not bad,positive\n2,en,no bill in the box,negative\n3,tenglish,\"price takkuva, quality bagundi\",positive\n4,tenglish,\"taste baaledu, oil ekkuva\",negative\n5,te,చీర రంగు చాలా బాగుంది,positive\n6,tenglish,\"bagundii, value for money\",positive\n7,tenglish,cooker super ga undi,positive\n8,en,delivery fast and food good,positive\n9,en,not worth the money,negative\n10,tenglish,sound quality baledu,negative\n11,en,this phone is not good at all,negative\n12,en,good phone for the price,positive\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "negative: the 3 in 2 not 2\npositive: bad 1 bagundhi 1 bagundi 1",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,రంగు బాలేదు,negative\n2,en,the screen is not bright,negative\n3,tenglish,display bagundiii,positive\n4,en,I will never buy this again,negative\n5,en,screen cracked in one week,negative\n6,en,no bill in the box,negative\n7,tenglish,phone chala bagundi,positive\n8,tenglish,battery thondaraga ayipotundi,negative\n9,en,the battery is not bad,positive\n10,tenglish,\"packing bagundhi, delivery late\",positive\n11,en,not worth the money,negative\n12,tenglish,\"taste baaledu, oil ekkuva\",negative\n13,tenglish,super undi,positive\n14,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "negative: again 2 never 2 not 2\npositive: good 3 is 2 not 2",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,good not bad,positive\n2,en,lovely colour and soft cloth,positive\n3,en,battery is very good,positive\n4,en,I will never buy this again,negative\n5,te,ఫోన్ చాలా బాగుంది,positive\n6,en,no bill in the box,negative\n7,en,\"the charger is good, not great\",positive\n8,en,never buying this brand again,negative\n9,tenglish,super undi,positive\n10,te,కుక్కర్ బాగా పని చేస్తుంది,positive\n11,tenglish,\"fan sound ekkuva, not good\",negative\n12,tenglish,sound quality baledu,negative\n13,tenglish,display bagundiii,positive\n14,te,రంగు బాలేదు,negative\n15,tenglish,cooker super ga undi,positive\n16,en,not worth the money,negative\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "negative: బాలేదు 2 again 1 ayipotundi 1\npositive: good 2 not 2 బాగా 2",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,tenglish,sound quality baledu,negative\n2,tenglish,display bagundiii,positive\n3,tenglish,\"worst product, waste\",negative\n4,te,చీర రంగు చాలా బాగుంది,positive\n5,te,రంగు బాలేదు,negative\n6,tenglish,battery thondaraga ayipotundi,negative\n7,en,good not bad,positive\n8,tenglish,\"taste baaledu, oil ekkuva\",negative\n9,tenglish,saree colour chaala baagundhi,positive\n10,en,\"the charger is good, not great\",positive\n11,te,కుక్కర్ బాగా పని చేస్తుంది,positive\n12,en,never buying this brand again,negative\n13,te,ఫ్యాన్ బాగా తిరుగుతుంది,positive\n14,tenglish,\"packing bagundhi, delivery late\",positive\n15,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n16,tenglish,\"bagundii, value for money\",positive\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "negative: baaledu 1 baledu 1 charger 1\npositive: colour 2 for 2 good 2",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,lovely colour and soft cloth,positive\n2,tenglish,\"packing bagundhi, delivery late\",positive\n3,tenglish,cooker super ga undi,positive\n4,tenglish,saree colour chaala baagundhi,positive\n5,en,\"wow great service, I waited two hours\",negative\n6,en,good phone for the price,positive\n7,tenglish,\"bagundii, value for money\",positive\n8,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n9,en,battery is very good,positive\n10,te,ఫోన్ చాలా బాగుంది,positive\n11,tenglish,super undi,positive\n12,tenglish,charger pani cheyatledu,negative\n13,tenglish,\"taste baaledu, oil ekkuva\",negative\n14,tenglish,sound quality baledu,negative\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Words by the course rule, counted per label, best first (ties alphabetical): negative: good 2 i 2 not 2 / positive: good 4 and 2 bagundi 2. Plain counts favour common words like is and not; 2.2 TF-IDF fixes that."
+    },
+    {
+     "test": 1,
+     "why": "Words by the course rule, counted per label, best first (ties alphabetical): negative: not 2 the 2 all 1 / positive: for 2 good 2 price 2. Plain counts favour common words like is and not; 2.2 TF-IDF fixes that."
+    },
+    {
+     "test": 2,
+     "why": "Words by the course rule, counted per label, best first (ties alphabetical): negative: the 3 in 2 not 2 / positive: bad 1 bagundhi 1 bagundi 1. Plain counts favour common words like is and not; 2.2 TF-IDF fixes that."
+    }
+   ],
+   "hints": {
+    "idea": "Adding up the bag of words rows of a group shows which words that group uses most.",
+    "approach": "One Counter per label; Counter.update(words) adds a review's words. Sort by (-count, word) to break ties alphabetically.",
+    "outline": "Read the CSV with csv.DictReader; for each label: counts = Counter(); update with every review's words; sort; print the top 3."
+   },
+   "tutorial": {
+    "steps": [
+     "Read reviews.csv with csv.DictReader (it handles the quoted commas).",
+     "For each label in sorted order make a Counter.",
+     "Add the words of each review of that label (course word rule keeps Telugu words whole).",
+     "Sort the items by (-count, word) and keep 3.",
+     "Print label: word count word count word count."
+    ],
+    "why": "csv.DictReader reads quoted texts like \"worst product, waste\" as one cell. The course word rule keeps బాగుంది whole where \\w+ alone would cut it (1.4). The top words are often small ones like is and not: raw counts reward common words, which is exactly why 2.2 TF-IDF exists."
+   },
+   "solution": {
+    "python": "import csv\nimport re\nfrom collections import Counter\n\nrows = list(csv.DictReader(open(\"reviews.csv\", encoding=\"utf-8\")))\nfor label in sorted({r[\"label\"] for r in rows}):\n    counts = Counter()\n    for r in rows:\n        if r[\"label\"] == label:\n            counts.update(re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", r[\"text\"].lower()))\n    top = sorted(counts.items(), key=lambda x: (-x[1], x[0]))[:3]\n    print(label + \":\", \" \".join(f\"{w} {c}\" for w, c in top))\n"
+   },
+   "starter": {
+    "python": "import csv\nimport re\nfrom collections import Counter\n\nrows = list(csv.DictReader(open(\"reviews.csv\", encoding=\"utf-8\")))\nfor label in sorted({r[\"label\"] for r in rows}):\n    # count the words of this label's reviews, keep the top 3\n    print(label + \":\")\n"
+   },
+   "mistake": {
+    "text": "Reading the file with line.split(\",\").",
+    "why": "A text with a comma is quoted in the CSV; splitting on commas breaks it into extra columns. csv.DictReader reads it correctly."
+   }
+  },
+  {
+   "id": "nl-2-1-q10",
+   "display": "2.1.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "What the test messages lose",
+   "prompt": "messages.csv has the columns msg_id, lang, text, team and split (train or test). There is no input.\nWords are text.lower().split(). Learn the vocabulary from the train rows only and print vocabulary <size>. Then for each test row, in file order, print <msg_id> known <k> new: <words> where k is how many of its words are in the vocabulary (a repeat counts again) and the new words are the ones not in the vocabulary, in text order (repeats kept), or none. Last print all-zero rows <count>: the test rows with no known word at all.",
+   "files": {
+    "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,order inka raledu,delivery,train\n2,en,delivery is late again,delivery,train\n3,tenglish,parcel eppudu vastundi,delivery,train\n4,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n5,tenglish,refund inka raledu,refund,train\n6,en,payment cut but no order,refund,train\n7,tenglish,money cut ayindi refund kavali,refund,train\n8,te,డబ్బు వెనక్కి ఇవ్వండి,refund,train\n9,en,shirt size is wrong,quality,train\n10,tenglish,mixer pani cheyatledu,quality,train\n11,en,the phone screen cracked,quality,train\n12,te,చీర రంగు బాలేదు,quality,train\n13,en,courier not reached yet,delivery,test\n14,en,where is my refund,refund,test\n15,tenglish,mixer pani cheyadam ledu,quality,test\n16,te,డబ్బులు కట్ అయ్యాయి,refund,test\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "vocabulary 38\n13 known 0 new: courier not reached yet\n14 known 2 new: where my\n15 known 2 new: cheyadam ledu\n16 known 0 new: డబ్బులు కట్ అయ్యాయి\nall-zero rows 2",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,order inka raledu,delivery,train\n2,en,delivery is late again,delivery,train\n3,tenglish,parcel eppudu vastundi,delivery,train\n4,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n5,tenglish,refund inka raledu,refund,train\n6,en,payment cut but no order,refund,train\n7,tenglish,money cut ayindi refund kavali,refund,train\n8,te,డబ్బు వెనక్కి ఇవ్వండి,refund,train\n9,en,shirt size is wrong,quality,train\n10,tenglish,mixer pani cheyatledu,quality,train\n11,en,the phone screen cracked,quality,train\n12,te,చీర రంగు బాలేదు,quality,train\n13,en,courier not reached yet,delivery,test\n14,en,where is my refund,refund,test\n15,tenglish,mixer pani cheyadam ledu,quality,test\n16,te,డబ్బులు కట్ అయ్యాయి,refund,test\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "vocabulary 30\n2 known 2 new: డబ్బు\n5 known 3 new: none\n6 known 0 new: taste asalu baledu\nall-zero rows 1",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,en,refund refund please,refund,train\n2,te,డబ్బు ఇంకా రాలేదు,refund,test\n3,tenglish,parcel eppudu vastundi,delivery,train\n4,tenglish,order late order late,delivery,train\n5,tenglish,order inka raledu,delivery,test\n6,tenglish,taste asalu baledu,quality,test\n7,en,the phone screen cracked,quality,train\n8,tenglish,refund kavali,refund,train\n9,tenglish,naa order ekkada undi,delivery,train\n10,en,please return my money,refund,train\n11,en,the shoes are torn,quality,train\n12,tenglish,refund inka raledu,refund,train\n13,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n14,tenglish,screen cracked screen,quality,train\n15,tenglish,mixer pani cheyatledu,quality,train\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "vocabulary 38\n4 known 0 new: taste asalu baledu\n9 known 1 new: the cooker broken\n14 known 0 new: డబ్బు ఇంకా రాలేదు\n17 known 0 new: naa parcel ekkada\n19 known 0 new: నా పార్సెల్ రాలేదు\n20 known 2 new: return money\nall-zero rows 4",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,order inka raledu,delivery,train\n2,en,my order is still not delivered,delivery,train\n3,te,డబ్బులు కట్ అయ్యాయి,refund,train\n4,tenglish,taste asalu baledu,quality,test\n5,tenglish,refund inka raledu,refund,train\n6,te,డెలివరీ చాలా ఆలస్యం,delivery,train\n7,tenglish,delivery late ayindi,delivery,train\n8,te,ఫోన్ బ్యాటరీ బాలేదు,quality,train\n9,en,the cooker is broken,quality,test\n10,tenglish,food cold ga vachindi,quality,train\n11,te,బట్ట నాణ్యత బాలేదు,quality,train\n12,en,shirt size is wrong,quality,train\n13,en,refund refund please,refund,train\n14,te,డబ్బు ఇంకా రాలేదు,refund,test\n15,tenglish,refund kavali,refund,train\n16,en,delivery is late again,delivery,train\n17,tenglish,naa parcel ekkada,delivery,test\n18,tenglish,amount debited twice,refund,train\n19,te,నా పార్సెల్ రాలేదు,delivery,test\n20,en,please return my money,refund,test\n21,te,చీర రంగు బాలేదు,quality,train\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "vocabulary 28\n6 known 1 new: order inka\n9 known 2 new: none\n10 known 1 new: shoes are torn\nall-zero rows 0",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,te,పార్సెల్ ఎప్పుడు వస్తుంది,delivery,train\n2,en,delivery is late again,delivery,train\n3,en,I was charged twice,refund,train\n4,en,the cooker is broken,quality,train\n5,te,రీఫండ్ ఎప్పుడు వస్తుంది,refund,train\n6,tenglish,order inka raledu,delivery,test\n7,en,bad quality cloth,quality,train\n8,tenglish,delivery boy raledu,delivery,train\n9,tenglish,refund kavali,refund,test\n10,en,the shoes are torn,quality,test\n11,tenglish,money cut ayindi refund kavali,refund,train\n12,te,చీర రంగు బాలేదు,quality,train\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "vocabulary 35\n2 known 0 new: నా ఆర్డర్ ఇంకా రాలేదు\n6 known 1 new: payment failed kani cut\n15 known 1 new: shirt size wrong\nall-zero rows 1",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,order inka raledu,delivery,train\n2,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,test\n3,en,where is my refund,refund,train\n4,tenglish,parcel eppudu vastundi,delivery,train\n5,te,డెలివరీ చాలా ఆలస్యం,delivery,train\n6,tenglish,payment failed kani money cut,refund,test\n7,en,refund refund please,refund,train\n8,en,the shoes are torn,quality,train\n9,en,please return my money,refund,train\n10,tenglish,taste asalu baledu,quality,train\n11,tenglish,mixer pani cheyatledu,quality,train\n12,te,డబ్బు వెనక్కి ఇవ్వండి,refund,train\n13,tenglish,mobile pani cheyadam ledu,quality,train\n14,en,delivery is late again,delivery,train\n15,en,shirt size is wrong,quality,test\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "vocabulary 51\n7 known 2 new: parcel\n8 known 1 new: mixer cheyatledu\n13 known 0 new: డబ్బు వెనక్కి ఇవ్వండి\n16 known 2 new: please return\n17 known 0 new: పార్సెల్ ఎప్పుడు వస్తుంది\n19 known 0 new: ఫోన్ బ్యాటరీ బాలేదు\nall-zero rows 3",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,delivery late ayindi,delivery,train\n2,en,I was charged twice,refund,train\n3,tenglish,payment failed kani money cut,refund,train\n4,en,bad quality cloth,quality,train\n5,tenglish,naa order ekkada undi,delivery,train\n6,en,the rider did not come today,delivery,train\n7,tenglish,naa parcel ekkada,delivery,test\n8,tenglish,mixer pani cheyatledu,quality,test\n9,en,the phone screen cracked,quality,train\n10,en,payment cut but no order,refund,train\n11,en,where is my refund,refund,train\n12,tenglish,mobile pani cheyadam ledu,quality,train\n13,te,డబ్బు వెనక్కి ఇవ్వండి,refund,test\n14,en,shirt size is wrong,quality,train\n15,tenglish,taste asalu baledu,quality,train\n16,en,please return my money,refund,test\n17,te,పార్సెల్ ఎప్పుడు వస్తుంది,delivery,test\n18,te,డబ్బులు కట్ అయ్యాయి,refund,train\n19,te,ఫోన్ బ్యాటరీ బాలేదు,quality,test\n20,en,courier not reached yet,delivery,train\n21,en,delivery is late again,delivery,train\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "vocabulary 38 (train rows only). 13 known 0 new: courier not reached yet; 14 known 2 new: where my; 15 known 2 new: cheyadam ledu; 16 known 0 new: డబ్బులు కట్ అయ్యాయి. all-zero rows 2: a message with no known word becomes a row of zeros."
+    },
+    {
+     "test": 1,
+     "why": "vocabulary 30 (train rows only). 2 known 2 new: డబ్బు; 5 known 3 new: none; 6 known 0 new: taste asalu baledu. all-zero rows 1: a message with no known word becomes a row of zeros."
+    },
+    {
+     "test": 2,
+     "why": "vocabulary 38 (train rows only). 4 known 0 new: taste asalu baledu; 9 known 1 new: the cooker broken; 14 known 0 new: డబ్బు ఇంకా రాలేదు; 17 known 0 new: naa parcel ekkada; 19 known 0 new: నా పార్సెల్ రాలేదు; 20 known 2 new: return money. all-zero rows 4: a message with no known word becomes a ro..."
+    }
+   ],
+   "hints": {
+    "idea": "A bag of words fitted on the train messages cannot see any word it never met. Some test messages lose most of their words.",
+    "approach": "A set of train words is the vocabulary; check each test word against it.",
+    "outline": "rows = DictReader; vocab = set of train words; for each test row: known count, new list, print; count rows with known 0; print the count."
+   },
+   "tutorial": {
+    "steps": [
+     "Read messages.csv with csv.DictReader.",
+     "Build the vocabulary from the train rows only and print its size.",
+     "For each test row, split the text; count known words; list the new ones.",
+     "Print the row's line; add 1 to all-zero when nothing is known.",
+     "Print all-zero rows and the count."
+    ],
+    "why": "This is the honest cost of fit on train, transform on test: refund in a new spelling, or a Telugu message when training had other Telugu words, turns into zeros. A row of zeros gives a model nothing; 2.3 letter n-grams and later embeddings help. Time O(words)."
+   },
+   "solution": {
+    "python": "import csv\n\nrows = list(csv.DictReader(open(\"messages.csv\", encoding=\"utf-8\")))\nvocab = {w for r in rows if r[\"split\"] == \"train\" for w in r[\"text\"].lower().split()}\nprint(\"vocabulary\", len(vocab))\n\nunknown = 0\nfor r in rows:\n    if r[\"split\"] != \"test\":\n        continue\n    words = r[\"text\"].lower().split()\n    known = sum(1 for w in words if w in vocab)\n    new = [w for w in words if w not in vocab]\n    if known == 0:\n        unknown += 1\n    print(r[\"msg_id\"], \"known\", known, \"new:\", \" \".join(new) if new else \"none\")\nprint(\"all-zero rows\", unknown)\n"
+   },
+   "starter": {
+    "python": "import csv\n\nrows = list(csv.DictReader(open(\"messages.csv\", encoding=\"utf-8\")))\n# 1. vocabulary from the train rows only\n# 2. for each test row: known words, new words\n# 3. count the test rows with no known word\nprint(\"vocabulary\", 0)\n"
+   },
+   "mistake": {
+    "text": "Adding the test messages' words to the vocabulary too.",
+    "why": "That is fitting on the test. In real use a new message arrives after training; its words must not change the columns."
+   }
+  },
+  {
+   "id": "nl-2-1-q11",
+   "display": "Assignment 2.1",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Clean first, then count",
+   "prompt": "reviews.csv has the columns review_id, lang, text and label (Telugu, English and Tenglish reviews). There is no input.\nSplit every text into words with the course word rule re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", text.lower()). The cleaned words: clean each word with the Tenglish rule of 1.4, re.sub(r\"(.)\\1{2,}\", r\"\\1\", word) (3 or more of the same letter become one), then replace aa with a and dh with d.\nThink of the bag of words table twice, one row per review: with the raw words and with the cleaned words. For each print <name> columns <vocabulary size> boxes <reviews x columns> zero <boxes with a count of 0>, first with the name before, then after. A box is one review and one word; a review fills as many boxes as it has different words, the rest are 0.\nLast, total every cleaned word over all reviews and print top <word> <total> was <the total of that exact spelling before cleaning>, for the biggest total (ties: the alphabetically first word).",
+   "files": {
+    "reviews.csv": "review_id,lang,text,label\n1,en,this phone is not good at all,negative\n2,en,battery is very good,positive\n3,tenglish,phone chala bagundi,positive\n4,tenglish,camera baagundhi,positive\n5,tenglish,display bagundiii,positive\n6,te,ఫోన్ చాలా బాగుంది,positive\n7,te,బ్యాటరీ బాలేదు,negative\n8,en,good not bad,positive\n9,en,bad not good,negative\n10,en,I will never buy this again,negative\n11,tenglish,super undi,positive\n12,en,delivery fast and food good,positive\n13,tenglish,\"worst product, waste\",negative\n14,te,చీర రంగు చాలా బాగుంది,positive\n15,en,screen cracked in one week,negative\n16,tenglish,sound quality baledu,negative\n17,en,very good quality cloth,positive\n18,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n19,tenglish,\"price takkuva, quality bagundi\",positive\n20,en,the mixer stopped working,negative\n21,en,\"wow great service, I waited two hours\",negative\n22,te,కుక్కర్ బాగా పని చేస్తుంది,positive\n23,tenglish,charger pani cheyatledu,negative\n24,en,lovely colour and soft cloth,positive\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "before columns 71 boxes 1704 zero 1612\nafter columns 69 boxes 1656 zero 1564\ntop good 6 was 6",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,this phone is not good at all,negative\n2,en,battery is very good,positive\n3,tenglish,phone chala bagundi,positive\n4,tenglish,camera baagundhi,positive\n5,tenglish,display bagundiii,positive\n6,te,ఫోన్ చాలా బాగుంది,positive\n7,te,బ్యాటరీ బాలేదు,negative\n8,en,good not bad,positive\n9,en,bad not good,negative\n10,en,I will never buy this again,negative\n11,tenglish,super undi,positive\n12,en,delivery fast and food good,positive\n13,tenglish,\"worst product, waste\",negative\n14,te,చీర రంగు చాలా బాగుంది,positive\n15,en,screen cracked in one week,negative\n16,tenglish,sound quality baledu,negative\n17,en,very good quality cloth,positive\n18,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n19,tenglish,\"price takkuva, quality bagundi\",positive\n20,en,the mixer stopped working,negative\n21,en,\"wow great service, I waited two hours\",negative\n22,te,కుక్కర్ బాగా పని చేస్తుంది,positive\n23,tenglish,charger pani cheyatledu,negative\n24,en,lovely colour and soft cloth,positive\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "before columns 49 boxes 882 zero 825\nafter columns 43 boxes 774 zero 717\ntop bagundi 6 was 1",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,tenglish,\"mixer baagundi, sound takkuva\",positive\n2,tenglish,sound quality baledu,negative\n3,tenglish,\"packing bagundhi, delivery late\",positive\n4,en,bad not good,negative\n5,tenglish,battery thondaraga ayipotundi,negative\n6,tenglish,super undi,positive\n7,tenglish,\"taste baaledu, oil ekkuva\",negative\n8,en,the cloth is not soft,negative\n9,tenglish,display bagundiii,positive\n10,tenglish,saree colour chaala baagundhi,positive\n11,te,కుక్కర్ బాగా పని చేస్తుంది,positive\n12,te,బ్యాటరీ బాలేదు,negative\n13,tenglish,phone chala bagundi,positive\n14,en,good not bad,positive\n15,tenglish,\"worst product, waste\",negative\n16,te,రంగు బాలేదు,negative\n17,te,చీర రంగు చాలా బాగుంది,positive\n18,tenglish,camera baagundhi,positive\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "before columns 53 boxes 954 zero 889\nafter columns 49 boxes 882 zero 817\ntop bagundi 4 was 1",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,tenglish,super undi,positive\n2,tenglish,charger pani cheyatledu,negative\n3,tenglish,\"taste baaledu, oil ekkuva\",negative\n4,en,the screen is not bright,negative\n5,te,ఫ్యాన్ బాగా తిరుగుతుంది,positive\n6,tenglish,display bagundiii,positive\n7,en,good phone for the price,positive\n8,tenglish,sound quality baledu,negative\n9,en,screen cracked in one week,negative\n10,te,కుక్కర్ బాగా పని చేస్తుంది,positive\n11,te,రంగు బాలేదు,negative\n12,tenglish,\"mixer baagundi, sound takkuva\",positive\n13,en,battery is very good,positive\n14,en,no bill in the box,negative\n15,tenglish,saree colour chaala baagundhi,positive\n16,tenglish,\"worst product, waste\",negative\n17,tenglish,\"price takkuva, quality bagundi\",positive\n18,tenglish,battery thondaraga ayipotundi,negative\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "before columns 64 boxes 1280 zero 1202\nafter columns 60 boxes 1200 zero 1122\ntop bagundi 5 was 1",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,tenglish,\"worst product, waste\",negative\n2,en,I will never buy this again,negative\n3,tenglish,\"bagundii, value for money\",positive\n4,tenglish,\"packing bagundhi, delivery late\",positive\n5,tenglish,saree colour chaala baagundhi,positive\n6,en,lovely colour and soft cloth,positive\n7,en,delivery fast and food good,positive\n8,en,screen cracked in one week,negative\n9,tenglish,phone chala bagundi,positive\n10,tenglish,charger pani cheyatledu,negative\n11,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n12,en,the battery is not bad,positive\n13,tenglish,\"taste baaledu, oil ekkuva\",negative\n14,en,no bill in the box,negative\n15,tenglish,display bagundiii,positive\n16,tenglish,camera baagundhi,positive\n17,te,ఫోన్ చాలా బాగుంది,positive\n18,en,the cloth is not soft,negative\n19,en,bad not good,negative\n20,te,ఫ్యాన్ బాగా తిరుగుతుంది,positive\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "before columns 47 boxes 752 zero 689\nafter columns 43 boxes 688 zero 625\ntop bagundi 5 was 0",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,tenglish,\"packing bagundhi, delivery late\",positive\n2,tenglish,camera baagundhi,positive\n3,en,no bill in the box,negative\n4,tenglish,\"taste baaledu, oil ekkuva\",negative\n5,te,ఫ్యాన్ బాగా తిరుగుతుంది,positive\n6,en,this phone is not good at all,negative\n7,te,రంగు బాలేదు,negative\n8,en,\"the charger is good, not great\",positive\n9,en,bad not good,negative\n10,tenglish,saree colour chaala baagundhi,positive\n11,tenglish,sound quality baledu,negative\n12,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n13,tenglish,display bagundiii,positive\n14,en,the battery is not bad,positive\n15,tenglish,\"mixer baagundi, sound takkuva\",positive\n16,en,good phone for the price,positive\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "before columns 55 boxes 1100 zero 1017\nafter columns 55 boxes 1100 zero 1017\ntop good 6 was 6",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,not worth the money,negative\n2,tenglish,charger pani cheyatledu,negative\n3,te,ఫోన్ చాలా బాగుంది,positive\n4,en,good phone for the price,positive\n5,en,lovely colour and soft cloth,positive\n6,en,\"the charger is good, not great\",positive\n7,en,very good quality cloth,positive\n8,tenglish,super undi,positive\n9,tenglish,saree colour chaala baagundhi,positive\n10,te,ఫ్యాన్ బాగా తిరుగుతుంది,positive\n11,en,bad not good,negative\n12,en,\"wow great service, I waited two hours\",negative\n13,tenglish,sound quality baledu,negative\n14,en,this phone is not good at all,negative\n15,te,చీర రంగు చాలా బాగుంది,positive\n16,en,battery is very good,positive\n17,en,the battery is not bad,positive\n18,tenglish,\"bagundii, value for money\",positive\n19,tenglish,\"worst product, waste\",negative\n20,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "before columns 71 boxes 1704 zero 1612; after columns 69 boxes 1656 zero 1564: cleaning joins spellings, so fewer columns and fewer zero boxes. top good 6 was 6: good needed no cleaning; the other joined spellings made the table smaller."
+    },
+    {
+     "test": 1,
+     "why": "before columns 49 boxes 882 zero 825; after columns 43 boxes 774 zero 717: cleaning joins spellings, so fewer columns and fewer zero boxes. top bagundi 6 was 1: that column now holds spellings that were apart before cleaning."
+    },
+    {
+     "test": 2,
+     "why": "before columns 53 boxes 954 zero 889; after columns 49 boxes 882 zero 817: cleaning joins spellings, so fewer columns and fewer zero boxes. top bagundi 4 was 1: that column now holds spellings that were apart before cleaning."
+    }
+   ],
+   "hints": {
+    "idea": "Without cleaning, bagundi, baagundhi and bagundiii are three thin columns of the bag of words; after cleaning they are one column with a bigger count, and the table has fewer columns.",
+    "approach": "Keep a list of words per review for both versions. Columns: the size of the set of all words. Boxes: reviews x columns; the filled ones: add len(set(words)) per review; zero = boxes - filled. A Counter of the cleaned words gives the top column.",
+    "outline": "raw = word lists; done = cleaned lists; for each table print columns, boxes and zero boxes; after = Counter(cleaned); before = Counter(raw); top = sorted by (-count, word); print top, total and before[word]."
+   },
+   "tutorial": {
+    "steps": [
+     "Write clean(word): the repeat rule, then aa to a and dh to d.",
+     "Read reviews.csv and make one list of words per review with the course word rule; clean every word for the second table.",
+     "For each table print the columns, the boxes (reviews x columns) and the zero boxes.",
+     "Count the cleaned words over all reviews and take the biggest (ties alphabetical).",
+     "Print it with the count of the same spelling in the raw words."
+    ],
+    "why": "This joins 1.4 and 2.1: the bag of words counts exact strings, so Tenglish spellings split one word into many thin columns. Cleaning first makes fewer, stronger columns (the video of 1.4 turned bagundi, baagundi, bagundhi and bagundiii into bagundi, count 4). Keep the original text too; the rule is only for counting."
+   },
+   "solution": {
+    "python": "import csv\nimport re\nfrom collections import Counter\n\ndef clean(word):\n    word = re.sub(r\"(.)\\1{2,}\", r\"\\1\", word)      # bagundiii gives bagundi\n    return word.replace(\"aa\", \"a\").replace(\"dh\", \"d\")\n\nrows = list(csv.DictReader(open(\"reviews.csv\", encoding=\"utf-8\")))\nraw = [re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", r[\"text\"].lower()) for r in rows]\ndone = [[clean(w) for w in words] for words in raw]\n\nfor name, table in [(\"before\", raw), (\"after\", done)]:\n    columns = len({w for words in table for w in words})\n    non_zero = sum(len(set(words)) for words in table)     # boxes with a count above 0\n    boxes = len(table) * columns\n    print(name, \"columns\", columns, \"boxes\", boxes, \"zero\", boxes - non_zero)\n\nafter = Counter(w for words in done for w in words)\nbefore = Counter(w for words in raw for w in words)\nword, total = sorted(after.items(), key=lambda x: (-x[1], x[0]))[0]\nprint(\"top\", word, total, \"was\", before[word])\n"
+   },
+   "starter": {
+    "python": "import csv\nimport re\nfrom collections import Counter\n\ndef clean(word):\n    # repeats of 3 or more letters become one, then aa gives a and dh gives d\n    return word\n\nrows = list(csv.DictReader(open(\"reviews.csv\", encoding=\"utf-8\")))\nraw = [re.findall(r\"[\\u0C00-\\u0C7F]+|\\w+\", r[\"text\"].lower()) for r in rows]\n# one row of words per review, before and after cleaning; columns, non-zero boxes, then the top column\nprint(\"before columns\", len({w for words in raw for w in words}))\n"
+   },
+   "mistake": {
+    "text": "Counting a word twice in the filled boxes when a review says it twice.",
+    "why": "A box is one review and one word: bagundi bagundi fills one box with the count 2, so a review fills as many boxes as its different words."
+   }
+  }
+ ]
+}

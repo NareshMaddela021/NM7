@@ -1,0 +1,861 @@
+{
+ "lesson": "nl-1-1",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A post office worker does not read the whole letter; he looks for the 6-digit PIN. A regex looks at the shape of text the same way: ten digits in a row, not who sent it."
+  },
+  "example": "In \"Order 45821 delivered on 12-03-2026. Call 9876543210. Paid Rs. 1,250\" the pattern [6-9]\\d{9} finds only the phone number, 9876543210, and re.sub hides it as [PHONE].",
+  "name": "Regular expressions (regex)",
+  "definition": "A short code that describes the shape of text (what kind of letters, how many of them) so Python can find, pull out or replace every piece with that shape.",
+  "usedIn": "Hiding phone numbers in customer messages, checking emails and PIN codes in college forms, and reading order numbers, dates and amounts from shop bills and SMS."
+ },
+ "questions": [
+  {
+   "id": "nl-1-1-q1",
+   "display": "1.1.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "All the numbers in a message",
+   "prompt": "One line of text. Find every run of digits with re.findall(r\"\\d+\", text).\nPrint two lines: how many runs there are, then the runs separated by single spaces (in the order they appear), or none when there is no digit.",
+   "tests": [
+    {
+     "in": "Order 45821 delivered on 12-03-2026. Call 9876543210. Paid Rs. 1,250\n",
+     "out": "7\n45821 12 03 2026 9876543210 1 250"
+    },
+    {
+     "in": "Bus 5 leaves at 9:45 from platform 12\n",
+     "out": "4\n5 9 45 12"
+    },
+    {
+     "in": "naa order inka raledu\n",
+     "out": "0\nnone"
+    },
+    {
+     "in": "Room 204, block B, fee Rs. 15,000 by 20 march\n",
+     "out": "4\n204 15 000 20"
+    },
+    {
+     "in": "Call 040-2345-6789 or 9988776655\n",
+     "out": "4\n040 2345 6789 9988776655"
+    },
+    {
+     "in": "PIN 522002 Guntur, house 7\n",
+     "out": "2\n522002 7"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "\\d+ takes every run of digits and stops at anything else (a dash, a comma, a colon): 7 runs, 45821 12 03 2026 9876543210 1 250."
+    },
+    {
+     "test": 1,
+     "why": "\\d+ takes every run of digits and stops at anything else (a dash, a comma, a colon): 4 runs, 5 9 45 12."
+    },
+    {
+     "test": 2,
+     "why": "There is no digit in the text, so findall gives an empty list: 0, then none."
+    }
+   ],
+   "hints": {
+    "idea": "\\d is one digit and + means one or more, so \\d+ is a whole run of digits.",
+    "approach": "re.findall(pattern, text) returns a list of every piece that fits the shape. len() counts it; \" \".join() prints it.",
+    "outline": "import re; text = input(); nums = re.findall(r\"\\d+\", text); print(len(nums)); print the joined list or none."
+   },
+   "tutorial": {
+    "steps": [
+     "Import re and read the line.",
+     "Call re.findall(r\"\\d+\", text): a list of digit runs as text.",
+     "Print len(nums).",
+     "Print \" \".join(nums), or none for an empty list."
+    ],
+    "why": "This is the video's first example: \\d+ finds the order number, but also cuts the date into 12, 03, 2026 and the amount into 1 and 250. A shape that is too loose catches everything; the next problems make the shape exact. Time O(length of the text)."
+   },
+   "solution": {
+    "python": "import re\n\ntext = input()\nnums = re.findall(r\"\\d+\", text)\nprint(len(nums))\nprint(\" \".join(nums) if nums else \"none\")\n"
+   },
+   "starter": {
+    "python": "import re\n\ntext = input()\n# find every run of digits with re.findall and the pattern \\d+\nnums = []\nprint(len(nums))\nprint(\" \".join(nums) if nums else \"none\")\n"
+   },
+   "mistake": {
+    "text": "Writing \"\\d+\" without the r in front.",
+    "why": "Here it happens to work, but in a normal string Python may read the backslash first (\\b is a backspace). Always use a raw string r\"...\" for a pattern."
+   }
+  },
+  {
+   "id": "nl-1-1-q2",
+   "display": "1.1.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Only the mobile numbers",
+   "prompt": "The first line is n. Then n lines of text.\nAn Indian mobile number is 10 digits and its first digit is 6, 7, 8 or 9: the pattern [6-9]\\d{9}. For each line print the mobile numbers in it, separated by single spaces, or none.",
+   "tests": [
+    {
+     "in": "3\nOrder 45821 delivered on 12-03-2026. Call 9876543210. Paid Rs. 1,250\nmy number is 7093456712\nlandline 040 2345 6789\n",
+     "out": "9876543210\n7093456712\nnone"
+    },
+    {
+     "in": "3\ncall 9988776655 or 8123456789\nold number 5123456789\nno number here\n",
+     "out": "9988776655 8123456789\nnone\nnone"
+    },
+    {
+     "in": "3\norder 45821 is late\nreach me at 6300123456\nSita 9000012345 Anil 7000054321\n",
+     "out": "none\n6300123456\n9000012345 7000054321"
+    },
+    {
+     "in": "2\nhelpline 1800 425 1234\nphone 9440012345 after 6 pm\n",
+     "out": "none\n9440012345"
+    },
+    {
+     "in": "4\n9876543210\namount 2500 paid\ncontact 7799001122 today\nPIN 500032\n",
+     "out": "9876543210\nnone\n7799001122\nnone"
+    },
+    {
+     "in": "4\nRavi 8008123456\nMeena 6281234567\nKiran 4123456789\nAsha no phone\n",
+     "out": "8008123456\n6281234567\nnone\nnone"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Line by line: 9876543210; 7093456712; none. [6-9] checks the first digit and \\d{9} needs exactly nine more, so short numbers and numbers starting with 1 to 5 are skipped."
+    },
+    {
+     "test": 1,
+     "why": "Line by line: 9988776655 8123456789; none; none. [6-9] checks the first digit and \\d{9} needs exactly nine more, so short numbers and numbers starting with 1 to 5 are skipped."
+    },
+    {
+     "test": 2,
+     "why": "Line by line: none; 6300123456; 9000012345 7000054321. [6-9] checks the first digit and \\d{9} needs exactly nine more, so short numbers and numbers starting with 1 to 5 are skipped."
+    }
+   ],
+   "hints": {
+    "idea": "Say the shape exactly: [6-9] is one digit from 6 to 9, \\d{9} is exactly nine digits.",
+    "approach": "re.findall(r\"[6-9]\\d{9}\", line) gives every mobile number of one line.",
+    "outline": "Read n and the lines; for each line: phones = re.findall(...); print the joined list or none."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n, then the n lines.",
+     "For each line run re.findall(r\"[6-9]\\d{9}\", line).",
+     "Print the numbers joined by spaces, or none."
+    ],
+    "why": "This is the video's second example: with the exact shape only 9876543210 is left from the order message. The order number, the date and the amount do not fit. Time O(total length)."
+   },
+   "solution": {
+    "python": "import re\n\nn = int(input())\nlines = [input() for _ in range(n)]\n\nfor line in lines:\n    phones = re.findall(r\"[6-9]\\d{9}\", line)\n    print(\" \".join(phones) if phones else \"none\")\n"
+   },
+   "starter": {
+    "python": "import re\n\nn = int(input())\nlines = [input() for _ in range(n)]\n\nfor line in lines:\n    # an Indian mobile number: the first digit 6 to 9, then nine more digits\n    phones = re.findall(r\"\\d+\", line)\n    print(\" \".join(phones) if phones else \"none\")\n"
+   },
+   "mistake": {
+    "text": "Using \\d{10} for a mobile number.",
+    "why": "That also takes a 10-digit helpline or a number that starts with 1 to 5, which is not a mobile number. Say the first digit with [6-9]."
+   }
+  },
+  {
+   "id": "nl-1-1-q3",
+   "display": "1.1.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "The PIN code of an address",
+   "prompt": "The first line is n. Then n address lines.\nAn Indian PIN code is 6 digits and the first digit is not 0: the pattern [1-9]\\d{5}. For each line print the first PIN code found in it, or no PIN.",
+   "tests": [
+    {
+     "in": "3\nSri Balaji Electricals, Main Road, Guntur 522002\nLake View Hardware, Hyderabad 500032\nKaveri Textiles, near bus stand\n",
+     "out": "522002\n500032\nno PIN"
+    },
+    {
+     "in": "3\nStation Road Mobiles, Vijayawada 520001\nPIN 012345 is not real\nhouse 12-3-45, Hyderabad 500 032\n",
+     "out": "520001\nno PIN\nno PIN"
+    },
+    {
+     "in": "2\nMango Garden Stationery, Tirupati 517501\ncollege hostel, room 204\n",
+     "out": "517501\nno PIN"
+    },
+    {
+     "in": "4\nflat 5, Warangal 506002\nKurnool 518001 AP\nHyderabad 5000\nNellore 524001\n",
+     "out": "506002\n518001\nno PIN\n524001"
+    },
+    {
+     "in": "3\nGuntur 522002 and Tenali 522201\nno address given\nKarimnagar 505001\n",
+     "out": "522002\nno PIN\n505001"
+    },
+    {
+     "in": "3\nblock 7, Vizag 530003\nplot 45821, Kadapa\nOngole 523001\n",
+     "out": "530003\nno PIN\n523001"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Line by line: 522002; 500032; no PIN. [1-9]\\d{5} is 1 digit that is not 0 plus 5 more: 6 digits."
+    },
+    {
+     "test": 1,
+     "why": "Line by line: 520001; no PIN; no PIN. [1-9]\\d{5} is 1 digit that is not 0 plus 5 more: 6 digits."
+    },
+    {
+     "test": 2,
+     "why": "Line by line: 517501; no PIN. [1-9]\\d{5} is 1 digit that is not 0 plus 5 more: 6 digits."
+    }
+   ],
+   "hints": {
+    "idea": "This is the video's check question: 1 digit from 1 to 9, then \\d{5}, five more digits.",
+    "approach": "re.findall gives a list; its first item is pins[0]. An empty list means no PIN.",
+    "outline": "for each line: pins = re.findall(r\"[1-9]\\d{5}\", line); print(pins[0] if pins else \"no PIN\")"
+   },
+   "tutorial": {
+    "steps": [
+     "Read n and the lines.",
+     "Find the PIN codes of a line with re.findall(r\"[1-9]\\d{5}\", line).",
+     "Print the first one, or no PIN when the list is empty."
+    ],
+    "why": "The pattern says the shape, not the meaning: a 5-digit number (45821), a number with a space inside (500 032) or one that starts with 0 does not fit. Time O(total length)."
+   },
+   "solution": {
+    "python": "import re\n\nn = int(input())\nlines = [input() for _ in range(n)]\n\nfor line in lines:\n    pins = re.findall(r\"[1-9]\\d{5}\", line)\n    print(pins[0] if pins else \"no PIN\")\n"
+   },
+   "starter": {
+    "python": "import re\n\nn = int(input())\nlines = [input() for _ in range(n)]\n\nfor line in lines:\n    # a PIN code: 6 digits and the first one is not 0\n    pins = []\n    print(pins[0] if pins else \"no PIN\")\n"
+   },
+   "mistake": {
+    "text": "Writing [1-9]\\d{6}, thinking of six digits after the first.",
+    "why": "{6} would make 7 digits in all. The first digit is already one of the six, so only five more: \\d{5}."
+   }
+  },
+  {
+   "id": "nl-1-1-q4",
+   "display": "1.1.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Dates in a notice",
+   "prompt": "One line of text. A date here is written like 12-03-2026: the pattern \\d{2}-\\d{2}-\\d{4}.\nPrint every date in the text on its own line, in order, and then a last line dates <k> with how many there are.",
+   "tests": [
+    {
+     "in": "Order 45821 delivered on 12-03-2026. Call 9876543210. Paid Rs. 1,250\n",
+     "out": "12-03-2026\ndates 1"
+    },
+    {
+     "in": "Exam on 20-03-2026, results on 15-04-2026, fees by 10-03-2026\n",
+     "out": "20-03-2026\n15-04-2026\n10-03-2026\ndates 3"
+    },
+    {
+     "in": "the bus comes at 9 am\n",
+     "out": "dates 0"
+    },
+    {
+     "in": "Holiday: 15-08-2026 and 2-10-2026\n",
+     "out": "15-08-2026\ndates 1"
+    },
+    {
+     "in": "Fee last date 31-01-2027\n",
+     "out": "31-01-2027\ndates 1"
+    },
+    {
+     "in": "Dates 01-01-2026 to 07-01-2026 and 14-01-2026 to 16-01-2026\n",
+     "out": "01-01-2026\n07-01-2026\n14-01-2026\n16-01-2026\ndates 4"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "\\d{2}-\\d{2}-\\d{4} finds 12-03-2026; then dates 1."
+    },
+    {
+     "test": 1,
+     "why": "\\d{2}-\\d{2}-\\d{4} finds 20-03-2026, 15-04-2026, 10-03-2026; then dates 3."
+    },
+    {
+     "test": 2,
+     "why": "Nothing in the text has the shape 2 digits, dash, 2 digits, dash, 4 digits, so only dates 0 is printed."
+    }
+   ],
+   "hints": {
+    "idea": "A dash outside brackets is just a dash; {2} and {4} say exactly how many digits.",
+    "approach": "re.findall(r\"\\d{2}-\\d{2}-\\d{4}\", text) returns the whole dates, not the pieces.",
+    "outline": "dates = re.findall(...); print each; print(\"dates\", len(dates))."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the line.",
+     "Find the dates with re.findall.",
+     "Print each date, then dates and the count."
+    ],
+    "why": "In the video \\d+ broke 12-03-2026 into three numbers; the exact shape keeps the date whole. A date with one digit for the day (2-10-2026) does not fit this shape: test your pattern on how people really write. Time O(length)."
+   },
+   "solution": {
+    "python": "import re\n\ntext = input()\ndates = re.findall(r\"\\d{2}-\\d{2}-\\d{4}\", text)\nfor d in dates:\n    print(d)\nprint(\"dates\", len(dates))\n"
+   },
+   "starter": {
+    "python": "import re\n\ntext = input()\n# a date: 2 digits, a dash, 2 digits, a dash, 4 digits\ndates = []\nfor d in dates:\n    print(d)\nprint(\"dates\", len(dates))\n"
+   },
+   "mistake": {
+    "text": "Using \\d+-\\d+-\\d+ to be safe.",
+    "why": "That also takes a phone written 040-2345-6789 as a date. Say exactly how many digits each part has."
+   }
+  },
+  {
+   "id": "nl-1-1-q5",
+   "display": "1.1.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Hide the phone numbers",
+   "prompt": "The first line is n. Then n lines of messages.\nBefore the messages are shared, hide every Indian mobile number ([6-9]\\d{9}): print each line with each mobile number replaced by [PHONE] (use re.sub). Last, print hidden <k>: how many numbers were hidden in all.",
+   "tests": [
+    {
+     "in": "3\nOrder 45821 delivered on 12-03-2026. Call 9876543210. Paid Rs. 1,250\nmy number is 7093456712, call after 6\nno phone in this one\n",
+     "out": "Order 45821 delivered on 12-03-2026. Call [PHONE]. Paid Rs. 1,250\nmy number is [PHONE], call after 6\nno phone in this one\nhidden 2"
+    },
+    {
+     "in": "2\nSita 9000012345 Anil 7000054321\nlandline 040 2345 6789\n",
+     "out": "Sita [PHONE] Anil [PHONE]\nlandline 040 2345 6789\nhidden 2"
+    },
+    {
+     "in": "4\ncall 9988776655\ncall 8123456789 or 6300123456\norder 45821\nold number 5123456789\n",
+     "out": "call [PHONE]\ncall [PHONE] or [PHONE]\norder 45821\nold number 5123456789\nhidden 3"
+    },
+    {
+     "in": "1\nrefund kavali, phone 9440012345\n",
+     "out": "refund kavali, phone [PHONE]\nhidden 1"
+    },
+    {
+     "in": "2\nreach me on 7799001122.\nKiran 8008123456 and Meena 6281234567 and Ravi 9876501234\n",
+     "out": "reach me on [PHONE].\nKiran [PHONE] and Meena [PHONE] and Ravi [PHONE]\nhidden 4"
+    },
+    {
+     "in": "3\nthe helpline is 1800 425 1234\nPIN 522002\nphone 9123456780\n",
+     "out": "the helpline is 1800 425 1234\nPIN 522002\nphone [PHONE]\nhidden 1"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "re.sub puts [PHONE] where [6-9]\\d{9} fits and leaves the rest as it was. hidden 2 in all."
+    },
+    {
+     "test": 1,
+     "why": "re.sub puts [PHONE] where [6-9]\\d{9} fits and leaves the rest as it was. hidden 2 in all."
+    },
+    {
+     "test": 2,
+     "why": "re.sub puts [PHONE] where [6-9]\\d{9} fits and leaves the rest as it was. hidden 3 in all."
+    }
+   ],
+   "hints": {
+    "idea": "re.sub(pattern, new, text) finds like findall and puts new text in each place.",
+    "approach": "Count with len(re.findall(...)) before you replace; re.sub returns the new line (the old string does not change).",
+    "outline": "hidden = 0; for each line: hidden += len(findall); print(re.sub(r\"[6-9]\\d{9}\", \"[PHONE]\", line)); print(\"hidden\", hidden)"
+   },
+   "tutorial": {
+    "steps": [
+     "Read n and the lines; start hidden at 0.",
+     "For each line add the number of mobile numbers found.",
+     "Print re.sub(r\"[6-9]\\d{9}\", \"[PHONE]\", line).",
+     "After the loop print hidden and the total."
+    ],
+    "why": "Messages are private. Hiding numbers with one line of regex before sharing data is exactly what the video's re.sub does. Time O(total length)."
+   },
+   "solution": {
+    "python": "import re\n\nn = int(input())\nlines = [input() for _ in range(n)]\n\nhidden = 0\nfor line in lines:\n    hidden += len(re.findall(r\"[6-9]\\d{9}\", line))\n    print(re.sub(r\"[6-9]\\d{9}\", \"[PHONE]\", line))\nprint(\"hidden\", hidden)\n"
+   },
+   "starter": {
+    "python": "import re\n\nn = int(input())\nlines = [input() for _ in range(n)]\n\nhidden = 0\nfor line in lines:\n    # replace every mobile number with [PHONE] using re.sub, and count them\n    print(line)\nprint(\"hidden\", hidden)\n"
+   },
+   "mistake": {
+    "text": "Calling re.sub(...) and then printing the old line.",
+    "why": "Strings never change in place: re.sub gives back a new string. Print that, or store it: line = re.sub(...)."
+   }
+  },
+  {
+   "id": "nl-1-1-q6",
+   "display": "1.1.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Add up the amounts",
+   "prompt": "The first line is n. Then n lines.\nAn amount is Rs, maybe a full stop, maybe a space, then digits and commas: the pattern Rs\\.? ?([\\d,]+). Use re.search; group(1) is the part in the round brackets. For each line print the first amount as a whole number without commas (1,250 gives 1250), or no amount. Last, print total <sum> of the amounts.",
+   "tests": [
+    {
+     "in": "4\nOrder 45821 delivered on 12-03-2026. Call 9876543210. Paid Rs. 1,250\nRs 499 for the cable\ntea Rs.80 only\nno amount here\n",
+     "out": "1250\n499\n80\nno amount\ntotal 1829"
+    },
+    {
+     "in": "3\nPaid Rs. 15,000 hostel fee\nRs 250, thanks\nrefund of Rs. 1,250 is pending\n",
+     "out": "15000\n250\n1250\ntotal 16500"
+    },
+    {
+     "in": "3\nfan Rs. 2,900 and tax\nRs.1,00,000 loan\nfree delivery\n",
+     "out": "2900\n100000\nno amount\ntotal 102900"
+    },
+    {
+     "in": "2\nbill Rs 320\nno money yet\n",
+     "out": "320\nno amount\ntotal 320"
+    },
+    {
+     "in": "4\nRs. 45 chai\nRs. 5 stamp\nRs 1,999 saree\nRs. 12,500 phone\n",
+     "out": "45\n5\n1999\n12500\ntotal 14549"
+    },
+    {
+     "in": "3\npaid 500\namount Rs 3,422 due\nRs.60 bus\n",
+     "out": "no amount\n3422\n60\ntotal 3482"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "group(1) gives only the digits and commas after Rs; without commas they become numbers: 1250, 499, 80, no amount. total 1829."
+    },
+    {
+     "test": 1,
+     "why": "group(1) gives only the digits and commas after Rs; without commas they become numbers: 15000, 250, 1250. total 16500."
+    },
+    {
+     "test": 2,
+     "why": "group(1) gives only the digits and commas after Rs; without commas they become numbers: 2900, 100000, no amount. total 102900."
+    }
+   ],
+   "hints": {
+    "idea": "Round brackets ( ) mark the part you want back: the amount, not the Rs in front of it.",
+    "approach": "m = re.search(...) is None when nothing fits; else m.group(1) is the text in the brackets. .replace(\",\", \"\") then int().",
+    "outline": "total = 0; for each line: m = re.search(...); if m: amount = int(m.group(1).replace(\",\", \"\")); total += amount; print; else print no amount; print total."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n and the lines; total = 0.",
+     "For each line: m = re.search(r\"Rs\\.? ?([\\d,]+)\", line).",
+     "If m: take group(1), remove commas, int(), add to total and print it.",
+     "Else print no amount. After the loop print total."
+    ],
+    "why": "This is the video's amount pattern: \\.? and the space with ? may be there or not, so Rs. 1,250, Rs 250 and Rs.80 all fit. A number without Rs in front (paid 500) is not taken: the shape says Rs first. Time O(total length)."
+   },
+   "solution": {
+    "python": "import re\n\nn = int(input())\nlines = [input() for _ in range(n)]\n\ntotal = 0\nfor line in lines:\n    m = re.search(r\"Rs\\.? ?([\\d,]+)\", line)\n    if m:\n        amount = int(m.group(1).replace(\",\", \"\"))\n        total += amount\n        print(amount)\n    else:\n        print(\"no amount\")\nprint(\"total\", total)\n"
+   },
+   "starter": {
+    "python": "import re\n\nn = int(input())\nlines = [input() for _ in range(n)]\n\ntotal = 0\nfor line in lines:\n    # re.search with the amount pattern; group(1) is the part inside ( )\n    print(\"no amount\")\nprint(\"total\", total)\n"
+   },
+   "mistake": {
+    "text": "int(m.group(1)) straight away.",
+    "why": "The text 1,250 has a comma, so int() raises an error. Remove the commas first: .replace(\",\", \"\")."
+   }
+  },
+  {
+   "id": "nl-1-1-q7",
+   "display": "1.1.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Greedy or lazy",
+   "prompt": "One line of text with one or more parts in double quotes, like He said \"refund\" and then \"cancel\".\nPrint two lines. greedy: <the first result of re.findall(r'\"(.*)\"', text)>. lazy: <the results of re.findall(r'\"(.*?)\"', text) joined by \" | \">.",
+   "tests": [
+    {
+     "in": "He said \"refund\" and then \"cancel\"\n",
+     "out": "greedy: refund\" and then \"cancel\nlazy: refund | cancel"
+    },
+    {
+     "in": "Status: \"out for delivery\"\n",
+     "out": "greedy: out for delivery\nlazy: out for delivery"
+    },
+    {
+     "in": "Reply \"1\" for yes, \"2\" for no, \"3\" to talk to a person\n",
+     "out": "greedy: 1\" for yes, \"2\" for no, \"3\nlazy: 1 | 2 | 3"
+    },
+    {
+     "in": "Tags \"food\" \"cold\" \"late\"\n",
+     "out": "greedy: food\" \"cold\" \"late\nlazy: food | cold | late"
+    },
+    {
+     "in": "Asha wrote \"bus late\" today and Ravi wrote \"exam fee\" yesterday\n",
+     "out": "greedy: bus late\" today and Ravi wrote \"exam fee\nlazy: bus late | exam fee"
+    },
+    {
+     "in": "Words \"chala bagundi\" and \"super\"\n",
+     "out": "greedy: chala bagundi\" and \"super\nlazy: chala bagundi | super"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": ".* runs to the LAST quote, so the greedy piece is everything between the first and the last quote (refund\" and then \"cancel). .*? stops at the next quote: refund | cancel."
+    },
+    {
+     "test": 1,
+     "why": ".* runs to the LAST quote, so the greedy piece is everything between the first and the last quote (out for delivery). .*? stops at the next quote: out for delivery."
+    },
+    {
+     "test": 2,
+     "why": ".* runs to the LAST quote, so the greedy piece is everything between the first and the last quote (1\" for yes, \"2\" for no, \"3). .*? stops at the next quote: 1 | 2 | 3."
+    }
+   ],
+   "hints": {
+    "idea": "Star is greedy: .* grabs as much as it can. A question mark after it, .*?, makes it lazy: as little as it can.",
+    "approach": "Both patterns have one group, so findall returns the text inside the quotes.",
+    "outline": "greedy = re.findall(r'\"(.*)\"', text); lazy = re.findall(r'\"(.*?)\"', text); print both lines."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the line.",
+     "Run the greedy pattern and the lazy pattern with re.findall.",
+     "Print greedy: and the first greedy result.",
+     "Print lazy: and the lazy results joined by \" | \"."
+    ],
+    "why": "The video showed it on \"a1b a2b\": a.*b gave one long piece, a.*?b gave a1b and a2b. With quoted words it is the same: greedy swallows the words between the quotes too. Time O(length)."
+   },
+   "solution": {
+    "python": "import re\n\ntext = input()\ngreedy = re.findall(r'\"(.*)\"', text)\nlazy = re.findall(r'\"(.*?)\"', text)\nprint(\"greedy:\", greedy[0])\nprint(\"lazy:\", \" | \".join(lazy))\n"
+   },
+   "starter": {
+    "python": "import re\n\ntext = input()\n# .* takes as much as it can; .*? takes as little as it can\ngreedy = re.findall(r'\"(.*)\"', text)\nlazy = greedy\nprint(\"greedy:\", greedy[0])\nprint(\"lazy:\", \" | \".join(lazy))\n"
+   },
+   "mistake": {
+    "text": "Using the greedy .* to pull quoted words out of a message.",
+    "why": "With two quoted parts you get one wrong piece from the first quote to the last. Use .*? when there can be more than one."
+   }
+  },
+  {
+   "id": "nl-1-1-q8",
+   "display": "1.1.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Pull the email out of a message",
+   "prompt": "The first line is n. Then n lines.\nFor each line print the first email found by the careful pattern \\w+@\\w+\\.\\w+, or none. Also compare it with the first result of the loose pattern \\S+@\\S+ (or none): last, print different <k>, the number of lines where the two differ.",
+   "tests": [
+    {
+     "in": "3\nWrite to ravi@shop.in.\nmy mail is asha_22@college.in\nno mail\n",
+     "out": "ravi@shop.in\nasha_22@college.in\nnone\ndifferent 1"
+    },
+    {
+     "in": "3\nsneha@mail.in, please reply\nsend to kiran@shop\nmeena@books.in is fine\n",
+     "out": "sneha@mail.in\nnone\nmeena@books.in\ndifferent 2"
+    },
+    {
+     "in": "3\nmail arjun@store.in today.\nanil@shop.in.\npriya@college.in\n",
+     "out": "arjun@store.in\nanil@shop.in\npriya@college.in\ndifferent 1"
+    },
+    {
+     "in": "3\ncontact sita@farm.in!\nbad address @shop.in\nravi@shop.in\n",
+     "out": "sita@farm.in\nnone\nravi@shop.in\ndifferent 1"
+    },
+    {
+     "in": "4\nasha@shop.in\nmeena@mail.in\nkiran@store.in.\nno email here\n",
+     "out": "asha@shop.in\nmeena@mail.in\nkiran@store.in\nnone\ndifferent 1"
+    },
+    {
+     "in": "2\nwrite ravi@ or call\nsneha@college.in.\n",
+     "out": "none\nsneha@college.in\ndifferent 1"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The careful pattern gives ravi@shop.in, asha_22@college.in, none. \\S+@\\S+ would also take a full stop or comma at the end, or a word with no dot after @. different 1: the lines where the two patterns disagree."
+    },
+    {
+     "test": 1,
+     "why": "The careful pattern gives sneha@mail.in, none, meena@books.in. \\S+@\\S+ would also take a full stop or comma at the end, or a word with no dot after @. different 2: the lines where the two patterns disagree."
+    },
+    {
+     "test": 2,
+     "why": "The careful pattern gives arjun@store.in, anil@shop.in, priya@college.in. \\S+@\\S+ would also take a full stop or comma at the end, or a word with no dot after @. different 1: the lines where the two patterns disagree."
+    }
+   ],
+   "hints": {
+    "idea": "\\S is anything that is not a space, so \\S+ also takes the full stop after the email. \\w is only letters, digits and _.",
+    "approach": "Run both patterns on each line, take the first result or \"none\", print the careful one, and count when they differ.",
+    "outline": "for each line: good = findall(careful); loose = findall(loose); g, l = first or none; print(g); if g != l: k += 1; print different k."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n and the lines; k = 0.",
+     "Find the careful and the loose matches of the line.",
+     "Take the first of each, or none.",
+     "Print the careful one; add 1 to k when they differ.",
+     "Print different and k."
+    ],
+    "why": "This is the video's common mistake: tested on one example, \\S+@\\S+ looked fine, then it took ravi@shop.in. with the full stop. Trying both patterns on many real lines shows the difference at once. Time O(total length)."
+   },
+   "solution": {
+    "python": "import re\n\nn = int(input())\nlines = [input() for _ in range(n)]\n\nfixed = 0\nfor line in lines:\n    good = re.findall(r\"\\w+@\\w+\\.\\w+\", line)\n    loose = re.findall(r\"\\S+@\\S+\", line)\n    g = good[0] if good else \"none\"\n    l = loose[0] if loose else \"none\"\n    print(g)\n    if g != l:\n        fixed += 1\nprint(\"different\", fixed)\n"
+   },
+   "starter": {
+    "python": "import re\n\nn = int(input())\nlines = [input() for _ in range(n)]\n\nfixed = 0\nfor line in lines:\n    loose = re.findall(r\"\\S+@\\S+\", line)\n    print(loose[0] if loose else \"none\")\nprint(\"different\", fixed)\n"
+   },
+   "mistake": {
+    "text": "Checking a pattern on one clean example and trusting it.",
+    "why": "Real lines end with full stops, commas and missing parts. Always try a pattern on about ten different examples."
+   }
+  },
+  {
+   "id": "nl-1-1-q9",
+   "display": "1.1.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Hide private details before sharing",
+   "prompt": "messages.csv has the columns msg_id and text (customer messages). There is no input.\nFor every row, in file order, hide the private details in this order: emails (\\w+@\\w+\\.\\w+) become [EMAIL], then mobile numbers ([6-9]\\d{9}) become [PHONE], then PIN codes ([1-9]\\d{5}) become [PIN]. Print <msg_id> <the hidden text>. Last, print emails <a> phones <b> pins <c>: how many of each were hidden in all.\nThe order matters: if PIN codes went first, [1-9]\\d{5} would eat the first 6 digits of a phone number.",
+   "files": {
+    "messages.csv": "msg_id,text\n1,\"order inka raledu, call 9876543210\"\n2,mail me at ravi@shop.in or 9988776655\n3,deliver to Guntur 522002\n4,refund kavali\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "1 order inka raledu, call [PHONE]\n2 mail me at [EMAIL] or [PHONE]\n3 deliver to Guntur [PIN]\n4 refund kavali\nemails 1 phones 2 pins 1",
+     "files": {
+      "messages.csv": "msg_id,text\n1,\"order inka raledu, call 9876543210\"\n2,mail me at ravi@shop.in or 9988776655\n3,deliver to Guntur 522002\n4,refund kavali\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 Sita here, [PHONE], Hyderabad [PIN]\n2 no details\n3 write to [EMAIL].\nemails 1 phones 1 pins 1",
+     "files": {
+      "messages.csv": "msg_id,text\n1,\"Sita here, 7093456712, Hyderabad 500032\"\n2,no details\n3,write to asha@mail.in.\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 PIN [PIN], phone [PHONE]\n2 [EMAIL] [PHONE] Vijayawada [PIN]\n3 order 45821 late\n4 call [PHONE] please\n5 fine\nemails 1 phones 3 pins 2",
+     "files": {
+      "messages.csv": "msg_id,text\n1,\"PIN 520001, phone 6300123456\"\n2,kiran@store.in 8008123456 Vijayawada 520002\n3,order 45821 late\n4,call 9123456780 please\n5,fine\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 Nellore [PIN]\n2 Tirupati [PIN], mail [EMAIL]\nemails 1 phones 0 pins 2",
+     "files": {
+      "messages.csv": "msg_id,text\n1,Nellore 524001\n2,\"Tirupati 517501, mail meena@college.in\"\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 phone [PHONE]\n2 phone [PHONE] again\n3 [EMAIL]\n4 Kurnool [PIN]\n5 house 12-3-45\nemails 1 phones 2 pins 1",
+     "files": {
+      "messages.csv": "msg_id,text\n1,phone 9440012345\n2,phone 9440012345 again\n3,sneha@shop.in\n4,Kurnool 518001\n5,house 12-3-45\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 [EMAIL]\n2 old landline 040 2345 6789\n3 Warangal [PIN] and [PHONE]\nemails 1 phones 1 pins 1",
+     "files": {
+      "messages.csv": "msg_id,text\n1,anil@farm.in\n2,old landline 040 2345 6789\n3,Warangal 506002 and 9000012345\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each row with emails, then phones, then PINs hidden, in that order. emails 1 phones 2 pins 1."
+    },
+    {
+     "test": 1,
+     "why": "Each row with emails, then phones, then PINs hidden, in that order. emails 1 phones 1 pins 1."
+    },
+    {
+     "test": 2,
+     "why": "Each row with emails, then phones, then PINs hidden, in that order. emails 1 phones 3 pins 2."
+    }
+   ],
+   "hints": {
+    "idea": "Three re.sub calls, one after another, each on the text the last one returned.",
+    "approach": "Read with csv.DictReader (a text with a comma is quoted in the file, the csv module handles it). Count each kind with len(re.findall(...)) just before you replace it.",
+    "outline": "for row: t = row[\"text\"]; for each pattern in order: count += len(findall(p, t)); t = re.sub(p, label, t); print(row[\"msg_id\"], t); print the three counts."
+   },
+   "tutorial": {
+    "steps": [
+     "Open messages.csv with csv.DictReader; set three counters to 0.",
+     "For each row take t = row[\"text\"].",
+     "Emails: count, then t = re.sub(email pattern, \"[EMAIL]\", t).",
+     "Phones, then PINs, the same way, on the new t.",
+     "Print the id and t; after the loop print the three counts."
+    ],
+    "why": "Before messages go to a trainer, a vendor or a class, names and numbers come out (the responsibility of 0.2). Order matters because patterns overlap: a phone number contains six digits in a row. Time O(total length)."
+   },
+   "solution": {
+    "python": "import csv\nimport re\n\nemails = phones = pins = 0\nfor row in csv.DictReader(open(\"messages.csv\", encoding=\"utf-8\")):\n    t = row[\"text\"]\n    emails += len(re.findall(r\"\\w+@\\w+\\.\\w+\", t))\n    t = re.sub(r\"\\w+@\\w+\\.\\w+\", \"[EMAIL]\", t)\n    phones += len(re.findall(r\"[6-9]\\d{9}\", t))\n    t = re.sub(r\"[6-9]\\d{9}\", \"[PHONE]\", t)\n    pins += len(re.findall(r\"[1-9]\\d{5}\", t))\n    t = re.sub(r\"[1-9]\\d{5}\", \"[PIN]\", t)\n    print(row[\"msg_id\"], t)\nprint(\"emails\", emails, \"phones\", phones, \"pins\", pins)\n"
+   },
+   "starter": {
+    "python": "import csv\nimport re\n\nemails = phones = pins = 0\nfor row in csv.DictReader(open(\"messages.csv\", encoding=\"utf-8\")):\n    t = row[\"text\"]\n    # hide emails, then mobile numbers, then PIN codes (count each)\n    print(row[\"msg_id\"], t)\nprint(\"emails\", emails, \"phones\", phones, \"pins\", pins)\n"
+   },
+   "mistake": {
+    "text": "Hiding PIN codes first.",
+    "why": "9876543210 then becomes [PIN]3210: the PIN pattern fits its first six digits. Hide the longer shape (the phone) first."
+   }
+  },
+  {
+   "id": "nl-1-1-q10",
+   "display": "1.1.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Test a pattern on examples",
+   "prompt": "The first line is a regex pattern. The second line is n. Then n example lines, each text | wanted: the text, then \" | \", then what the pattern should find (the matches joined by single spaces, or none).\nRun re.findall(pattern, text) on each example and join what it finds with spaces (none for nothing). For every example where that is not the wanted answer, print wrong <i>: got <what it found> (examples are numbered from 1). Last, print right <k> of <n>.",
+   "tests": [
+    {
+     "in": "\\S+@\\S+\n4\nWrite to ravi@shop.in. | ravi@shop.in\nmail asha@mail.in | asha@mail.in\nkiran@store.in, thanks | kiran@store.in\nno email | none\n",
+     "out": "wrong 1: got ravi@shop.in.\nwrong 3: got kiran@store.in,\nright 2 of 4"
+    },
+    {
+     "in": "[6-9]\\d{9}\n4\ncall 9876543210 | 9876543210\nhelpline 1800425123 | none\nSita 7093456712 Anil 8008123456 | 7093456712 8008123456\nold 5123456789 | none\n",
+     "out": "right 4 of 4"
+    },
+    {
+     "in": "\\d{2}-\\d{2}-\\d{4}\n5\non 12-03-2026 | 12-03-2026\non 2-10-2026 | 2-10-2026\ncall 040-2345-6789 | none\nfrom 01-01-2026 to 07-01-2026 | 01-01-2026 07-01-2026\ntoday | none\n",
+     "out": "wrong 2: got none\nright 4 of 5"
+    },
+    {
+     "in": "[1-9]\\d{5}\n3\nGuntur 522002 | 522002\nHyderabad 500 032 | 500032\ncall 9876543210 | none\n",
+     "out": "wrong 2: got none\nwrong 3: got 987654\nright 1 of 3"
+    },
+    {
+     "in": "\\w+@\\w+\\.\\w+\n6\nWrite to ravi@shop.in. | ravi@shop.in\nsneha.k@mail.in | sneha.k@mail.in\nsend to kiran@shop | none\nmeena@books.in | meena@books.in\nx | none\nasha@mail.in, anil@farm.in | asha@mail.in anil@farm.in\n",
+     "out": "wrong 2: got k@mail.in\nright 5 of 6"
+    },
+    {
+     "in": "Rs\\.? ?[\\d,]+\n4\nPaid Rs. 1,250 | Rs. 1,250\nRs 250, thanks | Rs 250\nRs.80 tea | Rs.80\npaid 500 | none\n",
+     "out": "wrong 2: got Rs 250,\nright 3 of 4"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The pattern \\S+@\\S+ on each example: wrong 1: got ravi@shop.in.; wrong 3: got kiran@store.in,. right 2 of 4."
+    },
+    {
+     "test": 1,
+     "why": "The pattern [6-9]\\d{9} on each example: every one is right. right 4 of 4."
+    },
+    {
+     "test": 2,
+     "why": "The pattern \\d{2}-\\d{2}-\\d{4} on each example: wrong 2: got none. right 4 of 5."
+    }
+   ],
+   "hints": {
+    "idea": "A pattern is only as good as the examples it was tried on: make a small test table and let the computer check it.",
+    "approach": "input() gives the pattern exactly as typed, backslashes included. Split each example at the last \" | \" with rsplit(\" | \", 1).",
+    "outline": "pattern = input(); n = int(input()); for i in 1..n: text, want = input().rsplit(\" | \", 1); got = joined findall or none; print wrong lines; count right; print right k of n."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the pattern and n.",
+     "For each example split it into text and wanted.",
+     "got = \" \".join(re.findall(pattern, text)), or none.",
+     "If got is not wanted print wrong i: got ...; else count it.",
+     "Print right k of n."
+    ],
+    "why": "The video's rule: try every pattern on about ten different examples before you trust it. The table shows at once where the shape is too loose (a full stop at the end) or too tight (500 032 with a space, a dotted name). Time O(total length)."
+   },
+   "solution": {
+    "python": "import re\n\npattern = input()\nn = int(input())\nright = 0\nfor i in range(1, n + 1):\n    text, want = input().rsplit(\" | \", 1)\n    found = re.findall(pattern, text)\n    got = \" \".join(found) if found else \"none\"\n    if got == want:\n        right += 1\n    else:\n        print(f\"wrong {i}: got {got}\")\nprint(f\"right {right} of {n}\")\n"
+   },
+   "starter": {
+    "python": "import re\n\npattern = input()\nn = int(input())\nright = 0\nfor i in range(1, n + 1):\n    text, want = input().rsplit(\" | \", 1)\n    # run the pattern on text, join what it finds (or none) and compare with want\nprint(f\"right {right} of {n}\")\n"
+   },
+   "mistake": {
+    "text": "Writing the wanted answer from what the pattern gave.",
+    "why": "Then every test passes and proves nothing. Write what a person would want first, then run the pattern."
+   }
+  },
+  {
+   "id": "nl-1-1-q11",
+   "display": "Assignment 1.1",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Read the order updates",
+   "prompt": "messages.csv has the columns msg_id and text (order updates and complaints). There is no input.\nFor every row, in file order, read four details with re.search:\n- order: the digits after \"Order \" (pattern Order (\\d+), group(1)), or -\n- date: the first \\d{2}-\\d{2}-\\d{4}, or -\n- amount: the first Rs\\.? ?([\\d,]+), group(1) as a whole number without commas, or -\n- phone: yes if a mobile number [6-9]\\d{9} is in the text, else no\nPrint <msg_id> order <order> date <date> amount <amount> phone <yes or no>. Last, print paid <total of the amounts> in <k> messages, where k counts the messages that had an amount.",
+   "files": {
+    "messages.csv": "msg_id,text\n1,\"Order 45821 delivered on 12-03-2026. Call 9876543210. Paid Rs. 1,250\"\n2,Order 50317 shipped on 14-03-2026\n3,\"naa order inka raledu, call 7093456712\"\n4,Order 61820 paid Rs 499 on 02-04-2026\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "1 order 45821 date 12-03-2026 amount 1250 phone yes\n2 order 50317 date 14-03-2026 amount - phone no\n3 order - date - amount - phone yes\n4 order 61820 date 02-04-2026 amount 499 phone no\npaid 1749 in 2 messages",
+     "files": {
+      "messages.csv": "msg_id,text\n1,\"Order 45821 delivered on 12-03-2026. Call 9876543210. Paid Rs. 1,250\"\n2,Order 50317 shipped on 14-03-2026\n3,\"naa order inka raledu, call 7093456712\"\n4,Order 61820 paid Rs 499 on 02-04-2026\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 order 11111 date 01-02-2026 amount 2900 phone no\n2 order - date - amount - phone no\n3 order 22222 date - amount - phone yes\n4 order - date - amount 80 phone no\n5 order 33333 date 05-05-2026 amount 15000 phone yes\npaid 17980 in 3 messages",
+     "files": {
+      "messages.csv": "msg_id,text\n1,\"Order 11111 delivered on 01-02-2026. Paid Rs.2,900\"\n2,refund kavali\n3,Order 22222 cancelled. Call 8008123456\n4,Paid Rs. 80 for tea\n5,\"Order 33333 on 05-05-2026 Rs 15,000 call 6300123456\"\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 order 40001 date 10-01-2026 amount 1999 phone no\n2 order 40002 date 11-01-2026 amount 2499 phone no\npaid 4498 in 2 messages",
+     "files": {
+      "messages.csv": "msg_id,text\n1,\"Order 40001 delivered on 10-01-2026. Paid Rs. 1,999\"\n2,\"Order 40002 delivered on 11-01-2026. Paid Rs. 2,499\"\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 order - date - amount - phone no\n2 order - date - amount - phone yes\n3 order 7 date 31-12-2026 amount 20 phone no\npaid 20 in 1 messages",
+     "files": {
+      "messages.csv": "msg_id,text\n1,hi\n2,call 9988776655 or 9123456780\n3,Order 7 on 31-12-2026 Rs 20\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 order 55501 date - amount - phone no\n2 order 55502 date 03-03-2026 amount - phone no\n3 order 55503 date 04-03-2026 amount 3422 phone yes\n4 order - date - amount - phone no\n5 order - date - amount 100000 phone yes\n6 order 55504 date - amount - phone no\npaid 103422 in 2 messages",
+     "files": {
+      "messages.csv": "msg_id,text\n1,Order 55501 packed\n2,Order 55502 packed on 03-03-2026\n3,\"Order 55503 paid Rs. 3,422 on 04-03-2026. Call 9440012345\"\n4,no order yet\n5,\"Rs 1,00,000 loan? call 7000054321\"\n6,Order 55504\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 order 81234 date - amount 560 phone yes\n2 order 81235 date 20-06-2026 amount - phone no\npaid 560 in 1 messages",
+     "files": {
+      "messages.csv": "msg_id,text\n1,Order 81234 delivered. Paid Rs. 560. Call 9876501234\n2,Order 81235 delivered on 20-06-2026\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Four patterns per message: Order (\\d+) with group(1), the date shape, the amount with its commas removed, and [6-9]\\d{9} for yes or no. paid 1749 in 2 messages."
+    },
+    {
+     "test": 1,
+     "why": "Four patterns per message: Order (\\d+) with group(1), the date shape, the amount with its commas removed, and [6-9]\\d{9} for yes or no. paid 17980 in 3 messages."
+    },
+    {
+     "test": 2,
+     "why": "Four patterns per message: Order (\\d+) with group(1), the date shape, the amount with its commas removed, and [6-9]\\d{9} for yes or no. paid 4498 in 2 messages."
+    }
+   ],
+   "hints": {
+    "idea": "One pattern per detail, each with re.search: a missing detail is None, and you print - for it (never 0).",
+    "approach": "m = re.search(...); value = m.group(1) if m else \"-\". m.group() with no number is the whole match (the date). Only amounts that were found are added up.",
+    "outline": "paid = k = 0; for row: order, date, amount (int, add to paid, k += 1), phone yes or no; print the line; print paid ... in k messages."
+   },
+   "tutorial": {
+    "steps": [
+     "Open messages.csv with csv.DictReader; paid = k = 0.",
+     "Order: re.search(r\"Order (\\d+)\", t), group(1) or -.",
+     "Date: the date pattern, group() or -.",
+     "Amount: the Rs pattern, group(1) without commas as int, or -; add found amounts to paid and count them.",
+     "Phone: yes or no with the mobile pattern; print the line, then the paid line."
+    ],
+    "why": "This is the video's order message read field by field, the way a support desk turns thousands of messages into a table. Missing details stay \"-\" so a person can see what is missing; writing 0 would look like a real amount. Time O(total length)."
+   },
+   "solution": {
+    "python": "import csv\nimport re\n\npaid = k = 0\nfor row in csv.DictReader(open(\"messages.csv\", encoding=\"utf-8\")):\n    t = row[\"text\"]\n    m = re.search(r\"Order (\\d+)\", t)\n    order = m.group(1) if m else \"-\"\n    m = re.search(r\"\\d{2}-\\d{2}-\\d{4}\", t)\n    date = m.group() if m else \"-\"\n    m = re.search(r\"Rs\\.? ?([\\d,]+)\", t)\n    amount = \"-\"\n    if m:\n        amount = int(m.group(1).replace(\",\", \"\"))\n        paid += amount\n        k += 1\n    phone = \"yes\" if re.search(r\"[6-9]\\d{9}\", t) else \"no\"\n    print(row[\"msg_id\"], \"order\", order, \"date\", date, \"amount\", amount, \"phone\", phone)\nprint(\"paid\", paid, \"in\", k, \"messages\")\n"
+   },
+   "starter": {
+    "python": "import csv\nimport re\n\npaid = k = 0\nfor row in csv.DictReader(open(\"messages.csv\", encoding=\"utf-8\")):\n    t = row[\"text\"]\n    # order number, date, amount and phone, each with its own pattern (\"-\" when missing)\n    order = date = amount = \"-\"\n    phone = \"no\"\n    print(row[\"msg_id\"], \"order\", order, \"date\", date, \"amount\", amount, \"phone\", phone)\nprint(\"paid\", paid, \"in\", k, \"messages\")\n"
+   },
+   "mistake": {
+    "text": "Printing 0 when there is no amount.",
+    "why": "Then \"no amount\" and \"paid 0\" look the same and the total looks checked. Keep a missing value visibly missing (-) and count only what was found."
+   }
+  }
+ ]
+}

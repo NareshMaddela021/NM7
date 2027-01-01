@@ -1,0 +1,101 @@
+{
+ "lesson": "nl-2-4",
+ "cheatSheet": {
+  "keyPoints": [
+   "Jaccard: size of the intersection of two word sets / size of their union.",
+   "Edit distance: a table, row 0 is 0, 1, 2, ...; each box is the smallest of above + 1, left + 1, up-left + (0 or 1).",
+   "difflib.get_close_matches(word, words, n=1) gives the closest spelling, or [] below the cutoff 0.6.",
+   "Cosine: a @ b / (np.linalg.norm(a) * np.linalg.norm(b)); TF-IDF rows already have length 1, so X @ q.T is the cosine.",
+   "Close scores do not mean the same meaning: one not can flip it."
+  ],
+  "syntax": [
+   {
+    "code": "tags_a = {\"python\", \"sql\", \"excel\"}\ntags_b = {\"python\", \"excel\", \"power bi\"}\nprint(round(len(tags_a & tags_b) / len(tags_a | tags_b), 2))\n",
+    "note": "Jaccard on two short lists: 2 shared of 4 different, 0.5."
+   },
+   {
+    "code": "import difflib\n\nprint(difflib.get_close_matches(\"hostal\", [\"hostel\", \"hotel\", \"canteen\"], n=2))\n",
+    "note": "Up to n close spellings, best first."
+   },
+   {
+    "code": "import numpy as np\n\nu, v = np.array([1, 0, 2]), np.array([2, 0, 4])\nprint(u @ v / (np.linalg.norm(u) * np.linalg.norm(v)))\n",
+    "note": "Cosine of two count rows with numpy: v is u twice over, so the cosine is 1 (printed as 1.0 or 0.9999...)."
+   },
+   {
+    "code": "from sklearn.feature_extraction.text import TfidfVectorizer\n\nX = TfidfVectorizer().fit_transform([\"bus late today\", \"bus on time\", \"exam today\"])\nprint((X @ X.T).toarray().round(2))\n",
+    "note": "Every pair of texts at once: TF-IDF rows have length 1, so X @ X.T is the table of cosines (1 on the diagonal)."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Treating a high similarity as the same meaning (phone is good and phone is not good score 0.75).",
+    "fix": "Read the pairs, look for not, never and no, and let a person decide before merging or replying."
+   },
+   {
+    "mistake": "Comparing a long text and a short one by the plain dot product of counts.",
+    "fix": "Divide by both sizes (cosine) so repeated words in a long text do not win."
+   },
+   {
+    "mistake": "Accepting the closest word for every typo, even when it is far away.",
+    "fix": "Set a limit (a distance of 1 or 2, or the difflib cutoff) and keep the word when nothing is close."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "What is the Jaccard similarity of {phone, good} and {phone, bad}?",
+   "options": [
+    "0.50",
+    "0.67",
+    "0.33",
+    "1.00"
+   ],
+   "answer": 2,
+   "explain": "One word is in both (phone) and three words are in either (phone, good, bad): 1 / 3 = 0.33."
+  },
+  {
+   "q": "What is the edit distance from kitten to sitting?",
+   "options": [
+    "3",
+    "1",
+    "2",
+    "7"
+   ],
+   "answer": 0,
+   "explain": "Change k to s, change e to i, insert g at the end: 3 one-letter changes."
+  },
+  {
+   "q": "The count rows [2, 1, 0] and [4, 2, 0] have cosine 1.00. Why?",
+   "options": [
+    "They have the same length",
+    "Cosine only counts shared columns",
+    "The second text is twice as long, which cosine always rewards",
+    "The words are in the same proportion; cosine divides by the sizes, so the length does not matter"
+   ],
+   "answer": 3,
+   "explain": "[4, 2, 0] is [2, 1, 0] doubled: the same mix of words. Cosine divides by both sizes, so a long text and a short one with the same mix score 1."
+  },
+  {
+   "q": "You want to suggest refund when a customer types refnd. Which measure fits best?",
+   "options": [
+    "Cosine with TF-IDF",
+    "Edit distance (or difflib)",
+    "Jaccard of word sets",
+    "Counting the words"
+   ],
+   "answer": 1,
+   "explain": "Spelling is about letters: refnd is 1 insert away from refund. Word-level measures see refnd and refund as two unrelated words."
+  },
+  {
+   "q": "phone is good and phone is not good have Jaccard 0.75. What should you conclude?",
+   "options": [
+    "They mean the same thing",
+    "They share most words, but the meaning may be opposite: check before acting",
+    "Jaccard is broken",
+    "Use a higher threshold and they become the same"
+   ],
+   "answer": 1,
+   "explain": "Similarity counts shared words, not meaning. One not flips it, so a person checks pairs like these before merging or replying."
+  }
+ ]
+}
