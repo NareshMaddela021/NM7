@@ -73,8 +73,8 @@ function Tests({ label, list, onChange }) {
       <legend className="small"><strong>{label}</strong> ({list.length})</legend>
       {list.map((t, i) => (
         <div key={i} className="row g8" style={{ flexWrap: 'wrap', alignItems: 'flex-start' }}>
-          <label className="xs stack g4" style={{ flex: '1 1 200px' }}>Input<textarea className="input" rows={3} value={t.stdin} onChange={(e) => put(i, 'stdin', e.target.value)} style={{ fontFamily: 'var(--mono, monospace)' }} /></label>
-          <label className="xs stack g4" style={{ flex: '1 1 200px' }}>Expected output<textarea className="input" rows={3} value={t.expected} onChange={(e) => put(i, 'expected', e.target.value)} style={{ fontFamily: 'var(--mono, monospace)' }} /></label>
+          <label className="xs stack g4" style={{ flex: '1 1 200px' }}>Input<textarea className="input" rows={3} value={t.stdin} onChange={(e) => put(i, 'stdin', e.target.value)} style={{ fontFamily: 'var(--mono, "Noto Sans Telugu", monospace)' }} /></label>
+          <label className="xs stack g4" style={{ flex: '1 1 200px' }}>Expected output<textarea className="input" rows={3} value={t.expected} onChange={(e) => put(i, 'expected', e.target.value)} style={{ fontFamily: 'var(--mono, "Noto Sans Telugu", monospace)' }} /></label>
           <button type="button" className="btn btn-ghost btn-sm" onClick={() => onChange(list.filter((_, j) => j !== i))} aria-label={`Remove ${label} ${i + 1}`}>Remove</button>
         </div>
       ))}
@@ -108,7 +108,7 @@ export function ProblemForm({ start, onSave, onCancel, busy }) {
         <legend className="small"><strong>Reference solutions</strong> (Python needed; every one must pass every test)</legend>
         {Object.keys(LANG_LABEL).map((k) => (
           <label key={k} className="xs stack g4">{LANG_LABEL[k]}
-            <textarea className="input" rows={5} value={p.reference[k] || ''} onChange={(e) => setP({ ...p, reference: { ...p.reference, [k]: e.target.value } })} style={{ fontFamily: 'var(--mono, monospace)' }} />
+            <textarea className="input" rows={5} value={p.reference[k] || ''} onChange={(e) => setP({ ...p, reference: { ...p.reference, [k]: e.target.value } })} style={{ fontFamily: 'var(--mono, "Noto Sans Telugu", monospace)' }} />
           </label>
         ))}
       </fieldset>

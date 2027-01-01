@@ -154,6 +154,8 @@ describe('E16: the MCQ reveals answers only after a pass or 3 attempts', () => {
     expect(SERVER_KEYED_EXTRAS.test('/x/src/content/courses/ml/extras/ml-3-3.json')).toBe(true);
     // and the Deep learning course's
     expect(SERVER_KEYED_EXTRAS.test('/x/src/content/courses/dl/extras/dl-13-2.json')).toBe(true);
+    // and the NLP course's
+    expect(SERVER_KEYED_EXTRAS.test('/x/src/content/courses/nl/extras/nl-2-2.json')).toBe(true);
     const check = JSON.parse(withoutQuizKey(readFileSync(join(dir, '../../../dsacourse/start/dsa-start-check.json'), 'utf8')));
     expect(JSON.stringify(check.quiz)).not.toMatch(/"(answer|explain)"/);
     expect(check.pass).toBe(7);

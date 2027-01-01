@@ -85,6 +85,8 @@ START: dict[str, tuple[str, ...]] = {
     "ml": ("ml-start-what", "ml-start-learns", "ml-start-india", "ml-start-tools"),
     # the Deep learning course's 0.1 to 0.4
     "dl": ("dl-start-what", "dl-start-vsml", "dl-start-india", "dl-start-tools"),
+    # the NLP course's 0.1 to 0.3
+    "nl": ("nl-start-what", "nl-start-india", "nl-start-tools"),
 }
 
 

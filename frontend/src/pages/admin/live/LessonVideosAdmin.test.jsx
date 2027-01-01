@@ -28,10 +28,11 @@ vi.mock('../../../services/http', async (real) => {
   };
 });
 
-const { LiveLessonVideos, fileProblem, sizeText, lessonNumber, rowNumbers, planBulk, runQueue, filesFromDrop, dsaRows, pyRows, jsRows, peRows, geRows, agRows, pmRows, daRows, stRows, mlRows, dlRows, pbRows, excelRows, aptitudeRows, START_ROW } = await import('./LessonVideosAdmin');
+const { LiveLessonVideos, fileProblem, sizeText, lessonNumber, rowNumbers, planBulk, runQueue, filesFromDrop, dsaRows, pyRows, jsRows, peRows, geRows, agRows, pmRows, daRows, stRows, mlRows, dlRows, nlRows, pbRows, excelRows, aptitudeRows, START_ROW } = await import('./LessonVideosAdmin');
 const APT_VIDEOS = (await import('../../../content/aptitudecourse/videos.txt?raw')).default.split('\n').filter(Boolean);
 const ML_VIDEOS = (await import('../../../content/mlcourse/videos.txt?raw')).default.split('\n').filter(Boolean);
 const DL_VIDEOS = (await import('../../../content/dlcourse/videos.txt?raw')).default.split('\n').filter(Boolean);
+const NL_VIDEOS = (await import('../../../content/nlcourse/videos.txt?raw')).default.split('\n').filter(Boolean);
 const { LiveLessons } = await import('./LessonsAdmin');
 const { courseById } = await import('../../../lib/lessons');
 
@@ -398,6 +399,27 @@ describe('Upload many', () => {
     expect(p.uploads.map((u) => u.lesson.id)).toEqual(rows.map((r) => r.id));
     expect(p.uploads.find((u) => u.file.name === '13.2 Self-attention step by step.mp4').lesson.id).toBe('dl-13-2');
     expect(p.uploads.find((u) => u.file.name === '7.1 Optimisers - SGD, momentum, Adam.mp4').lesson.id).toBe('dl-7-1');
+  });
+
+  it('NLP: 30 video slots, Start here 0.1 to 0.3, then Chapters 1 to 9; every slot is "<number> <title>" of its video file, the syllabus titles', () => {
+    const rows = nlRows();
+    expect(rows).toHaveLength(30);
+    const m = rowNumbers(rows);
+    expect(m.size).toBe(30);
+    expect(m.get('0.1').id).toBe('nl-start-what');
+    expect(m.get('0.3').id).toBe('nl-start-tools');
+    expect(m.get('2.2').id).toBe('nl-2-2');
+    expect(m.get('9.4').id).toBe('nl-9-4');
+    // the syllabus titles, as the video files are named
+    expect(`${m.get('0.3').title}|${m.get('1.1').title}|${m.get('2.2').title}|${m.get('9.2').title}`).toBe('Your tools|Finding patterns with regular expressions|TF-IDF|Project - resume and job matcher');
+    // the video files are named "<number> <title>.mp4": every slot's number and title is exactly one file's name
+    expect([...m.entries()].map(([n, r]) => `${n} ${r.title}`)).toEqual(NL_VIDEOS);
+    const files = NL_VIDEOS.map((n, k) => fakeFile('video/mp4', (50 + k) * MB, `${n}.mp4`));
+    const p = planBulk(files, rows, {});
+    expect(p.uploads).toHaveLength(30);
+    expect(p.uploads.map((u) => u.lesson.id)).toEqual(rows.map((r) => r.id));
+    expect(p.uploads.find((u) => u.file.name === '2.2 TF-IDF.mp4').lesson.id).toBe('nl-2-2');
+    expect(p.uploads.find((u) => u.file.name === '9.1 Project - complaint sorter.mp4').lesson.id).toBe('nl-9-1');
   });
 
   it('Power BI: 20 video slots, Start here 0.1 and 0.2, then Chapters 1 to 6, every lesson for Upload many', () => {

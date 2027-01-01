@@ -9,6 +9,9 @@ const loadMonaco = () => (loading ||= import('./monaco').then((m) => m.default, 
 
 // blockPaste (contests only): paste, drop and the context menu are turned off in this editor, and onPasteBlocked is
 // told each time someone tries (the page shows a short message). Practice and the playground keep paste.
+/** The editor's font: Monaco's own code fonts, then Noto Sans Telugu (styles/base.css) so Telugu in code and strings
+ *  shapes correctly instead of splitting into separate letters (styles/teluguFont.test.js). */
+export const EDITOR_FONT = "ui-monospace, Menlo, Monaco, Consolas, 'Droid Sans Mono', 'Courier New', 'Noto Sans Telugu', monospace";
 /** Monaco's suggestion options for auto-complete on or off. */
 export const suggestOptions = (on) => ({
   quickSuggestions: on ? { other: true, comments: false, strings: false } : false,
@@ -69,7 +72,7 @@ const CodeEditor = forwardRef(function CodeEditor({ files, active, onChange, dar
       if (dead || !box.current) return;
       monacoRef.current = monaco;
       ed.current = monaco.editor.create(box.current, {
-        automaticLayout: true, minimap: { enabled: false }, fontSize, theme: dark ? 'vs-dark' : 'vs', readOnly,
+        automaticLayout: true, minimap: { enabled: false }, fontSize, fontFamily: EDITOR_FONT, theme: dark ? 'vs-dark' : 'vs', readOnly,
         scrollBeyondLastLine: false, tabSize: 2, wordWrap: wordWrap ? 'on' : 'off', ariaLabel: label, fixedOverflowWidgets: true,
         ...suggestOptions(autocomplete),
         ...(blockPaste ? { contextmenu: false, dragAndDrop: false, dropIntoEditor: { enabled: false }, pasteAs: { enabled: false } } : {}),

@@ -1,0 +1,899 @@
+{
+ "lesson": "nl-2-2",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Three reviews: the and is are in all three, so they score 0; good is in only one, so in the food is good it scores highest, 0.25 x 1.10 = 0.27."
+  },
+  "example": "A new complaint, naa refund raledu, is matched with old ones: refund inka raledu scores 0.85 and order inka raledu only 0.33, because the rare word refund counts more than raledu.",
+  "name": "TF-IDF",
+  "definition": "A score for each word of a text: term frequency (how common it is in this text) times inverse document frequency (how rare it is in all the texts).",
+  "usedIn": "Search boxes on college and government websites, finding similar complaints on shopping and food apps, matching resumes to job posts, and picking key words from Telugu news."
+ },
+ "questions": [
+  {
+   "id": "nl-2-2-q1",
+   "display": "2.2.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "How common here: TF",
+   "prompt": "The first line is a text (words separated by spaces, already lowercase). The second line is one word.\nTF (term frequency) = how many times the word is in the text / how many words the text has. Print TF with exactly 2 decimals (f\"{tf:.2f}\"). A word that is not in the text has TF 0.00.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "the food is good\ngood\n",
+     "out": "0.25"
+    },
+    {
+     "in": "food food super\nfood\n",
+     "out": "0.67"
+    },
+    {
+     "in": "naa parcel ekkada undi\nrefund\n",
+     "out": "0.00"
+    },
+    {
+     "in": "order inka raledu order\norder\n",
+     "out": "0.50"
+    },
+    {
+     "in": "bus late bus late bus\nbus\n",
+     "out": "0.60"
+    },
+    {
+     "in": "refund kavali refund kavali refund kavali\nkavali\n",
+     "out": "0.50"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "\"good\" is in the text 1 time and the text has 4 words: 1 / 4 = 0.25."
+    },
+    {
+     "test": 1,
+     "why": "\"food\" is in the text 2 times and the text has 3 words: 2 / 3 = 0.67."
+    },
+    {
+     "test": 2,
+     "why": "\"refund\" is in the text 0 times and the text has 4 words: 0 / 4 = 0.00."
+    }
+   ],
+   "hints": {
+    "idea": "TF asks: how common is this word HERE, in this one text?",
+    "approach": "split() gives the list of words; list.count(word) counts one word; len(words) counts all of them.",
+    "outline": "words = input().split(); word = input().strip(); tf = words.count(word) / len(words); print with 2 decimals."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the text and split it into words.",
+     "Read the word (strip the spaces around it).",
+     "Count the word with words.count(word).",
+     "Divide by len(words) and print with 2 decimals."
+    ],
+    "why": "TF is the first half of TF-IDF: a word that fills more of the text gets a bigger TF. Dividing by the length makes a long text and a short text fair. Time O(number of words)."
+   },
+   "solution": {
+    "python": "words = input().split()\nword = input().strip()\n\ntf = words.count(word) / len(words)\nprint(f\"{tf:.2f}\")\n"
+   },
+   "starter": {
+    "python": "words = input().split()\nword = input().strip()\n\n# TF = times the word is in the text / words in the text\ntf = 0\nprint(f\"{tf:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Printing the raw count (1) instead of the share (1 / 4 = 0.25).",
+    "why": "TF divides by the number of words, so a long message does not win just because it is long."
+   }
+  },
+  {
+   "id": "nl-2-2-q2",
+   "display": "2.2.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "In how many texts?",
+   "prompt": "The first line is n, the number of texts. Then n lines, one text each (words separated by spaces). The last line is one word.\nCount the texts that have the word at least once (a text with the word twice still counts once). Print: <word> is in <k> of <n>, like food is in 2 of 3.",
+   "tests": [
+    {
+     "in": "3\nthe food is good\nthe food is cold\nthe delivery is late\nfood\n",
+     "out": "food is in 2 of 3"
+    },
+    {
+     "in": "5\norder inka raledu\nfood chala bagundi\nfood cold ga vachindi\ndelivery fast\nrefund inka raledu\ninka\n",
+     "out": "inka is in 2 of 5"
+    },
+    {
+     "in": "3\nthe bus is late today\nbus late again today\nthe rice is hot\nthe\n",
+     "out": "the is in 2 of 3"
+    },
+    {
+     "in": "4\nrefund kavali\nmoney cut ayindi\nrefund inka raledu\nnaa parcel ekkada undi\nparcel\n",
+     "out": "parcel is in 1 of 4"
+    },
+    {
+     "in": "4\nthe exam is on monday\nfee last date monday\nthe library is open\nexam fee monday\nmonday\n",
+     "out": "monday is in 3 of 4"
+    },
+    {
+     "in": "5\nphone chala bagundi\ncolour bagundi\ntaste asalu baledu\nsize chinnadi\nphone bagundi bagundi\nbagundi\n",
+     "out": "bagundi is in 3 of 5"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Texts 1, 2 have \"food\" (2 of 3). A text counts once even if the word is there twice."
+    },
+    {
+     "test": 1,
+     "why": "Texts 1, 5 have \"inka\" (2 of 5). A text counts once even if the word is there twice."
+    },
+    {
+     "test": 2,
+     "why": "Texts 1, 3 have \"the\" (2 of 3). A text counts once even if the word is there twice."
+    }
+   ],
+   "hints": {
+    "idea": "This number is the document frequency (df): in how many texts does the word appear?",
+    "approach": "Split every text into a list of words; \"word in words\" is True or False for one text. Add up the Trues.",
+    "outline": "Read n and the n texts as word lists; read the word; k = number of texts with the word; print the line."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n, then n texts, each split into words.",
+     "Read the word.",
+     "Go through the texts and count those where the word is in the list.",
+     "Print the sentence with the word, k and n."
+    ],
+    "why": "df says how widely a word is spread. A word in every text (the, is) cannot tell the texts apart; IDF turns df into that idea. Time O(total words)."
+   },
+   "solution": {
+    "python": "n = int(input())\ntexts = [input().split() for _ in range(n)]\nword = input().strip()\n\nk = sum(1 for words in texts if word in words)\nprint(f\"{word} is in {k} of {n}\")\n"
+   },
+   "starter": {
+    "python": "n = int(input())\ntexts = [input().split() for _ in range(n)]\nword = input().strip()\n\n# count the texts that have the word at least once\nk = 0\nprint(f\"{word} is in {k} of {n}\")\n"
+   },
+   "mistake": {
+    "text": "Counting every time the word appears (2 for a text with it twice).",
+    "why": "df counts texts, not words: the question is how many texts have it, so each text adds at most 1."
+   }
+  },
+  {
+   "id": "nl-2-2-q3",
+   "display": "2.2.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "How rare: IDF",
+   "prompt": "The first line is n, the number of texts. Then n lines, one text each. The last line is a few words, separated by spaces; each one is in at least one text.\nFor each word, in the same order: IDF = log(n / df), where df is the number of texts that have the word and log is the natural log (math.log). Print one line per word: the word and its IDF with exactly 2 decimals, like food 0.41.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "3\nthe food is good\nthe food is cold\nthe delivery is late\nthe food good\n",
+     "out": "the 0.00\nfood 0.41\ngood 1.10"
+    },
+    {
+     "in": "5\norder inka raledu\nfood chala bagundi\nfood cold ga vachindi\ndelivery fast\nrefund inka raledu\nrefund inka food\n",
+     "out": "refund 1.61\ninka 0.92\nfood 0.92"
+    },
+    {
+     "in": "4\nthe bus is late today\nbus late again today\nthe rice is hot\nthe fan is silent\nis bus rice\n",
+     "out": "is 0.29\nbus 0.69\nrice 1.39"
+    },
+    {
+     "in": "5\nrefund kavali\nmoney cut ayindi\nrefund inka raledu\nnaa parcel ekkada undi\nrefund money\nrefund money naa\n",
+     "out": "refund 0.51\nmoney 0.92\nnaa 1.61"
+    },
+    {
+     "in": "6\nthe exam is on monday\nfee last date monday\nthe library is open\nexam fee monday\nthe room is clean\nfee paid\nmonday the fee clean\n",
+     "out": "monday 0.69\nthe 0.69\nfee 0.69\nclean 1.79"
+    },
+    {
+     "in": "3\nphone chala bagundi\ncolour bagundi\ntaste asalu baledu\nbagundi phone\n",
+     "out": "bagundi 0.41\nphone 1.10"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "IDF = ln(texts / texts with the word): the ln(3/3) = 0.00; food ln(3/2) = 0.41; good ln(3/1) = 1.10."
+    },
+    {
+     "test": 1,
+     "why": "IDF = ln(texts / texts with the word): refund ln(5/1) = 1.61; inka ln(5/2) = 0.92; food ln(5/2) = 0.92."
+    },
+    {
+     "test": 2,
+     "why": "IDF = ln(texts / texts with the word): is ln(4/3) = 0.29; bus ln(4/2) = 0.69; rice ln(4/1) = 1.39."
+    }
+   ],
+   "hints": {
+    "idea": "IDF (inverse document frequency) is big for a rare word and 0 for a word in every text.",
+    "approach": "Find df for each word as in 2.2.2, then math.log(n / df).",
+    "outline": "Read the texts and the words; for each word: df = texts with it; idf = math.log(n / df); print the word and idf."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n and the n texts as word lists.",
+     "Read the words to score.",
+     "For each word count df, the texts that have it.",
+     "IDF = math.log(n / df); print the word and IDF with 2 decimals."
+    ],
+    "why": "The log keeps rare words from getting huge scores: 1 text in a million gives 13.8, not a million. A word in every text gets log(1) = 0. Time O(words x total words)."
+   },
+   "solution": {
+    "python": "import math\n\nn = int(input())\ntexts = [input().split() for _ in range(n)]\nwords = input().split()\n\nfor w in words:\n    df = sum(1 for t in texts if w in t)\n    idf = math.log(n / df)\n    print(f\"{w} {idf:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import math\n\nn = int(input())\ntexts = [input().split() for _ in range(n)]\nwords = input().split()\n\nfor w in words:\n    # IDF = log(number of texts / texts with the word), the natural log math.log\n    idf = 0\n    print(f\"{w} {idf:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Using math.log10 (base 10) instead of math.log.",
+    "why": "The course, the video and scikit-learn use the natural log: log(3) is 1.10. Base 10 gives 0.48."
+   }
+  },
+  {
+   "id": "nl-2-2-q4",
+   "display": "2.2.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "One word's TF-IDF",
+   "prompt": "The first line is n. Then n texts, one per line. The last line is k and a word, like 1 good: the word is in text k (texts are numbered from 1).\nPrint the word's TF-IDF in text k with exactly 2 decimals: TF = times in text k / words in text k, IDF = math.log(n / df) with df the texts that have the word, TF-IDF = TF x IDF.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "3\nthe food is good\nthe food is cold\nthe delivery is late\n1 good\n",
+     "out": "0.27"
+    },
+    {
+     "in": "3\nthe food is good\nthe food is cold\nthe delivery is late\n2 food\n",
+     "out": "0.10"
+    },
+    {
+     "in": "5\norder inka raledu\nfood chala bagundi\nfood cold ga vachindi\ndelivery fast\nrefund inka raledu\n5 refund\n",
+     "out": "0.54"
+    },
+    {
+     "in": "4\nthe bus is late today\nbus late again today\nthe rice is hot\nthe fan is silent\n2 again\n",
+     "out": "0.35"
+    },
+    {
+     "in": "4\nrefund kavali refund\nmoney cut ayindi\nrefund inka raledu\nnaa parcel ekkada undi\n1 refund\n",
+     "out": "0.46"
+    },
+    {
+     "in": "3\nthe exam is on monday\nfee last date monday\nthe library is open\n3 is\n",
+     "out": "0.10"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "TF = 1/4 = 0.25; IDF = ln(3/1) = 1.10; TF x IDF = 0.27."
+    },
+    {
+     "test": 1,
+     "why": "TF = 1/4 = 0.25; IDF = ln(3/2) = 0.41; TF x IDF = 0.10."
+    },
+    {
+     "test": 2,
+     "why": "TF = 1/3 = 0.33; IDF = ln(5/1) = 1.61; TF x IDF = 0.54."
+    }
+   ],
+   "hints": {
+    "idea": "TF-IDF = TF x IDF: common here (TF) and rare elsewhere (IDF).",
+    "approach": "TF uses only text k; df and IDF use all n texts.",
+    "outline": "Read the texts; k, word = input().split(); tf from texts[k - 1]; df over all texts; print tf * math.log(n / df)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n and the texts as word lists.",
+     "Read k and the word; text k is texts[k - 1].",
+     "TF = count in text k / length of text k.",
+     "IDF = math.log(n / df); print TF x IDF with 2 decimals."
+    ],
+    "why": "This is the video's by-hand table for one word: good in review 1 is 0.25 x 1.10 = 0.27. Time O(total words)."
+   },
+   "solution": {
+    "python": "import math\n\nn = int(input())\ntexts = [input().split() for _ in range(n)]\nk, word = input().split()\nwords = texts[int(k) - 1]\n\ntf = words.count(word) / len(words)\ndf = sum(1 for t in texts if word in t)\nidf = math.log(n / df)\nprint(f\"{tf * idf:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import math\n\nn = int(input())\ntexts = [input().split() for _ in range(n)]\nk, word = input().split()\nwords = texts[int(k) - 1]\n\n# TF in text k, IDF over all the texts, then multiply\nprint(f\"{0:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Taking TF over all the texts joined together.",
+    "why": "TF is about one text (how common the word is here); only IDF looks at all the texts."
+   }
+  },
+  {
+   "id": "nl-2-2-q5",
+   "display": "2.2.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "The key word of every text",
+   "prompt": "The first line is n. Then n texts, one per line.\nScore every word of every text with TF-IDF (TF = times in the text / words in the text; IDF = math.log(n / df)). For each text print its number (from 1) and the word with the biggest score, like 1 good. If two words tie, take the one that comes first in alphabetical order. If the biggest score is 0 (every word of the text is in every text), print none instead of a word.",
+   "tests": [
+    {
+     "in": "3\nthe food is good\nthe food is cold\nthe delivery is late\n",
+     "out": "1 good\n2 cold\n3 delivery"
+    },
+    {
+     "in": "5\norder inka raledu\nfood chala bagundi\nfood cold ga vachindi\ndelivery fast\nrefund inka raledu\n",
+     "out": "1 order\n2 bagundi\n3 cold\n4 delivery\n5 refund"
+    },
+    {
+     "in": "4\nthe bus is late today\nbus late again today\nthe rice is hot\nbus bus late\n",
+     "out": "1 is\n2 again\n3 hot\n4 bus"
+    },
+    {
+     "in": "4\nrefund kavali refund\nmoney cut ayindi money\nrefund inka raledu\nnaa parcel ekkada undi parcel\n",
+     "out": "1 kavali\n2 money\n3 inka\n4 parcel"
+    },
+    {
+     "in": "4\nthe exam is on monday monday\nfee last date monday the\nthe library is open monday\nthe monday\n",
+     "out": "1 exam\n2 date\n3 library\n4 none"
+    },
+    {
+     "in": "4\nphone chala bagundi\nphone phone chala\ntaste asalu baledu\ncolour bagundi\n",
+     "out": "1 bagundi\n2 phone\n3 asalu\n4 colour"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The biggest TF x IDF in each text: 1 good 0.27; 2 cold 0.27; 3 delivery 0.27."
+    },
+    {
+     "test": 1,
+     "why": "The biggest TF x IDF in each text: 1 order 0.54; 2 bagundi 0.54; 3 cold 0.40; 4 delivery 0.80; 5 refund 0.54."
+    },
+    {
+     "test": 2,
+     "why": "The biggest TF x IDF in each text: 1 is 0.14; 2 again 0.35; 3 hot 0.35; 4 bus 0.19."
+    }
+   ],
+   "hints": {
+    "idea": "The key word of a text is its highest TF-IDF word: common in this text, rare in the others.",
+    "approach": "Work out df once for all words (a dict), then score each text's words. max over sorted(words) keeps the alphabetically first of equal scores.",
+    "outline": "df dict from set(t) of each text; for each text: scores dict; best = max(sorted(scores), key=scores.get); print k and best, or none when its score is 0."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the texts as word lists.",
+     "Build df: for each text, add 1 to every different word (use set(t)).",
+     "For each text make a dict word: TF x IDF.",
+     "best = max(sorted(scores), key=lambda w: scores[w]) takes the alphabetically first of equal scores.",
+     "Print k and best, or none when the best score is 0."
+    ],
+    "why": "This is how TF-IDF finds what a text is about: in the video's three reviews good wins in review 1. Building df once is faster than counting again for every word: O(total words)."
+   },
+   "solution": {
+    "python": "import math\n\nn = int(input())\ntexts = [input().split() for _ in range(n)]\n\ndf = {}\nfor t in texts:\n    for w in set(t):\n        df[w] = df.get(w, 0) + 1\n\nfor k, t in enumerate(texts, start=1):\n    scores = {w: t.count(w) / len(t) * math.log(n / df[w]) for w in t}\n    best = max(sorted(scores), key=lambda w: scores[w])\n    print(k, best if scores[best] > 0 else \"none\")\n"
+   },
+   "starter": {
+    "python": "import math\n\nn = int(input())\ntexts = [input().split() for _ in range(n)]\n\nfor k, t in enumerate(texts, start=1):\n    # score every word of t with TF x IDF and keep the biggest\n    print(k, t[0])\n"
+   },
+   "mistake": {
+    "text": "Counting df with every word of t instead of set(t), so a word twice in one text counts twice.",
+    "why": "df counts texts; set(t) gives each different word once per text."
+   }
+  },
+  {
+   "id": "nl-2-2-q6",
+   "display": "2.2.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Counting vs TF-IDF",
+   "prompt": "The first line is n. Then n texts, one per line.\nFor the FIRST text only, print two lines:\ncount: <the word that appears most often in the first text>\ntf-idf: <the word of the first text with the biggest TF-IDF>\n(TF = times in the first text / its words; IDF = math.log(n / df) over all n texts.) If two words tie, take the one that comes first in alphabetical order.",
+   "tests": [
+    {
+     "in": "3\nthe food is good the\nthe food is cold\nthe delivery is late\n",
+     "out": "count: the\ntf-idf: good"
+    },
+    {
+     "in": "4\norder inka raledu inka\nfood chala bagundi\nfood inka cold\nrefund inka raledu\n",
+     "out": "count: inka\ntf-idf: order"
+    },
+    {
+     "in": "4\nthe bus is late the rider\nthe rice is hot\nbus late again today\nthe fan is silent\n",
+     "out": "count: the\ntf-idf: rider"
+    },
+    {
+     "in": "4\nrefund refund kavali money\nmoney cut ayindi\nrefund inka raledu\nrefund money naa\n",
+     "out": "count: refund\ntf-idf: kavali"
+    },
+    {
+     "in": "4\nthe exam is on monday the\nfee last date monday\nthe library is open\nthe room is clean\n",
+     "out": "count: the\ntf-idf: exam"
+    },
+    {
+     "in": "4\nphone chala chala bagundi\ncolour chala bagundi\ntaste chala baledu\nsize chinnadi\n",
+     "out": "count: chala\ntf-idf: phone"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "In text 1 \"the\" appears most (2 times), but \"good\" has the biggest TF-IDF (0.22): it is rare in the other texts."
+    },
+    {
+     "test": 1,
+     "why": "In text 1 \"inka\" appears most (2 times), but \"order\" has the biggest TF-IDF (0.35): it is rare in the other texts."
+    },
+    {
+     "test": 2,
+     "why": "In text 1 \"the\" appears most (2 times), but \"rider\" has the biggest TF-IDF (0.23): it is rare in the other texts."
+    }
+   ],
+   "hints": {
+    "idea": "Plain counting picks common words like the; TF-IDF picks the word that makes this text different.",
+    "approach": "Both are a max over the first text's different words with a different key: the count, or the TF-IDF.",
+    "outline": "first = texts[0]; by_count = max(sorted(set(first)), key=first.count); by_tfidf = max(sorted(set(first)), key=tfidf); print both lines."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the texts; first = texts[0].",
+     "by_count: max over sorted(set(first)) with key first.count.",
+     "Write tfidf(w): TF in the first text x math.log(n / df).",
+     "by_tfidf: the same max with key tfidf; print both lines."
+    ],
+    "why": "This is the video's reason for TF-IDF: counting gives the and is the top marks, but they say nothing about the text. Sorting first makes ties go to the alphabetically first word. Time O(words x total words)."
+   },
+   "solution": {
+    "python": "import math\n\nn = int(input())\ntexts = [input().split() for _ in range(n)]\nfirst = texts[0]\n\nby_count = max(sorted(set(first)), key=lambda w: first.count(w))\n\ndef tfidf(w):\n    df = sum(1 for t in texts if w in t)\n    return first.count(w) / len(first) * math.log(n / df)\n\nby_tfidf = max(sorted(set(first)), key=tfidf)\nprint(\"count:\", by_count)\nprint(\"tf-idf:\", by_tfidf)\n"
+   },
+   "starter": {
+    "python": "import math\n\nn = int(input())\ntexts = [input().split() for _ in range(n)]\nfirst = texts[0]\n\n# the most frequent word of the first text, and its highest TF-IDF word\nprint(\"count:\", first[0])\nprint(\"tf-idf:\", first[0])\n"
+   },
+   "mistake": {
+    "text": "Taking max over the words in their order, so a tie goes to whichever word came first in the text.",
+    "why": "The task breaks ties alphabetically; max over sorted(...) returns the first best item in that order."
+   }
+  },
+  {
+   "id": "nl-2-2-q7",
+   "display": "2.2.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "scikit-learn's IDF by hand",
+   "prompt": "The first line is n. Then n texts, one per line.\nscikit-learn's TfidfVectorizer uses a smoothed IDF: idf = log((1 + n) / (1 + df)) + 1 (natural log), so no word gets 0. For every different word of all the texts, in alphabetical order, print the word and this IDF with exactly 3 decimals, like the 1.000.",
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "3\nthe food is good\nthe food is cold\nthe delivery is late\n",
+     "out": "cold 1.693\ndelivery 1.693\nfood 1.288\ngood 1.693\nis 1.000\nlate 1.693\nthe 1.000"
+    },
+    {
+     "in": "3\norder inka raledu\nfood chala bagundi\nrefund inka raledu\n",
+     "out": "bagundi 1.693\nchala 1.693\nfood 1.693\ninka 1.288\norder 1.693\nraledu 1.288\nrefund 1.693"
+    },
+    {
+     "in": "4\nthe bus is late today\nbus late again today\nthe rice is hot\nthe fan is silent\n",
+     "out": "again 1.916\nbus 1.511\nfan 1.916\nhot 1.916\nis 1.223\nlate 1.511\nrice 1.916\nsilent 1.916\nthe 1.223\ntoday 1.511"
+    },
+    {
+     "in": "5\nrefund kavali\nmoney cut ayindi\nrefund inka raledu\nnaa parcel ekkada undi\nrefund money\n",
+     "out": "ayindi 2.099\ncut 2.099\nekkada 2.099\ninka 2.099\nkavali 2.099\nmoney 1.693\nnaa 2.099\nparcel 2.099\nraledu 2.099\nrefund 1.405\nundi 2.099"
+    },
+    {
+     "in": "3\nfee last date monday\nthe library is open\nexam fee monday\n",
+     "out": "date 1.693\nexam 1.693\nfee 1.288\nis 1.693\nlast 1.693\nlibrary 1.693\nmonday 1.288\nopen 1.693\nthe 1.693"
+    },
+    {
+     "in": "4\nphone chala bagundi\ncolour bagundi\ntaste asalu baledu\nphone bagundi\n",
+     "out": "asalu 1.916\nbagundi 1.223\nbaledu 1.916\nchala 1.916\ncolour 1.916\nphone 1.511\ntaste 1.916"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "7 different words, in alphabetical order. For cold: df = 1, ln((1 + 3) / (1 + 1)) + 1 = 1.693. A word in every text gets exactly 1.000, not 0."
+    },
+    {
+     "test": 1,
+     "why": "7 different words, in alphabetical order. For bagundi: df = 1, ln((1 + 3) / (1 + 1)) + 1 = 1.693. A word in every text gets exactly 1.000, not 0."
+    },
+    {
+     "test": 2,
+     "why": "10 different words, in alphabetical order. For again: df = 1, ln((1 + 4) / (1 + 1)) + 1 = 1.916. A word in every text gets exactly 1.000, not 0."
+    }
+   ],
+   "hints": {
+    "idea": "Adding 1 inside stops a division by 0 for unseen words; adding 1 outside keeps words that are in every text from vanishing.",
+    "approach": "Collect the different words with a set, sort them, then find each word's df.",
+    "outline": "vocab = sorted({w for t in texts for w in t}); for each w: df; idf = math.log((1 + n) / (1 + df)) + 1; print with 3 decimals."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the texts as word lists.",
+     "vocab = sorted set of all their words: the order get_feature_names_out uses.",
+     "For each word count df.",
+     "idf = math.log((1 + n) / (1 + df)) + 1; print it with 3 decimals."
+    ],
+    "why": "This is why the video's Python numbers differ from the hand numbers: the in every review gets 1.000 here, not 0. The order of words does not change. Time O(vocabulary x total words)."
+   },
+   "solution": {
+    "python": "import math\n\nn = int(input())\ntexts = [input().split() for _ in range(n)]\n\nfor w in sorted({w for t in texts for w in t}):\n    df = sum(1 for t in texts if w in t)\n    idf = math.log((1 + n) / (1 + df)) + 1\n    print(f\"{w} {idf:.3f}\")\n"
+   },
+   "starter": {
+    "python": "import math\n\nn = int(input())\ntexts = [input().split() for _ in range(n)]\n\nfor w in sorted({w for t in texts for w in t}):\n    # scikit-learn's IDF: log((1 + n) / (1 + df)) + 1\n    print(f\"{w} {1:.3f}\")\n"
+   },
+   "mistake": {
+    "text": "Writing math.log(1 + n / (1 + df)) + 1, with the brackets in the wrong place.",
+    "why": "The whole (1 + n) is divided by (1 + df), then the log is taken: math.log((1 + n) / (1 + df))."
+   }
+  },
+  {
+   "id": "nl-2-2-q8",
+   "display": "2.2.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Rows of length one",
+   "prompt": "The first line is n. Then n texts, one per line.\nWork out the first text's row the way scikit-learn does: the vocabulary is every different word in alphabetical order; each word's value = its count in the first text x the smoothed IDF log((1 + n) / (1 + df)) + 1; then divide the whole row by its length, the square root of the sum of its squares. Print the words with a value above 0, in alphabetical order, each with its value to exactly 2 decimals, like food 0.50. Last print length and the new row's length with 2 decimals (length 1.00).",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "3\nthe food is good\nthe food is cold\nthe delivery is late\n",
+     "out": "food 0.50\ngood 0.66\nis 0.39\nthe 0.39\nlength 1.00"
+    },
+    {
+     "in": "5\norder inka raledu\nfood chala bagundi\nfood cold ga vachindi\ndelivery fast\nrefund inka raledu\n",
+     "out": "inka 0.53\norder 0.66\nraledu 0.53\nlength 1.00"
+    },
+    {
+     "in": "3\nbus late again today\nthe bus is late today\nthe rice is hot\n",
+     "out": "again 0.60\nbus 0.46\nlate 0.46\ntoday 0.46\nlength 1.00"
+    },
+    {
+     "in": "4\nrefund kavali refund\nmoney cut ayindi\nrefund inka raledu\nnaa parcel ekkada undi\n",
+     "out": "kavali 0.54\nrefund 0.84\nlength 1.00"
+    },
+    {
+     "in": "4\nfee last date monday\nthe exam is on monday\nthe library is open\nexam fee monday\n",
+     "out": "date 0.57\nfee 0.45\nlast 0.57\nmonday 0.37\nlength 1.00"
+    },
+    {
+     "in": "4\nphone chala bagundi\ncolour bagundi\ntaste asalu baledu\nphone phone bagundi\n",
+     "out": "bagundi 0.45\nchala 0.70\nphone 0.55\nlength 1.00"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Counts x smoothed IDF, then divided by the row's length so it becomes 1: food 0.50; good 0.66; is 0.39; the 0.39."
+    },
+    {
+     "test": 1,
+     "why": "Counts x smoothed IDF, then divided by the row's length so it becomes 1: inka 0.53; order 0.66; raledu 0.53."
+    },
+    {
+     "test": 2,
+     "why": "Counts x smoothed IDF, then divided by the row's length so it becomes 1: again 0.60; bus 0.46; late 0.46; today 0.46."
+    }
+   ],
+   "hints": {
+    "idea": "scikit-learn multiplies raw counts by the smoothed IDF and then makes every row length 1, so long and short texts compare fairly.",
+    "approach": "A numpy count table (texts x words) gives df with (counts > 0).sum(axis=0) and the row in one line.",
+    "outline": "vocab; counts array; df; idf = np.log((1 + n) / (1 + df)) + 1; row = counts[0] * idf; row /= its length; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the texts; vocab = sorted different words.",
+     "counts = np.array of counts, one row per text, one column per word.",
+     "df = (counts > 0).sum(axis=0); idf = np.log((1 + n) / (1 + df)) + 1.",
+     "row = counts[0] * idf, then row / np.sqrt((row ** 2).sum()).",
+     "Print the words above 0 and the length, which is now 1.00."
+    ],
+    "why": "These are the numbers the video shows for scikit-learn: the 0.39, food 0.50, good 0.66 for the first review. Dividing by the length (L2 normalisation) is what makes the dot product of two rows a fair match score. Time O(texts x vocabulary)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn = int(input())\ntexts = [input().split() for _ in range(n)]\nvocab = sorted({w for t in texts for w in t})\n\ncounts = np.array([[t.count(w) for w in vocab] for t in texts], dtype=float)\ndf = (counts > 0).sum(axis=0)\nidf = np.log((1 + n) / (1 + df)) + 1\nrow = counts[0] * idf\nrow = row / np.sqrt((row ** 2).sum())\n\nfor w, x in zip(vocab, row):\n    if x > 0:\n        print(f\"{w} {x:.2f}\")\nprint(f\"length {np.sqrt((row ** 2).sum()):.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn = int(input())\ntexts = [input().split() for _ in range(n)]\nvocab = sorted({w for t in texts for w in t})\n\ncounts = np.array([[t.count(w) for w in vocab] for t in texts], dtype=float)\n# smoothed IDF, first row = counts x IDF, then divide by its length\nrow = counts[0]\n\nfor w, x in zip(vocab, row):\n    if x > 0:\n        print(f\"{w} {x:.2f}\")\nprint(f\"length {np.sqrt((row ** 2).sum()):.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Dividing the row by its sum instead of by its length.",
+    "why": "scikit-learn divides by the square root of the sum of squares (the L2 length), so the squares of the row add up to 1."
+   }
+  },
+  {
+   "id": "nl-2-2-q9",
+   "display": "2.2.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Search the notice board",
+   "prompt": "notices.csv has the columns notice_id and text (the notices of a made-up college). The first input line is q, the number of questions; then q lines, one question each.\nFit a TfidfVectorizer() (the default settings) on the notices' text, in file order. For each question: transform it (never fit it), score it against every notice with X @ q.T (the rows are length 1, so this is the match score) and print the best notice_id and its score with exactly 2 decimals, like 1 0.52. If the best score is 0 (no shared word), print no match. The tests have no ties.",
+   "packages": [
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "notices.csv": "notice_id,text\n1,last date for exam fee payment is 20 march\n2,hostel fee for the new term is paid at the office\n3,the library opens at 8 am on working days\n4,college bus timings change from monday\n5,vehicle parking rules for students and staff\n6,the canteen stays closed on sunday\n7,exam hall tickets are given in the library\n8,sports day fee is paid to the class teacher\n"
+   },
+   "tests": [
+    {
+     "in": "4\nexam fee date\nmoney for hostel\nwhen does the library open\ncash counter\n",
+     "out": "1 0.55\n2 0.43\n3 0.40\nno match",
+     "files": {
+      "notices.csv": "notice_id,text\n1,last date for exam fee payment is 20 march\n2,hostel fee for the new term is paid at the office\n3,the library opens at 8 am on working days\n4,college bus timings change from monday\n5,vehicle parking rules for students and staff\n6,the canteen stays closed on sunday\n7,exam hall tickets are given in the library\n8,sports day fee is paid to the class teacher\n"
+     }
+    },
+    {
+     "in": "4\nwhen does the library open\ncollege bus eppudu vastundi\nwhere to keep my bike\nexam fee date\n",
+     "out": "5 0.44\n1 0.58\n4 0.38\n2 0.57",
+     "files": {
+      "notices.csv": "notice_id,text\n1,college bus timings change from monday\n2,last date for exam fee payment is 20 march\n3,scholarship forms are given at the office\n4,sports day fee is paid to the class teacher\n5,the library opens at 8 am on working days\n6,hostel fee for the new term is paid at the office\n"
+     }
+    },
+    {
+     "in": "4\nfest day\nhall ticket\ncollege bus eppudu vastundi\nwhen does the library open\n",
+     "out": "4 0.45\n5 0.36\n4 0.45\n5 0.42",
+     "files": {
+      "notices.csv": "notice_id,text\n1,scholarship forms are given at the office\n2,the library opens at 8 am on working days\n3,lab record submission before the exam\n4,the college fest starts on friday\n5,exam hall tickets are given in the library\n6,last date for exam fee payment is 20 march\n7,the placement talk is in the seminar hall\n"
+     }
+    },
+    {
+     "in": "4\nscholarship form\nwhen does the library open\nhall ticket\nwhere to keep my bike\n",
+     "out": "1 0.40\n3 0.51\n4 0.40\nno match",
+     "files": {
+      "notices.csv": "notice_id,text\n1,scholarship forms are given at the office\n2,lab record submission before the exam\n3,new books arrived in the library\n4,the placement talk is in the seminar hall\n5,last date for exam fee payment is 20 march\n6,the canteen stays closed on sunday\n"
+     }
+    },
+    {
+     "in": "4\nmoney for hostel\nhall ticket\nwhere to keep my bike\nscholarship form\n",
+     "out": "4 0.34\n7 0.42\nno match\nno match",
+     "files": {
+      "notices.csv": "notice_id,text\n1,lab record submission before the exam\n2,the library opens at 8 am on working days\n3,vehicle parking rules for students and staff\n4,hostel rooms are cleaned on saturday\n5,the college fest starts on friday\n6,bus pass forms are given at the office\n7,exam hall tickets are given in the library\n8,last date for exam fee payment is 20 march\n"
+     }
+    },
+    {
+     "in": "4\nexam fee date\nwhere to keep my bike\nfest day\nlab record\n",
+     "out": "1 0.37\nno match\n4 0.46\n1 0.64",
+     "files": {
+      "notices.csv": "notice_id,text\n1,lab record submission before the exam\n2,exam hall tickets are given in the library\n3,bus pass forms are given at the office\n4,the college fest starts on friday\n5,the library opens at 8 am on working days\n6,vehicle parking rules for students and staff\n7,the canteen stays closed on sunday\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Fit on the notices, transform each question, best row of X @ q.T: \"exam fee date\": 1 0.55; \"money for hostel\": 2 0.43; \"when does the library open\": 3 0.40; \"cash counter\": no match."
+    },
+    {
+     "test": 1,
+     "why": "Fit on the notices, transform each question, best row of X @ q.T: \"when does the library open\": 5 0.44; \"college bus eppudu vastundi\": 1 0.58; \"where to keep my bike\": 4 0.38; \"exam fee date\": 2 0.57."
+    },
+    {
+     "test": 2,
+     "why": "Fit on the notices, transform each question, best row of X @ q.T: \"fest day\": 4 0.45; \"hall ticket\": 5 0.36; \"college bus eppudu vastundi\": 4 0.45; \"when does the library open\": 5 0.42."
+    }
+   ],
+   "hints": {
+    "idea": "A search box with TF-IDF: the notices are the old texts (fit), each question is a new text (transform only).",
+    "approach": "X = v.fit_transform(texts) once; for a question, v.transform([question]) and X @ that.T give one score per notice.",
+    "outline": "Read the CSV with csv.DictReader; fit once; loop over the questions: scores = (X @ v.transform([qq]).T).toarray().ravel(); best = scores.argmax(); print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read notices.csv with csv.DictReader; keep the ids and texts.",
+     "v = TfidfVectorizer(); X = v.fit_transform(texts) learns the words and scores the notices.",
+     "For each question: v.transform([question]) uses the same word list.",
+     "scores = (X @ qv.T).toarray().ravel(); best = scores.argmax().",
+     "Print the id and score, or no match when the best score is 0."
+    ],
+    "why": "This is the video's example 3 as a search box. Fitting on the question would build a different word list and break the scores. A question with no notice word (cash counter) scores 0 everywhere: keyword scores cannot see meaning, as Chapter 6 shows. Time O(notices x words) per question."
+   },
+   "solution": {
+    "python": "import csv\nfrom sklearn.feature_extraction.text import TfidfVectorizer\n\nrows = list(csv.DictReader(open(\"notices.csv\", encoding=\"utf-8\")))\nids = [r[\"notice_id\"] for r in rows]\nv = TfidfVectorizer()\nX = v.fit_transform([r[\"text\"] for r in rows])      # learn the words from the notices\n\nq = int(input())\nfor _ in range(q):\n    question = input()\n    scores = (X @ v.transform([question]).T).toarray().ravel()\n    best = scores.argmax()\n    if scores[best] == 0:\n        print(\"no match\")\n    else:\n        print(ids[best], f\"{scores[best]:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import csv\nfrom sklearn.feature_extraction.text import TfidfVectorizer\n\nrows = list(csv.DictReader(open(\"notices.csv\", encoding=\"utf-8\")))\nids = [r[\"notice_id\"] for r in rows]\n\nq = int(input())\nfor _ in range(q):\n    question = input()\n    # fit a TfidfVectorizer on the notices, transform the question, find the best score\n    print(\"no match\")\n"
+   },
+   "mistake": {
+    "text": "Calling v.fit_transform([question]) for each question.",
+    "why": "That learns a new word list from the question alone, so its columns no longer match the notices'. Fit once on the notices, then only transform."
+   }
+  },
+  {
+   "id": "nl-2-2-q10",
+   "display": "2.2.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Key words of each team",
+   "prompt": "messages.csv has the columns msg_id, lang, text, team and split (customer complaints in Telugu, English and Tenglish; team is delivery, refund or quality). There is no input.\nUse only the rows with split train. For each team, join its messages (lowercase) into one long text, so the teams are the texts. Score every word of each team's text with TF-IDF (TF = times in the team's text / its words; IDF = math.log(number of teams / teams whose text has the word)). For each team, in alphabetical order, print the team and its 2 best words, best first, like delivery: order inka. If two words tie, the alphabetically first one comes first.",
+   "files": {
+    "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,order inka raledu,delivery,train\n2,tenglish,order late order late,delivery,train\n3,tenglish,delivery late ayindi,delivery,train\n4,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n5,tenglish,refund inka raledu,refund,train\n6,en,refund refund please,refund,train\n7,tenglish,money cut ayindi refund kavali,refund,train\n8,tenglish,money inka tirigi raledu,refund,train\n9,en,shirt size is wrong,quality,train\n10,tenglish,screen cracked screen,quality,train\n11,en,the phone screen cracked,quality,train\n12,tenglish,mixer pani cheyatledu,quality,train\n13,en,where is my refund,refund,test\n14,en,the shoes are torn,quality,test\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "delivery: late order\nquality: screen cracked\nrefund: refund money",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,order inka raledu,delivery,train\n2,tenglish,order late order late,delivery,train\n3,tenglish,delivery late ayindi,delivery,train\n4,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n5,tenglish,refund inka raledu,refund,train\n6,en,refund refund please,refund,train\n7,tenglish,money cut ayindi refund kavali,refund,train\n8,tenglish,money inka tirigi raledu,refund,train\n9,en,shirt size is wrong,quality,train\n10,tenglish,screen cracked screen,quality,train\n11,en,the phone screen cracked,quality,train\n12,tenglish,mixer pani cheyatledu,quality,train\n13,en,where is my refund,refund,test\n14,en,the shoes are torn,quality,test\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "delivery: late order\nquality: screen cracked\nrefund: cut payment",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,payment failed kani money cut,refund,train\n2,te,చీర రంగు బాలేదు,quality,train\n3,te,పార్సెల్ ఎప్పుడు వస్తుంది,delivery,train\n4,te,డబ్బు వెనక్కి ఇవ్వండి,refund,train\n5,tenglish,screen cracked screen,quality,train\n6,en,the phone screen cracked,quality,train\n7,tenglish,mixer pani cheyatledu,quality,train\n8,tenglish,parcel eppudu vastundi,delivery,train\n9,tenglish,order late order late,delivery,train\n10,te,రీఫండ్ ఎప్పుడు వస్తుంది,refund,train\n11,te,మిక్సర్ పని చేయడం లేదు,quality,train\n12,en,where is my refund,refund,train\n13,en,courier not reached yet,delivery,train\n14,tenglish,order inka raledu,delivery,train\n15,en,payment cut but no order,refund,train\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "delivery: late order\nquality: screen cracked\nrefund: refund my",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,en,payment cut but no order,refund,test\n2,tenglish,order late order late,delivery,train\n3,tenglish,taste asalu baledu,quality,test\n4,en,please return my money,refund,train\n5,tenglish,mobile pani cheyadam ledu,quality,train\n6,tenglish,naa parcel ekkada,delivery,train\n7,te,పార్సెల్ ఎప్పుడు వస్తుంది,delivery,test\n8,tenglish,screen cracked screen,quality,train\n9,tenglish,refund kavali,refund,train\n10,en,where is my refund,refund,train\n11,tenglish,delivery late ayindi,delivery,train\n12,tenglish,refund inka raledu,refund,train\n13,en,the phone screen cracked,quality,train\n14,en,bad quality cloth,quality,train\n15,tenglish,order inka raledu,delivery,train\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "delivery: order raledu\nquality: pani the\nrefund: please refund",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,te,డెలివరీ చాలా ఆలస్యం,delivery,train\n2,tenglish,delivery boy raledu,delivery,train\n3,en,please return my money,refund,train\n4,en,the shoes are torn,quality,train\n5,en,my order is still not delivered,delivery,train\n6,tenglish,naa parcel ekkada,delivery,train\n7,tenglish,taste asalu baledu,quality,test\n8,tenglish,order inka raledu,delivery,train\n9,en,the phone screen cracked,quality,train\n10,tenglish,mobile pani cheyadam ledu,quality,train\n11,en,refund refund please,refund,train\n12,en,I was charged twice,refund,test\n13,tenglish,amount debited twice,refund,train\n14,te,డబ్బులు కట్ అయ్యాయి,refund,train\n15,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,test\n16,en,shirt size is wrong,quality,train\n17,tenglish,mixer pani cheyatledu,quality,train\n18,te,రీఫండ్ ఎప్పుడు వస్తుంది,refund,train\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "delivery: late not\nquality: screen cracked\nrefund: cut money",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,te,మిక్సర్ పని చేయడం లేదు,quality,train\n2,en,the phone screen cracked,quality,train\n3,tenglish,mobile pani cheyadam ledu,quality,train\n4,en,please return my money,refund,train\n5,en,courier not reached yet,delivery,train\n6,te,ఫోన్ బ్యాటరీ బాలేదు,quality,train\n7,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n8,en,payment cut but no order,refund,train\n9,en,the rider did not come today,delivery,train\n10,tenglish,order late order late,delivery,train\n11,te,రీఫండ్ ఎప్పుడు వస్తుంది,refund,train\n12,tenglish,screen cracked screen,quality,train\n13,tenglish,money cut ayindi refund kavali,refund,train\n14,en,delivery is late again,delivery,train\n15,te,డబ్బు వెనక్కి ఇవ్వండి,refund,train\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "delivery: order late\nquality: quality the\nrefund: refund twice",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,en,I was charged twice,refund,train\n2,en,delivery is late again,delivery,train\n3,en,the phone screen cracked,quality,train\n4,tenglish,naa order ekkada undi,delivery,train\n5,tenglish,quality chala worst,quality,train\n6,tenglish,order late order late,delivery,train\n7,tenglish,money cut ayindi refund kavali,refund,train\n8,en,bad quality cloth,quality,train\n9,te,డబ్బు వెనక్కి ఇవ్వండి,refund,train\n10,en,shirt size is wrong,quality,train\n11,tenglish,order inka raledu,delivery,train\n12,tenglish,amount debited twice,refund,train\n13,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n14,tenglish,refund inka raledu,refund,train\n15,en,the shoes are torn,quality,train\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each team's train messages joined into one text; the 3 teams are the texts (n = 3), so a word only one team uses gets IDF ln 3 = 1.10. delivery: late order; quality: screen cracked; refund: refund money."
+    },
+    {
+     "test": 1,
+     "why": "Each team's train messages joined into one text; the 3 teams are the texts (n = 3), so a word only one team uses gets IDF ln 3 = 1.10. delivery: late order; quality: screen cracked; refund: cut payment."
+    },
+    {
+     "test": 2,
+     "why": "Each team's train messages joined into one text; the 3 teams are the texts (n = 3), so a word only one team uses gets IDF ln 3 = 1.10. delivery: late order; quality: screen cracked; refund: refund my."
+    }
+   ],
+   "hints": {
+    "idea": "Treat each team as one big document: the words that only one team uses are its key words.",
+    "approach": "Read the CSV with csv.DictReader and keep split == \"train\". Build one word list per team, then score as in 2.2.5.",
+    "outline": "rows; teams = sorted set; docs[team] = joined words; for each team: score each different word; sort by (-score, word); print the first 2."
+   },
+   "tutorial": {
+    "steps": [
+     "Read messages.csv with csv.DictReader; keep the train rows.",
+     "teams = sorted(set of team); docs[t] = all its texts joined, lowercased, split.",
+     "For each word of a team: TF in that team's words, df = teams whose words have it, IDF = math.log(n / df).",
+     "sorted(score, key=lambda w: (-score[w], w)) puts the best first and breaks ties alphabetically.",
+     "Print the team and its top 2 words."
+    ],
+    "why": "A support lead uses this to see what each team's complaints are about. A word that all three teams share (inka, my) gets IDF 0, so only the words special to one team can win. Time O(total words x teams)."
+   },
+   "solution": {
+    "python": "import csv\nimport math\n\nrows = [r for r in csv.DictReader(open(\"messages.csv\", encoding=\"utf-8\")) if r[\"split\"] == \"train\"]\nteams = sorted({r[\"team\"] for r in rows})\ndocs = {t: \" \".join(r[\"text\"].lower() for r in rows if r[\"team\"] == t).split() for t in teams}\nn = len(teams)\n\nfor t in teams:\n    words = docs[t]\n    score = {}\n    for w in set(words):\n        df = sum(1 for u in teams if w in docs[u])\n        score[w] = words.count(w) / len(words) * math.log(n / df)\n    top = sorted(score, key=lambda w: (-score[w], w))[:2]\n    print(f\"{t}: {top[0]} {top[1]}\")\n"
+   },
+   "starter": {
+    "python": "import csv\nimport math\n\nrows = [r for r in csv.DictReader(open(\"messages.csv\", encoding=\"utf-8\")) if r[\"split\"] == \"train\"]\nteams = sorted({r[\"team\"] for r in rows})\n\nfor t in teams:\n    # join the team's messages into one text, score its words with TF-IDF, keep the top 2\n    print(f\"{t}: ? ?\")\n"
+   },
+   "mistake": {
+    "text": "Using every row, test rows included.",
+    "why": "The task describes the teams from their train messages only; the test messages are kept for checking later, as in the 9.1 project."
+   }
+  },
+  {
+   "id": "nl-2-2-q11",
+   "display": "Assignment 2.2",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Answer from the closest old message",
+   "prompt": "messages.csv has the columns msg_id, lang, text, team and split (train or test). There is no input.\nBuild TF-IDF by hand, the scikit-learn way, from the train messages only: words = text.lower().split(); df = train messages that have the word; idf = log((1 + n) / (1 + df)) + 1 with n the number of train messages. A message's row: for each of its words that has an idf, add idf (so count x idf); words never seen in training are ignored; then divide the row by its length. For every test message, in file order: the match score with a train message is the sum of products of the two rows; take the train message with the highest score (the first in the file if equal) and print <msg_id> <its team> <score with 2 decimals>. If the best score is 0, print <msg_id> person 0.00 (a person answers it). Last print correct <k> of <n>: test messages whose printed team equals their team (person is never correct).",
+   "tolerance": 0.01,
+   "files": {
+    "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,order inka raledu,delivery,train\n2,en,delivery is late again,delivery,train\n3,tenglish,parcel eppudu vastundi,delivery,train\n4,en,the rider did not come today,delivery,train\n5,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n6,tenglish,refund inka raledu,refund,train\n7,en,payment cut but no order,refund,train\n8,tenglish,money cut ayindi refund kavali,refund,train\n9,en,please return my money,refund,train\n10,te,డబ్బు వెనక్కి ఇవ్వండి,refund,train\n11,en,shirt size is wrong,quality,train\n12,tenglish,mixer pani cheyatledu,quality,train\n13,en,the phone screen cracked,quality,train\n14,tenglish,food cold ga vachindi,quality,train\n15,te,చీర రంగు బాలేదు,quality,train\n16,en,courier not reached yet,delivery,test\n17,en,where is my refund,refund,test\n18,tenglish,mobile pani cheyadam ledu,quality,test\n19,tenglish,taste asalu baledu,quality,test\n20,te,డబ్బులు కట్ అయ్యాయి,refund,test\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "16 delivery 0.42\n17 refund 0.33\n18 quality 0.58\n19 person 0.00\n20 person 0.00\ncorrect 3 of 5",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,order inka raledu,delivery,train\n2,en,delivery is late again,delivery,train\n3,tenglish,parcel eppudu vastundi,delivery,train\n4,en,the rider did not come today,delivery,train\n5,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n6,tenglish,refund inka raledu,refund,train\n7,en,payment cut but no order,refund,train\n8,tenglish,money cut ayindi refund kavali,refund,train\n9,en,please return my money,refund,train\n10,te,డబ్బు వెనక్కి ఇవ్వండి,refund,train\n11,en,shirt size is wrong,quality,train\n12,tenglish,mixer pani cheyatledu,quality,train\n13,en,the phone screen cracked,quality,train\n14,tenglish,food cold ga vachindi,quality,train\n15,te,చీర రంగు బాలేదు,quality,train\n16,en,courier not reached yet,delivery,test\n17,en,where is my refund,refund,test\n18,tenglish,mobile pani cheyadam ledu,quality,test\n19,tenglish,taste asalu baledu,quality,test\n20,te,డబ్బులు కట్ అయ్యాయి,refund,test\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "2 delivery 0.58\n10 person 0.00\n12 refund 0.57\n14 person 0.00\n19 delivery 0.40\n20 quality 0.47\ncorrect 4 of 6",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,en,refund refund please,refund,train\n2,tenglish,parcel eppudu vastundi,delivery,test\n3,en,the cooker is broken,quality,train\n4,tenglish,amount debited twice,refund,train\n5,tenglish,naa parcel ekkada,delivery,train\n6,te,డెలివరీ చాలా ఆలస్యం,delivery,train\n7,tenglish,money inka tirigi raledu,refund,train\n8,en,the shoes are torn,quality,train\n9,te,రీఫండ్ ఎప్పుడు వస్తుంది,refund,train\n10,en,payment cut but no order,refund,test\n11,en,where is my refund,refund,train\n12,tenglish,money cut ayindi refund kavali,refund,test\n13,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n14,en,bad quality cloth,quality,test\n15,tenglish,mixer pani cheyatledu,quality,train\n16,en,courier not reached yet,delivery,train\n17,en,the phone screen cracked,quality,train\n18,te,పార్సెల్ ఎప్పుడు వస్తుంది,delivery,train\n19,en,the rider did not come today,delivery,test\n20,en,shirt size is wrong,quality,test\n21,tenglish,taste asalu baledu,quality,train\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "3 delivery 0.75\n7 person 0.00\n11 person 0.00\n12 delivery 0.70\n18 person 0.00\n19 delivery 0.55\ncorrect 1 of 6",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,tenglish,refund kavali,refund,train\n2,en,I was charged twice,refund,train\n3,tenglish,naa order ekkada undi,delivery,test\n4,tenglish,mixer pani cheyatledu,quality,train\n5,en,please return my money,refund,train\n6,te,చీర రంగు బాలేదు,quality,train\n7,tenglish,screen cracked screen,quality,test\n8,tenglish,delivery late ayindi,delivery,train\n9,en,courier not reached yet,delivery,train\n10,tenglish,mobile pani cheyadam ledu,quality,train\n11,te,రీఫండ్ ఎప్పుడు వస్తుంది,refund,test\n12,tenglish,refund inka raledu,refund,test\n13,tenglish,amount debited twice,refund,train\n14,te,మిక్సర్ పని చేయడం లేదు,quality,train\n15,te,డబ్బు వెనక్కి ఇవ్వండి,refund,train\n16,tenglish,order late order late,delivery,train\n17,en,bad quality cloth,quality,train\n18,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,test\n19,en,the cooker is broken,quality,test\n20,tenglish,order inka raledu,delivery,train\n21,en,delivery is late again,delivery,train\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "4 refund 0.38\n5 delivery 0.52\n6 person 0.00\n11 person 0.00\n13 person 0.00\n15 person 0.00\ncorrect 2 of 6",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,en,the rider did not come today,delivery,train\n2,te,రీఫండ్ ఎప్పుడు వస్తుంది,refund,train\n3,en,where is my refund,refund,train\n4,en,please return my money,refund,test\n5,tenglish,delivery boy raledu,delivery,test\n6,tenglish,amount debited twice,refund,test\n7,te,డబ్బులు కట్ అయ్యాయి,refund,train\n8,te,నా ఆర్డర్ ఇంకా రాలేదు,delivery,train\n9,tenglish,food cold ga vachindi,quality,train\n10,en,the phone screen cracked,quality,train\n11,en,bad quality cloth,quality,test\n12,tenglish,money cut ayindi refund kavali,refund,train\n13,tenglish,order inka raledu,delivery,test\n14,tenglish,parcel eppudu vastundi,delivery,train\n15,tenglish,mobile pani cheyadam ledu,quality,test\n16,en,the shoes are torn,quality,train\n17,tenglish,taste asalu baledu,quality,train\n18,en,delivery is late again,delivery,train\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 refund 0.82\n3 person 0.00\n6 refund 0.63\n8 refund 0.43\n17 delivery 0.40\n20 person 0.00\ncorrect 3 of 6",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,te,పార్సెల్ ఎప్పుడు వస్తుంది,delivery,test\n2,tenglish,payment failed kani money cut,refund,train\n3,tenglish,taste asalu baledu,quality,test\n4,en,the cooker is broken,quality,train\n5,te,చీర రంగు బాలేదు,quality,train\n6,en,refund refund please,refund,test\n7,en,please return my money,refund,train\n8,en,where is my refund,refund,test\n9,tenglish,order inka raledu,delivery,train\n10,tenglish,amount debited twice,refund,train\n11,en,the shoes are torn,quality,train\n12,te,డెలివరీ చాలా ఆలస్యం,delivery,train\n13,en,delivery is late again,delivery,train\n14,tenglish,delivery boy raledu,delivery,train\n15,te,రీఫండ్ ఎప్పుడు వస్తుంది,refund,train\n16,en,the phone screen cracked,quality,train\n17,tenglish,order late order late,delivery,test\n18,tenglish,refund kavali,refund,train\n19,tenglish,naa order ekkada undi,delivery,train\n20,tenglish,food cold ga vachindi,quality,test\n21,tenglish,mixer pani cheyatledu,quality,train\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "3 delivery 0.58\n5 quality 0.50\n6 refund 0.58\n10 person 0.00\n15 person 0.00\n16 person 0.00\ncorrect 3 of 6",
+     "files": {
+      "messages.csv": "msg_id,lang,text,team,split\n1,te,పార్సెల్ ఎప్పుడు వస్తుంది,delivery,train\n2,en,shirt size is wrong,quality,train\n3,tenglish,naa parcel ekkada,delivery,test\n4,tenglish,screen cracked screen,quality,train\n5,tenglish,mixer pani cheyatledu,quality,test\n6,tenglish,refund kavali,refund,test\n7,tenglish,money inka tirigi raledu,refund,train\n8,tenglish,mobile pani cheyadam ledu,quality,train\n9,en,my order is still not delivered,delivery,train\n10,te,డెలివరీ చాలా ఆలస్యం,delivery,test\n11,te,రీఫండ్ ఎప్పుడు వస్తుంది,refund,train\n12,tenglish,refund inka raledu,refund,train\n13,te,మిక్సర్ పని చేయడం లేదు,quality,train\n14,tenglish,parcel eppudu vastundi,delivery,train\n15,tenglish,taste asalu baledu,quality,test\n16,en,I was charged twice,refund,test\n17,en,where is my refund,refund,train\n18,en,courier not reached yet,delivery,train\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "IDF and the rows come from the train messages only; each test message takes the team of its best match: 16 delivery 0.42; 17 refund 0.33; 18 quality 0.58; 19 person 0.00; 20 person 0.00. correct 3 of 5."
+    },
+    {
+     "test": 1,
+     "why": "IDF and the rows come from the train messages only; each test message takes the team of its best match: 2 delivery 0.58; 10 person 0.00; 12 refund 0.57; 14 person 0.00; 19 delivery 0.40; 20 quality 0.47. correct 4 of 6."
+    },
+    {
+     "test": 2,
+     "why": "IDF and the rows come from the train messages only; each test message takes the team of its best match: 3 delivery 0.75; 7 person 0.00; 11 person 0.00; 12 delivery 0.70; 18 person 0.00; 19 delivery 0.55. correct 1 of 6."
+    }
+   ],
+   "hints": {
+    "idea": "The nearest old complaint tells you which team should answer a new one: this is example 2 of the video, used as a sorter.",
+    "approach": "Keep rows as dicts word: value, so a row only stores the words it has. Fit (df, idf) on train only; a test message is only transformed.",
+    "outline": "split rows; df and idf from train; vector(words) gives a length-1 dict; scores = dot with each train vector; best; print; count the right ones."
+   },
+   "tutorial": {
+    "steps": [
+     "Read messages.csv with csv.DictReader; split it into train and test rows.",
+     "From the train texts build df and idf = math.log((1 + n) / (1 + df)) + 1.",
+     "Write vector(words): add idf for each known word, then divide by the length (skip a length of 0).",
+     "For each test message: scores against every train vector; best = max(range(n), key=...).",
+     "Print the id, the team (or person when the best score is 0) and the score; count the right ones; print correct k of n."
+    ],
+    "why": "Fit on old, transform new: the idf comes only from train messages, exactly as TfidfVectorizer(token_pattern=r\"\\S+\") does with fit_transform and transform, so the test messages never change the word list. A message with no known word goes to a person instead of a guess. Dict rows keep the work small: O(test x train x words)."
+   },
+   "solution": {
+    "python": "import csv\nimport math\n\nrows = list(csv.DictReader(open(\"messages.csv\", encoding=\"utf-8\")))\ntrain = [r for r in rows if r[\"split\"] == \"train\"]\ntest = [r for r in rows if r[\"split\"] == \"test\"]\ndocs = [r[\"text\"].lower().split() for r in train]\nn = len(docs)\n\ndf = {}\nfor d in docs:\n    for w in set(d):\n        df[w] = df.get(w, 0) + 1\nidf = {w: math.log((1 + n) / (1 + k)) + 1 for w, k in df.items()}\n\ndef vector(words):\n    v = {}\n    for w in words:\n        if w in idf:                      # a word never seen in training is ignored\n            v[w] = v.get(w, 0) + idf[w]\n    length = math.sqrt(sum(x * x for x in v.values()))\n    return {w: x / length for w, x in v.items()} if length else {}\n\nold = [vector(d) for d in docs]\nright = 0\nfor r in test:\n    q = vector(r[\"text\"].lower().split())\n    scores = [sum(x * o.get(w, 0) for w, x in q.items()) for o in old]\n    best = max(range(n), key=lambda i: scores[i])\n    if scores[best] == 0:\n        print(r[\"msg_id\"], \"person\", \"0.00\")\n        continue\n    team = train[best][\"team\"]\n    right += team == r[\"team\"]\n    print(r[\"msg_id\"], team, f\"{scores[best]:.2f}\")\nprint(f\"correct {right} of {len(test)}\")\n"
+   },
+   "starter": {
+    "python": "import csv\nimport math\n\nrows = list(csv.DictReader(open(\"messages.csv\", encoding=\"utf-8\")))\ntrain = [r for r in rows if r[\"split\"] == \"train\"]\ntest = [r for r in rows if r[\"split\"] == \"test\"]\n\n# 1. learn df and the smoothed IDF from the train messages only\n# 2. turn every message into a TF-IDF row of length 1\n# 3. for each test message find the closest train message and take its team\nfor r in test:\n    print(r[\"msg_id\"], \"person\", \"0.00\")\nprint(f\"correct 0 of {len(test)}\")\n"
+   },
+   "mistake": {
+    "text": "Working out df over train and test messages together.",
+    "why": "That is fitting on the new messages: their words change the idf, and in real use the new message is not there when you fit. Learn from the train rows only."
+   }
+  }
+ ]
+}

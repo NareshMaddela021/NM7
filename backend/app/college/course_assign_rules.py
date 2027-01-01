@@ -54,6 +54,7 @@ COURSE_NAMES = {
     "pb": "Power BI",
     "ml": "Machine learning",
     "dl": "Deep learning",
+    "nl": "NLP",
     "aptitude": "Aptitude",
     "excel": "Excel",
     "web": "Web & APIs",
