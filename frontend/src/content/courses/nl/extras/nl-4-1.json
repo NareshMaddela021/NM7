@@ -1,0 +1,100 @@
+{
+ "lesson": "nl-4-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "NOUN thing or person, VERB action, ADJ describes a thing, ADV describes an action, PROPN a name.",
+   "The job depends on the neighbours: after will or to an action, after a, an or the a thing.",
+   "spaCy: nlp(text) gives tokens; w.pos_ is the tag and w.lemma_ the base form (Google Colab).",
+   "Counting one tag (ADJ or NOUN) over many reviews gives a quick summary.",
+   "Tag first, lowercase later; the English model knows English only."
+  ],
+  "syntax": [
+   {
+    "code": "# spaCy, to read (try it in Google Colab):\n# import spacy\n# nlp = spacy.load(\"en_core_web_sm\")\n# for w in nlp(\"I read a book\"):\n#     print(w.text, w.pos_, w.lemma_)\n",
+    "note": "spaCy tags every word; pos_ is its job and lemma_ its base form. Run it in Google Colab after !pip install spacy and the model download."
+   },
+   {
+    "code": "sentence = \"the cook will cook rice\".split()\ni = 3\nbefore = sentence[i - 1]\nprint(sentence[i], \"after\", before)\n",
+    "note": "words[i - 1] is the neighbour before position i; check i > 0 first, because words[-1] is the last word."
+   },
+   {
+    "code": "from collections import Counter\n\ntags = [\"NOUN\", \"VERB\", \"NOUN\", \"ADJ\"]\nprint(Counter(tags))\n",
+    "note": "Counter counts anything: tags, adjectives, nouns."
+   },
+   {
+    "code": "w = \"Guntur\"\nprint(w[0].isupper(), w.lower())\n",
+    "note": "isupper() on the first letter is the capital-letter hint; lower() only after tagging."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Tagging each word from a dictionary alone, so book is always NOUN.",
+    "fix": "Look at the neighbours: will book is an action, a book is a thing."
+   },
+   {
+    "mistake": "Lowercasing the text before tagging.",
+    "fix": "Tag the text as written; lowercase afterwards for counting."
+   },
+   {
+    "mistake": "Trusting en_core_web_sm tags on Telugu or Tenglish text.",
+    "fix": "Use it on English only; for Telugu see the models of 7.3."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "In \"I will book a ticket\", what is the part of speech of book?",
+   "options": [
+    "NOUN",
+    "ADJ",
+    "VERB",
+    "PROPN"
+   ],
+   "answer": 2,
+   "explain": "After will, book is an action: VERB. In I read a book it is a thing: NOUN. In the video spaCy got both right."
+  },
+  {
+   "q": "In the video, spaCy tagged \"Ravi quickly booked a blue auto\". Which word did it get wrong?",
+   "options": [
+    "Ravi: NOUN, but it is a name (PROPN)",
+    "quickly: ADV",
+    "blue: ADJ",
+    "auto: NOUN"
+   ],
+   "answer": 0,
+   "explain": "quickly ADV, booked VERB, blue ADJ and auto NOUN were right. Ravi was called a plain NOUN; a name should be PROPN."
+  },
+  {
+   "q": "A shop has 1,000 reviews and wants to know what people say about its products. Which words should it pull out and count?",
+   "options": [
+    "Only the VERB words",
+    "Only the words with a capital letter",
+    "Every word, with no tags",
+    "The ADJ words (describing words)"
+   ],
+   "answer": 3,
+   "explain": "Adjectives say how things are (good, slow, lovely); counting them with Counter gives a quick summary. Nouns would say which things people talk about."
+  },
+  {
+   "q": "Why should you tag before lowercasing?",
+   "options": [
+    "Lowercase text runs slower",
+    "The capital letter helps find names like Sita or Mango Garden Stationery",
+    "spaCy cannot read lowercase text"
+   ],
+   "answer": 1,
+   "explain": "mango is a fruit, Mango Garden Stationery a shop. After lower() that hint is gone and names are missed."
+  },
+  {
+   "q": "en_core_web_sm is given the Tenglish review \"phone chala bagundi\". What happens?",
+   "options": [
+    "It refuses with an error",
+    "It tags perfectly",
+    "It gives tags, but they mean nothing: the model knows English only",
+    "It translates the review first"
+   ],
+   "answer": 2,
+   "explain": "The model learned from English sentences; on Telugu or Tenglish it still prints a tag for every word, but do not trust it."
+  }
+ ]
+}

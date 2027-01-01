@@ -72,9 +72,10 @@ def test_the_catalog_follows_the_course_order():
     assert C.code_keys("nl")["titles"]["nl-ch2"] == "Text to numbers"
     assert [c["lang"] for c in order["chapters"]] == ["python"] * 9
     assert course_module("nl") is G and G.RUN_LANGS == ("python",)
-    # Chapters 1 to 3 (with the sample lesson 2.2) are live, the other 18 lessons are coming soon
-    assert C.LESSONS["nl"] == tuple(f"nl-{c}-{k}" for c, n in ((1, 4), (2, 4), (3, 2)) for k in range(1, n + 1))
-    assert C.QUIZZES["nl"] == {f"nl-ch{n}": f"nl-q{n}" for n in (1, 2, 3)}  # named once their files are written
+    # Chapters 1 to 6 (with the sample lesson 2.2) are live, the other 10 lessons are coming soon
+    chapters = ((1, 4), (2, 4), (3, 2), (4, 3), (5, 2), (6, 3))
+    assert C.LESSONS["nl"] == tuple(f"nl-{c}-{k}" for c, n in chapters for k in range(1, n + 1))
+    assert C.QUIZZES["nl"] == {f"nl-ch{n}": f"nl-q{n}" for n in range(1, 7)}  # named once their files are written
     for lesson, k in C.code_keys("nl")["lessons"].items():
         assert len(k["practice"]) == 10 and k["assignment"] and k["assignment"] not in k["practice"], lesson
         assert all(x.startswith(f"{lesson}-") for x in [*k["practice"], k["assignment"]]), lesson

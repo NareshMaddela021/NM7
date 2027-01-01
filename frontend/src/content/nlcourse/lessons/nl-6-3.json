@@ -1,0 +1,939 @@
+{
+ "lesson": "nl-6-3",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "An exam for your search: a question paper (real questions people typed) and an answer key (the right notices), ready before you mark anything."
+  },
+  "example": "Search A gives yes no yes no no and search B no no yes yes yes. Precision at 3: A 0.67, B 0.33. Recall at 3: A 1.0, B 0.33. MRR of marks 1, 1/3, 1/2 and 0 is 0.46.",
+  "name": "Precision at k, recall at k, MRR",
+  "definition": "Three marks for a search on a test set of real questions: right ones in the first k, right ones found out of all, and how early the first right one comes.",
+  "usedIn": "College website search boxes, shopping app search, FAQ bots on help desks, legal and medical document search, and every RAG app before it goes live."
+ },
+ "questions": [
+  {
+   "id": "nl-6-3-q1",
+   "display": "6.3.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Precision at k",
+   "prompt": "The first line is the results of one search, best first, each marked yes (a right answer) or no. The second line is k.\nPrecision at k = right answers among the first k results / k. Print it with exactly 2 decimals, like 0.67.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "yes no yes no no\n3\n",
+     "out": "0.67"
+    },
+    {
+     "in": "no no yes yes yes\n3\n",
+     "out": "0.33"
+    },
+    {
+     "in": "yes yes no yes no no\n5\n",
+     "out": "0.60"
+    },
+    {
+     "in": "no yes no no yes yes no\n4\n",
+     "out": "0.25"
+    },
+    {
+     "in": "yes yes yes no\n3\n",
+     "out": "1.00"
+    },
+    {
+     "in": "no no no no yes no\n6\n",
+     "out": "0.17"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The first 3 results are yes no yes: 2 right, so 2 / 3 = 0.67."
+    },
+    {
+     "test": 1,
+     "why": "The first 3 results are no no yes: 1 right, so 1 / 3 = 0.33."
+    },
+    {
+     "test": 2,
+     "why": "The first 5 results are yes yes no yes no: 3 right, so 3 / 5 = 0.60."
+    }
+   ],
+   "hints": {
+    "idea": "People read only the first few results, so precision at k looks only at those k.",
+    "approach": "Turn the words into 1 and 0; sum the first k with r[:k]; divide by k.",
+    "outline": "r = list of 1 and 0; k = int(input()); print(sum(r[:k]) / k with 2 decimals)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the yes and no words and turn them into 1 (yes) and 0 (no).",
+     "Read k.",
+     "sum(r[:k]) counts the right ones in the first k.",
+     "Divide by k and print with 2 decimals."
+    ],
+    "why": "This is the video's first measure: search A (yes no yes no no) gets 2 / 3 = 0.67 and B (no no yes yes yes) gets 1 / 3 = 0.33. Dividing by k, not by the number of right answers, is what makes it precision. Time O(k)."
+   },
+   "solution": {
+    "python": "r = [1 if w == \"yes\" else 0 for w in input().split()]\nk = int(input())\n\np = sum(r[:k]) / k\nprint(f\"{p:.2f}\")\n"
+   },
+   "starter": {
+    "python": "r = [1 if w == \"yes\" else 0 for w in input().split()]\nk = int(input())\n\n# right ones in the first k, divided by k\np = 0\nprint(f\"{p:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Dividing by the number of right answers in the whole list instead of by k.",
+    "why": "That is closer to recall. Precision at k asks: of the k results a person sees, how many are right? So the bottom of the fraction is always k."
+   }
+  },
+  {
+   "id": "nl-6-3-q2",
+   "display": "6.3.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Recall at k",
+   "prompt": "The first line is the results of one search, best first, each marked yes or no. The second line is k and total, the number of right answers that exist for this question (some may not be in the list at all).\nRecall at k = right answers among the first k results / total. Print it with exactly 2 decimals.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "yes no yes no no\n3 2\n",
+     "out": "1.00"
+    },
+    {
+     "in": "no no yes yes yes\n3 3\n",
+     "out": "0.33"
+    },
+    {
+     "in": "yes no no no yes\n5 4\n",
+     "out": "0.50"
+    },
+    {
+     "in": "no yes yes no\n2 3\n",
+     "out": "0.33"
+    },
+    {
+     "in": "yes yes no no no no\n4 2\n",
+     "out": "1.00"
+    },
+    {
+     "in": "no no no yes\n3 1\n",
+     "out": "0.00"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The first 3 results hold 2 right answers; 2 right answers exist in all: 2 / 2 = 1.00."
+    },
+    {
+     "test": 1,
+     "why": "The first 3 results hold 1 right answers; 3 right answers exist in all: 1 / 3 = 0.33."
+    },
+    {
+     "test": 2,
+     "why": "The first 5 results hold 2 right answers; 4 right answers exist in all: 2 / 4 = 0.50."
+    }
+   ],
+   "hints": {
+    "idea": "Recall asks: of all the right answers that exist, how many did the first k results find?",
+    "approach": "The top of the fraction is the same as precision; the bottom is total, not k.",
+    "outline": "r from the words; k, total = map(int, input().split()); print(sum(r[:k]) / total)."
+   },
+   "tutorial": {
+    "steps": [
+     "Turn the yes and no words into 1 and 0.",
+     "Read k and total.",
+     "Count the right ones in r[:k].",
+     "Divide by total and print with 2 decimals."
+    ],
+    "why": "In the video search A has only 2 right answers and finds both in its first 3: recall 1.0. Search B has 3 and finds 1: 0.33. Law and medicine watch recall, because missing one right document is costly. Time O(k)."
+   },
+   "solution": {
+    "python": "r = [1 if w == \"yes\" else 0 for w in input().split()]\nk, total = map(int, input().split())\n\nrec = sum(r[:k]) / total\nprint(f\"{rec:.2f}\")\n"
+   },
+   "starter": {
+    "python": "r = [1 if w == \"yes\" else 0 for w in input().split()]\nk, total = map(int, input().split())\n\n# right ones found in the first k, divided by ALL the right ones that exist\nrec = sum(r[:k]) / k\nprint(f\"{rec:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Dividing by k, which gives precision again.",
+    "why": "Recall divides by all the right answers that exist, even the ones the search never showed. That is why it needs the answer key, not only the result list."
+   }
+  },
+  {
+   "id": "nl-6-3-q3",
+   "display": "6.3.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Where is the first right answer?",
+   "prompt": "One line: the results of one search, best first, each marked yes or no.\nThe reciprocal rank is 1 / (the place of the first yes), counting from 1. If there is no yes, it is 0. Print it with exactly 2 decimals, like 0.50.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "no yes no no\n",
+     "out": "0.50"
+    },
+    {
+     "in": "yes no yes\n",
+     "out": "1.00"
+    },
+    {
+     "in": "no no no no\n",
+     "out": "0.00"
+    },
+    {
+     "in": "no no yes yes\n",
+     "out": "0.33"
+    },
+    {
+     "in": "no no no no no no yes\n",
+     "out": "0.14"
+    },
+    {
+     "in": "no no no yes no\n",
+     "out": "0.25"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The first yes is at place 2, so the mark is 1 / 2 = 0.50. Later right answers do not change it."
+    },
+    {
+     "test": 1,
+     "why": "The first yes is at place 1, so the mark is 1 / 1 = 1.00. Later right answers do not change it."
+    },
+    {
+     "test": 2,
+     "why": "No result is right, so the mark is 0.00: the person never finds an answer."
+    }
+   ],
+   "hints": {
+    "idea": "The reciprocal rank says how far a person scrolls before the first right answer.",
+    "approach": "enumerate(r, 1) gives places from 1; stop at the first 1.",
+    "outline": "rr = 0; for i, x in enumerate(r, 1): if x: rr = 1 / i; break; print rr."
+   },
+   "tutorial": {
+    "steps": [
+     "Turn the words into 1 and 0.",
+     "Walk the list with enumerate(r, 1).",
+     "At the first 1, the mark is 1 / i; stop.",
+     "If no 1 is found, the mark stays 0; print with 2 decimals."
+    ],
+    "why": "This is the video's check question: no, yes, no, no gives 1 / 2 = 0.5. Only the first right answer counts, because an FAQ bot shows one answer. Time O(length)."
+   },
+   "solution": {
+    "python": "r = [1 if w == \"yes\" else 0 for w in input().split()]\n\nrr = 0\nfor i, x in enumerate(r, 1):\n    if x:\n        rr = 1 / i\n        break\nprint(f\"{rr:.2f}\")\n"
+   },
+   "starter": {
+    "python": "r = [1 if w == \"yes\" else 0 for w in input().split()]\n\n# 1 / the place of the FIRST right answer (0 if there is none)\nrr = 0\nprint(f\"{rr:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Forgetting break, so a later yes overwrites the mark (no yes no yes gives 0.25).",
+    "why": "Only the FIRST right answer matters; stop the loop there, or return 1 / i from a function."
+   }
+  },
+  {
+   "id": "nl-6-3-q4",
+   "display": "6.3.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "MRR of a question set",
+   "prompt": "The first line is n, the number of questions. Then n lines: the results for each question, best first, each marked yes or no.\nFor each question the mark is 1 / (place of its first yes), or 0 if it has none. MRR (mean reciprocal rank) is the mean of the n marks. Print MRR with exactly 2 decimals.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "4\nyes no no\nno no yes\nno yes no\nno no no\n",
+     "out": "0.46"
+    },
+    {
+     "in": "3\nyes no\nyes yes\nno yes\n",
+     "out": "0.83"
+    },
+    {
+     "in": "5\nno no yes\nyes no no\nno no no\nno yes\nyes\n",
+     "out": "0.57"
+    },
+    {
+     "in": "2\nno no no yes\nno no yes no\n",
+     "out": "0.29"
+    },
+    {
+     "in": "3\nno yes no\nno yes\nno no yes\n",
+     "out": "0.44"
+    },
+    {
+     "in": "4\nyes\nyes\nno no no yes\nno yes\n",
+     "out": "0.69"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Marks per question: 1 + 1/3 + 1/2 + 0; their mean over 4 questions is 0.46."
+    },
+    {
+     "test": 1,
+     "why": "Marks per question: 1 + 1 + 1/2; their mean over 3 questions is 0.83."
+    },
+    {
+     "test": 2,
+     "why": "Marks per question: 1/3 + 1 + 0 + 1/2 + 1; their mean over 5 questions is 0.57."
+    }
+   ],
+   "hints": {
+    "idea": "MRR averages the reciprocal rank over many questions: 1.0 means the first result is always right.",
+    "approach": "Write rr(r) once, use it for every line, then take the mean.",
+    "outline": "def rr(r); marks = [rr(line) for each line]; print(sum(marks) / n)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n.",
+     "Write rr(r): 1 / i at the first right answer, else 0.",
+     "Work out the mark of each of the n lines.",
+     "Print the mean of the marks with 2 decimals."
+    ],
+    "why": "The video's table: found at 1st, 3rd, 2nd and never gives (1 + 1/3 + 1/2 + 0) / 4 = 0.46. A question with no right answer still counts, with 0, so a search that misses often gets a low MRR. Time O(total results)."
+   },
+   "solution": {
+    "python": "n = int(input())\n\ndef rr(r):\n    for i, x in enumerate(r, 1):\n        if x:\n            return 1 / i\n    return 0\n\nmarks = [rr([w == \"yes\" for w in input().split()]) for _ in range(n)]\nprint(f\"{sum(marks) / n:.2f}\")\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nlines = [input().split() for _ in range(n)]\n\n# the mean of the reciprocal ranks of all n questions\nprint(f\"{0:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Leaving out the questions with no right answer instead of counting them as 0.",
+    "why": "Dropping them hides the failures and makes the search look better than it is. Divide by all n questions."
+   }
+  },
+  {
+   "id": "nl-6-3-q5",
+   "display": "6.3.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "From notice ids to three marks",
+   "prompt": "The first line is the notice ids a search returned, best first. The second line is the ids of the right notices for this question. The third line is k.\nMark each returned id yes if it is a right id. Print three lines:\nprecision <right in the first k / k>\nrecall <right in the first k / number of right ids>\nrr <1 / place of the first right result, or 0>\nall with exactly 2 decimals.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "3 7 1 2 5\n1 2 8\n3\n",
+     "out": "precision 0.33\nrecall 0.33\nrr 0.33"
+    },
+    {
+     "in": "2 4 6\n2\n3\n",
+     "out": "precision 0.33\nrecall 1.00\nrr 1.00"
+    },
+    {
+     "in": "5 9 14 15 7\n7 15\n3\n",
+     "out": "precision 0.00\nrecall 0.00\nrr 0.25"
+    },
+    {
+     "in": "12 2 6 1\n2 12\n2\n",
+     "out": "precision 1.00\nrecall 1.00\nrr 1.00"
+    },
+    {
+     "in": "4 13 10 3\n13 4 11\n4\n",
+     "out": "precision 0.50\nrecall 0.67\nrr 1.00"
+    },
+    {
+     "in": "8 6 5 1 2 3\n3\n5\n",
+     "out": "precision 0.00\nrecall 0.00\nrr 0.17"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Marked against the right ids {1, 2, 8}: no no yes yes no. precision 0.33; recall 0.33; rr 0.33."
+    },
+    {
+     "test": 1,
+     "why": "Marked against the right ids {2}: yes no no. precision 0.33; recall 1.00; rr 1.00."
+    },
+    {
+     "test": 2,
+     "why": "Marked against the right ids {7, 15}: no no no yes yes. precision 0.00; recall 0.00; rr 0.25."
+    }
+   ],
+   "hints": {
+    "idea": "Real searches return ids; the answer key says which ids are right. Turn the ids into yes and no first.",
+    "approach": "hits = [1 if d in right else 0 for d in results]; then the three measures of this lesson.",
+    "outline": "hits list; precision = sum(hits[:k]) / k; recall = sum(hits[:k]) / len(right); rr = 1 / first place."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the returned ids, the right ids (as a set) and k.",
+     "Make hits: 1 where the id is right, else 0.",
+     "precision = sum(hits[:k]) / k; recall = sum(hits[:k]) / len(right).",
+     "rr: 1 / i at the first hit, else 0.",
+     "Print the three lines with 2 decimals."
+    ],
+    "why": "This is how a real test set works: 7 fee payment has three right notices, 1, 2 and 8, so recall divides by 3 even if the search shows only 1 of them. Comparing strings of ids keeps it simple. Time O(results)."
+   },
+   "solution": {
+    "python": "results = input().split()\nright = set(input().split())\nk = int(input())\n\nhits = [1 if d in right else 0 for d in results]\nprint(f\"precision {sum(hits[:k]) / k:.2f}\")\nprint(f\"recall {sum(hits[:k]) / len(right):.2f}\")\nrr = 0\nfor i, h in enumerate(hits, 1):\n    if h:\n        rr = 1 / i\n        break\nprint(f\"rr {rr:.2f}\")\n"
+   },
+   "starter": {
+    "python": "results = input().split()\nright = set(input().split())\nk = int(input())\n\n# mark every result: is its id one of the right ids?\nprint(f\"precision {0:.2f}\")\nprint(f\"recall {0:.2f}\")\nprint(f\"rr {0:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Comparing ids as numbers in one line and as strings in the other, so 1 never equals \"1\".",
+    "why": "Keep both lists as strings (or both as int). Then d in right works."
+   }
+  },
+  {
+   "id": "nl-6-3-q6",
+   "display": "6.3.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Search A or search B?",
+   "prompt": "The first line is n, the number of questions. Then n lines of results of search A, then n lines of search B, for the same questions in the same order. Each line is yes and no marks, best first.\nWork out the MRR of each search (mark per question = 1 / place of its first yes, or 0). Print A <MRR>, B <MRR> (2 decimals each) and better: A or better: B. The two MRRs are never equal.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "2\nyes no yes no no\nno yes no\nno no yes yes yes\nyes no no\n",
+     "out": "A 0.75\nB 0.67\nbetter: A"
+    },
+    {
+     "in": "3\nno no yes\nno yes\nno no no\nyes no\nno no yes\nno yes\n",
+     "out": "A 0.28\nB 0.61\nbetter: B"
+    },
+    {
+     "in": "3\nyes\nno yes\nno no no yes\nno yes\nyes no\nno no no\n",
+     "out": "A 0.58\nB 0.50\nbetter: A"
+    },
+    {
+     "in": "2\nno no no\nno no yes\nno no no no yes\nno no no\n",
+     "out": "A 0.17\nB 0.10\nbetter: A"
+    },
+    {
+     "in": "4\nyes no\nyes no\nno no yes\nno yes\nno yes\nyes\nyes\nno no no yes\n",
+     "out": "A 0.71\nB 0.69\nbetter: A"
+    },
+    {
+     "in": "3\nno no no\nno no no yes\nyes\nno yes\nno no yes\nno no no no\n",
+     "out": "A 0.42\nB 0.28\nbetter: A"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Mean of the reciprocal ranks over the same questions: A 0.75, B 0.67. The bigger MRR wins: better: A"
+    },
+    {
+     "test": 1,
+     "why": "Mean of the reciprocal ranks over the same questions: A 0.28, B 0.61. The bigger MRR wins: better: B"
+    },
+    {
+     "test": 2,
+     "why": "Mean of the reciprocal ranks over the same questions: A 0.58, B 0.50. The bigger MRR wins: better: A"
+    }
+   ],
+   "hints": {
+    "idea": "You changed one setting and got search B. Is it better? One number per search answers it.",
+    "approach": "Reuse one rr function for both searches; compare the two means.",
+    "outline": "def rr(words); a = marks of the first n lines; b = marks of the next n; print both means and the better one."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n.",
+     "Write rr(words) for one line of yes and no.",
+     "Read n lines for A and n lines for B, marking each.",
+     "Print both MRRs with 2 decimals and the one that is bigger."
+    ],
+    "why": "Without marks you are guessing. With the same questions and the same answer key, two searches become two numbers you can compare after every change. Time O(total results)."
+   },
+   "solution": {
+    "python": "n = int(input())\n\ndef rr(words):\n    for i, w in enumerate(words, 1):\n        if w == \"yes\":\n            return 1 / i\n    return 0\n\na = [rr(input().split()) for _ in range(n)]\nb = [rr(input().split()) for _ in range(n)]\nma, mb = sum(a) / n, sum(b) / n\nprint(f\"A {ma:.2f}\")\nprint(f\"B {mb:.2f}\")\nprint(\"better:\", \"A\" if ma > mb else \"B\")\n"
+   },
+   "starter": {
+    "python": "n = int(input())\na = [input().split() for _ in range(n)]\nb = [input().split() for _ in range(n)]\n\n# MRR of A and of B, then the better one\nprint(f\"A {0:.2f}\")\nprint(f\"B {0:.2f}\")\nprint(\"better: A\")\n"
+   },
+   "mistake": {
+    "text": "Testing A and B on different questions.",
+    "why": "Then the numbers compare the questions, not the searches. Keep one fixed test set and run every setting on it."
+   }
+  },
+  {
+   "id": "nl-6-3-q7",
+   "display": "6.3.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "MRR with the answer key in queries.csv",
+   "prompt": "queries.csv has the columns query_id, query and relevant (the right notice ids, separated by spaces). The input has one line per query, in the file's order: the query_id, then the notice ids the search returned, best first.\nFor each line print the query_id and its mark, 1 / place of the first right notice (0 if none), with 2 decimals. Last print MRR <the mean of the marks>.",
+   "tolerance": 0.01,
+   "files": {
+    "queries.csv": "query_id,query,relevant\n1,exam fee date,1\n2,money for hostel,2\n3,when does the library open,3\n4,college bus eppudu vastundi,4\n5,where to keep my bike,5\n6,is the canteen open on sunday,6\n7,fee payment,1 2 8\n8,hall ticket,7\n"
+   },
+   "tests": [
+    {
+     "in": "1 1 16 12 2 15\n2 12 10 2 16 15\n3 16 14 3 6 15\n4 1 5 9 16\n5 5 7 12 2 14\n6 4 3 11 10\n7 11 14 4 3\n8 7 12 13 2 3\n",
+     "out": "1 1.00\n2 0.33\n3 0.33\n4 0.00\n5 1.00\n6 0.00\n7 0.00\n8 1.00\nMRR 0.46",
+     "files": {
+      "queries.csv": "query_id,query,relevant\n1,exam fee date,1\n2,money for hostel,2\n3,when does the library open,3\n4,college bus eppudu vastundi,4\n5,where to keep my bike,5\n6,is the canteen open on sunday,6\n7,fee payment,1 2 8\n8,hall ticket,7\n"
+     }
+    },
+    {
+     "in": "1 11 9 4 7 14\n2 13 10 12 2 5\n3 7 11 12 13 8\n4 1 12 3 5 7\n5 6 1 8 3\n",
+     "out": "1 0.50\n2 0.50\n3 0.50\n4 0.50\n5 0.00\nMRR 0.40",
+     "files": {
+      "queries.csv": "query_id,query,relevant\n1,scholarship last date,9\n2,lab timings,10 3\n3,results eppudu,11\n4,lost my id card,12\n5,bus pass,13 4\n"
+     }
+    },
+    {
+     "in": "1 14 7 5 2 13\n2 7 16 15 12 8\n3 2 6 16 11 10\n4 6 9 10 15 8\n",
+     "out": "1 1.00\n2 0.33\n3 0.33\n4 0.25\nMRR 0.48",
+     "files": {
+      "queries.csv": "query_id,query,relevant\n1,hostel food menu,14\n2,return library books before exam,15\n3,placement training date,16\n4,exam hall ticket library,7 15\n"
+     }
+    },
+    {
+     "in": "1 11 1 15 7 10\n2 11 7 12 9\n3 14 13 6 1\n",
+     "out": "1 0.50\n2 0.00\n3 0.00\nMRR 0.17",
+     "files": {
+      "queries.csv": "query_id,query,relevant\n1,exam fee date,1\n2,money for hostel,2\n3,when does the library open,3\n"
+     }
+    },
+    {
+     "in": "1 3 5 4 15 14\n2 6 9 13 7\n3 6 7 15 16 5\n4 6 15 12 13\n5 7 8 1 10 4\n6 9 15 3 11\n",
+     "out": "1 0.33\n2 0.00\n3 1.00\n4 0.00\n5 1.00\n6 0.00\nMRR 0.39",
+     "files": {
+      "queries.csv": "query_id,query,relevant\n1,college bus eppudu vastundi,4\n2,where to keep my bike,5\n3,is the canteen open on sunday,6\n4,fee payment,1 2 8\n5,hall ticket,7\n6,office timings,2 12\n"
+     }
+    },
+    {
+     "in": "1 13 8 4 10 5\n2 12 1 14 4 3\n3 10 13 11 12 1\n",
+     "out": "1 0.25\n2 0.25\n3 0.25\nMRR 0.25",
+     "files": {
+      "queries.csv": "query_id,query,relevant\n1,lab timings,10 3\n2,bus pass,13 4\n3,office timings,2 12\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each line's mark is 1 / the place of its first right notice (from queries.csv): 1 1.00, 2 0.33, 3 0.33, 4 0.00, 5 1.00, 6 0.00, 7 0.00, 8 1.00. MRR 0.46 is their mean."
+    },
+    {
+     "test": 1,
+     "why": "Each line's mark is 1 / the place of its first right notice (from queries.csv): 1 0.50, 2 0.50, 3 0.50, 4 0.50, 5 0.00. MRR 0.40 is their mean."
+    },
+    {
+     "test": 2,
+     "why": "Each line's mark is 1 / the place of its first right notice (from queries.csv): 1 1.00, 2 0.33, 3 0.33, 4 0.25. MRR 0.48 is their mean."
+    }
+   ],
+   "hints": {
+    "idea": "The answer key lives in a file; the search results come in; the marks come out.",
+    "approach": "Read queries.csv into a dict query_id: set of right ids. For each input line, split off the id with qid, *results = ... .",
+    "outline": "right = {...}; for each line: rr from the first result in right[qid]; print; MRR at the end."
+   },
+   "tutorial": {
+    "steps": [
+     "Read queries.csv with csv.DictReader into right[query_id] = set of ids.",
+     "For each input line: qid, *results = input().split().",
+     "Find the first result in right[qid]; its mark is 1 / place, else 0.",
+     "Print qid and the mark; keep the marks.",
+     "Print MRR, the mean of the marks."
+    ],
+    "why": "This is the real loop: questions people typed, their right answers written once, and every search setting run against them. queries.csv is the college's test set. Time O(total results)."
+   },
+   "solution": {
+    "python": "import csv\n\nright = {}\nfor row in csv.DictReader(open(\"queries.csv\", encoding=\"utf-8\")):\n    right[row[\"query_id\"]] = set(row[\"relevant\"].split())\n\nmarks = []\nfor _ in range(len(right)):\n    qid, *results = input().split()\n    rr = 0\n    for i, d in enumerate(results, 1):\n        if d in right[qid]:\n            rr = 1 / i\n            break\n    marks.append(rr)\n    print(qid, f\"{rr:.2f}\")\nprint(f\"MRR {sum(marks) / len(marks):.2f}\")\n"
+   },
+   "starter": {
+    "python": "import csv\n\nright = {}\nfor row in csv.DictReader(open(\"queries.csv\", encoding=\"utf-8\")):\n    right[row[\"query_id\"]] = set(row[\"relevant\"].split())\n\nfor _ in range(len(right)):\n    qid, *results = input().split()\n    # 1 / place of the first result that is in right[qid]\n    print(qid, f\"{0:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Matching lines to queries by position when the ids are given.",
+    "why": "Use the query_id on each line to find its right answers; then the lines could come in any order and still be marked correctly."
+   }
+  },
+  {
+   "id": "nl-6-3-q8",
+   "display": "6.3.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "The right measure for the app",
+   "prompt": "Line 1 is the app: shop, law or faq. Line 2 is total, the right answers that exist. Lines 3 and 4 are the results of search A and search B for the same question (yes or no, best first, at least 5 each).\nPick the measure: shop uses precision@3 (right in the first 3 / 3), law uses recall@5 (right in the first 5 / total), faq uses rr (1 / place of the first yes, or 0). Print <measure> A <value> B <value> with 2 decimals, then use A, use B, or use either when they are equal.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "shop\n4\nyes yes no no no\nno yes no yes yes\n",
+     "out": "precision@3 A 0.67 B 0.33\nuse A"
+    },
+    {
+     "in": "law\n4\nyes yes no no no\nno yes no yes yes\n",
+     "out": "recall@5 A 0.50 B 0.75\nuse B"
+    },
+    {
+     "in": "faq\n4\nyes no no no no\nno yes yes yes yes\n",
+     "out": "rr A 1.00 B 0.50\nuse A"
+    },
+    {
+     "in": "faq\n3\nno no yes\nno no no yes yes\n",
+     "out": "rr A 0.33 B 0.25\nuse A"
+    },
+    {
+     "in": "shop\n2\nno no no yes yes\nno yes no no no\n",
+     "out": "precision@3 A 0.00 B 0.33\nuse B"
+    },
+    {
+     "in": "law\n3\nyes no no no no\nyes no no no no\n",
+     "out": "recall@5 A 0.33 B 0.33\nuse either"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "shop: a shop watches the first few results, so the measure is precision@3. precision@3 A 0.67 B 0.33; use A."
+    },
+    {
+     "test": 1,
+     "why": "law: law must not miss any right document, so the measure is recall@5. recall@5 A 0.50 B 0.75; use B."
+    },
+    {
+     "test": 2,
+     "why": "faq: an FAQ bot shows one answer, so the measure is rr. rr A 1.00 B 0.50; use A."
+    }
+   ],
+   "hints": {
+    "idea": "The best search depends on the app: the same two lists can win or lose under different measures.",
+    "approach": "Choose the function first (a lambda or a def), then apply it to both lists.",
+    "outline": "if app == \"shop\": f = precision@3; elif \"law\": recall@5; else rr; compare f(a) and f(b)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the app, total and the two lists (as True and False).",
+     "Pick the measure by the app: precision@3, recall@5 or rr.",
+     "Score both searches with the same measure.",
+     "Print the measure and both values; print the winner or either."
+    ],
+    "why": "The video's table: shop and web search watch precision and MRR, law and medicine watch recall, an FAQ bot with one answer watches MRR. The first test shows search A winning for a shop and search B winning for law on the very same lists. Time O(length)."
+   },
+   "solution": {
+    "python": "app = input().strip()\ntotal = int(input())\na = [w == \"yes\" for w in input().split()]\nb = [w == \"yes\" for w in input().split()]\n\ndef rr(r):\n    for i, x in enumerate(r, 1):\n        if x:\n            return 1 / i\n    return 0\n\nif app == \"shop\":\n    name, f = \"precision@3\", lambda r: sum(r[:3]) / 3\nelif app == \"law\":\n    name, f = \"recall@5\", lambda r: sum(r[:5]) / total\nelse:\n    name, f = \"rr\", rr\nsa, sb = f(a), f(b)\nprint(name, f\"A {sa:.2f} B {sb:.2f}\")\nprint(\"use\", \"A\" if sa > sb else \"B\" if sb > sa else \"either\")\n"
+   },
+   "starter": {
+    "python": "app = input().strip()\ntotal = int(input())\na = [w == \"yes\" for w in input().split()]\nb = [w == \"yes\" for w in input().split()]\n\n# shop: precision@3, law: recall@5, faq: reciprocal rank\nprint(\"rr\", f\"A {0:.2f} B {0:.2f}\")\nprint(\"use either\")\n"
+   },
+   "mistake": {
+    "text": "Judging every app by one favourite number.",
+    "why": "A legal search with great precision@3 can still miss a case; an FAQ bot with great recall can still put the answer fifth. Ask what the user of this app needs first."
+   }
+  },
+  {
+   "id": "nl-6-3-q9",
+   "display": "6.3.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Test a word-overlap search",
+   "prompt": "notices.csv has notice_id and text; queries.csv has query_id, query and relevant (right notice ids, separated by spaces). There is no input.\nThe search: words = text.lower().split(); a notice's score is the number of different query words it has; notices with score 0 are not returned; sort by score, biggest first, the smaller notice id first on a tie. For every query print its query_id and the top 3 ids (fewer if fewer are returned, none if none). Last print P@3 <mean> R@3 <mean> MRR <mean>, 2 decimals each: precision@3 divides by 3, recall@3 by the number of right ids, and the reciprocal rank looks at the whole returned list.",
+   "tolerance": 0.01,
+   "files": {
+    "notices.csv": "notice_id,text\n1,last date for exam fee payment is 20 march\n2,hostel fee for the new term is paid at the office\n3,the library opens at 8 am on working days\n4,college bus timings change from monday\n5,vehicle parking rules for students and staff\n6,the canteen stays closed on sunday\n7,exam hall tickets are given in the library\n8,sports day fee is paid to the class teacher\n",
+    "queries.csv": "query_id,query,relevant\n1,money for hostel,2\n2,when does the library open,3\n3,college bus eppudu vastundi,4\n4,where to keep my bike,5\n5,is the canteen open on sunday,6\n6,fee payment,1 2 8\n7,hall ticket,7\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "1 2 1 5\n2 3 7 2\n3 4\n4 8\n5 6 2 3\n6 1 2 8\n7 7\nP@3 0.38 R@3 0.86 MRR 0.86",
+     "files": {
+      "notices.csv": "notice_id,text\n1,last date for exam fee payment is 20 march\n2,hostel fee for the new term is paid at the office\n3,the library opens at 8 am on working days\n4,college bus timings change from monday\n5,vehicle parking rules for students and staff\n6,the canteen stays closed on sunday\n7,exam hall tickets are given in the library\n8,sports day fee is paid to the class teacher\n",
+      "queries.csv": "query_id,query,relevant\n1,money for hostel,2\n2,when does the library open,3\n3,college bus eppudu vastundi,4\n4,where to keep my bike,5\n5,is the canteen open on sunday,6\n6,fee payment,1 2 8\n7,hall ticket,7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 1 7\n2 4 13\n3 1\n4 7\n5 14\n6 7 12 13\nP@3 0.33 R@3 1.00 MRR 1.00",
+     "files": {
+      "notices.csv": "notice_id,text\n1,last date for exam fee payment is 20 march\n4,college bus timings change from monday\n7,exam hall tickets are given in the library\n10,the computer lab is open till 8 pm\n11,semester results will be out on friday\n12,lost id cards can be collected at the office\n13,bus pass renewal is at the transport desk\n14,the hostel mess menu changes every week\n16,placement training starts on 2 june\n",
+      "queries.csv": "query_id,query,relevant\n1,exam fee date,1\n2,college bus eppudu vastundi,4\n3,fee payment,1\n4,hall ticket,7\n5,hostel food menu,14\n6,exam at the library,7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 3 15 2\n2 1 2\n3 14 2\n4 15 1 3\n5 2 12\n6 2 3 11\n7 3 15 2\nP@3 0.43 R@3 1.00 MRR 0.83",
+     "files": {
+      "notices.csv": "notice_id,text\n1,last date for exam fee payment is 20 march\n2,hostel fee for the new term is paid at the office\n3,the library opens at 8 am on working days\n9,scholarship forms are due on 15 april\n11,semester results will be out on friday\n12,lost id cards can be collected at the office\n14,the hostel mess menu changes every week\n15,library books must be returned before the exam\n",
+      "queries.csv": "query_id,query,relevant\n1,when does the library open,3\n2,fee payment,1 2\n3,hostel food menu,14\n4,exam hall ticket library,15\n5,office timings,2 12\n6,marks of the semester,11\n7,exam at the library,15\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 2 1 5\n2 3 10 15\n3 6 10 2\n4 14 2\n5 15 1 3\n6 2 3 6\n7 2 3 15\nP@3 0.29 R@3 0.86 MRR 0.81",
+     "files": {
+      "notices.csv": "notice_id,text\n1,last date for exam fee payment is 20 march\n2,hostel fee for the new term is paid at the office\n3,the library opens at 8 am on working days\n5,vehicle parking rules for students and staff\n6,the canteen stays closed on sunday\n8,sports day fee is paid to the class teacher\n9,scholarship forms are due on 15 april\n10,the computer lab is open till 8 pm\n11,semester results will be out on friday\n14,the hostel mess menu changes every week\n15,library books must be returned before the exam\n",
+      "queries.csv": "query_id,query,relevant\n1,money for hostel,2\n2,when does the library open,3\n3,is the canteen open on sunday,6\n4,hostel food menu,14\n5,exam hall ticket library,15\n6,marks of the semester,11\n7,timings for the library,3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 1 7 8\n2 4\n3 1 8\n4 7\n5 11\n6 14\n7 6 7 8\nP@3 0.33 R@3 0.86 MRR 0.89",
+     "files": {
+      "notices.csv": "notice_id,text\n1,last date for exam fee payment is 20 march\n4,college bus timings change from monday\n6,the canteen stays closed on sunday\n7,exam hall tickets are given in the library\n8,sports day fee is paid to the class teacher\n10,the computer lab is open till 8 pm\n11,semester results will be out on friday\n14,the hostel mess menu changes every week\n16,placement training starts on 2 june\n",
+      "queries.csv": "query_id,query,relevant\n1,exam fee date,1\n2,college bus eppudu vastundi,4\n3,fee payment,1 8\n4,hall ticket,7\n5,results eppudu,11\n6,hostel food menu,14\n7,marks of the semester,11\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 1\n2 none\n3 6 10 3\n4 1 9\n5 3 12 14\nP@3 0.27 R@3 0.80 MRR 0.57",
+     "files": {
+      "notices.csv": "notice_id,text\n1,last date for exam fee payment is 20 march\n3,the library opens at 8 am on working days\n5,vehicle parking rules for students and staff\n6,the canteen stays closed on sunday\n9,scholarship forms are due on 15 april\n10,the computer lab is open till 8 pm\n11,semester results will be out on friday\n12,lost id cards can be collected at the office\n14,the hostel mess menu changes every week\n16,placement training starts on 2 june\n",
+      "queries.csv": "query_id,query,relevant\n1,exam fee date,1\n2,where to keep my bike,5\n3,is the canteen open on sunday,6\n4,scholarship last date,9\n5,day at the hostel,14\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Top 3 ids (most shared words first, smaller id on a tie): query 1: 2 1 5; query 2: 3 7 2; query 3: 4; ... Marking them with the right ids gives P@3 0.38 R@3 0.86 MRR 0.86."
+    },
+    {
+     "test": 1,
+     "why": "Top 3 ids (most shared words first, smaller id on a tie): query 1: 1 7; query 2: 4 13; query 3: 1; ... Marking them with the right ids gives P@3 0.33 R@3 1.00 MRR 1.00."
+    },
+    {
+     "test": 2,
+     "why": "Top 3 ids (most shared words first, smaller id on a tie): query 1: 3 15 2; query 2: 1 2; query 3: 14 2; ... Marking them with the right ids gives P@3 0.43 R@3 1.00 MRR 0.83."
+    }
+   ],
+   "hints": {
+    "idea": "Run a real (simple) search on a real test set and get three honest numbers.",
+    "approach": "A search function returns ids in order; a loop marks each query's results against its right ids.",
+    "outline": "read both files; search(q) gives sorted ids; for each query: hits, add P@3, R@3, rr; print ids; print the three means."
+   },
+   "tutorial": {
+    "steps": [
+     "Read notices.csv into a dict id: text and queries.csv into a list of rows.",
+     "search(q): count shared different words with each notice, drop 0, sort by (-score, int(id)).",
+     "For each query: mark the returned ids with the right ones.",
+     "Add precision@3, recall@3 and the reciprocal rank; print the top 3 ids.",
+     "Print the three means with 2 decimals."
+    ],
+    "why": "where to keep my bike shares no word with the parking notice and college bus eppudu vastundi shares only college and bus: a word search misses meaning (6.2 fixes that). The numbers show where: queries with a 0 mark are the ones to read. Time O(queries x notices x words)."
+   },
+   "solution": {
+    "python": "import csv\n\nnotices = {r[\"notice_id\"]: r[\"text\"] for r in csv.DictReader(open(\"notices.csv\", encoding=\"utf-8\"))}\nqueries = list(csv.DictReader(open(\"queries.csv\", encoding=\"utf-8\")))\n\ndef search(q):\n    qw = set(q.lower().split())\n    scored = [(len(qw & set(t.lower().split())), i) for i, t in notices.items()]\n    scored = [s for s in scored if s[0] > 0]\n    scored.sort(key=lambda s: (-s[0], int(s[1])))\n    return [i for _, i in scored]\n\np3 = r3 = mrr = 0\nfor row in queries:\n    right = set(row[\"relevant\"].split())\n    res = search(row[\"query\"])\n    hits = [1 if i in right else 0 for i in res]\n    p3 += sum(hits[:3]) / 3\n    r3 += sum(hits[:3]) / len(right)\n    mrr += next((1 / k for k, h in enumerate(hits, 1) if h), 0)\n    print(row[\"query_id\"], \" \".join(res[:3]) or \"none\")\nn = len(queries)\nprint(f\"P@3 {p3 / n:.2f} R@3 {r3 / n:.2f} MRR {mrr / n:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import csv\n\nnotices = {r[\"notice_id\"]: r[\"text\"] for r in csv.DictReader(open(\"notices.csv\", encoding=\"utf-8\"))}\nqueries = list(csv.DictReader(open(\"queries.csv\", encoding=\"utf-8\")))\n\ndef search(q):\n    qw = set(q.lower().split())\n    scored = [(len(qw & set(t.lower().split())), i) for i, t in notices.items()]\n    scored = [s for s in scored if s[0] > 0]\n    scored.sort(key=lambda s: (-s[0], int(s[1])))\n    return [i for _, i in scored]\n\nfor row in queries:\n    res = search(row[\"query\"])\n    print(row[\"query_id\"], \" \".join(res[:3]) or \"none\")\n# mark every query and print P@3, R@3 and MRR (means over the queries)\n"
+   },
+   "mistake": {
+    "text": "Writing the test questions yourself with the words of the notices (exam fee payment date for notice 1).",
+    "why": "Such questions always match, so the marks look great and lie. Collect what people really typed, like where to keep my bike."
+   }
+  },
+  {
+   "id": "nl-6-3-q10",
+   "display": "6.3.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "One setting changed: better or worse?",
+   "prompt": "notices.csv (notice_id, text) and queries.csv (query_id, query, relevant). No input.\nThe search is 6.3.9's: a notice's score is the number of different query words it has (text.lower().split()); drop score 0; sort by score, biggest first, the smaller id first on a tie. The setting: drop the query words in STOP = {the, is, a, for, to, my, on, at, of, in, when, does, where} before matching, or not.\nFor every query work out its reciprocal rank (1 / place of the first right id, 0 if none) without and with the setting. Print MRR before <x> after <y> (2 decimals), then changed: <query_ids whose mark changed, in file order, or none>, then better, worse or same.",
+   "tolerance": 0.01,
+   "files": {
+    "notices.csv": "notice_id,text\n1,last date for exam fee payment is 20 march\n2,hostel fee for the new term is paid at the office\n5,vehicle parking rules for students and staff\n6,the canteen stays closed on sunday\n9,scholarship forms are due on 15 april\n10,the computer lab is open till 8 pm\n12,lost id cards can be collected at the office\n13,bus pass renewal is at the transport desk\n14,the hostel mess menu changes every week\n16,placement training starts on 2 june\n",
+    "queries.csv": "query_id,query,relevant\n1,exam fee date,1\n2,where to keep my bike,5\n3,is the canteen open on sunday,6\n4,fee payment,1 2\n5,hostel food menu,14\n6,day at the hostel,14\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "MRR before 0.71 after 0.75\nchanged: 6\nbetter",
+     "files": {
+      "notices.csv": "notice_id,text\n1,last date for exam fee payment is 20 march\n2,hostel fee for the new term is paid at the office\n5,vehicle parking rules for students and staff\n6,the canteen stays closed on sunday\n9,scholarship forms are due on 15 april\n10,the computer lab is open till 8 pm\n12,lost id cards can be collected at the office\n13,bus pass renewal is at the transport desk\n14,the hostel mess menu changes every week\n16,placement training starts on 2 june\n",
+      "queries.csv": "query_id,query,relevant\n1,exam fee date,1\n2,where to keep my bike,5\n3,is the canteen open on sunday,6\n4,fee payment,1 2\n5,hostel food menu,14\n6,day at the hostel,14\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "MRR before 0.75 after 0.87\nchanged: 4 5\nbetter",
+     "files": {
+      "notices.csv": "notice_id,text\n1,last date for exam fee payment is 20 march\n2,hostel fee for the new term is paid at the office\n3,the library opens at 8 am on working days\n6,the canteen stays closed on sunday\n7,exam hall tickets are given in the library\n8,sports day fee is paid to the class teacher\n10,the computer lab is open till 8 pm\n11,semester results will be out on friday\n14,the hostel mess menu changes every week\n15,library books must be returned before the exam\n16,placement training starts on 2 june\n",
+      "queries.csv": "query_id,query,relevant\n1,exam fee date,1\n2,money for hostel,2\n3,return library books before exam,15\n4,exam at the library,7 15\n5,day at the hostel,14\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "MRR before 0.56 after 0.89\nchanged: 3 4 5 6\nbetter",
+     "files": {
+      "notices.csv": "notice_id,text\n1,last date for exam fee payment is 20 march\n2,hostel fee for the new term is paid at the office\n3,the library opens at 8 am on working days\n4,college bus timings change from monday\n6,the canteen stays closed on sunday\n7,exam hall tickets are given in the library\n8,sports day fee is paid to the class teacher\n11,semester results will be out on friday\n12,lost id cards can be collected at the office\n14,the hostel mess menu changes every week\n15,library books must be returned before the exam\n",
+      "queries.csv": "query_id,query,relevant\n1,hall ticket,7\n2,office timings,2 12\n3,books to return at the library,15\n4,marks of the semester,11\n5,timings for the library,3\n6,day at the hostel,14\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "MRR before 0.90 after 0.92\nchanged: 8\nbetter",
+     "files": {
+      "notices.csv": "notice_id,text\n2,hostel fee for the new term is paid at the office\n3,the library opens at 8 am on working days\n4,college bus timings change from monday\n5,vehicle parking rules for students and staff\n6,the canteen stays closed on sunday\n7,exam hall tickets are given in the library\n8,sports day fee is paid to the class teacher\n9,scholarship forms are due on 15 april\n12,lost id cards can be collected at the office\n13,bus pass renewal is at the transport desk\n14,the hostel mess menu changes every week\n",
+      "queries.csv": "query_id,query,relevant\n1,when does the library open,3\n2,college bus eppudu vastundi,4\n3,is the canteen open on sunday,6\n4,lost my id card,12\n5,bus pass,13 4\n6,hostel food menu,14\n7,exam hall ticket library,7\n8,day at the hostel,14\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "MRR before 0.87 after 1.00\nchanged: 6\nbetter",
+     "files": {
+      "notices.csv": "notice_id,text\n2,hostel fee for the new term is paid at the office\n4,college bus timings change from monday\n6,the canteen stays closed on sunday\n8,sports day fee is paid to the class teacher\n10,the computer lab is open till 8 pm\n11,semester results will be out on friday\n12,lost id cards can be collected at the office\n14,the hostel mess menu changes every week\n15,library books must be returned before the exam\n",
+      "queries.csv": "query_id,query,relevant\n1,college bus eppudu vastundi,4\n2,fee payment,2 8\n3,results eppudu,11\n4,lost my id card,12\n5,return library books before exam,15\n6,marks of the semester,11\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "MRR before 0.60 after 0.70\nchanged: 5\nbetter",
+     "files": {
+      "notices.csv": "notice_id,text\n1,last date for exam fee payment is 20 march\n4,college bus timings change from monday\n5,vehicle parking rules for students and staff\n7,exam hall tickets are given in the library\n9,scholarship forms are due on 15 april\n11,semester results will be out on friday\n12,lost id cards can be collected at the office\n13,bus pass renewal is at the transport desk\n14,the hostel mess menu changes every week\n",
+      "queries.csv": "query_id,query,relevant\n1,where to keep my bike,5\n2,hall ticket,7\n3,scholarship last date,9\n4,hostel food menu,14\n5,marks of the semester,11\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Without and with the small words (the, is, for ...) in the query: MRR before 0.71 after 0.75. The queries whose mark moved: 6. So the new setting is better."
+    },
+    {
+     "test": 1,
+     "why": "Without and with the small words (the, is, for ...) in the query: MRR before 0.75 after 0.87. The queries whose mark moved: 4 5. So the new setting is better."
+    },
+    {
+     "test": 2,
+     "why": "Without and with the small words (the, is, for ...) in the query: MRR before 0.56 after 0.89. The queries whose mark moved: 3 4 5 6. So the new setting is better."
+    }
+   ],
+   "hints": {
+    "idea": "You change one setting. The test set says if it helped, and which questions moved.",
+    "approach": "Give the search a switch (drop=True or False) and run every query both ways.",
+    "outline": "search(q, drop); rr(res, right); for each query: b and a; keep the ids whose marks differ; print the MRRs, the list and the verdict."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the two files.",
+     "Write search(q, drop): remove STOP words from the query when drop is True.",
+     "Write rr(res, right).",
+     "For every query get the mark before and after; remember the ids that changed.",
+     "Print both MRRs, the changed ids, and better, worse or same."
+    ],
+    "why": "Small words like the and on match many notices and push the right one down (is the canteen open on sunday). Dropping them usually helps, but not always: the changed list shows exactly which questions to read. This is the video's reason to measure: without marks you are guessing. Time O(queries x notices x words)."
+   },
+   "solution": {
+    "python": "import csv\n\nnotices = {r[\"notice_id\"]: r[\"text\"] for r in csv.DictReader(open(\"notices.csv\", encoding=\"utf-8\"))}\nqueries = list(csv.DictReader(open(\"queries.csv\", encoding=\"utf-8\")))\nSTOP = {\"the\", \"is\", \"a\", \"for\", \"to\", \"my\", \"on\", \"at\", \"of\", \"in\", \"when\", \"does\", \"where\"}\n\ndef search(q, drop):\n    qw = set(q.lower().split()) - (STOP if drop else set())\n    scored = [(len(qw & set(t.lower().split())), i) for i, t in notices.items()]\n    scored = [s for s in scored if s[0] > 0]\n    scored.sort(key=lambda s: (-s[0], int(s[1])))\n    return [i for _, i in scored]\n\ndef rr(res, right):\n    for k, i in enumerate(res, 1):\n        if i in right:\n            return 1 / k\n    return 0\n\nbefore, after, changed = [], [], []\nfor row in queries:\n    right = set(row[\"relevant\"].split())\n    b = rr(search(row[\"query\"], False), right)\n    a = rr(search(row[\"query\"], True), right)\n    before.append(b)\n    after.append(a)\n    if abs(a - b) > 1e-9:\n        changed.append(row[\"query_id\"])\nmb, ma = sum(before) / len(before), sum(after) / len(after)\nprint(f\"MRR before {mb:.2f} after {ma:.2f}\")\nprint(\"changed:\", \" \".join(changed) or \"none\")\nprint(\"better\" if ma > mb + 1e-9 else \"worse\" if ma < mb - 1e-9 else \"same\")\n"
+   },
+   "starter": {
+    "python": "import csv\n\nnotices = {r[\"notice_id\"]: r[\"text\"] for r in csv.DictReader(open(\"notices.csv\", encoding=\"utf-8\"))}\nqueries = list(csv.DictReader(open(\"queries.csv\", encoding=\"utf-8\")))\nSTOP = {\"the\", \"is\", \"a\", \"for\", \"to\", \"my\", \"on\", \"at\", \"of\", \"in\", \"when\", \"does\", \"where\"}\n\ndef search(q, drop):\n    qw = set(q.lower().split()) - (STOP if drop else set())\n    scored = [(len(qw & set(t.lower().split())), i) for i, t in notices.items()]\n    scored = [s for s in scored if s[0] > 0]\n    scored.sort(key=lambda s: (-s[0], int(s[1])))\n    return [i for _, i in scored]\n\n# MRR with drop=False, then with drop=True; list the queries whose mark changed\nprint(\"same\")\n"
+   },
+   "mistake": {
+    "text": "Looking only at the one question you had in mind when you made the change.",
+    "why": "A change can fix one question and break two others. Run the whole test set every time and read the list of changed questions."
+   }
+  },
+  {
+   "id": "nl-6-3-q11",
+   "display": "Assignment 6.3",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "A report card for the BM25 search",
+   "prompt": "notices.csv (notice_id, text) and queries.csv (query_id, query, relevant). No input.\nSearch with BM25 exactly as in 6.1: words = text.lower().split(); k1 = 1.5, b = 0.75; IDF = log((N - n + 0.5) / (n + 0.5)) with n the notices that have the word; a negative IDF is replaced by 0.25 x the mean of all the IDFs; score = sum over query words of IDF x f x (k1 + 1) / (f + k1 x (1 - b + b x length / average length)). Return notices with score above 0, biggest first, smaller id on a tie.\nFor each query print: query_id, its top 3 ids joined by spaces (or none), and its reciprocal rank with 2 decimals. Then P@3 <mean> R@3 <mean> MRR <mean> (2 decimals) and read first: <query_ids whose reciprocal rank is 0, or none>.",
+   "tolerance": 0.01,
+   "files": {
+    "notices.csv": "notice_id,text\n1,last date for exam fee payment is 20 march\n2,hostel fee for the new term is paid at the office\n3,the library opens at 8 am on working days\n4,college bus timings change from monday\n5,vehicle parking rules for students and staff\n6,the canteen stays closed on sunday\n7,exam hall tickets are given in the library\n8,sports day fee is paid to the class teacher\n",
+    "queries.csv": "query_id,query,relevant\n1,money for hostel,2\n2,when does the library open,3\n3,college bus eppudu vastundi,4\n4,where to keep my bike,5\n5,is the canteen open on sunday,6\n6,fee payment,1 2 8\n7,hall ticket,7\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "1 2 5 1 1.00\n2 7 3 2 0.50\n3 4 1.00\n4 8 0.00\n5 6 3 2 1.00\n6 1 8 2 1.00\n7 7 1.00\nP@3 0.38 R@3 0.86 MRR 0.79\nread first: 4",
+     "files": {
+      "notices.csv": "notice_id,text\n1,last date for exam fee payment is 20 march\n2,hostel fee for the new term is paid at the office\n3,the library opens at 8 am on working days\n4,college bus timings change from monday\n5,vehicle parking rules for students and staff\n6,the canteen stays closed on sunday\n7,exam hall tickets are given in the library\n8,sports day fee is paid to the class teacher\n",
+      "queries.csv": "query_id,query,relevant\n1,money for hostel,2\n2,when does the library open,3\n3,college bus eppudu vastundi,4\n4,where to keep my bike,5\n5,is the canteen open on sunday,6\n6,fee payment,1 2 8\n7,hall ticket,7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 10 15 3 0.33\n2 4 10 0.50\n3 4 1.00\n4 15 1 3 1.00\n5 14 3 8 1.00\nP@3 0.33 R@3 0.90 MRR 0.77\nread first: none",
+     "files": {
+      "notices.csv": "notice_id,text\n1,last date for exam fee payment is 20 march\n3,the library opens at 8 am on working days\n4,college bus timings change from monday\n8,sports day fee is paid to the class teacher\n9,scholarship forms are due on 15 april\n10,the computer lab is open till 8 pm\n11,semester results will be out on friday\n14,the hostel mess menu changes every week\n15,library books must be returned before the exam\n16,placement training starts on 2 june\n",
+      "queries.csv": "query_id,query,relevant\n1,when does the library open,3\n2,lab timings,10 3\n3,bus pass,4\n4,return library books before exam,15\n5,day at the hostel,14\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 1 15 1.00\n2 1 1.00\n3 4 10 0.50\n4 15 1 3 1.00\n5 15 1 3 1.00\n6 15 3 13 1.00\nP@3 0.33 R@3 0.92 MRR 0.92\nread first: none",
+     "files": {
+      "notices.csv": "notice_id,text\n1,last date for exam fee payment is 20 march\n3,the library opens at 8 am on working days\n4,college bus timings change from monday\n10,the computer lab is open till 8 pm\n13,bus pass renewal is at the transport desk\n14,the hostel mess menu changes every week\n15,library books must be returned before the exam\n",
+      "queries.csv": "query_id,query,relevant\n1,exam fee date,1\n2,fee payment,1\n3,lab timings,10 3\n4,return library books before exam,15\n5,exam hall ticket library,15\n6,books to return at the library,15\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 10 7 3 0.33\n2 10 1.00\n3 13 1.00\n4 11 2 6 1.00\n5 7 2 3 0.33\nP@3 0.33 R@3 0.90 MRR 0.73\nread first: none",
+     "files": {
+      "notices.csv": "notice_id,text\n2,hostel fee for the new term is paid at the office\n3,the library opens at 8 am on working days\n5,vehicle parking rules for students and staff\n6,the canteen stays closed on sunday\n7,exam hall tickets are given in the library\n8,sports day fee is paid to the class teacher\n9,scholarship forms are due on 15 april\n10,the computer lab is open till 8 pm\n11,semester results will be out on friday\n12,lost id cards can be collected at the office\n13,bus pass renewal is at the transport desk\n14,the hostel mess menu changes every week\n",
+      "queries.csv": "query_id,query,relevant\n1,when does the library open,3\n2,lab timings,10 3\n3,bus pass,13\n4,marks of the semester,11\n5,timings for the library,3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 1 1.00\n2 11 1.00\n3 13 4 1.00\n4 14 1.00\n5 14 13 12 1.00\nP@3 0.40 R@3 1.00 MRR 1.00\nread first: none",
+     "files": {
+      "notices.csv": "notice_id,text\n1,last date for exam fee payment is 20 march\n4,college bus timings change from monday\n11,semester results will be out on friday\n12,lost id cards can be collected at the office\n13,bus pass renewal is at the transport desk\n14,the hostel mess menu changes every week\n16,placement training starts on 2 june\n",
+      "queries.csv": "query_id,query,relevant\n1,fee payment,1\n2,results eppudu,11\n3,bus pass,13 4\n4,hostel food menu,14\n5,day at the hostel,14\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 6 10 3 1.00\n2 8 2 1.00\n3 7 1.00\n4 10 1.00\n5 15 8 3 1.00\n6 7 15 3 1.00\nP@3 0.44 R@3 0.92 MRR 1.00\nread first: none",
+     "files": {
+      "notices.csv": "notice_id,text\n2,hostel fee for the new term is paid at the office\n3,the library opens at 8 am on working days\n6,the canteen stays closed on sunday\n7,exam hall tickets are given in the library\n8,sports day fee is paid to the class teacher\n10,the computer lab is open till 8 pm\n12,lost id cards can be collected at the office\n13,bus pass renewal is at the transport desk\n14,the hostel mess menu changes every week\n15,library books must be returned before the exam\n16,placement training starts on 2 june\n",
+      "queries.csv": "query_id,query,relevant\n1,is the canteen open on sunday,6\n2,fee payment,2 8\n3,hall ticket,7\n4,lab timings,10 3\n5,books to return at the library,15\n6,exam at the library,7 15\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "BM25 ranks the notices for each query; the last number of a line is its reciprocal rank. P@3 0.38 R@3 0.86 MRR 0.79. read first: 4"
+    },
+    {
+     "test": 1,
+     "why": "BM25 ranks the notices for each query; the last number of a line is its reciprocal rank. P@3 0.33 R@3 0.90 MRR 0.77. read first: none"
+    },
+    {
+     "test": 2,
+     "why": "BM25 ranks the notices for each query; the last number of a line is its reciprocal rank. P@3 0.33 R@3 0.92 MRR 0.92. read first: none"
+    }
+   ],
+   "hints": {
+    "idea": "A search is finished only when it has marks: precision@3, recall@3, MRR and the list of questions it fails.",
+    "approach": "Build BM25 once from the notices (df, idf, the 0.25 rule, the average length); then loop over the queries and mark each.",
+    "outline": "read files; idf with the negative rule; bm25_scores(query); for each query: order, hits, rr, add P@3 and R@3; print lines; print means; print the missed ids."
+   },
+   "tutorial": {
+    "steps": [
+     "Read notices.csv (ids and word lists) and queries.csv.",
+     "Build df, idf = log((N - n + 0.5) / (n + 0.5)) and replace negatives by 0.25 x the mean IDF.",
+     "bm25_scores(query): the BM25 sum for every notice.",
+     "For each query: sort the notices with score above 0 by (-score, id); mark them; print id, top 3 and rr.",
+     "Print P@3, R@3 and MRR, then the queries with rr 0."
+    ],
+    "why": "This joins 6.1 and 6.3: the keyword search of the notice board and its report card on questions people really typed. The read first list is where a person looks next: where to keep my bike needs search by meaning (6.2), a synonym list or a better notice. Time O(queries x notices x words)."
+   },
+   "solution": {
+    "python": "import csv, math\n\nrows = list(csv.DictReader(open(\"notices.csv\", encoding=\"utf-8\")))\nids = [r[\"notice_id\"] for r in rows]\ndocs = [r[\"text\"].lower().split() for r in rows]\nqueries = list(csv.DictReader(open(\"queries.csv\", encoding=\"utf-8\")))\n\nk1, b = 1.5, 0.75\nN = len(docs)\navgdl = sum(len(d) for d in docs) / N\ndf = {}\nfor d in docs:\n    for w in set(d):\n        df[w] = df.get(w, 0) + 1\nidf = {w: math.log((N - n + 0.5) / (n + 0.5)) for w, n in df.items()}\neps = 0.25 * sum(idf.values()) / len(idf)\nidf = {w: (v if v >= 0 else eps) for w, v in idf.items()}\n\ndef bm25_scores(query):\n    qw = query.lower().split()\n    out = []\n    for d in docs:\n        s = 0\n        for w in qw:\n            f = d.count(w)\n            s += idf.get(w, 0) * f * (k1 + 1) / (f + k1 * (1 - b + b * len(d) / avgdl))\n        out.append(s)\n    return out\n\np3 = r3 = mrr = 0\nmissed = []\nfor q in queries:\n    right = set(q[\"relevant\"].split())\n    s = bm25_scores(q[\"query\"])\n    order = sorted((k for k in range(N) if s[k] > 0), key=lambda k: (-s[k], int(ids[k])))\n    res = [ids[k] for k in order]\n    hits = [1 if i in right else 0 for i in res]\n    rr = next((1 / k for k, h in enumerate(hits, 1) if h), 0)\n    p3 += sum(hits[:3]) / 3\n    r3 += sum(hits[:3]) / len(right)\n    mrr += rr\n    if rr == 0:\n        missed.append(q[\"query_id\"])\n    print(q[\"query_id\"], \" \".join(res[:3]) or \"none\", f\"{rr:.2f}\")\nn = len(queries)\nprint(f\"P@3 {p3 / n:.2f} R@3 {r3 / n:.2f} MRR {mrr / n:.2f}\")\nprint(\"read first:\", \" \".join(missed) or \"none\")\n"
+   },
+   "starter": {
+    "python": "import csv, math\n\nrows = list(csv.DictReader(open(\"notices.csv\", encoding=\"utf-8\")))\nids = [r[\"notice_id\"] for r in rows]\ndocs = [r[\"text\"].lower().split() for r in rows]\nqueries = list(csv.DictReader(open(\"queries.csv\", encoding=\"utf-8\")))\n\n# 1. BM25 as in 6.1 (k1 1.5, b 0.75, negative IDF replaced by 0.25 x the average IDF)\n# 2. for each query: the ranked ids, its reciprocal rank, P@3 and R@3\n# 3. the three means and the queries to read first\nfor q in queries:\n    print(q[\"query_id\"], \"none\", f\"{0:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Changing the search until the report card is perfect on these very questions.",
+    "why": "Then the marks only say you learned this test set by heart. Keep some fresh questions aside, as in 3.1, and check them at the end."
+   }
+  }
+ ]
+}

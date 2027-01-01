@@ -1,0 +1,546 @@
+{
+ "id": "nl-4-3",
+ "course": "nl",
+ "chapter": 4,
+ "n": 3,
+ "title": "Pulling details from a bill",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student pulls the invoice number, date, GSTIN and total out of bill text with one regex per field, makes the total a number, checks items x 1.18, and leaves missing values empty and flagged.",
+ "words": [
+  {
+   "te": "సమాచారం తీయడం",
+   "en": "information extraction",
+   "meaning": "Pulling fixed details out of messy text into one neat row."
+  },
+  {
+   "te": "వివరం",
+   "en": "field",
+   "meaning": "One detail you want from every bill: invoice number, date, GSTIN or total; one pattern each."
+  },
+  {
+   "te": "జీఎస్టీ సంఖ్య",
+   "en": "GSTIN",
+   "meaning": "The 15-character GST number of a shop; its first 2 digits are the state code."
+  },
+  {
+   "te": "సరిచూసే నియమం",
+   "en": "check rule",
+   "meaning": "A test of the extracted numbers, like items x 1.18 within 1 rupee of the total; a failed bill goes to a person."
+  },
+  {
+   "te": "ఖాళీ",
+   "en": "None (missing value)",
+   "meaning": "What a field gets when nothing is found: empty and flagged, never 0."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Messy text in, one neat row out",
+   "text": "నెలకి వంద bills. ఒక్కో దానిలోంచి number, తేదీ, మొత్తం Excel లో type చేయాలంటే సగం రోజు పోతుంది; అలసిపోతే తప్పులు. ఈ పనికి పేరు సమాచారం తీయడం (information extraction): గజిబిజి text లోపలికి, చక్కటి ఒక వరుస బయటకి. Bill చేతికి వస్తే మీరేం చూస్తారు? Shop పేరు, తేదీ, మొత్తం; మిగతాది చదవరు. మన program కూడా అంతే. ఇక్కడ bill ఉదాహరణ కోసం తయారు చేసింది, photo నుంచి text ఇప్పటికే వచ్చింది అనుకుందాం. కోడ్ ప్రతి line చూసి, మనకి కావలసిన మాటలు (GSTIN, Invoice, Date, Total) ఉన్న lines ఉంచుతుంది, మిగతావి వదిలేస్తుంది. ఎక్కడ వాడతారు? Accounts office లో, insurance claims లో, ఖర్చుల apps లో, college fee receipts లో.",
+   "program": true,
+   "prompt": [
+    "bill = \"\"\"SRI BALAJI ELECTRICALS",
+    "GSTIN 36ABCDE1234F1Z5",
+    "Invoice No: SB-1042",
+    "Date: 14-02-2026",
+    "Fan 2 x 1,450.00   2,900.00",
+    "Total Rs. 3,422.00\"\"\"",
+    "",
+    "wanted = [\"GSTIN\", \"Invoice\", \"Date\", \"Total\"]",
+    "for line in bill.split(\"\\n\"):",
+    "    keep = any(w in line for w in wanted)",
+    "    print(\"keep\" if keep else \"skip\", \"|\", line)"
+   ],
+   "newLine": 9,
+   "answer": [
+    "skip | SRI BALAJI ELECTRICALS",
+    "keep | GSTIN 36ABCDE1234F1Z5",
+    "keep | Invoice No: SB-1042",
+    "keep | Date: 14-02-2026",
+    "skip | Fan 2 x 1,450.00   2,900.00",
+    "keep | Total Rs. 3,422.00"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "bill = \"\"\"SRI BALAJI ELECTRICALS",
+        "GSTIN 36ABCDE1234F1Z5",
+        "Invoice No: SB-1042",
+        "Date: 14-02-2026",
+        "Fan 2 x 1,450.00   2,900.00",
+        "Total Rs. 3,422.00\"\"\"",
+        "",
+        "wanted = [\"GSTIN\", \"Invoice\", \"Date\", \"Total\"]",
+        "for line in bill.split(\"\\n\"):",
+        "    keep = any(w in line for w in wanted)",
+        "    print(\"keep\" if keep else \"skip\", \"|\", line)"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "skip | SRI BALAJI ELECTRICALS",
+        "keep | GSTIN 36ABCDE1234F1Z5",
+        "keep | Invoice No: SB-1042",
+        "keep | Date: 14-02-2026",
+        "skip | Fan 2 x 1,450.00   2,900.00",
+        "keep | Total Rs. 3,422.00"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Example 1: one pattern for each detail",
+   "text": "మొదటి example. ఒక్కో వివరానికి ఒక్కో regex, ఒక dict P లో. \"no\": Invoice No: తర్వాత, \\s* spaces దాటి, (\\S+) space వచ్చేదాకా ఉన్నది, అదే number. \"date\": రెండు అంకెలు, గీత, రెండు, గీత, నాలుగు. \"total\": Total తర్వాత Rs, తర్వాత comma లతో అంకెలు, పైసలు. అన్నీ 1.1 లో నేర్చుకున్నవే. Loop ప్రతి pattern ని re.search తో నడుపుతుంది: దొరికితే group(1) తీసుకో, లేకపోతే None. చక్కటి ఒక వరుస వచ్చేసింది. కానీ total ఇంకా text: చివరి line comma తీసేసి float తో నిజమైన number చేస్తుంది, ఇప్పుడే కూడవచ్చు. వంద bills కి ఇలా చేసి, pandas తో to_excel అనే ఒక్క line తో Excel లో పెట్టొచ్చు (ఆ code comments లో ఉంది: ఇది browser లో నడవదు, Google Colab లో try చేయండి).",
+   "program": true,
+   "prompt": [
+    "import re",
+    "",
+    "bill = \"\"\"SRI BALAJI ELECTRICALS",
+    "GSTIN 36ABCDE1234F1Z5",
+    "Invoice No: SB-1042",
+    "Date: 14-02-2026",
+    "Fan 2 x 1,450.00   2,900.00",
+    "Total Rs. 3,422.00\"\"\"",
+    "P = {",
+    "    \"no\": r\"Invoice No:\\s*(\\S+)\",",
+    "    \"date\": r\"(\\d{2}-\\d{2}-\\d{4})\",",
+    "    \"total\": r\"Total\\s+Rs\\.?\\s*([\\d,]+\\.\\d\\d)\",",
+    "}",
+    "row = {}",
+    "for k, p in P.items():",
+    "    m = re.search(p, bill)",
+    "    row[k] = m.group(1) if m else None",
+    "print(row)",
+    "print(float(row[\"total\"].replace(\",\", \"\")))",
+    "# pandas, to read (try it in Google Colab): pd.DataFrame(rows).to_excel(\"bills.xlsx\")"
+   ],
+   "newLine": 15,
+   "answer": [
+    "{'no': 'SB-1042', 'date': '14-02-2026', 'total': '3,422.00'}",
+    "3422.0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import re",
+        "",
+        "bill = \"\"\"SRI BALAJI ELECTRICALS",
+        "GSTIN 36ABCDE1234F1Z5",
+        "Invoice No: SB-1042",
+        "Date: 14-02-2026",
+        "Fan 2 x 1,450.00   2,900.00",
+        "Total Rs. 3,422.00\"\"\"",
+        "P = {",
+        "    \"no\": r\"Invoice No:\\s*(\\S+)\",",
+        "    \"date\": r\"(\\d{2}-\\d{2}-\\d{4})\",",
+        "    \"total\": r\"Total\\s+Rs\\.?\\s*([\\d,]+\\.\\d\\d)\",",
+        "}",
+        "row = {}",
+        "for k, p in P.items():",
+        "    m = re.search(p, bill)",
+        "    row[k] = m.group(1) if m else None",
+        "print(row)",
+        "print(float(row[\"total\"].replace(\",\", \"\")))",
+        "# pandas, to read (try it in Google Colab): pd.DataFrame(rows).to_excel(\"bills.xlsx\")"
+       ],
+       "cur": 15
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "{'no': 'SB-1042', 'date': '14-02-2026', 'total': '3,422.00'}",
+        "3422.0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Example 2: another shop writes the total its own way",
+   "text": "రెండో example: ఇంకో shop \"Grand Total\" అని రాసింది, ఇంకొకరు పెద్ద అక్షరాల్లో \"TOTAL:\". మన మొదటి pattern (strict) కి రెండూ దొరకలేదు! నిజ జీవితంలో ప్రతి shop వేరుగా రాస్తుంది. కాబట్టి కొంచెం దయగల pattern (kind): re.I అంటే పెద్దా చిన్నా అక్షరాలు పట్టించుకోకు. total తర్వాత \\D* అంటే అంకె వచ్చేదాకా ఏదైనా దాటెయ్. (?:\\.\\d\\d)? అంటే పైసలు ఉండొచ్చు, లేకపోవచ్చు. కోడ్ మూడు రకాల total lines మీద రెండు patterns నడుపుతుంది: strict ఒక్కటే పట్టింది, kind మూడూ పట్టింది.",
+   "program": true,
+   "prompt": [
+    "import re",
+    "",
+    "strict = r\"Total\\s+Rs\\.?\\s*([\\d,]+\\.\\d\\d)\"",
+    "kind = r\"total\\D*([\\d,]+(?:\\.\\d\\d)?)\"",
+    "lines = [\"Total Rs. 3,422.00\", \"Grand Total 3,422\", \"TOTAL: Rs 3422.00\"]",
+    "for line in lines:",
+    "    a = re.search(strict, line)",
+    "    b = re.search(kind, line, re.I)          # re.I: ignore capitals",
+    "    print(f\"{line:20} strict: {a.group(1) if a else 'nothing':9} kind: {b.group(1) if b else 'nothing'}\")"
+   ],
+   "newLine": 3,
+   "answer": [
+    "Total Rs. 3,422.00   strict: 3,422.00  kind: 3,422.00",
+    "Grand Total 3,422    strict: nothing   kind: 3,422",
+    "TOTAL: Rs 3422.00    strict: nothing   kind: 3422.00"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import re",
+        "",
+        "strict = r\"Total\\s+Rs\\.?\\s*([\\d,]+\\.\\d\\d)\"",
+        "kind = r\"total\\D*([\\d,]+(?:\\.\\d\\d)?)\"",
+        "lines = [\"Total Rs. 3,422.00\", \"Grand Total 3,422\", \"TOTAL: Rs 3422.00\"]",
+        "for line in lines:",
+        "    a = re.search(strict, line)",
+        "    b = re.search(kind, line, re.I)          # re.I: ignore capitals",
+        "    print(f\"{line:20} strict: {a.group(1) if a else 'nothing':9} kind: {b.group(1) if b else 'nothing'}\")"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Total Rs. 3,422.00   strict: 3,422.00  kind: 3,422.00",
+        "Grand Total 3,422    strict: nothing   kind: 3,422",
+        "TOTAL: Rs 3422.00    strict: nothing   kind: 3422.00"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Example 3: check the answer before you trust it",
+   "text": "మూడో example, చాలా ముఖ్యం: దొరికింది సరైనదేనా? వస్తువుల ధర, పన్ను కలిపి చూడు. Item line చివరి amount ని re.findall తీసుకుంటుంది: 2,900.00. పద్దెనిమిది శాతం GST కలిపితే 2,900 x 1.18 = 3,422.00; bill లో total కూడా 3,422.00. సరిపోయింది! తేడా 1 రూపాయి కంటే ఎక్కువైతే, ఆ bill ని మనిషికి పంపు (send to a person). రెండో bill లో total 1,500.00, కానీ 1,200 + 18 శాతం 1,416.00: మనిషి చూడాలి. ఏ tool ఎప్పుడు? ఆకారం స్థిరంగా ఉంటే regex (ఉచితం, ఖచ్చితం). పేర్లు, ఊళ్ళకి NER (4.2, కొన్ని miss). వంద రకాల bills ఉంటే GenAI engineering course లో నేర్చుకునే language model; కానీ ప్రతి bill కి కొంచెం డబ్బు.",
+   "program": true,
+   "prompt": [
+    "import re",
+    "",
+    "def check(bill):",
+    "    nums = re.findall(r\"x\\s+[\\d,]+\\.\\d\\d\\s+([\\d,]+\\.\\d\\d)\", bill)",
+    "    items = sum(float(a.replace(\",\", \"\")) for a in nums)",
+    "    m = re.search(r\"total\\D*([\\d,]+(?:\\.\\d\\d)?)\", bill, re.I)",
+    "    total = float(m.group(1).replace(\",\", \"\"))",
+    "    ok = abs(items * 1.18 - total) <= 1",
+    "    print(f\"{items:,.2f} + 18 percent tax = {items * 1.18:,.2f}, bill says {total:,.2f}:\", \"ok\" if ok else \"send to a person\")",
+    "",
+    "check(\"Fan 2 x 1,450.00   2,900.00\\nTotal Rs. 3,422.00\")",
+    "check(\"Pipe 4 x 300.00   1,200.00\\nTotal Rs. 1,500.00\")"
+   ],
+   "newLine": 7,
+   "answer": [
+    "2,900.00 + 18 percent tax = 3,422.00, bill says 3,422.00: ok",
+    "1,200.00 + 18 percent tax = 1,416.00, bill says 1,500.00: send to a person"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import re",
+        "",
+        "def check(bill):",
+        "    nums = re.findall(r\"x\\s+[\\d,]+\\.\\d\\d\\s+([\\d,]+\\.\\d\\d)\", bill)",
+        "    items = sum(float(a.replace(\",\", \"\")) for a in nums)",
+        "    m = re.search(r\"total\\D*([\\d,]+(?:\\.\\d\\d)?)\", bill, re.I)",
+        "    total = float(m.group(1).replace(\",\", \"\"))",
+        "    ok = abs(items * 1.18 - total) <= 1",
+        "    print(f\"{items:,.2f} + 18 percent tax = {items * 1.18:,.2f}, bill says {total:,.2f}:\", \"ok\" if ok else \"send to a person\")",
+        "",
+        "check(\"Fan 2 x 1,450.00   2,900.00\\nTotal Rs. 3,422.00\")",
+        "check(\"Pipe 4 x 300.00   1,200.00\\nTotal Rs. 1,500.00\")"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "2,900.00 + 18 percent tax = 3,422.00, bill says 3,422.00: ok",
+        "1,200.00 + 18 percent tax = 1,416.00, bill says 1,500.00: send to a person"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Check: regex or a language model for a PIN code?",
+   "text": "ఇప్పుడు మీరు ఊహించండి. ఉత్తరం మీద PIN code తీయాలి: అది ఎప్పుడూ 6 అంకెలు, 0 తో మొదలవదు, అంటే ఆకారం స్థిరం. దీనికి regex వాడాలా, డబ్బు ఖర్చయ్యే language model వాడాలా? కోడ్ 1.1 లోని PIN pattern ని ఒక చిరునామా మీద నడుపుతుంది; \\b వల్ల phone number లోపలి ఆరు అంకెలు PIN గా రావు. జవాబు చూసే ముందు మీరే చెప్పండి.",
+   "program": true,
+   "prompt": [
+    "import re",
+    "",
+    "address = \"Sita, 4-12 Lake Road, Guntur 522002, phone 9876543210\"",
+    "pin = re.search(r\"\\b[1-9]\\d{5}\\b\", address)",
+    "print(\"PIN:\", pin.group())",
+    "print(\"cost: 0 rupees, time: instant\")"
+   ],
+   "newLine": 3,
+   "answer": [
+    "PIN: 522002",
+    "cost: 0 rupees, time: instant"
+   ],
+   "guess": {
+    "question": "A PIN code on a letter is always 6 digits, a fixed shape. Which tool should pull it out?",
+    "options": [
+     "A language model",
+     "NER",
+     "A regex"
+    ],
+    "answer": 2,
+    "explain": "A fixed shape needs only a regex: free, instant and exact. A language model costs money for every letter, and NER is for names and places."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import re",
+        "",
+        "address = \"Sita, 4-12 Lake Road, Guntur 522002, phone 9876543210\"",
+        "pin = re.search(r\"\\b[1-9]\\d{5}\\b\", address)",
+        "print(\"PIN:\", pin.group())",
+        "print(\"cost: 0 rupees, time: instant\")"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import re",
+        "",
+        "address = \"Sita, 4-12 Lake Road, Guntur 522002, phone 9876543210\"",
+        "pin = re.search(r\"\\b[1-9]\\d{5}\\b\", address)",
+        "print(\"PIN:\", pin.group())",
+        "print(\"cost: 0 rupees, time: instant\")"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "PIN: 522002",
+        "cost: 0 rupees, time: instant"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: writing 0 when nothing is found",
+   "text": "ఒక common mistake: దొరకకపోతే, Excel లో సున్నా రాసేయడం. సున్నా నిజమైన జవాబులా కనిపిస్తుంది, ఎవరూ చూడరు. కోడ్ లో మూడు bills, మూడో దానిలో total దొరకలేదు. with_zero లో దాని చోట 0 పెట్టాం: సగటు (average) 1,474.00 కి పడిపోయింది, అబద్ధం. సరైన పద్ధతి: None పెట్టండి, అంటే ఖాళీ. సగటు దొరికిన వాటి మీదే, 2,211.00. ఇంకా flagged list లో ఆ bill ఉంది, అంటే ఒక మనిషి దాన్ని తెరిచి చూస్తాడు. ఖాళీగా వదిలి, గుర్తు పెట్టండి.",
+   "program": true,
+   "prompt": [
+    "totals = [3422.0, 1000.0, None]            # bill 3: no total found",
+    "",
+    "with_zero = [t if t is not None else 0 for t in totals]",
+    "print(f\"with 0: average {sum(with_zero) / len(with_zero):,.2f}\")",
+    "found = [t for t in totals if t is not None]",
+    "print(f\"empty: average {sum(found) / len(found):,.2f} over {len(found)} bills\")",
+    "flagged = [i + 1 for i, t in enumerate(totals) if t is None]",
+    "print(\"flagged for a person: bill\", flagged)"
+   ],
+   "newLine": 4,
+   "answer": [
+    "with 0: average 1,474.00",
+    "empty: average 2,211.00 over 2 bills",
+    "flagged for a person: bill [3]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "totals = [3422.0, 1000.0, None]            # bill 3: no total found",
+        "",
+        "with_zero = [t if t is not None else 0 for t in totals]",
+        "print(f\"with 0: average {sum(with_zero) / len(with_zero):,.2f}\")",
+        "found = [t for t in totals if t is not None]",
+        "print(f\"empty: average {sum(found) / len(found):,.2f} over {len(found)} bills\")",
+        "flagged = [i + 1 for i, t in enumerate(totals) if t is None]",
+        "print(\"flagged for a person: bill\", flagged)"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "with 0: average 1,474.00",
+        "empty: average 2,211.00 over 2 bills",
+        "flagged for a person: bill [3]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Extraction, re.search, the check rule",
+   "text": "ఈ lesson లో పేర్లు: information extraction (సమాచారం తీయడం), re.search (ఒక్కో వివరానికి ఒక pattern), check rule (సరిచూసే నియమం). కోడ్ అన్నిటినీ ఒక function లో కలుపుతుంది: నాలుగు patterns (GSTIN కూడా, 15 అక్షరాల స్థిర ఆకారం), దొరకనిది None, చివరికి ok లేదా మనిషికి. గుర్తుంచుకోండి: తీయడం సగం పని. సరిచూడడం మిగతా సగం. ఇప్పుడు మీరు try చేయండి!",
+   "program": true,
+   "prompt": [
+    "import re",
+    "",
+    "bill = \"\"\"SRI BALAJI ELECTRICALS",
+    "GSTIN 36ABCDE1234F1Z5",
+    "Invoice No: SB-1042",
+    "Date: 14-02-2026",
+    "Fan 2 x 1,450.00   2,900.00",
+    "Total Rs. 3,422.00\"\"\"",
+    "P = {\"no\": r\"Invoice No:\\s*(\\S+)\", \"date\": r\"(\\d{2}-\\d{2}-\\d{4})\",",
+    "     \"gstin\": r\"\\b(\\d{2}[A-Z]{5}\\d{4}[A-Z]\\dZ\\w)\\b\",",
+    "     \"total\": r\"total\\D*([\\d,]+(?:\\.\\d\\d)?)\"}",
+    "row = {}",
+    "for k, p in P.items():",
+    "    m = re.search(p, bill, re.I if k == \"total\" else 0)",
+    "    row[k] = m.group(1) if m else None",
+    "items = sum(float(a.replace(\",\", \"\")) for a in re.findall(r\"x\\s+[\\d,]+\\.\\d\\d\\s+([\\d,]+\\.\\d\\d)\", bill))",
+    "total = float(row[\"total\"].replace(\",\", \"\"))",
+    "row[\"check\"] = \"ok\" if abs(items * 1.18 - total) <= 1 else \"send to a person\"",
+    "for k, v in row.items():",
+    "    print(f\"{k:6} {v}\")"
+   ],
+   "newLine": 16,
+   "answer": [
+    "no     SB-1042",
+    "date   14-02-2026",
+    "gstin  36ABCDE1234F1Z5",
+    "total  3,422.00",
+    "check  ok"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import re",
+        "",
+        "bill = \"\"\"SRI BALAJI ELECTRICALS",
+        "GSTIN 36ABCDE1234F1Z5",
+        "Invoice No: SB-1042",
+        "Date: 14-02-2026",
+        "Fan 2 x 1,450.00   2,900.00",
+        "Total Rs. 3,422.00\"\"\"",
+        "P = {\"no\": r\"Invoice No:\\s*(\\S+)\", \"date\": r\"(\\d{2}-\\d{2}-\\d{4})\",",
+        "     \"gstin\": r\"\\b(\\d{2}[A-Z]{5}\\d{4}[A-Z]\\dZ\\w)\\b\",",
+        "     \"total\": r\"total\\D*([\\d,]+(?:\\.\\d\\d)?)\"}",
+        "row = {}",
+        "for k, p in P.items():",
+        "    m = re.search(p, bill, re.I if k == \"total\" else 0)",
+        "    row[k] = m.group(1) if m else None",
+        "items = sum(float(a.replace(\",\", \"\")) for a in re.findall(r\"x\\s+[\\d,]+\\.\\d\\d\\s+([\\d,]+\\.\\d\\d)\", bill))",
+        "total = float(row[\"total\"].replace(\",\", \"\"))",
+        "row[\"check\"] = \"ok\" if abs(items * 1.18 - total) <= 1 else \"send to a person\"",
+        "for k, v in row.items():",
+        "    print(f\"{k:6} {v}\")"
+       ],
+       "cur": 16
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "no     SB-1042",
+        "date   14-02-2026",
+        "gstin  36ABCDE1234F1Z5",
+        "total  3,422.00",
+        "check  ok"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Information extraction turns messy text into one neat row: one regex per field in a dict, re.search, group(1) or None.",
+  "The made-up bill gives {'no': 'SB-1042', 'date': '14-02-2026', 'total': '3,422.00'}; float(\"3,422.00\".replace(\",\", \"\")) makes the total a number.",
+  "Shops write totals differently: Grand Total 3,422 and TOTAL: Rs 3422.00 need the kinder pattern total\\D*([\\d,]+(?:\\.\\d\\d)?) with re.I.",
+  "Check before you trust: 2,900.00 + 18 percent = 3,422.00; a bill more than 1 rupee off goes to a person.",
+  "Regex for fixed shapes (free, exact), NER for names, a language model (GenAI engineering course) for a hundred layouts, at a cost per bill.",
+  "Nothing found means None, empty and flagged, never 0."
+ ],
+ "recap": [
+  "Extraction is half the work; checking is the other half.",
+  "One pattern per field, None when it is missing, and a person for every bill that fails a check."
+ ]
+}

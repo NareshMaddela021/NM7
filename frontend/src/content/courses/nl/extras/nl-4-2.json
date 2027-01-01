@@ -1,0 +1,100 @@
+{
+ "lesson": "nl-4-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "NER labels: PERSON (person), GPE (city, state, country), ORG (company, team), DATE, MONEY, CARDINAL (plain number).",
+   "spaCy: d = nlp(text); for e in d.ents: e.text, e.label_ (try it in Google Colab).",
+   "Entity ruler: nlp.add_pipe(\"entity_ruler\", before=\"ner\") with your own patterns, so your list wins over the model.",
+   "Fixed shapes (phone, PIN, GSTIN, dates) need a regex, not a model.",
+   "Score it with found, missed, wrong label and extra; a missed name is a privacy leak."
+  ],
+  "syntax": [
+   {
+    "code": "# spaCy, to read (try it in Google Colab):\n#   import spacy\n#   nlp = spacy.load(\"en_core_web_sm\")\n#   d = nlp(\"Asha visited Warangal on Monday\")\n#   for e in d.ents:\n#       print(e.text, e.label_)\nprint(\"read the code above\")\n",
+    "note": "The two lines of NER in spaCy: run the model on a text, then read every entity's text and label."
+   },
+   {
+    "code": "# spaCy, to read (try it in Google Colab):\n#   r = nlp.add_pipe(\"entity_ruler\", before=\"ner\")\n#   r.add_patterns([{\"label\": \"GPE\", \"pattern\": \"Warangal\"}])\nprint(\"your list goes before the model\")\n",
+    "note": "The entity ruler: patterns you give are matched before the model, so Warangal always gets GPE."
+   },
+   {
+    "code": "import re\n\nt = \"Ship to PIN 522002 by Friday\"\nprint(re.search(r\"\\b[1-9]\\d{5}\\b\", t).group())\n",
+    "note": "A fixed shape: a PIN is 6 digits not starting with 0. \\b stops it matching inside a longer number."
+   },
+   {
+    "code": "import re\n\nt = \"Asha lives near Asha Nagar\"\nprint(re.sub(r\"\\bAsha\\b\", \"[NAME]\", t, count=1))\n",
+    "note": "Hiding a known name as a whole word with re.sub; re.escape(name) is safer when a name has dots or brackets."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Trusting NER alone to hide customer names before sharing messages.",
+    "fix": "Add your own list of names, regex for numbers, and let a person check what is left."
+   },
+   {
+    "mistake": "Lowercasing the text before finding names.",
+    "fix": "Find names first: capital letters are a useful clue. Lowercase afterwards."
+   },
+   {
+    "mistake": "Reporting only what the model found.",
+    "fix": "Also count the names it missed and the ones it labelled wrong (Hyderabad as ORG)."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "In the video, spaCy's small English model read \"Virat Kohli scored 82 runs in Hyderabad on Sunday\". What went wrong?",
+   "options": [
+    "It missed Virat Kohli",
+    "It called Hyderabad an ORG instead of a GPE",
+    "It called Sunday a PERSON",
+    "It found nothing"
+   ],
+   "answer": 1,
+   "explain": "Virat Kohli PERSON, 82 CARDINAL and Sunday DATE were right; Hyderabad was labelled ORG, a company, though it is a city (GPE)."
+  },
+  {
+   "q": "Which label does a city, a state or a country get?",
+   "options": [
+    "GPE",
+    "ORG",
+    "LOC",
+    "CARDINAL"
+   ],
+   "answer": 0,
+   "explain": "GPE (geo-political entity) is a city, state or country: Hyderabad, Telangana, India."
+  },
+  {
+   "q": "The truth has 2 person names; the model found only one of them. How should you report it?",
+   "options": [
+    "100 percent, everything it found was right",
+    "Found 1 of 2: it missed one name",
+    "0 of 2",
+    "Found 2 of 2"
+   ],
+   "answer": 1,
+   "explain": "\"Found\" is not enough: also count what it missed. One of two person names was found, as with Virat Kohli and Sita in the video."
+  },
+  {
+   "q": "What is the best tool to find 10-digit mobile numbers in complaints?",
+   "options": [
+    "A bigger NER model",
+    "The entity ruler with every phone number",
+    "A regex like \\b[6-9]\\d{9}\\b"
+   ],
+   "answer": 2,
+   "explain": "A phone number has a fixed shape. A regex is exact, free and instant; no model is needed."
+  },
+  {
+   "q": "Why is \"use NER to hide customer names, then share the file\" a mistake?",
+   "options": [
+    "NER is too slow",
+    "NER changes the numbers",
+    "Names cannot be hidden",
+    "NER misses names (it missed Sita), and one missed name is a privacy leak"
+   ],
+   "answer": 3,
+   "explain": "A model misses some names, especially Indian ones. Add your own list, use regex for numbers, and let a person check before sharing."
+  }
+ ]
+}

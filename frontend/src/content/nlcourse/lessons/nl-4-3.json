@@ -1,0 +1,911 @@
+{
+ "lesson": "nl-4-3",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A shop bill with four things circled: the GST number, the invoice number, the date and the total. Everything else is skipped."
+  },
+  "example": "From the made-up Sri Balaji Electricals bill, three patterns pull one neat row: no SB-1042, date 14-02-2026, total 3,422.00, and the check 2,900.00 + 18 percent tax = 3,422.00 says it is right.",
+  "name": "Information extraction",
+  "definition": "Pulling fixed details (invoice number, date, GSTIN, total) out of messy text into one neat row, then checking them.",
+  "usedIn": "Accounts offices reading shop bills, insurance claims, expense apps that read a photo of a bill, and college fee receipts."
+ },
+ "questions": [
+  {
+   "id": "nl-4-3-q1",
+   "display": "4.3.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "The invoice number",
+   "prompt": "The input is one shop bill, several lines of text (read it all with sys.stdin.read()).\nFind the invoice number with re.search(r\"Invoice No:\\s*(\\S+)\", bill) and print group(1). If the bill has no invoice number, print None.",
+   "tests": [
+    {
+     "in": "SRI BALAJI ELECTRICALS\nGSTIN 36ABCDE1234F1Z5\nInvoice No: SB-1042\nDate: 14-02-2026\nFan 2 x 1,450.00   2,900.00\nTotal Rs. 3,422.00\n",
+     "out": "SB-1042"
+    },
+    {
+     "in": "STATION ROAD MOBILES\nGSTIN 37LMNOP4321Q1Z8\nInvoice No: SR-0931\nDate: 21-01-2026\nCharger 2 x 2,000.00   4,000.00\nTOTAL: Rs 4720.00\n",
+     "out": "SR-0931"
+    },
+    {
+     "in": "KAVERI TEXTILES\nDate: 03-03-2026\nSaree 1 x 2,500.00   2,500.00\nGrand Total 2,950\n",
+     "out": "None"
+    },
+    {
+     "in": "KAVERI TEXTILES\nGSTIN 36JDRQR6317A7Z7\nInvoice No: KT-9962\nDate: 25-01-2026\nDhoti 5 x 600.00   3,000.00\nShirt 1 x 800.00   800.00\nSaree 3 x 2,500.00   7,500.00\nTotal Rs. 13,334.00\n",
+     "out": "KT-9962"
+    },
+    {
+     "in": "SRI BALAJI ELECTRICALS\nGSTIN 36WTANX3608H8Z8\nInvoice No: SB-9068\nDate: 08-06-2026\nBulb 4 x 150.00   600.00\nTOTAL: Rs 708.00\n",
+     "out": "SB-9068"
+    },
+    {
+     "in": "SRI BALAJI ELECTRICALS\nInvoice No: SB-6828\nDate: 27-09-2026\nFan 1 x 1,450.00   1,450.00\nIron box 10 x 1,200.00   12,000.00\nBulb 3 x 150.00   450.00\nNet total: Rs. 16,402.00\n",
+     "out": "SB-6828"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "re.search finds \"Invoice No:\", \\s* skips the spaces, and the group (\\S+) takes the characters up to the next space: SB-1042."
+    },
+    {
+     "test": 1,
+     "why": "re.search finds \"Invoice No:\", \\s* skips the spaces, and the group (\\S+) takes the characters up to the next space: SR-0931."
+    },
+    {
+     "test": 2,
+     "why": "This bill has no \"Invoice No:\" line, so re.search gives None and we print None: an empty cell, never a made-up number."
+    }
+   ],
+   "hints": {
+    "idea": "One detail, one pattern: the invoice number always comes after the words Invoice No:.",
+    "approach": "re.search returns a match or None; m.group(1) is the part inside the brackets.",
+    "outline": "bill = sys.stdin.read(); m = re.search(...); print(m.group(1) if m else None)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the whole bill with sys.stdin.read().",
+     "m = re.search(r\"Invoice No:\\s*(\\S+)\", bill).",
+     "Print m.group(1) if there was a match, else None."
+    ],
+    "why": "Information extraction starts with one pattern per detail, as in 1.1: fixed words (Invoice No:) and a group for the part you want. Checking \"if m\" first avoids the error None has no group. Time O(length of the bill)."
+   },
+   "solution": {
+    "python": "import re\nimport sys\n\nbill = sys.stdin.read()\n\nm = re.search(r\"Invoice No:\\s*(\\S+)\", bill)\nprint(m.group(1) if m else None)\n"
+   },
+   "starter": {
+    "python": "import re\nimport sys\n\nbill = sys.stdin.read()\n\n# the invoice number is the first run of non-spaces after \"Invoice No:\"\nprint(None)\n"
+   },
+   "mistake": {
+    "text": "Calling m.group(1) without checking m, so a bill without the line crashes the program.",
+    "why": "re.search gives None when nothing matches. In a pile of 100 bills, one odd bill must not stop the rest."
+   }
+  },
+  {
+   "id": "nl-4-3-q2",
+   "display": "4.3.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Text to a real number",
+   "prompt": "The first line is n. Then n amounts as they are written on bills, like 3,422.00 or 2,950 (commas, with or without paise).\nTurn each into a number with float(s.replace(\",\", \"\")) and print it with exactly 2 decimals, one per line. Last print sum and the sum of all of them with 2 decimals, like sum 3422.00.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "3\n3,422.00\n2,950\n4720.00\n",
+     "out": "3422.00\n2950.00\n4720.00\nsum 11092.00"
+    },
+    {
+     "in": "2\n590.00\n1,500.00\n",
+     "out": "590.00\n1500.00\nsum 2090.00"
+    },
+    {
+     "in": "3\n12,500.50\n99.99\n1,00,000.00\n",
+     "out": "12500.50\n99.99\n100000.00\nsum 112600.49"
+    },
+    {
+     "in": "1\n2,900.00\n",
+     "out": "2900.00\nsum 2900.00"
+    },
+    {
+     "in": "4\n450\n1,416.00\n3,068.00\n59.00\n",
+     "out": "450.00\n1416.00\n3068.00\n59.00\nsum 4993.00"
+    },
+    {
+     "in": "3\n7,080.00\n11.80\n236\n",
+     "out": "7080.00\n11.80\n236.00\nsum 7327.80"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each amount loses its commas and becomes a float: 3422.00 and 2950.00 and 4720.00. Added up: sum 11092.00."
+    },
+    {
+     "test": 1,
+     "why": "Each amount loses its commas and becomes a float: 590.00 and 1500.00. Added up: sum 2090.00."
+    },
+    {
+     "test": 2,
+     "why": "Each amount loses its commas and becomes a float: 12500.50 and 99.99 and 100000.00. Added up: sum 112600.49."
+    }
+   ],
+   "hints": {
+    "idea": "What regex gives back is text: \"3,422.00\" cannot be added. Remove the commas, then float() makes it a number.",
+    "approach": "s.replace(\",\", \"\") removes every comma, also the Indian lakh comma in 1,00,000.00.",
+    "outline": "total = 0; for each line: x = float(line.replace(\",\", \"\")); total += x; print x; print sum."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n.",
+     "For each amount remove the commas and call float().",
+     "Print it with f\"{x:.2f}\" and add it to the total.",
+     "Print sum and the total with 2 decimals."
+    ],
+    "why": "A spreadsheet or a report needs numbers, not text: \"3,422.00\" + \"2,950\" would join the strings. float(\"3,422.00\") fails because of the comma, so the comma goes first. Time O(n)."
+   },
+   "solution": {
+    "python": "n = int(input())\n\ntotal = 0\nfor _ in range(n):\n    x = float(input().replace(\",\", \"\"))\n    total += x\n    print(f\"{x:.2f}\")\nprint(f\"sum {total:.2f}\")\n"
+   },
+   "starter": {
+    "python": "n = int(input())\n\ntotal = 0\nfor _ in range(n):\n    s = input()\n    # remove the commas, then turn the text into a number\n    print(s)\nprint(f\"sum {total:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Calling float(\"3,422.00\") directly.",
+    "why": "Python does not read commas in numbers: it raises ValueError. Remove them first."
+   }
+  },
+  {
+   "id": "nl-4-3-q3",
+   "display": "4.3.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Find the GSTIN",
+   "prompt": "The input is one line from a bill. A GST number (GSTIN) has a fixed shape of 15 characters: 2 digits, 5 capital letters, 4 digits, 1 capital letter, 1 digit, the letter Z and 1 letter or digit. Pattern: r\"\\b\\d{2}[A-Z]{5}\\d{4}[A-Z]\\dZ\\w\\b\".\nIf the line has one, print GSTIN <number> state <its first 2 digits>, like GSTIN 36ABCDE1234F1Z5 state 36. Otherwise print no GSTIN.",
+   "tests": [
+    {
+     "in": "GSTIN 36ABCDE1234F1Z5\n",
+     "out": "GSTIN 36ABCDE1234F1Z5 state 36"
+    },
+    {
+     "in": "SRI BALAJI ELECTRICALS, Invoice No: SB-1042\n",
+     "out": "no GSTIN"
+    },
+    {
+     "in": "GST No. 37LMNOP4321Q1Z8 Date: 21-01-2026\n",
+     "out": "GSTIN 37LMNOP4321Q1Z8 state 37"
+    },
+    {
+     "in": "GSTIN: 36PQRST5678K1Z2 (Hyderabad)\n",
+     "out": "GSTIN 36PQRST5678K1Z2 state 36"
+    },
+    {
+     "in": "GSTIN 36ABCD1234F1Z5 is too short\n",
+     "out": "no GSTIN"
+    },
+    {
+     "in": "our GSTIN is 37WXYZA9876B1ZC thank you\n",
+     "out": "GSTIN 37WXYZA9876B1ZC state 37"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "36ABCDE1234F1Z5 has the shape: 36 (2 digits), ABCDE (5 capitals), 1234 (4 digits), F, 1, Z, 5. The first 2 digits are the state code: 36."
+    },
+    {
+     "test": 1,
+     "why": "There is no 15-character GST number in this line (SB-1042 is an invoice number), so: no GSTIN."
+    },
+    {
+     "test": 2,
+     "why": "37LMNOP4321Q1Z8 has the shape: 37 (2 digits), LMNOP (5 capitals), 4321 (4 digits), Q, 1, Z, 8. The first 2 digits are the state code: 37."
+    }
+   ],
+   "hints": {
+    "idea": "A GSTIN has a fixed shape, so a regex finds it exactly; the first 2 digits are the state code.",
+    "approach": "re.search with the pattern; m.group() is the whole match and m.group()[:2] its first two characters.",
+    "outline": "m = re.search(pattern, text); if m: print GSTIN, m.group(), state, m.group()[:2]; else print no GSTIN."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the line.",
+     "Search for the 15-character shape with \\b at both ends.",
+     "If found print the number and its first 2 digits, else no GSTIN."
+    ],
+    "why": "Fixed shape means regex: free, instant and exact. The \\b edges stop a longer run of letters and digits from being cut into a fake GSTIN, and a number with one letter too few does not match at all. Time O(length)."
+   },
+   "solution": {
+    "python": "import re\n\ntext = input()\n\nm = re.search(r\"\\b\\d{2}[A-Z]{5}\\d{4}[A-Z]\\dZ\\w\\b\", text)\nif m:\n    print(\"GSTIN\", m.group(), \"state\", m.group()[:2])\nelse:\n    print(\"no GSTIN\")\n"
+   },
+   "starter": {
+    "python": "import re\n\ntext = input()\n\n# 2 digits, 5 capitals, 4 digits, 1 capital, 1 digit, Z, 1 letter or digit\nm = None\nif m:\n    print(\"GSTIN\", m.group(), \"state\", m.group()[:2])\nelse:\n    print(\"no GSTIN\")\n"
+   },
+   "mistake": {
+    "text": "Using \\w+ after GSTIN, which also takes wrong or short numbers.",
+    "why": "A loose pattern accepts anything; the exact shape also checks the number, so a typing mistake in the bill shows up."
+   }
+  },
+  {
+   "id": "nl-4-3-q4",
+   "display": "4.3.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "A strict pattern and a kind one",
+   "prompt": "The first line is n. Then n lines, each the total line of a different bill.\nFor each line search with two patterns: strict = r\"Total\\s+Rs\\.?\\s*([\\d,]+\\.\\d\\d)\" (as written) and kind = r\"total\\D*([\\d,]+(?:\\.\\d\\d)?)\" with re.I (capitals ignored). Print strict <group(1) or nothing> kind <group(1) or nothing>, like strict 3,422.00 kind 3,422.00.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "3\nTotal Rs. 3,422.00\nGrand Total 3,422\nTOTAL: Rs 3422.00\n",
+     "out": "strict 3,422.00 kind 3,422.00\nstrict nothing kind 3,422\nstrict nothing kind 3422.00"
+    },
+    {
+     "in": "2\nTotal Rs 590.00\nNet total: Rs. 1,500.00\n",
+     "out": "strict 590.00 kind 590.00\nstrict nothing kind 1,500.00"
+    },
+    {
+     "in": "3\nTotal Rs. 1,416\ntotal amount 236.00\nAmount 500.00\n",
+     "out": "strict nothing kind 1,416\nstrict nothing kind 236.00\nstrict nothing kind nothing"
+    },
+    {
+     "in": "2\nGrand Total 2,950\nTotal Rs 4720\n",
+     "out": "strict nothing kind 2,950\nstrict nothing kind 4720"
+    },
+    {
+     "in": "4\nTOTAL Rs. 7,080.00\nTotal Rs. 11.80\nSub Total: 1,000.00\nFan 2 x 1,450.00\n",
+     "out": "strict nothing kind 7,080.00\nstrict 11.80 kind 11.80\nstrict nothing kind 1,000.00\nstrict nothing kind nothing"
+    },
+    {
+     "in": "1\nTotal   Rs.3,068.00\n",
+     "out": "strict 3,068.00 kind 3,068.00"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "strict needs \"Total\", spaces, Rs and paise; kind ignores capitals, skips non-digits after total and allows missing paise: strict 3,422.00 kind 3,422.00 / strict nothing kind 3,422 / strict nothing kind 3422.00."
+    },
+    {
+     "test": 1,
+     "why": "strict needs \"Total\", spaces, Rs and paise; kind ignores capitals, skips non-digits after total and allows missing paise: strict 590.00 kind 590.00 / strict nothing kind 1,500.00."
+    },
+    {
+     "test": 2,
+     "why": "strict needs \"Total\", spaces, Rs and paise; kind ignores capitals, skips non-digits after total and allows missing paise: strict nothing kind 1,416 / strict nothing kind 236.00 / strict nothing kind nothing."
+    }
+   ],
+   "hints": {
+    "idea": "Every shop writes the total its own way (Total Rs., Grand Total, TOTAL:). A kinder pattern finds more of them.",
+    "approach": "re.search(kind, line, re.I) ignores capitals; \\D* skips anything that is not a digit; (?:\\.\\d\\d)? makes the paise optional.",
+    "outline": "for each line: a = search strict; b = search kind with re.I; print both groups or nothing."
+   },
+   "tutorial": {
+    "steps": [
+     "Write the two patterns as raw strings.",
+     "For each line run re.search with strict, and with kind and re.I.",
+     "Print the two groups, or nothing where there was no match."
+    ],
+    "why": "This is example 2 of the video: Grand Total 3,422 and TOTAL: Rs 3422.00 gave nothing with the first pattern and were found with the kind one. But kind is loose: it also takes Sub Total, so a real program checks the answer afterwards (4.3.6). Time O(n x line length)."
+   },
+   "solution": {
+    "python": "import re\n\nstrict = r\"Total\\s+Rs\\.?\\s*([\\d,]+\\.\\d\\d)\"\nkind = r\"total\\D*([\\d,]+(?:\\.\\d\\d)?)\"\n\nfor _ in range(int(input())):\n    line = input()\n    a = re.search(strict, line)\n    b = re.search(kind, line, re.I)\n    print(\"strict\", a.group(1) if a else \"nothing\", \"kind\", b.group(1) if b else \"nothing\")\n"
+   },
+   "starter": {
+    "python": "import re\n\nstrict = r\"Total\\s+Rs\\.?\\s*([\\d,]+\\.\\d\\d)\"\nkind = r\"total\\D*([\\d,]+(?:\\.\\d\\d)?)\"\n\nfor _ in range(int(input())):\n    line = input()\n    # search with strict as it is, and with kind ignoring capitals (re.I)\n    print(\"strict\", \"nothing\", \"kind\", \"nothing\")\n"
+   },
+   "mistake": {
+    "text": "Forgetting re.I, so TOTAL in capitals is still missed.",
+    "why": "The pattern says total in small letters; only the re.I flag lets it match Total and TOTAL too."
+   }
+  },
+  {
+   "id": "nl-4-3-q5",
+   "display": "4.3.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "One pattern per field",
+   "prompt": "The input is one shop bill (read it all with sys.stdin.read()). Use this dict, one pattern per field: no r\"Invoice No:\\s*(\\S+)\", date r\"(\\d{2}-\\d{2}-\\d{4})\", total r\"total\\D*([\\d,]+(?:\\.\\d\\d)?)\".\nFor each field, in this order, run re.search(pattern, bill, re.I) and print the field and group(1), or the field and None, like no SB-1042. Last print ok if nothing is None, else send to a person: and the missing fields, like send to a person: date.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "SRI BALAJI ELECTRICALS\nGSTIN 36ABCDE1234F1Z5\nInvoice No: SB-1042\nDate: 14-02-2026\nFan 2 x 1,450.00   2,900.00\nTotal Rs. 3,422.00\n",
+     "out": "no SB-1042\ndate 14-02-2026\ntotal 3,422.00\nok"
+    },
+    {
+     "in": "MANGO GARDEN STATIONERY\nInvoice No: MG-0310\nNotebook 10 x 50.00   500.00\nTotal Rs. 590.00\n",
+     "out": "no MG-0310\ndate None\ntotal 590.00\nsend to a person: date"
+    },
+    {
+     "in": "KAVERI TEXTILES\nGSTIN 36PQRST5678K1Z2\nInvoice No: KT-2207\nDate: 03-03-2026\nSaree 1 x 2,500.00   2,500.00\nGrand Total 2,950\n",
+     "out": "no KT-2207\ndate 03-03-2026\ntotal 2,950\nok"
+    },
+    {
+     "in": "MANGO GARDEN STATIONERY\nGSTIN 37ZMYZW8073W1Z3\nInvoice No: MG-1864\nBag 4 x 700.00   2,800.00\nNotebook 5 x 50.00   250.00\nTotal Rs. 3,599.00\n",
+     "out": "no MG-1864\ndate None\ntotal 3,599.00\nsend to a person: date"
+    },
+    {
+     "in": "MANGO GARDEN STATIONERY\nGSTIN 36AZGPJ2621E8Z3\nInvoice No: MG-2176\nDate: 01-01-2026\nPen box 2 x 100.00   200.00\n",
+     "out": "no MG-2176\ndate 01-01-2026\ntotal None\nsend to a person: total"
+    },
+    {
+     "in": "KAVERI TEXTILES\nGSTIN 37LGTXW3236K1Z6\nInvoice No: KT-6807\nDate: 06-03-2026\nSaree 3 x 2,500.00   7,500.00\nShirt 5 x 800.00   4,000.00\nTOTAL: Rs 13570.00\n",
+     "out": "no KT-6807\ndate 06-03-2026\ntotal 13570.00\nok"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each pattern of the dict runs once on the bill: no SB-1042; date 14-02-2026; total 3,422.00; ok."
+    },
+    {
+     "test": 1,
+     "why": "Each pattern of the dict runs once on the bill: no MG-0310; date None; total 590.00; send to a person: date."
+    },
+    {
+     "test": 2,
+     "why": "Each pattern of the dict runs once on the bill: no KT-2207; date 03-03-2026; total 2,950; ok."
+    }
+   ],
+   "hints": {
+    "idea": "Information extraction = messy text in, one neat row out: one pattern per detail, in a dict.",
+    "approach": "Loop over P.items(); row[k] = m.group(1) if m else None. A list comprehension finds the None fields.",
+    "outline": "bill; P; row = {}; for k, p: m = re.search(p, bill, re.I); row[k] = ...; print; missing = [...]; print ok or send to a person."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the bill.",
+     "Write the dict P of three patterns.",
+     "For each field search, keep group(1) or None, and print the field and the value.",
+     "List the fields that are None; print ok or send to a person: with them."
+    ],
+    "why": "This is example 1 of the video: P and the loop give {'no': 'SB-1042', 'date': '14-02-2026', 'total': '3,422.00'} for the made-up bill. None, not 0 or \"\", marks a missing detail, and a missing detail sends the bill to a person. Time O(fields x length)."
+   },
+   "solution": {
+    "python": "import re\nimport sys\n\nbill = sys.stdin.read()\nP = {\n    \"no\": r\"Invoice No:\\s*(\\S+)\",\n    \"date\": r\"(\\d{2}-\\d{2}-\\d{4})\",\n    \"total\": r\"total\\D*([\\d,]+(?:\\.\\d\\d)?)\",\n}\n\nrow = {}\nfor k, p in P.items():\n    m = re.search(p, bill, re.I)\n    row[k] = m.group(1) if m else None\n    print(k, row[k])\nmissing = [k for k in row if row[k] is None]\nprint(\"send to a person: \" + \" \".join(missing) if missing else \"ok\")\n"
+   },
+   "starter": {
+    "python": "import re\nimport sys\n\nbill = sys.stdin.read()\nP = {\n    \"no\": r\"Invoice No:\\s*(\\S+)\",\n    \"date\": r\"(\\d{2}-\\d{2}-\\d{4})\",\n    \"total\": r\"total\\D*([\\d,]+(?:\\.\\d\\d)?)\",\n}\n\nrow = {}\nfor k, p in P.items():\n    # search p in the bill (capitals ignored); keep group(1), or None\n    row[k] = None\n    print(k, row[k])\nprint(\"ok\")\n"
+   },
+   "mistake": {
+    "text": "Filling a missing field with 0 so the row looks complete.",
+    "why": "0 looks like a real answer and nobody checks it. None (an empty cell) plus a flag makes a person look."
+   }
+  },
+  {
+   "id": "nl-4-3-q6",
+   "display": "4.3.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Check the total",
+   "prompt": "The input is one shop bill. Its item lines end with the amount, like Fan 2 x 1,450.00   2,900.00.\nitems = the sum of the last amounts of all item lines (re.findall(r\"x\\s+[\\d,]+\\.\\d\\d\\s+([\\d,]+\\.\\d\\d)\", bill), commas removed, float). Print items <items>, then items + 18 percent tax <items x 1.18>. Find the total with r\"total\\D*([\\d,]+(?:\\.\\d\\d)?)\" and re.I. If there is none print total None and send to a person. Otherwise print total <total>, then ok if it is within 1 rupee of items x 1.18, else send to a person. Every number with 2 decimals.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "SRI BALAJI ELECTRICALS\nGSTIN 36ABCDE1234F1Z5\nInvoice No: SB-1042\nDate: 14-02-2026\nFan 2 x 1,450.00   2,900.00\nTotal Rs. 3,422.00\n",
+     "out": "items 2900.00\nitems + 18 percent tax 3422.00\ntotal 3422.00\nok"
+    },
+    {
+     "in": "LAKE VIEW HARDWARE\nGSTIN 36WXYZA9876B1Z4\nInvoice No: LV-0077\nDate: 09-04-2026\nPipe 4 x 300.00   1,200.00\nTotal Rs. 1,500.00\n",
+     "out": "items 1200.00\nitems + 18 percent tax 1416.00\ntotal 1500.00\nsend to a person"
+    },
+    {
+     "in": "KAVERI TEXTILES\nGSTIN 36PQRST5678K1Z2\nInvoice No: KT-2207\nDate: 03-03-2026\nSaree 1 x 2,500.00   2,500.00\nGrand Total 2,950\n",
+     "out": "items 2500.00\nitems + 18 percent tax 2950.00\ntotal 2950.00\nok"
+    },
+    {
+     "in": "MANGO GARDEN STATIONERY\nGSTIN 36RJBAE9755A5Z8\nInvoice No: MG-3255\nDate: 24-07-2026\nNotebook 10 x 50.00   500.00\nBag 5 x 700.00   3,500.00\nPen box 10 x 100.00   1,000.00\nTotal Rs 5950\n",
+     "out": "items 5000.00\nitems + 18 percent tax 5900.00\ntotal 5950.00\nsend to a person"
+    },
+    {
+     "in": "STATION ROAD MOBILES\nGSTIN 36MPJQY1341B4ZB\nInvoice No: SR-5914\nDate: 16-04-2026\nCharger 2 x 2,000.00   4,000.00\nEarphones 5 x 950.00   4,750.00\nPhone cover 4 x 300.00   1,200.00\n",
+     "out": "items 9950.00\nitems + 18 percent tax 11741.00\ntotal None\nsend to a person"
+    },
+    {
+     "in": "STATION ROAD MOBILES\nGSTIN 37UDCSX8319X5Z5\nInvoice No: SR-3224\nDate: 13-08-2026\nPhone cover 10 x 300.00   3,000.00\nCharger 5 x 2,000.00   10,000.00\nEarphones 1 x 950.00   950.00\nGrand Total 16,461\n",
+     "out": "items 13950.00\nitems + 18 percent tax 16461.00\ntotal 16461.00\nok"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Item amounts added, then + 18 percent: items 2900.00; items + 18 percent tax 3422.00; total 3422.00; ok. Within 1 rupee is ok; otherwise a person checks the bill."
+    },
+    {
+     "test": 1,
+     "why": "Item amounts added, then + 18 percent: items 1200.00; items + 18 percent tax 1416.00; total 1500.00; send to a person. Within 1 rupee is ok; otherwise a person checks the bill."
+    },
+    {
+     "test": 2,
+     "why": "Item amounts added, then + 18 percent: items 2500.00; items + 18 percent tax 2950.00; total 2950.00; ok. Within 1 rupee is ok; otherwise a person checks the bill."
+    }
+   ],
+   "hints": {
+    "idea": "Pulling a number out is half the work; checking it is the other half. The items plus 18 percent GST must give the total.",
+    "approach": "re.findall returns the group of every item line; a small function number(s) removes commas and calls float.",
+    "outline": "items = sum(number(a) for a in findall(...)); expected = items * 1.18; print both; m = search total; None: person; else compare abs(expected - total) <= 1."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the bill; write number(s) = float(s.replace(\",\", \"\")).",
+     "Add the last amount of every item line with re.findall.",
+     "expected = items * 1.18; print items and expected.",
+     "Find the total; if missing print total None and send to a person.",
+     "Otherwise print the total and ok when abs(expected - total) <= 1, else send to a person."
+    ],
+    "why": "This is example 3 of the video: 2,900.00 + 18 percent = 3,422.00, so the bill is ok. A wrong total (a typing mistake, a bad photo, a wrong bill) goes to a person instead of the accounts. The 1 rupee margin allows for rounding. Time O(length)."
+   },
+   "solution": {
+    "python": "import re\nimport sys\n\nbill = sys.stdin.read()\n\ndef number(s):\n    return float(s.replace(\",\", \"\"))\n\nitems = sum(number(a) for a in re.findall(r\"x\\s+[\\d,]+\\.\\d\\d\\s+([\\d,]+\\.\\d\\d)\", bill))\nexpected = items * 1.18\nprint(f\"items {items:.2f}\")\nprint(f\"items + 18 percent tax {expected:.2f}\")\nm = re.search(r\"total\\D*([\\d,]+(?:\\.\\d\\d)?)\", bill, re.I)\nif m is None:\n    print(\"total None\")\n    print(\"send to a person\")\nelse:\n    total = number(m.group(1))\n    print(f\"total {total:.2f}\")\n    print(\"ok\" if abs(expected - total) <= 1 else \"send to a person\")\n"
+   },
+   "starter": {
+    "python": "import re\nimport sys\n\nbill = sys.stdin.read()\n\ndef number(s):\n    return float(s.replace(\",\", \"\"))\n\n# 1. add the last amount of every item line (findall)\n# 2. expected = items x 1.18\n# 3. find the total; ok when they are within 1 rupee\nprint(\"send to a person\")\n"
+   },
+   "mistake": {
+    "text": "Comparing with == instead of allowing a small difference.",
+    "why": "Amounts with paise and 1.18 are floats; 2900 x 1.18 can come out as 3421.9999999. A margin (here 1 rupee) makes the check fair."
+   }
+  },
+  {
+   "id": "nl-4-3-q7",
+   "display": "4.3.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Every date in one shape",
+   "prompt": "The first line is n. Then n lines from bills. Shops write dates as dd-mm-yyyy, dd/mm/yyyy or dd.mm.yyyy.\nFind the date with re.search(r\"\\b(\\d{2})[-/.](\\d{2})[-/.](\\d{4})\\b\", line). If there is none print None. If the month is not 1 to 12 print bad date and the date as written. Otherwise print it as yyyy-mm-dd, like 2026-02-14 (this shape sorts in time order in a spreadsheet).",
+   "tests": [
+    {
+     "in": "3\nDate: 14-02-2026\nDated 03/03/2026\nBill date 21.01.2026\n",
+     "out": "2026-02-14\n2026-03-03\n2026-01-21"
+    },
+    {
+     "in": "2\nDate: 09-04-2026\nno date on this bill\n",
+     "out": "2026-04-09\nNone"
+    },
+    {
+     "in": "3\nDate 31/12/2026\nDate: 5-3-2026\nDate: 28.02.2026\n",
+     "out": "2026-12-31\nNone\n2026-02-28"
+    },
+    {
+     "in": "1\nInvoice No: SB-1042\n",
+     "out": "None"
+    },
+    {
+     "in": "2\nDate: 14-13-2026\nDate: 01-01-2026\n",
+     "out": "bad date 14-13-2026\n2026-01-01"
+    },
+    {
+     "in": "2\npaid on 15/08/2026 at 10.30\nDate:07-11-2026\n",
+     "out": "2026-08-15\n2026-11-07"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "One pattern takes -, / or . between the parts; the three groups are day, month, year, printed as year-month-day: 2026-02-14 / 2026-03-03 / 2026-01-21."
+    },
+    {
+     "test": 1,
+     "why": "One pattern takes -, / or . between the parts; the three groups are day, month, year, printed as year-month-day: 2026-04-09 / None."
+    },
+    {
+     "test": 2,
+     "why": "One pattern takes -, / or . between the parts; the three groups are day, month, year, printed as year-month-day: 2026-12-31 / None / 2026-02-28."
+    }
+   ],
+   "hints": {
+    "idea": "Pull the parts out with groups, then write them back in one shape: the same date looks the same in every row.",
+    "approach": "[-/.] is one character: a hyphen, a slash or a dot. m.groups() gives (day, month, year) as text.",
+    "outline": "m = re.search(...); None: print None; day, month, year = m.groups(); check the month; print f\"{year}-{month}-{day}\"."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n and loop over the lines.",
+     "Search the pattern with three groups.",
+     "If there is no match print None.",
+     "Split m.groups() into day, month, year; if the month is 1 to 12 print year-month-day, else bad date and m.group()."
+    ],
+    "why": "A sheet with 14-02-2026 in one row and 14/02/2026 in another cannot be sorted or grouped by month. One shape fixes that. 5-3-2026 has single digits, so \\d{2} does not match it: a person looks at it (None). Checking the month catches a swapped day and month. Time O(n x length)."
+   },
+   "solution": {
+    "python": "import re\n\nfor _ in range(int(input())):\n    m = re.search(r\"\\b(\\d{2})[-/.](\\d{2})[-/.](\\d{4})\\b\", input())\n    if m is None:\n        print(None)\n        continue\n    day, month, year = m.groups()\n    if 1 <= int(month) <= 12:\n        print(f\"{year}-{month}-{day}\")\n    else:\n        print(\"bad date\", m.group())\n"
+   },
+   "starter": {
+    "python": "import re\n\nfor _ in range(int(input())):\n    line = input()\n    # find dd-mm-yyyy, dd/mm/yyyy or dd.mm.yyyy and print it as yyyy-mm-dd\n    print(None)\n"
+   },
+   "mistake": {
+    "text": "Writing [-/.] as [-/\\.] or [./-] and thinking they differ, or using a plain . outside the brackets.",
+    "why": "Inside [ ] a dot is just a dot. Outside, . means any character, so 14x02x2026 would also match."
+   }
+  },
+  {
+   "id": "nl-4-3-q8",
+   "display": "4.3.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Empty, never zero",
+   "prompt": "bills.csv has the columns bill_id and text (one whole bill per cell). There is no input.\nFor every bill, in file order, find the total with re.search(r\"total\\D*([\\d,]+(?:\\.\\d\\d)?)\", text, re.I). Print <bill_id> <total with 2 decimals>, or <bill_id> None when there is no total. Then print flagged <k> of <n> (bills with None) and average <a> over <m> bills: the average of the totals that were found, with 2 decimals (None is left out, never counted as 0).",
+   "tolerance": 0.01,
+   "files": {
+    "bills.csv": "bill_id,text\n1,\"SRI BALAJI ELECTRICALS\nGSTIN 36ABCDE1234F1Z5\nInvoice No: SB-1042\nDate: 14-02-2026\nFan 2 x 1,450.00   2,900.00\nTotal Rs. 3,422.00\"\n2,\"KAVERI TEXTILES\nGSTIN 36PQRST5678K1Z2\nInvoice No: KT-2207\nDate: 03-03-2026\nSaree 1 x 2,500.00   2,500.00\nGrand Total 2,950\"\n3,\"STATION ROAD MOBILES\nGSTIN 37LMNOP4321Q1Z8\nInvoice No: SR-0931\nDate: 21-01-2026\nCharger 2 x 2,000.00   4,000.00\nTOTAL: Rs 4720.00\"\n4,\"LAKE VIEW HARDWARE\nGSTIN 36WXYZA9876B1Z4\nInvoice No: LV-0077\nDate: 09-04-2026\nPipe 4 x 300.00   1,200.00\nTotal Rs. 1,500.00\"\n5,\"MANGO GARDEN STATIONERY\nInvoice No: MG-0310\nNotebook 10 x 50.00   500.00\"\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "1 3422.00\n2 2950.00\n3 4720.00\n4 1500.00\n5 None\nflagged 1 of 5\naverage 3148.00 over 4 bills",
+     "files": {
+      "bills.csv": "bill_id,text\n1,\"SRI BALAJI ELECTRICALS\nGSTIN 36ABCDE1234F1Z5\nInvoice No: SB-1042\nDate: 14-02-2026\nFan 2 x 1,450.00   2,900.00\nTotal Rs. 3,422.00\"\n2,\"KAVERI TEXTILES\nGSTIN 36PQRST5678K1Z2\nInvoice No: KT-2207\nDate: 03-03-2026\nSaree 1 x 2,500.00   2,500.00\nGrand Total 2,950\"\n3,\"STATION ROAD MOBILES\nGSTIN 37LMNOP4321Q1Z8\nInvoice No: SR-0931\nDate: 21-01-2026\nCharger 2 x 2,000.00   4,000.00\nTOTAL: Rs 4720.00\"\n4,\"LAKE VIEW HARDWARE\nGSTIN 36WXYZA9876B1Z4\nInvoice No: LV-0077\nDate: 09-04-2026\nPipe 4 x 300.00   1,200.00\nTotal Rs. 1,500.00\"\n5,\"MANGO GARDEN STATIONERY\nInvoice No: MG-0310\nNotebook 10 x 50.00   500.00\"\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 13366.00\n2 2596.00\n3 590.00\n4 1298.00\n5 8764.00\n6 None\nflagged 1 of 6\naverage 5322.80 over 5 bills",
+     "files": {
+      "bills.csv": "bill_id,text\n1,\"SRI BALAJI ELECTRICALS\nInvoice No: SB-1405\nDate: 05-04-2026\nBulb 4 x 150.00   600.00\nIron box 4 x 1,200.00   4,800.00\nFan 4 x 1,450.00   5,800.00\nTotal Rs 13366\"\n2,\"LAKE VIEW HARDWARE\nGSTIN 36AYJSP7614D2Z7\nInvoice No: LV-6190\nDate: 04-11-2026\nPaint can 2 x 1,100.00   2,200.00\nTotal Rs. 2,596.00\"\n3,\"MANGO GARDEN STATIONERY\nGSTIN 36VCTBR3297Z8Z5\nInvoice No: MG-9141\nDate: 12-07-2026\nPen box 5 x 100.00   500.00\nTotal Rs. 590.00\"\n4,\"LAKE VIEW HARDWARE\nGSTIN 36KEMSK8188H6Z4\nInvoice No: LV-0205\nDate: 10-06-2026\nPaint can 1 x 1,100.00   1,100.00\nTotal Rs 1298\"\n5,\"LAKE VIEW HARDWARE\nGSTIN 36XNDFX0324D1Z7\nInvoice No: LV-5610\nDate: 27-03-2026\nHammer 4 x 350.00   1,400.00\nPipe 5 x 300.00   1,500.00\nPaint can 4 x 1,100.00   4,400.00\nTotal Rs 8764\"\n6,\"SRI BALAJI ELECTRICALS\nGSTIN 36XDSSM2872V2Z4\nInvoice No: SB-0287\nSwitch board 4 x 400.00   1,600.00\"\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 4720.00\n2 1566.00\n3 None\n4 19706.00\n5 3717.00\n6 1702.00\n7 295.00\nflagged 1 of 7\naverage 5284.33 over 6 bills",
+     "files": {
+      "bills.csv": "bill_id,text\n1,\"STATION ROAD MOBILES\nGSTIN 37AWRGB9092F6Z7\nInvoice No: SR-7243\nCharger 2 x 2,000.00   4,000.00\nNet total: Rs. 4,720.00\"\n2,\"LAKE VIEW HARDWARE\nGSTIN 36DUZQW2781Y8ZA\nInvoice No: LV-6461\nDate: 27-06-2026\nTap 2 x 450.00   900.00\nPipe 1 x 300.00   300.00\nTotal Rs. 1,566.00\"\n3,\"MANGO GARDEN STATIONERY\nGSTIN 36WMPSC9893S4Z6\nInvoice No: MG-8623\nDate: 13-12-2026\nPen box 5 x 100.00   500.00\nNotebook 3 x 50.00   150.00\nBag 1 x 700.00   700.00\"\n4,\"KAVERI TEXTILES\nGSTIN 37CTPZM5845K2Z4\nInvoice No: KT-7959\nDate: 12-07-2026\nTowel 4 x 250.00   1,000.00\nSaree 5 x 2,500.00   12,500.00\nShirt 4 x 800.00   3,200.00\nNet total: Rs. 19,706.00\"\n5,\"MANGO GARDEN STATIONERY\nGSTIN 37XPGRS8142C8ZC\nInvoice No: MG-4448\nDate: 14-02-2026\nGeometry box 5 x 150.00   750.00\nPen box 3 x 100.00   300.00\nBag 3 x 700.00   2,100.00\nTotal Rs 3717\"\n6,\"MANGO GARDEN STATIONERY\nInvoice No: MG-7512\nDate: 08-04-2026\nPen box 1 x 100.00   100.00\nBag 1 x 700.00   700.00\nGeometry box 4 x 150.00   600.00\nGrand Total 1,702\"\n7,\"KAVERI TEXTILES\nGSTIN 36VGXJC1774U2Z3\nInvoice No: KT-9956\nDate: 12-11-2026\nTowel 1 x 250.00   250.00\nTotal Rs. 295.00\"\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 531.00\n2 None\n3 17850.00\n4 12685.00\n5 12490.00\nflagged 1 of 5\naverage 10889.00 over 4 bills",
+     "files": {
+      "bills.csv": "bill_id,text\n1,\"SRI BALAJI ELECTRICALS\nGSTIN 36ZBVLH4551S2ZC\nInvoice No: SB-9996\nDate: 12-07-2026\nBulb 3 x 150.00   450.00\nTotal Rs 531\"\n2,\"MANGO GARDEN STATIONERY\nInvoice No: MG-3657\nDate: 03-05-2026\nGeometry box 10 x 150.00   1,500.00\"\n3,\"KAVERI TEXTILES\nInvoice No: KT-2807\nDate: 18-11-2026\nTowel 10 x 250.00   2,500.00\nSaree 5 x 2,500.00   12,500.00\nTotal Rs. 17,850.00\"\n4,\"KAVERI TEXTILES\nGSTIN 36LGPFF2707U5Z7\nInvoice No: KT-7162\nDate: 19-11-2026\nTowel 3 x 250.00   750.00\nDhoti 10 x 600.00   6,000.00\nShirt 5 x 800.00   4,000.00\nGrand Total 12,685\"\n5,\"KAVERI TEXTILES\nGSTIN 37RWSTS4398N3Z8\nInvoice No: KT-7806\nDate: 04-05-2026\nSaree 3 x 2,500.00   7,500.00\nDhoti 5 x 600.00   3,000.00\nTOTAL: Rs 12490.00\"\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 5807.00\n2 None\n3 None\n4 4720.00\n5 None\n6 2950.00\n7 2537.00\n8 1938.00\nflagged 3 of 8\naverage 3590.40 over 5 bills",
+     "files": {
+      "bills.csv": "bill_id,text\n1,\"LAKE VIEW HARDWARE\nGSTIN 37CNQRP5734B2Z1\nInvoice No: LV-9180\nDate: 20-06-2026\nHammer 10 x 350.00   3,500.00\nPipe 3 x 300.00   900.00\nTap 1 x 450.00   450.00\nNet total: Rs. 5,807.00\"\n2,\"MANGO GARDEN STATIONERY\nGSTIN 36BZDLE3558X9Z6\nInvoice No: MG-1361\nDate: 08-11-2026\nPen box 3 x 100.00   300.00\"\n3,\"SRI BALAJI ELECTRICALS\nInvoice No: SB-1857\nDate: 25-07-2026\nBulb 3 x 150.00   450.00\nSwitch board 2 x 400.00   800.00\"\n4,\"MANGO GARDEN STATIONERY\nGSTIN 37SFVLW4204Z1Z9\nInvoice No: MG-0729\nDate: 20-10-2026\nPen box 5 x 100.00   500.00\nBag 5 x 700.00   3,500.00\nGrand Total 4,720\"\n5,\"MANGO GARDEN STATIONERY\nGSTIN 36MJQZX4542M8Z8\nInvoice No: MG-3763\nDate: 25-09-2026\nGeometry box 5 x 150.00   750.00\nNotebook 10 x 50.00   500.00\nPen box 1 x 100.00   100.00\"\n6,\"STATION ROAD MOBILES\nGSTIN 36AUQYN9830Y1Z3\nInvoice No: SR-9167\nDate: 02-06-2026\nPhone cover 5 x 300.00   1,500.00\nScreen guard 5 x 200.00   1,000.00\nGrand Total 2,950\"\n7,\"MANGO GARDEN STATIONERY\nGSTIN 37RZDNS5678N1Z9\nInvoice No: MG-3261\nDate: 26-04-2026\nPen box 3 x 100.00   300.00\nBag 2 x 700.00   1,400.00\nGeometry box 3 x 150.00   450.00\nNet total: Rs. 2,537.00\"\n8,\"KAVERI TEXTILES\nGSTIN 37NTJRL0793U3Z6\nInvoice No: KT-2778\nDate: 28-12-2026\nShirt 2 x 800.00   1,600.00\nTotal Rs 1938\"\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 None\n2 2923.00\n3 7257.00\n4 4189.00\n5 15018.00\n6 3908.00\nflagged 1 of 6\naverage 6659.00 over 5 bills",
+     "files": {
+      "bills.csv": "bill_id,text\n1,\"MANGO GARDEN STATIONERY\nGSTIN 36EBADV3877K4Z2\nInvoice No: MG-4740\nGeometry box 2 x 150.00   300.00\nPen box 5 x 100.00   500.00\nBag 4 x 700.00   2,800.00\"\n2,\"LAKE VIEW HARDWARE\nGSTIN 37AZYDA3683U3Z3\nInvoice No: LV-1635\nDate: 06-05-2026\nHammer 5 x 350.00   1,750.00\nPipe 2 x 300.00   600.00\nTOTAL: Rs 2923.00\"\n3,\"SRI BALAJI ELECTRICALS\nGSTIN 36VAYQD2571P5Z2\nInvoice No: SB-0611\nDate: 03-05-2026\nBulb 1 x 150.00   150.00\nIron box 4 x 1,200.00   4,800.00\nSwitch board 3 x 400.00   1,200.00\nTotal Rs. 7,257.00\"\n4,\"LAKE VIEW HARDWARE\nInvoice No: LV-2136\nDate: 24-11-2026\nTap 4 x 450.00   1,800.00\nHammer 5 x 350.00   1,750.00\nTotal Rs 4189\"\n5,\"STATION ROAD MOBILES\nGSTIN 36GZFNK2144B3Z8\nInvoice No: SR-4295\nDate: 19-03-2026\nScreen guard 10 x 200.00   2,000.00\nPhone cover 2 x 300.00   600.00\nCharger 5 x 2,000.00   10,000.00\nTOTAL: Rs 15018.00\"\n6,\"MANGO GARDEN STATIONERY\nGSTIN 37SFQCV3101E5Z9\nInvoice No: MG-3445\nDate: 22-01-2026\nPen box 10 x 100.00   1,000.00\nBag 3 x 700.00   2,100.00\nTOTAL: Rs 3908.00\"\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Bill 5 has no total, so it is None and left out of the average. With 0 in its place the average would drop and look real. flagged 1 of 5; average 3148.00 over 4 bills."
+    },
+    {
+     "test": 1,
+     "why": "Bill 6 has no total, so it is None and left out of the average. With 0 in its place the average would drop and look real. flagged 1 of 6; average 5322.80 over 5 bills."
+    },
+    {
+     "test": 2,
+     "why": "Bill 3 has no total, so it is None and left out of the average. With 0 in its place the average would drop and look real. flagged 1 of 7; average 5284.33 over 6 bills."
+    }
+   ],
+   "hints": {
+    "idea": "A missing total is not a total of 0. Keep it empty (None) and flag it, or every sum and average that uses it is wrong.",
+    "approach": "Keep the found totals in a list; the average is sum(found) / len(found).",
+    "outline": "rows = csv.DictReader; for each: search; None: print and continue; else float, append, print; then flagged and the average."
+   },
+   "tutorial": {
+    "steps": [
+     "Read bills.csv with csv.DictReader.",
+     "For each bill search the total; if none print the id and None and go on.",
+     "Otherwise turn it into a float, keep it, print it with 2 decimals.",
+     "Print flagged k of n and the average of the kept totals."
+    ],
+    "why": "This is the common mistake of the video: writing 0 in the Excel sheet when nothing is found. 0 looks like a real answer, pulls the average down and nobody checks it. None says \"nobody knows yet\", and the flag count tells a person how many bills to open. Time O(bills x length)."
+   },
+   "solution": {
+    "python": "import csv\nimport re\n\nrows = list(csv.DictReader(open(\"bills.csv\", encoding=\"utf-8\")))\n\nfound = []\nfor r in rows:\n    m = re.search(r\"total\\D*([\\d,]+(?:\\.\\d\\d)?)\", r[\"text\"], re.I)\n    if m is None:\n        print(r[\"bill_id\"], None)\n        continue\n    total = float(m.group(1).replace(\",\", \"\"))\n    found.append(total)\n    print(r[\"bill_id\"], f\"{total:.2f}\")\nprint(f\"flagged {len(rows) - len(found)} of {len(rows)}\")\nprint(f\"average {sum(found) / len(found):.2f} over {len(found)} bills\")\n"
+   },
+   "starter": {
+    "python": "import csv\nimport re\n\nrows = list(csv.DictReader(open(\"bills.csv\", encoding=\"utf-8\")))\n\nfound = []\nfor r in rows:\n    # find the total; a bill without one is None (never 0) and is not in the average\n    print(r[\"bill_id\"], None)\nprint(f\"flagged {len(rows) - len(found)} of {len(rows)}\")\n"
+   },
+   "mistake": {
+    "text": "Appending 0 for a bill with no total.",
+    "why": "The average then counts a bill that was never read; with 1 bill of 5 missing the average falls by a fifth."
+   }
+  },
+  {
+   "id": "nl-4-3-q9",
+   "display": "4.3.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "A hundred bills, one table",
+   "prompt": "bills.csv has the columns bill_id and text. There is no input. Use one pattern per field: no r\"Invoice No:\\s*(\\S+)\", date r\"(\\d{2}-\\d{2}-\\d{4})\", gstin r\"\\b(\\d{2}[A-Z]{5}\\d{4}[A-Z]\\dZ\\w)\\b\", total r\"total\\D*([\\d,]+(?:\\.\\d\\d)?)\" (only total with re.I).\nPrint the header bill_id | no | date | gstin | total. Then one row per bill, in file order: the id and the four fields joined by \" | \", each field its group(1) or None, the total turned into a number and printed with 2 decimals. Last print flagged: and the ids of the bills with any None, separated by spaces, or flagged: none.",
+   "tolerance": 0.01,
+   "files": {
+    "bills.csv": "bill_id,text\n1,\"SRI BALAJI ELECTRICALS\nGSTIN 36ABCDE1234F1Z5\nInvoice No: SB-1042\nDate: 14-02-2026\nFan 2 x 1,450.00   2,900.00\nTotal Rs. 3,422.00\"\n2,\"KAVERI TEXTILES\nGSTIN 36PQRST5678K1Z2\nInvoice No: KT-2207\nDate: 03-03-2026\nSaree 1 x 2,500.00   2,500.00\nGrand Total 2,950\"\n3,\"STATION ROAD MOBILES\nGSTIN 37LMNOP4321Q1Z8\nInvoice No: SR-0931\nDate: 21-01-2026\nCharger 2 x 2,000.00   4,000.00\nTOTAL: Rs 4720.00\"\n4,\"LAKE VIEW HARDWARE\nGSTIN 36WXYZA9876B1Z4\nInvoice No: LV-0077\nDate: 09-04-2026\nPipe 4 x 300.00   1,200.00\nTotal Rs. 1,500.00\"\n5,\"MANGO GARDEN STATIONERY\nInvoice No: MG-0310\nNotebook 10 x 50.00   500.00\nTotal Rs. 590.00\"\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "bill_id | no | date | gstin | total\n1 | SB-1042 | 14-02-2026 | 36ABCDE1234F1Z5 | 3422.00\n2 | KT-2207 | 03-03-2026 | 36PQRST5678K1Z2 | 2950.00\n3 | SR-0931 | 21-01-2026 | 37LMNOP4321Q1Z8 | 4720.00\n4 | LV-0077 | 09-04-2026 | 36WXYZA9876B1Z4 | 1500.00\n5 | MG-0310 | None | None | 590.00\nflagged: 5",
+     "files": {
+      "bills.csv": "bill_id,text\n1,\"SRI BALAJI ELECTRICALS\nGSTIN 36ABCDE1234F1Z5\nInvoice No: SB-1042\nDate: 14-02-2026\nFan 2 x 1,450.00   2,900.00\nTotal Rs. 3,422.00\"\n2,\"KAVERI TEXTILES\nGSTIN 36PQRST5678K1Z2\nInvoice No: KT-2207\nDate: 03-03-2026\nSaree 1 x 2,500.00   2,500.00\nGrand Total 2,950\"\n3,\"STATION ROAD MOBILES\nGSTIN 37LMNOP4321Q1Z8\nInvoice No: SR-0931\nDate: 21-01-2026\nCharger 2 x 2,000.00   4,000.00\nTOTAL: Rs 4720.00\"\n4,\"LAKE VIEW HARDWARE\nGSTIN 36WXYZA9876B1Z4\nInvoice No: LV-0077\nDate: 09-04-2026\nPipe 4 x 300.00   1,200.00\nTotal Rs. 1,500.00\"\n5,\"MANGO GARDEN STATIONERY\nInvoice No: MG-0310\nNotebook 10 x 50.00   500.00\nTotal Rs. 590.00\"\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "bill_id | no | date | gstin | total\n1 | SB-5553 | 17-08-2026 | None | 20650.00\n2 | SB-1827 | 05-09-2026 | None | 18113.00\n3 | SB-0394 | 08-07-2026 | 37GNJLB3060N8Z3 | 6903.00\n4 | SB-8215 | 03-10-2026 | None | 5925.00\n5 | SB-2659 | None | 36JTXVE4901Y7Z4 | 20355.00\nflagged: 1 2 4 5",
+     "files": {
+      "bills.csv": "bill_id,text\n1,\"SRI BALAJI ELECTRICALS\nInvoice No: SB-5553\nDate: 17-08-2026\nFan 10 x 1,450.00   14,500.00\nBulb 4 x 150.00   600.00\nIron box 2 x 1,200.00   2,400.00\nTotal Rs 20650\"\n2,\"SRI BALAJI ELECTRICALS\nInvoice No: SB-1827\nDate: 05-09-2026\nFan 10 x 1,450.00   14,500.00\nSwitch board 1 x 400.00   400.00\nBulb 3 x 150.00   450.00\nGrand Total 18,113\"\n3,\"SRI BALAJI ELECTRICALS\nGSTIN 37GNJLB3060N8Z3\nInvoice No: SB-0394\nDate: 08-07-2026\nFan 1 x 1,450.00   1,450.00\nSwitch board 5 x 400.00   2,000.00\nIron box 2 x 1,200.00   2,400.00\nGrand Total 6,903\"\n4,\"SRI BALAJI ELECTRICALS\nInvoice No: SB-8215\nDate: 03-10-2026\nBulb 1 x 150.00   150.00\nIron box 4 x 1,200.00   4,800.00\nTotal Rs. 5,925.00\"\n5,\"SRI BALAJI ELECTRICALS\nGSTIN 36JTXVE4901Y7Z4\nInvoice No: SB-2659\nFan 10 x 1,450.00   14,500.00\nSwitch board 5 x 400.00   2,000.00\nBulb 5 x 150.00   750.00\nNet total: Rs. 20,355.00\"\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "bill_id | no | date | gstin | total\n1 | MG-3506 | 08-08-2026 | 37QGNGU0695A7Z2 | None\n2 | LV-9192 | 26-07-2026 | None | 4711.00\n3 | MG-1980 | None | 37TMEXK2400F5Z3 | 708.00\n4 | SR-9216 | None | 36RTJEC8411P8Z3 | 7153.00\n5 | MG-2112 | None | None | 118.00\n6 | MG-5068 | 17-09-2026 | 37CFTRU4810U7Z9 | 2065.00\nflagged: 1 2 3 4 5",
+     "files": {
+      "bills.csv": "bill_id,text\n1,\"MANGO GARDEN STATIONERY\nGSTIN 37QGNGU0695A7Z2\nInvoice No: MG-3506\nDate: 08-08-2026\nGeometry box 3 x 150.00   450.00\nNotebook 10 x 50.00   500.00\"\n2,\"LAKE VIEW HARDWARE\nInvoice No: LV-9192\nDate: 26-07-2026\nPaint can 2 x 1,100.00   2,200.00\nHammer 5 x 350.00   1,750.00\nTotal Rs 4711\"\n3,\"MANGO GARDEN STATIONERY\nGSTIN 37TMEXK2400F5Z3\nInvoice No: MG-1980\nPen box 1 x 100.00   100.00\nNotebook 4 x 50.00   200.00\nGeometry box 2 x 150.00   300.00\nTotal Rs 708\"\n4,\"STATION ROAD MOBILES\nGSTIN 36RTJEC8411P8Z3\nInvoice No: SR-9216\nPhone cover 10 x 300.00   3,000.00\nEarphones 3 x 950.00   2,850.00\nNet total: Rs. 7,153.00\"\n5,\"MANGO GARDEN STATIONERY\nInvoice No: MG-2112\nNotebook 2 x 50.00   100.00\nGrand Total 118\"\n6,\"MANGO GARDEN STATIONERY\nGSTIN 37CFTRU4810U7Z9\nInvoice No: MG-5068\nDate: 17-09-2026\nNotebook 1 x 50.00   50.00\nGeometry box 10 x 150.00   1,500.00\nPen box 2 x 100.00   200.00\nGrand Total 2,065\"\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "bill_id | no | date | gstin | total\n1 | SB-9888 | 01-06-2026 | None | None\n2 | LV-0568 | 20-03-2026 | 36BVVCV0669C2Z4 | 454.00\n3 | SB-5479 | 03-06-2026 | None | 5664.00\n4 | KT-1362 | 12-02-2026 | 36MXHQE3311B2Z2 | None\nflagged: 1 3 4",
+     "files": {
+      "bills.csv": "bill_id,text\n1,\"SRI BALAJI ELECTRICALS\nInvoice No: SB-9888\nDate: 01-06-2026\nIron box 2 x 1,200.00   2,400.00\"\n2,\"LAKE VIEW HARDWARE\nGSTIN 36BVVCV0669C2Z4\nInvoice No: LV-0568\nDate: 20-03-2026\nPipe 1 x 300.00   300.00\nNet total: Rs. 454.00\"\n3,\"SRI BALAJI ELECTRICALS\nInvoice No: SB-5479\nDate: 03-06-2026\nIron box 4 x 1,200.00   4,800.00\nNet total: Rs. 5,664.00\"\n4,\"KAVERI TEXTILES\nGSTIN 36MXHQE3311B2Z2\nInvoice No: KT-1362\nDate: 12-02-2026\nSaree 3 x 2,500.00   7,500.00\nShirt 10 x 800.00   8,000.00\nDhoti 1 x 600.00   600.00\"\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "bill_id | no | date | gstin | total\n1 | SB-0970 | 22-05-2026 | 37JVADS6047L4ZB | None\n2 | LV-7056 | 07-02-2026 | 36KDALQ3695R6Z7 | 7847.00\n3 | SB-7334 | 20-10-2026 | 37CFLTA3352W2Z6 | 4897.00\n4 | MG-2453 | 11-03-2026 | 36QYAKT3130L1Z2 | 1770.00\nflagged: 1",
+     "files": {
+      "bills.csv": "bill_id,text\n1,\"SRI BALAJI ELECTRICALS\nGSTIN 37JVADS6047L4ZB\nInvoice No: SB-0970\nDate: 22-05-2026\nSwitch board 1 x 400.00   400.00\"\n2,\"LAKE VIEW HARDWARE\nGSTIN 36KDALQ3695R6Z7\nInvoice No: LV-7056\nDate: 07-02-2026\nPaint can 4 x 1,100.00   4,400.00\nTap 5 x 450.00   2,250.00\nNet total: Rs. 7,847.00\"\n3,\"SRI BALAJI ELECTRICALS\nGSTIN 37CFLTA3352W2Z6\nInvoice No: SB-7334\nDate: 20-10-2026\nIron box 1 x 1,200.00   1,200.00\nFan 1 x 1,450.00   1,450.00\nBulb 10 x 150.00   1,500.00\nNet total: Rs. 4,897.00\"\n4,\"MANGO GARDEN STATIONERY\nGSTIN 36QYAKT3130L1Z2\nInvoice No: MG-2453\nDate: 11-03-2026\nNotebook 10 x 50.00   500.00\nGeometry box 4 x 150.00   600.00\nPen box 4 x 100.00   400.00\nNet total: Rs. 1,770.00\"\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "bill_id | no | date | gstin | total\n1 | SR-7854 | 17-11-2026 | 36LNUFV2920K1Z5 | 7788.00\n2 | SR-2413 | 24-11-2026 | None | 10443.00\n3 | SB-9101 | 02-12-2026 | 37ELGZT2638G7Z1 | 1947.00\n4 | KT-8854 | 11-11-2026 | 36FUCMJ3782S1ZB | 944.00\n5 | SR-0696 | 11-03-2026 | 37YELKN0163Q8ZC | 3540.00\n6 | MG-8536 | 09-05-2026 | 36NBNEK6729D9Z8 | 1829.00\nflagged: 2",
+     "files": {
+      "bills.csv": "bill_id,text\n1,\"STATION ROAD MOBILES\nGSTIN 36LNUFV2920K1Z5\nInvoice No: SR-7854\nDate: 17-11-2026\nCharger 3 x 2,000.00   6,000.00\nPhone cover 2 x 300.00   600.00\nNet total: Rs. 7,788.00\"\n2,\"STATION ROAD MOBILES\nInvoice No: SR-2413\nDate: 24-11-2026\nCharger 3 x 2,000.00   6,000.00\nEarphones 3 x 950.00   2,850.00\nTotal Rs. 10,443.00\"\n3,\"SRI BALAJI ELECTRICALS\nGSTIN 37ELGZT2638G7Z1\nInvoice No: SB-9101\nDate: 02-12-2026\nIron box 1 x 1,200.00   1,200.00\nBulb 3 x 150.00   450.00\nTotal Rs 1947\"\n4,\"KAVERI TEXTILES\nGSTIN 36FUCMJ3782S1ZB\nInvoice No: KT-8854\nDate: 11-11-2026\nShirt 1 x 800.00   800.00\nTotal Rs. 944.00\"\n5,\"STATION ROAD MOBILES\nGSTIN 37YELKN0163Q8ZC\nInvoice No: SR-0696\nDate: 11-03-2026\nPhone cover 10 x 300.00   3,000.00\nNet total: Rs. 3,540.00\"\n6,\"MANGO GARDEN STATIONERY\nGSTIN 36NBNEK6729D9Z8\nInvoice No: MG-8536\nDate: 09-05-2026\nGeometry box 1 x 150.00   150.00\nBag 2 x 700.00   1,400.00\nTotal Rs. 1,829.00\"\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "One row per bill, None where a field is missing: 1 | SB-1042 | 14-02-2026 | 36ABCDE1234F1Z5 | 3422.00 / 2 | KT-2207 | 03-03-2026 | 36PQRST5678K1Z2 | 2950.00 ... flagged: 5."
+    },
+    {
+     "test": 1,
+     "why": "One row per bill, None where a field is missing: 1 | SB-5553 | 17-08-2026 | None | 20650.00 / 2 | SB-1827 | 05-09-2026 | None | 18113.00 ... flagged: 1 2 4 5."
+    },
+    {
+     "test": 2,
+     "why": "One row per bill, None where a field is missing: 1 | MG-3506 | 08-08-2026 | 37QGNGU0695A7Z2 | None / 2 | LV-9192 | 26-07-2026 | None | 4711.00 ... flagged: 1 2 3 4 5."
+    }
+   ],
+   "hints": {
+    "idea": "The same dict of patterns, run on every bill, turns a pile of bills into a table: this is what goes into Excel.",
+    "approach": "Loop over the rows and, inside, over P.items(). \" | \".join(str(v) ...) prints None as None. \"None in row.values()\" finds a row with a gap.",
+    "outline": "rows; P; header; for each bill: row = {k: group or None}; total to 2 decimals; print; flag when None in row.values(); print flagged."
+   },
+   "tutorial": {
+    "steps": [
+     "Read bills.csv and write the dict of four patterns.",
+     "Print the header.",
+     "For each bill search every pattern (re.I only for total) and keep group(1) or None.",
+     "Turn the total into a number with 2 decimals, print the row and remember the id when a field is None.",
+     "Print flagged: and the ids, or none."
+    ],
+    "why": "A hundred bills a month take half a day to type; this takes a second. In a notebook the rows would go to pandas and to_excel(\"bills.xlsx\") (the Data analysis course). GSTIN is searched without re.I because its capitals are part of its shape. Time O(bills x fields x length)."
+   },
+   "solution": {
+    "python": "import csv\nimport re\n\nrows = list(csv.DictReader(open(\"bills.csv\", encoding=\"utf-8\")))\nP = {\n    \"no\": r\"Invoice No:\\s*(\\S+)\",\n    \"date\": r\"(\\d{2}-\\d{2}-\\d{4})\",\n    \"gstin\": r\"\\b(\\d{2}[A-Z]{5}\\d{4}[A-Z]\\dZ\\w)\\b\",\n    \"total\": r\"total\\D*([\\d,]+(?:\\.\\d\\d)?)\",\n}\n\nprint(\"bill_id | no | date | gstin | total\")\nflagged = []\nfor r in rows:\n    row = {}\n    for k, p in P.items():\n        m = re.search(p, r[\"text\"], re.I if k == \"total\" else 0)\n        row[k] = m.group(1) if m else None\n    if row[\"total\"] is not None:\n        row[\"total\"] = f'{float(row[\"total\"].replace(\",\", \"\")):.2f}'\n    print(r[\"bill_id\"], \"|\", \" | \".join(str(row[k]) for k in P))\n    if None in row.values():\n        flagged.append(r[\"bill_id\"])\nprint(\"flagged:\", \" \".join(flagged) if flagged else \"none\")\n"
+   },
+   "starter": {
+    "python": "import csv\nimport re\n\nrows = list(csv.DictReader(open(\"bills.csv\", encoding=\"utf-8\")))\nP = {\n    \"no\": r\"Invoice No:\\s*(\\S+)\",\n    \"date\": r\"(\\d{2}-\\d{2}-\\d{4})\",\n    \"gstin\": r\"\\b(\\d{2}[A-Z]{5}\\d{4}[A-Z]\\dZ\\w)\\b\",\n    \"total\": r\"total\\D*([\\d,]+(?:\\.\\d\\d)?)\",\n}\n\nprint(\"bill_id | no | date | gstin | total\")\n# one row per bill: every field (or None), the total as a number with 2 decimals\nprint(\"flagged: none\")\n"
+   },
+   "mistake": {
+    "text": "Using re.I for the GSTIN pattern too.",
+    "why": "With re.I, [A-Z] also takes small letters, so a piece of ordinary text could pass as a GST number. Use re.I only where capitals really vary."
+   }
+  },
+  {
+   "id": "nl-4-3-q10",
+   "display": "4.3.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Check every bill",
+   "prompt": "bills.csv has the columns bill_id and text. There is no input.\nFor every bill, in file order: items = the sum of the last amounts of its item lines (r\"x\\s+[\\d,]+\\.\\d\\d\\s+([\\d,]+\\.\\d\\d)\"), total from r\"total\\D*([\\d,]+(?:\\.\\d\\d)?)\" with re.I (commas removed, float). Print <bill_id> person: no total when there is no total; <bill_id> ok when the total is within 1 rupee of items x 1.18; otherwise <bill_id> person: total <total> but items + 18 percent is <items x 1.18> (2 decimals). Last print ok <k> of <n>.",
+   "tolerance": 0.01,
+   "files": {
+    "bills.csv": "bill_id,text\n1,\"SRI BALAJI ELECTRICALS\nGSTIN 36ABCDE1234F1Z5\nInvoice No: SB-1042\nDate: 14-02-2026\nFan 2 x 1,450.00   2,900.00\nTotal Rs. 3,422.00\"\n2,\"KAVERI TEXTILES\nGSTIN 36PQRST5678K1Z2\nInvoice No: KT-2207\nDate: 03-03-2026\nSaree 1 x 2,500.00   2,500.00\nGrand Total 2,950\"\n3,\"STATION ROAD MOBILES\nGSTIN 37LMNOP4321Q1Z8\nInvoice No: SR-0931\nDate: 21-01-2026\nCharger 2 x 2,000.00   4,000.00\nTOTAL: Rs 4720.00\"\n4,\"LAKE VIEW HARDWARE\nGSTIN 36WXYZA9876B1Z4\nInvoice No: LV-0077\nDate: 09-04-2026\nPipe 4 x 300.00   1,200.00\nTotal Rs. 1,500.00\"\n5,\"MANGO GARDEN STATIONERY\nInvoice No: MG-0310\nNotebook 10 x 50.00   500.00\nTotal Rs. 590.00\"\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "1 ok\n2 ok\n3 ok\n4 person: total 1500.00 but items + 18 percent is 1416.00\n5 ok\nok 4 of 5",
+     "files": {
+      "bills.csv": "bill_id,text\n1,\"SRI BALAJI ELECTRICALS\nGSTIN 36ABCDE1234F1Z5\nInvoice No: SB-1042\nDate: 14-02-2026\nFan 2 x 1,450.00   2,900.00\nTotal Rs. 3,422.00\"\n2,\"KAVERI TEXTILES\nGSTIN 36PQRST5678K1Z2\nInvoice No: KT-2207\nDate: 03-03-2026\nSaree 1 x 2,500.00   2,500.00\nGrand Total 2,950\"\n3,\"STATION ROAD MOBILES\nGSTIN 37LMNOP4321Q1Z8\nInvoice No: SR-0931\nDate: 21-01-2026\nCharger 2 x 2,000.00   4,000.00\nTOTAL: Rs 4720.00\"\n4,\"LAKE VIEW HARDWARE\nGSTIN 36WXYZA9876B1Z4\nInvoice No: LV-0077\nDate: 09-04-2026\nPipe 4 x 300.00   1,200.00\nTotal Rs. 1,500.00\"\n5,\"MANGO GARDEN STATIONERY\nInvoice No: MG-0310\nNotebook 10 x 50.00   500.00\nTotal Rs. 590.00\"\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 person: no total\n2 ok\n3 person: no total\n4 ok\n5 person: total 2916.00 but items + 18 percent is 2832.00\n6 ok\n7 person: no total\nok 3 of 7",
+     "files": {
+      "bills.csv": "bill_id,text\n1,\"LAKE VIEW HARDWARE\nInvoice No: LV-8059\nDate: 27-05-2026\nTap 3 x 450.00   1,350.00\nPipe 1 x 300.00   300.00\nHammer 2 x 350.00   700.00\"\n2,\"LAKE VIEW HARDWARE\nGSTIN 36VMNPK4724X6Z3\nInvoice No: LV-7496\nDate: 25-04-2026\nHammer 5 x 350.00   1,750.00\nPipe 1 x 300.00   300.00\nGrand Total 2,419\"\n3,\"STATION ROAD MOBILES\nGSTIN 36LXTQP7195S3Z4\nInvoice No: SR-6774\nDate: 08-01-2026\nScreen guard 3 x 200.00   600.00\"\n4,\"SRI BALAJI ELECTRICALS\nGSTIN 36NUMVE1172G6Z7\nInvoice No: SB-6794\nDate: 15-04-2026\nSwitch board 1 x 400.00   400.00\nFan 3 x 1,450.00   4,350.00\nIron box 4 x 1,200.00   4,800.00\nTOTAL: Rs 11269.00\"\n5,\"KAVERI TEXTILES\nGSTIN 37MLPHA8055H2Z5\nInvoice No: KT-7350\nDate: 13-10-2026\nDhoti 4 x 600.00   2,400.00\nNet total: Rs. 2,916.00\"\n6,\"LAKE VIEW HARDWARE\nGSTIN 36FRXQN2689M9Z7\nInvoice No: LV-8036\nDate: 23-03-2026\nHammer 1 x 350.00   350.00\nPipe 1 x 300.00   300.00\nTap 4 x 450.00   1,800.00\nNet total: Rs. 2,891.00\"\n7,\"MANGO GARDEN STATIONERY\nInvoice No: MG-7449\nDate: 27-08-2026\nBag 4 x 700.00   2,800.00\"\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 ok\n2 ok\n3 ok\n4 ok\n5 person: total 21930.00 but items + 18 percent is 21830.00\n6 ok\n7 person: no total\nok 5 of 7",
+     "files": {
+      "bills.csv": "bill_id,text\n1,\"LAKE VIEW HARDWARE\nGSTIN 37LWSSE3590X4ZB\nInvoice No: LV-9652\nDate: 19-11-2026\nPipe 3 x 300.00   900.00\nHammer 4 x 350.00   1,400.00\nGrand Total 2,714\"\n2,\"MANGO GARDEN STATIONERY\nInvoice No: MG-1740\nDate: 27-05-2026\nBag 2 x 700.00   1,400.00\nTOTAL: Rs 1652.00\"\n3,\"STATION ROAD MOBILES\nInvoice No: SR-3000\nDate: 03-10-2026\nScreen guard 2 x 200.00   400.00\nTotal Rs. 472.00\"\n4,\"MANGO GARDEN STATIONERY\nGSTIN 37QXZTG4951W1Z4\nInvoice No: MG-6954\nDate: 20-07-2026\nPen box 4 x 100.00   400.00\nNotebook 1 x 50.00   50.00\nTotal Rs. 531.00\"\n5,\"KAVERI TEXTILES\nGSTIN 37QYKSR8467W6Z6\nInvoice No: KT-4549\nDate: 16-08-2026\nDhoti 10 x 600.00   6,000.00\nSaree 5 x 2,500.00   12,500.00\nTotal Rs 21930\"\n6,\"LAKE VIEW HARDWARE\nGSTIN 36VZKAU5516V6Z5\nInvoice No: LV-9934\nTap 2 x 450.00   900.00\nTOTAL: Rs 1062.00\"\n7,\"KAVERI TEXTILES\nGSTIN 36PGUUQ9063L4Z9\nInvoice No: KT-9251\nDate: 25-06-2026\nSaree 1 x 2,500.00   2,500.00\"\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 person: total 5932.00 but items + 18 percent is 5782.00\n2 person: total 6810.00 but items + 18 percent is 6726.00\n3 ok\n4 person: total 11251.00 but items + 18 percent is 11151.00\n5 ok\n6 person: total 2646.00 but items + 18 percent is 2596.00\n7 ok\nok 3 of 7",
+     "files": {
+      "bills.csv": "bill_id,text\n1,\"KAVERI TEXTILES\nGSTIN 36DVMFA8851N8ZA\nInvoice No: KT-5706\nDate: 02-03-2026\nDhoti 4 x 600.00   2,400.00\nTowel 10 x 250.00   2,500.00\nNet total: Rs. 5,932.00\"\n2,\"STATION ROAD MOBILES\nGSTIN 37NGDPW2023U7Z6\nInvoice No: SR-9170\nDate: 13-01-2026\nCharger 2 x 2,000.00   4,000.00\nScreen guard 1 x 200.00   200.00\nPhone cover 5 x 300.00   1,500.00\nTotal Rs. 6,810.00\"\n3,\"SRI BALAJI ELECTRICALS\nInvoice No: SB-6494\nDate: 20-07-2026\nSwitch board 2 x 400.00   800.00\nTotal Rs 944\"\n4,\"LAKE VIEW HARDWARE\nGSTIN 37BFFUY6286D7Z2\nInvoice No: LV-3861\nDate: 04-07-2026\nPaint can 5 x 1,100.00   5,500.00\nHammer 10 x 350.00   3,500.00\nTap 1 x 450.00   450.00\nNet total: Rs. 11,251.00\"\n5,\"SRI BALAJI ELECTRICALS\nGSTIN 36XNYHD8719N4Z5\nInvoice No: SB-5833\nDate: 03-04-2026\nFan 1 x 1,450.00   1,450.00\nIron box 1 x 1,200.00   1,200.00\nBulb 10 x 150.00   1,500.00\nTotal Rs 4897\"\n6,\"STATION ROAD MOBILES\nGSTIN 37WRFAG2433H7ZA\nInvoice No: SR-8939\nDate: 19-10-2026\nCharger 1 x 2,000.00   2,000.00\nScreen guard 1 x 200.00   200.00\nTotal Rs. 2,646.00\"\n7,\"LAKE VIEW HARDWARE\nInvoice No: LV-1114\nDate: 01-11-2026\nTap 4 x 450.00   1,800.00\nPaint can 1 x 1,100.00   1,100.00\nNet total: Rs. 3,422.00\"\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 person: no total\n2 ok\n3 ok\n4 ok\n5 ok\nok 4 of 5",
+     "files": {
+      "bills.csv": "bill_id,text\n1,\"STATION ROAD MOBILES\nGSTIN 36BNWQR5124J3Z2\nInvoice No: SR-7558\nDate: 01-03-2026\nCharger 3 x 2,000.00   6,000.00\nEarphones 2 x 950.00   1,900.00\"\n2,\"MANGO GARDEN STATIONERY\nGSTIN 37AUJWS6820W1ZA\nInvoice No: MG-0998\nDate: 21-04-2026\nNotebook 3 x 50.00   150.00\nBag 10 x 700.00   7,000.00\nGeometry box 4 x 150.00   600.00\nGrand Total 9,145\"\n3,\"SRI BALAJI ELECTRICALS\nGSTIN 37KQQFW2069E8ZB\nInvoice No: SB-2943\nDate: 11-09-2026\nIron box 4 x 1,200.00   4,800.00\nFan 5 x 1,450.00   7,250.00\nSwitch board 4 x 400.00   1,600.00\nGrand Total 16,107\"\n4,\"MANGO GARDEN STATIONERY\nInvoice No: MG-5800\nDate: 21-10-2026\nBag 10 x 700.00   7,000.00\nNotebook 3 x 50.00   150.00\nPen box 2 x 100.00   200.00\nTotal Rs. 8,673.00\"\n5,\"MANGO GARDEN STATIONERY\nGSTIN 36NVCYZ0200M7Z4\nInvoice No: MG-7834\nDate: 27-10-2026\nNotebook 3 x 50.00   150.00\nBag 4 x 700.00   2,800.00\nGeometry box 4 x 150.00   600.00\nTOTAL: Rs 4189.00\"\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 ok\n2 person: no total\n3 person: total 3867.00 but items + 18 percent is 3717.00\n4 ok\n5 ok\nok 3 of 5",
+     "files": {
+      "bills.csv": "bill_id,text\n1,\"MANGO GARDEN STATIONERY\nGSTIN 36XZHZE6389R7Z4\nInvoice No: MG-1122\nDate: 18-12-2026\nPen box 1 x 100.00   100.00\nGeometry box 10 x 150.00   1,500.00\nNotebook 4 x 50.00   200.00\nTotal Rs 2124\"\n2,\"LAKE VIEW HARDWARE\nGSTIN 36XFMNW3354U5Z3\nInvoice No: LV-0985\nDate: 16-07-2026\nPaint can 3 x 1,100.00   3,300.00\nPipe 10 x 300.00   3,000.00\"\n3,\"MANGO GARDEN STATIONERY\nGSTIN 36PYKQF1661D8Z3\nInvoice No: MG-1213\nDate: 27-07-2026\nNotebook 5 x 50.00   250.00\nBag 4 x 700.00   2,800.00\nPen box 1 x 100.00   100.00\nTotal Rs. 3,867.00\"\n4,\"LAKE VIEW HARDWARE\nGSTIN 36QQWUY7648X3Z8\nInvoice No: LV-2739\nDate: 08-08-2026\nHammer 3 x 350.00   1,050.00\nTap 10 x 450.00   4,500.00\nNet total: Rs. 6,549.00\"\n5,\"MANGO GARDEN STATIONERY\nInvoice No: MG-6032\nDate: 21-12-2026\nGeometry box 2 x 150.00   300.00\nNotebook 2 x 50.00   100.00\nTOTAL: Rs 472.00\"\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Items plus 18 percent against the total, 1 rupee allowed: 1 ok / 2 ok / 3 ok / 4 person: total 1500.00 but items + 18 percent is 1416.00 / 5 ok. ok 4 of 5."
+    },
+    {
+     "test": 1,
+     "why": "Items plus 18 percent against the total, 1 rupee allowed: 1 person: no total / 2 ok / 3 person: no total / 4 ok / 5 person: total 2916.00 but items + 18 percent is 2832.00 / 6 ok / 7 person: no total. ok 3 of 7."
+    },
+    {
+     "test": 2,
+     "why": "Items plus 18 percent against the total, 1 rupee allowed: 1 ok / 2 ok / 3 ok / 4 ok / 5 person: total 21930.00 but items + 18 percent is 21830.00 / 6 ok / 7 person: no total. ok 5 of 7."
+    }
+   ],
+   "hints": {
+    "idea": "Extraction is half the work; checking is the other half. Only the bills that pass the rule go to accounts without a person.",
+    "approach": "Reuse the item pattern of 4.3.6 and the kind total pattern; a helper number(s) removes commas and calls float.",
+    "outline": "for each bill: items; m = total; None: person no total; else compare with items * 1.18; print; count ok; print ok k of n."
+   },
+   "tutorial": {
+    "steps": [
+     "Read bills.csv; write number(s).",
+     "For each bill add the item amounts with re.findall.",
+     "Search the total; print person: no total if missing.",
+     "Compare the total with items * 1.18 (1 rupee allowed); print ok or the person line with both numbers.",
+     "Count the ok bills and print ok k of n."
+    ],
+    "why": "In the course's bills.csv the Lake View Hardware bill says 1,500.00 but 1,200.00 + 18 percent is 1,416.00: a person must look. Sending the reason (both numbers) saves that person time. Time O(bills x length)."
+   },
+   "solution": {
+    "python": "import csv\nimport re\n\nrows = list(csv.DictReader(open(\"bills.csv\", encoding=\"utf-8\")))\n\ndef number(s):\n    return float(s.replace(\",\", \"\"))\n\nok = 0\nfor r in rows:\n    text = r[\"text\"]\n    items = sum(number(a) for a in re.findall(r\"x\\s+[\\d,]+\\.\\d\\d\\s+([\\d,]+\\.\\d\\d)\", text))\n    m = re.search(r\"total\\D*([\\d,]+(?:\\.\\d\\d)?)\", text, re.I)\n    if m is None:\n        print(r[\"bill_id\"], \"person: no total\")\n        continue\n    total, expected = number(m.group(1)), items * 1.18\n    if abs(total - expected) <= 1:\n        print(r[\"bill_id\"], \"ok\")\n        ok += 1\n    else:\n        print(r[\"bill_id\"], f\"person: total {total:.2f} but items + 18 percent is {expected:.2f}\")\nprint(f\"ok {ok} of {len(rows)}\")\n"
+   },
+   "starter": {
+    "python": "import csv\nimport re\n\nrows = list(csv.DictReader(open(\"bills.csv\", encoding=\"utf-8\")))\n\n# for each bill: add the item amounts, find the total, compare with items x 1.18\nfor r in rows:\n    print(r[\"bill_id\"], \"ok\")\nprint(f\"ok {len(rows)} of {len(rows)}\")\n"
+   },
+   "mistake": {
+    "text": "Treating a bill with no total as ok because nothing was wrong.",
+    "why": "Nothing was checked. A missing total is its own reason to send the bill to a person."
+   }
+  },
+  {
+   "id": "nl-4-3-q11",
+   "display": "Assignment 4.3",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "The accounts sheet for the month",
+   "prompt": "bills.csv has the columns bill_id and text. There is no input. For every bill, in file order, pull out: the invoice number (r\"Invoice No:\\s*(\\S+)\"), the date (r\"\\b(\\d{2})[-/.](\\d{2})[-/.](\\d{4})\\b\", written as yyyy-mm-dd), the GSTIN (the 4.3.3 pattern) and the total (r\"total\\D*([\\d,]+(?:\\.\\d\\d)?)\" with re.I, as a number).\nThe reasons for a person, in this order: no invoice number, no date, no GSTIN, no total, total does not match (more than 1 rupee away from the item amounts x 1.18, item lines as in 4.3.6). Print <id> | <number> | <date> | <total with 2 decimals> | ok, or with person: and the reasons joined by \"; \" in place of ok; a missing value is None.\nThen, for the ok bills only, print each month (yyyy-mm, sorted) and its total with 2 decimals. Last print to a person: and their ids, or to a person: none.",
+   "tolerance": 0.01,
+   "files": {
+    "bills.csv": "bill_id,text\n1,\"SRI BALAJI ELECTRICALS\nGSTIN 36ABCDE1234F1Z5\nInvoice No: SB-1042\nDate: 14-02-2026\nFan 2 x 1,450.00   2,900.00\nTotal Rs. 3,422.00\"\n2,\"KAVERI TEXTILES\nGSTIN 36PQRST5678K1Z2\nInvoice No: KT-2207\nDate: 03-03-2026\nSaree 1 x 2,500.00   2,500.00\nGrand Total 2,950\"\n3,\"STATION ROAD MOBILES\nGSTIN 37LMNOP4321Q1Z8\nInvoice No: SR-0931\nDate: 21-01-2026\nCharger 2 x 2,000.00   4,000.00\nTOTAL: Rs 4720.00\"\n4,\"LAKE VIEW HARDWARE\nGSTIN 36WXYZA9876B1Z4\nInvoice No: LV-0077\nDate: 09-04-2026\nPipe 4 x 300.00   1,200.00\nTotal Rs. 1,500.00\"\n5,\"MANGO GARDEN STATIONERY\nInvoice No: MG-0310\nNotebook 10 x 50.00   500.00\nTotal Rs. 590.00\"\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "1 | SB-1042 | 2026-02-14 | 3422.00 | ok\n2 | KT-2207 | 2026-03-03 | 2950.00 | ok\n3 | SR-0931 | 2026-01-21 | 4720.00 | ok\n4 | LV-0077 | 2026-04-09 | 1500.00 | person: total does not match\n5 | MG-0310 | None | 590.00 | person: no date; no GSTIN\n2026-01 4720.00\n2026-02 3422.00\n2026-03 2950.00\nto a person: 4 5",
+     "files": {
+      "bills.csv": "bill_id,text\n1,\"SRI BALAJI ELECTRICALS\nGSTIN 36ABCDE1234F1Z5\nInvoice No: SB-1042\nDate: 14-02-2026\nFan 2 x 1,450.00   2,900.00\nTotal Rs. 3,422.00\"\n2,\"KAVERI TEXTILES\nGSTIN 36PQRST5678K1Z2\nInvoice No: KT-2207\nDate: 03-03-2026\nSaree 1 x 2,500.00   2,500.00\nGrand Total 2,950\"\n3,\"STATION ROAD MOBILES\nGSTIN 37LMNOP4321Q1Z8\nInvoice No: SR-0931\nDate: 21-01-2026\nCharger 2 x 2,000.00   4,000.00\nTOTAL: Rs 4720.00\"\n4,\"LAKE VIEW HARDWARE\nGSTIN 36WXYZA9876B1Z4\nInvoice No: LV-0077\nDate: 09-04-2026\nPipe 4 x 300.00   1,200.00\nTotal Rs. 1,500.00\"\n5,\"MANGO GARDEN STATIONERY\nInvoice No: MG-0310\nNotebook 10 x 50.00   500.00\nTotal Rs. 590.00\"\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 | MG-0696 | 2026-01-20 | 1003.00 | ok\n2 | SR-9041 | 2026-01-27 | None | person: no total\n3 | LV-1104 | None | 708.00 | person: no date; no GSTIN\n4 | LV-2215 | None | 354.00 | person: no date\n5 | LV-4993 | 2026-01-01 | 2065.00 | ok\n6 | MG-7435 | None | None | person: no date; no total\n7 | KT-0786 | 2026-02-04 | 740.00 | person: total does not match\n2026-01 3068.00\nto a person: 2 3 4 6 7",
+     "files": {
+      "bills.csv": "bill_id,text\n1,\"MANGO GARDEN STATIONERY\nGSTIN 36FSRWV2174E2Z9\nInvoice No: MG-0696\nDate: 20.01.2026\nPen box 1 x 100.00   100.00\nGeometry box 5 x 150.00   750.00\nTotal Rs. 1,003.00\"\n2,\"STATION ROAD MOBILES\nGSTIN 37UGSHW4701Q5Z7\nInvoice No: SR-9041\nDate: 27.01.2026\nEarphones 5 x 950.00   4,750.00\nPhone cover 3 x 300.00   900.00\nCharger 1 x 2,000.00   2,000.00\"\n3,\"LAKE VIEW HARDWARE\nInvoice No: LV-1104\nPipe 2 x 300.00   600.00\nGrand Total 708\"\n4,\"LAKE VIEW HARDWARE\nGSTIN 36UWGXJ5145A7Z2\nInvoice No: LV-2215\nPipe 1 x 300.00   300.00\nTotal Rs. 354.00\"\n5,\"LAKE VIEW HARDWARE\nGSTIN 36ZEPWN1663A5ZA\nInvoice No: LV-4993\nDate: 01-01-2026\nHammer 5 x 350.00   1,750.00\nNet total: Rs. 2,065.00\"\n6,\"MANGO GARDEN STATIONERY\nGSTIN 37KNCCC3930V6Z6\nInvoice No: MG-7435\nBag 5 x 700.00   3,500.00\"\n7,\"KAVERI TEXTILES\nGSTIN 36ZGFZW8367V2Z7\nInvoice No: KT-0786\nDate: 04/02/2026\nTowel 2 x 250.00   500.00\nTOTAL: Rs 740.00\"\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 | KT-4420 | 2026-02-14 | 2950.00 | ok\n2 | KT-7388 | 2026-01-11 | 10974.00 | person: no GSTIN\n3 | SR-6844 | 2026-02-26 | None | person: no total\n4 | SR-6829 | 2026-03-24 | 2714.00 | person: no GSTIN\n5 | SB-3328 | None | 4956.00 | person: no date\n6 | KT-2781 | 2026-02-04 | 12980.00 | ok\n7 | SR-2236 | 2026-01-13 | 7080.00 | ok\n8 | MG-6050 | 2026-01-03 | 472.00 | person: no GSTIN\n2026-01 7080.00\n2026-02 15930.00\nto a person: 2 3 4 5 8",
+     "files": {
+      "bills.csv": "bill_id,text\n1,\"KAVERI TEXTILES\nGSTIN 36RTWVV1433Z1Z2\nInvoice No: KT-4420\nDate: 14-02-2026\nSaree 1 x 2,500.00   2,500.00\nGrand Total 2,950\"\n2,\"KAVERI TEXTILES\nInvoice No: KT-7388\nDate: 11/01/2026\nShirt 1 x 800.00   800.00\nTowel 4 x 250.00   1,000.00\nSaree 3 x 2,500.00   7,500.00\nTOTAL: Rs 10974.00\"\n3,\"STATION ROAD MOBILES\nGSTIN 36CCQTM0255C8Z2\nInvoice No: SR-6844\nDate: 26/02/2026\nCharger 10 x 2,000.00   20,000.00\nEarphones 4 x 950.00   3,800.00\"\n4,\"STATION ROAD MOBILES\nInvoice No: SR-6829\nDate: 24-03-2026\nScreen guard 4 x 200.00   800.00\nPhone cover 5 x 300.00   1,500.00\nTotal Rs. 2,714.00\"\n5,\"SRI BALAJI ELECTRICALS\nGSTIN 36YDRVX7405K3ZB\nInvoice No: SB-3328\nBulb 4 x 150.00   600.00\nIron box 2 x 1,200.00   2,400.00\nSwitch board 3 x 400.00   1,200.00\nTotal Rs 4956\"\n6,\"KAVERI TEXTILES\nGSTIN 37HULGE2750Y2Z5\nInvoice No: KT-2781\nDate: 04-02-2026\nTowel 4 x 250.00   1,000.00\nSaree 4 x 2,500.00   10,000.00\nNet total: Rs. 12,980.00\"\n7,\"STATION ROAD MOBILES\nGSTIN 36BJVBX4954W1ZB\nInvoice No: SR-2236\nDate: 13.01.2026\nCharger 3 x 2,000.00   6,000.00\nGrand Total 7,080\"\n8,\"MANGO GARDEN STATIONERY\nInvoice No: MG-6050\nDate: 03-01-2026\nPen box 4 x 100.00   400.00\nTOTAL: Rs 472.00\"\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 | KT-6366 | 2026-03-05 | None | person: no total\n2 | LV-5259 | 2026-01-09 | 6490.00 | ok\n3 | SB-7221 | 2026-03-16 | 16166.00 | ok\n4 | SR-1882 | 2026-02-17 | 16475.00 | person: total does not match\n5 | LV-6883 | 2026-01-20 | None | person: no total\n6 | KT-0390 | None | 4380.00 | person: no date; total does not match\n7 | MG-2204 | 2026-03-08 | 1239.00 | ok\n8 | SB-0408 | 2026-02-02 | 5571.00 | person: total does not match\n2026-01 6490.00\n2026-03 17405.00\nto a person: 1 4 5 6 8",
+     "files": {
+      "bills.csv": "bill_id,text\n1,\"KAVERI TEXTILES\nGSTIN 37MTYSS9263C7ZC\nInvoice No: KT-6366\nDate: 05-03-2026\nShirt 1 x 800.00   800.00\nTowel 4 x 250.00   1,000.00\"\n2,\"LAKE VIEW HARDWARE\nGSTIN 37WGDZW1336C5Z9\nInvoice No: LV-5259\nDate: 09/01/2026\nPaint can 5 x 1,100.00   5,500.00\nTotal Rs. 6,490.00\"\n3,\"SRI BALAJI ELECTRICALS\nGSTIN 36CPBFT5272S9ZB\nInvoice No: SB-7221\nDate: 16.03.2026\nFan 5 x 1,450.00   7,250.00\nIron box 5 x 1,200.00   6,000.00\nBulb 3 x 150.00   450.00\nNet total: Rs. 16,166.00\"\n4,\"STATION ROAD MOBILES\nGSTIN 37VGKET8497G7Z9\nInvoice No: SR-1882\nDate: 17/02/2026\nScreen guard 5 x 200.00   1,000.00\nCharger 4 x 2,000.00   8,000.00\nEarphones 5 x 950.00   4,750.00\nTotal Rs. 16,475.00\"\n5,\"LAKE VIEW HARDWARE\nGSTIN 37JHRRE5678L2Z4\nInvoice No: LV-6883\nDate: 20.01.2026\nTap 1 x 450.00   450.00\nPaint can 1 x 1,100.00   1,100.00\"\n6,\"KAVERI TEXTILES\nGSTIN 37DRZUD8943Y9Z7\nInvoice No: KT-0390\nDhoti 5 x 600.00   3,000.00\nTowel 2 x 250.00   500.00\nGrand Total 4,380\"\n7,\"MANGO GARDEN STATIONERY\nGSTIN 36HZWMF5953G4Z2\nInvoice No: MG-2204\nDate: 08-03-2026\nNotebook 1 x 50.00   50.00\nPen box 4 x 100.00   400.00\nGeometry box 4 x 150.00   600.00\nNet total: Rs. 1,239.00\"\n8,\"SRI BALAJI ELECTRICALS\nGSTIN 36UXMMD8583C8Z2\nInvoice No: SB-0408\nDate: 02-02-2026\nIron box 2 x 1,200.00   2,400.00\nFan 1 x 1,450.00   1,450.00\nSwitch board 2 x 400.00   800.00\nGrand Total 5,571\"\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 | SB-0679 | None | None | person: no date; no total\n2 | MG-4589 | 2026-02-04 | 5074.00 | ok\n3 | SR-3549 | 2026-03-22 | 16461.00 | ok\n4 | MG-4120 | 2026-03-09 | 9608.00 | person: total does not match\n5 | LV-9804 | 2026-01-10 | 12213.00 | ok\n6 | LV-6399 | 2026-03-02 | None | person: no GSTIN; no total\n7 | LV-8662 | 2026-03-05 | 5546.00 | ok\n8 | SR-4575 | 2026-03-25 | 1854.00 | person: total does not match\n2026-01 12213.00\n2026-02 5074.00\n2026-03 22007.00\nto a person: 1 4 6 8",
+     "files": {
+      "bills.csv": "bill_id,text\n1,\"SRI BALAJI ELECTRICALS\nGSTIN 36LNQPS5639M1ZB\nInvoice No: SB-0679\nBulb 4 x 150.00   600.00\"\n2,\"MANGO GARDEN STATIONERY\nGSTIN 36DSALC6993S6Z5\nInvoice No: MG-4589\nDate: 04-02-2026\nPen box 3 x 100.00   300.00\nBag 5 x 700.00   3,500.00\nNotebook 10 x 50.00   500.00\nTOTAL: Rs 5074.00\"\n3,\"STATION ROAD MOBILES\nGSTIN 37RDAMW9034X5Z6\nInvoice No: SR-3549\nDate: 22-03-2026\nPhone cover 4 x 300.00   1,200.00\nEarphones 5 x 950.00   4,750.00\nCharger 4 x 2,000.00   8,000.00\nGrand Total 16,461\"\n4,\"MANGO GARDEN STATIONERY\nGSTIN 36ZHJQN8036A2Z5\nInvoice No: MG-4120\nDate: 09-03-2026\nBag 10 x 700.00   7,000.00\nGeometry box 4 x 150.00   600.00\nNotebook 10 x 50.00   500.00\nNet total: Rs. 9,608.00\"\n5,\"LAKE VIEW HARDWARE\nGSTIN 37FRTVV0676K9Z7\nInvoice No: LV-9804\nDate: 10-01-2026\nPaint can 5 x 1,100.00   5,500.00\nTap 3 x 450.00   1,350.00\nHammer 10 x 350.00   3,500.00\nTOTAL: Rs 12213.00\"\n6,\"LAKE VIEW HARDWARE\nInvoice No: LV-6399\nDate: 02-03-2026\nHammer 1 x 350.00   350.00\nPipe 2 x 300.00   600.00\nTap 4 x 450.00   1,800.00\"\n7,\"LAKE VIEW HARDWARE\nGSTIN 36HVYDB9671G1Z6\nInvoice No: LV-8662\nDate: 05-03-2026\nHammer 10 x 350.00   3,500.00\nPipe 4 x 300.00   1,200.00\nTotal Rs 5546\"\n8,\"STATION ROAD MOBILES\nGSTIN 36HRDSK8954J4ZB\nInvoice No: SR-4575\nDate: 25-03-2026\nPhone cover 5 x 300.00   1,500.00\nTotal Rs. 1,854.00\"\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 | SB-3656 | 2026-01-18 | None | person: no GSTIN; no total\n2 | SR-4238 | 2026-03-13 | 5133.00 | ok\n3 | MG-1599 | 2026-03-15 | 236.00 | person: no GSTIN\n4 | SB-5368 | 2026-02-12 | 11800.00 | ok\n5 | LV-8866 | 2026-03-05 | 4484.00 | ok\n6 | LV-2367 | 2026-02-04 | None | person: no total\n2026-02 11800.00\n2026-03 9617.00\nto a person: 1 3 6",
+     "files": {
+      "bills.csv": "bill_id,text\n1,\"SRI BALAJI ELECTRICALS\nInvoice No: SB-3656\nDate: 18-01-2026\nFan 10 x 1,450.00   14,500.00\"\n2,\"STATION ROAD MOBILES\nGSTIN 36LLRZE1179G8Z7\nInvoice No: SR-4238\nDate: 13.03.2026\nPhone cover 5 x 300.00   1,500.00\nEarphones 3 x 950.00   2,850.00\nTOTAL: Rs 5133.00\"\n3,\"MANGO GARDEN STATIONERY\nInvoice No: MG-1599\nDate: 15/03/2026\nNotebook 4 x 50.00   200.00\nNet total: Rs. 236.00\"\n4,\"SRI BALAJI ELECTRICALS\nGSTIN 37GXVCY4754E4Z6\nInvoice No: SB-5368\nDate: 12-02-2026\nIron box 5 x 1,200.00   6,000.00\nSwitch board 10 x 400.00   4,000.00\nTOTAL: Rs 11800.00\"\n5,\"LAKE VIEW HARDWARE\nGSTIN 36CMMAM6963Z6Z7\nInvoice No: LV-8866\nDate: 05-03-2026\nTap 4 x 450.00   1,800.00\nPipe 3 x 300.00   900.00\nPaint can 1 x 1,100.00   1,100.00\nGrand Total 4,484\"\n6,\"LAKE VIEW HARDWARE\nGSTIN 36UTKTC5141L2Z1\nInvoice No: LV-2367\nDate: 04-02-2026\nHammer 4 x 350.00   1,400.00\nPipe 5 x 300.00   1,500.00\nPaint can 3 x 1,100.00   3,300.00\"\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Rows with reasons: 4 | LV-0077 | 2026-04-09 | 1500.00 | person: total does not match / 5 | MG-0310 | None | 590.00 | person: no date; no GSTIN. Ok totals by month: 2026-01 4720.00; 2026-02 3422.00; 2026-03 2950.00. to a person: 4 5."
+    },
+    {
+     "test": 1,
+     "why": "Rows with reasons: 2 | SR-9041 | 2026-01-27 | None | person: no total / 3 | LV-1104 | None | 708.00 | person: no date; no GSTIN. Ok totals by month: 2026-01 3068.00. to a person: 2 3 4 6 7."
+    },
+    {
+     "test": 2,
+     "why": "Rows with reasons: 2 | KT-7388 | 2026-01-11 | 10974.00 | person: no GSTIN / 3 | SR-6844 | 2026-02-26 | None | person: no total. Ok totals by month: 2026-01 7080.00; 2026-02 15930.00. to a person: 2 3 4 5 8."
+    }
+   ],
+   "hints": {
+    "idea": "The whole job: extract every field, normalise the date and the total, check the bill, and only let the clean ones into the month's accounts.",
+    "approach": "Collect the reasons in a list why; ok means why is empty. A dict month: sum adds the ok totals; iso[:7] is yyyy-mm.",
+    "outline": "for each bill: no, date, gst, total, items; build why; print the row; ok bills add to by_month[iso[:7]]; print the months; print to a person."
+   },
+   "tutorial": {
+    "steps": [
+     "Read bills.csv; write number(s).",
+     "For each bill search the four fields and add up the item amounts.",
+     "Build the list of reasons in the given order (the match check only when there is a total).",
+     "Print the row with the date as yyyy-mm-dd, the total with 2 decimals, None for gaps and ok or person: reasons.",
+     "Add each ok bill's total to its month; print the months in order and the ids for a person."
+    ],
+    "why": "This is what an accounts clerk wants from a pile of bills: a clean table, the month's spend from the bills that passed every check, and a short list to open by hand with the reason written next to each. Nothing missing is ever counted as 0. Time O(bills x length)."
+   },
+   "solution": {
+    "python": "import csv\nimport re\n\nrows = list(csv.DictReader(open(\"bills.csv\", encoding=\"utf-8\")))\n\ndef number(s):\n    return float(s.replace(\",\", \"\"))\n\nby_month = {}\nto_person = []\nfor r in rows:\n    text = r[\"text\"]\n    no = re.search(r\"Invoice No:\\s*(\\S+)\", text)\n    date = re.search(r\"\\b(\\d{2})[-/.](\\d{2})[-/.](\\d{4})\\b\", text)\n    gst = re.search(r\"\\b\\d{2}[A-Z]{5}\\d{4}[A-Z]\\dZ\\w\\b\", text)\n    total = re.search(r\"total\\D*([\\d,]+(?:\\.\\d\\d)?)\", text, re.I)\n    items = sum(number(a) for a in re.findall(r\"x\\s+[\\d,]+\\.\\d\\d\\s+([\\d,]+\\.\\d\\d)\", text))\n    why = []\n    if no is None:\n        why.append(\"no invoice number\")\n    if date is None:\n        why.append(\"no date\")\n    if gst is None:\n        why.append(\"no GSTIN\")\n    if total is None:\n        why.append(\"no total\")\n    elif abs(number(total.group(1)) - items * 1.18) > 1:\n        why.append(\"total does not match\")\n    iso = f\"{date.group(3)}-{date.group(2)}-{date.group(1)}\" if date else None\n    t = f\"{number(total.group(1)):.2f}\" if total else None\n    print(r[\"bill_id\"], \"|\", no.group(1) if no else None, \"|\", iso, \"|\", t, \"|\", \"ok\" if not why else \"person: \" + \"; \".join(why))\n    if why:\n        to_person.append(r[\"bill_id\"])\n    else:\n        month = iso[:7]\n        by_month[month] = by_month.get(month, 0) + number(total.group(1))\nfor month in sorted(by_month):\n    print(month, f\"{by_month[month]:.2f}\")\nprint(\"to a person:\", \" \".join(to_person) if to_person else \"none\")\n"
+   },
+   "starter": {
+    "python": "import csv\nimport re\n\nrows = list(csv.DictReader(open(\"bills.csv\", encoding=\"utf-8\")))\n\n# for each bill: invoice number, date as yyyy-mm-dd, total, and ok or the reasons for a person\n# then the ok totals added up by month, and the ids that go to a person\nfor r in rows:\n    print(r[\"bill_id\"], \"|\", None, \"|\", None, \"|\", None, \"|\", \"ok\")\nprint(\"to a person: none\")\n"
+   },
+   "mistake": {
+    "text": "Adding the total of a bill that failed the check into the month.",
+    "why": "A wrong or doubtful total would go into the accounts unseen. Only ok bills are added; the others wait for a person."
+   }
+  }
+ ]
+}

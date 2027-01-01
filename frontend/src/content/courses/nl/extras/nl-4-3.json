@@ -1,0 +1,99 @@
+{
+ "lesson": "nl-4-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "One pattern per field in a dict; re.search(p, text) then m.group(1) if m else None.",
+   "Kinder total: r\"total\\D*([\\d,]+(?:\\.\\d\\d)?)\" with re.I finds Total Rs., Grand Total and TOTAL:.",
+   "GSTIN shape: r\"\\d{2}[A-Z]{5}\\d{4}[A-Z]\\dZ\\w\" (15 characters; the first 2 digits are the state).",
+   "Text to a number: float(s.replace(\",\", \"\")).",
+   "Check rule: items x 1.18 within 1 rupee of the total, else a person; a missing value is None, never 0."
+  ],
+  "syntax": [
+   {
+    "code": "import re\n\nline = \"Receipt No: KT-9001\"\nm = re.search(r\"Receipt No:\\s*(\\S+)\", line)\nprint(m.group(1) if m else None)\n",
+    "note": "The shape of every field: fixed words, \\s* for spaces, a group for the value, and None when there is no match."
+   },
+   {
+    "code": "import re\n\nm = re.search(r\"amount\\D*([\\d,]+)\", \"AMOUNT PAID: 1,250\", re.I)\nprint(m.group(1))\n",
+    "note": "re.I ignores capitals; \\D* skips everything up to the first digit."
+   },
+   {
+    "code": "print(float(\"1,00,000.50\".replace(\",\", \"\")))\n",
+    "note": "Remove every comma (also the lakh comma) before float()."
+   },
+   {
+    "code": "# pandas, to read (try it in Google Colab):\n#   import pandas as pd\n#   pd.DataFrame(rows).to_excel(\"bills.xlsx\", index=False)\nprint(\"rows is a list of dicts, one per bill\")\n",
+    "note": "A list of row dicts becomes an Excel sheet in one line (the Data analysis course covers pandas)."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Writing 0 in the sheet when a field is not found.",
+    "fix": "Keep None (an empty cell) and flag the bill for a person."
+   },
+   {
+    "mistake": "Trusting an extracted total without checking it.",
+    "fix": "Compare it with the items plus tax; send a bill that is off by more than 1 rupee to a person."
+   },
+   {
+    "mistake": "Calling m.group(1) when m can be None.",
+    "fix": "Write m.group(1) if m else None."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "What did the video's three patterns pull from the made-up Sri Balaji Electricals bill?",
+   "options": [
+    "{'no': 'SB-1042', 'date': '14-02-2026', 'total': '3,422.00'}",
+    "{'no': 'SB-1042', 'date': None, 'total': 0}",
+    "{'no': '1042', 'date': '14-02-2026', 'total': '2,900.00'}",
+    "An error"
+   ],
+   "answer": 0,
+   "explain": "Each pattern found its field: the invoice number after Invoice No:, the dd-mm-yyyy date and the amount after Total Rs."
+  },
+  {
+   "q": "Another shop writes Grand Total 3,422. Why did the first pattern Total\\s+Rs\\.?\\s*([\\d,]+\\.\\d\\d) find nothing?",
+   "options": [
+    "Because of the word Grand",
+    "It needs Rs after Total and paise (.00); this line has neither",
+    "Regex cannot read numbers",
+    "Because 3,422 has a comma"
+   ],
+   "answer": 1,
+   "explain": "The strict pattern needs Rs and exactly two paise digits. The kind pattern total\\D*([\\d,]+(?:\\.\\d\\d)?) with re.I finds it."
+  },
+  {
+   "q": "A bill has items of 2,900.00 and a total of 3,422.00. What does the check rule say?",
+   "options": [
+    "Send to a person",
+    "It cannot be checked",
+    "OK: 2,900 x 1.18 = 3,422.00"
+   ],
+   "answer": 2,
+   "explain": "Items plus 18 percent GST is 3,422.00, the same as the total, so the bill is right."
+  },
+  {
+   "q": "No total is found on a bill. What goes into the sheet?",
+   "options": [
+    "0",
+    "The average of the other bills",
+    "The item amount",
+    "None (empty), and the bill is flagged for a person"
+   ],
+   "answer": 3,
+   "explain": "0 looks like a real answer and spoils sums and averages. Leave it empty and flag it."
+  },
+  {
+   "q": "Bills come in a hundred different layouts and regex keeps missing fields. What is the trade-off of a language model?",
+   "options": [
+    "It reads many layouts, but costs money for every bill and still needs the check rule",
+    "It is free and never wrong",
+    "It only works on Telugu bills"
+   ],
+   "answer": 0,
+   "explain": "A language model (GenAI engineering course) handles messy layouts but has a cost per bill; checking the numbers is still needed."
+  }
+ ]
+}

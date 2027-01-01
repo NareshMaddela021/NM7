@@ -1,0 +1,469 @@
+{
+ "id": "nl-6-3",
+ "course": "nl",
+ "chapter": 6,
+ "n": 3,
+ "title": "Measuring search quality",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student marks a search on a test set of real questions with precision at k, recall at k and MRR, picks the measure that fits the app, and compares two settings with numbers.",
+ "words": [
+  {
+   "te": "ప్రశ్నాపత్రం",
+   "en": "test set",
+   "meaning": "Real questions people typed, each with its right answers written down before the search is marked."
+  },
+  {
+   "te": "మొదటి k లో సరైనవి",
+   "en": "precision at k",
+   "meaning": "Right results among the first k, divided by k."
+  },
+  {
+   "te": "దొరికిన వాటా",
+   "en": "recall at k",
+   "meaning": "Right results found in the first k, divided by all the right answers that exist."
+  },
+  {
+   "te": "మొదటి సరైన స్థానం",
+   "en": "reciprocal rank",
+   "meaning": "1 / the place of the first right result, or 0 when none is found."
+  },
+  {
+   "te": "సగటు మార్కు",
+   "en": "MRR (mean reciprocal rank)",
+   "meaning": "The mean of the reciprocal ranks over all the questions: 1.0 means the first result is always right."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "An exam for your search",
+   "text": "మీ search బాగుందా? \"బాగానే ఉన్నట్టుంది\" అనేది జవాబు కాదు; ఒక number కావాలి. పిల్లలకి పరీక్ష పెట్టినట్టే search కీ పరీక్ష: ప్రశ్నాపత్రం (test set) అంటే జనం నిజంగా type చేసిన 50 ప్రశ్నలు, జవాబుల పట్టిక (answer key) అంటే ప్రతి ప్రశ్నకి సరైన notices. రెండూ ముందే సిద్ధం. ఎందుకు? ఒక setting మార్చారు, మెరుగైందా పాడైందా? మార్కులు లేకపోతే ఊహే. ఎక్కడ? College search box, shopping app search, FAQ bot, RAG apps (GenAI engineering course 7.1 RAG in pictures) అన్నిటిలో. కోడ్ లో వీడియోలోని రెండు searches: 1 అంటే సరైనది. మొత్తం లెక్కపెడితే B కి 3, A కి 2. కానీ A సరైనవి పైనే పెట్టింది. ఏది మేలు? మూడు కొలతలు చెబుతాయి.",
+   "program": true,
+   "prompt": [
+    "A = [1, 0, 1, 0, 0]      # search A: 1 = right answer, 0 = wrong",
+    "B = [0, 0, 1, 1, 1]      # search B: 1 = right answer, 0 = wrong",
+    "",
+    "print(\"A right in all 5:\", sum(A))",
+    "print(\"B right in all 5:\", sum(B))",
+    "print(\"A first result right:\", A[0] == 1)",
+    "print(\"B first result right:\", B[0] == 1)"
+   ],
+   "newLine": 4,
+   "answer": [
+    "A right in all 5: 2",
+    "B right in all 5: 3",
+    "A first result right: True",
+    "B first result right: False"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "A = [1, 0, 1, 0, 0]      # search A: 1 = right answer, 0 = wrong",
+        "B = [0, 0, 1, 1, 1]      # search B: 1 = right answer, 0 = wrong",
+        "",
+        "print(\"A right in all 5:\", sum(A))",
+        "print(\"B right in all 5:\", sum(B))",
+        "print(\"A first result right:\", A[0] == 1)",
+        "print(\"B first result right:\", B[0] == 1)"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "A right in all 5: 2",
+        "B right in all 5: 3",
+        "A first result right: True",
+        "B first result right: False"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Measure 1 and 2: precision at 3, recall at 3",
+   "text": "మొదటి కొలత, precision at k: మొదటి k ఫలితాల్లో ఎన్ని సరైనవి, భాగించు k. sum(A[:3]) మొదటి మూడింటిలో సరైనవి లెక్కిస్తుంది. A కి 2 / 3 = 0.67, B కి 1 / 3 = 0.33. మనుషులు మొదటి కొన్నే చూస్తారు, అందుకే ఇది ముఖ్యం. రెండో కొలత, recall at k: ఉన్న సరైన జవాబులన్నిటిలో మొదటి k లో ఎన్ని దొరికాయి? భాగించేది k తో కాదు, మొత్తం సరైనవాటితో (total). A ప్రశ్నకి సరైనవి 2 మాత్రమే, రెండూ దొరికాయి: 1.0. B ప్రశ్నకి 3, ఒక్కటే దొరికింది: 0.33. వీడియోలో ఇవే numbers.",
+   "program": true,
+   "prompt": [
+    "A = [1, 0, 1, 0, 0]      # search A: 1 = right answer, 0 = wrong",
+    "B = [0, 0, 1, 1, 1]      # search B: 1 = right answer, 0 = wrong",
+    "total_A, total_B = 2, 3  # right answers that exist for each question",
+    "k = 3",
+    "",
+    "def precision(r, k):",
+    "    return sum(r[:k]) / k",
+    "",
+    "def recall(r, k, total):",
+    "    return sum(r[:k]) / total",
+    "",
+    "print(f\"precision at 3: A {precision(A, k):.2f}  B {precision(B, k):.2f}\")",
+    "print(f\"recall at 3:    A {recall(A, k, total_A):.2f}  B {recall(B, k, total_B):.2f}\")"
+   ],
+   "newLine": 5,
+   "answer": [
+    "precision at 3: A 0.67  B 0.33",
+    "recall at 3:    A 1.00  B 0.33"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "A = [1, 0, 1, 0, 0]      # search A: 1 = right answer, 0 = wrong",
+        "B = [0, 0, 1, 1, 1]      # search B: 1 = right answer, 0 = wrong",
+        "total_A, total_B = 2, 3  # right answers that exist for each question",
+        "k = 3",
+        "",
+        "def precision(r, k):",
+        "    return sum(r[:k]) / k",
+        "",
+        "def recall(r, k, total):",
+        "    return sum(r[:k]) / total",
+        "",
+        "print(f\"precision at 3: A {precision(A, k):.2f}  B {precision(B, k):.2f}\")",
+        "print(f\"recall at 3:    A {recall(A, k, total_A):.2f}  B {recall(B, k, total_B):.2f}\")"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "precision at 3: A 0.67  B 0.33",
+        "recall at 3:    A 1.00  B 0.33"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Measure 3: MRR, how far do I scroll?",
+   "text": "మూడో కొలత, MRR (mean reciprocal rank): మొదటి సరైన జవాబు ఎన్నో స్థానంలో ఉంది? మొదటిది అయితే 1, మూడోది అయితే 1/3, దొరకకపోతే 0. ఇది ఒక ప్రశ్న మార్కు (reciprocal rank); అన్ని ప్రశ్నల సగటు MRR. కోడ్ ఆరే lines, ఏ library అక్కర్లేదు: enumerate(r, 1) స్థానాలను 1 నుంచి ఇస్తుంది; మొదటి 1 కనిపించగానే return 1 / i, అంటే తర్వాతవి లెక్కలోకి రావు. వీడియోలోని నాలుగు ప్రశ్నలు: 1వ, 3వ, 2వ స్థానం, ఇంకోటి దొరకలేదు. (1 + 1/3 + 1/2 + 0) / 4 = 0.46. MRR 1.0 అంటే ప్రతిసారీ మొదటిదే సరైనది.",
+   "program": true,
+   "prompt": [
+    "def mrr1(r):",
+    "    for i, x in enumerate(r, 1):",
+    "        if x: return 1 / i",
+    "    return 0",
+    "",
+    "questions = {\"Q1\": [1, 0, 0], \"Q2\": [0, 0, 1], \"Q3\": [0, 1, 0], \"Q4\": [0, 0, 0]}",
+    "marks = []",
+    "for q, r in questions.items():",
+    "    marks.append(mrr1(r))",
+    "    print(q, f\"{mrr1(r):.2f}\")",
+    "print(f\"MRR {sum(marks) / len(marks):.2f}\")"
+   ],
+   "newLine": 0,
+   "answer": [
+    "Q1 1.00",
+    "Q2 0.33",
+    "Q3 0.50",
+    "Q4 0.00",
+    "MRR 0.46"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "def mrr1(r):",
+        "    for i, x in enumerate(r, 1):",
+        "        if x: return 1 / i",
+        "    return 0",
+        "",
+        "questions = {\"Q1\": [1, 0, 0], \"Q2\": [0, 0, 1], \"Q3\": [0, 1, 0], \"Q4\": [0, 0, 0]}",
+        "marks = []",
+        "for q, r in questions.items():",
+        "    marks.append(mrr1(r))",
+        "    print(q, f\"{mrr1(r):.2f}\")",
+        "print(f\"MRR {sum(marks) / len(marks):.2f}\")"
+       ],
+       "cur": 0
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Q1 1.00",
+        "Q2 0.33",
+        "Q3 0.50",
+        "Q4 0.00",
+        "MRR 0.46"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Check: no, yes, no, no",
+   "text": "ఇప్పుడు మీరు ఊహించండి. ఒక ప్రశ్నకి ఫలితాలు: no, yes, no, no. అంటే రెండో ఫలితం మాత్రమే సరైనది. ఈ ప్రశ్నకి MRR మార్కు ఎంత? కోడ్ అదే mrr1 function తో లెక్కిస్తుంది.",
+   "program": true,
+   "prompt": [
+    "def mrr1(r):",
+    "    for i, x in enumerate(r, 1):",
+    "        if x: return 1 / i",
+    "    return 0",
+    "",
+    "r = [0, 1, 0, 0]          # no, yes, no, no",
+    "print(mrr1(r))"
+   ],
+   "newLine": 5,
+   "answer": [
+    "0.5"
+   ],
+   "guess": {
+    "question": "Results: no, yes, no, no. What MRR mark does this question get?",
+    "options": [
+     "0.25",
+     "1",
+     "0.5",
+     "0"
+    ],
+    "answer": 2,
+    "explain": "The first right answer is at place 2, so the mark is 1 / 2 = 0.5. Only the first right answer counts."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "def mrr1(r):",
+        "    for i, x in enumerate(r, 1):",
+        "        if x: return 1 / i",
+        "    return 0",
+        "",
+        "r = [0, 1, 0, 0]          # no, yes, no, no",
+        "print(mrr1(r))"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "def mrr1(r):",
+        "    for i, x in enumerate(r, 1):",
+        "        if x: return 1 / i",
+        "    return 0",
+        "",
+        "r = [0, 1, 0, 0]          # no, yes, no, no",
+        "print(mrr1(r))"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "0.5"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: writing the questions yourself",
+   "text": "ఒక common mistake: notice చూసి, అదే పదాలతో test ప్రశ్నలు మీరే రాయడం. కోడ్ లో ఒక చిన్న పద search (పంచుకున్న పదాలు లెక్కపెట్టడం), రెండు ప్రశ్నాపత్రాలు. మొదటిది మనం రాసింది: \"exam fee payment\", \"vehicle parking rules\" లాంటివి, notice లోని పదాలే. దానికి MRR 1.00, అద్భుతం అనిపిస్తుంది, కానీ అబద్ధం. రెండోది విద్యార్థులు నిజంగా type చేసినవి: \"where to keep my bike\" కి ఒక్క పదం కూడా కలవదు, మార్కు 0; \"when is the library open\" లో is, the వల్ల hostel notice పైకి వచ్చింది, మార్కు 0.5. నిజమైన MRR 0.70. పరిష్కారం: search box లో జనం నిజంగా type చేసినవి సేకరించండి. యాభై నిజమైన ప్రశ్నలు, వంద అభిప్రాయాల కంటే మేలు.",
+   "program": true,
+   "prompt": [
+    "notices = {1: \"last date for exam fee payment is 20 march\",",
+    "           2: \"hostel fee for the new term is paid at the office\",",
+    "           3: \"the library opens at 8 am on working days\",",
+    "           5: \"vehicle parking rules for students and staff\"}",
+    "",
+    "def search(q):",
+    "    qw = set(q.split())",
+    "    s = [(len(qw & set(t.split())), i) for i, t in notices.items()]",
+    "    return [i for n, i in sorted(s, key=lambda x: (-x[0], x[1])) if n > 0]",
+    "",
+    "def mrr(test):",
+    "    marks = []",
+    "    for q, right in test:",
+    "        res = search(q)",
+    "        marks.append(next((1 / k for k, i in enumerate(res, 1) if i == right), 0))",
+    "    return sum(marks) / len(marks)",
+    "",
+    "ours = [(\"exam fee payment\", 1), (\"hostel fee office\", 2), (\"library opens\", 3), (\"vehicle parking rules\", 5)]",
+    "typed = [(\"fees last date\", 1), (\"money for hostel\", 2), (\"when is the library open\", 3),",
+    "         (\"where to keep my bike\", 5), (\"exam fee kattali\", 1)]",
+    "print(f\"our own questions: MRR {mrr(ours):.2f}\")",
+    "print(f\"questions people typed: MRR {mrr(typed):.2f}\")"
+   ],
+   "newLine": 17,
+   "answer": [
+    "our own questions: MRR 1.00",
+    "questions people typed: MRR 0.70"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "notices = {1: \"last date for exam fee payment is 20 march\",",
+        "           2: \"hostel fee for the new term is paid at the office\",",
+        "           3: \"the library opens at 8 am on working days\",",
+        "           5: \"vehicle parking rules for students and staff\"}",
+        "",
+        "def search(q):",
+        "    qw = set(q.split())",
+        "    s = [(len(qw & set(t.split())), i) for i, t in notices.items()]",
+        "    return [i for n, i in sorted(s, key=lambda x: (-x[0], x[1])) if n > 0]",
+        "",
+        "def mrr(test):",
+        "    marks = []",
+        "    for q, right in test:",
+        "        res = search(q)",
+        "        marks.append(next((1 / k for k, i in enumerate(res, 1) if i == right), 0))",
+        "    return sum(marks) / len(marks)",
+        "",
+        "ours = [(\"exam fee payment\", 1), (\"hostel fee office\", 2), (\"library opens\", 3), (\"vehicle parking rules\", 5)]",
+        "typed = [(\"fees last date\", 1), (\"money for hostel\", 2), (\"when is the library open\", 3),",
+        "         (\"where to keep my bike\", 5), (\"exam fee kattali\", 1)]",
+        "print(f\"our own questions: MRR {mrr(ours):.2f}\")",
+        "print(f\"questions people typed: MRR {mrr(typed):.2f}\")"
+       ],
+       "cur": 17
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "our own questions: MRR 1.00",
+        "questions people typed: MRR 0.70"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Precision at k, recall at k, MRR",
+   "text": "ఈ lesson లో పేర్లు: precision at k, recall at k, MRR. ఏ app కి ఏది? Shopping, web search లో మొదటివి బాగుండాలి: precision, MRR. చట్టం (court cases), వైద్యం లో ఏదీ మిస్ కాకూడదు: recall. ఒకే జవాబు చూపే FAQ bot కి MRR. కోడ్ మూడు కొలతల్ని ఒకే function report లో పెడుతుంది: ఫలితాల ids, సరైన ids (set), k. ids ని 1, 0 గా మార్చే line hits = [...]. ఒక setting మార్చిన ప్రతిసారీ ఇదే test set మీద మళ్ళీ నడపండి; అప్పుడు మెరుగైందా పాడైందా ఒక number చెబుతుంది.",
+   "program": true,
+   "prompt": [
+    "def report(results, right, k):",
+    "    hits = [1 if i in right else 0 for i in results]",
+    "    p = sum(hits[:k]) / k",
+    "    r = sum(hits[:k]) / len(right)",
+    "    rr = next((1 / n for n, h in enumerate(hits, 1) if h), 0)",
+    "    return f\"P@{k} {p:.2f} R@{k} {r:.2f} RR {rr:.2f}\"",
+    "",
+    "# \"fee payment\": the right notices are 1, 2 and 8",
+    "print(\"search A:\", report([1, 7, 2, 5, 8], {1, 2, 8}, 3))",
+    "print(\"search B:\", report([4, 8, 1, 2, 3], {1, 2, 8}, 3))"
+   ],
+   "newLine": 1,
+   "answer": [
+    "search A: P@3 0.67 R@3 0.67 RR 1.00",
+    "search B: P@3 0.67 R@3 0.67 RR 0.50"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "def report(results, right, k):",
+        "    hits = [1 if i in right else 0 for i in results]",
+        "    p = sum(hits[:k]) / k",
+        "    r = sum(hits[:k]) / len(right)",
+        "    rr = next((1 / n for n, h in enumerate(hits, 1) if h), 0)",
+        "    return f\"P@{k} {p:.2f} R@{k} {r:.2f} RR {rr:.2f}\"",
+        "",
+        "# \"fee payment\": the right notices are 1, 2 and 8",
+        "print(\"search A:\", report([1, 7, 2, 5, 8], {1, 2, 8}, 3))",
+        "print(\"search B:\", report([4, 8, 1, 2, 3], {1, 2, 8}, 3))"
+       ],
+       "cur": 1
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "search A: P@3 0.67 R@3 0.67 RR 1.00",
+        "search B: P@3 0.67 R@3 0.67 RR 0.50"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Test a search on real questions people typed, with the right answers written down first: an exam with a question paper and an answer key.",
+  "Precision at k = right ones in the first k / k. In the video A gets 2 / 3 = 0.67 and B 1 / 3 = 0.33.",
+  "Recall at k = right ones found in the first k / all the right ones. A finds 2 of 2 = 1.0, B 1 of 3 = 0.33.",
+  "MRR = the mean of 1 / (place of the first right answer), 0 if none: 1, 1/3, 1/2 and 0 give 0.46; no, yes, no, no gives 0.5.",
+  "Shops and web search watch precision and MRR, law and medicine watch recall, an FAQ bot with one answer watches MRR.",
+  "Questions copied from the notices' own words give marks that look great and lie."
+ ],
+ "recap": [
+  "Fifty real questions with an answer key beat a hundred opinions: mark the search, change one setting, mark it again.",
+  "Precision at k looks at the top, recall at k at what was missed, MRR at how early the first right answer comes.",
+  "Collect what people really type; never write the test questions from the documents."
+ ]
+}

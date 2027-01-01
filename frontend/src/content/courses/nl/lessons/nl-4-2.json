@@ -1,0 +1,565 @@
+{
+ "id": "nl-4-2",
+ "course": "nl",
+ "chapter": 4,
+ "n": 2,
+ "title": "Finding names, places and dates",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student reads NER labels (PERSON, GPE, ORG, DATE, MONEY), sees where a small model fails, fixes it with an own list before the model and regex for fixed shapes, and counts missed names.",
+ "words": [
+  {
+   "te": "పేర్ల గుర్తింపు",
+   "en": "named entity recognition",
+   "meaning": "Finding the names in a text and saying what kind each one is (NER)."
+  },
+  {
+   "te": "పేరు రకం",
+   "en": "entity label",
+   "meaning": "The kind of name: PERSON, GPE (city, state, country), ORG, DATE, MONEY, CARDINAL."
+  },
+  {
+   "te": "దొరికిన పేర్లు",
+   "en": "ents",
+   "meaning": "In spaCy, d.ents: the names the model found, each with .text and .label_."
+  },
+  {
+   "te": "సొంత పేర్ల జాబితా",
+   "en": "gazetteer",
+   "meaning": "Your own list of names and places with their labels, looked up before any model."
+  },
+  {
+   "te": "నియమాల జాబితా",
+   "en": "entity ruler",
+   "meaning": "spaCy's way to add your own list before the model (before=\"ner\"), so your labels win."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Who, where, when: three highlighter colours",
+   "text": "ఒక పెద్ద వార్త చదువుతున్నాం. అందులో ఎవరు, ఎక్కడ, ఎప్పుడు, ఎంత అనే నాలుగు విషయాలే కావాలి. చదివేటప్పుడు రంగు marker వాడతాం కదా: పసుపు మనుషులకి, పచ్చ ఊళ్ళకి, గులాబీ తేదీలకి. పేర్ల గుర్తింపు (named entity recognition, NER) ఇదే పని చేస్తుంది: text లో పేర్లు కనుక్కుని, అది ఏ రకం పేరో చెబుతుంది. రకాలకి పేర్లు (labels) ఉన్నాయి: PERSON మనిషి, GPE ఊరు రాష్ట్రం లేదా దేశం, ORG company లేదా team, DATE తేదీ, MONEY డబ్బు, CARDINAL మామూలు సంఖ్య. ఎందుకు? కథని పట్టికగా మార్చొచ్చు. ఎక్కడ? తెలుగు news app alerts లో, resumes చదవడంలో, ఇంకా ముఖ్యంగా customer పేర్లు, numbers దాచడంలో. కోడ్ ఈ labels పట్టికని print చేస్తుంది.",
+   "program": true,
+   "prompt": [
+    "labels = {",
+    "    \"PERSON\": \"a person, like Virat Kohli\",",
+    "    \"GPE\": \"a city, state or country, like Hyderabad\",",
+    "    \"ORG\": \"a company or team\",",
+    "    \"DATE\": \"a date or day, like 5 March 2026\",",
+    "    \"MONEY\": \"money, like Rs 500\",",
+    "    \"CARDINAL\": \"a plain number, like 82\",",
+    "}",
+    "for label, means in labels.items():",
+    "    print(f\"{label:8} {means}\")"
+   ],
+   "newLine": 8,
+   "answer": [
+    "PERSON   a person, like Virat Kohli",
+    "GPE      a city, state or country, like Hyderabad",
+    "ORG      a company or team",
+    "DATE     a date or day, like 5 March 2026",
+    "MONEY    money, like Rs 500",
+    "CARDINAL a plain number, like 82"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "labels = {",
+        "    \"PERSON\": \"a person, like Virat Kohli\",",
+        "    \"GPE\": \"a city, state or country, like Hyderabad\",",
+        "    \"ORG\": \"a company or team\",",
+        "    \"DATE\": \"a date or day, like 5 March 2026\",",
+        "    \"MONEY\": \"money, like Rs 500\",",
+        "    \"CARDINAL\": \"a plain number, like 82\",",
+        "}",
+        "for label, means in labels.items():",
+        "    print(f\"{label:8} {means}\")"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "PERSON   a person, like Virat Kohli",
+        "GPE      a city, state or country, like Hyderabad",
+        "ORG      a company or team",
+        "DATE     a date or day, like 5 March 2026",
+        "MONEY    money, like Rs 500",
+        "CARDINAL a plain number, like 82"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Example 1: spaCy finds the names, and calls Hyderabad a company",
+   "text": "మొదటి example. spaCy కి వాక్యం ఇస్తే, d.ents లో దొరికిన పేర్లు (entities) ఉంటాయి; ప్రతి దానికి e.text పదం, e.label_ దాని రకం. ఆ code comments లో ఉంది: ఇది browser లో నడవదు, Google Colab లో try చేయండి. వీడియోలో నిజంగా నడిపినప్పుడు వచ్చిన ఫలితం video అనే list లో ఉంది. truth లో మనిషి రాసిన సరైన labels. Loop ప్రతి పేరుకి రెండూ పోల్చి right లేదా wrong చెబుతుంది. చూడండి: Virat Kohli మనిషి, సరి. 82 సంఖ్య, సరి. Sunday తేదీ, సరి. కానీ Hyderabad ని company (ORG) అంది! అది ఊరు (GPE). చిన్న English model (en_core_web_sm) కి మన ఊళ్ళు అంతగా తెలియవు.",
+   "program": true,
+   "prompt": [
+    "# spaCy, to read (try it in Google Colab):",
+    "#   import spacy",
+    "#   nlp = spacy.load(\"en_core_web_sm\")",
+    "#   d = nlp(\"Virat Kohli scored 82 runs in Hyderabad on Sunday\")",
+    "#   for e in d.ents:",
+    "#       print(e.text, e.label_)",
+    "",
+    "# what it printed in the video (a real run)",
+    "video = [(\"Virat Kohli\", \"PERSON\"), (\"82\", \"CARDINAL\"),",
+    "         (\"Sunday\", \"DATE\"), (\"Hyderabad\", \"ORG\")]",
+    "truth = {\"Virat Kohli\": \"PERSON\", \"82\": \"CARDINAL\",",
+    "         \"Sunday\": \"DATE\", \"Hyderabad\": \"GPE\"}",
+    "for text, label in video:",
+    "    check = \"right\" if truth[text] == label else \"wrong: it is \" + truth[text]",
+    "    print(f\"{text:12} {label:9} {check}\")"
+   ],
+   "newLine": 12,
+   "answer": [
+    "Virat Kohli  PERSON    right",
+    "82           CARDINAL  right",
+    "Sunday       DATE      right",
+    "Hyderabad    ORG       wrong: it is GPE"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# spaCy, to read (try it in Google Colab):",
+        "#   import spacy",
+        "#   nlp = spacy.load(\"en_core_web_sm\")",
+        "#   d = nlp(\"Virat Kohli scored 82 runs in Hyderabad on Sunday\")",
+        "#   for e in d.ents:",
+        "#       print(e.text, e.label_)",
+        "",
+        "# what it printed in the video (a real run)",
+        "video = [(\"Virat Kohli\", \"PERSON\"), (\"82\", \"CARDINAL\"),",
+        "         (\"Sunday\", \"DATE\"), (\"Hyderabad\", \"ORG\")]",
+        "truth = {\"Virat Kohli\": \"PERSON\", \"82\": \"CARDINAL\",",
+        "         \"Sunday\": \"DATE\", \"Hyderabad\": \"GPE\"}",
+        "for text, label in video:",
+        "    check = \"right\" if truth[text] == label else \"wrong: it is \" + truth[text]",
+        "    print(f\"{text:12} {label:9} {check}\")"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Virat Kohli  PERSON    right",
+        "82           CARDINAL  right",
+        "Sunday       DATE      right",
+        "Hyderabad    ORG       wrong: it is GPE"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Examples 2 and 3: Sita missed, a fruit called a company",
+   "text": "రెండో example: వీడియో వాక్యంలో సీత ఒక నిజమైన company లో చేరింది; ఇక్కడ దాని బదులు made-up పేరు: \"Sita joined Kaveri Textiles in Vijayawada on 5 March 2026\". వీడియోలో model ఆ company ని ORG, Vijayawada ని GPE, తేదీని DATE అంది, అన్నీ సరి. సీతని మాత్రం వదిలేసింది. మొదటి రెండు examples లో మనుషుల పేర్లు రెండు, దొరికింది ఒక్కటే: found 1 of 2. వదిలేసినవి కూడా లెక్కపెట్టండి. మూడో example సరదా: \"Apple prices rose in Guntur market\". ఇక్కడ apple పండు (ఈ తప్పు కోసమే వీడియో పదం ఉంచాం), కానీ model ORG అంది: వాక్యం మొదట్లో ఉండడం వల్ల capital వచ్చింది. కోడ్ లో capitals line పెద్ద అక్షరం ఉన్న ప్రతి పదాన్ని పేరు అనుకుంటుంది: Apple, Guntur. Capital ఒక clue మాత్రమే, జవాబు కాదు.",
+   "program": true,
+   "prompt": [
+    "true_people = [\"Virat Kohli\", \"Sita\"]",
+    "model_people = [\"Virat Kohli\"]        # Sita was missed in example 2",
+    "found = [p for p in true_people if p in model_people]",
+    "print(f\"person names found: {len(found)} of {len(true_people)}\")",
+    "",
+    "example3 = \"Apple prices rose in Guntur market\"",
+    "capitals = [w for w in example3.split() if w[0].isupper()]",
+    "print(\"capital words:\", capitals)",
+    "print(\"model said: Apple ORG (it is the fruit!), Guntur GPE\")"
+   ],
+   "newLine": 2,
+   "answer": [
+    "person names found: 1 of 2",
+    "capital words: ['Apple', 'Guntur']",
+    "model said: Apple ORG (it is the fruit!), Guntur GPE"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "true_people = [\"Virat Kohli\", \"Sita\"]",
+        "model_people = [\"Virat Kohli\"]        # Sita was missed in example 2",
+        "found = [p for p in true_people if p in model_people]",
+        "print(f\"person names found: {len(found)} of {len(true_people)}\")",
+        "",
+        "example3 = \"Apple prices rose in Guntur market\"",
+        "capitals = [w for w in example3.split() if w[0].isupper()]",
+        "print(\"capital words:\", capitals)",
+        "print(\"model said: Apple ORG (it is the fruit!), Guntur GPE\")"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "person names found: 1 of 2",
+        "capital words: ['Apple', 'Guntur']",
+        "model said: Apple ORG (it is the fruit!), Guntur GPE"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Fix 1: your own list before the model; fix 3: regex for fixed shapes",
+   "text": "మందు ఒకటి: మీ సొంత జాబితా (gazetteer). spaCy లో దీని పేరు entity ruler; before=\"ner\" అంటే model కంటే ముందు ఇది చూస్తుంది. ఆ code comments లో ఉంది: ఇది browser లో నడవదు, Google Colab లో try చేయండి. ఇక్కడ అదే పని plain Python లో: final = dict(model) model జవాబుతో మొదలవుతుంది; తర్వాత mine లోని ప్రతి పేరు వాక్యంలో ఉంటే, మన label గెలుస్తుంది. Hyderabad ఇక ఎప్పుడూ ఊరే. మందు రెండు: పెద్ద model (en_core_web_trf), నెమ్మది కానీ మెరుగు. మందు మూడు: phone, PIN, GST number లాంటి స్థిర ఆకారం (fixed shape) ఉన్నవాటికి model వద్దు, regex చాలు. చివరి lines లో 1.1 లోని phone, PIN patterns నడుస్తాయి.",
+   "program": true,
+   "prompt": [
+    "import re",
+    "",
+    "# spaCy, to read (try it in Google Colab):",
+    "#   r = nlp.add_pipe(\"entity_ruler\", before=\"ner\")",
+    "#   r.add_patterns([{\"label\": \"GPE\", \"pattern\": \"Hyderabad\"},",
+    "#                   {\"label\": \"PERSON\", \"pattern\": \"Sita\"}])",
+    "",
+    "sentence = \"Sita met Virat Kohli in Hyderabad\"",
+    "model = {\"Virat Kohli\": \"PERSON\", \"Hyderabad\": \"ORG\"}   # a model's answer (an example)",
+    "mine = {\"Hyderabad\": \"GPE\", \"Sita\": \"PERSON\"}               # your own list",
+    "final = dict(model)",
+    "for name, label in mine.items():",
+    "    if re.search(r\"\\b\" + name + r\"\\b\", sentence):",
+    "        final[name] = label                               # your list wins",
+    "print(final)",
+    "",
+    "line = \"Call 9876543210, PIN 500032\"",
+    "print(\"PHONE\", re.findall(r\"\\b[6-9]\\d{9}\\b\", line))",
+    "print(\"PIN\", re.findall(r\"\\b[1-9]\\d{5}\\b\", line))"
+   ],
+   "newLine": 10,
+   "answer": [
+    "{'Virat Kohli': 'PERSON', 'Hyderabad': 'GPE', 'Sita': 'PERSON'}",
+    "PHONE ['9876543210']",
+    "PIN ['500032']"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import re",
+        "",
+        "# spaCy, to read (try it in Google Colab):",
+        "#   r = nlp.add_pipe(\"entity_ruler\", before=\"ner\")",
+        "#   r.add_patterns([{\"label\": \"GPE\", \"pattern\": \"Hyderabad\"},",
+        "#                   {\"label\": \"PERSON\", \"pattern\": \"Sita\"}])",
+        "",
+        "sentence = \"Sita met Virat Kohli in Hyderabad\"",
+        "model = {\"Virat Kohli\": \"PERSON\", \"Hyderabad\": \"ORG\"}   # a model's answer (an example)",
+        "mine = {\"Hyderabad\": \"GPE\", \"Sita\": \"PERSON\"}               # your own list",
+        "final = dict(model)",
+        "for name, label in mine.items():",
+        "    if re.search(r\"\\b\" + name + r\"\\b\", sentence):",
+        "        final[name] = label                               # your list wins",
+        "print(final)",
+        "",
+        "line = \"Call 9876543210, PIN 500032\"",
+        "print(\"PHONE\", re.findall(r\"\\b[6-9]\\d{9}\\b\", line))",
+        "print(\"PIN\", re.findall(r\"\\b[1-9]\\d{5}\\b\", line))"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "{'Virat Kohli': 'PERSON', 'Hyderabad': 'GPE', 'Sita': 'PERSON'}",
+        "PHONE ['9876543210']",
+        "PIN ['500032']"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Check: which label for Pune?",
+   "text": "ఇప్పుడు మీరు ఊహించండి. \"Ravi paid Rs 500 in Pune\" అనే వాక్యంలో Pune కి ఏ label రావాలి? కోడ్ మన చిన్న tagger: mine లో మన జాబితా, డబ్బుకి regex Rs\\.? ?[\\d,]+ (1.1 లోది). re.finditer ప్రతి match ని, అది వాక్యంలో ఎక్కడ మొదలైందో (m.start()) తో ఇస్తుంది. found ని sort చేస్తే వాక్యంలో ఉన్న వరుసలోనే print అవుతాయి. జవాబు చూసే ముందు మీరే చెప్పండి.",
+   "program": true,
+   "prompt": [
+    "import re",
+    "",
+    "sentence = \"Ravi paid Rs 500 in Pune\"",
+    "mine = {\"Ravi\": \"PERSON\", \"Pune\": \"GPE\"}",
+    "found = []",
+    "for name, label in mine.items():",
+    "    for m in re.finditer(r\"\\b\" + name + r\"\\b\", sentence):",
+    "        found.append((m.start(), m.group(), label))",
+    "for m in re.finditer(r\"Rs\\.? ?[\\d,]+\", sentence):",
+    "    found.append((m.start(), m.group(), \"MONEY\"))",
+    "for start, text, label in sorted(found):",
+    "    print(text, label)"
+   ],
+   "newLine": 8,
+   "answer": [
+    "Ravi PERSON",
+    "Rs 500 MONEY",
+    "Pune GPE"
+   ],
+   "guess": {
+    "question": "In \"Ravi paid Rs 500 in Pune\", which label should Pune get?",
+    "options": [
+     "PERSON",
+     "ORG",
+     "GPE",
+     "MONEY"
+    ],
+    "answer": 2,
+    "explain": "Pune is a city, and GPE is the label for cities, states and countries. Ravi is PERSON and Rs 500 is MONEY."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import re",
+        "",
+        "sentence = \"Ravi paid Rs 500 in Pune\"",
+        "mine = {\"Ravi\": \"PERSON\", \"Pune\": \"GPE\"}",
+        "found = []",
+        "for name, label in mine.items():",
+        "    for m in re.finditer(r\"\\b\" + name + r\"\\b\", sentence):",
+        "        found.append((m.start(), m.group(), label))",
+        "for m in re.finditer(r\"Rs\\.? ?[\\d,]+\", sentence):",
+        "    found.append((m.start(), m.group(), \"MONEY\"))",
+        "for start, text, label in sorted(found):",
+        "    print(text, label)"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import re",
+        "",
+        "sentence = \"Ravi paid Rs 500 in Pune\"",
+        "mine = {\"Ravi\": \"PERSON\", \"Pune\": \"GPE\"}",
+        "found = []",
+        "for name, label in mine.items():",
+        "    for m in re.finditer(r\"\\b\" + name + r\"\\b\", sentence):",
+        "        found.append((m.start(), m.group(), label))",
+        "for m in re.finditer(r\"Rs\\.? ?[\\d,]+\", sentence):",
+        "    found.append((m.start(), m.group(), \"MONEY\"))",
+        "for start, text, label in sorted(found):",
+        "    print(text, label)"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Ravi PERSON",
+        "Rs 500 MONEY",
+        "Pune GPE"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: trusting NER to hide names",
+   "text": "ఒక common mistake: సొంత పేర్లు దాచడానికి NER ని గుడ్డిగా నమ్మడం. కోడ్ లో model_found వీడియోలో model ఇచ్చిన జవాబు: company, Vijayawada, తేదీ; Sita లేదు. hide() ఇచ్చిన ప్రతి పేరుని, పూర్తి పదంగా (\\b), [PERSON] గా మారుస్తుంది. Model మాటే నమ్మితే ఒక్క మనిషి పేరూ దాచలేదు: Sita అలాగే బయట ఉంది. ఒక్క పేరు బయటపడినా అది privacy తప్పే. పరిష్కారం: మన customers జాబితా కూడా కలపండి (list + model), అప్పుడు Sita దాగుతుంది. అయినా ఒక మనిషి కూడా ఒకసారి చూడాలి, ఎందుకంటే జాబితాలో లేని కొత్త పేరు రావచ్చు.",
+   "program": true,
+   "prompt": [
+    "import re",
+    "",
+    "sentence = \"Sita joined Kaveri Textiles in Vijayawada on 5 March 2026\"",
+    "# the video's real result: Sita was missed",
+    "model_found = {\"Kaveri Textiles\": \"ORG\", \"Vijayawada\": \"GPE\", \"5 March 2026\": \"DATE\"}",
+    "our_customers = [\"Sita\", \"Ravi\", \"Asha\"]",
+    "",
+    "def hide(text, people):",
+    "    for p in people:",
+    "        text = re.sub(r\"\\b\" + p + r\"\\b\", \"[PERSON]\", text)",
+    "    return text",
+    "",
+    "people = [t for t, label in model_found.items() if label == \"PERSON\"]",
+    "print(\"model only:\", hide(sentence, people))",
+    "print(\"list + model:\", hide(sentence, people + our_customers))"
+   ],
+   "newLine": 12,
+   "answer": [
+    "model only: Sita joined Kaveri Textiles in Vijayawada on 5 March 2026",
+    "list + model: [PERSON] joined Kaveri Textiles in Vijayawada on 5 March 2026"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import re",
+        "",
+        "sentence = \"Sita joined Kaveri Textiles in Vijayawada on 5 March 2026\"",
+        "# the video's real result: Sita was missed",
+        "model_found = {\"Kaveri Textiles\": \"ORG\", \"Vijayawada\": \"GPE\", \"5 March 2026\": \"DATE\"}",
+        "our_customers = [\"Sita\", \"Ravi\", \"Asha\"]",
+        "",
+        "def hide(text, people):",
+        "    for p in people:",
+        "        text = re.sub(r\"\\b\" + p + r\"\\b\", \"[PERSON]\", text)",
+        "    return text",
+        "",
+        "people = [t for t, label in model_found.items() if label == \"PERSON\"]",
+        "print(\"model only:\", hide(sentence, people))",
+        "print(\"list + model:\", hide(sentence, people + our_customers))"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "model only: Sita joined Kaveri Textiles in Vijayawada on 5 March 2026",
+        "list + model: [PERSON] joined Kaveri Textiles in Vijayawada on 5 March 2026"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "NER, ents, GPE, entity ruler",
+   "text": "ఈ lesson లో పేర్లు: NER (పేర్ల గుర్తింపు), ents (దొరికిన పేర్లు), GPE (ఊరు, రాష్ట్రం, దేశం), entity ruler (model కంటే ముందు మన జాబితా). ఎంత బాగుందో ఎలా చెప్పాలి? కోడ్ వీడియోలోని మొదటి రెండు వాక్యాలకి మనిషి రాసిన truth ని, model జవాబుని పోల్చి, ప్రతి label కి ఎన్ని సరిగ్గా దొరికాయో లెక్కపెడుతుంది. PERSON 1 of 2 (Sita miss), GPE 1 of 2 (Hyderabad ని ORG అంది). గుర్తుంచుకోండి: మన పేర్లు, మన ఊళ్ళు, మనమే నేర్పాలి (జాబితాతో). ఫోన్, PIN కి regex. ఇప్పుడు మీరు try చేయండి!",
+   "program": true,
+   "prompt": [
+    "truth = [(\"Virat Kohli\", \"PERSON\"), (\"82\", \"CARDINAL\"), (\"Hyderabad\", \"GPE\"),",
+    "         (\"Sunday\", \"DATE\"), (\"Sita\", \"PERSON\"), (\"Kaveri Textiles\", \"ORG\"),",
+    "         (\"Vijayawada\", \"GPE\"), (\"5 March 2026\", \"DATE\")]",
+    "model = {\"Virat Kohli\": \"PERSON\", \"82\": \"CARDINAL\", \"Hyderabad\": \"ORG\", \"Sunday\": \"DATE\",",
+    "         \"Kaveri Textiles\": \"ORG\", \"Vijayawada\": \"GPE\", \"5 March 2026\": \"DATE\"}   # the video's real results",
+    "for label in [\"PERSON\", \"GPE\", \"DATE\", \"ORG\", \"CARDINAL\"]:",
+    "    true = [t for t, l in truth if l == label]",
+    "    right = [t for t in true if model.get(t) == label]",
+    "    print(f\"{label:8} found {len(right)} of {len(true)}\")"
+   ],
+   "newLine": 5,
+   "answer": [
+    "PERSON   found 1 of 2",
+    "GPE      found 1 of 2",
+    "DATE     found 2 of 2",
+    "ORG      found 1 of 1",
+    "CARDINAL found 1 of 1"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "truth = [(\"Virat Kohli\", \"PERSON\"), (\"82\", \"CARDINAL\"), (\"Hyderabad\", \"GPE\"),",
+        "         (\"Sunday\", \"DATE\"), (\"Sita\", \"PERSON\"), (\"Kaveri Textiles\", \"ORG\"),",
+        "         (\"Vijayawada\", \"GPE\"), (\"5 March 2026\", \"DATE\")]",
+        "model = {\"Virat Kohli\": \"PERSON\", \"82\": \"CARDINAL\", \"Hyderabad\": \"ORG\", \"Sunday\": \"DATE\",",
+        "         \"Kaveri Textiles\": \"ORG\", \"Vijayawada\": \"GPE\", \"5 March 2026\": \"DATE\"}   # the video's real results",
+        "for label in [\"PERSON\", \"GPE\", \"DATE\", \"ORG\", \"CARDINAL\"]:",
+        "    true = [t for t, l in truth if l == label]",
+        "    right = [t for t in true if model.get(t) == label]",
+        "    print(f\"{label:8} found {len(right)} of {len(true)}\")"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "PERSON   found 1 of 2",
+        "GPE      found 1 of 2",
+        "DATE     found 2 of 2",
+        "ORG      found 1 of 1",
+        "CARDINAL found 1 of 1"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "NER finds the names in a text and gives each a label: PERSON, GPE (city, state, country), ORG, DATE, MONEY, CARDINAL.",
+  "In the video's real run a small English model called Hyderabad an ORG and missed Sita: person names found 1 of 2.",
+  "Capital letters are a clue, not an answer: Apple at the start of a sentence was taken for a company though it was the fruit.",
+  "Fixes: your own list before the model (entity ruler), a bigger model, and regex for fixed shapes like phone, PIN and GSTIN.",
+  "Count what the model missed, not only what it found; never trust NER alone to hide private names."
+ ],
+ "recap": [
+  "NER turns a story into a table of who, where, when and how much.",
+  "Our names and our cities we must teach ourselves: a list first, regex for fixed shapes, then the model.",
+  "One missed name is a privacy leak: check the misses and let a person look before sharing."
+ ]
+}

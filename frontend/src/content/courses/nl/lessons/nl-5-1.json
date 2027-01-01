@@ -1,0 +1,558 @@
+{
+ "id": "nl-5-1",
+ "course": "nl",
+ "chapter": 5,
+ "n": 1,
+ "title": "Topic modelling",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student finds topics as groups of words that keep appearing together: pair counts by hand, NMF on TF-IDF with k topics, top words and top messages, then names each topic after reading real messages.",
+ "words": [
+  {
+   "te": "అంశాల నమూనా",
+   "en": "topic model",
+   "meaning": "A method that finds groups of words that keep appearing together in many texts, without labels."
+  },
+  {
+   "te": "అంశం",
+   "en": "topic",
+   "meaning": "One group of words with a weight for every word; a person reads it and gives it a name."
+  },
+  {
+   "te": "మిశ్రమం",
+   "en": "mix of topics",
+   "meaning": "How much of each topic one message has, like 90 percent delivery and 10 percent payments."
+  },
+  {
+   "te": "ఎన్ఎంఎఫ్",
+   "en": "NMF",
+   "meaning": "Non-negative matrix factorization: splits the TF-IDF table into topics (components_) and mixes (transform), all numbers 0 or more."
+  },
+  {
+   "te": "ఎల్డీఏ",
+   "en": "LDA",
+   "meaning": "Latent Dirichlet Allocation, another topic model; better for long articles, NMF for short messages."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Words that keep coming together",
+   "text": "పదివేల reviews ఉన్నాయి, ఎవరూ labels పెట్టలేదు. జనం ఏ విషయాల గురించి మాట్లాడుతున్నారో, ఒక్కటి కూడా చదవకుండా తెలుసుకోవాలి. దర్జీ దగ్గర గుండీల కుప్ప ఉంది; ఏ గిన్నెలో ఏది వేయాలో ఎవరూ రాసి ఇవ్వలేదు, రంగు చూసి తనే వేరు చేశాడు. అంశాల నమూనా (topic modelling) అంటే ఇదే: ఎప్పుడూ కలిసి వచ్చే పదాల గుంపుల్ని కనుక్కోవడం; labels అక్కర్లేదు. మన model రంగు బదులు పదాలు చూస్తుంది. కోడ్ ప్రతి message లో రెండేసి పదాల జంటలు (pairs) లెక్కపెడుతుంది: food taste, delivery late ఎక్కువసార్లు కలిసి వస్తున్నాయి; food తో bad, cold కూడా. ఎక్కడ వాడతారు? App reviews లో, surveys లో, పాత complaint files లో, మొదటి చూపు కోసం.",
+   "program": true,
+   "prompt": [
+    "from collections import Counter",
+    "from itertools import combinations",
+    "",
+    "messages = [\"food cold and bad taste\", \"food taste super\", \"food taste bad\",",
+    "            \"food came cold\", \"delivery late rider rude\", \"order delivery late\",",
+    "            \"rider order late\", \"delivery late again\", \"money cut payment failed\",",
+    "            \"refund money cut\", \"payment refund\", \"money refund kavali\"]",
+    "pairs = Counter()",
+    "for m in messages:",
+    "    words = sorted(set(m.split()) - {\"and\", \"came\", \"again\", \"kavali\"})",
+    "    pairs.update(combinations(words, 2))   # every pair of two words, once",
+    "for (a, b), k in pairs.most_common(6):",
+    "    print(a, b, k)"
+   ],
+   "newLine": 9,
+   "answer": [
+    "food taste 3",
+    "delivery late 3",
+    "bad food 2",
+    "bad taste 2",
+    "cold food 2",
+    "late rider 2"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from collections import Counter",
+        "from itertools import combinations",
+        "",
+        "messages = [\"food cold and bad taste\", \"food taste super\", \"food taste bad\",",
+        "            \"food came cold\", \"delivery late rider rude\", \"order delivery late\",",
+        "            \"rider order late\", \"delivery late again\", \"money cut payment failed\",",
+        "            \"refund money cut\", \"payment refund\", \"money refund kavali\"]",
+        "pairs = Counter()",
+        "for m in messages:",
+        "    words = sorted(set(m.split()) - {\"and\", \"came\", \"again\", \"kavali\"})",
+        "    pairs.update(combinations(words, 2))   # every pair of two words, once",
+        "for (a, b), k in pairs.most_common(6):",
+        "    print(a, b, k)"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "food taste 3",
+        "delivery late 3",
+        "bad food 2",
+        "bad taste 2",
+        "cold food 2",
+        "late rider 2"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "The computer gives the words, you give the name",
+   "text": "ఒక ముఖ్యమైన విషయం: computer పేరు చెప్పదు. పదాల గుంపు మాత్రమే ఇస్తుంది: money, refund, payment. ఇది payments గురించి అని పేరు పెట్టేది మీరే. ఎలా పనిచేస్తుంది? Non-negative matrix factorization (NMF) ప్రతి message ని ఒక మిశ్రమం (mix) లా చూస్తుంది: 90 శాతం delivery, 10 శాతం payments, 0 food. ప్రతి topic కి ప్రతి పదానికీ ఒక బరువు (weight) ఉంటుంది. కోడ్ లో H ఒక్కో topic వరుస, mix ఒక message బరువులు. mix @ H ఆ message లో ఏ పదాలు ఎంత ఉండాలో చెబుతుంది. NMF పని: పదాలు, messages రెండూ కలిసి సరిపోయే H, mix లను వెతకడం; అన్ని numbers సున్నా లేదా ఎక్కువ (non-negative), అందుకే \"మిశ్రమం\" అర్థవంతం.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "words = [\"food\", \"late\", \"refund\", \"rider\", \"taste\"]",
+    "H = np.array([[0.9, 0.0, 0.0, 0.0, 0.8],    # topic 1: you call it food",
+    "              [0.0, 0.9, 0.0, 0.7, 0.0],    # topic 2: you call it delivery",
+    "              [0.0, 0.0, 0.9, 0.0, 0.0]])   # topic 3: you call it payments",
+    "mix = np.array([0.0, 0.9, 0.1])             # this message: 90 percent delivery",
+    "print(\"message looks like:\", dict(zip(words, (mix @ H).round(2).tolist())))",
+    "names = [\"food\", \"delivery\", \"payments\"]       # the names come from YOU",
+    "for name, x in zip(names, mix):",
+    "    print(f\"{name:9} {100 * x:.0f} percent\")"
+   ],
+   "newLine": 6,
+   "answer": [
+    "message looks like: {'food': 0.0, 'late': 0.81, 'refund': 0.09, 'rider': 0.63, 'taste': 0.0}",
+    "food      0 percent",
+    "delivery  90 percent",
+    "payments  10 percent"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "words = [\"food\", \"late\", \"refund\", \"rider\", \"taste\"]",
+        "H = np.array([[0.9, 0.0, 0.0, 0.0, 0.8],    # topic 1: you call it food",
+        "              [0.0, 0.9, 0.0, 0.7, 0.0],    # topic 2: you call it delivery",
+        "              [0.0, 0.0, 0.9, 0.0, 0.0]])   # topic 3: you call it payments",
+        "mix = np.array([0.0, 0.9, 0.1])             # this message: 90 percent delivery",
+        "print(\"message looks like:\", dict(zip(words, (mix @ H).round(2).tolist())))",
+        "names = [\"food\", \"delivery\", \"payments\"]       # the names come from YOU",
+        "for name, x in zip(names, mix):",
+        "    print(f\"{name:9} {100 * x:.0f} percent\")"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "message looks like: {'food': 0.0, 'late': 0.81, 'refund': 0.09, 'rider': 0.63, 'taste': 0.0}",
+        "food      0 percent",
+        "delivery  90 percent",
+        "payments  10 percent"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Example 1: NMF on TF-IDF",
+   "text": "మొదటి example, code. TF-IDF చేయి (2.2), NMF కి ఇవ్వు. n_components=3 అంటే ఎన్ని topics కావాలో; అది మీరే చెప్పాలి. random_state=0 ప్రతిసారి ఒకే మొదలు; solver=\"mu\" ఒక సులభమైన update పద్ధతి, ఈ course browser లో నమ్మకంగా నడుస్తుంది. m.components_ లో ప్రతి topic కి ఒక వరుస, ప్రతి పదానికి ఒక బరువు. argsort()[::-1][:5] బరువైన ఐదు పదాలు. ఇక్కడ 12 messages మీద మూడు గుంపులు వచ్చాయి. వీడియోలో 120 messages మీద నిజంగా నడిపినప్పుడు: \"food taste cold bad super\", \"delivery late rider order rude\", \"money payment cut refund failed\". ఒక్క label కూడా ఇవ్వలేదు!",
+   "program": true,
+   "prompt": [
+    "from sklearn.decomposition import NMF",
+    "from sklearn.feature_extraction.text import TfidfVectorizer",
+    "",
+    "messages = [\"food cold and bad taste\", \"food taste super\", \"food taste bad\",",
+    "            \"food came cold\", \"delivery late rider rude\", \"order delivery late\",",
+    "            \"rider order late\", \"delivery late again\", \"money cut payment failed\",",
+    "            \"refund money cut\", \"payment refund\", \"money refund kavali\"]",
+    "v = TfidfVectorizer()",
+    "X = v.fit_transform(messages)",
+    "m = NMF(n_components=3, random_state=0, solver=\"mu\").fit(X)   # 3 = how many topics YOU want",
+    "names = v.get_feature_names_out()",
+    "for c in m.components_:",
+    "    print(\" \".join(names[c.argsort()[::-1][:5]]))"
+   ],
+   "newLine": 8,
+   "answer": [
+    "late delivery order rider again",
+    "food taste bad cold super",
+    "refund money cut payment kavali"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from sklearn.decomposition import NMF",
+        "from sklearn.feature_extraction.text import TfidfVectorizer",
+        "",
+        "messages = [\"food cold and bad taste\", \"food taste super\", \"food taste bad\",",
+        "            \"food came cold\", \"delivery late rider rude\", \"order delivery late\",",
+        "            \"rider order late\", \"delivery late again\", \"money cut payment failed\",",
+        "            \"refund money cut\", \"payment refund\", \"money refund kavali\"]",
+        "v = TfidfVectorizer()",
+        "X = v.fit_transform(messages)",
+        "m = NMF(n_components=3, random_state=0, solver=\"mu\").fit(X)   # 3 = how many topics YOU want",
+        "names = v.get_feature_names_out()",
+        "for c in m.components_:",
+        "    print(\" \".join(names[c.argsort()[::-1][:5]]))"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "late delivery order rider again",
+        "food taste bad cold super",
+        "refund money cut payment kavali"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Examples 2 and 3: LDA, and how many topics?",
+   "text": "రెండో example: LDA (Latent Dirichlet Allocation) అని ఇంకో ప్రసిద్ధ పద్ధతి ఉంది. వీడియోలో అదే data మీద LDA ఒక topic లో food, money, taste, refund కలిపేసింది: \"food money taste refund super\". చిన్న చిన్న messages కి NMF మెరుగు, పెద్ద వ్యాసాలకి LDA బాగుంటుంది; రెండూ ప్రయత్నించండి (LDA code comments లో ఉంది: ఇది browser లో నడవదు, Google Colab లో try చేయండి). మూడో example, ఎన్ని topics? కోడ్ అదే 12 messages మీద 2, 3, 4 topics అడుగుతుంది. తక్కువైతే అన్నీ కలిసిపోతాయి; ఎక్కువైతే ఒకే విషయం ముక్కలవుతుంది. మూడు, ఐదు, ఎనిమిది ప్రయత్నించి, మీకు అర్థమయ్యేది ఎంచుకోండి. దీనికి formula లేదు.",
+   "program": true,
+   "prompt": [
+    "from sklearn.decomposition import NMF",
+    "from sklearn.feature_extraction.text import TfidfVectorizer",
+    "",
+    "messages = [\"food cold and bad taste\", \"food taste super\", \"food taste bad\",",
+    "            \"food came cold\", \"delivery late rider rude\", \"order delivery late\",",
+    "            \"rider order late\", \"delivery late again\", \"money cut payment failed\",",
+    "            \"refund money cut\", \"payment refund\", \"money refund kavali\"]",
+    "# scikit-learn LDA, to read (try it in Google Colab on your own messages):",
+    "#   from sklearn.decomposition import LatentDirichletAllocation",
+    "#   lda = LatentDirichletAllocation(n_components=3, random_state=0)",
+    "v = TfidfVectorizer()",
+    "X = v.fit_transform(messages)",
+    "names = v.get_feature_names_out()",
+    "for k in [2, 3, 4]:",
+    "    m = NMF(n_components=k, random_state=0, solver=\"mu\").fit(X)",
+    "    tops = [\" \".join(names[c.argsort()[::-1][:3]]) for c in m.components_]",
+    "    print(k, \"topics:\", \" | \".join(sorted(tops)))"
+   ],
+   "newLine": 13,
+   "answer": [
+    "2 topics: food taste bad | late delivery order",
+    "3 topics: food taste bad | late delivery order | refund money cut",
+    "4 topics: cold came food | late delivery order | refund money cut | taste food bad"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from sklearn.decomposition import NMF",
+        "from sklearn.feature_extraction.text import TfidfVectorizer",
+        "",
+        "messages = [\"food cold and bad taste\", \"food taste super\", \"food taste bad\",",
+        "            \"food came cold\", \"delivery late rider rude\", \"order delivery late\",",
+        "            \"rider order late\", \"delivery late again\", \"money cut payment failed\",",
+        "            \"refund money cut\", \"payment refund\", \"money refund kavali\"]",
+        "# scikit-learn LDA, to read (try it in Google Colab on your own messages):",
+        "#   from sklearn.decomposition import LatentDirichletAllocation",
+        "#   lda = LatentDirichletAllocation(n_components=3, random_state=0)",
+        "v = TfidfVectorizer()",
+        "X = v.fit_transform(messages)",
+        "names = v.get_feature_names_out()",
+        "for k in [2, 3, 4]:",
+        "    m = NMF(n_components=k, random_state=0, solver=\"mu\").fit(X)",
+        "    tops = [\" \".join(names[c.argsort()[::-1][:3]]) for c in m.components_]",
+        "    print(k, \"topics:\", \" | \".join(sorted(tops)))"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "2 topics: food taste bad | late delivery order",
+        "3 topics: food taste bad | late delivery order | refund money cut",
+        "4 topics: cold came food | late delivery order | refund money cut | taste food bad"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Check: name this topic",
+   "text": "ఇప్పుడు మీరు ఊహించండి. ఒక topic పదాలు: battery, charge, hours, drain. మీరైతే దీనికి ఏ పేరు పెడతారు? ఒకటి తప్పనిసరి: పదాలు మాత్రమే చూసి పేరు పెట్టకండి, ప్రతి topic కి ఐదు నిజమైన messages చదవండి. కోడ్ లో W అంటే ప్రతి message కి ఆ topic బరువు (NMF లో m.transform(X) ఇదే ఇస్తుంది; ఇక్కడ చేత్తో: ఎన్ని topic పదాలు ఉన్నాయో). argsort()[::-1][:3] బరువు ఎక్కువున్న మూడు messages ఇస్తుంది. చదివాకే నమ్మండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "topic_words = {\"battery\", \"charge\", \"hours\", \"drain\"}",
+    "messages = ['battery drain fast', 'delivery late again', 'charge lasts two hours', 'battery charge drain hours', 'food taste super', 'phone battery drain']",
+    "W = np.array([len(topic_words & set(m.split())) for m in messages])   # weight in this topic",
+    "for i in W.argsort()[::-1][:3]:      # read the top messages",
+    "    print(W[i], messages[i])"
+   ],
+   "newLine": 5,
+   "answer": [
+    "4 battery charge drain hours",
+    "2 phone battery drain",
+    "2 battery drain fast"
+   ],
+   "guess": {
+    "question": "A topic's words are battery, charge, hours, drain. What would you name it?",
+    "options": [
+     "Delivery",
+     "Battery life",
+     "Payments",
+     "Screen"
+    ],
+    "answer": 1,
+    "explain": "All four words are about how long the battery lasts: battery life. The computer gives the words; you give the name, after reading a few real messages."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "topic_words = {\"battery\", \"charge\", \"hours\", \"drain\"}",
+        "messages = ['battery drain fast', 'delivery late again', 'charge lasts two hours', 'battery charge drain hours', 'food taste super', 'phone battery drain']",
+        "W = np.array([len(topic_words & set(m.split())) for m in messages])   # weight in this topic",
+        "for i in W.argsort()[::-1][:3]:      # read the top messages",
+        "    print(W[i], messages[i])"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "topic_words = {\"battery\", \"charge\", \"hours\", \"drain\"}",
+        "messages = ['battery drain fast', 'delivery late again', 'charge lasts two hours', 'battery charge drain hours', 'food taste super', 'phone battery drain']",
+        "W = np.array([len(topic_words & set(m.split())) for m in messages])   # weight in this topic",
+        "for i in W.argsort()[::-1][:3]:      # read the top messages",
+        "    print(W[i], messages[i])"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "4 battery charge drain hours",
+        "2 phone battery drain",
+        "2 battery drain fast"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: \"the computer found three topics\"",
+   "text": "ఒక common mistake: \"computer మూడు topics కనిపెట్టింది\" అనడం. కాదు. మీరు మూడు అడిగారు, మూడు ఇచ్చింది. ఇరవై అడిగితే ఇరవై ఇస్తుంది. కోడ్ అదే 12 messages కి 2, 5, 8 topics అడుగుతుంది; ప్రతిసారీ components_ లో సరిగ్గా అన్ని వరుసలే వస్తాయి. 12 messages లో నిజంగా ఉన్నవి మూడు విషయాలే అయినా, 8 అడిగితే 8 గుంపులు ఇచ్చింది: కొన్ని ఒకే విషయం ముక్కలు. పరిష్కారం: topics సంఖ్య మీ ఎంపిక అని చెప్పండి, ప్రతి గుంపు messages చదివి, అర్థం ఉన్నవే ఉంచండి.",
+   "program": true,
+   "prompt": [
+    "from sklearn.decomposition import NMF",
+    "from sklearn.feature_extraction.text import TfidfVectorizer",
+    "",
+    "messages = [\"food cold and bad taste\", \"food taste super\", \"food taste bad\",",
+    "            \"food came cold\", \"delivery late rider rude\", \"order delivery late\",",
+    "            \"rider order late\", \"delivery late again\", \"money cut payment failed\",",
+    "            \"refund money cut\", \"payment refund\", \"money refund kavali\"]",
+    "X = TfidfVectorizer().fit_transform(messages)",
+    "for k in [2, 5, 8]:",
+    "    m = NMF(n_components=k, random_state=0, solver=\"mu\").fit(X)",
+    "    print(f\"asked for {k}, got {len(m.components_)} topics\")"
+   ],
+   "newLine": 10,
+   "answer": [
+    "asked for 2, got 2 topics",
+    "asked for 5, got 5 topics",
+    "asked for 8, got 8 topics"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from sklearn.decomposition import NMF",
+        "from sklearn.feature_extraction.text import TfidfVectorizer",
+        "",
+        "messages = [\"food cold and bad taste\", \"food taste super\", \"food taste bad\",",
+        "            \"food came cold\", \"delivery late rider rude\", \"order delivery late\",",
+        "            \"rider order late\", \"delivery late again\", \"money cut payment failed\",",
+        "            \"refund money cut\", \"payment refund\", \"money refund kavali\"]",
+        "X = TfidfVectorizer().fit_transform(messages)",
+        "for k in [2, 5, 8]:",
+        "    m = NMF(n_components=k, random_state=0, solver=\"mu\").fit(X)",
+        "    print(f\"asked for {k}, got {len(m.components_)} topics\")"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "asked for 2, got 2 topics",
+        "asked for 5, got 5 topics",
+        "asked for 8, got 8 topics"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Topic model, NMF, LDA",
+   "text": "ఈ lesson లో పేర్లు: topic model (అంశాల నమూనా), NMF, LDA. దీంతో ఏం చేస్తారు? Boss అడుగుతాడు: జనం దేని గురించి ఫిర్యాదు చేస్తున్నారు? W = m.fit_transform(X) ప్రతి message కి ప్రతి topic బరువు ఇస్తుంది; argmax(axis=1) ప్రతి message కి పెద్ద topic. names మీరు పెట్టిన పేర్లు (పదాలు చదివాక). కోడ్ ప్రతి topic కి ఎన్ని messages అని శాతాల్లో చెబుతుంది: ఒక్క chart తో జవాబు. వీడియోలో ఉదాహరణ numbers delivery 45, money 35, food 20 శాతం. గుర్తుంచుకోండి: పదాల గుంపు దానిది. పేరు పెట్టే బాధ్యత మీది. ఇప్పుడు మీరు try చేయండి!",
+   "program": true,
+   "prompt": [
+    "from collections import Counter",
+    "from sklearn.decomposition import NMF",
+    "from sklearn.feature_extraction.text import TfidfVectorizer",
+    "",
+    "messages = [\"food cold and bad taste\", \"food taste super\", \"food taste bad\",",
+    "            \"food came cold\", \"delivery late rider rude\", \"order delivery late\",",
+    "            \"rider order late\", \"delivery late again\", \"money cut payment failed\",",
+    "            \"refund money cut\", \"payment refund\", \"money refund kavali\"]",
+    "v = TfidfVectorizer()",
+    "X = v.fit_transform(messages)",
+    "m = NMF(n_components=3, random_state=0, solver=\"mu\")",
+    "W = m.fit_transform(X)       # one row per message, one column per topic",
+    "names = v.get_feature_names_out()",
+    "label = {t: \" \".join(names[c.argsort()[::-1][:2]]) for t, c in enumerate(m.components_)}",
+    "share = Counter(label[t] for t in W.argmax(axis=1))",
+    "for topic, k in share.most_common():",
+    "    print(f\"{topic:15} {k} of {len(messages)} = {100 * k / len(messages):.0f} percent\")"
+   ],
+   "newLine": 12,
+   "answer": [
+    "food taste      4 of 12 = 33 percent",
+    "late delivery   4 of 12 = 33 percent",
+    "refund money    4 of 12 = 33 percent"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from collections import Counter",
+        "from sklearn.decomposition import NMF",
+        "from sklearn.feature_extraction.text import TfidfVectorizer",
+        "",
+        "messages = [\"food cold and bad taste\", \"food taste super\", \"food taste bad\",",
+        "            \"food came cold\", \"delivery late rider rude\", \"order delivery late\",",
+        "            \"rider order late\", \"delivery late again\", \"money cut payment failed\",",
+        "            \"refund money cut\", \"payment refund\", \"money refund kavali\"]",
+        "v = TfidfVectorizer()",
+        "X = v.fit_transform(messages)",
+        "m = NMF(n_components=3, random_state=0, solver=\"mu\")",
+        "W = m.fit_transform(X)       # one row per message, one column per topic",
+        "names = v.get_feature_names_out()",
+        "label = {t: \" \".join(names[c.argsort()[::-1][:2]]) for t, c in enumerate(m.components_)}",
+        "share = Counter(label[t] for t in W.argmax(axis=1))",
+        "for topic, k in share.most_common():",
+        "    print(f\"{topic:15} {k} of {len(messages)} = {100 * k / len(messages):.0f} percent\")"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "food taste      4 of 12 = 33 percent",
+        "late delivery   4 of 12 = 33 percent",
+        "refund money    4 of 12 = 33 percent"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Topic modelling finds groups of words that keep appearing together; no labels are needed.",
+  "The computer gives the words; a person reads real messages and gives each topic its name.",
+  "NMF on TF-IDF: m.components_ has one row per topic; names[c.argsort()[::-1][:5]] are its top words; m.transform(X) gives each message's mix.",
+  "In the video, NMF on 120 real messages gave food taste cold bad super, delivery late rider order rude and money payment cut refund failed; LDA mixed food money taste refund super.",
+  "The number of topics is your choice: too few and subjects mix, too many and one splits. You asked for k, so it gives k."
+ ],
+ "recap": [
+  "The words are the model's; naming the topic is your job.",
+  "Try a few numbers of topics and read five real messages for each before you trust a name.",
+  "Shares of the main topic per message answer the question: what are people talking about?"
+ ]
+}

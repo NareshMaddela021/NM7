@@ -1,0 +1,101 @@
+{
+ "lesson": "nl-6-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "Search = score every document, show the highest first.",
+   "Inverted index: dict from word to the set of documents that have it; built once.",
+   "BM25: IDF log((N - n + 0.5) / (n + 0.5)), k1 = 1.5, b = 0.75, length / average length; rank_bm25 swaps a negative IDF for 0.25 x the mean IDF.",
+   "Same cleaning for the question and the documents.",
+   "Near misses: a synonym list, a stem rule, difflib.get_close_matches; Telugu letters need 6.2."
+  ],
+  "syntax": [
+   {
+    "code": "index = {}\nindex.setdefault(\"fee\", set()).add(1)\nindex.setdefault(\"fee\", set()).add(2)\nprint(index)   # {'fee': {1, 2}}\n",
+    "note": "setdefault gives the word's set, making an empty one the first time."
+   },
+   {
+    "code": "import math\n\nN, n = 6, 1\nprint(round(math.log((N - n + 0.5) / (n + 0.5)), 2))   # 1.3\n",
+    "note": "BM25's IDF for a word in 1 of 6 documents. A word in more than half the documents goes below 0."
+   },
+   {
+    "code": "import difflib\n\nprint(difflib.get_close_matches(\"hostle\", [\"hostel\", \"hotel\", \"host\"], n=1, cutoff=0.8))\n",
+    "note": "The closest known word for a misspelling, only if it is at least 80 percent similar."
+   },
+   {
+    "code": "# rank_bm25, to read (try it in Google Colab):\n# from rank_bm25 import BM25Okapi\n# b = BM25Okapi([t.lower().split() for t in notices])\n# print(b.get_scores(\"exam fee date\".split()))\n",
+    "note": "The library the video ran: one score per notice. It does not run in the browser; the practice does the same sums by hand."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Lowercasing the documents but not the question.",
+    "fix": "Write one clean function and call it on both sides."
+   },
+   {
+    "mistake": "Replacing a negative IDF by 0, so your scores differ from rank_bm25's.",
+    "fix": "Use 0.25 x the mean of all the IDFs, as BM25Okapi does."
+   },
+   {
+    "mistake": "Expecting keyword search to find cash when the notice says fee.",
+    "fix": "Add a small synonym list for real failures, or search by meaning (6.2)."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "In an inverted index of three notices, fee is in notices 1 and 2. What does index[\"fee\"] hold?",
+   "options": [
+    "The text of notice 1",
+    "The count 2",
+    "The set {1, 2}",
+    "The IDF of fee"
+   ],
+   "answer": 2,
+   "explain": "An inverted index maps each word to the documents that have it: fee gives {1, 2}."
+  },
+  {
+   "q": "Which change makes a BM25 score go DOWN?",
+   "options": [
+    "The word is rarer",
+    "The document is much longer",
+    "The word appears one more time",
+    "The question has one more matching word"
+   ],
+   "answer": 1,
+   "explain": "BM25 rewards short documents: a longer document makes length / average length bigger and the score smaller."
+  },
+  {
+   "q": "A student types cash; the notice says fee. What score does keyword search give that notice for cash?",
+   "options": [
+    "0",
+    "A small score",
+    "The same as fee",
+    "A negative score"
+   ],
+   "answer": 0,
+   "explain": "Keyword search needs the exact word; cash is not in the notice, so it adds nothing. The video showed 0 for cash, libary and పరీక్ష."
+  },
+  {
+   "q": "Someone searches the refund. Which word matters more to BM25?",
+   "options": [
+    "the",
+    "Both equally",
+    "Neither",
+    "refund"
+   ],
+   "answer": 3,
+   "explain": "refund is rare and gets a big IDF; the is in every notice, so its IDF is tiny."
+  },
+  {
+   "q": "A customer types the bill number SB-1042. Which search should answer it?",
+   "options": [
+    "Keyword search: the code must match exactly",
+    "Search by meaning: it finds similar codes",
+    "Neither can",
+    "A topic model"
+   ],
+   "answer": 0,
+   "explain": "Exact codes, model numbers and names are keyword search's strength; a near code like SB-1024 is a wrong answer."
+  }
+ ]
+}

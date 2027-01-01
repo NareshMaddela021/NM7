@@ -1,0 +1,480 @@
+{
+ "id": "nl-5-2",
+ "course": "nl",
+ "chapter": 5,
+ "n": 2,
+ "title": "Grouping similar messages",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student groups messages with K-means and DBSCAN, names each group by its most typical message, checks which groups came out mixed, and reads five messages from every group before reporting.",
+ "words": [
+  {
+   "te": "గుంపులు చేయడం",
+   "en": "clustering",
+   "meaning": "Putting messages whose numbers are close into one group, with no labels."
+  },
+  {
+   "te": "మధ్య బిందువు",
+   "en": "centre",
+   "meaning": "The mean of a group's numbers; K-means moves it until the groups stop changing."
+  },
+  {
+   "te": "ప్రతినిధి message",
+   "en": "typical message",
+   "meaning": "The message nearest a group's centre; reading it tells what the group is about."
+  },
+  {
+   "te": "ఏ గుంపూ కాదు",
+   "en": "noise (-1)",
+   "meaning": "DBSCAN's label for a message with too few close neighbours; read these first."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "One problem, a hundred ways",
+   "text": "ఒకే సమస్య గురించి వంద మంది వంద రకాలుగా రాస్తారు: \"order late\", \"delivery chala late\", \"rider came late\". వంద సార్లు చదవాలా? వద్దు. ఒకేలా ఉన్నవి ఒక గుంపు (clustering) చేద్దాం. మామిడి పళ్ళ లాగా: ఒకేలా ఉన్నవి ఒకే బుట్టలో, ఏ రకమో పేరు తెలియకపోయినా వేరు చేయొచ్చు. 5.1 లో పదాల గుంపులు (topics) చేశాం; ఇక్కడ messages గుంపులు. Labels అక్కర్లేదు. ఎందుకు? ఒక్కసారి జవాబిస్తే చాలు. ఎక్కడ? Food, shopping apps support desks లో; news app లో ఒకే వార్త ఇరవై papers రాస్తే ఒకటిగా చూపించడంలో; surveys లో. కోడ్ లో ఉదాహరణ: ఒక్కో message లో \"late\" ఉందా అని చూసి రెండు బుట్టలు.",
+   "program": true,
+   "prompt": [
+    "msgs = [\"order late ayindi\", \"refund kavali\", \"delivery chala late\", \"where is my refund\", \"rider came late\"]",
+    "late = [m for m in msgs if \"late\" in m.split()]",
+    "other = [m for m in msgs if \"late\" not in m.split()]",
+    "print(\"basket 1:\", late)",
+    "print(\"basket 2:\", other)"
+   ],
+   "newLine": 1,
+   "answer": [
+    "basket 1: ['order late ayindi', 'delivery chala late', 'rider came late']",
+    "basket 2: ['refund kavali', 'where is my refund']"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "msgs = [\"order late ayindi\", \"refund kavali\", \"delivery chala late\", \"where is my refund\", \"rider came late\"]",
+        "late = [m for m in msgs if \"late\" in m.split()]",
+        "other = [m for m in msgs if \"late\" not in m.split()]",
+        "print(\"basket 1:\", late)",
+        "print(\"basket 2:\", other)"
+       ],
+       "cur": 1
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "basket 1: ['order late ayindi', 'delivery chala late', 'rider came late']",
+        "basket 2: ['refund kavali', 'where is my refund']"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Example 1: the plan in code",
+   "text": "మన plan: messages ని అర్థ సంఖ్యలు (embeddings) చేయి; Deep learning course 12.2 Word embeddings లో చూశాం. తర్వాత K-means (Machine learning course 13.1 K-means): ప్రతి message దగ్గరి మధ్య బిందువు (centre) గుంపులో చేరుతుంది, centre తన గుంపు సగటుకి జరుగుతుంది, మార్పు ఆగే వరకు. వీడియోలో model కి యాభై భాషలు వచ్చు, తెలుగు కూడా; ఆ code comments లో ఉంది: ఇది browser లో నడవదు, Google Colab లో try చేయండి. Browser లో పదాల లెక్కలతో (TF-IDF, 2.2) అదే plan: TfidfVectorizer numbers ఇస్తుంది, KMeans(3) మూడు గుంపులు, init అంటే ఈ మూడు messages నుంచి మొదలుపెట్టు (ప్రతిసారీ ఒకే జవాబు). labels_ లో ప్రతి message గుంపు number.",
+   "program": true,
+   "prompt": [
+    "from sklearn.feature_extraction.text import TfidfVectorizer",
+    "from sklearn.cluster import KMeans",
+    "",
+    "# sentence-transformers, to read (try it in Google Colab):",
+    "# e = SentenceTransformer(\"paraphrase-multilingual-MiniLM-L12-v2\")",
+    "# E = e.encode(messages)",
+    "# k = KMeans(3, n_init=10).fit(E)",
+    "",
+    "messages = [\"order late ayindi\", \"refund kavali\", \"food is cold\", \"delivery chala late\",",
+    "            \"refund inka raledu\", \"food taste baledu\", \"rider came late\", \"refund eppudu\", \"cold food again\"]",
+    "X = TfidfVectorizer(token_pattern=r\"\\S+\").fit_transform(messages)",
+    "k = KMeans(3, init=X[[0, 1, 2]].toarray(), n_init=1).fit(X)",
+    "for g in range(3):",
+    "    print(g, [m for m, l in zip(messages, k.labels_) if l == g])"
+   ],
+   "newLine": 11,
+   "answer": [
+    "0 ['order late ayindi', 'delivery chala late', 'rider came late']",
+    "1 ['refund kavali', 'refund inka raledu', 'refund eppudu']",
+    "2 ['food is cold', 'food taste baledu', 'cold food again']"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from sklearn.feature_extraction.text import TfidfVectorizer",
+        "from sklearn.cluster import KMeans",
+        "",
+        "# sentence-transformers, to read (try it in Google Colab):",
+        "# e = SentenceTransformer(\"paraphrase-multilingual-MiniLM-L12-v2\")",
+        "# E = e.encode(messages)",
+        "# k = KMeans(3, n_init=10).fit(E)",
+        "",
+        "messages = [\"order late ayindi\", \"refund kavali\", \"food is cold\", \"delivery chala late\",",
+        "            \"refund inka raledu\", \"food taste baledu\", \"rider came late\", \"refund eppudu\", \"cold food again\"]",
+        "X = TfidfVectorizer(token_pattern=r\"\\S+\").fit_transform(messages)",
+        "k = KMeans(3, init=X[[0, 1, 2]].toarray(), n_init=1).fit(X)",
+        "for g in range(3):",
+        "    print(g, [m for m, l in zip(messages, k.labels_) if l == g])"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "0 ['order late ayindi', 'delivery chala late', 'rider came late']",
+        "1 ['refund kavali', 'refund inka raledu', 'refund eppudu']",
+        "2 ['food is cold', 'food taste baledu', 'cold food again']"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Example 2: the video's real run, and fixes",
+   "text": "వీడియోలో embeddings తో నిజంగా నడిపాం, తొమ్మిది messages మీద. ఫలితం దాచడం లేదు: food గుంపు చక్కగా వచ్చింది, delivery, refund మాత్రం కలిసిపోయాయి. ఎందుకు? తొమ్మిదే ఉన్నాయి, తెలుగు, Tenglish కలిసి ఉన్నాయి. కోడ్ ఆ ఫలితాన్ని గుంపుల వారీగా చూపిస్తుంది, ఇంకా మెరుగు చేసే పట్టిక. (ముందటి step లో పదాల లెక్కలకి మూడూ చక్కగా వచ్చాయి, ఎందుకంటే ఆ messages లో late, refund, food ఒకే spelling తో ఉన్నాయి; అది మేము ఎంచుకున్న ఉదాహరణ.) మెరుగు చేయాలంటే: వందల్లో messages; 1.4 లో లాగా ముందు శుభ్రం; గుంపుల సంఖ్య మార్చి చూడండి; అయినా కలిస్తే కొన్ని చదివి labels పెట్టండి (3.1).",
+   "program": true,
+   "prompt": [
+    "# the video's real run on 9 messages: which teams landed in each group",
+    "video = {\"group A\": [\"food\", \"food\", \"food\"], \"group B\": [\"delivery\", \"refund\", \"delivery\", \"refund\", \"refund\", \"delivery\"]}",
+    "for g, teams in video.items():",
+    "    print(g, \"clean\" if len(set(teams)) == 1 else \"mixed up\", sorted(set(teams)))",
+    "",
+    "fixes = {\"too few\": \"use hundreds\", \"spelling mix\": \"clean first (1.4)\", \"wrong count\": \"try other numbers\", \"still mixed\": \"read, then add labels\"}",
+    "for problem, fix in fixes.items():",
+    "    print(problem, \"|\", fix)"
+   ],
+   "newLine": 3,
+   "answer": [
+    "group A clean ['food']",
+    "group B mixed up ['delivery', 'refund']",
+    "too few | use hundreds",
+    "spelling mix | clean first (1.4)",
+    "wrong count | try other numbers",
+    "still mixed | read, then add labels"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# the video's real run on 9 messages: which teams landed in each group",
+        "video = {\"group A\": [\"food\", \"food\", \"food\"], \"group B\": [\"delivery\", \"refund\", \"delivery\", \"refund\", \"refund\", \"delivery\"]}",
+        "for g, teams in video.items():",
+        "    print(g, \"clean\" if len(set(teams)) == 1 else \"mixed up\", sorted(set(teams)))",
+        "",
+        "fixes = {\"too few\": \"use hundreds\", \"spelling mix\": \"clean first (1.4)\", \"wrong count\": \"try other numbers\", \"still mixed\": \"read, then add labels\"}",
+        "for problem, fix in fixes.items():",
+        "    print(problem, \"|\", fix)"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "group A clean ['food']",
+        "group B mixed up ['delivery', 'refund']",
+        "too few | use hundreds",
+        "spelling mix | clean first (1.4)",
+        "wrong count | try other numbers",
+        "still mixed | read, then add labels"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Example 3: DBSCAN and the typical message",
+   "text": "ఎన్ని గుంపులో తెలియకపోతే? DBSCAN (Machine learning course 13.4 DBSCAN). eps అంటే ఎంత దగ్గరైతే పొరుగు; metric=\"cosine\" అంటే దూరం = 1 - cosine (2.4). min_samples అంటే గుంపు మొదలవడానికి కనీసం ఎన్ని పొరుగులు. ఎవరితో కలవని messages కి -1 (ఏ గుంపూ కాదు): అవే కొత్త సమస్యలు కావొచ్చు, ముందు చదవండి. కోడ్ లో \"app crash after update\" కి -1 వచ్చింది. ప్రతి గుంపుకి పేరు ఎలా? K-means centre కి అతి దగ్గరి message, (E @ center).argmax(); అది చదివితే గుంపు దేని గురించో తెలుస్తుంది. ఉదాహరణకి మంగళవారం హఠాత్తుగా \"app crash after update\" గుంపు, నలభై మంది: అందరికంటే ముందు మీకే తెలుస్తుంది.",
+   "program": true,
+   "prompt": [
+    "from sklearn.feature_extraction.text import TfidfVectorizer",
+    "from sklearn.cluster import DBSCAN",
+    "",
+    "messages = [\"refund kavali\", \"naa refund kavali\", \"refund kavali please\",",
+    "            \"food is cold\", \"cold food again\", \"food is cold again\", \"app crash after update\"]",
+    "X = TfidfVectorizer(token_pattern=r\"\\S+\").fit_transform(messages).toarray()",
+    "labels = DBSCAN(eps=0.7, min_samples=2, metric=\"cosine\").fit(X).labels_",
+    "for m, l in zip(messages, labels):",
+    "    print(l, m)"
+   ],
+   "newLine": 7,
+   "answer": [
+    "0 refund kavali",
+    "0 naa refund kavali",
+    "0 refund kavali please",
+    "1 food is cold",
+    "1 cold food again",
+    "1 food is cold again",
+    "-1 app crash after update"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from sklearn.feature_extraction.text import TfidfVectorizer",
+        "from sklearn.cluster import DBSCAN",
+        "",
+        "messages = [\"refund kavali\", \"naa refund kavali\", \"refund kavali please\",",
+        "            \"food is cold\", \"cold food again\", \"food is cold again\", \"app crash after update\"]",
+        "X = TfidfVectorizer(token_pattern=r\"\\S+\").fit_transform(messages).toarray()",
+        "labels = DBSCAN(eps=0.7, min_samples=2, metric=\"cosine\").fit(X).labels_",
+        "for m, l in zip(messages, labels):",
+        "    print(l, m)"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "0 refund kavali",
+        "0 naa refund kavali",
+        "0 refund kavali please",
+        "1 food is cold",
+        "1 cold food again",
+        "1 food is cold again",
+        "-1 app crash after update"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Check: classifier or clustering?",
+   "text": "ఇప్పుడు మీరు ఊహించండి. మీ దగ్గర 5,000 messages ఉన్నాయి, labels అసలు లేవు. Classifier వాడాలా, clustering వాడాలా? కోడ్ ఒక్కో దానికి ఏమి కావాలో చెక్ చేస్తుంది.",
+   "program": true,
+   "prompt": [
+    "messages, labels = 5000, 0",
+    "needs = {\"classifier\": \"labels\", \"clustering\": \"nothing\"}",
+    "for tool, need in needs.items():",
+    "    ok = need == \"nothing\" or labels > 0",
+    "    print(tool, \"can run\" if ok else \"cannot: needs \" + need)"
+   ],
+   "newLine": 3,
+   "answer": [
+    "classifier cannot: needs labels",
+    "clustering can run"
+   ],
+   "guess": {
+    "question": "You have 5,000 messages and no labels at all. Classifier or clustering?",
+    "options": [
+     "Classifier",
+     "Clustering",
+     "Neither"
+    ],
+    "answer": 1,
+    "explain": "A classifier needs labels to learn from. Clustering groups messages with no labels at all."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "messages, labels = 5000, 0",
+        "needs = {\"classifier\": \"labels\", \"clustering\": \"nothing\"}",
+        "for tool, need in needs.items():",
+        "    ok = need == \"nothing\" or labels > 0",
+        "    print(tool, \"can run\" if ok else \"cannot: needs \" + need)"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "messages, labels = 5000, 0",
+        "needs = {\"classifier\": \"labels\", \"clustering\": \"nothing\"}",
+        "for tool, need in needs.items():",
+        "    ok = need == \"nothing\" or labels > 0",
+        "    print(tool, \"can run\" if ok else \"cannot: needs \" + need)"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "classifier cannot: needs labels",
+        "clustering can run"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: a report nobody read",
+   "text": "ఒక common mistake: ఏ message చదవకుండా గుంపుల report పంపేయడం. Numbers చక్కగా కనిపిస్తాయి, కానీ గుంపులో రెండు సమస్యలు కలిసిపోయి ఉండొచ్చు (వీడియోలో delivery, refund లాగా). కోడ్: ఒక్కో గుంపు నుంచి మొదటి ఐదు చదవటానికి తీస్తుంది, [:5] అంటే మొదటి ఐదు. ఒక గుంపులో refund message కలిసింది, చదివితేనే తెలుస్తుంది. నియమం: ప్రతి గుంపు నుంచి కనీసం ఐదు చదవండి, తర్వాతే report.",
+   "program": true,
+   "prompt": [
+    "groups = {\"late\": [\"order late ayindi\", \"delivery chala late\", \"refund kavali\", \"rider came late\", \"order chala late\", \"naa order late\"],",
+    "          \"food\": [\"food is cold\", \"food taste baledu\"]}",
+    "for name, msgs in groups.items():",
+    "    print(name, len(msgs), \"messages; read:\", msgs[:5])"
+   ],
+   "newLine": 3,
+   "answer": [
+    "late 6 messages; read: ['order late ayindi', 'delivery chala late', 'refund kavali', 'rider came late', 'order chala late']",
+    "food 2 messages; read: ['food is cold', 'food taste baledu']"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "groups = {\"late\": [\"order late ayindi\", \"delivery chala late\", \"refund kavali\", \"rider came late\", \"order chala late\", \"naa order late\"],",
+        "          \"food\": [\"food is cold\", \"food taste baledu\"]}",
+        "for name, msgs in groups.items():",
+        "    print(name, len(msgs), \"messages; read:\", msgs[:5])"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "late 6 messages; read: ['order late ayindi', 'delivery chala late', 'refund kavali', 'rider came late', 'order chala late']",
+        "food 2 messages; read: ['food is cold', 'food taste baledu']"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Clustering, embeddings, DBSCAN",
+   "text": "ఈ lesson లో పేర్లు: clustering (labels లేకుండా గుంపులు), embeddings (అర్థ సంఖ్యలు), DBSCAN (ఎన్ని గుంపులో తెలియనప్పుడు, -1 తో). కోడ్ అన్నిటినీ కలిపి ఒక చిన్న report: గుంపు పరిమాణం, centre కి దగ్గరి message. ఉదాహరణ numbers, 3 పదాల ఉదాహరణ (late, refund, food). గుర్తుంచుకోండి: ఒకేలా ఉన్నవి ఒక చోట, ఒక్కసారి జవాబు, కానీ పంపేముందు చదవండి. ఇప్పుడు మీరు try చేయండి!",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "# made-up numbers for (late, refund, food), an example only",
+    "E = np.array([[0.9, 0.1, 0.0], [0.8, 0.0, 0.1], [0.1, 0.9, 0.0], [0.0, 0.8, 0.2]])",
+    "texts = [\"order late ayindi\", \"rider came late\", \"refund kavali\", \"refund inka raledu\"]",
+    "labels = np.array([0, 0, 1, 1])",
+    "for g in (0, 1):",
+    "    centre = E[labels == g].mean(axis=0)",
+    "    i = int((E @ centre).argmax())",
+    "    print(f\"group {g}: {(labels == g).sum()} messages, typical: {texts[i]}\")"
+   ],
+   "newLine": 7,
+   "answer": [
+    "group 0: 2 messages, typical: order late ayindi",
+    "group 1: 2 messages, typical: refund kavali"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "# made-up numbers for (late, refund, food), an example only",
+        "E = np.array([[0.9, 0.1, 0.0], [0.8, 0.0, 0.1], [0.1, 0.9, 0.0], [0.0, 0.8, 0.2]])",
+        "texts = [\"order late ayindi\", \"rider came late\", \"refund kavali\", \"refund inka raledu\"]",
+        "labels = np.array([0, 0, 1, 1])",
+        "for g in (0, 1):",
+        "    centre = E[labels == g].mean(axis=0)",
+        "    i = int((E @ centre).argmax())",
+        "    print(f\"group {g}: {(labels == g).sum()} messages, typical: {texts[i]}\")"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "group 0: 2 messages, typical: order late ayindi",
+        "group 1: 2 messages, typical: refund kavali"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Clustering puts similar messages into one group with no labels: answer a hundred complaints once.",
+  "Plan: messages to numbers (embeddings, Deep learning course 12.2), then K-means (Machine learning course 13.1) for a chosen number of groups.",
+  "In the video's real run on 9 messages the food group came out clean, but delivery and refund got mixed up. Fixes: hundreds of messages, clean first (1.4), try other numbers of groups, read and label.",
+  "When you cannot say how many groups, DBSCAN (Machine learning course 13.4) finds them and gives -1 to messages that fit no group: new problems show there first.",
+  "Name a group by its most typical message, the one nearest the centre. Read at least five from every group before sending a report."
+ ],
+ "recap": [
+  "Clustering needs no labels; a classifier does.",
+  "K-means: nearest centre, move the centre, repeat; DBSCAN: core messages, neighbours within eps, -1 for the rest.",
+  "Numbers group, a person names and checks: read five from every group."
+ ]
+}

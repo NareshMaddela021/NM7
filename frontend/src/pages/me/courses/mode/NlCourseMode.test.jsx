@@ -2,7 +2,7 @@
 // The NLP course in the course mode (/me/courses/nl/...), on the DSA course's screens like Deep learning
 // (DlCourseMode.test.jsx): Start here with its three videos and no quick check (no "No coding before?" note, nothing
 // to skip), Chapters 1 to 9 with Coding Practice in plain Python (numpy or scikit-learn where needed, a course CSV)
-// and no Grand Assignment; Chapters 1 to 3 (with the sample lesson 2.2) are written, and a lesson not written yet is
+// and no Grand Assignment; Chapters 1 to 6 (with the sample lesson 2.2) are written, and a lesson not written yet is
 // coming soon.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act } from 'react';
@@ -101,8 +101,17 @@ describe('the NLP course in the course mode', () => {
     expect(q('cm-soon')).toBeNull();
   });
 
+  it('Chapters 4 to 6 are written: 4.1 lists its problems and 6.3 has its assignment', async () => {
+    await show('/me/courses/nl/nl-4-1?part=practise', 'cm-coding-list');
+    expect(host.textContent).toContain('Coding Practice · 4.1');
+    expect(host.textContent).toContain("Look up each word's job");
+    await show('/me/courses/nl/nl-6-3?part=assignment', 'cm-asg-card');
+    expect(q('cm-asg-open').textContent).toContain('Open the assignment');
+    expect(q('cm-soon')).toBeNull();
+  });
+
   it('a lesson not written yet is coming soon', async () => {
-    await show('/me/courses/nl/nl-4-1?part=practise', 'cm-soon');
+    await show('/me/courses/nl/nl-7-1?part=practise', 'cm-soon');
     expect(q('cm-soon').textContent).toContain('coming soon');
     await show('/me/courses/nl/nl-9-4?part=assignment', 'cm-soon');
     expect(q('cm-soon').textContent).toContain('coming soon');
