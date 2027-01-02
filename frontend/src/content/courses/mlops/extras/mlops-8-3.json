@@ -1,0 +1,98 @@
+{
+ "lesson": "mlops-8-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "Champion = live model, challenger = new model; a tie keeps the champion.",
+   "Test both on the newest month, never on the challenger's training data.",
+   "Wins = share of flats where new is strictly closer: (err_new < err_old).mean().",
+   "Bootstrap: random.choices(range(n), k=n) many times; a win in nearly every round is not luck.",
+   "Check every group and the cost (time, size, explaining); then shadow, canary, all; write the change down."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\nerr_old = np.array([7.9, 8.2, 7.1])\nerr_new = np.array([3.8, 8.4, 3.5])\nprint((err_new < err_old).mean())   # a share of flats, not an average error\n",
+    "note": "A boolean array's mean is the share of True values."
+   },
+   {
+    "code": "import random\n\nrandom.seed(0)\nprint(random.choices(range(5), k=5))   # positions with repeats, like [4, 3, 2, 1, 2]\n",
+    "note": "choices picks with repeats (a bootstrap sample); sample would pick each position once."
+   },
+   {
+    "code": "import pandas as pd\n\nt = pd.DataFrame({\"metro_km\": [1.2, 7.5, 9.0], \"e\": [2.0, 6.1, 5.4]})\nprint(t.loc[t[\"metro_km\"] > 6, \"e\"].mean())   # one group's average\n",
+    "note": "A mask picks a group's rows; .loc[mask, column] then averages only that group."
+   },
+   {
+    "code": "line = \",\".join([\"2027-07-02\", \"7.76\", \"3.86\", \"2027-06\", \"new\", \"Lakshmi\", \"prices moved\"])\nprint(line)\n",
+    "note": "One registry line per change: date, old, new, test month, winner, who approved, why."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Testing old and new on different flats, like last year's for one and this month's for the other.",
+    "fix": "Same track, same day: both on the newest month's flats."
+   },
+   {
+    "mistake": "Publishing on 52 percent wins over 50 flats.",
+    "fix": "That is 26 against 24, a coin toss: test on more flats or keep the champion."
+   },
+   {
+    "mistake": "Testing the new model on the data it was trained on.",
+    "fix": "Of course it wins: it has seen the answers. Keep the test month out of training."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Last year's flats: old 2.77, new 4.69. This month's flats: old 7.76, new 3.86 (simulated). Which report should decide?",
+   "options": [
+    "Last year's, it has more history",
+    "This month's: customers ask about these flats",
+    "Neither, average the two"
+   ],
+   "answer": 1,
+   "explain": "Both reports are true, but the model answers about the flats people ask for now: test on the newest data."
+  },
+  {
+   "q": "The new model was closer on 95 of 100 flats. What does that tell you?",
+   "options": [
+    "Nothing beyond the average",
+    "It is a coin toss",
+    "The test was unfair",
+    "A strong win on most flats, not just a lower average"
+   ],
+   "answer": 3,
+   "explain": "Wins = 0.95 is a strong win; 0.51 would be a coin toss."
+  },
+  {
+   "q": "Challenger A has 3.86, B has 3.31. In 2000 bootstrap rounds of 300 flats, B won every time. What is the conclusion?",
+   "options": [
+    "B's win is not luck",
+    "It is luck: run it again",
+    "A is better",
+    "The bootstrap needs 10 flats"
+   ],
+   "answer": 0,
+   "explain": "Picking the flats again and again with repeats, B still wins every round: the difference is real."
+  },
+  {
+   "q": "New wins on 52 percent of 50 flats. Publish today?",
+   "options": [
+    "Yes",
+    "No: 26 against 24 is a coin toss; test on more flats or keep the champion",
+    "Only for far flats"
+   ],
+   "answer": 1,
+   "explain": "A near tie goes to the champion."
+  },
+  {
+   "q": "A new model is 0.06 lakh better but 50 times slower and 35 MB instead of 1 KB. What is it?",
+   "options": [
+    "A clear win",
+    "A win only on weekends",
+    "Not a win: a tiny gain for a big cost"
+   ],
+   "answer": 2,
+   "explain": "Speed, size and explaining count too; a tiny gain with 50 times the cost is not a win."
+  }
+ ]
+}

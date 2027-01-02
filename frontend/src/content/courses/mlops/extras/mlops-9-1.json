@@ -1,0 +1,95 @@
+{
+ "lesson": "mlops-9-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "Pod = one running box; Deployment = how many you want; Service = one address; Node = one server.",
+   "The loop: want > have, start the difference; want < have, stop it; equal, do nothing.",
+   "Autoscaling: boxes = running x busy / target, rounded up, kept between min and max.",
+   "livenessProbe restarts a box with no answer on /health; readinessProbe sends no users until it is ready.",
+   "Rolling update one box at a time; kubectl rollout undo to go back. For a small project, one server and Compose is enough."
+  ],
+  "syntax": [
+   {
+    "code": "# Kubernetes, to read (example; run it on your own computer):\n# apiVersion: apps/v1\n# kind: Deployment\n# metadata: {name: api}\n# spec:\n#   replicas: 3\n#   template:\n#     spec:\n#       containers:\n#       - name: api\n#         image: ghcr.io/naresh/flat-price:v1.4\n",
+    "note": "A deployment says what you want, not how: 3 copies of this image."
+   },
+   {
+    "code": "# Kubernetes, to read (example; run it on your own computer):\n# kubectl get pods\n# kubectl scale deployment/api --replicas=5\n# kubectl rollout undo deployment/api\n",
+    "note": "List the boxes, change the number you want, go back to the previous version."
+   },
+   {
+    "code": "import math\n\nprint(math.ceil(401 / 400))   # 2: any extra user needs one more box\nprint(-(-7 * 86 // 60))      # 11: round up with whole numbers only\n",
+    "note": "Two ways to round up; the second never touches a float."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Deleting a box by hand to have fewer boxes.",
+    "fix": "The loop starts a new one in seconds; change replicas instead."
+   },
+   {
+    "mistake": "Kubernetes for a college project with 10 users.",
+    "fix": "One server and Compose; three weeks on the manager leave one day for the model."
+   },
+   {
+    "mistake": "Only a liveness check, so users reach a box that is still loading the model.",
+    "fix": "Add a readiness check: no users until the box says it is ready."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "In Kubernetes words, what is a pod?",
+   "options": [
+    "One server",
+    "One running box of the app",
+    "One address for all boxes",
+    "The number of copies"
+   ],
+   "answer": 1,
+   "explain": "Pod = one running box; Node = one server; Service = one address; Deployment = keep this many."
+  },
+  {
+   "q": "replicas: 5 and 3 boxes are running. What does the loop do?",
+   "options": [
+    "Nothing",
+    "Stop 2",
+    "Start 2",
+    "Start 5"
+   ],
+   "answer": 2,
+   "explain": "want 5, have 3, start the difference: 2."
+  },
+  {
+   "q": "On the example festival day, how many boxes ran at 9 pm and at 1 am?",
+   "options": [
+    "20 and 2",
+    "14 and 6",
+    "2 and 20"
+   ],
+   "answer": 0,
+   "explain": "The example day: 2, 6, 14, 20 and 2 boxes, up with the users and down at night (an example, not a real run)."
+  },
+  {
+   "q": "A box is alive but still loading the model. Which check keeps users away from it?",
+   "options": [
+    "livenessProbe",
+    "kubectl rollout undo",
+    "maxReplicas",
+    "readinessProbe"
+   ],
+   "answer": 3,
+   "explain": "Readiness: not ready, send no users yet. Liveness only restarts a box that gives no answer."
+  },
+  {
+   "q": "You have one app and a few users. What should you run it on?",
+   "options": [
+    "One server and Compose",
+    "Kubernetes with 20 nodes",
+    "A new platform team"
+   ],
+   "answer": 0,
+   "explain": "Kubernetes pays off with about 20 apps and a team to run it; a small app needs one server and Compose."
+  }
+ ]
+}

@@ -3,8 +3,8 @@ order and question ids (mlopscourse_keys.json is up to date); the course has Sta
 quick check), chapters 1 to 10 and 37 planned lessons (40 video slots with Start here); there is no quick check, so
 nothing is skipped; the exam lock asks every planned lesson and no grand assignment; Admin has a video slot for all
 40. Every question is a Python program (plain Python, numpy and pandas) run in the browser, so its result is the
-browser's, and only Python is taken. Until the course is complete it stays a Coming soon placeholder in the role
-programs. Runs on the test MongoDB with fake people only."""
+browser's, and only Python is taken. The course exam: 50 questions, 30 a try. Complete, it is no longer a placeholder
+in the role programs: the six programs that list MLOps open it. Runs on the test MongoDB with fake people only."""
 
 import importlib.util
 import json
@@ -16,6 +16,7 @@ import pytest
 from app.core.errors import ApiError
 from app.courses import videos as V
 from app.lessons import catalog as C
+from app.lessons import exam_rules as X
 from app.lessons import exams as EX
 from app.lessons import finished as F
 from app.lessons import mlopscourse as G
@@ -73,10 +74,10 @@ def test_the_catalog_follows_the_course_order():
     assert C.code_keys("mlops")["titles"]["mlops-ch7"] == "Watching a live model"
     assert [c["lang"] for c in order["chapters"]] == ["python"] * 10
     assert course_module("mlops") is G and G.RUN_LANGS == ("python",)
-    # Chapters 1 to 6 and the sample lesson 7.3 are live, the other 13 lessons are coming soon
-    done = tuple(f"mlops-{c}-{k}" for c, n in ((1, 4), (2, 4), (3, 3), (4, 4), (5, 4), (6, 4)) for k in range(1, n + 1))
-    assert C.LESSONS["mlops"] == (*done, "mlops-7-3")
-    assert C.QUIZZES["mlops"] == {f"mlops-ch{n}": f"mlops-q{n}" for n in (1, 2, 3, 4, 5, 6)}  # once their files exist
+    # all 37 lessons are live, and every chapter has its quiz
+    assert C.LESSONS["mlops"] == tuple(x for ids in chapters.values() for x in ids)
+    assert len(C.LESSONS["mlops"]) == 37
+    assert C.QUIZZES["mlops"] == {f"mlops-ch{n}": f"mlops-q{n}" for n in range(1, 11)}
     for lesson, k in C.code_keys("mlops")["lessons"].items():
         assert len(k["practice"]) == 10 and k["assignment"] and k["assignment"] not in k["practice"], lesson
         assert all(x.startswith(f"{lesson}-") for x in [*k["practice"], k["assignment"]]), lesson
@@ -135,17 +136,39 @@ def test_the_course_everywhere():
     assert COURSE_NAMES["mlops"] == "MLOps" and COURSE_TITLES["mlops"] == "MLOps, step by step"
 
 
-def test_the_course_stays_a_placeholder_in_the_role_programs_until_it_is_complete():
-    """Six role programs list MLOps. Until the course is complete (the last part removes "mlops" from the
-    placeholders), it stays Coming soon there even though its sample lesson is live: a placeholder is never a built
-    course in a program path."""
+def test_the_exam_covers_every_chapter_and_keeps_its_answers_on_the_server():
+    """content/courses/mlops/exam.json, copied to course_tests.json: 50 questions, 5 per chapter, 30 a try (3 from every
+    chapter) in 70 minutes; 85 percent, 3 tries 24 hours apart (the rules every course exam keeps)."""
+    assert "mlops" in EX.exam_courses()
+    b = EX.bank("mlops")
+    assert b["title"] == "MLOps, step by step"
+    qs = b["questions"]
+    assert len(qs) == 50 and all(q["type"] == "mcq" for q in qs)
+    per = {f"mlops-ch{n}": [q["id"] for q in qs if q["chapter"] == f"mlops-ch{n}"] for n in range(1, 11)}
+    assert all(ids == [f"{ch}-m{k}" for k in range(1, 6)] for ch, ids in per.items())
+    s = b["settings"]
+    assert (s["count"], s["minutes"]) == (30, 70) and X.MIN_MINUTES <= s["minutes"] <= X.MAX_MINUTES
+    assert [r["chapters"] for r in s["mix"]] == [[f"mlops-ch{n}"] for n in range(1, 11)]
+    assert [(r["mcq"], r["practical"]) for r in s["mix"]] == [(3, 0)] * 10
+    paper = X.pick_paper(b, "seed-1")
+    assert len(paper) == len(set(paper)) == 30
+    assert all(sum(p.startswith(f"mlops-ch{n}-") for p in paper) == 3 for n in range(1, 11))
+    by_id = {q["id"]: q for q in qs}
+    assert all("answer" not in X.question_view(by_id[i]) for i in paper)
+    assert (X.PASS_MARK, X.TRIES, X.WAIT.total_seconds()) == (85, 3, 24 * 3600)
+    assert X.passes(26, 30) and not X.passes(25, 30)  # 86.7 passes, 83.3 fails
+
+
+def test_the_complete_course_opens_in_the_role_programs_that_list_it():
+    """Six role programs list MLOps. The course is complete, so "mlops" is no longer a placeholder: it is a built
+    course in their paths (locked, next or now like any other), never Coming soon."""
     from app.roleprograms import rules as R
 
     assert len(R.programs()) == 12
     have = [p["id"] for p in R.programs() if any(s["id"] == "mlops" for s in p["courses"])]
     assert have == ["ml-engineer", "data-engineer", "mlops-engineer", "ai-engineer", "genai-engineer",
                     "forward-deployed-engineer"]  # fmt: skip
-    assert "mlops" in R.data()["placeholders"] and "mlops" in C.LESSONS
-    assert "mlops" not in R.built_courses()
+    assert "mlops" not in R.data()["placeholders"] and "mlops" in C.LESSONS
+    assert "mlops" in R.built_courses()
     path = R.path(R.program("mlops-engineer"), {})
-    assert dict((s["id"], s["status"]) for s in path["steps"])["mlops"] == "soon"
+    assert dict((s["id"], s["status"]) for s in path["steps"])["mlops"] == "locked"

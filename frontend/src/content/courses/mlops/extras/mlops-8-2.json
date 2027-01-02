@@ -1,0 +1,103 @@
+{
+ "lesson": "mlops-8-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "Pipeline = collect, check, train, gate, publish; any step can stop it.",
+   "Check: bad = not (300 <= size <= 5000 and 5 <= price <= 500); stop above 2 percent.",
+   "Train on the 3 older months, test on the newest; the gate compares live and new on that same month: stop if new > live - 0.05.",
+   "Publish = register a version and move the live alias; the app asks for @live and gets the new one.",
+   "Schedule it (cron on the 2nd, 2 am India) with a workflow_dispatch button; ask a person before publish in the first months."
+  ],
+  "syntax": [
+   {
+    "code": "import pandas as pd\n\nd = pd.DataFrame({\"size\": [1100, 250], \"price\": [65.4, 30.2]})\nok = d[\"size\"].between(300, 5000) & d[\"price\"].between(5, 500)\nprint(ok.tolist())   # [True, False]\n",
+    "note": "between includes both ends; & joins two conditions on a DataFrame; ~ flips them to find the bad rows."
+   },
+   {
+    "code": "parts = [\"jan\", \"feb\", \"mar\", \"apr\"]\ntrain, test = parts[:-1], parts[-1]\nprint(train, test)\n",
+    "note": "The older months train, the newest tests: a split in time, not at random."
+   },
+   {
+    "code": "import sys\n\ndef stop(text):\n    print(\"> STOP:\", text)\n    sys.exit(1)   # a non-zero exit code tells GitHub Actions the run stopped\n",
+    "note": "retrain.py stops with exit code 1, so the workflow run shows red and you get a message."
+   },
+   {
+    "code": "# MLflow, to read (run it on your own computer):\n# live = mlflow.sklearn.load_model(\"models:/flat-price-auto@live\")\n# v = mlflow.register_model(f\"runs:/{run_id}/model\", \"flat-price-auto\").version\n# MlflowClient().set_registered_model_alias(\"flat-price-auto\", \"live\", v)\n",
+    "note": "Load the live model by its alias, register the new one, then move the alias: the last, smallest step."
+   },
+   {
+    "code": "# GitHub Actions, to read (run it on your own computer):\n# on:\n#   schedule:\n#     - cron: \"30 20 1 * *\"\n#   workflow_dispatch:\n# jobs:\n#   retrain:\n#     runs-on: ubuntu-latest\n#     steps:\n#       - uses: actions/checkout@v4\n#       - run: python src/retrain.py sales\n",
+    "note": "Cron times are UTC: 20:30 on the 1st is 2 am on the 2nd in India."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Comparing the live model's old report with the new model's error on this month.",
+    "fix": "Test both on the same newest month and the same rows."
+   },
+   {
+    "mistake": "A random train_test_split across all the collected months.",
+    "fix": "Train on the older months and test on the newest one, the closest to tomorrow."
+   },
+   {
+    "mistake": "Moving the live alias before the gate and the tests are done.",
+    "fix": "Move it last, in one small step, so a crash leaves the old model live."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Run 1 of the video (real run): new model 2.87, live model 2.89 on the same month. What did the pipeline do?",
+   "options": [
+    "Published version 2",
+    "Stopped and kept the live model",
+    "Crashed",
+    "Retrained again"
+   ],
+   "answer": 1,
+   "explain": "2.87 is not better than 2.89 - 0.05, so the gate stops. That is the right answer, not a failure."
+  },
+  {
+   "q": "Run 3: 60 of 1200 prices came in rupees. Where did the pipeline stop?",
+   "options": [
+    "At step 2, the check (5 percent bad rows)",
+    "At the gate",
+    "After publish"
+   ],
+   "answer": 0,
+   "explain": "60 of 1200 is 5 percent, above the 2 percent limit: no training, no damage to the live model."
+  },
+  {
+   "q": "Why does retrain.py test on the newest month instead of a random split?",
+   "options": [
+    "It is faster",
+    "A random split cannot work on 1200 flats",
+    "The model must answer about tomorrow's flats, closest to the newest month",
+    "MLflow needs it"
+   ],
+   "answer": 2,
+   "explain": "Prices move over time; the newest month is the best stand-in for tomorrow."
+  },
+  {
+   "q": "The pipeline crashed after the gate, before the alias moved. What do customers get?",
+   "options": [
+    "Nothing until it is fixed",
+    "Half of the new model",
+    "The new model",
+    "The old live model"
+   ],
+   "answer": 3,
+   "explain": "The alias moves last, on purpose: the old live model keeps answering."
+  },
+  {
+   "q": "In the first months of running the pipeline, what does the lesson suggest before publish?",
+   "options": [
+    "Ask a person: \"new 3.99, live 8.06. Publish?\"",
+    "Skip the gate",
+    "Publish twice"
+   ],
+   "answer": 0,
+   "explain": "Keep a human at the door until you trust the pipeline; then make it fully automatic."
+  }
+ ]
+}

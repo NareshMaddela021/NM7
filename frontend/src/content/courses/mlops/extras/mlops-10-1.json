@@ -1,0 +1,96 @@
+{
+ "lesson": "mlops-10-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "Steps: 1 the folder, 2 data and model (dvc add, python src/train.py: error 2.69), 3 the API test, 4 the box, 5 the line on GitHub, 6 break it, 7 README, 8 resume.",
+   "The line: push, then tests, then gate, then image. A red step stops everything after it; the live model stays.",
+   "TestClient tests the API with no server: OK (1200, 2, 5) must give 200 and 60 to 80 lakh; BAD (size \"big\") must give 422.",
+   "Health says the box is up (the model loaded), not that its answers are right.",
+   "README: one line, one picture, 3 commands, the numbers (error 2.69, p95 79 ms), what you would do next."
+  ],
+  "syntax": [
+   {
+    "code": "# the project, to read (run it on your own computer, in the project folder):\n# python src/train.py                 error 2.69 lakh\n# pytest -q                           6 passed\n# python src/gate.py                  gate open\n# docker build -t flat-price:1 .\n# docker run -d -p 8000:8000 flat-price:1\n# curl localhost:8000/health          {\"ok\":true}\n",
+    "note": "The whole service in six commands, with what our real run printed. If your error is not 2.69, check the five keys of chapter 3."
+   },
+   {
+    "code": "stages = [\"push\", \"tests\", \"gate\", \"image\"]\nred_at = \"gate\"\nfor s in stages[:stages.index(red_at) + 1]:\n    print(s, \"RED\" if s == red_at else \"green\")\n",
+    "note": "A red step stops the line: nothing after it runs. Here the image is never built."
+   },
+   {
+    "code": "header = \"rooms,price\"\nprint([c for c in [\"rooms\", \"floor\"] if c not in header.split(\",\")])\n",
+    "note": "A column check before training turns a KeyError deep inside train.py into a plain message."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Adding Kubernetes, Kafka and a chatbot to look impressive, and finishing none.",
+    "fix": "Finish the small one first; write the big ideas under \"What I would do next\"."
+   },
+   {
+    "mistake": "Writing the model path twice (config.yaml and app.py).",
+    "fix": "Keep it in config.yaml only and let app.py read it: our real run showed that a wrong path in config.yaml is caught by nothing."
+   },
+   {
+    "mistake": "Trusting /health as a quality check.",
+    "fix": "Health only says the model loaded; the tests and the gate check the answers."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "You run python src/train.py on the project and get an error of 2.69 lakh. A friend gets 2.81 on the same commit. What do you check first?",
+   "options": [
+    "The five keys of chapter 3: code, data, settings, seed and versions",
+    "Buy a bigger laptop",
+    "Change the gate limit to 3"
+   ],
+   "answer": 0,
+   "explain": "The same code, data, settings, seed and library versions give the same number. A different number means one key differs."
+  },
+  {
+   "q": "In our real run, one price typed in rupees (6540000) was pushed. What happened?",
+   "options": [
+    "Nothing caught it",
+    "Only the health check failed",
+    "The data test, the model test and the API test failed, and the gate closed",
+    "Docker refused to build"
+   ],
+   "answer": 2,
+   "explain": "test_price_is_in_lakh named the cause; the error became 11600.29 and 1200 sq ft cost 19228.7 lakh, so the other checks failed too."
+  },
+  {
+   "q": "The model path is misspelt in app.py. Which checks caught it in our real run?",
+   "options": [
+    "The data tests",
+    "The gate",
+    "The API test and the health check",
+    "None"
+   ],
+   "answer": 2,
+   "explain": "test_api failed with FileNotFoundError and the container exited with Application startup failed; data tests, model tests and the gate were green."
+  },
+  {
+   "q": "A friend clones your project and it fails at step 1. Where do you look first?",
+   "options": [
+    "The Dockerfile",
+    "The README, followed on a clean laptop",
+    "The gate limits",
+    "The model file size"
+   ],
+   "answer": 1,
+   "explain": "You did something by hand and forgot to write it down. Follow your own README in an empty folder before you send it."
+  },
+  {
+   "q": "With the rupee model inside the box, what did /health answer?",
+   "options": [
+    "{\"ok\": false}",
+    "500",
+    "No answer",
+    "{\"ok\":true}"
+   ],
+   "answer": 3,
+   "explain": "Health only checks that a model is loaded. The answers were wrong (19228.7 lakh for 1200 sq ft): quality is the job of the tests and the gate."
+  }
+ ]
+}

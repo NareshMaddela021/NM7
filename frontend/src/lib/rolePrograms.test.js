@@ -27,6 +27,16 @@ describe('the path', () => {
     expect(st(last).slice(4)).toEqual([['ml', 'done'], ['dl', 'done'], ['git', 'now'], ['capstone', 'soon']]);
   });
 
+  it('MLOps is complete, so the programs that list it open it (never Coming soon); Coming soon still never blocks', () => {
+    expect(FILE.placeholders).not.toContain('mlops');
+    expect(builtCourses().has('mlops')).toBe(true);
+    const p = programById('data-engineer');
+    const path = pathOf(p, { py: fin, sql: fin, dsa: fin, da: fin, mlops: part(0, 37), git: part(0, 32) });
+    expect(st(path).slice(4)).toEqual([['de', 'soon'], ['cloud', 'soon'], ['mlops', 'now'], ['git', 'next'], ['capstone', 'soon']]);
+    const ops = pathOf(programById('mlops-engineer'), {});
+    expect(ops.steps.find((x) => x.id === 'mlops').status).toBe('locked');
+  });
+
   it('a course finished anywhere (or with its certificate) counts in every program', () => {
     for (const id of ['data-analyst', 'ml-engineer', 'prompt-engineer']) expect(st(pathOf(programById(id), { py: fin }))[0]).toEqual(['py', 'done']);
     const bi = pathOf(programById('bi-developer'), { excel: part(49, 71) }, { excel: { earned: true } });

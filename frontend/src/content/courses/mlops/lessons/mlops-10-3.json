@@ -1,0 +1,554 @@
+{
+ "id": "mlops-10-3",
+ "course": "mlops",
+ "chapter": 10,
+ "n": 3,
+ "title": "MLOps interview questions",
+ "minutes": 14,
+ "video": null,
+ "goal": "The student answers the common MLOps interview questions step by step, with numbers and stories from their own project.",
+ "words": [
+  {
+   "en": "structured answer",
+   "meaning": "An answer in steps, in the order you would act: input first, then group, roll back, reason, retrain, a test."
+  },
+  {
+   "en": "concept drift",
+   "meaning": "The rule from input to answer changed: the same flat now has a new price. PSI cannot see it; the error can."
+  },
+  {
+   "en": "training-serving skew",
+   "meaning": "The same feature computed one way in training and another way live. Fix: one shared function."
+  },
+  {
+   "en": "a \"no\" with a reason",
+   "meaning": "Saying not yet, and why, and when you would say yes. Stronger than a yes to every tool."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Q1: the live model got worse",
+   "text": "ఇంటర్వ్యూలో interviewer అడుగుతారు: మీ model live లో ఉంది, answers bad గా వస్తున్నాయి, ఏం చేస్తారు? \"Retrain చేస్తా\" అన్నారంటే మీరు పోయినట్టే. వాళ్ళు tool పేర్లు చూడరు; ఏదైనా పాడైనప్పుడు మీరు ఎలా ఆలోచిస్తారో చూస్తారు. తొందరపడకండి: ఒక్క second ఆలోచించి step by step చెప్పండి. తెలియకపోతే \"తెలియదు, కానీ ఇలా కనుక్కుంటా\" అని చెప్పండి; అది కూడా మంచి answer. Q1 కి సరైన answer: ముందు input చూస్తా; ఏ group, ఎప్పటి నుంచి; users కి problem అవుతుంటే rollback; కారణం వెతుకుతా; అవసరమైతే retrain; చివర అది మళ్ళీ రాకుండా ఒక test. ఈ చివరి line మిమ్మల్ని వేరుగా చూపిస్తుంది.",
+   "program": true,
+   "prompt": [
+    "answer = [\"Is it the input?   units, form\",",
+    "          \"Which group, since when?\",",
+    "          \"Roll back if people are hurt\",",
+    "          \"Find the reason\",",
+    "          \"Then retrain, if needed\",",
+    "          \"Add a test so it never returns\"]",
+    "for i, line in enumerate(answer, 1):",
+    "    print(i, line)"
+   ],
+   "newLine": 7,
+   "answer": [
+    "1 Is it the input?   units, form",
+    "2 Which group, since when?",
+    "3 Roll back if people are hurt",
+    "4 Find the reason",
+    "5 Then retrain, if needed",
+    "6 Add a test so it never returns"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "answer = [\"Is it the input?   units, form\",",
+        "          \"Which group, since when?\",",
+        "          \"Roll back if people are hurt\",",
+        "          \"Find the reason\",",
+        "          \"Then retrain, if needed\",",
+        "          \"Add a test so it never returns\"]",
+        "for i, line in enumerate(answer, 1):",
+        "    print(i, line)"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "1 Is it the input?   units, form",
+        "2 Which group, since when?",
+        "3 Roll back if people are hurt",
+        "4 Find the reason",
+        "5 Then retrain, if needed",
+        "6 Add a test so it never returns"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Q2: data drift and concept drift",
+   "text": "రెండో question: data drift, concept drift, difference ఏంటి? Inputs మారితే data drift: పెద్ద flats అడుగుతున్నారు. Rule మారితే concept drift: అదే flat, new ధర. PSI మొదటిదాన్నే చూస్తుంది; ఈ చివరి మాట తప్పకుండా చెప్పండి. మీ దగ్గర ఒక నిజమైన example ఉంది: lesson 7.3 example 3 (real) లో flats అవే, PSI 0.03, అంతా బాగుంది అంటోంది; error మాత్రం 9.0 lakh. Code లో రెండు numbers తో నిర్ణయం: PSI 0.2 దాటిందా (inputs), error పెరిగిందా (rule).",
+   "program": true,
+   "prompt": [
+    "cases = {\"bigger flats are asked for\": (0.56, 2.9),    # 7.3: June, PSI 0.56 (real run); this error is made up",
+    "         \"same flat, new price\":       (0.03, 9.0)}    # 7.3 example 3 (real): PSI 0.03, error 9.0 lakh",
+    "for what, (psi, error) in cases.items():",
+    "    if psi > 0.2:",
+    "        kind = \"data drift: the inputs changed\"",
+    "    elif error > 1.5 * 2.69:",
+    "        kind = \"concept drift: the rule changed\"",
+    "    else:",
+    "        kind = \"fine\"",
+    "    print(f\"{what:27} PSI {psi:.2f} error {error:.1f}: {kind}\")",
+    "print(\"PSI sees only the first one\")"
+   ],
+   "newLine": 5,
+   "answer": [
+    "bigger flats are asked for  PSI 0.56 error 2.9: data drift: the inputs changed",
+    "same flat, new price        PSI 0.03 error 9.0: concept drift: the rule changed",
+    "PSI sees only the first one"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "cases = {\"bigger flats are asked for\": (0.56, 2.9),    # 7.3: June, PSI 0.56 (real run); this error is made up",
+        "         \"same flat, new price\":       (0.03, 9.0)}    # 7.3 example 3 (real): PSI 0.03, error 9.0 lakh",
+        "for what, (psi, error) in cases.items():",
+        "    if psi > 0.2:",
+        "        kind = \"data drift: the inputs changed\"",
+        "    elif error > 1.5 * 2.69:",
+        "        kind = \"concept drift: the rule changed\"",
+        "    else:",
+        "        kind = \"fine\"",
+        "    print(f\"{what:27} PSI {psi:.2f} error {error:.1f}: {kind}\")",
+        "print(\"PSI sees only the first one\")"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "bigger flats are asked for  PSI 0.56 error 2.9: data drift: the inputs changed",
+        "same flat, new price        PSI 0.03 error 9.0: concept drift: the rule changed",
+        "PSI sees only the first one"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Q3 and Q4: versions, batch or live",
+   "text": "మూడో question: versions ఎలా ఉంచుతారు? Code, config Git లో; data DVC తో; model registry లో; మొత్తం box image tag తో. అన్నిటినీ కలిపేది commit id. Git basics మళ్ళీ నేర్పడం లేదు: Git and GitHub course లోని 2.3 git commit చూడండి. నాలుగో question: batch ఆ, real time ఆ? Inputs ముందే తెలుసా, నిన్నటి answer సరిపోతుందా? అయితే batch: cheap, simple. లేకపోతే live. ఒక్కోదానికి ఒక example చెప్పండి: movies list (batch), UPI fraud (live). Code లో ఆ రెండు questions నే if గా రాశాం.",
+   "program": true,
+   "prompt": [
+    "versions = {\"code, config\": \"Git\", \"data\": \"DVC\", \"model\": \"registry\", \"the whole box\": \"image tag\"}",
+    "for thing, tool in versions.items():",
+    "    print(f\"{tool:10} {thing}\")",
+    "print(\"and the commit id ties them\")",
+    "print()",
+    "jobs = {\"movies list for tomorrow\": (True, True), \"UPI fraud check\": (False, False)}",
+    "for job, (known_before, yesterday_fine) in jobs.items():",
+    "    print(job + \":\", \"batch, cheap and simple\" if known_before and yesterday_fine else \"live\")"
+   ],
+   "newLine": 7,
+   "answer": [
+    "Git        code, config",
+    "DVC        data",
+    "registry   model",
+    "image tag  the whole box",
+    "and the commit id ties them",
+    "",
+    "movies list for tomorrow: batch, cheap and simple",
+    "UPI fraud check: live"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "versions = {\"code, config\": \"Git\", \"data\": \"DVC\", \"model\": \"registry\", \"the whole box\": \"image tag\"}",
+        "for thing, tool in versions.items():",
+        "    print(f\"{tool:10} {thing}\")",
+        "print(\"and the commit id ties them\")",
+        "print()",
+        "jobs = {\"movies list for tomorrow\": (True, True), \"UPI fraud check\": (False, False)}",
+        "for job, (known_before, yesterday_fine) in jobs.items():",
+        "    print(job + \":\", \"batch, cheap and simple\" if known_before and yesterday_fine else \"live\")"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Git        code, config",
+        "DVC        data",
+        "registry   model",
+        "image tag  the whole box",
+        "and the commit id ties them",
+        "",
+        "movies list for tomorrow: batch, cheap and simple",
+        "UPI fraud check: live"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Q5 and Q6: release safely, and why p99",
+   "text": "ఐదో question: new model ని safe గా ఎలా release చేస్తారు? Tests, gate, image; తర్వాత shadow; canary 5 percent; తర్వాత అందరికీ. ఆపే rule ముందే రాస్తా; rollback అంటే label వెనక్కి. ఆరో question: p99 ఎందుకు? Definition చెప్పకండి, కథ చెప్పండి: \"Our average was 113 ms, but p99 was 2 seconds\": hundred లో ఒక్కరికి రెండు seconds. Numbers తో చెప్పిన చిన్న కథ గుర్తుంటుంది: name, number, what you did. Graph lesson 7.2 నుంచి తెచ్చినది: 1000 answers (simulated): average 113, p50 41, p95 79, p99 2070.",
+   "program": true,
+   "prompt": [
+    "ladder = [\"tests\", \"gate\", \"image\", \"shadow\", \"canary 5 percent\", \"all\"]",
+    "print(\" to \".join(ladder))",
+    "print(\"the stop rule is written before\")",
+    "print(\"rollback = move the label back\")",
+    "print()",
+    "ms = {\"average\": 113, \"p50\": 41, \"p95\": 79, \"p99\": 2070}   # 7.2, 1000 answers (simulated)",
+    "print(f'\"Our average was {ms[\"average\"]} ms, but p99 was {ms[\"p99\"] / 1000:.0f} seconds\"')"
+   ],
+   "newLine": 6,
+   "answer": [
+    "tests to gate to image to shadow to canary 5 percent to all",
+    "the stop rule is written before",
+    "rollback = move the label back",
+    "",
+    "\"Our average was 113 ms, but p99 was 2 seconds\""
+   ],
+   "chart": {
+    "kind": "bars",
+    "title": "From 7.2: 1000 answers (milliseconds)",
+    "labels": [
+     "average",
+     "p50",
+     "p95",
+     "p99"
+    ],
+    "series": [
+     {
+      "name": "ms",
+      "values": [
+       113,
+       41,
+       79,
+       2070
+      ]
+     }
+    ]
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "ladder = [\"tests\", \"gate\", \"image\", \"shadow\", \"canary 5 percent\", \"all\"]",
+        "print(\" to \".join(ladder))",
+        "print(\"the stop rule is written before\")",
+        "print(\"rollback = move the label back\")",
+        "print()",
+        "ms = {\"average\": 113, \"p50\": 41, \"p95\": 79, \"p99\": 2070}   # 7.2, 1000 answers (simulated)",
+        "print(f'\"Our average was {ms[\"average\"]} ms, but p99 was {ms[\"p99\"] / 1000:.0f} seconds\"')"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "chart",
+       "chart": "bars",
+       "name": "From 7.2: 1000 answers (milliseconds)",
+       "labels": [
+        "average",
+        "p50",
+        "p95",
+        "p99"
+       ],
+       "series": [
+        {
+         "name": "ms",
+         "values": [
+          113,
+          41,
+          79,
+          2070
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "tests to gate to image to shadow to canary 5 percent to all",
+        "the stop rule is written before",
+        "rollback = move the label back",
+        "",
+        "\"Our average was 113 ms, but p99 was 2 seconds\""
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Kubernetes for one small API?",
+   "text": "ఒక చిన్న check. \"మా చిన్న API కి Kubernetes వాడతారా?\" అని అడిగారు. ఏం చెప్తారు? Code లో మన project యొక్క facts ఉన్నాయి: ఎన్ని apps, ఎన్ని boxes, ఒక్క server చాలా. Lesson 9.1 లో నేర్చుకున్న rule: apps ఎక్కువైనప్పుడే Kubernetes. Answer చూసే ముందు guess చేయండి.",
+   "program": true,
+   "prompt": [
+    "apps = 1                 # one small API (example)",
+    "boxes_at_peak = 2",
+    "one_server_holds = 4     # boxes one server can hold (example)",
+    "",
+    "if apps >= 5 or boxes_at_peak > one_server_holds:",
+    "    print(\"Yes: many apps, Kubernetes pays for itself\")",
+    "else:",
+    "    print(\"Not yet. One server or a managed service is enough.\")",
+    "    print(\"I would move when we have many apps.\")"
+   ],
+   "newLine": 7,
+   "answer": [
+    "Not yet. One server or a managed service is enough.",
+    "I would move when we have many apps."
+   ],
+   "guess": {
+    "question": "\"Would you use Kubernetes for our one small API?\" What do you say?",
+    "options": [
+     "Yes, every serious company uses it",
+     "Not yet: one server or a managed service is enough; I would move when we have many apps",
+     "I do not know Kubernetes"
+    ],
+    "answer": 1,
+    "explain": "A \"no\" with a reason is a strong answer: it shows you know what Kubernetes costs and when it pays (9.1)."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "apps = 1                 # one small API (example)",
+        "boxes_at_peak = 2",
+        "one_server_holds = 4     # boxes one server can hold (example)",
+        "",
+        "if apps >= 5 or boxes_at_peak > one_server_holds:",
+        "    print(\"Yes: many apps, Kubernetes pays for itself\")",
+        "else:",
+        "    print(\"Not yet. One server or a managed service is enough.\")",
+        "    print(\"I would move when we have many apps.\")"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "apps = 1                 # one small API (example)",
+        "boxes_at_peak = 2",
+        "one_server_holds = 4     # boxes one server can hold (example)",
+        "",
+        "if apps >= 5 or boxes_at_peak > one_server_holds:",
+        "    print(\"Yes: many apps, Kubernetes pays for itself\")",
+        "else:",
+        "    print(\"Not yet. One server or a managed service is enough.\")",
+        "    print(\"I would move when we have many apps.\")"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Not yet. One server or a managed service is enough.",
+        "I would move when we have many apps."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: 15 tools on the resume",
+   "text": "ఒక common mistake: ఒకసారి ముట్టుకున్న పదిహేను tools ని resume లో రాయడం. అందులో ఒకటి పట్టుకుని లోతుగా అడుగుతారు. Explain చేయగలిగిన ఐదు మాత్రమే ఉంచండి. Code లో ప్రతి tool పక్కన \"లోతుగా explain చేయగలనా\" అనే answer ఉంది; True ఉన్నవే resume లోకి, మిగతావి README లోని \"What I would do next\" కి.",
+   "program": true,
+   "prompt": [
+    "# tool names only: the tools themselves run on your own computer",
+    "tools = {\"Git\": True, \"DVC\": True, \"FastAPI\": True, \"Docker\": True, \"GitHub Actions\": True,",
+    "         \"MLflow\": False, \"Kubernetes\": False, \"Kafka\": False, \"Spark\": False, \"Airflow\": False,",
+    "         \"Feast\": False, \"Terraform\": False, \"Redis\": False, \"Grafana\": False, \"Evidently\": False}",
+    "keep = [t for t, can_explain in tools.items() if can_explain][:5]",
+    "print(\"touched:\", len(tools))",
+    "print(\"on the resume:\", \", \".join(keep))"
+   ],
+   "newLine": 4,
+   "answer": [
+    "touched: 15",
+    "on the resume: Git, DVC, FastAPI, Docker, GitHub Actions"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# tool names only: the tools themselves run on your own computer",
+        "tools = {\"Git\": True, \"DVC\": True, \"FastAPI\": True, \"Docker\": True, \"GitHub Actions\": True,",
+        "         \"MLflow\": False, \"Kubernetes\": False, \"Kafka\": False, \"Spark\": False, \"Airflow\": False,",
+        "         \"Feast\": False, \"Terraform\": False, \"Redis\": False, \"Grafana\": False, \"Evidently\": False}",
+        "keep = [t for t, can_explain in tools.items() if can_explain][:5]",
+        "print(\"touched:\", len(tools))",
+        "print(\"on the resume:\", \", \".join(keep))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "touched: 15",
+        "on the resume: Git, DVC, FastAPI, Docker, GitHub Actions"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Q7 to Q9, and a look back",
+   "text": "ఏడో question: training serving skew అంటే? అదే feature ని training లో ఒకలా, live లో ఒకలా calculate చేయడం. Fix: ఒక్క shared function, past data మాత్రమే, live rows training rows అప్పుడప్పుడు పక్కపక్కన చూడడం. ఎనిమిదో: board మీద మీ system గీయండి; పది సార్లు practice చేయండి, గీస్తూ మాట్లాడండి. తొమ్మిదో: ఏదైనా పాడైన సందర్భం? మీ project లో step 6 లో నాలుగు సార్లు పాడు చేశారు కదా: ఏం కనిపించింది, ఏం check చేశా, ఏం మార్చా. నిజంగా జరిగిందే చెప్పండి. ఒకసారి వెనక్కి చూడండి: messy notebook నుంచి తనని తనే చూసుకునే service దాకా మీరే చేశారు. ఒక plate biryani కాదు: రోజూ 500 plates, అదే రుచి. అదే MLOps.",
+   "program": true,
+   "prompt": [
+    "system = [(\"data\", \"train\"), (\"train\", \"gate\"), (\"gate\", \"registry\"), (\"registry\", \"API (box)\"),",
+    "          (\"user\", \"API (box)\"), (\"API (box)\", \"logs\"), (\"logs\", \"drift\"), (\"drift\", \"alert\")]",
+    "for a, b in system:",
+    "    print(a, \"to\", b)",
+    "print()",
+    "print(\"notebook, project, tracked, versioned, served, boxed,\")",
+    "print(\"released, watched, retrained: you did all of this\")"
+   ],
+   "newLine": 3,
+   "answer": [
+    "data to train",
+    "train to gate",
+    "gate to registry",
+    "registry to API (box)",
+    "user to API (box)",
+    "API (box) to logs",
+    "logs to drift",
+    "drift to alert",
+    "",
+    "notebook, project, tracked, versioned, served, boxed,",
+    "released, watched, retrained: you did all of this"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "system = [(\"data\", \"train\"), (\"train\", \"gate\"), (\"gate\", \"registry\"), (\"registry\", \"API (box)\"),",
+        "          (\"user\", \"API (box)\"), (\"API (box)\", \"logs\"), (\"logs\", \"drift\"), (\"drift\", \"alert\")]",
+        "for a, b in system:",
+        "    print(a, \"to\", b)",
+        "print()",
+        "print(\"notebook, project, tracked, versioned, served, boxed,\")",
+        "print(\"released, watched, retrained: you did all of this\")"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "data to train",
+        "train to gate",
+        "gate to registry",
+        "registry to API (box)",
+        "user to API (box)",
+        "API (box) to logs",
+        "logs to drift",
+        "drift to alert",
+        "",
+        "notebook, project, tracked, versioned, served, boxed,",
+        "released, watched, retrained: you did all of this"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "They test how you think when something breaks, not tool names. Think a second, then answer step by step; \"I do not know, but this is how I would find out\" is a good answer.",
+  "Q1: input first (units, form), which group and since when, roll back if people are hurt, find the reason, retrain if needed, and add a test so it never returns.",
+  "Q2: data drift = the inputs changed, concept drift = the rule changed; PSI sees only the first one (7.3 example 3, real: PSI 0.03, error 9.0 lakh).",
+  "Q3: Git for code and config, DVC for data, the registry for the model, the image tag for the box, the commit id ties them. Q4: known before and yesterday is fine means batch (movies list), else live (UPI fraud).",
+  "Q5: tests, gate, image, shadow, canary 5 percent, all; the stop rule is written before; rollback moves the label back. Q6: tell the story: average 113 ms, but p99 2 seconds (7.2, simulated).",
+  "Q7 skew: one shared function, only past data, compare live and training rows. Q8: practise drawing your system ten times. Q9: tell what really happened in your step 6."
+ ],
+ "recap": [
+  "Input first, roll back, add a test.",
+  "Think in steps when it breaks, and tell stories with your own numbers.",
+  "Keep 5 tools you can explain; a \"no\" with a reason is strong."
+ ]
+}

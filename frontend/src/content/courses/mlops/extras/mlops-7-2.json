@@ -1,0 +1,95 @@
+{
+ "lesson": "mlops-7-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "p50 = the middle answer, p95 = 5 in 100 are slower, p99 = only 1 in 100 is slower. np.percentile(values, 95).",
+   "The average mixes the fast and the slow: report p50, p95 and p99 next to it.",
+   "error rate = failed / all. 5xx is our fault (watch closely), 4xx is their input (watch the trend).",
+   "A percent hides people: 0.5 percent of 100,000 requests is 500 people.",
+   "SLO example: p95 under 300 ms, errors under 1 percent, up 99.5 percent. 0.5 percent of 30 days is 3.6 hours."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\nmarks = [35, 48, 52, 61, 67, 70, 74, 81, 88, 96]\nprint(np.percentile(marks, 90))   # 90 in 100 are at or below this\n",
+    "note": "np.percentile(values, p) gives the value at position p of the sorted line, reading between two neighbours."
+   },
+   {
+    "code": "codes = [200, 200, 404, 200, 503, 200]\nfailed = [c for c in codes if c >= 400]\nprint(len(failed), \"of\", len(codes))\n",
+    "note": "A failed answer has a code of 400 or more. Split them by 400-499 and 500 or more."
+   },
+   {
+    "code": "rows = [{\"ms\": 40}, {\"ms\": 1500}, {\"ms\": 38}]\nprint([r for r in rows if r[\"ms\"] > 1000])\n",
+    "note": "Keep the slow rows with a list comprehension, then read what they share."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Reporting only the average speed.",
+    "fix": "The simulated average was 113 ms while p99 was 2070 ms. Show p50, p95 and p99."
+   },
+   {
+    "mistake": "Averaging the p99 of several servers.",
+    "fix": "p99 cannot be averaged. Put all the answers together, then find p99."
+   },
+   {
+    "mistake": "Promising 100 percent up time.",
+    "fix": "Promise something like 99.5 percent and watch the budget it gives (3.6 hours a month)."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "In the simulated hour, the average was 113 ms and p99 was 2070 ms. What does p99 = 2070 ms mean?",
+   "options": [
+    "Every answer took 2 seconds",
+    "1 in 100 answers took about 2 seconds or more",
+    "The average is wrong",
+    "The server was down"
+   ],
+   "answer": 1,
+   "explain": "p99 is the 99th answer of every 100 in the sorted line: only 1 in 100 is slower. Those few are the complaints."
+  },
+  {
+   "q": "Yesterday 1 percent of answers were 422, today 30 percent. What is the most likely cause?",
+   "options": [
+    "Somebody changed the form that sends the input",
+    "The model got better",
+    "The server needs more memory"
+   ],
+   "answer": 0,
+   "explain": "422 means bad input. A sudden jump means something that sends the input changed, such as a website form."
+  },
+  {
+   "q": "An app gets 1,00,000 requests a day with 0.5 percent errors. How many people got an error?",
+   "options": [
+    "5",
+    "50",
+    "0.5",
+    "500"
+   ],
+   "answer": 3,
+   "explain": "0.5 percent of 100,000 is 500 people. Look at the count next to the percent."
+  },
+  {
+   "q": "The SLO says up 99.5 percent of a 30-day month. How much down time does it allow?",
+   "options": [
+    "3.6 hours",
+    "0.5 hours",
+    "36 hours"
+   ],
+   "answer": 0,
+   "explain": "0.5 percent of 720 hours is 3.6 hours (the example of the video)."
+  },
+  {
+   "q": "Three servers report p99 of 80, 75 and 2059 ms. How do you get the p99 for all users?",
+   "options": [
+    "Average them: 738 ms",
+    "Take the largest: 2059 ms",
+    "Put all the answers together, then find p99",
+    "Take the smallest"
+   ],
+   "answer": 2,
+   "explain": "p99 cannot be averaged: each server has its own line of answers. Join the answers into one line and find p99 there."
+  }
+ ]
+}

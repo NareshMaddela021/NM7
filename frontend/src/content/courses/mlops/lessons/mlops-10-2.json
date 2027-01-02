@@ -1,0 +1,561 @@
+{
+ "id": "mlops-10-2",
+ "course": "mlops",
+ "chapter": 10,
+ "n": 2,
+ "title": "Project - drift watcher",
+ "minutes": 13,
+ "video": null,
+ "goal": "The student builds the nightly drift watcher: PSI per column against the training data, marks and an exit code, the square metres hint, a schedule on GitHub, the book of nights, and no judging on a few rows.",
+ "words": [
+  {
+   "en": "drift watcher",
+   "meaning": "A small script that runs every night, compares today's requests with the training data and speaks up."
+  },
+  {
+   "en": "schedule (cron)",
+   "meaning": "A rule like \"30 0 * * *\" that starts a job by itself: minute, hour, then day, month and weekday. GitHub reads it in UTC."
+  },
+  {
+   "en": "exit code",
+   "meaning": "What a script returns when it ends: 0 for fine, 1 for a problem. GitHub turns the run red on 1."
+  },
+  {
+   "en": "history",
+   "meaning": "One row a day with every column's PSI and the rows: it shows a slow climb or a sudden jump."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "The night watchman",
+   "text": "మన service live లో ఉంది. ఇప్పుడు దాన్ని రాత్రంతా చూసుకునే ఒక watchman ని తయారు చేద్దాం: thirty lines code, ప్రతి రోజూ పొద్దున ఒక report. రాత్రి watchman ప్రతి రోజూ అదే round వేస్తాడు, అన్ని doors చూస్తాడు, book లో రాస్తాడు, ఏదైనా open గా ఉంటే owner కి phone చేస్తాడు. మన script కూడా అదే round. ఎందుకు? Service ఆగిపోతే అందరికీ తెలుస్తుంది; నెమ్మదిగా wrong అవుతుంటే ఎవరూ చెప్పరు. మొదటి step, రెండు tables: ref అంటే model నేర్చుకున్న flats (data/flats.csv), today అంటే ఈ రోజు మనుషులు అడిగిన flats, chapter 7 లో రాసిన prediction log నుంచి. watch.py ని మీ own computer లో python src/watch.py today.csv అని run చేయండి.",
+   "program": true,
+   "prompt": [
+    "# src/watch.py, step 1, to read (run it on your own computer: python src/watch.py today.csv)",
+    "#   ref   = pd.read_csv(\"data/flats.csv\")    what the model learned from",
+    "#   today = pd.read_csv(sys.argv[1])         what people asked today (the 7.1 prediction log)",
+    "",
+    "tables = {\"ref\": (1200, \"flats the model learned from\"), \"today\": (300, \"flats people asked about today\")}",
+    "for name, (rows, what) in tables.items():",
+    "    print(f\"{name:5} {rows:5} rows: {what}\")",
+    "print(\"the round: size, metro_km, age\")"
+   ],
+   "newLine": 4,
+   "answer": [
+    "ref    1200 rows: flats the model learned from",
+    "today   300 rows: flats people asked about today",
+    "the round: size, metro_km, age"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# src/watch.py, step 1, to read (run it on your own computer: python src/watch.py today.csv)",
+        "#   ref   = pd.read_csv(\"data/flats.csv\")    what the model learned from",
+        "#   today = pd.read_csv(sys.argv[1])         what people asked today (the 7.1 prediction log)",
+        "",
+        "tables = {\"ref\": (1200, \"flats the model learned from\"), \"today\": (300, \"flats people asked about today\")}",
+        "for name, (rows, what) in tables.items():",
+        "    print(f\"{name:5} {rows:5} rows: {what}\")",
+        "print(\"the round: size, metro_km, age\")"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "ref    1200 rows: flats the model learned from",
+        "today   300 rows: flats people asked about today",
+        "the round: size, metro_km, age"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Step 2: walk the round (day 1)",
+   "text": "రెండో step, round: ప్రతి column కి PSI. psi function lesson 7.3 లో రాసినదే: training data మీద ఐదు equal boxes, ప్రతి box లో share, (new - old) x ln(new / old) అన్నీ add. 0.2 దాటితే ALERT, 0.1 దాటితే watch, లేకపోతే ok. ఏ column అయినా ALERT అయితే hit list లో చేరుతుంది; చివర exit 1, లేకపోతే exit 0. ఈ exit code నే GitHub చదువుతుంది. Day 1 (వీడియోలో నిజంగా run చేస్తే): మూడూ ok, rows 300, missing 0, exit 0. నిశ్చింతగా నిద్రపోవచ్చు; కానీ ఈ report కూడా save చేయండి, అది మీ history.",
+   "program": true,
+   "prompt": [
+    "def mark(s):",
+    "    return \"ALERT\" if s > 0.2 else \"watch\" if s > 0.1 else \"ok\"",
+    "",
+    "day1 = {\"size\": 0.01, \"metro_km\": 0.02, \"age\": 0.02}     # day 1: the real run of watch.py",
+    "hit = []",
+    "for c, s in day1.items():",
+    "    print(f\"{c:9} PSI {s:.2f}  {mark(s)}\")",
+    "    if s > 0.2:",
+    "        hit.append(c)",
+    "print(\"rows 300 | missing 0\")",
+    "print(\"exit\", 1 if hit else 0)"
+   ],
+   "newLine": 5,
+   "answer": [
+    "size      PSI 0.01  ok",
+    "metro_km  PSI 0.02  ok",
+    "age       PSI 0.02  ok",
+    "rows 300 | missing 0",
+    "exit 0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "def mark(s):",
+        "    return \"ALERT\" if s > 0.2 else \"watch\" if s > 0.1 else \"ok\"",
+        "",
+        "day1 = {\"size\": 0.01, \"metro_km\": 0.02, \"age\": 0.02}     # day 1: the real run of watch.py",
+        "hit = []",
+        "for c, s in day1.items():",
+        "    print(f\"{c:9} PSI {s:.2f}  {mark(s)}\")",
+        "    if s > 0.2:",
+        "        hit.append(c)",
+        "print(\"rows 300 | missing 0\")",
+        "print(\"exit\", 1 if hit else 0)"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "size      PSI 0.01  ok",
+        "metro_km  PSI 0.02  ok",
+        "age       PSI 0.02  ok",
+        "rows 300 | missing 0",
+        "exit 0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Day 2: something moved (real run)",
+   "text": "రెండో రోజు, day 2 (real run): size ok, metro దూరం PSI 0.43, ALERT! exit 1. ఏమైంది? మనుషులు metro కి దూరంగా ఉన్న flats అడుగుతున్నారు: city బయటికి పెరుగుతోంది. Model కి ఆ flats గురించి తక్కువ తెలుసు, అంటే ఆ flats ధరలు తక్కువ నమ్మదగినవి. ఏం చేయాలి? Data తెచ్చుకోవాలి: దూరపు flats sales collect చేసి retrain plan చేయాలి (chapter 8). Code లో day 2 values మీద అదే round: hit లో metro_km ఒక్కటే, exit 1. Graph లో మూడు bars, 0.2 దగ్గర alert line: metro_km ఒక్కటే ఆ line దాటింది.",
+   "program": true,
+   "prompt": [
+    "def mark(s):",
+    "    return \"ALERT\" if s > 0.2 else \"watch\" if s > 0.1 else \"ok\"",
+    "",
+    "day2 = {\"size\": 0.05, \"metro_km\": 0.43, \"age\": 0.01}     # day 2: the real run",
+    "hit = [c for c, s in day2.items() if s > 0.2]",
+    "for c, s in day2.items():",
+    "    print(f\"{c:9} PSI {s:.2f}  {mark(s)}\")",
+    "print(\"exit\", 1 if hit else 0)",
+    "print(\"people ask about far flats now:\", \", \".join(hit))"
+   ],
+   "newLine": 4,
+   "answer": [
+    "size      PSI 0.05  ok",
+    "metro_km  PSI 0.43  ALERT",
+    "age       PSI 0.01  ok",
+    "exit 1",
+    "people ask about far flats now: metro_km"
+   ],
+   "chart": {
+    "kind": "bars",
+    "title": "PSI on day 2",
+    "labels": [
+     "size",
+     "metro_km",
+     "age"
+    ],
+    "series": [
+     {
+      "name": "psi",
+      "values": [
+       0.05,
+       0.43,
+       0.01
+      ]
+     }
+    ],
+    "line": {
+     "name": "alert line 0.2",
+     "value": 0.2
+    }
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "def mark(s):",
+        "    return \"ALERT\" if s > 0.2 else \"watch\" if s > 0.1 else \"ok\"",
+        "",
+        "day2 = {\"size\": 0.05, \"metro_km\": 0.43, \"age\": 0.01}     # day 2: the real run",
+        "hit = [c for c, s in day2.items() if s > 0.2]",
+        "for c, s in day2.items():",
+        "    print(f\"{c:9} PSI {s:.2f}  {mark(s)}\")",
+        "print(\"exit\", 1 if hit else 0)",
+        "print(\"people ask about far flats now:\", \", \".join(hit))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "chart",
+       "chart": "bars",
+       "name": "PSI on day 2",
+       "labels": [
+        "size",
+        "metro_km",
+        "age"
+       ],
+       "series": [
+        {
+         "name": "psi",
+         "values": [
+          0.05,
+          0.43,
+          0.01
+         ]
+        }
+       ],
+       "line": {
+        "name": "alert line 0.2",
+        "value": 0.2
+       }
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "size      PSI 0.05  ok",
+        "metro_km  PSI 0.43  ALERT",
+        "age       PSI 0.01  ok",
+        "exit 1",
+        "people ask about far flats now: metro_km"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Day 3, and step 3: make it helpful",
+   "text": "మూడో రోజు, day 3 (real run): size PSI 7.37! ఇంత పెద్ద number మనుషుల అలవాటు మారడం కాదు: ఏదో పాడైంది. చూడండి, script ఒక సూచన కూడా ఇచ్చింది: \"first check: is size in square metres?\" నిజమే, ఎవరో form మార్చారు. మూడో step: ఆ సూచన ఎలా వచ్చింది? మూడు lines: size ALERT అయి, ఈ రోజు median size 300 కంటే తక్కువ అయితే (ఏ flat కూడా 300 square feet లోపు ఉండదు) ఆ line print అవుతుంది. ఒకసారి జరిగిన problem ని script కి నేర్పించండి: రేపు రాత్రి మూడింటికి మీకు అదే గుర్తుచేస్తుంది. Code లో night లోని కొన్ని size values, sorted తర్వాత మధ్యలోది median.",
+   "program": true,
+   "prompt": [
+    "day3 = {\"size\": 7.37, \"metro_km\": 0.01, \"age\": 0.02}     # day 3: the real run",
+    "hit = [c for c, s in day3.items() if s > 0.2]",
+    "sizes_today = [96, 104, 88, 121, 110, 99, 93]            # a few \"size\" values sent that night",
+    "",
+    "median = sorted(sizes_today)[len(sizes_today) // 2]",
+    "print(\"ALERT in:\", \", \".join(hit), \"| median size\", median)",
+    "if \"size\" in hit and median < 300:",
+    "    print(\"first check: is size in square metres?\")"
+   ],
+   "newLine": 5,
+   "answer": [
+    "ALERT in: size | median size 99",
+    "first check: is size in square metres?"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "day3 = {\"size\": 7.37, \"metro_km\": 0.01, \"age\": 0.02}     # day 3: the real run",
+        "hit = [c for c, s in day3.items() if s > 0.2]",
+        "sizes_today = [96, 104, 88, 121, 110, 99, 93]            # a few \"size\" values sent that night",
+        "",
+        "median = sorted(sizes_today)[len(sizes_today) // 2]",
+        "print(\"ALERT in:\", \", \".join(hit), \"| median size\", median)",
+        "if \"size\" in hit and median < 300:",
+        "    print(\"first check: is size in square metres?\")"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "ALERT in: size | median size 99",
+        "first check: is size in square metres?"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "PSI climbs slowly for 8 weeks",
+   "text": "ఒక చిన్న check. ఒక column PSI ఎనిమిది weeks గా నెమ్మదిగా పెరుగుతోంది: 0.02, 0.05, 0.09, 0.13 ... మనుషులు మారుతున్నారా, input పాడైందా? Code book లోని weekly values తీసుకుని, ఒక week నుంచి తర్వాతి week కి ఎంత పెరిగిందో (jump) చూస్తుంది; అన్నిటిలో పెద్ద jump ఎంత? Answer చూసే ముందు guess చేయండి.",
+   "program": true,
+   "prompt": [
+    "weeks = [0.02, 0.05, 0.09, 0.13, 0.16, 0.19, 0.23, 0.26]   # one column's PSI, week by week",
+    "jumps = [round(b - a, 2) for a, b in zip(weeks, weeks[1:])]",
+    "print(\"jumps:\", jumps)",
+    "print(\"biggest jump:\", max(jumps))",
+    "if max(jumps) >= 1:",
+    "    print(\"sudden and huge: something broke\")",
+    "else:",
+    "    print(\"slow: the world is changing, plan a retraining\")"
+   ],
+   "newLine": 2,
+   "answer": [
+    "jumps: [0.03, 0.04, 0.04, 0.03, 0.03, 0.04, 0.03]",
+    "biggest jump: 0.04",
+    "slow: the world is changing, plan a retraining"
+   ],
+   "guess": {
+    "question": "PSI climbs slowly for 8 weeks: 0.02, 0.05, 0.09, 0.13 ... People changing, or a broken input?",
+    "options": [
+     "People are changing: plan a retraining",
+     "A broken input: fix the form first"
+    ],
+    "answer": 0,
+    "explain": "Slow means the world: no week jumps by more than 0.04. A sudden, huge jump (like 7.37 in one night) means something broke. Now plan a retraining."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "weeks = [0.02, 0.05, 0.09, 0.13, 0.16, 0.19, 0.23, 0.26]   # one column's PSI, week by week",
+        "jumps = [round(b - a, 2) for a, b in zip(weeks, weeks[1:])]",
+        "print(\"jumps:\", jumps)",
+        "print(\"biggest jump:\", max(jumps))",
+        "if max(jumps) >= 1:",
+        "    print(\"sudden and huge: something broke\")",
+        "else:",
+        "    print(\"slow: the world is changing, plan a retraining\")"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "weeks = [0.02, 0.05, 0.09, 0.13, 0.16, 0.19, 0.23, 0.26]   # one column's PSI, week by week",
+        "jumps = [round(b - a, 2) for a, b in zip(weeks, weeks[1:])]",
+        "print(\"jumps:\", jumps)",
+        "print(\"biggest jump:\", max(jumps))",
+        "if max(jumps) >= 1:",
+        "    print(\"sudden and huge: something broke\")",
+        "else:",
+        "    print(\"slow: the world is changing, plan a retraining\")"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "jumps: [0.03, 0.04, 0.04, 0.03, 0.03, 0.04, 0.03]",
+        "biggest jump: 0.04",
+        "slow: the world is changing, plan a retraining"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: 12 rows on a holiday",
+   "text": "ఒక common mistake: holiday రోజు 12 rows మీద PSI చూడడం. తక్కువ rows అంటే false alarms: lesson 7.3 లో real run లో 20 flats తో 54 percent false alarms, 300 తో 0. Fix: ఆ రోజు వదిలేయండి, లేదా కొన్ని రోజులు కలపండి. Code లో ప్రతి రోజు rows చూస్తాం; 50 లోపు అయితే ఆ రోజు judge చేయం, తర్వాతి రోజుతో కలుపుతాం. 12 + 20 + 35 = 67 rows అయినప్పుడు కలిపి ఒకేసారి judge చేస్తాం.",
+   "program": true,
+   "prompt": [
+    "days = [(\"Mon\", 300), (\"Holi\", 12), (\"Wed\", 20), (\"Thu\", 35), (\"Fri\", 310)]",
+    "",
+    "group, total = [], 0",
+    "for day, rows in days:",
+    "    group.append(day)",
+    "    total += rows",
+    "    if total >= 50:",
+    "        print(\"judge\", \"+\".join(group), \"rows\", total)",
+    "        group, total = [], 0",
+    "    else:",
+    "        print(\"skip\", day, \"rows\", rows, \"(too few, wait)\")"
+   ],
+   "newLine": 7,
+   "answer": [
+    "judge Mon rows 300",
+    "skip Holi rows 12 (too few, wait)",
+    "skip Wed rows 20 (too few, wait)",
+    "judge Holi+Wed+Thu rows 67",
+    "judge Fri rows 310"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "days = [(\"Mon\", 300), (\"Holi\", 12), (\"Wed\", 20), (\"Thu\", 35), (\"Fri\", 310)]",
+        "",
+        "group, total = [], 0",
+        "for day, rows in days:",
+        "    group.append(day)",
+        "    total += rows",
+        "    if total >= 50:",
+        "        print(\"judge\", \"+\".join(group), \"rows\", total)",
+        "        group, total = [], 0",
+        "    else:",
+        "        print(\"skip\", day, \"rows\", rows, \"(too few, wait)\")"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "judge Mon rows 300",
+        "skip Holi rows 12 (too few, wait)",
+        "skip Wed rows 20 (too few, wait)",
+        "judge Holi+Wed+Thu rows 67",
+        "judge Fri rows 310"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "PSI, schedule, history",
+   "text": "నాలుగో step: GitHub Actions లో schedule. cron \"30 0 * * *\" GitHub UTC లో చదువుతుంది; India లో 5:30 ఎక్కువ, అంటే పొద్దున ఆరింటికి. Failure అయితే మాత్రమే team కి message (if: failure()). Exit one ఎందుకు పెట్టామో ఇక్కడ అర్థమవుతుంది. ఈ YAML GitHub లో run అవుతుంది, ఇక్కడ కాదు; watch.py ని మాత్రం మీ own computer లో try చేయండి. ఐదో step, book: ప్రతి రోజు ఒక row. ఒక నెల తర్వాత దీని graph గీయండి: నెమ్మదిగా పెరుగుతోందా, ఒక్కసారిగా ఎగిరిందా? రెండిటికీ కారణాలు వేరు. ఈ project లో వాడినవి: PSI, schedule, alert. Watchman రోజూ అదే round వేయాలి, book లో రాయాలి.",
+   "program": true,
+   "prompt": [
+    "# .github/workflows/watch.yml, to read (it runs on GitHub):",
+    "# on:",
+    "#   schedule:",
+    "#     - cron: \"30 0 * * *\"      # 6 am India",
+    "# steps:",
+    "#   - run: python src/watch.py today.csv",
+    "#   - if: failure()",
+    "#     run: python src/tell_team.py",
+    "",
+    "book = [(\"2027-01-01\", 0.01, 0.02, 0.02, 300),          # the three real runs",
+    "        (\"2027-01-02\", 0.05, 0.43, 0.01, 300),",
+    "        (\"2027-01-03\", 7.37, 0.01, 0.02, 300)]",
+    "print(\"date        size  metro  age  rows\")",
+    "for d, s, m, a, n in book:",
+    "    print(f\"{d}  {s:.2f}   {m:.2f}  {a:.2f}  {n}\")"
+   ],
+   "newLine": 10,
+   "answer": [
+    "date        size  metro  age  rows",
+    "2027-01-01  0.01   0.02  0.02  300",
+    "2027-01-02  0.05   0.43  0.01  300",
+    "2027-01-03  7.37   0.01  0.02  300"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# .github/workflows/watch.yml, to read (it runs on GitHub):",
+        "# on:",
+        "#   schedule:",
+        "#     - cron: \"30 0 * * *\"      # 6 am India",
+        "# steps:",
+        "#   - run: python src/watch.py today.csv",
+        "#   - if: failure()",
+        "#     run: python src/tell_team.py",
+        "",
+        "book = [(\"2027-01-01\", 0.01, 0.02, 0.02, 300),          # the three real runs",
+        "        (\"2027-01-02\", 0.05, 0.43, 0.01, 300),",
+        "        (\"2027-01-03\", 7.37, 0.01, 0.02, 300)]",
+        "print(\"date        size  metro  age  rows\")",
+        "for d, s, m, a, n in book:",
+        "    print(f\"{d}  {s:.2f}   {m:.2f}  {a:.2f}  {n}\")"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "date        size  metro  age  rows",
+        "2027-01-01  0.01   0.02  0.02  300",
+        "2027-01-02  0.05   0.43  0.01  300",
+        "2027-01-03  7.37   0.01  0.02  300"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "The watcher compares today (the prediction log) with ref (data/flats.csv): one PSI per column, ALERT above 0.2, watch above 0.1, else ok; exit 1 if any ALERT.",
+  "The real runs: day 1 size 0.01, metro_km 0.02, age 0.02, rows 300, exit 0; day 2 metro_km 0.43 ALERT (far flats), exit 1; day 3 size 7.37 with the hint: is size in square metres?",
+  "Teach it what you learned: if size rings and the median size is below 300, print the square metres hint.",
+  "Schedule it on GitHub: cron \"30 0 * * *\" is 6 am in India (UTC + 5:30); a message goes out only on failure.",
+  "Keep the book, one row a day. Slow climbs mean the world is changing (plan a retraining); sudden huge jumps mean something broke. Skip or join days with few rows."
+ ],
+ "recap": [
+  "The same round every night: PSI per column, a mark, an exit code.",
+  "A hint for the problems you have seen, and a book row for every night.",
+  "Few rows give false alarms: skip, or join a few days."
+ ]
+}

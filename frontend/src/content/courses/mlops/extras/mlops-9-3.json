@@ -1,0 +1,98 @@
+{
+ "lesson": "mlops-9-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "Version the prompt like code: prompts/support_v7.txt in Git; log the version (and a fingerprint) with every answer.",
+   "The question paper: fixed questions, each with must or must_not; run it on every prompt or model change.",
+   "Judges: rules (free, exact), another LLM (cheap, can be wrong), a person (slow, best; about 30 answers a week).",
+   "Cost = requests x (input tokens x input price + output tokens x output price) / 1,000,000. Prices in the lesson are examples only.",
+   "Log prompt version, model name, question, answer, documents, tokens, rupees, seconds and thumbs; thumbs-down answers join the paper."
+  ],
+  "syntax": [
+   {
+    "code": "import hashlib\n\nnote = \"Greet the customer in Telugu.\"\nprint(hashlib.md5(note.encode()).hexdigest()[:8])   # a short fingerprint of a text\n",
+    "note": "A fingerprint of the prompt text: log it with each answer, so a changed prompt is seen even if someone forgot to change the version number."
+   },
+   {
+    "code": "reply = \"Your ORDER is on the way\"\nprint(\"order\" in reply.lower())   # a rule judge: case does not matter\n",
+    "note": "A rule judge is a contains check in lower case. must passes when the text is there; must_not passes when it is not."
+   },
+   {
+    "code": "tokens_in, tokens_out = 800, 150\nrs_in, rs_out = 100, 400          # EXAMPLE prices per million tokens\nprint(tokens_in * rs_in / 1_000_000 + tokens_out * rs_out / 1_000_000)\n",
+    "note": "Tokens in and out have their own prices; divide by one million. Take real prices from the company's website."
+   },
+   {
+    "code": "import json\n\nprint(json.dumps({\"prompt\": \"v3\", \"model\": \"model-b-0301\", \"tokens\": [700, 120], \"thumbs\": \"down\"}))\n",
+    "note": "One JSON line per answer, like the 7.1 log line, with the LLM fields added."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Changing the prompt in a website box with no file, no version and no Git.",
+    "fix": "Keep it in prompts/<name>_v<k>.txt in Git; nobody can trace an answer to an unversioned prompt."
+   },
+   {
+    "mistake": "\"I tried 3 questions, it looks great.\"",
+    "fix": "You tried the three you like; run the whole paper. In the example, 3 of 3 passed while the paper gave 41 of 50."
+   },
+   {
+    "mistake": "Quoting a token price from memory as the real price.",
+    "fix": "The lesson's prices are examples. Check the real price on the company's website before you plan a budget."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Your support bot started promising refunds. Code and model did not change. What most likely changed?",
+   "options": [
+    "The prompt",
+    "The server",
+    "The training data"
+   ],
+   "answer": 0,
+   "explain": "In the video one line (\"be polite\") was added to the prompt. A prompt is code: version it and test it."
+  },
+  {
+   "q": "Prompt v7 passes 48 of 50 questions; v8 passes 41 of 50, with 7 refund questions failing (example). What do you do?",
+   "options": [
+    "Ship v8, it sounds more polite",
+    "Ship v8 on Friday night",
+    "Do not ship v8",
+    "Delete the question paper"
+   ],
+   "answer": 2,
+   "explain": "v8 is worse than live on the paper: the gate says do not ship. This is the chapter 6 quality gate, for prompts."
+  },
+  {
+   "q": "At the example prices (Rs 100 input, Rs 400 output per million tokens), what do 10,000 requests of 1500 input and 300 output tokens cost a day?",
+   "options": [
+    "Rs 270",
+    "Rs 1800",
+    "Rs 27000",
+    "Rs 2700"
+   ],
+   "answer": 3,
+   "explain": "10,000 x (1500 x 100 + 300 x 400) / 1,000,000 = 10,000 x 0.27 = Rs 2700. These are example prices, not real ones."
+  },
+  {
+   "q": "Which judge is free and exact?",
+   "options": [
+    "A rule, like \"contains 69.5?\"",
+    "Another LLM scoring politeness 1 to 5",
+    "A person reading every answer"
+   ],
+   "answer": 0,
+   "explain": "Rules are free and give the same mark every time. Use another LLM for tone (cheap, can be wrong) and people for real helpfulness (slow, best)."
+  },
+  {
+   "q": "Nothing changed on your side, but last night the paper fell from 48 to 43 passes with the same model name. What is likely?",
+   "options": [
+    "Your prompt file got corrupted",
+    "The company updated the model under the same name",
+    "The question paper is too long"
+   ],
+   "answer": 1,
+   "explain": "The ground can move. Fix the exact model version if you can, and keep running the paper every night to see it."
+  }
+ ]
+}

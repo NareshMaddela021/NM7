@@ -23,12 +23,21 @@ API), and nothing about running a model for real users yet. Telugu-first, long f
   English appears only for technical words. Never write an English sentence followed by its Telugu in brackets. A
   step's text opens with a Telugu sentence (checked). Practice questions, quizzes, key points and the recap are in
   English (as in Machine learning, Deep learning and NLP).
-- **Every new word: Telugu first, then the English term.** Each step-through file has `words`, 1 to 6 entries
-  `{ "te": "డేటా మారడం", "en": "data drift", "meaning": "..." }` (`te` in Telugu script, at most 60 characters).
+- **New words: the English term is the heading.** Students use the English word, so each step-through file has
+  `words`, 1 to 6 entries `{ "en": "data drift", "meaning": "..." }`: the English term as students will meet it
+  (PSI, distribution, seed, config file), with no Telugu heading, and one plain meaning below it. There is no `te`
+  field (checked by `wordsProblems` in `lib/mlopscourse/check.js`; a bracket gloss only when it is the short name or
+  the code, like `virtual environment (venv)` or `percentile (p50, p95, p99)`).
+- **Never coin a Telugu name for a technical term**, in a step, a cheat sheet, a quiz, a key point, the recap or a
+  Start here page: not "స్థిరత్వ సూచిక" for PSI, "పంపిణీ" for distribution, "విత్తనం number" for seed or "అమరికల
+  file" for config file. Write the English term inside the Telugu sentence ("PSI 0.2 దాటితే ..."), and explain it in
+  plain Telugu the first time. Ordinary Telugu words that are not the name of a term stay Telugu.
+- **calculate and count, never the లెక్క forms**: not లెక్క, లెక్కలు, లెక్కించి, లెక్కిస్తుంది, but "average
+  calculate చేస్తుంది", "rows count చేయండి" (checked: `TEXTBOOK_TELUGU` in `lib/mlopscourse/check.js`).
 - **Study words in everyday English, never the textbook Telugu word.** Use these English words as they are, inside
   Telugu sentences ("సగటు" is not used; "average" is), and write data numbers in English digits (1,087, 2.69, 0.2):
 
-  box, ratio, percent, average, difference, count, wrong, new, old, empty, value, number, row, table, list, example, test, formula, equal, part, result, rule, warning, loss, free
+  box, ratio, percent, average, difference, count, wrong, new, old, empty, value, number, row, table, list, example, test, formula, equal, part, result, rule, warning, loss, free, calculate
 - Indian examples (UPI, food delivery, a kirana shop, Hyderabad flats, a farmer's leaf photo, festivals, monsoon),
   made-up names, no real companies or brands, no emojis, no arrows (`->`, `=>`, the arrow sign: write "then" or "to").
 - **Never put real-looking passwords or keys in code**: no password, token or key, not even a fake one that looks
@@ -50,7 +59,8 @@ some with simulated data, and a few with examples. **Every number a lesson repor
 video's label, exactly**:
 
 - **real**: the video ran it. Say so: "వీడియోలో నిజంగా run చేస్తే ..." (the real run).
-- **simulated**: made by a small simulation in the video. Say "simulated" in the text and in any graph title.
+- **simulated**: made by a small simulation in the video. Say "simulated" in the text and in the title of any step
+  with a graph (the graph's own title stays exactly the video's GRAPH line).
 - **example**: an illustration, never a real run or a real price. Say "example" with the everyday English word
   inside the Telugu sentence ("ఇది ఒక example"), never the textbook Telugu word. **Kubernetes in 9.1
   is an example, not a real run; the LLM prices in 9.3 are examples, not real prices.**
@@ -284,7 +294,7 @@ never teach them again here. nm7 has no links out, so this is text with the nm7 
 ## 10. The step-through (`content/courses/mlops/lessons/<id>.json`)
 
 4 to 7 steps with stages in order `picture`, `code`, `name` (the last step is `name`), exactly one `guess` and one
-`mistake` step, 1 to 6 new words (Telugu first), 3 to 6 key points and 2 to 4 recap lines. Every step is
+`mistake` step, 1 to 6 new words (the English term, then its meaning), 3 to 6 key points and 2 to 4 recap lines. Every step is
 `"program": true`: `prompt` is the code (data built inline so it is on screen; at most 40 lines) and `answer` what it
 really prints (the generator runs it). `frames` and `revealFrames` are written by `node scripts/mlops-steps.mjs
 <id>`; never by hand. Step text at most 700 characters: explain the code line by line there.

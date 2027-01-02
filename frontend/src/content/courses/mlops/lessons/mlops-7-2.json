@@ -1,0 +1,553 @@
+{
+ "id": "mlops-7-2",
+ "course": "mlops",
+ "chapter": 7,
+ "n": 2,
+ "title": "Speed and errors",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student measures speed with p50, p95 and p99 instead of the average, finds the slow rows, works out the error rate split into 4xx and 5xx, and checks a written promise (SLO).",
+ "words": [
+  {
+   "en": "percentile (p50, p95, p99)",
+   "meaning": "Sort the answers fastest first; p95 is the time that 95 in 100 answers beat."
+  },
+  {
+   "en": "error rate",
+   "meaning": "Failed answers divided by all answers; 5xx is our fault, 4xx is the user's input."
+  },
+  {
+   "en": "SLO",
+   "meaning": "A written promise of the team, like p95 under 300 ms, errors under 1 percent, up 99.5 percent of the month."
+  },
+  {
+   "en": "error budget",
+   "meaning": "The down time the promise allows: 0.5 percent of a 30-day month is 3.6 hours."
+  },
+  {
+   "en": "dashboard",
+   "meaning": "One page of graphs: requests, p50 p95 p99, errors, memory and CPU (Prometheus and Grafana)."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Most people are gone in a minute, one man is still waiting",
+   "text": "మన app average speed 0.1 second, boss happy; కానీ రోజూ 40 మంది \"app slow గా ఉంది\" అని complaint చేస్తున్నారు. ఎవరు అబద్ధం చెప్తున్నారు? ఎవరూ కాదు, average చెప్తోంది. ఏ live app కైనా నాలుగు numbers చూడాలి: ఎన్ని requests, ఎంత fast, ఎన్ని fail, server ఎంత full. Supermarket billing: ఎక్కువమంది ఒక్క minute లో వెళ్ళిపోయారు, ఒక్క మనిషి మాత్రం ఇంకా నిలబడే ఉన్నాడు. Average బాగుంది; ఆ మనిషి మళ్ళీ ఈ షాపుకి వస్తాడా? Slow గా వచ్చిన వాళ్ళే వదిలి వెళ్తారు, average వాళ్ళని దాచేస్తుంది. Code: పది మంది waiting minutes; sum / len average ఇస్తుంది, sorted() line లో నిలబెడుతుంది, [-1] చివర నిలబడ్డ మనిషి.",
+   "program": true,
+   "prompt": [
+    "wait = [1, 1, 1, 2, 1, 1, 1, 1, 1, 20]      # minutes at the billing counter",
+    "print(\"average wait\", sum(wait) / len(wait), \"minutes\")",
+    "line = sorted(wait)                          # fastest first",
+    "print(\"the line:\", line)",
+    "print(\"the last person waited\", line[-1], \"minutes\")",
+    "print(\"four numbers to watch: how many, how fast, how many fail, how full\")"
+   ],
+   "newLine": 1,
+   "answer": [
+    "average wait 3.0 minutes",
+    "the line: [1, 1, 1, 1, 1, 1, 1, 1, 2, 20]",
+    "the last person waited 20 minutes",
+    "four numbers to watch: how many, how fast, how many fail, how full"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "wait = [1, 1, 1, 2, 1, 1, 1, 1, 1, 20]      # minutes at the billing counter",
+        "print(\"average wait\", sum(wait) / len(wait), \"minutes\")",
+        "line = sorted(wait)                          # fastest first",
+        "print(\"the line:\", line)",
+        "print(\"the last person waited\", line[-1], \"minutes\")",
+        "print(\"four numbers to watch: how many, how fast, how many fail, how full\")"
+       ],
+       "cur": 1
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "average wait 3.0 minutes",
+        "the line: [1, 1, 1, 1, 1, 1, 1, 1, 2, 20]",
+        "the last person waited 20 minutes",
+        "four numbers to watch: how many, how fast, how many fail, how full"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Example 1: the average lied (simulated)",
+   "text": "దీనికి మంచి number ఉంది: percentile. 100 answers ని fast నుంచి slow కి line లో నిలబెట్టండి. 50th మనిషి p50, అంటే మధ్యలో ఉన్నవాడు; 95th p95, అతని తర్వాత 5 మంది; 99th p99, అతని తర్వాత ఒక్కరే. Example 1 (simulated): video లాగే 1000 answers తయారు చేశాం: 960 మామూలువి (lognormal, 41 ms చుట్టూ), 40 slow వి (uniform, 1 నుంచి 2.4 seconds). np.percentile(ms, p) ఆ position లో value ఇస్తుంది. Average 113 ms, p50 41, p95 79: చాలా బాగుంది కదా? p99 2070! రెండు seconds. ఆ 40 complaints అక్కడ ఉన్నాయి. Seed 4835 వల్ల ప్రతిసారీ ఇవే numbers.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "rng = np.random.default_rng(4835)                 # a simulated hour, as in the video",
+    "normal = rng.lognormal(np.log(41), 0.285, 960)    # 960 usual answers, around 41 ms",
+    "slow = rng.uniform(1230, 2370, 40)                # 40 slow ones, 1 to 2.4 seconds",
+    "ms = np.round(np.concatenate([normal, slow]), 1)  # 1000 answers",
+    "",
+    "print(\"answers\", len(ms))",
+    "print(\"average\", round(float(ms.mean())), \"ms\")",
+    "for p in (50, 95, 99):",
+    "    print(f\"p{p}\", round(float(np.percentile(ms, p))), \"ms\")"
+   ],
+   "newLine": 8,
+   "answer": [
+    "answers 1000",
+    "average 113 ms",
+    "p50 41 ms",
+    "p95 79 ms",
+    "p99 2070 ms"
+   ],
+   "chart": {
+    "kind": "bars",
+    "title": "1000 answers (milliseconds)",
+    "labels": [
+     "average",
+     "p50",
+     "p95",
+     "p99"
+    ],
+    "series": [
+     {
+      "name": "ms",
+      "values": [
+       113,
+       41,
+       79,
+       2070
+      ]
+     }
+    ]
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "rng = np.random.default_rng(4835)                 # a simulated hour, as in the video",
+        "normal = rng.lognormal(np.log(41), 0.285, 960)    # 960 usual answers, around 41 ms",
+        "slow = rng.uniform(1230, 2370, 40)                # 40 slow ones, 1 to 2.4 seconds",
+        "ms = np.round(np.concatenate([normal, slow]), 1)  # 1000 answers",
+        "",
+        "print(\"answers\", len(ms))",
+        "print(\"average\", round(float(ms.mean())), \"ms\")",
+        "for p in (50, 95, 99):",
+        "    print(f\"p{p}\", round(float(np.percentile(ms, p))), \"ms\")"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "chart",
+       "chart": "bars",
+       "name": "1000 answers (milliseconds)",
+       "labels": [
+        "average",
+        "p50",
+        "p95",
+        "p99"
+       ],
+       "series": [
+        {
+         "name": "ms",
+         "values": [
+          113,
+          41,
+          79,
+          2070
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "answers 1000",
+        "average 113 ms",
+        "p50 41 ms",
+        "p95 79 ms",
+        "p99 2070 ms"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Example 2: who are the slow ones?",
+   "text": "రెండో example: slow వాళ్ళని వెతుకుదాం. Logs లో one second కంటే ఎక్కువ పట్టినవి: 40 rows (simulated). ఇప్పుడు వాళ్ళలో common ఏముంది? ఒకే గంటలోనా? ఒకే రకం input ఆ? Server start అయిన వెంటనేనా? Answer అక్కడే దొరుకుతుంది. Code: list comprehension [m for m in ms if m > 1000] slow rows ని ఉంచుతుంది; len count ఇస్తుంది. తర్వాత మామూలు reasons, వాటి fixes: మొదటి call అయితే model ని start లోనే load చేయండి; ఒక పెద్ద input అయితే size కి limit; ఒకేసారి చాలామంది అయితే workers పెంచండి; ఇంకో API slow అయితే timeout, saved copy.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "rng = np.random.default_rng(4835)                 # a simulated hour, as in the video",
+    "normal = rng.lognormal(np.log(41), 0.285, 960)    # 960 usual answers, around 41 ms",
+    "slow = rng.uniform(1230, 2370, 40)                # 40 slow ones, 1 to 2.4 seconds",
+    "ms = np.round(np.concatenate([normal, slow]), 1)  # 1000 answers",
+    "",
+    "slow = [m for m in ms if m > 1000]",
+    "print(\"slow rows\", len(slow), \"of\", len(ms))",
+    "fixes = {\"first call after start\": \"load the model at start\",",
+    "         \"one huge input\": \"limit the size\",",
+    "         \"too many at once\": \"add workers\",",
+    "         \"another API is slow\": \"timeout + saved copy\"}",
+    "for reason, fix in fixes.items():",
+    "    print(f\"{reason:24}| {fix}\")"
+   ],
+   "newLine": 7,
+   "answer": [
+    "slow rows 40 of 1000",
+    "first call after start  | load the model at start",
+    "one huge input          | limit the size",
+    "too many at once        | add workers",
+    "another API is slow     | timeout + saved copy"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "rng = np.random.default_rng(4835)                 # a simulated hour, as in the video",
+        "normal = rng.lognormal(np.log(41), 0.285, 960)    # 960 usual answers, around 41 ms",
+        "slow = rng.uniform(1230, 2370, 40)                # 40 slow ones, 1 to 2.4 seconds",
+        "ms = np.round(np.concatenate([normal, slow]), 1)  # 1000 answers",
+        "",
+        "slow = [m for m in ms if m > 1000]",
+        "print(\"slow rows\", len(slow), \"of\", len(ms))",
+        "fixes = {\"first call after start\": \"load the model at start\",",
+        "         \"one huge input\": \"limit the size\",",
+        "         \"too many at once\": \"add workers\",",
+        "         \"another API is slow\": \"timeout + saved copy\"}",
+        "for reason, fix in fixes.items():",
+        "    print(f\"{reason:24}| {fix}\")"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "slow rows 40 of 1000",
+        "first call after start  | load the model at start",
+        "one huge input          | limit the size",
+        "too many at once        | add workers",
+        "another API is slow     | timeout + saved copy"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Examples 3 and 4: count the errors, write a promise",
+   "text": "మూడో example, errors: error rate = failed / అన్నీ. 5xx మన problem, దగ్గరగా చూడాలి; 4xx వాళ్ళ input, trend చూడాలి. కానీ 422 లు ఈ రోజు 1 percent నుంచి 30 percent కి వెళ్తే? ఎవరో website form మార్చేశారు. 0.5 percent errors చిన్నగా కనిపిస్తుంది, కానీ 1,00,000 requests లో అది 500 మంది (example). నాలుగో example, SLO: team రాసుకునే promise: p95 300 ms లోపు, errors 1 percent లోపు, నెలలో 99.5 percent time app పనిచేయాలి. 0.5 percent of 30 days = 3.6 hours (example). 100 percent అని promise చేయకండి. Code ఈ numbers ని calculate చేస్తుంది.",
+   "program": true,
+   "prompt": [
+    "counts = {200: 99500, 422: 0, 500: 500}          # example: 100,000 requests",
+    "all_ = sum(counts.values())",
+    "x4 = sum(k for code, k in counts.items() if 400 <= code < 500)",
+    "x5 = sum(k for code, k in counts.items() if code >= 500)",
+    "print(f\"error rate {100 * (x4 + x5) / all_} percent = {x4 + x5} people\")",
+    "print(\"422 rate yesterday 1 percent, today 30 percent: somebody changed the form\")",
+    "",
+    "promise = {\"p95 under ms\": 300, \"errors under percent\": 1, \"up percent\": 99.5}",
+    "print(\"our promise (SLO):\", promise)",
+    "hours = (100 - promise[\"up percent\"]) / 100 * 30 * 24",
+    "print(\"allowed down time in a 30-day month:\", round(hours, 1), \"hours\")"
+   ],
+   "newLine": 9,
+   "answer": [
+    "error rate 0.5 percent = 500 people",
+    "422 rate yesterday 1 percent, today 30 percent: somebody changed the form",
+    "our promise (SLO): {'p95 under ms': 300, 'errors under percent': 1, 'up percent': 99.5}",
+    "allowed down time in a 30-day month: 3.6 hours"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "counts = {200: 99500, 422: 0, 500: 500}          # example: 100,000 requests",
+        "all_ = sum(counts.values())",
+        "x4 = sum(k for code, k in counts.items() if 400 <= code < 500)",
+        "x5 = sum(k for code, k in counts.items() if code >= 500)",
+        "print(f\"error rate {100 * (x4 + x5) / all_} percent = {x4 + x5} people\")",
+        "print(\"422 rate yesterday 1 percent, today 30 percent: somebody changed the form\")",
+        "",
+        "promise = {\"p95 under ms\": 300, \"errors under percent\": 1, \"up percent\": 99.5}",
+        "print(\"our promise (SLO):\", promise)",
+        "hours = (100 - promise[\"up percent\"]) / 100 * 30 * 24",
+        "print(\"allowed down time in a 30-day month:\", round(hours, 1), \"hours\")"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "error rate 0.5 percent = 500 people",
+        "422 rate yesterday 1 percent, today 30 percent: somebody changed the form",
+        "our promise (SLO): {'p95 under ms': 300, 'errors under percent': 1, 'up percent': 99.5}",
+        "allowed down time in a 30-day month: 3.6 hours"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "p50 is 40 ms, p99 is 9 seconds: should you worry?",
+   "text": "ఒక చిన్న check. p50 40 milliseconds, p99 9 seconds. సగం మంది \"super fast\" అంటున్నారు. మీరు worry అవ్వాలా? Code ఒక రోజు 100 సార్లు app వాడే మనిషిని చూస్తుంది: p99 అంటే 100 లో ఒక్కరు. ఆ మనిషికి ఎన్నిసార్లు 9 seconds ఎదురవుతుంది? Answer చూసే ముందు guess చేయండి.",
+   "program": true,
+   "prompt": [
+    "p50_ms, p99_ms = 40, 9000",
+    "uses_a_day = 100",
+    "share_slower = (100 - 99) / 100        # p99: 1 in 100 answers is slower",
+    "print(\"p50\", p50_ms, \"ms | p99\", p99_ms / 1000, \"seconds\")",
+    "print(\"slow answers expected for one person a day:\", uses_a_day * share_slower)"
+   ],
+   "newLine": 4,
+   "answer": [
+    "p50 40 ms | p99 9.0 seconds",
+    "slow answers expected for one person a day: 1.0"
+   ],
+   "guess": {
+    "question": "p50 is 40 ms and p99 is 9 seconds. Half your users say \"super fast\". Should you worry?",
+    "options": [
+     "No, half the users are happy",
+     "Yes, 1 in 100 waits 9 seconds"
+    ],
+    "answer": 1,
+    "explain": "Yes. 1 in 100 answers takes 9 seconds, so a person who uses the app 100 times will surely meet it once. Look at the last person in the line, not the middle one."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "p50_ms, p99_ms = 40, 9000",
+        "uses_a_day = 100",
+        "share_slower = (100 - 99) / 100        # p99: 1 in 100 answers is slower",
+        "print(\"p50\", p50_ms, \"ms | p99\", p99_ms / 1000, \"seconds\")",
+        "print(\"slow answers expected for one person a day:\", uses_a_day * share_slower)"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "p50_ms, p99_ms = 40, 9000",
+        "uses_a_day = 100",
+        "share_slower = (100 - 99) / 100        # p99: 1 in 100 answers is slower",
+        "print(\"p50\", p50_ms, \"ms | p99\", p99_ms / 1000, \"seconds\")",
+        "print(\"slow answers expected for one person a day:\", uses_a_day * share_slower)"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "p50 40 ms | p99 9.0 seconds",
+        "slow answers expected for one person a day: 1.0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: averaging the p99 of three servers",
+   "text": "ఒక common mistake: మూడు servers p99 లని average చేయడం. అలా కుదరదు. అన్ని answers ని ఒక చోట కలిపి, అప్పుడు p99 చూడాలి. Code: server A, B లో 900 fast answers చొప్పున, server C లో 200 answers, అందులో 20 slow (seed 1). ప్రతి server కి np.percentile(…, 99), వాటి average, తర్వాత np.concatenate తో అన్నీ కలిపి true p99. Result చూడండి: average of p99 C ని A, B కి equal weight ఇస్తుంది, కానీ C కి చాలా తక్కువ users. రెండు numbers చాలా different. Dashboard లో servers ని కలిపేటప్పుడు, p99 లని కాదు, answers ని కలపండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "rng = np.random.default_rng(1)",
+    "a = rng.lognormal(np.log(40), 0.3, 900)                       # server A: busy, fast",
+    "b = rng.lognormal(np.log(40), 0.3, 900)                       # server B: busy, fast",
+    "c = np.concatenate([rng.lognormal(np.log(40), 0.3, 180),",
+    "                    rng.uniform(1500, 2500, 20)])             # server C: small, 20 slow",
+    "p99s = [float(np.percentile(s, 99)) for s in (a, b, c)]",
+    "print(\"p99 of A, B, C:\", [round(v) for v in p99s])",
+    "print(\"average of the three p99:\", round(sum(p99s) / 3), \"ms (wrong)\")",
+    "everything = np.concatenate([a, b, c])",
+    "print(\"p99 of all 2000 answers: \", round(float(np.percentile(everything, 99))), \"ms\")"
+   ],
+   "newLine": 8,
+   "answer": [
+    "p99 of A, B, C: [77, 85, 2292]",
+    "average of the three p99: 818 ms (wrong)",
+    "p99 of all 2000 answers:  137 ms"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "rng = np.random.default_rng(1)",
+        "a = rng.lognormal(np.log(40), 0.3, 900)                       # server A: busy, fast",
+        "b = rng.lognormal(np.log(40), 0.3, 900)                       # server B: busy, fast",
+        "c = np.concatenate([rng.lognormal(np.log(40), 0.3, 180),",
+        "                    rng.uniform(1500, 2500, 20)])             # server C: small, 20 slow",
+        "p99s = [float(np.percentile(s, 99)) for s in (a, b, c)]",
+        "print(\"p99 of A, B, C:\", [round(v) for v in p99s])",
+        "print(\"average of the three p99:\", round(sum(p99s) / 3), \"ms (wrong)\")",
+        "everything = np.concatenate([a, b, c])",
+        "print(\"p99 of all 2000 answers: \", round(float(np.percentile(everything, 99))), \"ms\")"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "p99 of A, B, C: [77, 85, 2292]",
+        "average of the three p99: 818 ms (wrong)",
+        "p99 of all 2000 answers:  137 ms"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "p50, p95, p99, error rate and SLO",
+   "text": "ఈ lesson లో పేర్లు: p50, p95, p99 (line లో ఆ position లో ఉన్న answer time), error rate (failed / అన్నీ), SLO (team రాసుకునే promise). ఈ నాలుగు numbers ని ఒకే page లో graphs గా పెట్టండి: requests per minute, p50 p95 p99, errors 4xx 5xx, memory, CPU. దానికి బాగా వాడే free tools Prometheus (numbers సేకరిస్తుంది), Grafana (graphs గీస్తుంది). మొదట్లో మీ log file మీద pandas చాలు: ఈ code ఒక చిన్న log నుంచి page లోని numbers ఇస్తుంది. గుర్తుంచుకోండి: average కాదు, చివర నిలబడ్డ మనిషిని చూడండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "log = [(200, 35.0), (200, 41.2), (422, 0.9), (200, 44.8), (500, 12.0),",
+    "       (200, 38.5), (200, 1890.0), (200, 40.1), (200, 39.7), (200, 43.3)]",
+    "ms = [m for _, m in log]",
+    "print(\"requests this minute:\", len(log))",
+    "print(\"p50 p95 p99:\", [round(float(np.percentile(ms, p)), 1) for p in (50, 95, 99)])",
+    "print(\"4xx:\", sum(1 for c, _ in log if 400 <= c < 500), \"| 5xx:\", sum(1 for c, _ in log if c >= 500))"
+   ],
+   "newLine": 5,
+   "answer": [
+    "requests this minute: 10",
+    "p50 p95 p99: [39.9, 1059.7, 1723.9]",
+    "4xx: 1 | 5xx: 1"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "log = [(200, 35.0), (200, 41.2), (422, 0.9), (200, 44.8), (500, 12.0),",
+        "       (200, 38.5), (200, 1890.0), (200, 40.1), (200, 39.7), (200, 43.3)]",
+        "ms = [m for _, m in log]",
+        "print(\"requests this minute:\", len(log))",
+        "print(\"p50 p95 p99:\", [round(float(np.percentile(ms, p)), 1) for p in (50, 95, 99)])",
+        "print(\"4xx:\", sum(1 for c, _ in log if 400 <= c < 500), \"| 5xx:\", sum(1 for c, _ in log if c >= 500))"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "requests this minute: 10",
+        "p50 p95 p99: [39.9, 1059.7, 1723.9]",
+        "4xx: 1 | 5xx: 1"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Watch four numbers for any live app: how many requests, how fast, how many fail, how full the server is.",
+  "An average hides the slow ones. Example 1 (simulated, 1000 answers): average 113 ms, p50 41, p95 79, p99 2070.",
+  "Keep the rows above 1000 ms (40 in the simulation) and look for what they share: the hour, the input, the first call.",
+  "error rate = failed / all: 5xx is our fault, 4xx is their input (watch its trend). 0.5 percent of 100,000 is 500 people (example).",
+  "An SLO is a written promise: p95 under 300 ms, errors under 1 percent, up 99.5 percent (3.6 hours a month may be down, example).",
+  "Never average p99 across servers: put all the answers together, then find p99. Prometheus collects, Grafana draws; pandas is enough to start."
+ ],
+ "recap": [
+  "Look at the last person in the line: p95 and p99, not the average.",
+  "Count errors by whose fault they are, and turn small percents into people.",
+  "Write the promise down (SLO) and check every day against it."
+ ]
+}

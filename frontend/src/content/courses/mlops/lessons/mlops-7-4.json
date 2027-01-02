@@ -1,0 +1,688 @@
+{
+ "id": "mlops-7-4",
+ "course": "mlops",
+ "chapter": 7,
+ "n": 4,
+ "title": "When the model gets worse",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student tells data drift from concept drift, measures the error and the bias once the true price arrives, joins predictions and sales on the request id, and uses early signs while the truth is late.",
+ "words": [
+  {
+   "en": "concept drift",
+   "meaning": "The rule from input to answer changes: the same flats, a new price. PSI cannot see it."
+  },
+  {
+   "en": "bias",
+   "meaning": "The average of real price minus our price. Near 0 is fine; far from 0 means always too low or too high."
+  },
+  {
+   "en": "late truth",
+   "meaning": "The true price is known only when the flat is sold, about 2 months after the prediction."
+  },
+  {
+   "en": "early sign",
+   "meaning": "A clue before the truth comes: 20 flats priced by an expert, complaints, or our own average not moving."
+  },
+  {
+   "en": "join on the id",
+   "meaning": "pred.merge(sales, on=\"id\"): put what we said next to what it sold for, using the request id of the log."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "It still runs, only a little late every day (simulated)",
+   "text": "పోయిన lesson లో PSI నేర్చుకున్నాం. ఈ నెల PSI 0.004, perfect. కానీ model ప్రతి flat ని 9 lakhs తక్కువ చెప్తోంది! Drift alarm ఎందుకు మోగలేదు? రెండు మారొచ్చు: inputs మారితే data drift; input నుంచి answer కి వెళ్ళే rule మారితే concept drift. Flats అవే, ధర మారింది; PSI inputs నే చూస్తుంది. ఈ గడియారం ఆగలేదు, కానీ రోజుకి కొంచెం వెనక్కి; పక్కన సరైన clock పెడితేనే తెలుస్తుంది. Model కి ఆ clock నిజమైన ధర. ఎందుకు ముఖ్యం? Health, speed, drift అన్నీ OK, డబ్బు silent గా పోతుంది. Example 1 (simulated): ఎనిమిది నెలలు, flats అవే రకం, square foot rate నెమ్మదిగా పెరిగింది. Code ప్రతి నెల error, PSI చూపిస్తుంది.",
+   "program": true,
+   "prompt": [
+    "months = [\"Jan\", \"Feb\", \"Mar\", \"Apr\", \"May\", \"Jun\", \"Jul\", \"Aug\"]",
+    "err = [2.8, 2.6, 2.9, 3.7, 5.0, 6.3, 7.8, 9.6]   # example 1 (simulated): average error, lakh",
+    "psi_most = 0.02                                  # PSI of size: 0.00 to 0.02 every month",
+    "",
+    "# in the project: for each month, d = flats_sold(month); p = model.predict(d)",
+    "for m, e in zip(months, err):",
+    "    print(f\"{m}  error {e} lakh\")",
+    "print(\"PSI at most\", psi_most, \"every month:\", \"ALARM\" if psi_most > 0.2 else \"quiet\")",
+    "print(\"error grew\", round(err[-1] / err[0], 1), \"times; the drift alarm never rang\")"
+   ],
+   "newLine": 6,
+   "answer": [
+    "Jan  error 2.8 lakh",
+    "Feb  error 2.6 lakh",
+    "Mar  error 2.9 lakh",
+    "Apr  error 3.7 lakh",
+    "May  error 5.0 lakh",
+    "Jun  error 6.3 lakh",
+    "Jul  error 7.8 lakh",
+    "Aug  error 9.6 lakh",
+    "PSI at most 0.02 every month: quiet",
+    "error grew 3.4 times; the drift alarm never rang"
+   ],
+   "chart": {
+    "kind": "line",
+    "title": "Average error (lakh)",
+    "labels": [
+     "Jan",
+     "Feb",
+     "Mar",
+     "Apr",
+     "May",
+     "Jun",
+     "Jul",
+     "Aug"
+    ],
+    "series": [
+     {
+      "name": "err",
+      "values": [
+       2.8,
+       2.6,
+       2.9,
+       3.7,
+       5,
+       6.3,
+       7.8,
+       9.6
+      ]
+     }
+    ]
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "months = [\"Jan\", \"Feb\", \"Mar\", \"Apr\", \"May\", \"Jun\", \"Jul\", \"Aug\"]",
+        "err = [2.8, 2.6, 2.9, 3.7, 5.0, 6.3, 7.8, 9.6]   # example 1 (simulated): average error, lakh",
+        "psi_most = 0.02                                  # PSI of size: 0.00 to 0.02 every month",
+        "",
+        "# in the project: for each month, d = flats_sold(month); p = model.predict(d)",
+        "for m, e in zip(months, err):",
+        "    print(f\"{m}  error {e} lakh\")",
+        "print(\"PSI at most\", psi_most, \"every month:\", \"ALARM\" if psi_most > 0.2 else \"quiet\")",
+        "print(\"error grew\", round(err[-1] / err[0], 1), \"times; the drift alarm never rang\")"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "chart",
+       "chart": "line",
+       "name": "Average error (lakh)",
+       "labels": [
+        "Jan",
+        "Feb",
+        "Mar",
+        "Apr",
+        "May",
+        "Jun",
+        "Jul",
+        "Aug"
+       ],
+       "series": [
+        {
+         "name": "err",
+         "values": [
+          2.8,
+          2.6,
+          2.9,
+          3.7,
+          5,
+          6.3,
+          7.8,
+          9.6
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Jan  error 2.8 lakh",
+        "Feb  error 2.6 lakh",
+        "Mar  error 2.9 lakh",
+        "Apr  error 3.7 lakh",
+        "May  error 5.0 lakh",
+        "Jun  error 6.3 lakh",
+        "Jul  error 7.8 lakh",
+        "Aug  error 9.6 lakh",
+        "PSI at most 0.02 every month: quiet",
+        "error grew 3.4 times; the drift alarm never rang"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Example 2: which side is it wrong? (simulated)",
+   "text": "రెండో example: ఏ వైపు wrong? నిజమైన ధర minus మన ధర: miss. దాని average ని bias అంటారు. Code లో మొదటి నాలుగు flats: misses plus, minus కలిసి ఉన్నాయి; error 1.03 ఉన్నా bias 0.03, zero దగ్గర: ఒకసారి ఎక్కువ, ఒకసారి తక్కువ, బాగానే ఉంది. రెండో నాలుగు flats: ప్రతి miss plus; bias error తో equal: ప్రతిసారీ తక్కువే చెప్తోంది. abs() తో average error, abs లేకుండా average bias. Video లో (simulated) bias: Feb 0.3, Mar 0.9, May 4.7, Jun 6.1, Aug 9.6. August లో 9.6 అంటే ప్రతి flat ని తక్కువే చెప్తున్నాం. ఒకే వైపు wrong అయితే ప్రపంచం కదిలింది అని అర్థం.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "ours = np.array([60.1, 56.5, 69.2, 49.6])",
+    "for name, real in [(\"Feb-like\", np.array([61.0, 55.2, 70.4, 48.9])),",
+    "                   (\"Aug-like\", np.array([69.2, 66.9, 78.0, 59.7]))]:",
+    "    miss = real - ours                    # real price minus our price",
+    "    error = np.abs(miss).mean()           # how far, either side",
+    "    bias = miss.mean()                    # which side, with its sign",
+    "    print(f\"{name}: error {error:.2f} bias {bias:+.2f}\")",
+    "",
+    "bias_video = {\"Feb\": 0.3, \"Mar\": 0.9, \"May\": 4.7, \"Jun\": 6.1, \"Aug\": 9.6}   # simulated",
+    "print(\"video bias:\", bias_video, \"| always too low by August\")"
+   ],
+   "newLine": 6,
+   "answer": [
+    "Feb-like: error 1.03 bias +0.03",
+    "Aug-like: error 9.60 bias +9.60",
+    "video bias: {'Feb': 0.3, 'Mar': 0.9, 'May': 4.7, 'Jun': 6.1, 'Aug': 9.6} | always too low by August"
+   ],
+   "chart": {
+    "kind": "bars",
+    "title": "Average miss, with its sign (lakh)",
+    "labels": [
+     "Feb",
+     "Mar",
+     "May",
+     "Jun",
+     "Aug"
+    ],
+    "series": [
+     {
+      "name": "bias",
+      "values": [
+       0.3,
+       0.9,
+       4.7,
+       6.1,
+       9.6
+      ]
+     }
+    ]
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "ours = np.array([60.1, 56.5, 69.2, 49.6])",
+        "for name, real in [(\"Feb-like\", np.array([61.0, 55.2, 70.4, 48.9])),",
+        "                   (\"Aug-like\", np.array([69.2, 66.9, 78.0, 59.7]))]:",
+        "    miss = real - ours                    # real price minus our price",
+        "    error = np.abs(miss).mean()           # how far, either side",
+        "    bias = miss.mean()                    # which side, with its sign",
+        "    print(f\"{name}: error {error:.2f} bias {bias:+.2f}\")",
+        "",
+        "bias_video = {\"Feb\": 0.3, \"Mar\": 0.9, \"May\": 4.7, \"Jun\": 6.1, \"Aug\": 9.6}   # simulated",
+        "print(\"video bias:\", bias_video, \"| always too low by August\")"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "chart",
+       "chart": "bars",
+       "name": "Average miss, with its sign (lakh)",
+       "labels": [
+        "Feb",
+        "Mar",
+        "May",
+        "Jun",
+        "Aug"
+       ],
+       "series": [
+        {
+         "name": "bias",
+         "values": [
+          0.3,
+          0.9,
+          4.7,
+          6.1,
+          9.6
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Feb-like: error 1.03 bias +0.03",
+        "Aug-like: error 9.60 bias +9.60",
+        "video bias: {'Feb': 0.3, 'Mar': 0.9, 'May': 4.7, 'Jun': 6.1, 'Aug': 9.6} | always too low by August"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "The truth is late: is 20 flats enough? (simulated)",
+   "text": "కానీ ఒక కష్టం: నిజమైన ధర flat అమ్ముడయ్యాకే తెలుస్తుంది, రెండు నెలలు పడుతుంది. August లో కూర్చుని June మాత్రమే చూడగలం. మూడో example, మూడు early signs: ఒకటి, నెలకి 20 flats కి ఒక expert ని ధర అడగండి (lab = d.sample(20)). రెండు, complaints చూడండి (\"your price is too low\"). మూడు, మన answers నే చూడండి: market లో ధరలు పెరిగాయి అంటున్నా మన average 58 దగ్గరే ఆగిపోతే, అదే సూచన. 20 flats సరిపోతాయా? Video లో (simulated) 300 flats error, 20 flats error పక్కపక్కన: exactly same కాదు, కానీ May కల్లా రెండూ పెరుగుదల చూపిస్తున్నాయి. రెండు నెలలు ఆగడం కంటే 20 flats అడగడం చాలా మేలు.",
+   "program": true,
+   "prompt": [
+    "NAMES = [\"Jan\", \"Feb\", \"Mar\", \"Apr\", \"May\", \"Jun\", \"Jul\", \"Aug\"]",
+    "now = \"Aug\"",
+    "print(\"in\", now, \"we can see only\", NAMES[NAMES.index(now) - 2])   # truth is 2 months late",
+    "",
+    "# lab = d.sample(20); lab[\"price\"] = ask_expert(lab)   (only 20 flats)",
+    "all_300 = {\"Jan\": 2.8, \"Mar\": 2.9, \"May\": 5.0, \"Aug\": 9.6}    # simulated",
+    "asked_20 = {\"Jan\": 2.4, \"Mar\": 2.6, \"May\": 6.0, \"Aug\": 10.6}  # simulated",
+    "for m in all_300:",
+    "    print(f\"{m}: all 300 {all_300[m]}  asked 20 {asked_20[m]}  difference {asked_20[m] - all_300[m]:+.1f}\")"
+   ],
+   "newLine": 5,
+   "answer": [
+    "in Aug we can see only Jun",
+    "Jan: all 300 2.8  asked 20 2.4  difference -0.4",
+    "Mar: all 300 2.9  asked 20 2.6  difference -0.3",
+    "May: all 300 5.0  asked 20 6.0  difference +1.0",
+    "Aug: all 300 9.6  asked 20 10.6  difference +1.0"
+   ],
+   "chart": {
+    "kind": "bars",
+    "title": "Error: all 300 vs only 20 (lakh)",
+    "labels": [
+     "Jan",
+     "Mar",
+     "May",
+     "Aug"
+    ],
+    "series": [
+     {
+      "name": "all 300",
+      "values": [
+       2.8,
+       2.9,
+       5,
+       9.6
+      ]
+     },
+     {
+      "name": "20 asked",
+      "values": [
+       2.4,
+       2.6,
+       6,
+       10.6
+      ]
+     }
+    ]
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "NAMES = [\"Jan\", \"Feb\", \"Mar\", \"Apr\", \"May\", \"Jun\", \"Jul\", \"Aug\"]",
+        "now = \"Aug\"",
+        "print(\"in\", now, \"we can see only\", NAMES[NAMES.index(now) - 2])   # truth is 2 months late",
+        "",
+        "# lab = d.sample(20); lab[\"price\"] = ask_expert(lab)   (only 20 flats)",
+        "all_300 = {\"Jan\": 2.8, \"Mar\": 2.9, \"May\": 5.0, \"Aug\": 9.6}    # simulated",
+        "asked_20 = {\"Jan\": 2.4, \"Mar\": 2.6, \"May\": 6.0, \"Aug\": 10.6}  # simulated",
+        "for m in all_300:",
+        "    print(f\"{m}: all 300 {all_300[m]}  asked 20 {asked_20[m]}  difference {asked_20[m] - all_300[m]:+.1f}\")"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "chart",
+       "chart": "bars",
+       "name": "Error: all 300 vs only 20 (lakh)",
+       "labels": [
+        "Jan",
+        "Mar",
+        "May",
+        "Aug"
+       ],
+       "series": [
+        {
+         "name": "all 300",
+         "values": [
+          2.8,
+          2.9,
+          5,
+          9.6
+         ]
+        },
+        {
+         "name": "20 asked",
+         "values": [
+          2.4,
+          2.6,
+          6,
+          10.6
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "in Aug we can see only Jun",
+        "Jan: all 300 2.8  asked 20 2.4  difference -0.4",
+        "Mar: all 300 2.9  asked 20 2.6  difference -0.3",
+        "May: all 300 5.0  asked 20 6.0  difference +1.0",
+        "Aug: all 300 9.6  asked 20 10.6  difference +1.0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Example 4: when the truth arrives, join on the id",
+   "text": "నాలుగో example: నిజమైన ధరలు వచ్చాక? Lesson 7.1 లో ప్రతి prediction కి id రాశాం. ఇప్పుడు ఆ id తో రెండు tables కలుపుతాం: మనం చెప్పింది (pred), నిజంగా అమ్ముడైంది (sales). pred.merge(sales, on=\"id\") రెండింటిలో ఉన్న ids ని మాత్రమే ఒక row గా కలుపుతుంది; ఇంకా అమ్ముడవ్వని b71c09e2 రాదు. తర్వాత miss = sold - said column, దాని నుంచి error, bias. Id లేకపోతే ఈ పని అసలు కుదరదు: ఏ ధర ఏ flat దో తెలియదు. ఇక్కడ numbers ఒక example; 69.5 మాత్రం 7.1 video లో 03a118fa కి app చెప్పిన ధర.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "pred = pd.DataFrame({\"id\": [\"03a118fa\", \"b71c09e2\", \"5d2e8a40\"],   # from the prediction log",
+    "                     \"said\": [69.5, 58.0, 74.2]})",
+    "sales = pd.DataFrame({\"id\": [\"5d2e8a40\", \"03a118fa\"],              # sold, 2 months later",
+    "                      \"sold\": [80.3, 76.0]})",
+    "both = pred.merge(sales, on=\"id\")           # only the ids found in both",
+    "both[\"miss\"] = both[\"sold\"] - both[\"said\"]",
+    "print(both.to_string(index=False))",
+    "print(f\"error {both['miss'].abs().mean():.2f} bias {both['miss'].mean():.2f}\")",
+    "print(\"still waiting for the truth:\", len(pred) - len(both), \"flat\")"
+   ],
+   "newLine": 6,
+   "answer": [
+    "      id  said  sold  miss",
+    "03a118fa  69.5  76.0   6.5",
+    "5d2e8a40  74.2  80.3   6.1",
+    "error 6.30 bias 6.30",
+    "still waiting for the truth: 1 flat"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "pred = pd.DataFrame({\"id\": [\"03a118fa\", \"b71c09e2\", \"5d2e8a40\"],   # from the prediction log",
+        "                     \"said\": [69.5, 58.0, 74.2]})",
+        "sales = pd.DataFrame({\"id\": [\"5d2e8a40\", \"03a118fa\"],              # sold, 2 months later",
+        "                      \"sold\": [80.3, 76.0]})",
+        "both = pred.merge(sales, on=\"id\")           # only the ids found in both",
+        "both[\"miss\"] = both[\"sold\"] - both[\"said\"]",
+        "print(both.to_string(index=False))",
+        "print(f\"error {both['miss'].abs().mean():.2f} bias {both['miss'].mean():.2f}\")",
+        "print(\"still waiting for the truth:\", len(pred) - len(both), \"flat\")"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "      id  said  sold  miss",
+        "03a118fa  69.5  76.0   6.5",
+        "5d2e8a40  74.2  80.3   6.1",
+        "error 6.30 bias 6.30",
+        "still waiting for the truth: 1 flat"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Spammers write fr33: data drift or concept drift?",
+   "text": "ఒక చిన్న check. ఒక spam model. Spam పంపేవాళ్ళు \"free\" బదులు \"fr33\" అని రాయడం మొదలుపెట్టారు. ఇది data drift ఆ, concept drift ఆ? Code January, June messages లో ఏ words ఎంత వస్తున్నాయో count చేస్తుంది. Answer చూసే ముందు guess చేయండి.",
+   "program": true,
+   "prompt": [
+    "jan = [\"win free phone\", \"free recharge now\", \"exam at 10\", \"meeting at 5\"]",
+    "jun = [\"win fr33 phone\", \"fr33 recharge now\", \"exam at 10\", \"meeting at 5\"]",
+    "",
+    "for month, msgs in [(\"Jan\", jan), (\"Jun\", jun)]:",
+    "    words = \" \".join(msgs).split()",
+    "    print(month, \"free:\", words.count(\"free\"), \"| fr33:\", words.count(\"fr33\"))"
+   ],
+   "newLine": 4,
+   "answer": [
+    "Jan free: 2 | fr33: 0",
+    "Jun free: 0 | fr33: 2"
+   ],
+   "guess": {
+    "question": "Spammers start writing \"fr33\" for \"free\". Is it data drift or concept drift?",
+    "options": [
+     "Data drift: new words arrive",
+     "Concept drift: the rule changed"
+    ],
+    "answer": 0,
+    "explain": "Data drift: the inputs changed (new words). If \"free\" itself stopped being a spam word, that would be concept drift, a changed rule. In real life both often come together."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "jan = [\"win free phone\", \"free recharge now\", \"exam at 10\", \"meeting at 5\"]",
+        "jun = [\"win fr33 phone\", \"fr33 recharge now\", \"exam at 10\", \"meeting at 5\"]",
+        "",
+        "for month, msgs in [(\"Jan\", jan), (\"Jun\", jun)]:",
+        "    words = \" \".join(msgs).split()",
+        "    print(month, \"free:\", words.count(\"free\"), \"| fr33:\", words.count(\"fr33\"))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "jan = [\"win free phone\", \"free recharge now\", \"exam at 10\", \"meeting at 5\"]",
+        "jun = [\"win fr33 phone\", \"fr33 recharge now\", \"exam at 10\", \"meeting at 5\"]",
+        "",
+        "for month, msgs in [(\"Jan\", jan), (\"Jun\", jun)]:",
+        "    words = \" \".join(msgs).split()",
+        "    print(month, \"free:\", words.count(\"free\"), \"| fr33:\", words.count(\"fr33\"))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Jan free: 2 | fr33: 0",
+        "Jun free: 0 | fr33: 2"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: watching only PSI and feeling safe",
+   "text": "ఒక common mistake: PSI ఒక్కటే చూసి safe అనుకోవడం. మారిన rule దానికి కనిపించదు. Code లో ఇద్దరు watchers: మొదటిది PSI మాత్రమే చూస్తుంది, ప్రతి నెలా \"safe\" అంటుంది. రెండోది ప్రతి నెలా 20 flats నిజమైన ధర తెచ్చుకుంటుంది, error 4 lakh దాటితే alarm. Example 1 numbers (simulated) తో run చేస్తే, రెండో watcher May లోనే మోగుతుంది; మొదటిది ఎప్పుడూ మోగదు. Fix: ప్రతి నెలా కొంచెం నిజం తెచ్చుకోండి, 20 flats అయినా సరే.",
+   "program": true,
+   "prompt": [
+    "months = [\"Jan\", \"Feb\", \"Mar\", \"Apr\", \"May\", \"Jun\", \"Jul\", \"Aug\"]",
+    "psi_most = 0.02                                       # PSI 0.00 to 0.02 each month",
+    "err = [2.8, 2.6, 2.9, 3.7, 5.0, 6.3, 7.8, 9.6]          # simulated",
+    "",
+    "only_psi = [m for m in months if psi_most > 0.2]",
+    "with_truth = [m for m, e in zip(months, err) if e > 4]",
+    "print(\"PSI-only watcher rang in:\", only_psi or \"never\")",
+    "print(\"watcher with some truth rang first in:\", with_truth[0])"
+   ],
+   "newLine": 5,
+   "answer": [
+    "PSI-only watcher rang in: never",
+    "watcher with some truth rang first in: May"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "months = [\"Jan\", \"Feb\", \"Mar\", \"Apr\", \"May\", \"Jun\", \"Jul\", \"Aug\"]",
+        "psi_most = 0.02                                       # PSI 0.00 to 0.02 each month",
+        "err = [2.8, 2.6, 2.9, 3.7, 5.0, 6.3, 7.8, 9.6]          # simulated",
+        "",
+        "only_psi = [m for m in months if psi_most > 0.2]",
+        "with_truth = [m for m, e in zip(months, err) if e > 4]",
+        "print(\"PSI-only watcher rang in:\", only_psi or \"never\")",
+        "print(\"watcher with some truth rang first in:\", with_truth[0])"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "PSI-only watcher rang in: never",
+        "watcher with some truth rang first in: May"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Concept drift, bias, late truth",
+   "text": "ఈ lesson లో పేర్లు: concept drift (input నుంచి answer కి rule మారడం), bias (నిజమైన ధర minus మన ధర average: ఏ వైపు wrong), late truth (నిజం నెలల తర్వాత రావడం). ఏం చేయాలి? PSI ఎక్కువ, error బాగుంది: జాగ్రత్తగా చూస్తూ ఉండండి. PSI బాగుంది, error ఎక్కువ: rule మారింది, retrain. రెండూ ఎక్కువ: ముందు input పాడైందా చూడండి. ఒక్క group లోనే అయితే ఆ group data తెచ్చుకోండి. Code ఈ table నే ఒక function గా రాస్తుంది. గుర్తుంచుకోండి: గడియారం నడుస్తోంది అంటే time correct అని కాదు.",
+   "program": true,
+   "prompt": [
+    "def what_to_do(psi_high, error_high, one_group=False):",
+    "    if one_group:",
+    "        return \"get data for that group\"",
+    "    if psi_high and error_high:",
+    "        return \"check the input first\"",
+    "    if psi_high:",
+    "        return \"watch closely\"",
+    "    if error_high:",
+    "        return \"the rule changed: retrain\"",
+    "    return \"all fine\"",
+    "",
+    "for seen in [(True, False), (False, True), (True, True), (False, True, True)]:",
+    "    print(seen, \"|\", what_to_do(*seen))"
+   ],
+   "newLine": 11,
+   "answer": [
+    "(True, False) | watch closely",
+    "(False, True) | the rule changed: retrain",
+    "(True, True) | check the input first",
+    "(False, True, True) | get data for that group"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "def what_to_do(psi_high, error_high, one_group=False):",
+        "    if one_group:",
+        "        return \"get data for that group\"",
+        "    if psi_high and error_high:",
+        "        return \"check the input first\"",
+        "    if psi_high:",
+        "        return \"watch closely\"",
+        "    if error_high:",
+        "        return \"the rule changed: retrain\"",
+        "    return \"all fine\"",
+        "",
+        "for seen in [(True, False), (False, True), (True, True), (False, True, True)]:",
+        "    print(seen, \"|\", what_to_do(*seen))"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "(True, False) | watch closely",
+        "(False, True) | the rule changed: retrain",
+        "(True, True) | check the input first",
+        "(False, True, True) | get data for that group"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Data drift: the inputs change. Concept drift: the rule from input to answer changes. PSI sees only the inputs.",
+  "Example 1 (simulated): the same flats, rising rates. PSI stayed at 0.00 to 0.02 while the error went 2.8, 2.6, 2.9, 3.7, 5.0, 6.3, 7.8, 9.6 lakh.",
+  "Bias = average of (real - ours). Near 0: sometimes high, sometimes low. Feb 0.3, Mar 0.9, May 4.7, Jun 6.1, Aug 9.6 (simulated): always too low.",
+  "The truth comes about 2 months late. Early signs: ask an expert about 20 flats a month, watch complaints, watch our own average price.",
+  "20 asked flats (2.4, 2.6, 6.0, 10.6) against all 300 (2.8, 2.9, 5.0, 9.6), simulated: not the same, but the rise shows by May.",
+  "When the truth arrives, join on the log's id: pred.merge(sales, on=\"id\"). Then use the table: PSI high only, error high only, both, one group."
+ ],
+ "recap": [
+  "A running clock can still be wrong: get some truth every month, even 20 flats.",
+  "Error says how far, bias says which side; a bias that stays on one side means the world moved.",
+  "PSI and the error together say what to do: watch, retrain, check the input, or fetch data for one group."
+ ]
+}

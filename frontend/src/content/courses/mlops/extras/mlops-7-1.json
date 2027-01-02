@@ -1,0 +1,100 @@
+{
+ "lesson": "mlops-7-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "One JSON line per request: time, id, path, code, ms. json.dumps writes it, json.loads reads it back.",
+   "Middleware writes the line once for every door; time it with time.perf_counter().",
+   "Log the input, the prediction and the model version too; send the id to the user as a receipt.",
+   "Never log passwords, OTPs, card numbers, Aadhaar or full phone numbers. Keep logs 30 to 90 days.",
+   "/health asks \"alive?\", /ready asks \"model loaded?\", an outside check asks \"can users reach it?\". None of them says \"correct\"."
+  ],
+  "syntax": [
+   {
+    "code": "import json\n\nentry = {\"when\": \"2027-01-01T10:00:00\", \"door\": \"/ping\", \"status\": 200}\ntext = json.dumps(entry)\nprint(text)\nprint(json.loads(text)[\"door\"])\n",
+    "note": "json.dumps turns a dict into one line of JSON; json.loads turns the line back into a dict."
+   },
+   {
+    "code": "import time\n\nstart = time.perf_counter()\ntotal = sum(range(100000))\nprint(round((time.perf_counter() - start) * 1000, 1) >= 0)\n",
+    "note": "perf_counter() before and after, times 1000, gives milliseconds. The middleware does this for every request."
+   },
+   {
+    "code": "import uuid\n\nrid = uuid.uuid4().hex[:8]\nprint(len(rid))   # 8 letters and digits, new for every request\n",
+    "note": "A short request id, as src/app_log.py makes it. Write it in the log and send it back in the x-request-id header."
+   },
+   {
+    "code": "# FastAPI, to read (run it on your own computer):\n# @app.middleware(\"http\")\n# async def watch(req, call_next):\n#     t = time.perf_counter(); rid = uuid.uuid4().hex[:8]\n#     r = await call_next(req)\n#     ms = round((time.perf_counter() - t) * 1000, 1)\n#     log.write(json.dumps({\"id\": rid, \"path\": req.url.path, \"code\": r.status_code, \"ms\": ms}) + \"\\n\"); log.flush()\n#     r.headers[\"x-request-id\"] = rid\n#     return r\n",
+    "note": "The project's middleware (src/app_log.py). Start it with uvicorn app_log:app and read predictions.jsonl."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "print(\"done\") or print(\"error!!\") as the log.",
+    "fix": "Write one JSON line with the time, the request id, the path, the code and the ms."
+   },
+   {
+    "mistake": "Writing the log to a file inside the container.",
+    "fix": "Boxes forget: print to the screen (docker logs) or write to a folder outside the container."
+   },
+   {
+    "mistake": "Trusting /health to say the answers are right.",
+    "fix": "It only says the app is alive. Watch the predictions themselves."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "A customer says the app gave him a wrong price last night. What lets you find his request in seconds?",
+   "options": [
+    "print(\"done\") lines",
+    "The request id he got back, written in the JSON log",
+    "The model file",
+    "The Dockerfile"
+   ],
+   "answer": 1,
+   "explain": "The id is a receipt: it is in his response (x-request-id) and in the log line, so one search finds the time, the input and the price said."
+  },
+  {
+   "q": "The video sent three requests and logged 70.1, 0.8 and 3.0 ms. Why was the first one the slowest?",
+   "options": [
+    "It was the first call: a little warm-up",
+    "It had bad input",
+    "The log file was full"
+   ],
+   "answer": 0,
+   "explain": "The first request after start pays a warm-up. The 0.8 ms one was the 422: bad input is turned away fast."
+  },
+  {
+   "q": "Which of these must never be written to a log?",
+   "options": [
+    "The request id",
+    "The time and the path",
+    "The OTP the user typed",
+    "The ms it took"
+   ],
+   "answer": 2,
+   "explain": "Passwords, OTPs, card numbers, Aadhaar and full phone numbers never go in a log: many people read logs."
+  },
+  {
+   "q": "The app and the model are fine, but users cannot open the app because the road to it is broken. Which check sees it?",
+   "options": [
+    "/health",
+    "/ready",
+    "An outside check that opens it like a user",
+    "None can"
+   ],
+   "answer": 2,
+   "explain": "From inside everything looks fine. Only a check from outside, acting like a user, sees the broken road."
+  },
+  {
+   "q": "For a model, what should the log line hold besides time, id, path, code and ms?",
+   "options": [
+    "The input, the price said and the model version",
+    "The user's password",
+    "Nothing more",
+    "The whole training data"
+   ],
+   "answer": 0,
+   "explain": "Without the input, the prediction and the version you cannot check drift (7.3) or compare with true prices later (7.4)."
+  }
+ ]
+}

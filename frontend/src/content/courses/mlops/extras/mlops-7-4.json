@@ -1,0 +1,95 @@
+{
+ "lesson": "mlops-7-4",
+ "cheatSheet": {
+  "keyPoints": [
+   "Data drift = the inputs change. Concept drift = the rule from input to answer changes (same flats, new prices).",
+   "miss = real - ours. Error = average of abs(miss); bias = average of miss with its sign.",
+   "The true price arrives about 2 months late: in August you can judge only June.",
+   "Early signs: an expert prices 20 flats a month, complaints, our own average price stuck while the market moves.",
+   "PSI high, error fine: watch. PSI fine, error high: retrain. Both high: check the input first. One group: get its data."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\nsold = np.array([40.0, 52.0, 47.0])\nguess = np.array([38.0, 50.5, 44.0])\nprint((sold - guess).mean())   # plus: we guessed too low\n",
+    "note": "The signed average of the misses is the bias. Its sign says to which side the model is wrong."
+   },
+   {
+    "code": "import pandas as pd\n\nleft = pd.DataFrame({\"key\": [\"a\", \"b\"], \"x\": [1, 2]})\nright = pd.DataFrame({\"key\": [\"b\", \"c\"], \"y\": [5, 6]})\nprint(left.merge(right, on=\"key\"))   # only the keys found in both\n",
+    "note": "merge on a shared id puts two tables side by side; rows without a match are left out."
+   },
+   {
+    "code": "import pandas as pd\n\nrows = pd.DataFrame({\"v\": range(100)})\nprint(len(rows.sample(20, random_state=0)))\n",
+    "note": "sample(20, random_state=0) picks the same 20 rows every time: the 20 flats an expert prices."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Watching only PSI and feeling safe.",
+    "fix": "PSI cannot see a changed rule. Get some truth every month, even 20 flats."
+   },
+   {
+    "mistake": "Reading the error alone.",
+    "fix": "Look at the bias too: an error that is always on one side means the world moved, not noise."
+   },
+   {
+    "mistake": "Logging predictions without the request id.",
+    "fix": "Without the id the true prices cannot be joined to what the model said."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "This month PSI is 0.004, yet the model says every flat about 9 lakh too low. What happened?",
+   "options": [
+    "Data drift: bigger flats arrived",
+    "Concept drift: the same flats now sell for more",
+    "The API is down",
+    "The log is broken"
+   ],
+   "answer": 1,
+   "explain": "PSI sees only the inputs and they did not move. The rule from flat to price changed: concept drift."
+  },
+  {
+   "q": "The misses of four flats are +2, -1, +1.5, -2.5 lakh. What is the bias?",
+   "options": [
+    "1.75",
+    "7.0",
+    "0.0"
+   ],
+   "answer": 2,
+   "explain": "(2 - 1 + 1.5 - 2.5) / 4 = 0. Sometimes high, sometimes low: no side. The error is 1.75."
+  },
+  {
+   "q": "The true price comes 2 months after the prediction. In August, which month can you judge?",
+   "options": [
+    "June",
+    "August",
+    "July",
+    "October"
+   ],
+   "answer": 0,
+   "explain": "Only June's flats are sold by August. That is why the early signs matter."
+  },
+  {
+   "q": "PSI is high and the error is high at the same time. What do you do first?",
+   "options": [
+    "Retrain on this month's data",
+    "Nothing",
+    "Check the input first",
+    "Lower the PSI line"
+   ],
+   "answer": 2,
+   "explain": "Both high often means a broken input (like square metres). Retraining on it would make the model worse."
+  },
+  {
+   "q": "Why did the video log an id with every prediction in 7.1?",
+   "options": [
+    "To make the log longer",
+    "To join each prediction with its true price later",
+    "To speed up the API"
+   ],
+   "answer": 1,
+   "explain": "pred.merge(sales, on=\"id\") needs the id: without it you cannot tell which sale belongs to which prediction."
+  }
+ ]
+}

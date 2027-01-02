@@ -17,13 +17,33 @@ import { courseFileProblems as geCourseFile, extrasProblems as geExtras, imports
 import DATASETS from '../../content/mlopscourse/datasets.json';
 import { lessonEntry } from './order';
 
-export { HINTS, LABELS, LEVELS, NO_LINKS, PRACTICE, STAGES, STDLIB, codeOnly, importsOf, introProblems, linksOut, programProblems, wordsProblems } from '../gecourse/check';
+export { HINTS, LABELS, LEVELS, NO_LINKS, PRACTICE, STAGES, STDLIB, codeOnly, importsOf, introProblems, linksOut, programProblems } from '../gecourse/check';
+
+const text = (v, max = 2000) => typeof v === 'string' && v.trim().length > 0 && v.length <= max;
+const TELUGU = /[\u0C00-\u0C7F]/;
+/** The new words of a lesson: [{ en, meaning }]. The English term students use is the heading, with no Telugu heading
+ *  and no coined Telugu name for it (WRITING.md); the meaning is one plain line below it. */
+export function wordsProblems(ws, where = 'words') {
+  const bad = [];
+  if (!Array.isArray(ws) || ws.length < 1 || ws.length > 6) return [`${where}: 1 to 6 new words`];
+  ws.forEach((w, k) => {
+    for (const key of Object.keys(w || {})) if (!['en', 'meaning'].includes(key)) bad.push(`${where}[${k}].${key}: only en and meaning (the English term is the heading, no Telugu heading)`);
+    if (!text(w?.en, 40) || TELUGU.test(w.en)) bad.push(`${where}[${k}].en: the English term`);
+    if (!text(w?.meaning, 200)) bad.push(`${where}[${k}].meaning: one plain line`);
+  });
+  return bad;
+}
+
+/** Textbook or coined Telugu words that must not come back in any MLOps text: the లెక్క forms (write calculate or
+ *  count) and the Telugu names once coined for technical terms (write the English term: PSI, distribution, seed,
+ *  config file...). */
+export const TEXTBOOK_TELUGU = /లెక్క|సగటు|నిష్పత్తి|పెట్టె|తేడా|శాతం|పట్టిక|సూత్రం|ఫలితం|నియమం|హెచ్చరిక|జాబితా|ఉదాహరణ|సంఖ్య|విలువ|పంపిణీ|సూచిక|విత్తనం|అమరిక|పరిధి/u;
 
 /** The addresses a lesson may show inside code (never in its text): the student's own computer, http://localhost or
  *  http://localhost:8000, and a Compose service by its name and port, http://api:8000 (5.4). No https, no dots, so no
  *  site out of nm7 gets through. */
 export const CODE_ADDRESSES = /\bhttp:\/\/(?:localhost(?::\d{2,5})?|127\.0\.0\.1(?::\d{2,5})?|[a-z][a-z0-9_-]*:\d{2,5})(?![\w.:])/g;
-const MLOPS = { id: 'mlops', lessonEntry, codeAddresses: CODE_ADDRESSES };
+const MLOPS = { id: 'mlops', lessonEntry, codeAddresses: CODE_ADDRESSES, wordsProblems };
 /** The course CSV files by name: { "flats.csv": ["size", ...] }. */
 export const DATASET_COLUMNS = Object.fromEntries(DATASETS.datasets.map((d) => [d.file, d.columns.map((c) => c.name)]));
 /** The course JSON files by name: { "metrics.json": ["error", ...] } (their top-level keys). */

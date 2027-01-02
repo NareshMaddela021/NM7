@@ -1,0 +1,554 @@
+{
+ "id": "mlops-8-2",
+ "course": "mlops",
+ "chapter": 8,
+ "n": 2,
+ "title": "A retraining pipeline",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student joins collect, check, train, gate and publish into one retraining command that stops by itself on bad data or a model that is not better, and runs it on a schedule.",
+ "words": [
+  {
+   "en": "pipeline",
+   "meaning": "Steps joined in a line; each one starts only if the one before it was fine."
+  },
+  {
+   "en": "gate",
+   "meaning": "The step that lets a new model through only if it is better than the live one on the same month."
+  },
+  {
+   "en": "schedule",
+   "meaning": "When the pipeline runs by itself, like a cron line for the 2nd of every month."
+  },
+  {
+   "en": "stop",
+   "meaning": "A step says no: the pipeline ends there and the live model stays as it is."
+  },
+  {
+   "en": "workflow_dispatch",
+   "meaning": "A button in GitHub Actions to run the workflow whenever you want."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A bottling line for models",
+   "text": "మనకి ఐదు పనులు ఉన్నాయి: data తెచ్చుకో, check చేయి, train చేయి, compare చేయి, live చేయి; చేత్తో చేస్తే ఒక రోజు. Pipeline అంటే line లో కట్టిన steps: ముందుది బాగుంటేనే తర్వాతది మొదలవుతుంది. Water bottles line చూడండి: కడుగు, నింపు, మూత పెట్టు, check చేయి; మధ్యలో ఒక bottle పాడైతే అక్కడే తీసేస్తారు, చివరి దాకా వెళ్ళనివ్వరు. ఎందుకు? చేత్తో చేస్తే పని ఎక్కువ ఉన్న రోజు ఒక step వదిలేస్తారు, March లో ఏం చేశారో ఎవరికీ గుర్తుండదు. ఐదు steps: collect, check, train, gate, publish. ఇవన్నీ chapter 1 నుంచి 6 దాకా నేర్చుకున్నవే; ఈ రోజు ఒక్క command (retrain.py) లో కలుపుతున్నాం. Code ఆ line ని \"then\" తో print చేస్తుంది.",
+   "program": true,
+   "prompt": [
+    "steps = [\"collect\", \"check\", \"train\", \"gate\", \"publish\"]",
+    "print(\" then \".join(steps))",
+    "",
+    "learnt_in = {\"check\": \"1.4 tests for data\", \"train\": \"1.2 train.py\",",
+    "             \"gate\": \"6.2 the quality gate\", \"publish\": \"2.4 the registry alias\"}",
+    "for s in steps[1:]:",
+    "    print(f\"{s:8} you met it in {learnt_in[s]}\")"
+   ],
+   "newLine": 0,
+   "answer": [
+    "collect then check then train then gate then publish",
+    "check    you met it in 1.4 tests for data",
+    "train    you met it in 1.2 train.py",
+    "gate     you met it in 6.2 the quality gate",
+    "publish  you met it in 2.4 the registry alias"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "steps = [\"collect\", \"check\", \"train\", \"gate\", \"publish\"]",
+        "print(\" then \".join(steps))",
+        "",
+        "learnt_in = {\"check\": \"1.4 tests for data\", \"train\": \"1.2 train.py\",",
+        "             \"gate\": \"6.2 the quality gate\", \"publish\": \"2.4 the registry alias\"}",
+        "for s in steps[1:]:",
+        "    print(f\"{s:8} you met it in {learnt_in[s]}\")"
+       ],
+       "cur": 0
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "collect then check then train then gate then publish",
+        "check    you met it in 1.4 tests for data",
+        "train    you met it in 1.2 train.py",
+        "gate     you met it in 6.2 the quality gate",
+        "publish  you met it in 2.4 the registry alias"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Example 1: collect and check (run 3, real run)",
+   "text": "మొదటి example, collect, check. retrain.py లో sorted(glob(\"sales/*.csv\"))[-4:] చివరి నాలుగు నెలల files తెస్తుంది; ఇక్కడ browser లో files లేవు, కాబట్టి ఒక్కో నెల rows ని list గా చేశాం. Bad row అంటే size 300 నుంచి 5000 మధ్య లేనిది, లేదా price 5 నుంచి 500 lakh మధ్య లేనిది. Bad rows share 2 percent దాటితే stop. Video లో run 3 (real run): 60 ధరలు rupees లో వచ్చాయి (65.4 lakh బదులు 6540000), 1200 లో 60, అంటే 5 percent. రెండో step లోనే stop: train అవ్వలేదు, live model కి ఏమీ కాలేదు. పొద్దున మీకు ఒక message, అంతే.",
+   "program": true,
+   "prompt": [
+    "# in retrain.py: files = sorted(glob(\"sales/*.csv\"))[-4:]; new = [pd.read_csv(f) for f in files]",
+    "months = []",
+    "for k in range(4):                                   # 4 months, 300 flats each",
+    "    months.append([(1000 + j % 300, 60.0 + j % 30) for j in range(300)])",
+    "for j in range(60):                                  # run 3: 60 prices came in rupees",
+    "    size, price = months[3][j]",
+    "    months[3][j] = (size, price * 100000)",
+    "",
+    "rows = [r for m in months for r in m]",
+    "print(f\"> 1 collect   {len(months)} months, {len(rows)} flats\")",
+    "bad = [r for r in rows if not (300 <= r[0] <= 5000 and 5 <= r[1] <= 500)]",
+    "share = len(bad) / len(rows)",
+    "if share > 0.02:",
+    "    print(f\"> STOP: 2 check     {100 * share:.0f} percent bad rows\")"
+   ],
+   "newLine": 10,
+   "answer": [
+    "> 1 collect   4 months, 1200 flats",
+    "> STOP: 2 check     5 percent bad rows"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# in retrain.py: files = sorted(glob(\"sales/*.csv\"))[-4:]; new = [pd.read_csv(f) for f in files]",
+        "months = []",
+        "for k in range(4):                                   # 4 months, 300 flats each",
+        "    months.append([(1000 + j % 300, 60.0 + j % 30) for j in range(300)])",
+        "for j in range(60):                                  # run 3: 60 prices came in rupees",
+        "    size, price = months[3][j]",
+        "    months[3][j] = (size, price * 100000)",
+        "",
+        "rows = [r for m in months for r in m]",
+        "print(f\"> 1 collect   {len(months)} months, {len(rows)} flats\")",
+        "bad = [r for r in rows if not (300 <= r[0] <= 5000 and 5 <= r[1] <= 500)]",
+        "share = len(bad) / len(rows)",
+        "if share > 0.02:",
+        "    print(f\"> STOP: 2 check     {100 * share:.0f} percent bad rows\")"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "> 1 collect   4 months, 1200 flats",
+        "> STOP: 2 check     5 percent bad rows"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Examples 2 and 3: train on three, gate on the newest (run 2, real run)",
+   "text": "రెండో example, train: మూడు నెలల మీద train, అన్నిటికంటే new నెల మీద test. ఎందుకు? Model రేపటి flats కి answer చెప్పాలి; కాబట్టి రేపటికి దగ్గరగా ఉన్న నెలతోనే test; random split వద్దు. మూడో example, gate: live model ని registry నుంచి తెచ్చి, అదే నెల flats మీద దాని error చూడు. if err > old - 0.05: stop; అంటే new ది కనీసం 0.05 lakh మంచిగా లేకపోతే live ది అలాగే ఉంటుంది. Code లో MLflow lines comments (మీ own computer లో run చేయండి); gate మాత్రం నిజంగా run అవుతుంది. Video real runs: run 1 new 2.87, live 2.89: STOP, ఇది fail కాదు, ఇదే సరైన answer. Run 2, నాలుగు నెలల తర్వాత ధరలు పెరిగాయి: live 8.06, new 3.99, gate తెరుచుకుంది.",
+   "program": true,
+   "prompt": [
+    "# MLflow, to read (run it on your own computer):",
+    "# train = pd.concat(new[:-1]); test = new[-1]          # 3 months, the newest",
+    "# m = LinearRegression().fit(train[F], train[\"price\"]); err = error(m, test)",
+    "# live = mlflow.sklearn.load_model(\"models:/flat-price-auto@live\")",
+    "# old = error(live, test)                              # the SAME month",
+    "",
+    "def gate(err, old):",
+    "    return \"STOP: new is not better\" if err > old - 0.05 else \"open\"",
+    "",
+    "for run, err, old in [(1, 2.87, 2.89), (2, 3.99, 8.06)]:",
+    "    print(f\"run {run}: new {err}, live {old}, gate {gate(err, old)}\")"
+   ],
+   "newLine": 6,
+   "answer": [
+    "run 1: new 2.87, live 2.89, gate STOP: new is not better",
+    "run 2: new 3.99, live 8.06, gate open"
+   ],
+   "chart": {
+    "kind": "bars",
+    "title": "Error on the newest month (lakh)",
+    "labels": [
+     "live (v1)",
+     "new (v2)"
+    ],
+    "series": [
+     {
+      "name": "err",
+      "values": [
+       8.06,
+       3.99
+      ]
+     }
+    ]
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# MLflow, to read (run it on your own computer):",
+        "# train = pd.concat(new[:-1]); test = new[-1]          # 3 months, the newest",
+        "# m = LinearRegression().fit(train[F], train[\"price\"]); err = error(m, test)",
+        "# live = mlflow.sklearn.load_model(\"models:/flat-price-auto@live\")",
+        "# old = error(live, test)                              # the SAME month",
+        "",
+        "def gate(err, old):",
+        "    return \"STOP: new is not better\" if err > old - 0.05 else \"open\"",
+        "",
+        "for run, err, old in [(1, 2.87, 2.89), (2, 3.99, 8.06)]:",
+        "    print(f\"run {run}: new {err}, live {old}, gate {gate(err, old)}\")"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "chart",
+       "chart": "bars",
+       "name": "Error on the newest month (lakh)",
+       "labels": [
+        "live (v1)",
+        "new (v2)"
+       ],
+       "series": [
+        {
+         "name": "err",
+         "values": [
+          8.06,
+          3.99
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "run 1: new 2.87, live 2.89, gate STOP: new is not better",
+        "run 2: new 3.99, live 8.06, gate open"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Examples 4 and 5: publish, and let it run by itself",
+   "text": "నాలుగో example, publish: registry లో new version, live label దానికి. App code ముట్టుకోలేదు: app ఎప్పుడూ @live అడుగుతుంది, new ది వస్తుంది (chapter 2 లో నేర్చుకున్నది ఇక్కడ పనికొచ్చింది). ఐదో example: దీన్ని ఎవరు run చేస్తారు? GitHub Actions, ప్రతి నెలా ఒకసారి (cron \"30 20 1 * *\", India లో 2వ తేదీ తెల్లవారు 2 గంటలు). workflow_dispatch అంటే కావాలన్నప్పుడు నొక్కే button. Steps ఎక్కువైతే Airflow, Prefect లాంటి పెద్ద tools ఉన్నాయి; మనకి ఇది చాలు. మీ own computer లో: python src/retrain.py sales type చేయండి; మొదటిసారి live model లేదు కాబట్టి \"4 gate no live model yet\" వస్తుంది, version 1 publish అవుతుంది. మొదటి కొన్ని నెలలు publish ముందు ఒక మనిషిని అడగండి: నమ్మకం నెమ్మదిగా వస్తుంది.",
+   "program": true,
+   "prompt": [
+    "# MLflow and GitHub Actions, to read (run them on your own computer):",
+    "# v = mlflow.register_model(f\"runs:/{run_id}/model\", \"flat-price-auto\").version",
+    "# MlflowClient().set_registered_model_alias(\"flat-price-auto\", \"live\", v)",
+    "# on:",
+    "#   schedule:",
+    "#     - cron: \"30 20 1 * *\"   # the 2nd, 2 am India",
+    "#   workflow_dispatch:        # a button",
+    "#       - run: python src/retrain.py sales",
+    "",
+    "log = [\"1 collect   4 months, 1200 flats\", \"2 check     0 bad rows\",",
+    "       \"3 train     new model error 3.99\", \"4 gate      live model error 8.06\",",
+    "       \"5 publish   version 2 is live\"]",
+    "for line in log:                      # run 2 of the video (real run)",
+    "    print(\">\", line)",
+    "print('ask first: \"new 3.99, live 8.06. Publish?\"')"
+   ],
+   "newLine": 10,
+   "answer": [
+    "> 1 collect   4 months, 1200 flats",
+    "> 2 check     0 bad rows",
+    "> 3 train     new model error 3.99",
+    "> 4 gate      live model error 8.06",
+    "> 5 publish   version 2 is live",
+    "ask first: \"new 3.99, live 8.06. Publish?\""
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# MLflow and GitHub Actions, to read (run them on your own computer):",
+        "# v = mlflow.register_model(f\"runs:/{run_id}/model\", \"flat-price-auto\").version",
+        "# MlflowClient().set_registered_model_alias(\"flat-price-auto\", \"live\", v)",
+        "# on:",
+        "#   schedule:",
+        "#     - cron: \"30 20 1 * *\"   # the 2nd, 2 am India",
+        "#   workflow_dispatch:        # a button",
+        "#       - run: python src/retrain.py sales",
+        "",
+        "log = [\"1 collect   4 months, 1200 flats\", \"2 check     0 bad rows\",",
+        "       \"3 train     new model error 3.99\", \"4 gate      live model error 8.06\",",
+        "       \"5 publish   version 2 is live\"]",
+        "for line in log:                      # run 2 of the video (real run)",
+        "    print(\">\", line)",
+        "print('ask first: \"new 3.99, live 8.06. Publish?\"')"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "> 1 collect   4 months, 1200 flats",
+        "> 2 check     0 bad rows",
+        "> 3 train     new model error 3.99",
+        "> 4 gate      live model error 8.06",
+        "> 5 publish   version 2 is live",
+        "ask first: \"new 3.99, live 8.06. Publish?\""
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "It crashed before the label moved",
+   "text": "ఒక చిన్న check. Gate దాటాక, label మార్చకముందే pipeline ఆగిపోయింది (crash). Customers కి ఏ model వస్తుంది? Code లో steps ఒక్కొక్కటిగా run అవుతాయి; step 5 ముందు ఒక error వస్తుంది; try / except దాన్ని పట్టుకుని \"crashed\" అని print చేస్తుంది. చివరికి live label ఏ version దగ్గర ఉందో print చేస్తుంది. Answer చూసే ముందు guess చేయండి.",
+   "program": true,
+   "prompt": [
+    "live = \"version 1\"",
+    "done = []",
+    "try:",
+    "    for name in [\"collect\", \"check\", \"train\", \"gate\"]:",
+    "        done.append(name)",
+    "    raise RuntimeError(\"the machine restarted\")   # crash before \"set alias\"",
+    "    live = \"version 2\"                            # publish: the label moves last",
+    "except RuntimeError as e:",
+    "    print(\"crashed after\", done[-1] + \":\", e)",
+    "print(\"customers get:\", live)"
+   ],
+   "newLine": 5,
+   "answer": [
+    "crashed after gate: the machine restarted",
+    "customers get: version 1"
+   ],
+   "guess": {
+    "question": "The pipeline crashed after step 4, before \"set alias\". What do customers get?",
+    "options": [
+     "The new model, half published",
+     "No answers until someone fixes it",
+     "The old live model, working fine"
+    ],
+    "answer": 2,
+    "explain": "The label moves last, in one small step, on purpose. Wherever the pipeline stops, the old live model keeps answering."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "live = \"version 1\"",
+        "done = []",
+        "try:",
+        "    for name in [\"collect\", \"check\", \"train\", \"gate\"]:",
+        "        done.append(name)",
+        "    raise RuntimeError(\"the machine restarted\")   # crash before \"set alias\"",
+        "    live = \"version 2\"                            # publish: the label moves last",
+        "except RuntimeError as e:",
+        "    print(\"crashed after\", done[-1] + \":\", e)",
+        "print(\"customers get:\", live)"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "live = \"version 1\"",
+        "done = []",
+        "try:",
+        "    for name in [\"collect\", \"check\", \"train\", \"gate\"]:",
+        "        done.append(name)",
+        "    raise RuntimeError(\"the machine restarted\")   # crash before \"set alias\"",
+        "    live = \"version 2\"                            # publish: the label moves last",
+        "except RuntimeError as e:",
+        "    print(\"crashed after\", done[-1] + \":\", e)",
+        "print(\"customers get:\", live)"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "crashed after gate: the machine restarted",
+        "customers get: version 1"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: old and new on different months",
+   "text": "ఒక common mistake: live model ది పోయిన report లోని error, new model ది ఈ నెల error, రెండూ compare చేయడం. నెలలు వేరు: March easy, June hard. Code లో example numbers: live model March report లో 2.90, new model June లో 3.99; అలా చూస్తే new ఓడిపోయినట్టు కనిపిస్తుంది. అదే June నెల మీద live model error 8.06 (run 2 లాంటిది): new చాలా మంచిది. Fix: రెండిటినీ అదే నెల, అదే rows మీద test చేయండి. retrain.py లో test అనే ఒక్క variable తో రెండు errors చూసేది అందుకే.",
+   "program": true,
+   "prompt": [
+    "live_report = {\"2027-03\": 2.90, \"2027-06\": 8.06}   # example numbers: the live model, month by month",
+    "new_err, new_month = 3.99, \"2027-06\"",
+    "",
+    "unfair = live_report[\"2027-03\"]",
+    "fair = live_report[new_month]",
+    "print(f\"unfair: new {new_err} (June) against live {unfair} (March):\", \"new wins\" if new_err < unfair - 0.05 else \"keep live\")",
+    "print(f\"fair:   new {new_err} against live {fair}, both June:\", \"new wins\" if new_err < fair - 0.05 else \"keep live\")"
+   ],
+   "newLine": 4,
+   "answer": [
+    "unfair: new 3.99 (June) against live 2.9 (March): keep live",
+    "fair:   new 3.99 against live 8.06, both June: new wins"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "live_report = {\"2027-03\": 2.90, \"2027-06\": 8.06}   # example numbers: the live model, month by month",
+        "new_err, new_month = 3.99, \"2027-06\"",
+        "",
+        "unfair = live_report[\"2027-03\"]",
+        "fair = live_report[new_month]",
+        "print(f\"unfair: new {new_err} (June) against live {unfair} (March):\", \"new wins\" if new_err < unfair - 0.05 else \"keep live\")",
+        "print(f\"fair:   new {new_err} against live {fair}, both June:\", \"new wins\" if new_err < fair - 0.05 else \"keep live\")"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "unfair: new 3.99 (June) against live 2.9 (March): keep live",
+        "fair:   new 3.99 against live 8.06, both June: new wins"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Pipeline, gate and schedule",
+   "text": "ఈ lesson లో పేర్లు: pipeline (line లో steps, ఒక్కొక్కటీ stop అనొచ్చు), gate (new model live కంటే నిజంగా మంచిదా), schedule (cron తో ప్రతి నెలా తనే run). Code ఐదు steps ని functions గా పెట్టి, ఏ step అయినా STOP చెబితే అక్కడే ఆగుతుంది. మూడు video runs ఒకే loop లో: quiet month gate దగ్గర, prices moved publish, rupees check దగ్గర. గుర్తుంచుకోండి: bad bottle line మధ్యలోనే బయటకి రావాలి.",
+   "program": true,
+   "prompt": [
+    "def pipeline(bad_share, new_err, live_err):",
+    "    if bad_share > 0.02:",
+    "        return f\"STOP at check ({100 * bad_share:.0f} percent bad rows)\"",
+    "    if new_err > live_err - 0.05:",
+    "        return \"STOP at gate (keep the live model)\"",
+    "    return \"publish the new version\"",
+    "",
+    "runs = {\"run 1\": (0.0, 2.87, 2.89), \"run 2\": (0.0, 3.99, 8.06), \"run 3\": (0.05, 0, 0)}",
+    "for name, args in runs.items():        # the video's three real runs",
+    "    print(name + \":\", pipeline(*args))"
+   ],
+   "newLine": 0,
+   "answer": [
+    "run 1: STOP at gate (keep the live model)",
+    "run 2: publish the new version",
+    "run 3: STOP at check (5 percent bad rows)"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "def pipeline(bad_share, new_err, live_err):",
+        "    if bad_share > 0.02:",
+        "        return f\"STOP at check ({100 * bad_share:.0f} percent bad rows)\"",
+        "    if new_err > live_err - 0.05:",
+        "        return \"STOP at gate (keep the live model)\"",
+        "    return \"publish the new version\"",
+        "",
+        "runs = {\"run 1\": (0.0, 2.87, 2.89), \"run 2\": (0.0, 3.99, 8.06), \"run 3\": (0.05, 0, 0)}",
+        "for name, args in runs.items():        # the video's three real runs",
+        "    print(name + \":\", pipeline(*args))"
+       ],
+       "cur": 0
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "run 1: STOP at gate (keep the live model)",
+        "run 2: publish the new version",
+        "run 3: STOP at check (5 percent bad rows)"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A pipeline: collect, check, train, gate, publish. Each step starts only if the one before it was fine.",
+  "Check before training: more than 2 percent bad rows (size not 300 to 5000, price not 5 to 500) stops it. Run 3 (real): 60 rupee prices, 5 percent, STOP.",
+  "Train on 3 months and test on the newest month, never a random split: the model answers about tomorrow's flats.",
+  "The gate tests live and new on the SAME month: run 1 (real) 2.87 against 2.89 STOP; run 2 (real) 3.99 against 8.06, version 2 is live.",
+  "Publish moves the live alias last, so a crash anywhere leaves the old model answering. Run it monthly with a cron schedule and a button.",
+  "On your own computer: python src/retrain.py sales. The first run prints \"4 gate no live model yet\" and publishes version 1."
+ ],
+ "recap": [
+  "Every step can say stop: a bad bottle leaves the line in the middle.",
+  "Same month for both models, the label moves last, and a person at the door in the first months."
+ ]
+}
