@@ -28,11 +28,12 @@ vi.mock('../../../services/http', async (real) => {
   };
 });
 
-const { LiveLessonVideos, fileProblem, sizeText, lessonNumber, rowNumbers, planBulk, runQueue, filesFromDrop, dsaRows, pyRows, jsRows, peRows, geRows, agRows, pmRows, daRows, stRows, mlRows, dlRows, nlRows, pbRows, excelRows, aptitudeRows, START_ROW } = await import('./LessonVideosAdmin');
+const { LiveLessonVideos, fileProblem, sizeText, lessonNumber, rowNumbers, planBulk, runQueue, filesFromDrop, dsaRows, pyRows, jsRows, peRows, geRows, agRows, pmRows, daRows, stRows, mlRows, dlRows, nlRows, mlopsRows, pbRows, excelRows, aptitudeRows, START_ROW } = await import('./LessonVideosAdmin');
 const APT_VIDEOS = (await import('../../../content/aptitudecourse/videos.txt?raw')).default.split('\n').filter(Boolean);
 const ML_VIDEOS = (await import('../../../content/mlcourse/videos.txt?raw')).default.split('\n').filter(Boolean);
 const DL_VIDEOS = (await import('../../../content/dlcourse/videos.txt?raw')).default.split('\n').filter(Boolean);
 const NL_VIDEOS = (await import('../../../content/nlcourse/videos.txt?raw')).default.split('\n').filter(Boolean);
+const MLOPS_VIDEOS = (await import('../../../content/mlopscourse/videos.txt?raw')).default.split('\n').filter(Boolean);
 const { LiveLessons } = await import('./LessonsAdmin');
 const { courseById } = await import('../../../lib/lessons');
 
@@ -420,6 +421,44 @@ describe('Upload many', () => {
     expect(p.uploads.map((u) => u.lesson.id)).toEqual(rows.map((r) => r.id));
     expect(p.uploads.find((u) => u.file.name === '2.2 TF-IDF.mp4').lesson.id).toBe('nl-2-2');
     expect(p.uploads.find((u) => u.file.name === '9.1 Project - complaint sorter.mp4').lesson.id).toBe('nl-9-1');
+  });
+
+  it('MLOps: 40 video slots, Start here 0.1 to 0.3, then Chapters 1 to 10; every slot is "<number> <title>" of its video file, the syllabus titles', () => {
+    const rows = mlopsRows();
+    expect(rows).toHaveLength(40);
+    const m = rowNumbers(rows);
+    expect(m.size).toBe(40);
+    expect(m.get('0.1').id).toBe('mlops-start-what');
+    expect(m.get('0.3').id).toBe('mlops-start-tools');
+    expect(m.get('7.3').id).toBe('mlops-7-3');
+    expect(m.get('10.3').id).toBe('mlops-10-3');
+    expect(`${m.get('0.3').title}|${m.get('7.3').title}|${m.get('9.1').title}|${m.get('10.3').title}`).toBe('Your tools|Data drift|Kubernetes, the idea|MLOps interview questions');
+    expect([...m.entries()].map(([n, r]) => `${n} ${r.title}`)).toEqual(MLOPS_VIDEOS);
+    const files = MLOPS_VIDEOS.map((n, k) => fakeFile('video/mp4', (50 + k) * MB, `${n}.mp4`));
+    const p = planBulk(files, rows, {});
+    expect(p.uploads).toHaveLength(40);
+    expect(p.uploads.map((u) => u.lesson.id)).toEqual(rows.map((r) => r.id));
+    expect(p.uploads.find((u) => u.file.name === '7.3 Data drift.mp4').lesson.id).toBe('mlops-7-3');
+  });
+
+  it('MLOps: Upload many matches every slot on its number, with or without the commas in the file name', () => {
+    const rows = mlopsRows();
+    // some uploads drop the commas: "9.1 Kubernetes the idea.mp4", "1.2 Folders scripts and settings.mp4"
+    const bare = MLOPS_VIDEOS.map((n) => n.replace(/,/g, ''));
+    expect(bare.filter((n, k) => n !== MLOPS_VIDEOS[k]).length).toBeGreaterThan(0);
+    for (const names of [MLOPS_VIDEOS, bare]) {
+      const files = names.map((n, k) => fakeFile('video/mp4', (50 + k) * MB, `${n}.mp4`));
+      const p = planBulk(files, rows, {});
+      expect(p.uploads).toHaveLength(40);
+      expect(p.uploads.map((u) => u.lesson.id)).toEqual(rows.map((r) => r.id));
+    }
+    const files = bare.map((n, k) => fakeFile('video/mp4', (50 + k) * MB, `${n}.mp4`));
+    const p = planBulk(files, rows, {});
+    expect(p.uploads.find((u) => u.file.name === '9.1 Kubernetes the idea.mp4').lesson.id).toBe('mlops-9-1');
+    expect(p.uploads.find((u) => u.file.name === '1.2 Folders scripts and settings.mp4').lesson.id).toBe('mlops-1-2');
+    expect(p.uploads.find((u) => u.file.name === '10.1 Project - flat price service.mp4').lesson.id).toBe('mlops-10-1');
+    expect(lessonNumber('9.1 Kubernetes the idea.mp4')).toBe('9.1');
+    expect(lessonNumber('10.3 MLOps interview questions.mp4')).toBe('10.3');
   });
 
   it('Power BI: 20 video slots, Start here 0.1 and 0.2, then Chapters 1 to 6, every lesson for Upload many', () => {

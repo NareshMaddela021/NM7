@@ -53,7 +53,7 @@ def statuses(path):
 def test_the_file_matches_the_frontend_copy_and_the_owners_list():
     assert json.loads(FRONT.read_text(encoding="utf-8")) == R.data()
     assert [(p["id"], [s["id"] for s in p["courses"]]) for p in R.programs()] == ORDER
-    built, holders = set(C.LESSONS), set(R.data()["placeholders"])
+    built, holders = R.built_courses(), set(R.data()["placeholders"])
     for p in R.programs():
         assert R.ID.fullmatch(p["id"]) and p["name"] and p["line"] and p["does"] and p["skills"] and "LPA" in p["pay"]
         for s in p["courses"]:

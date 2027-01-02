@@ -1,0 +1,254 @@
+// MLOps course: every piece of written course content keeps the format of content/courses/mlops/WRITING.md (the rules
+// are lib/gecourse/check.js's, run against this course's order by ./check.js, plus this course's own rules: plain
+// Python, numpy and pandas practice with each test's own data, a course dataset per CSV or JSON file, a tolerance for
+// decimals, MLflow, DVC, FastAPI, Docker and Evidently only as comments in the step-through with the own computer note,
+// and a graph beside the code where a step has one; this runs them on every finished lesson: its course file with
+// "finished": true, its step-through and its extras). A lesson not finished yet is a slot: its title and video come
+// from order.json and nothing else is checked. scripts/mlops-steps.mjs --check keeps the frames.
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import COURSE from '../../content/courses/mlops/course.json';
+import ORDER from '../../content/mlopscourse/order.json';
+import DATASETS from '../../content/mlopscourse/datasets.json';
+import { DATASET_COLUMNS, JSON_KEYS, NO_LINKS, courseFileProblems, extrasProblems, mlopsProblems, stepCodeProblems, stepsProblems, wordsProblems } from './check';
+import { fillSteps } from '../../../scripts/mlops-steps.mjs';
+import { CHAPTERS, courseTotals, lessonEntry, lessonName, lessonsInOrder } from './order';
+
+const name = (p) => p.split('/').pop().replace(/\.json$/, '');
+const byName = (glob) => Object.fromEntries(Object.entries(glob).map(([p, x]) => [name(p), x]));
+const COURSE_FILES = byName(import.meta.glob('../../content/mlopscourse/lessons/*.json', { eager: true, import: 'default' }));
+const STEPS = byName(import.meta.glob('../../content/courses/mlops/lessons/*.json', { eager: true, import: 'default' }));
+const EXTRAS = byName(import.meta.glob('../../content/courses/mlops/extras/*.json', { eager: true, import: 'default' }));
+const START = byName(import.meta.glob('../../content/mlopscourse/start/*.json', { eager: true, import: 'default' }));
+const FINISHED = Object.entries(COURSE_FILES).filter(([, f]) => f.finished === true).map(([id]) => id);
+const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
+// the 40 video files' names, "<number> <title>" (the file is "<number> <title>.mp4")
+const VIDEOS = read('../../content/mlopscourse/videos.txt').trim().split('\n');
+const WRITING = read('../../content/courses/mlops/WRITING.md');
+const csvRows = (f) => read(`../../content/mlopscourse/data/${f}`).trim().split('\n');
+
+// the chapter and lesson titles exactly as the syllabus and the video files name them
+const TITLES = [
+  ['From notebook to project', ['Why notebooks break', 'Folders, scripts and settings', 'Virtual environments and versions', 'Testing data and models']],
+  ['Tracking experiments', ['Why results get lost', 'MLflow tracking', 'Comparing runs', 'The model registry']],
+  ['Versions for data', ['Why data needs versions', 'DVC step by step', 'Rebuilding an old result']],
+  ['Serving predictions', ['Live or overnight predictions', 'An API that does not break', 'Checking the inputs', 'Overnight batch predictions']],
+  ['Docker', ['What a container is', 'Writing a Dockerfile', 'Running the model in Docker', 'Docker Compose']],
+  ['Automatic checks and releases', ['GitHub Actions', 'A quality gate for models', 'Building and publishing the image', 'Safe releases and rollback']],
+  ['Watching a live model', ['Logs and health checks', 'Speed and errors', 'Data drift', 'When the model gets worse', 'Alerts that help']],
+  ['Retraining', ['When to retrain', 'A retraining pipeline', 'Old model vs new model']],
+  ['Bigger systems', ['Kubernetes, the idea', 'Feature stores, the idea', 'LLMOps - prompts, tests and cost']],
+  ['Projects and interviews', ['Project - flat price service', 'Project - drift watcher', 'MLOps interview questions']],
+];
+const START_TITLES = [['mlops-start-what', '0.1', 'What is MLOps'], ['mlops-start-india', '0.2', 'MLOps around you in India'], ['mlops-start-tools', '0.3', 'Your tools']];
+
+describe('the course shape', () => {
+  it('Start here 0.1 to 0.3 (Chapter 0 of the syllabus), Chapters 1 to 10, 37 lessons: 40 video slots', () => {
+    expect(ORDER.startHere.map((x) => [x.id, x.display, x.title])).toEqual(START_TITLES);
+    expect(ORDER.startHere.every((x) => x.kind === 'video')).toBe(true);
+    expect(CHAPTERS.map((c) => c.n)).toEqual(Array.from({ length: 10 }, (_, k) => k + 1));
+    expect(lessonsInOrder()).toHaveLength(37);
+    expect(ORDER.startHere.length + lessonsInOrder().length).toBe(40);
+    for (const c of CHAPTERS) c.lessons.forEach((l, k) => { expect(l.display).toBe(`${c.n}.${k + 1}`); expect(l.id).toBe(`mlops-${c.n}-${k + 1}`); });
+    expect(CHAPTERS.every((c) => c.lang === 'python' && c.id === `mlops-ch${c.n}`)).toBe(true);
+    expect(ORDER.exam).toEqual({ passPercent: 85, tries: 3, waitHours: 24 });
+    expect(lessonName('mlops-7-3')).toBe('7.3 Data drift');
+    expect(courseTotals()).toMatchObject({ lessons: 37, chapters: 10 });
+  });
+
+  it('chapter and lesson titles are exactly the syllabus\'s', () => {
+    expect(CHAPTERS.map((c) => [c.title, c.lessons.map((l) => l.title)])).toEqual(TITLES);
+  });
+
+  it('every video file name is "<number> <title>" of its slot, in course order (Upload many matches them)', () => {
+    const slots = [...ORDER.startHere, ...lessonsInOrder()].map((x) => `${x.display} ${x.title}`);
+    expect(VIDEOS).toHaveLength(40);
+    expect(slots).toEqual(VIDEOS);
+    expect(VIDEOS).toContain('7.3 Data drift');
+    expect(VIDEOS).toContain('0.3 Your tools');
+    expect(VIDEOS).toContain('9.1 Kubernetes, the idea');
+    expect(VIDEOS).toContain('9.3 LLMOps - prompts, tests and cost');
+    expect(VIDEOS).toContain('10.1 Project - flat price service');
+  });
+
+  it('course.json lists the same chapters and lessons as order.json, and the certificate needs the exam', () => {
+    expect(COURSE.chapters.map((c) => [c.id, c.title, c.lessons.map((l) => [l.id, l.title])])).toEqual(CHAPTERS.map((c) => [c.id, c.title, c.lessons.map((l) => [l.id, l.title])]));
+    expect(COURSE.certificate).toEqual({ title: 'MLOps, step by step', needs: 'the course exam' });
+    expect(COURSE.title).toBe('MLOps, step by step');
+  });
+
+  it('every file belongs to a lesson in order.json, and 7.3 (the sample) is finished with its three files', () => {
+    for (const id of [...Object.keys(COURSE_FILES), ...Object.keys(STEPS), ...Object.keys(EXTRAS)]) expect(lessonEntry(id), id).not.toBeNull();
+    expect(FINISHED).toEqual(['mlops-7-3']);
+    for (const id of FINISHED) expect([!!STEPS[id], !!EXTRAS[id]], id).toEqual([true, true]);
+  });
+
+  it('a chapter lists its quiz only once its file is written (none yet)', () => {
+    expect(COURSE.chapters.filter((c) => c.quiz)).toEqual([]);
+  });
+
+  it('Start here has its three pages, with the same titles as order.json, Telugu first', () => {
+    expect(Object.keys(START).sort()).toEqual(['mlops-start-india', 'mlops-start-tools', 'mlops-start-what']);
+    for (const s of ORDER.startHere) expect([START[s.id].id, START[s.id].title, START[s.id].kind]).toEqual([s.id, s.title, s.kind]);
+    expect(JSON.stringify(START)).not.toMatch(/\p{Extended_Pictographic}|->|=>|\u2192/u);
+    expect(JSON.stringify(START)).not.toMatch(NO_LINKS);
+    for (const id of ['mlops-start-what', 'mlops-start-india']) for (const x of START[id].inThisVideo) expect(x.text, x.title).toMatch(/^[^A-Za-z]*[\u0C00-\u0C7F]/);
+    // the videos' numbers: the notebook model 2.69, the same model month by month, the versions used (real)
+    const all = JSON.stringify(START);
+    expect(all).toContain('2.69 lakh');
+    expect(all).toContain('January లో 2.6 lakh, March లో 3.0, June లో 4.5, September లో 9.7');
+    for (const v of ['3.19.0', '3.68.0', '0.170.9', '0.7.23', '9.2.0', 'Python 3.13.18']) expect(all).toContain(v);
+    expect(all).toContain('It needs 85% to pass. You get 3 tries, 24 hours apart.');
+  });
+});
+
+describe('the course data, defined once', () => {
+  it('flats, months, requests, runs, hourly, sales and llm_calls as CSVs, metrics and live_metrics as JSON', () => {
+    expect(DATASETS.datasets.map((d) => d.file)).toEqual(['flats.csv', 'months.csv', 'requests.csv', 'runs.csv', 'hourly.csv', 'sales.csv', 'llm_calls.csv']);
+    expect(DATASET_COLUMNS['flats.csv']).toEqual(['size', 'metro_km', 'age', 'price']);
+    expect(DATASET_COLUMNS['months.csv']).toEqual(['month', 'size', 'metro_km', 'age', 'price']);
+    expect(DATASET_COLUMNS['requests.csv']).toEqual(['time', 'id', 'path', 'code', 'ms']);
+    expect(JSON_KEYS['metrics.json']).toEqual(['error', 'worst', 'by_group']);
+    for (const d of DATASETS.datasets) {
+      expect(d.sample.split('\n')[0], d.id).toBe(d.columns.map((c) => c.name).join(','));
+      expect(d.sample.length, d.id).toBeLessThan(8000);
+      if (d.target) expect(d.columns.map((c) => c.name), d.id).toContain(d.target);
+    }
+    expect(JSON.stringify(DATASETS)).not.toMatch(NO_LINKS);
+    expect(JSON.stringify(DATASETS)).not.toMatch(/\p{Extended_Pictographic}/u);
+  });
+  it('flats.csv is the project\'s real 1200 rows, the same file the videos\' DVC token names', () => {
+    const rows = csvRows('flats.csv');
+    expect(rows).toHaveLength(1201);
+    expect(rows[0]).toBe('size,metro_km,age,price');
+    expect(rows[1]).toBe('1100.0,0.9,2,65.4');
+    expect(read('../../content/mlopscourse/data/flats.csv').length).toBe(21849);
+  });
+  it('months.csv is the 7.3 video\'s made-up data: 300 flats a month, average size 1,087, 1,124, 1,238, 1,406', () => {
+    const rows = csvRows('months.csv').slice(1).map((r) => r.split(','));
+    const avg = (m) => { const s = rows.filter((r) => r[0] === m).map((r) => Number(r[1])); return [s.length, Math.round(s.reduce((a, b) => a + b, 0) / s.length)]; };
+    expect(['Jan', 'Mar', 'Jun', 'Sep'].map(avg)).toEqual([[300, 1087], [300, 1124], [300, 1238], [300, 1406]]);
+    expect(rows.every((r) => Number(r[1]) >= 450 && Number(r[1]) <= 1666)).toBe(true);
+  });
+  it('requests.csv is the 7.2 video\'s simulated log: 1000 answers, 40 slower than 1000 ms, 5 errors', () => {
+    const rows = csvRows('requests.csv').slice(1).map((r) => r.split(','));
+    const ms = rows.map((r) => Number(r[4]));
+    expect(rows).toHaveLength(1000);
+    expect(Math.round(ms.reduce((a, b) => a + b, 0) / ms.length)).toBe(113);
+    expect(ms.filter((x) => x > 1000)).toHaveLength(40);
+    expect(rows.filter((r) => r[3] === '500')).toHaveLength(5);
+  });
+  it('the real project files are kept to read (never imported by the app)', () => {
+    for (const f of ['src/train.py', 'src/app.py', 'src/batch.py', 'src/gate.py', 'src/retrain.py', 'src/watch.py', 'tests/test_flat.py', 'Dockerfile', 'compose.yaml', '.github/workflows/check.yml']) {
+      expect(read(`../../content/mlopscourse/project/${f}`).length, f).toBeGreaterThan(50);
+    }
+    expect(read('../../content/mlopscourse/project/src/watch.py')).toContain('mark = "ALERT" if s > 0.2 else "watch" if s > 0.1 else "ok"');
+  });
+});
+
+describe('WRITING.md keeps the rules for later writers', () => {
+  it('the labels, the links that are not repeated, the study words, no keys, and the 10.1 step 6 rule', () => {
+    for (const s of ['real', 'simulated', 'example', 'Kubernetes in 9.1', 'LLM prices in 9.3', '/me/courses/git', '/me/courses/ml/ml-19-', '/me/courses/dl/dl-16-', '/me/courses/ge/ge-10-',
+      'box, ratio, percent, average, difference, count, wrong, new, old, empty, value, number, row, table, list, example, test, formula, equal, part, result, rule, warning, loss, free',
+      'real-looking passwords or keys', 'which step catches', 'behind a reveal']) expect(WRITING, s).toContain(s);
+  });
+});
+
+describe('the checker runs against this course\'s order and its own rules', () => {
+  it('a lesson id of another course is refused', () => {
+    expect(courseFileProblems({ lesson: 'nl-2-2' }, 'nl-2-2')).toEqual(['nl-2-2: not in order.json']);
+    expect(stepsProblems({ id: 'mlops-7-3', course: 'nl' }, 'mlops-7-3').join('\n')).toContain('course: mlops');
+  });
+  it('refuses a test with no data of its own, a file that is not a course dataset, decimals without a tolerance, unseeded random numbers, a % glued to a number, mlflow in a solution', () => {
+    const t = (out, data = '3\n') => ({ in: data, out });
+    const good = { id: 'q', tolerance: 0.01, tests: [t('1.50'), t('2.25', '4\n')], solution: { python: 'import math\nprint(math.log(2))\n' } };
+    expect(mlopsProblems(good)).toEqual([]);
+    expect(mlopsProblems({ ...good, packages: ['torch'] }).join()).toContain('packages');
+    expect(mlopsProblems({ ...good, packages: ['numpy'] }).join()).toContain('never imports it');
+    expect(mlopsProblems({ ...good, tests: [t('1.50'), { in: '', out: '2' }] }).join()).toContain('its own data');
+    expect(mlopsProblems({ ...good, tests: [t('1.50'), { in: '', out: '2', files: { 'marks.csv': 'a\n1\n' } }] }).join()).toContain('not a course dataset');
+    expect(mlopsProblems({ ...good, tests: [t('1.50'), { in: '', out: '2', files: { 'flats.csv': 'size,rooms\n1,2\n' } }] }).join()).toContain('columns');
+    expect(mlopsProblems({ ...good, tests: [t('1.50'), { in: '', out: '2', files: { 'metrics.json': '{"error": 2.69, "owner": "x"}' } }] }).join()).toContain('keys');
+    expect(mlopsProblems({ ...good, tolerance: undefined }).join()).toContain('tolerance');
+    expect(mlopsProblems({ ...good, solution: { python: 'import random\nx = random.random()\n' } }).join()).toContain('seed');
+    expect(mlopsProblems({ ...good, tests: [t('1.50'), t('error 5%', '5\n')] }).join()).toContain('percent');
+    expect(mlopsProblems({ ...good, tests: [t('1.50'), t('np.float64(0.5)', '5\n')] }).join()).toContain('numpy repr');
+  });
+  it('a step-through may show MLflow, DVC, FastAPI, Docker and Evidently only as comments, with the own computer note', () => {
+    const step = (prompt, text = 'x') => ({ steps: [{ prompt, text }] });
+    expect(stepCodeProblems(step(['import numpy as np', '# MLflow, to read (run it on your own computer):', '# import mlflow']))).toEqual([]);
+    expect(stepCodeProblems(step(['import mlflow'])).join()).toContain('imports mlflow');
+    expect(stepCodeProblems(step(['from fastapi import FastAPI'])).join()).toContain('imports fastapi');
+    expect(stepCodeProblems(step(['x = 1', '# r = Report([DataDriftPreset()])  # Evidently'])).join()).toContain('own computer');
+  });
+});
+
+describe.each(FINISHED)('finished lesson %s', (id) => {
+  it('its course file: the intro card, 10 Python problems and 1 assignment', () => {
+    expect(courseFileProblems(COURSE_FILES[id], id)).toEqual([]);
+  });
+  it('4 Easy, 4 Medium, 2 Hard, then the assignment (Medium or Hard), each with 6 tests whose data differ', () => {
+    const qs = COURSE_FILES[id].questions;
+    expect(qs.map((q) => q.level)).toEqual(['Easy', 'Easy', 'Easy', 'Easy', 'Medium', 'Medium', 'Medium', 'Medium', 'Hard', 'Hard', qs[10].level]);
+    expect(['Medium', 'Hard']).toContain(qs[10].level);
+    for (const q of qs) {
+      expect(q.tests, q.id).toHaveLength(6);
+      expect(new Set(q.tests.map((t) => JSON.stringify([t.in, t.files || null]))).size, q.id).toBe(6);
+    }
+  });
+  it('its step-through: 4 to 7 steps, one guess, one common mistake, the new words', () => {
+    expect(STEPS[id], `${id}: content/courses/mlops/lessons/${id}.json`).toBeTruthy();
+    expect(stepsProblems(STEPS[id], id)).toEqual([]);
+    expect(wordsProblems(STEPS[id].words)).toEqual([]);
+  });
+  it('its step text is Telugu-first: every step opens with a Telugu sentence', () => {
+    for (const s of STEPS[id].steps) expect(s.text, s.title).toMatch(/^[^A-Za-z]*[\u0C00-\u0C7F]/);
+  });
+  it('its extras: a cheat sheet and 5 MCQs', () => {
+    expect(extrasProblems(EXTRAS[id], id)).toEqual([]);
+  });
+  it('the frames are what scripts/mlops-steps.mjs writes', () => {
+    expect(STEPS[id]).toEqual(fillSteps(STEPS[id]));
+  });
+  it('no emojis, no arrows, no real-looking keys anywhere', () => {
+    const all = JSON.stringify([COURSE_FILES[id], STEPS[id], EXTRAS[id]]);
+    expect(all).not.toMatch(/\p{Extended_Pictographic}/u);
+    expect(all).not.toMatch(/->|=>|\u2192/);
+    expect(all).not.toMatch(/\b(?:sk-[A-Za-z0-9]{8,}|AKIA[A-Z0-9]{8,}|ghp_[A-Za-z0-9]{8,})|password\s*[=:]\s*["'][^"']+["']/i);
+  });
+});
+
+describe('the sample lesson 7.3 uses the video\'s numbers', () => {
+  const answers = () => STEPS['mlops-7-3'].steps.map((x) => x.answer.join('\n')).join('\n');
+  const charts = () => STEPS['mlops-7-3'].steps.map((x) => x.chart).filter(Boolean);
+  it('example 1: average size 1,087 to 1,406 and error 2.6, 3.0, 4.5, 9.7 lakh; September\'s last box 75 percent', () => {
+    const a = answers();
+    expect(a).toContain('Jan avg size 1087 sq ft | error 2.6 lakh');
+    expect(a).toContain('Sep avg size 1406 sq ft | error 9.7 lakh');
+    expect(a).toContain('box 5: training 20 percent, September 75 percent');
+  });
+  it('PSI by hand 0.069 + 0.041 + 0.067 = 0.177; the real run 0.03, 0.04, 0.56, 1.83 with the alarm in June', () => {
+    const a = answers();
+    for (const s of ['part 0.069', 'part 0.041', 'part 0.067', 'PSI 0.177', 'Jan PSI 0.03 quiet', 'Mar PSI 0.04 quiet', 'Jun PSI 0.56 ALARM', 'Sep PSI 1.83 ALARM']) expect(a).toContain(s);
+    expect(STEPS['mlops-7-3'].steps[4].guess.answer).toBe(1);
+    expect(a).toContain('false alarm 54 percent with 20 flats, 0 percent with 300');
+    expect(a).toContain('Avg error: 9.0 lakh!');
+  });
+  it('code left, graph right: the four graphs of the video, with their numbers', () => {
+    expect(charts().map((c) => [c.kind, c.labels, c.series.map((s) => s.values)])).toEqual([
+      ['line', ['Jan', 'Mar', 'Jun', 'Sep'], [[2.6, 3.0, 4.5, 9.7]]],
+      ['bars', ['<900', '900+', '1034+', '1120+', '1250+'], [[20, 20, 20, 20, 20], [1, 3, 7, 14, 75]]],
+      ['bars', ['A', 'B', 'C'], [[0.2, 0.3, 0.5], [0.1, 0.2, 0.7]]],
+      ['line', ['Jan', 'Mar', 'Jun', 'Sep'], [[0.03, 0.04, 0.56, 1.83]]],
+      ['bars', ['20 flats', '300 flats'], [[54, 0]]],
+    ]);
+    expect(charts()[3].line).toEqual({ name: 'alarm line 0.2', value: 0.2 });
+    expect(STEPS['mlops-7-3'].steps[0].frames[0].views.map((v) => v.kind)).toEqual(['console', 'chart', 'console']);
+  });
+  it('the practice keeps the video\'s numbers where it uses them', () => {
+    const qs = COURSE_FILES['mlops-7-3'].questions;
+    expect(qs[2].tests[0].out).toBe('PSI 0.177');
+    expect(qs[7].tests[0].out).toBe('Jan 0.03 ok\nMar 0.04 ok\nJun 0.56 ALARM\nSep 1.83 ALARM\nfirst alarm Jun');
+    expect(qs[0].tests[1].out).toBe('total 300\n0.01 0.03 0.07 0.14 0.75');
+  });
+});

@@ -219,6 +219,7 @@ NO_GRAND = NO_GRAND | {f"aptitude-ch{n}" for n in range(1, 23)}  # nor the Aptit
 NO_GRAND = NO_GRAND | {f"ml-ch{n}" for n in range(1, 21)}  # nor the Machine learning course, chapters 1 to 20
 NO_GRAND = NO_GRAND | {f"dl-ch{n}" for n in range(1, 18)}  # nor the Deep learning course, chapters 1 to 17
 NO_GRAND = NO_GRAND | {f"nl-ch{n}" for n in range(1, 10)}  # nor the NLP course, chapters 1 to 9
+NO_GRAND = NO_GRAND | {f"mlops-ch{n}" for n in range(1, 11)}  # nor the MLOps course, chapters 1 to 10
 
 
 def chapter_items(

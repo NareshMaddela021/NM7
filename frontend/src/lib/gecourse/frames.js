@@ -7,6 +7,11 @@
 //   step.program  true: step.prompt is a Python program and step.answer what it prints ("Your program", "What it
 //                 prints"); left out: step.prompt is a prompt or messages sent to an LLM and step.answer a sample
 //                 reply ("What is sent", "LLM answer (a sample)")
+//   step.chart    (optional) a graph drawn from the step's numbers: { kind: "bars" | "line", title, labels: [...],
+//                 series: [{ name, values: [numbers, one per label] }], line?: { name, value } (a level line, e.g.
+//                 the alarm line) }. The frame then has the code on the left and the graph on the right (stacked on
+//                 phones: DsaScene.jsx Stage, the "chart" view), and the output under them. A guess step shows the
+//                 graph only with the reveal (it may give the answer away).
 // A step with a guess shows its code and "Guess first" in place of the output; the output comes with the reveal.
 // scripts/ge-steps.mjs writes frames / revealFrames from these, and lib/gecourse/check.js fails a lesson whose
 // frames are not what these give (so nobody edits frames by hand).
@@ -24,6 +29,7 @@ const codeView = (step) => ({
   ...(Number.isInteger(step.newLine) ? { cur: step.newLine } : {}),
 });
 const outView = (lines, program) => ({ kind: 'console', name: program ? OUTPUT_VIEW : ANSWER_VIEW, lines });
+const chartView = (c) => ({ kind: 'chart', chart: c.kind, name: c.title, labels: c.labels, series: c.series, ...(c.line ? { line: c.line } : {}) });
 const frame = (views) => ({ line: null, vars: [], checks: 0, views });
 
 /** { frames, revealFrames } of one step. */
@@ -31,8 +37,9 @@ export function framesOf(step) {
   const p = codeView(step);
   const out = step.answer || [];
   const pg = step.program === true;
-  if (step.guess) return { frames: [frame([p, outView([HIDDEN], pg)])], revealFrames: [frame([p, outView(out, pg)])] };
-  return { frames: [frame([p, outView(out, pg)])] };
+  const g = step.chart ? [chartView(step.chart)] : [];
+  if (step.guess) return { frames: [frame([p, outView([HIDDEN], pg)])], revealFrames: [frame([p, ...g, outView(out, pg)])] };
+  return { frames: [frame([p, ...g, outView(out, pg)])] };
 }
 
 /** The lesson with every step's frames filled in (what the script writes). */

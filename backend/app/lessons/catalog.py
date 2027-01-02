@@ -893,6 +893,7 @@ CODE_KEYS = {
     "ml": "mlcourse_keys.json",  # the Machine learning course (Python with numpy, pandas and scikit-learn)
     "dl": "dlcourse_keys.json",  # the Deep learning course (numpy practice; PyTorch shown to read, run in Colab)
     "nl": "nlcourse_keys.json",  # the NLP course (plain Python practice; spaCy, Hugging Face to read, in Colab)
+    "mlops": "mlopscourse_keys.json",  # the MLOps course (plain Python, numpy, pandas; MLflow, DVC, Docker to read)
 }
 
 

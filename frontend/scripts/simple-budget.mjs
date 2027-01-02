@@ -93,7 +93,9 @@ export const EXCEL_BUDGET = 25 * 1024;
 // measured 103.3 KB with all three)
 // 28 Dec 2026: 109 KB as the missing Aptitude, Excel and Data analysis lessons and the role programs go live
 // (measured 105.5 KB with Aptitude chapters 12-15 and 19-20).
-export const COURSE_PAGE_BUDGET = 109 * 1024;
+// 2 Jan 2027: 110 KB for the MLOps course (its title, 10 chapters and 37 lesson titles on the Courses list and the
+// course menu; measured 109.8 KB with the course listed).
+export const COURSE_PAGE_BUDGET = 110 * 1024;
 // Words only these files have (they survive minifying): the formula engine, the .xlsx writer, the sheet drawing, the
 // coding problems.
 export const MARKERS = {

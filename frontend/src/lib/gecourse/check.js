@@ -162,6 +162,26 @@ export function courseFileProblems(file, lessonId, course = GE) {
   return bad;
 }
 
+/** A step's graph (lib/gecourse/frames.js: the code on the left, the graph on the right): { kind: bars | line, title,
+ *  labels (2 to 12), series (1 to 3, one number per label), line?: { name, value } }. */
+export function chartProblems(c, where = 'chart') {
+  const bad = [];
+  if (!c || typeof c !== 'object') return [`${where}: { kind, title, labels, series }`];
+  for (const k of Object.keys(c)) if (!['kind', 'title', 'labels', 'series', 'line'].includes(k)) bad.push(`${where}: unknown key ${k}`);
+  if (!['bars', 'line'].includes(c.kind)) bad.push(`${where}.kind: bars or line`);
+  if (!text(c.title, 80)) bad.push(`${where}.title: up to 80 characters`);
+  const labels = Array.isArray(c.labels) ? c.labels : [];
+  if (labels.length < 2 || labels.length > 12 || !labels.every((l) => text(l, 24))) bad.push(`${where}.labels: 2 to 12 short labels`);
+  const series = Array.isArray(c.series) ? c.series : [];
+  if (series.length < 1 || series.length > 3) bad.push(`${where}.series: 1 to 3`);
+  for (const [j, x] of series.entries()) {
+    if (!text(x?.name, 40)) bad.push(`${where}.series[${j}].name`);
+    if (!Array.isArray(x?.values) || x.values.length !== labels.length || !x.values.every((v) => typeof v === 'number' && Number.isFinite(v))) bad.push(`${where}.series[${j}].values: one number per label`);
+  }
+  if (c.line !== undefined && !(text(c.line?.name, 40) && typeof c.line?.value === 'number' && Number.isFinite(c.line.value))) bad.push(`${where}.line: { name, value }`);
+  return bad;
+}
+
 /** A finished lesson's step-through: 4 to 7 steps (picture, code, name), one guess, one common mistake, the new
  *  words, every step's code and output, and frames that are what lib/gecourse/frames.js gives. */
 export function stepsProblems(lesson, lessonId, course = GE) {
@@ -188,6 +208,7 @@ export function stepsProblems(lesson, lessonId, course = GE) {
       const g = s.guess;
       if (!g || !text(g.question, 200) || !Array.isArray(g.options) || g.options.length < 2 || g.options.length > 4 || !Number.isInteger(g.answer) || !text(g.explain, 300)) bad.push(`steps[${k}].guess: { question, options, answer, explain }`);
     }
+    if (s.chart !== undefined) bad.push(...chartProblems(s.chart, `steps[${k}].chart`));
     const want = framesOf(s);
     if (JSON.stringify(s.frames) !== JSON.stringify(want.frames) || JSON.stringify(s.revealFrames) !== JSON.stringify(want.revealFrames)) bad.push(`steps[${k}]: frames are not what the code and output give (run node scripts/${course.id}-steps.mjs)`);
   }

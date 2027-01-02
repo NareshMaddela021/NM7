@@ -51,7 +51,7 @@ describe('the data', () => {
       expect(p.courses.at(-1).id).toBe('capstone');
       for (const s of p.courses) expect(s.id === 'capstone' || built.has(s.id) || FILE.placeholders.includes(s.id)).toBe(true);
     }
-    for (const id of FILE.placeholders) expect(courseById(id)).toBeNull();
+    for (const id of FILE.placeholders) expect(built.has(id)).toBe(false); // a course still being written (listed, in parts) stays Coming soon
     const backend = JSON.parse(readFileSync(new URL('../../../backend/app/roleprograms/programs.json', import.meta.url), 'utf8'));
     expect(backend).toEqual(FILE);
   });

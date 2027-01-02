@@ -18,6 +18,7 @@ import PB from '../../content/courses/pb/course.json';
 import ML from '../../content/courses/ml/course.json';
 import DL from '../../content/courses/dl/course.json';
 import NL from '../../content/courses/nl/course.json';
+import MLOPS from '../../content/courses/mlops/course.json';
 
 const QUIZ_RANGES = { ai: [1, 8], excel: [1, 18], git: [1, 10], sql: [1, 10], web: [0, 9] };
 // PLAN PY: the Python course the same way (py-q<n>, chapter n's quiz, named in course.json when its file arrives), and
@@ -28,7 +29,7 @@ const QUIZ_RANGES = { ai: [1, 8], excel: [1, 18], git: [1, 10], sql: [1, 10], we
 // 5-question quizzes (aptitude-q0 to aptitude-q10) keep their files, so they stay listed (a pass is still counted).
 const named = (course) => new Set(course.chapters.map((c) => c.quiz).filter(Boolean));
 const APT_OLD = Array.from({ length: 11 }, (_, n) => `aptitude-q${n}`);
-const QUIZ_SETS = { dsa: named(DSA), py: named(PY), js: named(JS), pe: named(PE), ge: named(GE), ag: named(AG), pm: named(PM), da: named(DA), st: named(ST), pb: named(PB), ml: named(ML), dl: named(DL), nl: named(NL), aptitude: new Set([...APT_OLD, ...named(APT)]) };
+const QUIZ_SETS = { dsa: named(DSA), py: named(PY), js: named(JS), pe: named(PE), ge: named(GE), ag: named(AG), pm: named(PM), da: named(DA), st: named(ST), pb: named(PB), ml: named(ML), dl: named(DL), nl: named(NL), mlops: named(MLOPS), aptitude: new Set([...APT_OLD, ...named(APT)]) };
 
 export const POINTS_PER_QUIZ = 10; // backend points_rules.COURSE_QUIZ
 export const QUIZ_QUESTIONS = 5;
