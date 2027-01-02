@@ -11,8 +11,9 @@ import COURSE from '../../content/courses/mlops/course.json';
 import ORDER from '../../content/mlopscourse/order.json';
 import DATASETS from '../../content/mlopscourse/datasets.json';
 import EXAM from '../../content/courses/mlops/exam.json';
-import { CODE_ADDRESSES, DATASET_COLUMNS, JSON_KEYS, NO_LINKS, courseFileProblems, extrasProblems, linksOut, mlopsProblems, stepCodeProblems, stepsProblems, wordsProblems } from './check';
+import { CODE_ADDRESSES, DATASET_COLUMNS, JSON_KEYS, NO_LINKS, courseFileProblems, extrasProblems, linksOut, mlopsProblems, stepCodeProblems, stepsProblems, TEXTBOOK_TELUGU, wordsProblems } from './check';
 import { fillSteps } from '../../../scripts/mlops-steps.mjs';
+import { wordsProblems as geWordsProblems } from '../gecourse/check';
 import { CHAPTERS, courseTotals, lessonEntry, lessonName, lessonsInOrder } from './order';
 
 const name = (p) => p.split('/').pop().replace(/\.json$/, '');
@@ -27,6 +28,7 @@ const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
 // the 40 video files' names, "<number> <title>" (the file is "<number> <title>.mp4")
 const VIDEOS = read('../../content/mlopscourse/videos.txt').trim().split('\n');
 const WRITING = read('../../content/courses/mlops/WRITING.md');
+const OVERVIEW_TEXT = read('../../content/courses/mlops/overview.json');
 const csvRows = (f) => read(`../../content/mlopscourse/data/${f}`).trim().split('\n');
 
 // the chapter and lesson titles exactly as the syllabus and the video files name them
@@ -164,7 +166,23 @@ describe('WRITING.md keeps the rules for later writers', () => {
   it('the labels, the links that are not repeated, the study words, no keys, and the 10.1 step 6 rule', () => {
     for (const s of ['real', 'simulated', 'example', 'Kubernetes in 9.1', 'LLM prices in 9.3', '/me/courses/git', '/me/courses/ml/ml-19-', '/me/courses/dl/dl-16-', '/me/courses/ge/ge-10-',
       'box, ratio, percent, average, difference, count, wrong, new, old, empty, value, number, row, table, list, example, test, formula, equal, part, result, rule, warning, loss, free',
-      'real-looking passwords or keys', 'which step catches', 'behind a reveal']) expect(WRITING, s).toContain(s);
+      'real-looking passwords or keys', 'which step catches', 'behind a reveal',
+      'English term is the heading', 'Never coin a Telugu name', 'calculate', 'count']) expect(WRITING, s).toContain(s);
+  });
+  it('new words: the English term is the heading with a plain meaning, never a Telugu heading or a coined Telugu name', () => {
+    expect(wordsProblems([{ en: 'PSI', meaning: 'How far the new data moved from the training data.' }])).toEqual([]);
+    expect(wordsProblems([{ te: 'స్థిరత్వ సూచిక', en: 'PSI', meaning: 'x' }]).join()).toContain('no Telugu heading');
+    expect(wordsProblems([{ en: 'పంపిణీ', meaning: 'x' }]).join()).toContain('the English term');
+    expect(stepsProblems({ ...STEPS['mlops-7-3'], words: [{ te: 'పంపిణీ', en: 'distribution', meaning: 'x' }] }, 'mlops-7-3').join()).toContain('no Telugu heading');
+    // the other courses keep their own rule: Telugu first, then the English term
+    expect(geWordsProblems([{ en: 'PSI', meaning: 'x' }]).join()).toContain('Telugu script');
+  });
+  it('no lesson, cheat sheet, quiz, exam, practice or Start here text has a Telugu words heading, a లెక్క form or a coined Telugu name', () => {
+    for (const [id, l] of Object.entries(STEPS)) for (const w of l.words) expect(Object.keys(w), id).toEqual(['en', 'meaning']);
+    for (const [what, x] of Object.entries({ STEPS, EXTRAS, QUIZZES, COURSE_FILES, START, EXAM, OVERVIEW_TEXT })) {
+      const m = JSON.stringify(x).match(new RegExp(`.{0,40}(?:${TEXTBOOK_TELUGU.source}).{0,40}`, 'u'));
+      expect(m?.[0], what).toBeUndefined();
+    }
   });
 });
 

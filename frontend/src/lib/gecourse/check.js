@@ -208,7 +208,7 @@ export function stepsProblems(lesson, lessonId, course = GE) {
   if (lesson?.course !== course.id) bad.push(`course: ${course.id}`);
   if (lesson?.title !== entry?.title) bad.push(`title: "${entry?.title}" (as order.json)`);
   if (!text(lesson?.goal, 240)) bad.push('goal: one line');
-  bad.push(...wordsProblems(lesson?.words));
+  bad.push(...(course.wordsProblems || wordsProblems)(lesson?.words)); // a course may keep its own words rule (MLOps: English only)
   const steps = lesson?.steps || [];
   if (steps.length < 4 || steps.length > 7) bad.push(`steps: 4 to 7 (now ${steps.length})`);
   const stages = steps.map((s) => s.stage);

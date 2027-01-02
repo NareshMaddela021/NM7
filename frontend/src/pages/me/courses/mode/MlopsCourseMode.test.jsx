@@ -149,6 +149,17 @@ describe('the MLOps course in the course mode', () => {
     expect(q('cm-constraints').textContent).toContain('Numbers are checked to within 0.001');
   });
 
+  it('7.3 new words: the English term is the heading (PSI, distribution), with its meaning and no Telugu heading', async () => {
+    await show('/me/courses/mlops/mlops-7-3?part=cheatsheet', 'cm-cheat');
+    await ready('cm-words');
+    const terms = [...q('cm-words').querySelectorAll('dt')].map((d) => d.textContent);
+    expect(terms).toContain('PSI');
+    expect(terms).toContain('distribution');
+    expect(terms.join(' ')).not.toMatch(/[\u0C00-\u0C7F]/);
+    expect(q('cm-words').querySelector('[lang="te"]')).toBeNull();
+    expect(q('cm-words').textContent).toContain('Population Stability Index');
+  });
+
   it('the course kit: Python only, no quick check, Coding Practice', async () => {
     const { kitOf } = await import('../../../../lib/dsacourse/kits');
     const kit = kitOf('mlops');
