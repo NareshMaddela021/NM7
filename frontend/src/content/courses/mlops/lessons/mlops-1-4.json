@@ -1,0 +1,603 @@
+{
+ "id": "mlops-1-4",
+ "course": "mlops",
+ "chapter": 1,
+ "n": 4,
+ "title": "Testing data and models",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student writes data tests (ranges, missing values) and model tests (bigger costs more, an error limit), reads pytest -q output, and runs them in the right order.",
+ "words": [
+  {
+   "te": "టెస్ట్",
+   "en": "test",
+   "meaning": "A small piece of code that says what must be true, and stops the run when it is not."
+  },
+  {
+   "te": "నిజం కావాలి",
+   "en": "assert",
+   "meaning": "assert <condition>: nothing happens when it is true; AssertionError when it is false."
+  },
+  {
+   "te": "టెస్ట్ నడిపే tool",
+   "en": "pytest",
+   "meaning": "The tool that finds every test_ function and runs it: a dot for a pass, F for a fail."
+  },
+  {
+   "te": "డేటా టెస్ట్",
+   "en": "data test",
+   "meaning": "Checks that the values are possible: ranges, units, no missing values."
+  },
+  {
+   "te": "మోడల్ టెస్ట్",
+   "en": "model test",
+   "meaning": "Checks that the answers make sense: a bigger flat costs more, the error stays below a limit."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Two minutes before the trip",
+   "text": "ఒక్క flat ధర lakhs బదులు rupees లో type అయింది; 1200 flats లో ఒక్కటే. Error 2 నుంచి 10 thousand lakhs కి వెళ్ళింది! దీన్ని ఎవరు పట్టుకోవాలి? Test అంటే ఏది నిజం అయి తీరాలో చెప్పే చిన్న code; నిజం కాకపోతే ఆపేయి, live లోకి వెళ్ళనివ్వకు. ఊరికి car లో బయలుదేరే ముందు tyre గాలి, petrol, brake చూస్తారు: రెండు minutes, highway మీద ఆగిపోవడం కంటే మేలు. ఎందుకు ముఖ్యం? Bad data ఉన్నా code ఆగదు: train అవుతుంది, save అవుతుంది, live కి వెళ్తుంది, answers అన్నీ wrong. మూడు రకాల tests: code, data, model. మామూలు apps కి మొదటిది చాలు; మనకి మూడూ కావాలి.",
+   "program": true,
+   "prompt": [
+    "kinds = {\"code\": \"does the function work?\",",
+    "         \"data\": \"are the values possible?\",",
+    "         \"model\": \"are the answers sensible?\"}",
+    "print(\"Test  | It asks\")",
+    "for test, asks in kinds.items():",
+    "    print(f\"{test:5} | {asks}\")"
+   ],
+   "newLine": 0,
+   "answer": [
+    "Test  | It asks",
+    "code  | does the function work?",
+    "data  | are the values possible?",
+    "model | are the answers sensible?"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "kinds = {\"code\": \"does the function work?\",",
+        "         \"data\": \"are the values possible?\",",
+        "         \"model\": \"are the answers sensible?\"}",
+        "print(\"Test  | It asks\")",
+        "for test, asks in kinds.items():",
+        "    print(f\"{test:5} | {asks}\")"
+       ],
+       "cur": 0
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Test  | It asks",
+        "code  | does the function work?",
+        "data  | are the values possible?",
+        "model | are the answers sensible?"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Examples 1 and 2: data tests and model tests",
+   "text": "మొదటి example, data tests: tests/test_flat.py లో function పేరు test తో మొదలవ్వాలి. assert అంటే ఇది నిజం కావాలి, కాకపోతే AssertionError. ప్రతి size 300 నుంచి 5000 మధ్య (between(...).all()); ధర 5 నుంచి 500 lakhs మధ్య, rupees వస్తే వెంటనే దొరుకుతుంది; isna().sum().sum() == 0 అంటే ఏ column లోనూ missing values లేవు. రెండో example, model tests: మిగతావన్నీ same అయితే పెద్ద flat కి ఎక్కువ ధర; error 4 lakhs లోపు. ఇక్కడ price() మన model numbers తో, df flats.csv మొదటి rows. Loop ప్రతి test ని pytest లాగా run చేస్తుంది. మీ own computer లో pytest -q: ఐదు dots, 5 passed in 0.75s (the real run).",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "df = pd.DataFrame({\"size\": [1100, 1166, 1040, 904, 1000], \"metro_km\": [0.9, 2.1, 0.6, 3.3, 6.6],",
+    "                   \"age\": [2, 5, 4, 6, 15], \"price\": [65.4, 69.3, 63.7, 47.5, 40.6]})   # flats.csv, first rows",
+    "def price(size, metro_km=2, age=5):          # the model of train.py on flats.csv, as a formula",
+    "    return 0.0628 * size - 1.426 * metro_km - 0.464 * age - 0.661",
+    "err = 2.69                                   # the real run",
+    "",
+    "def test_size_makes_sense():",
+    "    assert df[\"size\"].between(300, 5000).all()",
+    "def test_price_is_in_lakh():",
+    "    assert df[\"price\"].between(5, 500).all()",
+    "def test_nothing_missing():",
+    "    assert df.isna().sum().sum() == 0",
+    "def test_bigger_costs_more():",
+    "    assert price(1500) > price(1000)",
+    "def test_error_is_small():",
+    "    assert err < 4",
+    "",
+    "for test in [test_size_makes_sense, test_price_is_in_lakh, test_nothing_missing,",
+    "             test_bigger_costs_more, test_error_is_small]:",
+    "    try:",
+    "        test()",
+    "        print(\"PASSED\", test.__name__)",
+    "    except AssertionError:",
+    "        print(\"FAILED\", test.__name__)",
+    "print(\"pytest -q on your own computer (the real run): 5 passed in 0.75s\")"
+   ],
+   "newLine": 8,
+   "answer": [
+    "PASSED test_size_makes_sense",
+    "PASSED test_price_is_in_lakh",
+    "PASSED test_nothing_missing",
+    "PASSED test_bigger_costs_more",
+    "PASSED test_error_is_small",
+    "pytest -q on your own computer (the real run): 5 passed in 0.75s"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "df = pd.DataFrame({\"size\": [1100, 1166, 1040, 904, 1000], \"metro_km\": [0.9, 2.1, 0.6, 3.3, 6.6],",
+        "                   \"age\": [2, 5, 4, 6, 15], \"price\": [65.4, 69.3, 63.7, 47.5, 40.6]})   # flats.csv, first rows",
+        "def price(size, metro_km=2, age=5):          # the model of train.py on flats.csv, as a formula",
+        "    return 0.0628 * size - 1.426 * metro_km - 0.464 * age - 0.661",
+        "err = 2.69                                   # the real run",
+        "",
+        "def test_size_makes_sense():",
+        "    assert df[\"size\"].between(300, 5000).all()",
+        "def test_price_is_in_lakh():",
+        "    assert df[\"price\"].between(5, 500).all()",
+        "def test_nothing_missing():",
+        "    assert df.isna().sum().sum() == 0",
+        "def test_bigger_costs_more():",
+        "    assert price(1500) > price(1000)",
+        "def test_error_is_small():",
+        "    assert err < 4",
+        "",
+        "for test in [test_size_makes_sense, test_price_is_in_lakh, test_nothing_missing,",
+        "             test_bigger_costs_more, test_error_is_small]:",
+        "    try:",
+        "        test()",
+        "        print(\"PASSED\", test.__name__)",
+        "    except AssertionError:",
+        "        print(\"FAILED\", test.__name__)",
+        "print(\"pytest -q on your own computer (the real run): 5 passed in 0.75s\")"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "PASSED test_size_makes_sense",
+        "PASSED test_price_is_in_lakh",
+        "PASSED test_nothing_missing",
+        "PASSED test_bigger_costs_more",
+        "PASSED test_error_is_small",
+        "pytest -q on your own computer (the real run): 5 passed in 0.75s"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Example 3: one bad row, no crash",
+   "text": "మూడో example (the real run). ఒక్క row పాడు చేద్దాం: flat 10 ధర 65 lakh, rupees లో type అయింది. Train చేస్తే error 10923.68 lakh! కానీ crash అవ్వలేదు; model save కూడా అయింది. భయం వేస్తుంది కదా? ఇప్పుడు tests run చేస్తే: .F..F, రెండు F లు. F అంటే fail. ఏది fail అయిందో పేరు చెప్తోంది: test_price_is_in_lakh, test_error_is_small. ఎక్కడ చూడాలో వెంటనే తెలిసింది. ఇప్పుడు code line by line: prices list లో row 1 ని 65 x 100000 చేస్తాం; all(...) తో price test నిజంగా run చేస్తాం: FAILED. చివరి lines video లోని real pytest output; మీ own computer లో pytest -q ఇదే చూపిస్తుంది.",
+   "program": true,
+   "prompt": [
+    "prices = [65.4, 69.3, 63.7, 47.5, 40.6]",
+    "prices[1] = 65 * 100000              # df.loc[10, \"price\"] *= 100000: 65 lakh typed as rupees",
+    "print(\"row 1 price now\", prices[1])",
+    "ok = all(5 <= p <= 500 for p in prices)",
+    "print(\"test_price_is_in_lakh:\", \"PASSED\" if ok else \"FAILED\")",
+    "",
+    "# the video's real run on all 1200 flats:",
+    "for line in [\"python src/train.py  > error 10923.68 lakh (no crash, model saved)\",",
+    "             \"pytest -q            > .F..F\",",
+    "             \"FAILED test_price_is_in_lakh\", \"FAILED test_error_is_small\", \"2 failed, 3 passed\"]:",
+    "    print(line)"
+   ],
+   "newLine": 1,
+   "answer": [
+    "row 1 price now 6500000",
+    "test_price_is_in_lakh: FAILED",
+    "python src/train.py  > error 10923.68 lakh (no crash, model saved)",
+    "pytest -q            > .F..F",
+    "FAILED test_price_is_in_lakh",
+    "FAILED test_error_is_small",
+    "2 failed, 3 passed"
+   ],
+   "chart": {
+    "kind": "bars",
+    "title": "Average error (lakh)",
+    "labels": [
+     "clean data",
+     "1 bad row"
+    ],
+    "series": [
+     {
+      "name": "err",
+      "values": [
+       3,
+       10924
+      ]
+     }
+    ]
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "prices = [65.4, 69.3, 63.7, 47.5, 40.6]",
+        "prices[1] = 65 * 100000              # df.loc[10, \"price\"] *= 100000: 65 lakh typed as rupees",
+        "print(\"row 1 price now\", prices[1])",
+        "ok = all(5 <= p <= 500 for p in prices)",
+        "print(\"test_price_is_in_lakh:\", \"PASSED\" if ok else \"FAILED\")",
+        "",
+        "# the video's real run on all 1200 flats:",
+        "for line in [\"python src/train.py  > error 10923.68 lakh (no crash, model saved)\",",
+        "             \"pytest -q            > .F..F\",",
+        "             \"FAILED test_price_is_in_lakh\", \"FAILED test_error_is_small\", \"2 failed, 3 passed\"]:",
+        "    print(line)"
+       ],
+       "cur": 1
+      },
+      {
+       "kind": "chart",
+       "chart": "bars",
+       "name": "Average error (lakh)",
+       "labels": [
+        "clean data",
+        "1 bad row"
+       ],
+       "series": [
+        {
+         "name": "err",
+         "values": [
+          3,
+          10924
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "row 1 price now 6500000",
+        "test_price_is_in_lakh: FAILED",
+        "python src/train.py  > error 10923.68 lakh (no crash, model saved)",
+        "pytest -q            > .F..F",
+        "FAILED test_price_is_in_lakh",
+        "FAILED test_error_is_small",
+        "2 failed, 3 passed"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "A quieter problem: 40 sizes of 0",
+   "text": "ఇంకో problem, కొంచెం దాక్కునేది (the real run): 40 flats కి size 0. Error 6.04 lakh, 2.69 కాదు. Crash లేదు, number కూడా పెద్ద గా అనిపించదు; model bad ఏమో అని వారం రోజులు model మారుస్తారు! Test మాత్రం \"size చూడు\" అని ఒక్క second లో చెప్తుంది: FAILED test_size_makes_sense. ఎప్పుడు run చేయాలి? Train కి ముందు data tests; train తర్వాత model tests; అన్నీ pass అయితేనే save చేసి live కి. Chapter 6 లో ఇది automatic అవుతుంది. ఇక్కడ code: sizes లో zeros count చేసి size test run చేస్తుంది, తర్వాత ఆ order print చేస్తుంది.",
+   "program": true,
+   "prompt": [
+    "sizes = [0] * 40 + [1100, 1166, 1040, 904]    # df.loc[:39, \"size\"] = 0",
+    "bad = sum(not 300 <= s <= 5000 for s in sizes)",
+    "print(\"sizes outside 300 to 5000:\", bad)",
+    "print(\"FAILED test_size_makes_sense\" if bad else \"PASSED test_size_makes_sense\")",
+    "print(\"error: clean 2.69 lakh, 40 zeros 6.04 lakh (the real run)\")",
+    "order = [\"data tests\", \"train\", \"model tests\", \"only then: save and ship\"]",
+    "for k, s in enumerate(order, 1):",
+    "    print(f\"{k}. {s}\")"
+   ],
+   "newLine": 1,
+   "answer": [
+    "sizes outside 300 to 5000: 40",
+    "FAILED test_size_makes_sense",
+    "error: clean 2.69 lakh, 40 zeros 6.04 lakh (the real run)",
+    "1. data tests",
+    "2. train",
+    "3. model tests",
+    "4. only then: save and ship"
+   ],
+   "chart": {
+    "kind": "bars",
+    "title": "Average error (lakh)",
+    "labels": [
+     "clean",
+     "40 zeros"
+    ],
+    "series": [
+     {
+      "name": "err",
+      "values": [
+       2.69,
+       6.04
+      ]
+     }
+    ]
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "sizes = [0] * 40 + [1100, 1166, 1040, 904]    # df.loc[:39, \"size\"] = 0",
+        "bad = sum(not 300 <= s <= 5000 for s in sizes)",
+        "print(\"sizes outside 300 to 5000:\", bad)",
+        "print(\"FAILED test_size_makes_sense\" if bad else \"PASSED test_size_makes_sense\")",
+        "print(\"error: clean 2.69 lakh, 40 zeros 6.04 lakh (the real run)\")",
+        "order = [\"data tests\", \"train\", \"model tests\", \"only then: save and ship\"]",
+        "for k, s in enumerate(order, 1):",
+        "    print(f\"{k}. {s}\")"
+       ],
+       "cur": 1
+      },
+      {
+       "kind": "chart",
+       "chart": "bars",
+       "name": "Average error (lakh)",
+       "labels": [
+        "clean",
+        "40 zeros"
+       ],
+       "series": [
+        {
+         "name": "err",
+         "values": [
+          2.69,
+          6.04
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "sizes outside 300 to 5000: 40",
+        "FAILED test_size_makes_sense",
+        "error: clean 2.69 lakh, 40 zeros 6.04 lakh (the real run)",
+        "1. data tests",
+        "2. train",
+        "3. model tests",
+        "4. only then: save and ship"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Age = -3 years: which test?",
+   "text": "ఒక చిన్న check. ఒక flat వయసు -3 ఏళ్ళు అని ఉంది. ఏ రకం test దీన్ని పట్టుకోవాలి: A) code, B) data, C) model? ఈ code ఆ rows మీద ఒక్క line check run చేస్తుంది. Answer చూసే ముందు guess చేయండి.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "df = pd.DataFrame({\"size\": [1100, 1166, 1040], \"age\": [2, -3, 4]})",
+    "ok = df[\"age\"].between(0, 100).all()          # assert df[\"age\"].between(0, 100).all()",
+    "print(\"test_age_makes_sense:\", \"PASSED\" if ok else \"FAILED\")",
+    "print(\"bad rows:\", df.index[~df[\"age\"].between(0, 100)].tolist())"
+   ],
+   "newLine": 3,
+   "answer": [
+    "test_age_makes_sense: FAILED",
+    "bad rows: [1]"
+   ],
+   "guess": {
+    "question": "The age of a flat is -3 years. Which kind of test should catch it?",
+    "options": [
+     "A) a code test",
+     "B) a data test",
+     "C) a model test"
+    ],
+    "answer": 1,
+    "explain": "A data test: age must be between 0 and 100. One line: assert df[\"age\"].between(0, 100).all()."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "df = pd.DataFrame({\"size\": [1100, 1166, 1040], \"age\": [2, -3, 4]})",
+        "ok = df[\"age\"].between(0, 100).all()          # assert df[\"age\"].between(0, 100).all()",
+        "print(\"test_age_makes_sense:\", \"PASSED\" if ok else \"FAILED\")",
+        "print(\"bad rows:\", df.index[~df[\"age\"].between(0, 100)].tolist())"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "df = pd.DataFrame({\"size\": [1100, 1166, 1040], \"age\": [2, -3, 4]})",
+        "ok = df[\"age\"].between(0, 100).all()          # assert df[\"age\"].between(0, 100).all()",
+        "print(\"test_age_makes_sense:\", \"PASSED\" if ok else \"FAILED\")",
+        "print(\"bad rows:\", df.index[~df[\"age\"].between(0, 100)].tolist())"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "test_age_makes_sense: FAILED",
+        "bad rows: [1]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: testing the exact number",
+   "text": "ఒక common mistake: assert err == 2.69 అని test రాయడం. చిన్న మార్పుకే fail అవుతుంది: 2.70 వచ్చినా FAILED. Team విసిగిపోయి tests తీసేస్తుంది. Exact number కాదు, limit రాయండి: assert err < 4. ఇక్కడ code: కొన్ని చిన్న, harmless మార్పుల తర్వాత వచ్చిన errors, ఒక bad row (10923.68). Exact test ఎన్నిసార్లు fail అవుతుందో, limit test ఎన్నిసార్లో count చేస్తుంది. Limit test నిజమైన break ని మాత్రమే పట్టుకుంది.",
+   "program": true,
+   "prompt": [
+    "errors = [2.69, 2.70, 2.68, 2.71, 10923.68]      # small changes, then the rupees row",
+    "exact = [e == 2.69 for e in errors]              # assert err == 2.69",
+    "limit = [e < 4 for e in errors]                  # assert err < 4",
+    "print(\"exact test fails\", exact.count(False), \"of\", len(errors))",
+    "print(\"limit test fails\", limit.count(False), \"of\", len(errors), \"(only the real break)\")"
+   ],
+   "newLine": 2,
+   "answer": [
+    "exact test fails 4 of 5",
+    "limit test fails 1 of 5 (only the real break)"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "errors = [2.69, 2.70, 2.68, 2.71, 10923.68]      # small changes, then the rupees row",
+        "exact = [e == 2.69 for e in errors]              # assert err == 2.69",
+        "limit = [e < 4 for e in errors]                  # assert err < 4",
+        "print(\"exact test fails\", exact.count(False), \"of\", len(errors))",
+        "print(\"limit test fails\", limit.count(False), \"of\", len(errors), \"(only the real break)\")"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "exact test fails 4 of 5",
+        "limit test fails 1 of 5 (only the real break)"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Test, assert and pytest",
+   "text": "ఈ lesson లో పేర్లు: test, assert, pytest. మీ own computer లో: pip install pytest (0.3 లో install చేశాం), project folder లో pytest -q. అది tests/ లోని test_ తో మొదలయ్యే files లో, test_ తో మొదలయ్యే ప్రతి function ని run చేస్తుంది: video లో ఐదు dots, 5 passed in 0.75s. Common mistake: function పేరు check_price అని పెడితే pytest దాన్ని ఎప్పుడూ run చేయదు; పేరు test_ తో మొదలవ్వాలి. గుర్తుంచుకోండి: code ని మాత్రమే కాదు, data ని, model ని కూడా test చేయాలి.",
+   "program": true,
+   "prompt": [
+    "# pytest, to read (run it on your own computer, in the project folder):",
+    "# pip install pytest",
+    "# pytest -q",
+    "# > .....                    [100%]",
+    "# > 5 passed in 0.75s",
+    "names = [\"test_size_makes_sense\", \"check_price\", \"test_error_is_small\"]",
+    "for n in names:",
+    "    print(n, \"| pytest runs it\" if n.startswith(\"test_\") else \"| never runs: rename it test_...\")"
+   ],
+   "newLine": 5,
+   "answer": [
+    "test_size_makes_sense | pytest runs it",
+    "check_price | never runs: rename it test_...",
+    "test_error_is_small | pytest runs it"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# pytest, to read (run it on your own computer, in the project folder):",
+        "# pip install pytest",
+        "# pytest -q",
+        "# > .....                    [100%]",
+        "# > 5 passed in 0.75s",
+        "names = [\"test_size_makes_sense\", \"check_price\", \"test_error_is_small\"]",
+        "for n in names:",
+        "    print(n, \"| pytest runs it\" if n.startswith(\"test_\") else \"| never runs: rename it test_...\")"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "test_size_makes_sense | pytest runs it",
+        "check_price | never runs: rename it test_...",
+        "test_error_is_small | pytest runs it"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Bad data does not crash: one price in rupees trained, saved, and took the error to 10923.68 lakh (the real run).",
+  "Three kinds of tests: code (does the function work?), data (are the values possible?), model (are the answers sensible?).",
+  "Data tests: size between 300 and 5000, price between 5 and 500 lakh, nothing missing. Model tests: price(1500) > price(1000), error < 4.",
+  "pytest -q prints a dot per pass and F per fail: 5 passed in 0.75s clean; .F..F, 2 failed, 3 passed with the rupees row.",
+  "40 sizes of 0 gave 6.04 lakh in place of 2.69; the size test names the column in a second.",
+  "Order: data tests, train, model tests, then save and ship. Test with a limit (err < 4), never an exact number."
+ ],
+ "recap": [
+  "A test says what must be true and stops the run when it is not.",
+  "Test the code, the data and the model; the failing test's name tells you where to look.",
+  "Limits, not exact numbers, so the tests stay on."
+ ]
+}

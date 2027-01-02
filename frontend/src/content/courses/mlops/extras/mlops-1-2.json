@@ -1,0 +1,99 @@
+{
+ "lesson": "mlops-1-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "Folders: data/, src/, tests/, models/; at the top config.yaml, README.md, .gitignore.",
+   "config.yaml: name: value per line; only the settings you really change.",
+   "train(cfg) reads every setting from cfg; the path and the columns are never typed in the code.",
+   "python src/train.py from the project folder is the one command.",
+   "Keys live in .env (read with os.environ), never in config.yaml, train.py or Git."
+  ],
+  "syntax": [
+   {
+    "code": "# YAML, to read (run it on your own computer: pip install pyyaml):\n# import yaml\n# cfg = yaml.safe_load(open(\"config.yaml\"))\n# print(cfg[\"seed\"] + 1)   # 8: YAML gives numbers and lists\n",
+    "note": "yaml.safe_load turns config.yaml into a dict with real numbers and lists."
+   },
+   {
+    "code": "cfg = {\"seed\": 7, \"test_size\": 0.25}\nprint(cfg[\"seed\"], cfg[\"test_size\"])\n",
+    "note": "Inside train(cfg) every setting is a lookup; change the file, not the code."
+   },
+   {
+    "code": "def main():\n    print(\"training...\")\n\nif __name__ == \"__main__\":\n    main()   # runs for python src/train.py, not for an import\n",
+    "note": "The start button: tests import train without starting a training run."
+   },
+   {
+    "code": "import os\n\nkey = os.environ.get(\"FLAT_APP_API_KEY\", \"not set\")\nprint(key)\n",
+    "note": "A key comes from the machine (.env on your laptop, the platform on a server), never from the code."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Putting every number of the code in config: 200 settings nobody understands.",
+    "fix": "Only what you really change: data, features, test_size, seed, model_path."
+   },
+   {
+    "mistake": "Editing train.py to try test_size 0.3.",
+    "fix": "Change config.yaml; code you never touch cannot break."
+   },
+   {
+    "mistake": "Writing a key in config.yaml or committing .env.",
+    "fix": "Keys in .env, .env in .gitignore, and os.environ in the code."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Where does flats.csv go in the project folder of the video?",
+   "options": [
+    "data/",
+    "src/",
+    "models/",
+    "the top of the folder"
+   ],
+   "answer": 0,
+   "explain": "data/ holds the CSV files; src/ the code, tests/ the checks, models/ the saved model."
+  },
+  {
+   "q": "Changing only the features line of config.yaml gave errors 4.27, 3.4 and 2.69 lakh. How many lines of train.py changed?",
+   "options": [
+    "One per experiment",
+    "Three",
+    "None"
+   ],
+   "answer": 2,
+   "explain": "train.py reads the features from cfg, so the experiments were changes of settings only."
+  },
+  {
+   "q": "What do the lines under if __name__ == \"__main__\": do?",
+   "options": [
+    "They run every time any file imports train.py",
+    "They run only when train.py is run directly",
+    "They run the tests",
+    "They save the config"
+   ],
+   "answer": 1,
+   "explain": "It is the start button: python src/train.py runs it; a test that imports train does not."
+  },
+  {
+   "q": "Your project needs an API key. Where does it go?",
+   "options": [
+    "config.yaml",
+    "train.py, at the top",
+    "README.md",
+    ".env, read with os.environ, and .env stays out of Git"
+   ],
+   "answer": 3,
+   "explain": "Keys go in neither the config nor the code. .gitignore keeps .env out of Git."
+  },
+  {
+   "q": "Which of these belongs in .gitignore for this project?",
+   "options": [
+    "src/train.py",
+    "config.yaml",
+    "models/"
+   ],
+   "answer": 2,
+   "explain": "Big made files like models/, data/ and .venv/, and secrets (.env), stay out of Git. Code and config go in."
+  }
+ ]
+}

@@ -1,0 +1,535 @@
+{
+ "id": "mlops-3-1",
+ "course": "mlops",
+ "chapter": 3,
+ "n": 1,
+ "title": "Why data needs versions",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student sees that the same code on other data gives another result, keeps a fingerprint (md5) of each data version, and knows why names, sizes and Git alone are not enough.",
+ "words": [
+  {
+   "te": "డేటా వెర్షన్",
+   "en": "data version",
+   "meaning": "A fixed copy of the data with a name (v1, v2) that you can always go back to."
+  },
+  {
+   "te": "వేలిముద్ర",
+   "en": "fingerprint",
+   "meaning": "A short code made from every byte of a file: the same file gives the same code, any change gives a new one."
+  },
+  {
+   "te": "హ్యాష్",
+   "en": "hash (md5)",
+   "meaning": "The computer's word for a fingerprint; md5 gives 32 letters and digits, like 11a0cd5d..."
+  },
+  {
+   "te": "స్టోరేజ్",
+   "en": "storage",
+   "meaning": "A place outside Git for big files: another drive, or cloud storage at work."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Same code, other data, another result",
+   "text": "మీ code మారలేదు, seed మారలేదు, libraries మారలేదు; అయినా error 2.69 నుంచి 3.18 lakh కి వెళ్ళింది. ఎవరో flats.csv లో 600 new rows (ఎక్కువ ధరల నెలలవి) కలిపారు, ఎవరికీ చెప్పలేదు. Data version అంటే data కి ఒక fixed copy, ఒక పేరుతో (v1, v2); ఎప్పుడైనా దానికి వెనక్కి వెళ్ళొచ్చు. ఎందుకు? Model అంటే code plus data. Code కి Git ఉంది; data పోతే model ని మళ్ళీ తయారు చేయలేం. ఎక్కడ? Hyderabad flat ధరలు ప్రతి నెలా మారతాయి, customer \"నా data తీసేయండి\" అంటాడు, fraud labels లో mistakes correct చేస్తాం. Code లో runs అనే list లో video లోని రెండు real runs ఉన్నాయి; for loop ఒక్కోటి print చేస్తుంది, చివరి line difference చూపిస్తుంది.",
+   "program": true,
+   "prompt": [
+    "# example 1, the real run of the video: the same src/train.py, the same seed 7",
+    "runs = [(\"flats.csv, 1200 rows\", 2.69), (\"flats.csv, 1800 rows\", 3.18)]",
+    "for data, err in runs:",
+    "    print(data, \"| python src/train.py | error\", err, \"lakh\")",
+    "diff = round(runs[1][1] - runs[0][1], 2)",
+    "print(\"code, seed, libraries: the same | difference\", diff, \"lakh\")",
+    "print(\"the only change: 600 new flats from months with higher prices\")"
+   ],
+   "newLine": 1,
+   "answer": [
+    "flats.csv, 1200 rows | python src/train.py | error 2.69 lakh",
+    "flats.csv, 1800 rows | python src/train.py | error 3.18 lakh",
+    "code, seed, libraries: the same | difference 0.49 lakh",
+    "the only change: 600 new flats from months with higher prices"
+   ],
+   "chart": {
+    "kind": "bars",
+    "title": "Same code, same seed (lakh)",
+    "labels": [
+     "1200 rows",
+     "1800 rows"
+    ],
+    "series": [
+     {
+      "name": "err",
+      "values": [
+       2.69,
+       3.18
+      ]
+     }
+    ]
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# example 1, the real run of the video: the same src/train.py, the same seed 7",
+        "runs = [(\"flats.csv, 1200 rows\", 2.69), (\"flats.csv, 1800 rows\", 3.18)]",
+        "for data, err in runs:",
+        "    print(data, \"| python src/train.py | error\", err, \"lakh\")",
+        "diff = round(runs[1][1] - runs[0][1], 2)",
+        "print(\"code, seed, libraries: the same | difference\", diff, \"lakh\")",
+        "print(\"the only change: 600 new flats from months with higher prices\")"
+       ],
+       "cur": 1
+      },
+      {
+       "kind": "chart",
+       "chart": "bars",
+       "name": "Same code, same seed (lakh)",
+       "labels": [
+        "1200 rows",
+        "1800 rows"
+       ],
+       "series": [
+        {
+         "name": "err",
+         "values": [
+          2.69,
+          3.18
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "flats.csv, 1200 rows | python src/train.py | error 2.69 lakh",
+        "flats.csv, 1800 rows | python src/train.py | error 3.18 lakh",
+        "code, seed, libraries: the same | difference 0.49 lakh",
+        "the only change: 600 new flats from months with higher prices"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Names are not versions, and Git is not the place",
+   "text": "అందరూ చేసేది ఇదే (example 2): flats.csv, flats_new.csv, flats_new_final.csv, flats_new_final_v2(1).csv. Live model దేనితో తయారైంది? ఎవరికీ తెలియదు; పేరు version కాదు. అయితే data ని Git లోనే పెడితే? Code files చిన్నవి, సరిపోతుంది. Data 2 GB అయితే, ప్రతి version ప్రతి ఒక్కరి laptop లో ఎప్పటికీ ఉండిపోతుంది, GitHub అయితే 100 MB దాటిన file ని తీసుకోదు. Code లో files list ని loop చేసి పేర్లు print చేస్తాం; చివర 2 GB ని MB లోకి మార్చి (x 1000) 100 MB limit తో compare చేస్తాం.",
+   "program": true,
+   "prompt": [
+    "files = [\"flats.csv\", \"flats_new.csv\", \"flats_new_final.csv\", \"flats_new_final_v2(1).csv\"]",
+    "for name in files:",
+    "    print(name)",
+    "print(\"which one made the live model? nobody knows\")",
+    "",
+    "data_mb = 2 * 1000          # a 2 GB data file, in MB",
+    "limit_mb = 100              # GitHub refuses a file over 100 MB",
+    "print(\"in Git:\", data_mb, \"MB, the limit is\", limit_mb, \"MB, so it is refused:\", data_mb > limit_mb)",
+    "print(\"and every version would stay on every teammate's laptop, forever\")"
+   ],
+   "newLine": 0,
+   "answer": [
+    "flats.csv",
+    "flats_new.csv",
+    "flats_new_final.csv",
+    "flats_new_final_v2(1).csv",
+    "which one made the live model? nobody knows",
+    "in Git: 2000 MB, the limit is 100 MB, so it is refused: True",
+    "and every version would stay on every teammate's laptop, forever"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "files = [\"flats.csv\", \"flats_new.csv\", \"flats_new_final.csv\", \"flats_new_final_v2(1).csv\"]",
+        "for name in files:",
+        "    print(name)",
+        "print(\"which one made the live model? nobody knows\")",
+        "",
+        "data_mb = 2 * 1000          # a 2 GB data file, in MB",
+        "limit_mb = 100              # GitHub refuses a file over 100 MB",
+        "print(\"in Git:\", data_mb, \"MB, the limit is\", limit_mb, \"MB, so it is refused:\", data_mb > limit_mb)",
+        "print(\"and every version would stay on every teammate's laptop, forever\")"
+       ],
+       "cur": 0
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "flats.csv",
+        "flats_new.csv",
+        "flats_new_final.csv",
+        "flats_new_final_v2(1).csv",
+        "which one made the live model? nobody knows",
+        "in Git: 2000 MB, the limit is 100 MB, so it is refused: True",
+        "and every version would stay on every teammate's laptop, forever"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "The trick: a fingerprint (hash)",
+   "text": "దీనికి ఒక తెలివైన trick ఉంది: fingerprint. Computer లో దీన్ని hash అంటారు. Same file అయితే same fingerprint; ఒక్క అక్షరం మారినా పూర్తిగా వేరే fingerprint. Example 3: ఒక flat ధరలో చివరి digit మాత్రమే మార్చాం, 40.6 నుంచి 40.9. Line by line: hashlib Python లోనే ఉంటుంది (install అక్కర్లేదు). row.encode() text ని bytes గా మారుస్తుంది, md5(...).hexdigest() 32 అక్షరాల fingerprint ఇస్తుంది, [:20] మొదటి 20 మాత్రమే చూపిస్తుంది. చివరి రెండు lines video లో మొత్తం flats.csv (1200 rows) మీద real run: 11a0cd5d... నుంచి 14c0584b... కి, ఏ చిన్న మార్పూ దాక్కోలేదు.",
+   "program": true,
+   "prompt": [
+    "import hashlib",
+    "",
+    "row_a = \"1000.0,6.6,15,40.6\\n\"     # one flat of flats.csv",
+    "row_b = \"1000.0,6.6,15,40.9\\n\"     # only the last digit of the price changed",
+    "for row in (row_a, row_b):",
+    "    print(row.strip(), \"| md5\", hashlib.md5(row.encode()).hexdigest()[:20])",
+    "",
+    "# the whole flats.csv, 1200 rows, in the video (real):",
+    "print(\"flats.csv with 40.6: 11a0cd5dc45e4b605e8e...\")",
+    "print(\"flats.csv with 40.9: 14c0584b613208235437...\")"
+   ],
+   "newLine": 4,
+   "answer": [
+    "1000.0,6.6,15,40.6 | md5 d716c08fa35c71a988b7",
+    "1000.0,6.6,15,40.9 | md5 e921804c8e3763a3a356",
+    "flats.csv with 40.6: 11a0cd5dc45e4b605e8e...",
+    "flats.csv with 40.9: 14c0584b613208235437..."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import hashlib",
+        "",
+        "row_a = \"1000.0,6.6,15,40.6\\n\"     # one flat of flats.csv",
+        "row_b = \"1000.0,6.6,15,40.9\\n\"     # only the last digit of the price changed",
+        "for row in (row_a, row_b):",
+        "    print(row.strip(), \"| md5\", hashlib.md5(row.encode()).hexdigest()[:20])",
+        "",
+        "# the whole flats.csv, 1200 rows, in the video (real):",
+        "print(\"flats.csv with 40.6: 11a0cd5dc45e4b605e8e...\")",
+        "print(\"flats.csv with 40.9: 14c0584b613208235437...\")"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "1000.0,6.6,15,40.6 | md5 d716c08fa35c71a988b7",
+        "1000.0,6.6,15,40.9 | md5 e921804c8e3763a3a356",
+        "flats.csv with 40.6: 11a0cd5dc45e4b605e8e...",
+        "flats.csv with 40.9: 14c0584b613208235437..."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "A small surprise: the order is data too",
+   "text": "ఒక చిన్న surprise: rows అవే, order మాత్రం మార్చాం. Video లో real run: error 2.69 కాదు, 2.75. ఎందుకంటే train_test_split(random_state=7) rows ని వాటి place బట్టి ఎంచుకుంటుంది; order మారితే train, test లోకి వేరే flats వెళ్తాయి. అంటే order కూడా data లో part. Code లో: rows నాలుగు flats; shuffled అనేది copy, random.Random(1).shuffle దాన్ని seed తో కలుపుతుంది. sorted తో compare చేస్తే same rows (True); కానీ fp (fingerprint) రెండిటికీ వేరు. కాబట్టి shuffle చేసిన file కూడా new version.",
+   "program": true,
+   "prompt": [
+    "import hashlib, random",
+    "",
+    "rows = [\"1100.0,0.9,2,65.4\", \"1166.0,2.1,5,69.3\", \"1040.0,0.6,4,63.7\", \"904.0,3.3,6,47.5\"]",
+    "shuffled = rows[:]",
+    "random.Random(1).shuffle(shuffled)",
+    "",
+    "def fp(r):",
+    "    return hashlib.md5(\"\\n\".join(r).encode()).hexdigest()[:12]",
+    "",
+    "print(\"same rows?\", sorted(rows) == sorted(shuffled))",
+    "print(\"fingerprint\", fp(rows), \"then\", fp(shuffled))",
+    "print(\"the video, all 1200 rows shuffled (real): error 2.75, not 2.69\")"
+   ],
+   "newLine": 5,
+   "answer": [
+    "same rows? True",
+    "fingerprint 1b0235862111 then 7bd87b03fbf3",
+    "the video, all 1200 rows shuffled (real): error 2.75, not 2.69"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import hashlib, random",
+        "",
+        "rows = [\"1100.0,0.9,2,65.4\", \"1166.0,2.1,5,69.3\", \"1040.0,0.6,4,63.7\", \"904.0,3.3,6,47.5\"]",
+        "shuffled = rows[:]",
+        "random.Random(1).shuffle(shuffled)",
+        "",
+        "def fp(r):",
+        "    return hashlib.md5(\"\\n\".join(r).encode()).hexdigest()[:12]",
+        "",
+        "print(\"same rows?\", sorted(rows) == sorted(shuffled))",
+        "print(\"fingerprint\", fp(rows), \"then\", fp(shuffled))",
+        "print(\"the video, all 1200 rows shuffled (real): error 2.75, not 2.69\")"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "same rows? True",
+        "fingerprint 1b0235862111 then 7bd87b03fbf3",
+        "the video, all 1200 rows shuffled (real): error 2.75, not 2.69"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Same name, same size: the same data?",
+   "text": "ఒక చిన్న check. flats.csv: పేరు same, disk మీద size కూడా same. అయితే data కూడా same అని నమ్మొచ్చా? Code రెండు rows size (bytes), fingerprint print చేస్తుంది. Answer చూసే ముందు guess చేయండి.",
+   "program": true,
+   "prompt": [
+    "import hashlib",
+    "",
+    "old = \"1000.0,6.6,15,40.6\\n\"",
+    "new = \"1000.0,6.6,15,40.9\\n\"",
+    "print(\"name: flats.csv and flats.csv\")",
+    "print(\"size:\", len(old.encode()), \"bytes and\", len(new.encode()), \"bytes\")",
+    "print(\"md5 :\", hashlib.md5(old.encode()).hexdigest()[:8], \"and\", hashlib.md5(new.encode()).hexdigest()[:8])"
+   ],
+   "newLine": 5,
+   "answer": [
+    "name: flats.csv and flats.csv",
+    "size: 19 bytes and 19 bytes",
+    "md5 : d716c08f and e921804c"
+   ],
+   "guess": {
+    "question": "flats.csv has the same name and the same size on disk. Is it surely the same data?",
+    "options": [
+     "Yes, the same size means the same data",
+     "No, only the fingerprint can tell"
+    ],
+    "answer": 1,
+    "explain": "No. 40.6 to 40.9 keeps the size (19 bytes both), but the md5 is different. Only the fingerprint can tell."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import hashlib",
+        "",
+        "old = \"1000.0,6.6,15,40.6\\n\"",
+        "new = \"1000.0,6.6,15,40.9\\n\"",
+        "print(\"name: flats.csv and flats.csv\")",
+        "print(\"size:\", len(old.encode()), \"bytes and\", len(new.encode()), \"bytes\")",
+        "print(\"md5 :\", hashlib.md5(old.encode()).hexdigest()[:8], \"and\", hashlib.md5(new.encode()).hexdigest()[:8])"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import hashlib",
+        "",
+        "old = \"1000.0,6.6,15,40.6\\n\"",
+        "new = \"1000.0,6.6,15,40.9\\n\"",
+        "print(\"name: flats.csv and flats.csv\")",
+        "print(\"size:\", len(old.encode()), \"bytes and\", len(new.encode()), \"bytes\")",
+        "print(\"md5 :\", hashlib.md5(old.encode()).hexdigest()[:8], \"and\", hashlib.md5(new.encode()).hexdigest()[:8])"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "name: flats.csv and flats.csv",
+        "size: 19 bytes and 19 bytes",
+        "md5 : d716c08f and e921804c"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: one cell fixed in Excel",
+   "text": "ఒక common mistake: csv ని Excel లో open చేసి, ఒక్క cell మార్చి Save నొక్కడం. Excel మీకు తెలియకుండానే dates ని, పెద్ద numbers ని కూడా మార్చేయొచ్చు. ఈ example లో: registration number 100200300400500 ని 1.002E+14 గా, 03-04 ని 3-Apr గా మార్చింది. Code before, after రెండు texts కి fingerprint చూపిస్తుంది: మీరు ఒక్క cell మాత్రమే మార్చాను అనుకున్నా, file మొత్తం మారింది. Fix: csv ని code తో (pandas) మార్చండి, తర్వాత దాన్ని new version గా save చేయండి.",
+   "program": true,
+   "prompt": [
+    "import hashlib",
+    "",
+    "before = \"reg_no,listed,price\\n100200300400500,03-04,40.6\\n\"",
+    "# opened in Excel, one cell fixed, Save pressed (an example of what Excel may do):",
+    "after = \"reg_no,listed,price\\n1.002E+14,3-Apr,40.6\\n\"",
+    "for name, text in ((\"before\", before), (\"after\", after)):",
+    "    row = text.splitlines()[1]",
+    "    print(name, row, \"| md5\", hashlib.md5(text.encode()).hexdigest()[:10])",
+    "print(\"fix: change the csv with code (pandas), then save it as a new version\")"
+   ],
+   "newLine": 3,
+   "answer": [
+    "before 100200300400500,03-04,40.6 | md5 9284a83257",
+    "after 1.002E+14,3-Apr,40.6 | md5 e85017c8dd",
+    "fix: change the csv with code (pandas), then save it as a new version"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import hashlib",
+        "",
+        "before = \"reg_no,listed,price\\n100200300400500,03-04,40.6\\n\"",
+        "# opened in Excel, one cell fixed, Save pressed (an example of what Excel may do):",
+        "after = \"reg_no,listed,price\\n1.002E+14,3-Apr,40.6\\n\"",
+        "for name, text in ((\"before\", before), (\"after\", after)):",
+        "    row = text.splitlines()[1]",
+        "    print(name, row, \"| md5\", hashlib.md5(text.encode()).hexdigest()[:10])",
+        "print(\"fix: change the csv with code (pandas), then save it as a new version\")"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "before 100200300400500,03-04,40.6 | md5 9284a83257",
+        "after 1.002E+14,3-Apr,40.6 | md5 e85017c8dd",
+        "fix: change the csv with code (pandas), then save it as a new version"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Data version, hash, fingerprint",
+   "text": "ఈ lesson లో పేర్లు: data version, hash, fingerprint. ఇప్పుడు plan: చిన్న fingerprint ని Git లో ఉంచుదాం, పెద్ద file ని వేరే storage లో; ఈ రెండిటినీ కలిపే tool పేరు DVC (data version control), 3.2 లో step by step చేద్దాం. దీనివల్ల ఏం వస్తుంది? v1 తో model A, error 2.69; v2 తో model B, error 3.18. \"Error ఎందుకు మారింది?\" అని అడిగితే answer ఉంది: data మారింది, ఇదిగో ఈ rows. గుర్తుంచుకోండి: model అంటే code plus data, రెండిటికీ versions కావాలి.",
+   "program": true,
+   "prompt": [
+    "plan = {\"Git keeps\": \"the small fingerprint\", \"Storage keeps\": \"the big file\", \"DVC\": \"connects the two\"}",
+    "for who, what in plan.items():",
+    "    print(f\"{who:13} | {what}\")",
+    "print(\"v1 gives model A, error 2.69 | v2 gives model B, error 3.18\")",
+    "print(\"why did it change? the data changed: here are the rows\")"
+   ],
+   "newLine": 0,
+   "answer": [
+    "Git keeps     | the small fingerprint",
+    "Storage keeps | the big file",
+    "DVC           | connects the two",
+    "v1 gives model A, error 2.69 | v2 gives model B, error 3.18",
+    "why did it change? the data changed: here are the rows"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "plan = {\"Git keeps\": \"the small fingerprint\", \"Storage keeps\": \"the big file\", \"DVC\": \"connects the two\"}",
+        "for who, what in plan.items():",
+        "    print(f\"{who:13} | {what}\")",
+        "print(\"v1 gives model A, error 2.69 | v2 gives model B, error 3.18\")",
+        "print(\"why did it change? the data changed: here are the rows\")"
+       ],
+       "cur": 0
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Git keeps     | the small fingerprint",
+        "Storage keeps | the big file",
+        "DVC           | connects the two",
+        "v1 gives model A, error 2.69 | v2 gives model B, error 3.18",
+        "why did it change? the data changed: here are the rows"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A model is code plus data. The same train.py and seed gave 2.69 lakh on 1200 rows and 3.18 on 1800 (real).",
+  "File names like flats_new_final_v2(1).csv are not versions: nobody can say which one made the live model.",
+  "Big data does not belong in Git: every version stays on every laptop, and GitHub refuses files over 100 MB.",
+  "A hash (fingerprint) changes with any byte: 40.6 to 40.9 gave 11a0cd5dc45e4b605e8e... then 14c0584b613208235437... (real).",
+  "The same rows in another order are a new version too: the shuffled file gave 2.75, not 2.69 (real).",
+  "Same name and same size prove nothing; fix a csv with code, not by saving it in Excel."
+ ],
+ "recap": [
+  "Keep a fixed, named copy of every data version, and its fingerprint.",
+  "The plan: Git keeps the small fingerprint, storage keeps the big file, DVC connects the two (3.2).",
+  "With versions, \"why did the error change?\" has an answer: these rows."
+ ]
+}

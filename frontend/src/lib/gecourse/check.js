@@ -36,6 +36,23 @@ const lines = (v, max = 40) => Array.isArray(v) && v.length <= max && v.every((l
 // the degree B.Com is not a link (the NLP course's 9.2 resumes are the video's exact texts; 2027-01-01)
 export const NO_LINKS = /https?:|www\.|(?<!(?:^|\W|\\n)B)\.com\b/i; // \\n: a line break inside JSON.stringify
 const TELUGU = /[\u0C00-\u0C7F]/;
+/** The keys whose text is code or what code prints (a step's prompt and answer and the frames made from them, a cheat
+ *  sheet example, a solution or starter): a course may allow some addresses there (course.codeAddresses). */
+const CODE_KEYS = new Set(['prompt', 'answer', 'frames', 'revealFrames', 'code', 'python']);
+/** Whether an object links out of nm7 (NO_LINKS). A course may give codeAddresses, a global regex of addresses allowed
+ *  inside code only (the MLOps course: http://localhost:8000 and a service name like http://api:8000, on the student's
+ *  own computer); everywhere else the rule stays the same. */
+export function linksOut(obj, course) {
+  const allow = course?.codeAddresses;
+  if (!allow) return NO_LINKS.test(JSON.stringify(obj));
+  const strip = (v, code) => {
+    if (typeof v === 'string') return code ? v.replace(allow, '') : v;
+    if (Array.isArray(v)) return v.map((x) => strip(x, code));
+    if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, strip(x, code || CODE_KEYS.has(k))]));
+    return v;
+  };
+  return NO_LINKS.test(JSON.stringify(strip(obj, false)));
+}
 
 /** The standard-library modules a program may import (Pyodide has them without loading anything). */
 export const STDLIB = new Set(['json', 're', 'math', 'time', 'random', 'collections', 'itertools', 'functools', 'string', 'datetime', 'dataclasses', 'typing', 'statistics', 'fractions', 'textwrap', 'csv', 'io', 'hashlib', 'heapq', 'bisect', 'enum', 'abc', 'copy', 'operator', 'unicodedata', 'difflib', 'sys', 'os']);
@@ -95,7 +112,7 @@ export function programProblems(q, ctx) {
   if (q.type !== 'program') at('type: "program"');
   if (!text(q.title, 80)) at('title: up to 80 characters');
   if (!text(q.prompt, 1200)) at('prompt: up to 1200 characters');
-  if (NO_LINKS.test(JSON.stringify(q))) at('no links');
+  if (linksOut(q, ctx?.course)) at('no links');
   if (q.ai !== undefined && !okAi(q.ai)) at('ai: [{ when: ["word", ...], say: "the canned reply" }]');
   if (q.files !== undefined && !okFiles(q.files)) at('files: { "name.py": "the stub module", "notes.txt": "..." }');
   const pkgs = Array.isArray(q.packages) ? q.packages : [];
@@ -150,12 +167,12 @@ export function courseFileProblems(file, lessonId, course = GE) {
   practice.forEach((q, i) => {
     if (q?.id !== `${lessonId}-q${i + 1}`) bad.push(`${q?.id}: the id is ${lessonId}-q${i + 1}`);
     if (q?.display !== `${entry.display}.${i + 1}`) bad.push(`${q?.id}: display is ${entry.display}.${i + 1}`);
-    bad.push(...programProblems(q, { lessonId, k: i + 1, kind: 'practice' }));
+    bad.push(...programProblems(q, { lessonId, k: i + 1, kind: 'practice', course }));
   });
   assignment.forEach((q) => {
     if (!idRe.test(q?.id || '')) bad.push(`${q?.id}: the id is ${lessonId}-q<n>`);
     if (q?.display !== `Assignment ${entry.display}`) bad.push(`${q?.id}: display is "Assignment ${entry.display}"`);
-    bad.push(...programProblems(q, { lessonId, k: 99, kind: 'assignment' }));
+    bad.push(...programProblems(q, { lessonId, k: 99, kind: 'assignment', course }));
   });
   const prompts = qs.map((q) => String(q?.prompt || '').trim().toLowerCase());
   if (new Set(prompts).size !== prompts.length) bad.push('questions: no two with the same task');
@@ -216,12 +233,12 @@ export function stepsProblems(lesson, lessonId, course = GE) {
   if (steps.filter((s) => s.label === 'mistake').length !== 1) bad.push('steps: exactly one common mistake');
   if (!Array.isArray(lesson?.keyPoints) || lesson.keyPoints.length < 3 || lesson.keyPoints.length > 6) bad.push('keyPoints: 3 to 6');
   if (!Array.isArray(lesson?.recap) || lesson.recap.length < 2 || lesson.recap.length > 4) bad.push('recap: 2 to 4 lines');
-  if (NO_LINKS.test(JSON.stringify(lesson))) bad.push('no links out of nm7');
+  if (linksOut(lesson, course)) bad.push('no links out of nm7');
   return bad;
 }
 
 /** A finished lesson's extras: a one-page cheat sheet (key points, 1 to 5 Python examples, common mistakes) and 5 MCQs. */
-export function extrasProblems(x, lessonId) {
+export function extrasProblems(x, lessonId, course = null) {
   const bad = [];
   if (!x) return ['extras: missing'];
   for (const k of Object.keys(x)) if (!['_note', 'lesson', 'cheatSheet', 'quiz'].includes(k)) bad.push(`extras: unknown key ${k}`);
@@ -244,6 +261,6 @@ export function extrasProblems(x, lessonId) {
     if (!text(it?.explain, 400)) bad.push(`quiz[${k}].explain`);
   });
   if (Array.isArray(q) && q.length === 5 && new Set(q.map((it) => it.answer)).size < 2) bad.push('quiz: mix up where the right answer sits');
-  if (NO_LINKS.test(JSON.stringify(x))) bad.push('no links out of nm7');
+  if (linksOut(x, course)) bad.push('no links out of nm7');
   return bad;
 }

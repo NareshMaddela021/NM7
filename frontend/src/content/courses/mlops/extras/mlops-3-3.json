@@ -1,0 +1,96 @@
+{
+ "lesson": "mlops-3-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "Reproducible = anyone gets the same number again from your notes alone.",
+   "Five keys: code (Git commit), data (DVC token), settings (config.yaml), libraries (requirements.txt), luck (seed).",
+   "Record the commit id with each run, and only after git status --short shows nothing.",
+   "Rebuild: git checkout <tag or id>, dvc checkout, pip install -r requirements.txt, python src/train.py.",
+   "dvc.yaml lists each stage's cmd, deps and outs; dvc repro reruns only changed stages."
+  ],
+  "syntax": [
+   {
+    "code": "# MLflow and Git, to read (run it on your own computer, inside train.py):\n# import subprocess, mlflow\n# sha = subprocess.getoutput(\"git rev-parse --short HEAD\")\n# mlflow.set_tag(\"commit\", sha)\n# mlflow.log_metric(\"error\", err)\n",
+    "note": "One extra line puts the commit id next to the result in the MLflow diary."
+   },
+   {
+    "code": "# DVC, to read (run it on your own computer): dvc.yaml\n# stages:\n#   train:\n#     cmd: python src/train.py\n#     deps: [data/flats.csv, src/train.py, config.yaml]\n#     outs: [models/model.joblib]\n# then: dvc repro\n",
+    "note": "A stage says what to run, what it needs and what it makes. dvc repro skips it when nothing changed."
+   },
+   {
+    "code": "recipe = {\"milk\": \"2 litres\", \"sugar\": \"400 g\", \"minutes\": 40}\nnotes = {\"milk\": \"2 litres\", \"minutes\": 40}\nprint([k for k in recipe if k not in notes])   # what the notes forgot\n",
+    "note": "Compare what a result needs with what was written down; a missing key means it cannot be made again."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Training with changes that are not committed.",
+    "fix": "Check git status --short first; commit, then train, so the commit id is honest."
+   },
+   {
+    "mistake": "Calling 2.70 against 2.69 a failure, or 2.81 against 2.69 fine.",
+    "fix": "Agree on what same means in advance, like 2.69 plus or minus 0.01."
+   },
+   {
+    "mistake": "Testing a rebuild only when somebody asks.",
+    "fix": "Try it once a month, best on another laptop."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Which of these is NOT one of the five keys to rebuild a result?",
+   "options": [
+    "The seed",
+    "The DVC token of the data",
+    "The size of the laptop screen",
+    "requirements.txt"
+   ],
+   "answer": 2,
+   "explain": "The five keys are code, data, settings, libraries and the seed."
+  },
+  {
+   "q": "Why can one commit id point to all five keys?",
+   "options": [
+    "Git stores the big data file",
+    "The code, the DVC token, config.yaml (with the seed) and requirements.txt are all files in Git",
+    "MLflow copies the data",
+    "The commit id is the md5 of the data"
+   ],
+   "answer": 1,
+   "explain": "The token of the data lives in Git, and so do the settings and the library list: the commit names them all."
+  },
+  {
+   "q": "The diary says 2.69, the rebuild gives 2.81, and git status showed M src/train.py that day. What is the most likely cause?",
+   "options": [
+    "The code was changed and not committed",
+    "The GPU moved the last digit",
+    "The data is too big"
+   ],
+   "answer": 0,
+   "explain": "An uncommitted change means the recorded id never matched the code that ran; that code is lost."
+  },
+  {
+   "q": "You run dvc repro twice and nothing changed in between. What does the second run say?",
+   "options": [
+    "Running stage 'train'",
+    "ERROR: failed to pull data",
+    "Stage 'train' didn't change, skipping",
+    "modified: data/flats.csv"
+   ],
+   "answer": 2,
+   "explain": "dvc repro compares the deps' md5 with dvc.lock; nothing changed, so it skips, then says the data and pipelines are up to date."
+  },
+  {
+   "q": "With every key kept except the seed (8 in place of 7), what did the video's real run give?",
+   "options": [
+    "2.69, the seed does not matter",
+    "2.75",
+    "3.18",
+    "An error message"
+   ],
+   "answer": 1,
+   "explain": "Seed 8 picks other flats for the test part: 2.75, not 2.69. The seed is one of the five keys."
+  }
+ ]
+}

@@ -1,0 +1,95 @@
+{
+ "lesson": "mlops-2-4",
+ "cheatSheet": {
+  "keyPoints": [
+   "run = a try; version = a try you chose to keep; alias = a label such as live or test.",
+   "mlflow.register_model(f\"runs:/{run_id}/model\", \"flat-price\") adds the next version number.",
+   "MlflowClient().set_registered_model_alias(\"flat-price\", \"live\", 2) moves the live label.",
+   "The app loads \"models:/flat-price@live\"; a missing label stops with \"alias ... not found\".",
+   "Going back is moving the label to an old version, so keep the old versions."
+  ],
+  "syntax": [
+   {
+    "code": "# MLflow, to read (run it on your own computer):\n# from mlflow import MlflowClient\n# v = mlflow.register_model(f\"runs:/{run_id}/model\", \"flat-price\").version\n# MlflowClient().set_registered_model_alias(\"flat-price\", \"test\", v)\n",
+    "note": "Register a run's model and put the test label on it; move live only after it passes."
+   },
+   {
+    "code": "# MLflow, to read (run it on your own computer):\n# m = mlflow.sklearn.load_model(\"models:/flat-price@live\")\n# m.predict(flat)\n",
+    "note": "The app names the label, never a number: no new app when the live model changes."
+   },
+   {
+    "code": "labels = {\"display\": \"blue shirt\"}\nlabels[\"display\"] = \"red shirt\"     # one line changes what customers see\nprint(labels)\n",
+    "note": "A label is a dict entry that points at one item; moving it does not touch the rack."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Writing \"models:/flat-price/4\" in the app code.",
+    "fix": "Load \"models:/flat-price@live\" and move the label instead."
+   },
+   {
+    "mistake": "Deleting old versions to clean up.",
+    "fix": "Keep at least the last few; they are the way back."
+   },
+   {
+    "mistake": "Retraining first when the live version answers wrong.",
+    "fix": "Move the live label back to the last good version first; look for the reason after."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "What does the app load in this lesson?",
+   "options": [
+    "models:/flat-price/4",
+    "final2_real.joblib",
+    "models:/flat-price@live",
+    "The newest run"
+   ],
+   "answer": 2,
+   "explain": "The app asks for the label, so the live model can change without a new app."
+  },
+  {
+   "q": "Version 5 is live and answers wrong; version 4 was fine. Fastest fix?",
+   "options": [
+    "Move the live label back to version 4",
+    "Retrain tonight",
+    "Delete version 5 and wait"
+   ],
+   "answer": 0,
+   "explain": "One line, set_alias(\"live\", 4), protects the customers now."
+  },
+  {
+   "q": "In the video's real run, the same flat got 67.0 from version 1. What did it get after the label moved to version 2?",
+   "options": [
+    "67.0",
+    "69.5",
+    "2.69",
+    "An error"
+   ],
+   "answer": 1,
+   "explain": "Version 2 said 69.5 lakh; moving the label back gave 67.0 again."
+  },
+  {
+   "q": "The app asks for \"models:/flat-price@liv\" by mistake. What happens?",
+   "options": [
+    "It silently loads version 1",
+    "It loads the newest version",
+    "It stops: alias liv not found"
+   ],
+   "answer": 2,
+   "explain": "It stops loudly, which is good: no wrong model is served quietly."
+  },
+  {
+   "q": "Why keep old versions on the shelf?",
+   "options": [
+    "They make the app faster",
+    "They are the way back when a new version goes wrong",
+    "MLflow cannot delete them",
+    "For the file size"
+   ],
+   "answer": 1,
+   "explain": "A rollback moves the label to an old version; a deleted version cannot be gone back to."
+  }
+ ]
+}

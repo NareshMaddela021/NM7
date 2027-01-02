@@ -1,0 +1,95 @@
+{
+ "lesson": "mlops-2-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "The choosing card: 1 test error, 2 train vs test, 3 speed and size, 4 the worst answer, 5 can I explain it.",
+   "Train error far below test error means the model memorised the training flats.",
+   "Time one answer with time.time() before and after predict; multiply the difference by 1000 for ms.",
+   "A tie: the difference is smaller than what another seed changes. Then take the simpler, faster model.",
+   "Same test rows for every run; a last untouched test set for the final number."
+  ],
+  "syntax": [
+   {
+    "code": "# MLflow, to read (run it on your own computer):\n# r = mlflow.search_runs(order_by=[\"metrics.error\"])\n# print(r[[\"tags.mlflow.runName\", \"metrics.error\"]].head())\n",
+    "note": "search_runs gives a pandas table of runs; order_by sorts it, smallest error first."
+   },
+   {
+    "code": "import time\n\nstart = time.time()\nsum(range(100000))          # stands in for m.predict(one_flat)\nprint(round((time.time() - start) * 1000, 1) >= 0)\n",
+    "note": "time.time() before and after, times 1000, gives milliseconds. Time one answer, as a user waits for one."
+   },
+   {
+    "code": "phones = {\"P1\": (14999, 4500), \"P2\": (13999, 3000)}   # price, battery\nfor name, (price, battery) in phones.items():\n    print(name, price, battery)\n",
+    "note": "Compare on more than one column, like a phone: price alone hides the battery."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Picking the smallest test error and nothing else.",
+    "fix": "Check train against test, speed, size and the worst answer too."
+   },
+   {
+    "mistake": "Calling 2.69 against 2.72 a win.",
+    "fix": "Rerun with another seed: if the same model moves more than the gap, it is a tie."
+   },
+   {
+    "mistake": "Trying 200 settings and reporting the best test score.",
+    "fix": "Choose on a validation set and report once on a last untouched test set."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "A full tree has train error 0.01 and test error 3.96. What does that say?",
+   "options": [
+    "It is the best model",
+    "It memorised the training flats",
+    "The test data is broken",
+    "It is too simple"
+   ],
+   "answer": 1,
+   "explain": "Near-zero train error with a much bigger test error means memorising, not learning."
+  },
+  {
+   "q": "Model A: error 2.9, 2 ms. Model B: error 2.8, 900 ms. For a phone app on a slow network?",
+   "options": [
+    "Model B",
+    "Either, they are equal",
+    "Model A"
+   ],
+   "answer": 2,
+   "explain": "0.1 lakh is nobody's problem; waiting almost a second on every tap is."
+  },
+  {
+   "q": "Two models give 2.69 and 2.72; the first with another seed gives 2.75. What is it?",
+   "options": [
+    "A tie: pick the simpler, faster one",
+    "A clear win for 2.69",
+    "A bug"
+   ],
+   "answer": 0,
+   "explain": "The seed alone moves the number more than the gap, so neither really wins."
+  },
+  {
+   "q": "Run A was tested on 300 flats and run B on 40 flats. What did you compare?",
+   "options": [
+    "The speed",
+    "The data sizes",
+    "The worst answers",
+    "Nothing: the test data must be the same"
+   ],
+   "answer": 3,
+   "explain": "Every run needs the same test data, or the numbers cannot be compared."
+  },
+  {
+   "q": "Why keep a last, untouched test set when you try 200 settings?",
+   "options": [
+    "It trains faster",
+    "With 200 tries one wins by luck; the untouched set shows the real error",
+    "MLflow needs it",
+    "To make the file smaller"
+   ],
+   "answer": 1,
+   "explain": "The best of many test scores is partly luck; one look at untouched data gives an honest number."
+  }
+ ]
+}

@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest';
 import COURSE from '../../content/courses/mlops/course.json';
 import ORDER from '../../content/mlopscourse/order.json';
 import DATASETS from '../../content/mlopscourse/datasets.json';
-import { DATASET_COLUMNS, JSON_KEYS, NO_LINKS, courseFileProblems, extrasProblems, mlopsProblems, stepCodeProblems, stepsProblems, wordsProblems } from './check';
+import { CODE_ADDRESSES, DATASET_COLUMNS, JSON_KEYS, NO_LINKS, courseFileProblems, extrasProblems, linksOut, mlopsProblems, stepCodeProblems, stepsProblems, wordsProblems } from './check';
 import { fillSteps } from '../../../scripts/mlops-steps.mjs';
 import { CHAPTERS, courseTotals, lessonEntry, lessonName, lessonsInOrder } from './order';
 
@@ -77,14 +77,15 @@ describe('the course shape', () => {
     expect(COURSE.title).toBe('MLOps, step by step');
   });
 
-  it('every file belongs to a lesson in order.json, and 7.3 (the sample) is finished with its three files', () => {
+  it('every file belongs to a lesson in order.json; Chapters 1 to 3 and the sample 7.3 are finished with their three files', () => {
     for (const id of [...Object.keys(COURSE_FILES), ...Object.keys(STEPS), ...Object.keys(EXTRAS)]) expect(lessonEntry(id), id).not.toBeNull();
-    expect(FINISHED).toEqual(['mlops-7-3']);
+    const done = [...CHAPTERS.filter((c) => c.n <= 3).flatMap((c) => c.lessons.map((l) => l.id)), 'mlops-7-3'];
+    expect([...FINISHED].sort()).toEqual([...done].sort());
     for (const id of FINISHED) expect([!!STEPS[id], !!EXTRAS[id]], id).toEqual([true, true]);
   });
 
-  it('a chapter lists its quiz only once its file is written (none yet)', () => {
-    expect(COURSE.chapters.filter((c) => c.quiz)).toEqual([]);
+  it('a chapter lists its quiz only once its file is written (Chapters 1 to 3)', () => {
+    expect(COURSE.chapters.filter((c) => c.quiz).map((c) => [c.id, c.quiz])).toEqual([1, 2, 3].map((n) => [`mlops-ch${n}`, `mlops-q${n}`]));
   });
 
   it('Start here has its three pages, with the same titles as order.json, Telugu first', () => {
@@ -180,6 +181,29 @@ describe('the checker runs against this course\'s order and its own rules', () =
     expect(stepCodeProblems(step(['import mlflow'])).join()).toContain('imports mlflow');
     expect(stepCodeProblems(step(['from fastapi import FastAPI'])).join()).toContain('imports fastapi');
     expect(stepCodeProblems(step(['x = 1', '# r = Report([DataDriftPreset()])  # Evidently'])).join()).toContain('own computer');
+    // yaml is the library (import yaml, yaml.safe_load), not the file name config.yaml
+    expect(stepCodeProblems(step(['print("config.yaml")', 'cfg = {"seed": 7}  # from config.yaml']))).toEqual([]);
+    expect(stepCodeProblems(step(['# cfg = yaml.safe_load(open("config.yaml"))'])).join()).toContain('own computer');
+    expect(stepCodeProblems(step(['# import yaml'])).join()).toContain('own computer');
+  });
+  it('an address on your own computer (http://localhost:8000, http://api:8000) is allowed inside code only; every other link is refused', () => {
+    const mlops = (x) => linksOut(x, { codeAddresses: CODE_ADDRESSES });
+    expect(mlops({ text: 'x', prompt: ['# curl http://localhost:8000/health', '# API_URL: http://api:8000'], answer: ['http://api:8000/predict'] })).toBe(false);
+    expect(mlops({ cheatSheet: { syntax: [{ code: 'url = "http://localhost/predict"' }] } })).toBe(false);
+    expect(mlops({ solution: { python: 'print("http://api:8000")' } })).toBe(false);
+    expect(mlops({ text: 'open http://localhost:8000', prompt: ['x = 1'] })).toBe(true); // in the text: refused
+    expect(mlops({ prompt: ['# https://localhost:8000'] })).toBe(true);
+    expect(mlops({ prompt: ['# http://example.com:80/x'] })).toBe(true);
+    expect(mlops({ prompt: ['# http://localhost.example.org'] })).toBe(true);
+    expect(mlops({ prompt: ['# http://api/predict'] })).toBe(true); // a bare name needs its port
+    expect(mlops({ prompt: ['# www.example.org'] })).toBe(true);
+    expect(linksOut({ prompt: ['# http://localhost:8000'] })).toBe(true); // other courses keep the plain rule
+    // the course's own checker uses it: a cheat sheet and a step with http://api:8000 in code pass, in a note they do not
+    const ex = EXTRAS['mlops-7-3'];
+    const withCode = { ...ex, cheatSheet: { ...ex.cheatSheet, syntax: [...ex.cheatSheet.syntax.slice(0, 4), { code: '# own computer: requests.post("http://api:8000/predict")', note: 'A service by its name.' }] } };
+    expect(extrasProblems(withCode, 'mlops-7-3')).toEqual([]);
+    const withNote = { ...withCode, cheatSheet: { ...withCode.cheatSheet, syntax: [...ex.cheatSheet.syntax.slice(0, 4), { code: 'x = 1', note: 'Open http://api:8000 in the browser.' }] } };
+    expect(extrasProblems(withNote, 'mlops-7-3').join()).toContain('no links');
   });
 });
 
@@ -215,6 +239,51 @@ describe.each(FINISHED)('finished lesson %s', (id) => {
     expect(all).not.toMatch(/\p{Extended_Pictographic}/u);
     expect(all).not.toMatch(/->|=>|\u2192/);
     expect(all).not.toMatch(/\b(?:sk-[A-Za-z0-9]{8,}|AKIA[A-Z0-9]{8,}|ghp_[A-Za-z0-9]{8,})|password\s*[=:]\s*["'][^"']+["']/i);
+  });
+});
+
+describe('Chapters 1 to 3 use the videos\' numbers (real runs), with their graphs beside the code', () => {
+  const answers = (id) => STEPS[id].steps.map((x) => x.answer.join('\n')).join('\n');
+  const charts = (id) => STEPS[id].steps.map((x) => x.chart).filter(Boolean).map((c) => [c.kind, c.title, c.labels, c.series.map((x) => x.values)]);
+  it.each([
+    ['mlops-1-1', ['72.0\n84.0', 'once    100.7 sq metres', 'twice   9.35 sq metres', '1200 sq ft gives 64.8 lakh', 'same flat in m2 gives -4.8 lakh', 'best 2.61 worst 3.34', 'with a seed: 2.69 2.69 2.69']],
+    ['mlops-1-2', ['error 2.69 lakh', 'features: [size]                   error 4.27', 'features: [size, metro_km]         error 3.4']],
+    ['mlops-1-3', ['numpy 2: AttributeError: `np.float_` was removed in the NumPy 2.0 release', 'InconsistentVersionWarning', 'TypeError: __cinit__() takes exactly 3 positional arguments (4 given)', '5 packages, 5 pinned with ==']],
+    ['mlops-1-4', ['5 passed in 0.75s', 'error 10923.68 lakh', '2 failed, 3 passed', '40 zeros 6.04 lakh']],
+    ['mlops-2-1', ['best depth 8 error 3.48 lakh', '27 tries a day x 20 days = 540 results']],
+    ['mlops-2-2', ['run linear     error 2.69', 'run forest 300 error 3.00', "untrusted types ['sklearn.tree._tree.Tree']"]],
+    ['mlops-2-3', ['tree full train 0.01 test 3.96', 'forest 300 one answer  26.1 ms', 'tree full  worst answer 21.2 lakh wrong', 'gap 0.03, seed noise 0.06']],
+    ['mlops-2-4', ["Created version '1' of model 'flat-price'", 'v2 live: 69.5', 'back to v1: 67.0', 'Registered model alias liv not found']],
+    ['mlops-3-1', ['error 2.69 lakh', 'error 3.18 lakh', '11a0cd5dc45e4b605e8e...', '14c0584b613208235437...', 'error 2.75, not 2.69']],
+    ['mlops-3-2', ['- md5: 11a0cd5dc45e4b605e8e118de0eac48b', '  size: 21849', 'the token is 90 bytes', 'ERROR: failed to pull data']],
+    ['mlops-3-3', ['wrong data version error 3.18', 'seed 8, not 7      error 2.75', "Stage 'train' didn't change, skipping"]],
+  ])('%s', (id, want) => {
+    const a = answers(id);
+    for (const w of want) expect(a, w).toContain(w);
+  });
+  it('the graphs are the videos\' GRAPH lines', () => {
+    expect(['mlops-1-1', 'mlops-1-2', 'mlops-1-4', 'mlops-2-1', 'mlops-2-2', 'mlops-2-3', 'mlops-2-4', 'mlops-3-1', 'mlops-3-2', 'mlops-3-3'].flatMap(charts)).toEqual([
+      ['bars', 'Average flat size', ['sq feet', 'once', 'twice'], [[1084, 101, 9]]],
+      ['bars', 'Error, same code, 6 runs (lakh)', ['1', '2', '3', '4', '5', '6'], [[3.09, 3.07, 2.61, 2.86, 2.74, 3.34]]],
+      ['bars', 'Average error (lakh)', ['size', '+ metro', '+ age'], [[4.27, 3.4, 2.69]]],
+      ['bars', 'Average error (lakh)', ['clean data', '1 bad row'], [[3, 10924]]],
+      ['bars', 'Average error (lakh)', ['clean', '40 zeros'], [[2.69, 6.04]]],
+      ['line', 'Error by depth (lakh)', ['1', '2', '3', '4', '5', '6', '8', '10', '15'], [[8.13, 5.88, 4.97, 4.38, 4.05, 3.84, 3.48, 3.78, 3.88]]],
+      ['bars', 'Test error (lakh)', ['linear', 'tree 3', 'tree full', 'forest 50', 'forest 300'], [[2.69, 4.97, 3.96, 3.06, 3.0]]],
+      ['bars', 'Test error (lakh)', ['linear', 'forest 300', 'forest 50', 'tree full', 'tree 3'], [[2.69, 3.0, 3.06, 3.96, 4.97]]],
+      ['bars', 'Train error and test error', ['linear', 'forest', 'tree full'], [[2.86, 1.24, 0.01], [2.69, 3.0, 3.96]]],
+      ['bars', 'Time for one answer (ms)', ['linear', 'forest 50', 'forest 300'], [[0.5, 3.5, 26.1]]],
+      ['bars', 'Same flat, price from live (lakh)', ['v1 live', 'v2 live', 'back to v1'], [[67.0, 69.5, 67.0]]],
+      ['bars', 'Same code, same seed (lakh)', ['1200 rows', '1800 rows'], [[2.69, 3.18]]],
+      ['bars', 'Rows in flats.csv', ['v1', 'main (v2)'], [[1200, 1800]]],
+      ['bars', 'Error when one key is missing', ['all 5 keys', 'data', 'order', 'seed'], [[2.69, 3.18, 2.75, 2.75]]],
+    ]);
+    expect(charts('mlops-1-3')).toEqual([]);
+  });
+  it('1.1\'s -4.8 lakh is the video\'s run, said so; the md5 of flats.csv is the real file\'s', () => {
+    expect(STEPS['mlops-1-1'].steps[2].text).toContain('Video లో real run');
+    expect(STEPS['mlops-1-1'].steps[2].text).toContain('-4.8 lakh');
+    expect(read('../../content/mlopscourse/data/flats.csv').length).toBe(21849);
   });
 });
 

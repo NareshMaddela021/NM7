@@ -1,0 +1,96 @@
+{
+ "lesson": "mlops-3-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "Model = code + data. Git versions the code; the data needs its own versions.",
+   "A data version is a fixed copy with a name (v1, v2) you can go back to.",
+   "A hash (md5) is a fingerprint: same bytes, same hash; any change, a new hash. Sizes and names can lie.",
+   "Order is data too: shuffled rows send other flats to the test part (2.75 in place of 2.69 in the video).",
+   "Do not put big data in Git (GitHub refuses files over 100 MB); keep the fingerprint in Git and the file in storage."
+  ],
+  "syntax": [
+   {
+    "code": "import hashlib\n\nprint(hashlib.md5(\"kirana sales, Monday\\n\".encode()).hexdigest())\n",
+    "note": "md5 of a text: encode it to bytes first. 32 hex characters come out; the same text always gives the same ones."
+   },
+   {
+    "code": "import hashlib\n\nwith open(\"notes.txt\", \"rb\") as f:\n    print(hashlib.md5(f.read()).hexdigest()[:12])\n",
+    "note": "The fingerprint of a whole file: read its bytes and hash them. DVC stores exactly this md5 in its token."
+   },
+   {
+    "code": "sales = [\"tea,40\", \"rice,60\", \"dal,55\"]\nprint(sorted(sales) == sorted([\"dal,55\", \"tea,40\", \"rice,60\"]))   # True: the same items\nprint(sales == [\"dal,55\", \"tea,40\", \"rice,60\"])                   # False: another order\n",
+    "note": "Two lists can hold the same items in another order. For data, the order is part of the version."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Naming files flats_new_final_v2(1).csv and hoping to remember.",
+    "fix": "Give each version a fixed name and a fingerprint, kept in Git."
+   },
+   {
+    "mistake": "Trusting the same name and the same size.",
+    "fix": "40.6 to 40.9 keeps the size; compare the md5 instead."
+   },
+   {
+    "mistake": "Fixing one cell in Excel and pressing Save.",
+    "fix": "Excel may change dates and long numbers too; change the csv with code and save a new version."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "The same train.py and seed gave 2.69 lakh last month and 3.18 today. Nothing in the code changed. What is the first thing to check?",
+   "options": [
+    "The data: was flats.csv changed?",
+    "The Python version",
+    "The laptop's speed",
+    "The size of the model file"
+   ],
+   "answer": 0,
+   "explain": "In the video 600 rows were added to flats.csv. A model is code plus data; when the code is the same, look at the data."
+  },
+  {
+   "q": "One price in flats.csv changed from 40.6 to 40.9. What happens to the md5 of the file?",
+   "options": [
+    "It stays the same, the size did not change",
+    "Only its last character changes",
+    "It becomes completely different",
+    "It becomes 0"
+   ],
+   "answer": 2,
+   "explain": "Any change gives a new fingerprint: 11a0cd5dc45e4b605e8e... became 14c0584b613208235437... in the real run."
+  },
+  {
+   "q": "Why not keep a 2 GB data file in Git?",
+   "options": [
+    "Git cannot read csv files",
+    "Every version stays on every laptop forever, and GitHub refuses files over 100 MB",
+    "Git changes the numbers",
+    "Git has no commit for data"
+   ],
+   "answer": 1,
+   "explain": "Git is fine for small code files. Big data goes to storage, and only its small fingerprint stays in Git."
+  },
+  {
+   "q": "The rows of flats.csv were shuffled, nothing else. With the same code and seed the error became 2.75, not 2.69. Why?",
+   "options": [
+    "The shuffle changed some prices",
+    "train_test_split picked other flats for the test part",
+    "The seed was lost",
+    "LinearRegression is random"
+   ],
+   "answer": 1,
+   "explain": "The split chooses rows by their place, so another order sends other flats to the test part. Even the order is part of the data."
+  },
+  {
+   "q": "Which is the best sign that two copies of flats.csv hold the same data?",
+   "options": [
+    "The same file name",
+    "The same size on disk",
+    "The same md5 fingerprint"
+   ],
+   "answer": 2,
+   "explain": "Names and sizes can match while a digit differs. Only the fingerprint checks every byte."
+  }
+ ]
+}

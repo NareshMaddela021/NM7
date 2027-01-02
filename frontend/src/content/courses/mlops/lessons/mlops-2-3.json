@@ -1,0 +1,665 @@
+{
+ "id": "mlops-2-3",
+ "course": "mlops",
+ "chapter": 2,
+ "n": 3,
+ "title": "Comparing runs",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student compares runs on five questions (test error, train against test, speed and size, the worst answer, can I explain it), spots a tie, and keeps the same and an untouched test set.",
+ "words": [
+  {
+   "te": "పక్కపక్కన పెట్టడం",
+   "en": "comparing runs",
+   "meaning": "Putting tries side by side and choosing with reasons, not feelings."
+  },
+  {
+   "te": "నేర్చుకున్న data మీద error",
+   "en": "train error",
+   "meaning": "The error on the flats the model learned from; far below the test error means it memorised."
+  },
+  {
+   "te": "బట్టీ పట్టడం",
+   "en": "memorising (overfitting)",
+   "meaning": "Train error near 0 but a big test error: it learned the flats, not the pattern."
+  },
+  {
+   "te": "అన్నిటికంటే bad answer",
+   "en": "worst error",
+   "meaning": "The biggest single mistake the model made on the test flats."
+  },
+  {
+   "te": "ఎవరూ గెలవని పోటీ",
+   "en": "tie",
+   "meaning": "Two errors closer than one model's change from seed to seed: neither really wins."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Price, battery, camera: you never look at only one",
+   "text": "ఐదు models, ఐదు errors. ఏది live కి వెళ్ళాలి? చిన్న error ఉన్నదే అంటారా? ఆగండి, ఇంకా మూడు questions ఉన్నాయి. Comparing runs అంటే tries ని పక్కపక్కన పెట్టి, feeling తో కాదు reason తో choose చేయడం. Phone కొనేటప్పుడు ధర ఒక్కటే చూడరు: battery, camera, weight అన్నీ చూస్తారు. ఎందుకు? Error చిన్నగా ఉన్నా ఆ model slow కావచ్చు, చాలా పెద్దది కావచ్చు, ఒక రకం flats కి చాలా wrong చెప్పొచ్చు. ఎక్కడ? Food delivery app ETA, UPI fraud check లాంటి ప్రతి live model కి. Example 1 (the real run): search_runs(order_by=[\"metrics.error\"]) చిన్న error పైన ఇస్తుంది. Plain Python లో sorted(..., key=...) అదే పని: linear 2.69 పైన, tree 3 4.97 చివర. ఇది question 1: error ఎంత?",
+   "program": true,
+   "prompt": [
+    "# MLflow, to read (run it on your own computer):",
+    "# r = mlflow.search_runs(order_by=[\"metrics.error\"])",
+    "# print(r[[\"tags.mlflow.runName\", \"metrics.error\"]])",
+    "",
+    "runs = {\"linear\": 2.69, \"tree 3\": 4.97, \"tree full\": 3.96,",
+    "        \"forest 50\": 3.06, \"forest 300\": 3.0}            # the real run",
+    "for name, err in sorted(runs.items(), key=lambda kv: kv[1]):",
+    "    print(f\"{name:10} {err:.2f}\")",
+    "print(\"question 1 answered; three more to go\")"
+   ],
+   "newLine": 5,
+   "answer": [
+    "linear     2.69",
+    "forest 300 3.00",
+    "forest 50  3.06",
+    "tree full  3.96",
+    "tree 3     4.97",
+    "question 1 answered; three more to go"
+   ],
+   "chart": {
+    "kind": "bars",
+    "title": "Test error (lakh)",
+    "labels": [
+     "linear",
+     "forest 300",
+     "forest 50",
+     "tree full",
+     "tree 3"
+    ],
+    "series": [
+     {
+      "name": "err",
+      "values": [
+       2.69,
+       3,
+       3.06,
+       3.96,
+       4.97
+      ]
+     }
+    ]
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# MLflow, to read (run it on your own computer):",
+        "# r = mlflow.search_runs(order_by=[\"metrics.error\"])",
+        "# print(r[[\"tags.mlflow.runName\", \"metrics.error\"]])",
+        "",
+        "runs = {\"linear\": 2.69, \"tree 3\": 4.97, \"tree full\": 3.96,",
+        "        \"forest 50\": 3.06, \"forest 300\": 3.0}            # the real run",
+        "for name, err in sorted(runs.items(), key=lambda kv: kv[1]):",
+        "    print(f\"{name:10} {err:.2f}\")",
+        "print(\"question 1 answered; three more to go\")"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "chart",
+       "chart": "bars",
+       "name": "Test error (lakh)",
+       "labels": [
+        "linear",
+        "forest 300",
+        "forest 50",
+        "tree full",
+        "tree 3"
+       ],
+       "series": [
+        {
+         "name": "err",
+         "values": [
+          2.69,
+          3,
+          3.06,
+          3.96,
+          4.97
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "linear     2.69",
+        "forest 300 3.00",
+        "forest 50  3.06",
+        "tree full  3.96",
+        "tree 3     4.97",
+        "question 1 answered; three more to go"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Example 2: did it learn, or did it memorise?",
+   "text": "రెండో question: model నేర్చుకుందా, బట్టీ పట్టిందా? ఒక్కో run లో train_error కూడా log చేయండి: mlflow.log_metric(\"train_error\", tr). Video లో real run: full tree train error 0.01, test error 3.96; అంటే training flats ని బట్టీ పట్టింది, new flats కి పనికి రాదు. Linear లో రెండూ దగ్గరగా ఉన్నాయి (2.86, 2.69): అది honest. Forest 1.24, 3.00: కొంచెం బట్టీ. Code line by line: ప్రతి run కి gap = test - train; gap 2 దాటితే \"memorised\", 0.5 లోపు \"honest\", మధ్యలో \"watch it\". ఈ limits ఈ lesson లో మనం పెట్టుకున్న rule; మీ data కి మార్చుకోవచ్చు.",
+   "program": true,
+   "prompt": [
+    "# MLflow, to read (run it on your own computer):",
+    "# mlflow.log_metric(\"train_error\", tr)",
+    "# mlflow.log_metric(\"error\", te)",
+    "",
+    "runs = {\"linear\": (2.86, 2.69), \"forest\": (1.24, 3.0), \"tree full\": (0.01, 3.96)}   # (train, test), real run",
+    "for name, (tr, te) in runs.items():",
+    "    gap = te - tr",
+    "    verdict = \"memorised\" if gap > 2 else \"honest\" if gap < 0.5 else \"watch it\"",
+    "    print(f\"{name:9} train {tr:.2f} test {te:.2f} gap {gap:5.2f} {verdict}\")"
+   ],
+   "newLine": 7,
+   "answer": [
+    "linear    train 2.86 test 2.69 gap -0.17 honest",
+    "forest    train 1.24 test 3.00 gap  1.76 watch it",
+    "tree full train 0.01 test 3.96 gap  3.95 memorised"
+   ],
+   "chart": {
+    "kind": "bars",
+    "title": "Train error and test error",
+    "labels": [
+     "linear",
+     "forest",
+     "tree full"
+    ],
+    "series": [
+     {
+      "name": "train",
+      "values": [
+       2.86,
+       1.24,
+       0.01
+      ]
+     },
+     {
+      "name": "test",
+      "values": [
+       2.69,
+       3,
+       3.96
+      ]
+     }
+    ]
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# MLflow, to read (run it on your own computer):",
+        "# mlflow.log_metric(\"train_error\", tr)",
+        "# mlflow.log_metric(\"error\", te)",
+        "",
+        "runs = {\"linear\": (2.86, 2.69), \"forest\": (1.24, 3.0), \"tree full\": (0.01, 3.96)}   # (train, test), real run",
+        "for name, (tr, te) in runs.items():",
+        "    gap = te - tr",
+        "    verdict = \"memorised\" if gap > 2 else \"honest\" if gap < 0.5 else \"watch it\"",
+        "    print(f\"{name:9} train {tr:.2f} test {te:.2f} gap {gap:5.2f} {verdict}\")"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "chart",
+       "chart": "bars",
+       "name": "Train error and test error",
+       "labels": [
+        "linear",
+        "forest",
+        "tree full"
+       ],
+       "series": [
+        {
+         "name": "train",
+         "values": [
+          2.86,
+          1.24,
+          0.01
+         ]
+        },
+        {
+         "name": "test",
+         "values": [
+          2.69,
+          3,
+          3.96
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "linear    train 2.86 test 2.69 gap -0.17 honest",
+        "forest    train 1.24 test 3.00 gap  1.76 watch it",
+        "tree full train 0.01 test 3.96 gap  3.95 memorised"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Example 3: is it cheap to run? And how bad can it get?",
+   "text": "మూడో question: ఎంత fast, ఎంత పెద్దది? time.time() ముందు, తర్వాత తీసుకుని, difference ని 1000 తో multiply చేస్తే milliseconds. Video లో real run: ఒక్క answer కి linear 0.5 ms, forest 50 3.5 ms, forest 300 26.1 ms. File size: linear 0.001 MB, forest 35 MB. Forest 300 కి error కూడా ఎక్కువ, slow కూడా; ఇంక అది ఎందుకు? నాలుగో question: అన్నిటికంటే bad answer ఎంత? Average బాగున్నా, ఒక్క customer కి 21 lakh wrong చెప్తే అతను మళ్ళీ రాడు. Worst (real): linear 10.1, forest 300 11.5, tree full 21.2. Code ఈ numbers నుంచి ప్రతి model కి ఒక line print చేస్తుంది.",
+   "program": true,
+   "prompt": [
+    "# MLflow, to read (run it on your own computer):",
+    "# t = time.time(); m.predict(one_flat); ms = (time.time() - t) * 1000",
+    "# mlflow.log_metric(\"ms\", ms)",
+    "",
+    "ms = {\"linear\": 0.5, \"forest 50\": 3.5, \"forest 300\": 26.1}                # real run",
+    "size_mb = {\"linear\": 0.001, \"forest 300\": 35}",
+    "worst = {\"linear\": 10.1, \"forest 300\": 11.5, \"tree full\": 21.2}           # lakh, real run",
+    "for name in ms:",
+    "    print(f\"{name:10} one answer {ms[name]:5.1f} ms\")",
+    "print(f\"forest 300 is {ms['forest 300'] / ms['linear']:.0f} times slower; file {size_mb['forest 300']} MB against {size_mb['linear']} MB\")",
+    "for name, w in worst.items():",
+    "    print(f\"{name:10} worst answer {w} lakh wrong\")"
+   ],
+   "newLine": 8,
+   "answer": [
+    "linear     one answer   0.5 ms",
+    "forest 50  one answer   3.5 ms",
+    "forest 300 one answer  26.1 ms",
+    "forest 300 is 52 times slower; file 35 MB against 0.001 MB",
+    "linear     worst answer 10.1 lakh wrong",
+    "forest 300 worst answer 11.5 lakh wrong",
+    "tree full  worst answer 21.2 lakh wrong"
+   ],
+   "chart": {
+    "kind": "bars",
+    "title": "Time for one answer (ms)",
+    "labels": [
+     "linear",
+     "forest 50",
+     "forest 300"
+    ],
+    "series": [
+     {
+      "name": "ms",
+      "values": [
+       0.5,
+       3.5,
+       26.1
+      ]
+     }
+    ]
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# MLflow, to read (run it on your own computer):",
+        "# t = time.time(); m.predict(one_flat); ms = (time.time() - t) * 1000",
+        "# mlflow.log_metric(\"ms\", ms)",
+        "",
+        "ms = {\"linear\": 0.5, \"forest 50\": 3.5, \"forest 300\": 26.1}                # real run",
+        "size_mb = {\"linear\": 0.001, \"forest 300\": 35}",
+        "worst = {\"linear\": 10.1, \"forest 300\": 11.5, \"tree full\": 21.2}           # lakh, real run",
+        "for name in ms:",
+        "    print(f\"{name:10} one answer {ms[name]:5.1f} ms\")",
+        "print(f\"forest 300 is {ms['forest 300'] / ms['linear']:.0f} times slower; file {size_mb['forest 300']} MB against {size_mb['linear']} MB\")",
+        "for name, w in worst.items():",
+        "    print(f\"{name:10} worst answer {w} lakh wrong\")"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "chart",
+       "chart": "bars",
+       "name": "Time for one answer (ms)",
+       "labels": [
+        "linear",
+        "forest 50",
+        "forest 300"
+       ],
+       "series": [
+        {
+         "name": "ms",
+         "values": [
+          0.5,
+          3.5,
+          26.1
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "linear     one answer   0.5 ms",
+        "forest 50  one answer   3.5 ms",
+        "forest 300 one answer  26.1 ms",
+        "forest 300 is 52 times slower; file 35 MB against 0.001 MB",
+        "linear     worst answer 10.1 lakh wrong",
+        "forest 300 worst answer 11.5 lakh wrong",
+        "tree full  worst answer 21.2 lakh wrong"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "The choosing card, and when two runs are a tie",
+   "text": "ఐదు questions ఒక card మీద రాసుకోండి: 1 test error, 2 train, test దగ్గరగా ఉన్నాయా, 3 speed, size, 4 worst answer, 5 customer అడిగితే explain చేయగలనా? ఇప్పుడు tie: రెండు models 2.69, 2.72 అనుకోండి. Difference 0.03 చాలా చిన్నది; video లో real run: seed మారిస్తేనే అదే linear model 2.75 ఇస్తుంది. అంటే seed వల్ల వచ్చే మార్పు (0.06) కంటే difference చిన్నది: అది tie. Tie అయితే simple గా, fast గా ఉన్నది తీసుకోండి. Code: noise అంటే ఒకే model, రెండు seeds మధ్య difference; gap దాని కంటే చిన్నగా ఉంటే tie. ఒక్క rule మర్చిపోకండి: అన్ని runs కి test data ఒకటే ఉండాలి.",
+   "program": true,
+   "prompt": [
+    "card = [\"test error\", \"train vs test: honest?\", \"speed and size\", \"the worst answer\", \"can I explain it?\"]",
+    "for k, q in enumerate(card, 1):",
+    "    print(k, q)",
+    "",
+    "a, b = 2.69, 2.72                 # two models (the video's tie)",
+    "same_model_other_seed = 2.75      # linear with another seed (real run)",
+    "noise = same_model_other_seed - a",
+    "gap = b - a",
+    "print(f\"gap {gap:.2f}, seed noise {noise:.2f}:\", \"a tie, pick the simpler, faster one\" if gap < noise else \"a real win\")"
+   ],
+   "newLine": 8,
+   "answer": [
+    "1 test error",
+    "2 train vs test: honest?",
+    "3 speed and size",
+    "4 the worst answer",
+    "5 can I explain it?",
+    "gap 0.03, seed noise 0.06: a tie, pick the simpler, faster one"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "card = [\"test error\", \"train vs test: honest?\", \"speed and size\", \"the worst answer\", \"can I explain it?\"]",
+        "for k, q in enumerate(card, 1):",
+        "    print(k, q)",
+        "",
+        "a, b = 2.69, 2.72                 # two models (the video's tie)",
+        "same_model_other_seed = 2.75      # linear with another seed (real run)",
+        "noise = same_model_other_seed - a",
+        "gap = b - a",
+        "print(f\"gap {gap:.2f}, seed noise {noise:.2f}:\", \"a tie, pick the simpler, faster one\" if gap < noise else \"a real win\")"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "1 test error",
+        "2 train vs test: honest?",
+        "3 speed and size",
+        "4 the worst answer",
+        "5 can I explain it?",
+        "gap 0.03, seed noise 0.06: a tie, pick the simpler, faster one"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Model A or model B for a phone app?",
+   "text": "ఒక చిన్న check. Model A: error 2.9, answer 2 ms లో. Model B: error 2.8, answer 900 ms లో. Network slow గా ఉన్న phone app కి ఏది తీసుకుంటారు? Code రెండింటి error difference, ప్రతి tap కి ఎక్కువ wait ఎంతో చూపిస్తుంది. Answer చూసే ముందు guess చేయండి.",
+   "program": true,
+   "prompt": [
+    "a = {\"error\": 2.9, \"ms\": 2}",
+    "b = {\"error\": 2.8, \"ms\": 900}",
+    "",
+    "print(f\"B is better by {a['error'] - b['error']:.1f} lakh\")",
+    "print(f\"B makes every tap wait {(b['ms'] - a['ms']) / 1000:.1f} s longer\")",
+    "print(\"0.1 lakh is nobody's problem; waiting on every tap is\")"
+   ],
+   "newLine": 3,
+   "answer": [
+    "B is better by 0.1 lakh",
+    "B makes every tap wait 0.9 s longer",
+    "0.1 lakh is nobody's problem; waiting on every tap is"
+   ],
+   "guess": {
+    "question": "Model A: error 2.9, 2 ms. Model B: error 2.8, 900 ms. A phone app on a slow network: which one?",
+    "options": [
+     "Model A",
+     "Model B"
+    ],
+    "answer": 0,
+    "explain": "A. A 0.1 lakh difference is nobody's problem, but waiting almost a second on every tap annoys everyone."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "a = {\"error\": 2.9, \"ms\": 2}",
+        "b = {\"error\": 2.8, \"ms\": 900}",
+        "",
+        "print(f\"B is better by {a['error'] - b['error']:.1f} lakh\")",
+        "print(f\"B makes every tap wait {(b['ms'] - a['ms']) / 1000:.1f} s longer\")",
+        "print(\"0.1 lakh is nobody's problem; waiting on every tap is\")"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "a = {\"error\": 2.9, \"ms\": 2}",
+        "b = {\"error\": 2.8, \"ms\": 900}",
+        "",
+        "print(f\"B is better by {a['error'] - b['error']:.1f} lakh\")",
+        "print(f\"B makes every tap wait {(b['ms'] - a['ms']) / 1000:.1f} s longer\")",
+        "print(\"0.1 lakh is nobody's problem; waiting on every tap is\")"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "B is better by 0.1 lakh",
+        "B makes every tap wait 0.9 s longer",
+        "0.1 lakh is nobody's problem; waiting on every tap is"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: 200 tries, then the best test score",
+   "text": "ఒక common mistake: 200 settings try చేసి, test లో best వచ్చింది తీసుకోవడం. అన్ని tries లో ఒకటి luck తో గెలుస్తుంది. అందుకే ఎవరూ ముట్టుకోని చివరి test data ఒకటి ఉంచండి. Code line by line: 1200 flats ని మూడు parts చేస్తాం: train (60 percent), choosing కోసం validation (20 percent), చివరి test (20 percent). 200 tries అన్నీ validation మీద compare; ఎంచుకున్న ఒక్క model ని మాత్రమే చివర test మీద ఒక్కసారి చూస్తాం. ఇంకో rule: ఒక run 300 flats మీద, ఇంకోటి 40 మీద test చేస్తే, మీరు ఏదీ compare చేయలేదు.",
+   "program": true,
+   "prompt": [
+    "n = 1200                                   # flats.csv",
+    "train, valid = int(n * 0.6), int(n * 0.2)",
+    "last_test = n - train - valid",
+    "print(\"train on\", train, \"flats\")",
+    "print(\"choose among 200 tries on\", valid, \"flats\")",
+    "print(\"report the chosen one once on\", last_test, \"untouched flats\")",
+    "",
+    "tested_on = {\"run A\": 300, \"run B\": 40}",
+    "same = len(set(tested_on.values())) == 1",
+    "print(\"A against B:\", \"a fair comparison\" if same else \"different test data, you compared nothing\")"
+   ],
+   "newLine": 3,
+   "answer": [
+    "train on 720 flats",
+    "choose among 200 tries on 240 flats",
+    "report the chosen one once on 240 untouched flats",
+    "A against B: different test data, you compared nothing"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "n = 1200                                   # flats.csv",
+        "train, valid = int(n * 0.6), int(n * 0.2)",
+        "last_test = n - train - valid",
+        "print(\"train on\", train, \"flats\")",
+        "print(\"choose among 200 tries on\", valid, \"flats\")",
+        "print(\"report the chosen one once on\", last_test, \"untouched flats\")",
+        "",
+        "tested_on = {\"run A\": 300, \"run B\": 40}",
+        "same = len(set(tested_on.values())) == 1",
+        "print(\"A against B:\", \"a fair comparison\" if same else \"different test data, you compared nothing\")"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "train on 720 flats",
+        "choose among 200 tries on 240 flats",
+        "report the chosen one once on 240 untouched flats",
+        "A against B: different test data, you compared nothing"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "search_runs, train error and worst error",
+   "text": "ఈ lesson లో పేర్లు: search_runs (MLflow లో runs ని order లో తెచ్చేది), train error (training flats మీద error), worst error (అన్నిటికంటే bad answer). MLflow screen లో chart button నొక్కితే error, train error, worst error ఐదు runs పక్కపక్కన కనిపిస్తాయి; graph code రాయక్కర్లేదు. మీ own computer లో: mlflow ui open చేసి, runs select చేసి Compare నొక్కండి. గుర్తుంచుకోండి: error ఒక్కటే చూసి model కొనకండి; reasons తో choose చేయండి, feelings తో కాదు.",
+   "program": true,
+   "prompt": [
+    "# MLflow, to read (run it on your own computer):",
+    "# r = mlflow.search_runs(order_by=[\"metrics.error\"])",
+    "# r[[\"metrics.error\", \"metrics.train_error\", \"metrics.worst\"]]",
+    "",
+    "words = {\"search_runs\": \"the runs, in the order you ask for\",",
+    "         \"train error\": \"the error on the flats it learned from\",",
+    "         \"worst error\": \"the worst single answer\"}",
+    "for w, meaning in words.items():",
+    "    print(f\"{w:12} | {meaning}\")",
+    "print(\"choose with reasons, not feelings\")"
+   ],
+   "newLine": 5,
+   "answer": [
+    "search_runs  | the runs, in the order you ask for",
+    "train error  | the error on the flats it learned from",
+    "worst error  | the worst single answer",
+    "choose with reasons, not feelings"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# MLflow, to read (run it on your own computer):",
+        "# r = mlflow.search_runs(order_by=[\"metrics.error\"])",
+        "# r[[\"metrics.error\", \"metrics.train_error\", \"metrics.worst\"]]",
+        "",
+        "words = {\"search_runs\": \"the runs, in the order you ask for\",",
+        "         \"train error\": \"the error on the flats it learned from\",",
+        "         \"worst error\": \"the worst single answer\"}",
+        "for w, meaning in words.items():",
+        "    print(f\"{w:12} | {meaning}\")",
+        "print(\"choose with reasons, not feelings\")"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "search_runs  | the runs, in the order you ask for",
+        "train error  | the error on the flats it learned from",
+        "worst error  | the worst single answer",
+        "choose with reasons, not feelings"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Choose a model on five questions: test error, train against test, speed and size, the worst answer, and can you explain it.",
+  "search_runs(order_by=[\"metrics.error\"]) sorts the runs; in the real run linear (2.69) was first and tree 3 (4.97) last.",
+  "A full tree had train error 0.01 and test error 3.96 (it memorised); linear had 2.86 and 2.69 (honest).",
+  "One answer took 0.5 ms with linear, 3.5 ms with forest 50 and 26.1 ms with forest 300; the forest file was 35 MB against 0.001 MB. Worst answers: 10.1, 11.5 and 21.2 lakh.",
+  "2.69 against 2.72 is a tie: the same model with another seed gave 2.75. Pick the simpler, faster one.",
+  "Use the same test data for every run, and keep a last untouched test set when you try many settings."
+ ],
+ "recap": [
+  "Never buy a model on its error alone, just as you never buy a phone on its price alone.",
+  "A gap between train and test error shows memorising; milliseconds and MB show the cost of running it.",
+  "A difference smaller than the seed-to-seed change is a tie; then simple and fast wins."
+ ]
+}

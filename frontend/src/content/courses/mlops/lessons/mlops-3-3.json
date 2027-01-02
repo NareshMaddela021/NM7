@@ -1,0 +1,552 @@
+{
+ "id": "mlops-3-3",
+ "course": "mlops",
+ "chapter": 3,
+ "n": 3,
+ "title": "Rebuilding an old result",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student keeps the five keys of a result (code, data, settings, libraries, seed), writes the commit id with every run after a clean git status, rebuilds an old number with git checkout and dvc checkout, and uses dvc.yaml with dvc repro.",
+ "words": [
+  {
+   "te": "మళ్ళీ తేగలిగే",
+   "en": "reproducible",
+   "meaning": "Anyone can get the same number again from your notes alone."
+  },
+  {
+   "te": "కమిట్ ఐడీ",
+   "en": "commit id",
+   "meaning": "The short name of one Git commit, like a1b2c3, from git rev-parse --short HEAD."
+  },
+  {
+   "te": "పైప్‌లైన్ స్టేజ్",
+   "en": "stage (dvc.yaml)",
+   "meaning": "One step of work in dvc.yaml: its command (cmd), what it needs (deps) and what it makes (outs)."
+  },
+  {
+   "te": "మళ్ళీ నడిపించు",
+   "en": "dvc repro",
+   "meaning": "Runs the stages of dvc.yaml again, but only those whose deps changed."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "The recipe notebook: five keys",
+   "text": "ఆరు నెలల క్రితం model ఒక flat కి ధర చెప్పింది; ఇప్పుడు customer court లో case వేశాడు: \"నా flat కి ఈ ధర ఎలా చెప్పారు?\" ఆ రోజు model ని ఈ రోజు exactly మళ్ళీ తయారు చేయగలరా? దీన్ని reproducible అంటారు: మీ notes మాత్రమే చూసి ఎవరైనా అదే number మళ్ళీ తేగలగాలి. ఒక sweet shop లో thirty years గా అదే రుచి; రహస్యం recipe notebook. ఎందుకు? Proof చూపించడానికి, bug వెతకడానికి, నమ్మకానికి; మళ్ళీ తయారు చేయగలిగితేనే బాగు చేయగలం. ఐదు keys కావాలి, ఒక్కటి లేకపోయినా తలుపు తెరుచుకోదు. Code లో keys dict ప్రతి key ఎక్కడ ఉంటుందో చెప్తుంది; seed config.yaml లోనే ఉంది, కాబట్టి ఒక్క commit id ఐదింటినీ చూపిస్తుంది (Git, DVC commands మీ own computer లో).",
+   "program": true,
+   "prompt": [
+    "keys = {\"code\": \"Git commit\", \"data\": \"DVC token\", \"settings\": \"config.yaml\",",
+    "        \"libraries\": \"requirements.txt\", \"luck\": \"the seed\"}",
+    "for need, lives in keys.items():",
+    "    print(f\"{need:9} | {lives}\")",
+    "",
+    "in_git = [\"src/train.py\", \"data/flats.csv.dvc\", \"config.yaml\", \"requirements.txt\"]",
+    "print(len(in_git), \"of them are files in Git, and the seed is inside config.yaml\")",
+    "print(\"so ONE commit id points to all five\")"
+   ],
+   "newLine": 0,
+   "answer": [
+    "code      | Git commit",
+    "data      | DVC token",
+    "settings  | config.yaml",
+    "libraries | requirements.txt",
+    "luck      | the seed",
+    "4 of them are files in Git, and the seed is inside config.yaml",
+    "so ONE commit id points to all five"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "keys = {\"code\": \"Git commit\", \"data\": \"DVC token\", \"settings\": \"config.yaml\",",
+        "        \"libraries\": \"requirements.txt\", \"luck\": \"the seed\"}",
+        "for need, lives in keys.items():",
+        "    print(f\"{need:9} | {lives}\")",
+        "",
+        "in_git = [\"src/train.py\", \"data/flats.csv.dvc\", \"config.yaml\", \"requirements.txt\"]",
+        "print(len(in_git), \"of them are files in Git, and the seed is inside config.yaml\")",
+        "print(\"so ONE commit id points to all five\")"
+       ],
+       "cur": 0
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "code      | Git commit",
+        "data      | DVC token",
+        "settings  | config.yaml",
+        "libraries | requirements.txt",
+        "luck      | the seed",
+        "4 of them are files in Git, and the seed is inside config.yaml",
+        "so ONE commit id points to all five"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Write the commit id in the diary, but commit first",
+   "text": "మొదటి example: train చేసేటప్పుడు commit id ని కూడా MLflow diary లో రాయండి (MLflow 2.2 లో నేర్చుకున్నాం). git rev-parse --short HEAD ఈ క్షణం ఏ commit లో ఉన్నామో చెప్తుంది; mlflow.set_tag(\"commit\", sha) దాన్ని run తో కలిపి రాస్తుంది; ఒక్క line extra. ఒక్క జాగ్రత్త: train కి ముందు git status --short చూడండి. M కనిపిస్తే commit చేయని మార్పులు ఉన్నాయి; అప్పుడు diary లోని id అబద్ధం చెప్తుంది. Code status లోని ప్రతి line ని split చేసి file పేరు తీసుకుంటుంది; ఏ line అయినా ఉంటే \"commit first\" అంటుంది.",
+   "program": true,
+   "prompt": [
+    "# MLflow and Git, to read (run it on your own computer, inside train.py):",
+    "# sha = subprocess.getoutput(\"git rev-parse --short HEAD\")",
+    "# mlflow.set_tag(\"commit\", sha)",
+    "# mlflow.log_metric(\"error\", err)",
+    "",
+    "status = [\"M src/train.py\"]          # what git status --short printed before training",
+    "if status:",
+    "    for line in status:",
+    "        print(\"not committed:\", line.split()[-1])",
+    "    print(\"the id would be a lie: commit first, then train\")",
+    "else:",
+    "    print(\"clean: the id names the code that really runs\")"
+   ],
+   "newLine": 6,
+   "answer": [
+    "not committed: src/train.py",
+    "the id would be a lie: commit first, then train"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# MLflow and Git, to read (run it on your own computer, inside train.py):",
+        "# sha = subprocess.getoutput(\"git rev-parse --short HEAD\")",
+        "# mlflow.set_tag(\"commit\", sha)",
+        "# mlflow.log_metric(\"error\", err)",
+        "",
+        "status = [\"M src/train.py\"]          # what git status --short printed before training",
+        "if status:",
+        "    for line in status:",
+        "        print(\"not committed:\", line.split()[-1])",
+        "    print(\"the id would be a lie: commit first, then train\")",
+        "else:",
+        "    print(\"clean: the id names the code that really runs\")"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "not committed: src/train.py",
+        "the id would be a lie: commit first, then train"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Rebuild it, then lose one key",
+   "text": "రెండో example, rebuild (real): git checkout v1, dvc checkout, pip install -r requirements.txt, python src/train.py; error 2.69 lakh, ఆ రోజు diary లో ఉన్నదే. నాలుగు commands, ఒక result. మూడో example: ఒక్కో key పోగొట్టి చూద్దాం (real): data version వేరే అయితే 3.18; rows order మారితే 2.75; seed 7 బదులు 8, అది కూడా 2.75. Code లో runs dict ఆ నాలుగు real numbers ఉంచుతుంది; abs(err - expect) <= 0.01 అయితే same. Number కొంచెం వేరుగా వచ్చినా, ఏదో ఒక key లేదని అర్థం. ఎంత same అయితే same? GPU మీద seed ఉన్నా చివరి digits కదలొచ్చు; అందుకే ముందే చెప్పండి: 2.69, 0.01 అటు ఇటు.",
+   "program": true,
+   "prompt": [
+    "# Git and DVC, to read (run it on your own computer):",
+    "# git checkout v1 ; dvc checkout ; pip install -r requirements.txt ; python src/train.py",
+    "expect = 2.69",
+    "runs = {\"all 5 keys\": 2.69, \"wrong data version\": 3.18,",
+    "        \"rows in new order\": 2.75, \"seed 8, not 7\": 2.75}     # the real runs of the video",
+    "for what, err in runs.items():",
+    "    same = abs(err - expect) <= 0.01",
+    "    print(f\"{what:18} error {err}\", \"same\" if same else \"a key is missing\")"
+   ],
+   "newLine": 6,
+   "answer": [
+    "all 5 keys         error 2.69 same",
+    "wrong data version error 3.18 a key is missing",
+    "rows in new order  error 2.75 a key is missing",
+    "seed 8, not 7      error 2.75 a key is missing"
+   ],
+   "chart": {
+    "kind": "bars",
+    "title": "Error when one key is missing",
+    "labels": [
+     "all 5 keys",
+     "data",
+     "order",
+     "seed"
+    ],
+    "series": [
+     {
+      "name": "err",
+      "values": [
+       2.69,
+       3.18,
+       2.75,
+       2.75
+      ]
+     }
+    ]
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# Git and DVC, to read (run it on your own computer):",
+        "# git checkout v1 ; dvc checkout ; pip install -r requirements.txt ; python src/train.py",
+        "expect = 2.69",
+        "runs = {\"all 5 keys\": 2.69, \"wrong data version\": 3.18,",
+        "        \"rows in new order\": 2.75, \"seed 8, not 7\": 2.75}     # the real runs of the video",
+        "for what, err in runs.items():",
+        "    same = abs(err - expect) <= 0.01",
+        "    print(f\"{what:18} error {err}\", \"same\" if same else \"a key is missing\")"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "chart",
+       "chart": "bars",
+       "name": "Error when one key is missing",
+       "labels": [
+        "all 5 keys",
+        "data",
+        "order",
+        "seed"
+       ],
+       "series": [
+        {
+         "name": "err",
+         "values": [
+          2.69,
+          3.18,
+          2.75,
+          2.75
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "all 5 keys         error 2.69 same",
+        "wrong data version error 3.18 a key is missing",
+        "rows in new order  error 2.75 a key is missing",
+        "seed 8, not 7      error 2.75 a key is missing"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "dvc.yaml and dvc repro: it knows what changed",
+   "text": "నాలుగో example: steps ని కూడా DVC కి చెప్పొచ్చు, dvc.yaml లో: ఏ command (cmd), దానికి ఏం కావాలి (deps), ఏం తయారవుతుంది (outs). dvc repro మొదటిసారి \"Running stage 'train'\" అంటుంది; మళ్ళీ run చేస్తే \"didn't change, skipping\", ఏదీ మారలేదు కాబట్టి (real). Data మారితే తనే మళ్ళీ train చేస్తుంది; పెద్ద projects లో గంటలు మిగులుతాయి. ఎలా తెలుస్తుంది? Code చూడండి: ప్రతి dep కి md5 తీసి lock dict లో ఉంచుతుంది (dvc.lock లాగా); repro() now, lock equal అయితే skip, లేకపోతే run. flats.csv లో ఒక row కలిపాక మూడో call మళ్ళీ run అవుతుంది.",
+   "program": true,
+   "prompt": [
+    "# DVC, to read (run it on your own computer): dvc.yaml",
+    "# stages:",
+    "#   train:",
+    "#     cmd: python src/train.py",
+    "#     deps: [data/flats.csv, src/train.py, config.yaml]",
+    "#     outs: [models/model.joblib]",
+    "import hashlib",
+    "",
+    "files = {\"data/flats.csv\": \"1100.0,0.9,2,65.4\\n\", \"src/train.py\": \"fit\\n\", \"config.yaml\": \"seed: 7\\n\"}",
+    "lock = {}                            # like dvc.lock: each dep's md5 at the last run",
+    "",
+    "def repro():",
+    "    now = {f: hashlib.md5(t.encode()).hexdigest() for f, t in files.items()}",
+    "    if now == lock:",
+    "        return \"Stage 'train' didn't change, skipping\"",
+    "    lock.update(now)",
+    "    return \"Running stage 'train'\"",
+    "",
+    "print(repro())",
+    "print(repro())",
+    "files[\"data/flats.csv\"] += \"1000.0,6.6,15,40.6\\n\"    # new data",
+    "print(repro())"
+   ],
+   "newLine": 14,
+   "answer": [
+    "Running stage 'train'",
+    "Stage 'train' didn't change, skipping",
+    "Running stage 'train'"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# DVC, to read (run it on your own computer): dvc.yaml",
+        "# stages:",
+        "#   train:",
+        "#     cmd: python src/train.py",
+        "#     deps: [data/flats.csv, src/train.py, config.yaml]",
+        "#     outs: [models/model.joblib]",
+        "import hashlib",
+        "",
+        "files = {\"data/flats.csv\": \"1100.0,0.9,2,65.4\\n\", \"src/train.py\": \"fit\\n\", \"config.yaml\": \"seed: 7\\n\"}",
+        "lock = {}                            # like dvc.lock: each dep's md5 at the last run",
+        "",
+        "def repro():",
+        "    now = {f: hashlib.md5(t.encode()).hexdigest() for f, t in files.items()}",
+        "    if now == lock:",
+        "        return \"Stage 'train' didn't change, skipping\"",
+        "    lock.update(now)",
+        "    return \"Running stage 'train'\"",
+        "",
+        "print(repro())",
+        "print(repro())",
+        "files[\"data/flats.csv\"] += \"1000.0,6.6,15,40.6\\n\"    # new data",
+        "print(repro())"
+       ],
+       "cur": 14
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Running stage 'train'",
+        "Stage 'train' didn't change, skipping",
+        "Running stage 'train'"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "The diary says 2.69, the rebuild 2.81",
+   "text": "ఒక చిన్న check. MLflow diary: commit a1b2c3, error 2.69. మీరు rebuild చేస్తే 2.81. ఆ రోజు git status లో M ఉండేది. ఏం జరిగి ఉంటుంది? Code difference, status చూపిస్తుంది. Answer చూసే ముందు guess చేయండి.",
+   "program": true,
+   "prompt": [
+    "diary = {\"commit\": \"a1b2c3\", \"error\": 2.69}",
+    "rebuilt = 2.81",
+    "status_that_day = [\"M src/train.py\"]",
+    "print(\"difference\", round(rebuilt - diary[\"error\"], 2), \"lakh: more than 0.01\")",
+    "print(\"git status that day:\", status_that_day)"
+   ],
+   "newLine": 3,
+   "answer": [
+    "difference 0.12 lakh: more than 0.01",
+    "git status that day: ['M src/train.py']"
+   ],
+   "guess": {
+    "question": "MLflow shows commit a1b2c3 with error 2.69; your rebuild gives 2.81, and git status showed M that day. What happened?",
+    "options": [
+     "A GPU moved the last digit",
+     "The code was changed but not committed",
+     "The seed is random every time"
+    ],
+    "answer": 1,
+    "explain": "The code was changed but not committed. The id in the diary never matched the code that ran, so the real code of that day is lost."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "diary = {\"commit\": \"a1b2c3\", \"error\": 2.69}",
+        "rebuilt = 2.81",
+        "status_that_day = [\"M src/train.py\"]",
+        "print(\"difference\", round(rebuilt - diary[\"error\"], 2), \"lakh: more than 0.01\")",
+        "print(\"git status that day:\", status_that_day)"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "diary = {\"commit\": \"a1b2c3\", \"error\": 2.69}",
+        "rebuilt = 2.81",
+        "status_that_day = [\"M src/train.py\"]",
+        "print(\"difference\", round(rebuilt - diary[\"error\"], 2), \"lakh: more than 0.01\")",
+        "print(\"git status that day:\", status_that_day)"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "difference 0.12 lakh: more than 0.01",
+        "git status that day: ['M src/train.py']"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: rebuilding only when somebody asks",
+   "text": "ఒక common mistake: ఎవరైనా అడిగినప్పుడు మాత్రమే rebuild try చేయడం; అప్పటికి ఒక key పోయి నెలలు అయి ఉంటుంది. నెలకి ఒకసారి try చేయండి; ఇంకో laptop లో చేస్తే ఇంకా మంచిది, ఎందుకంటే అక్కడ మీ laptop లో మాత్రమే ఉన్న file ఏదీ ఉండదు. Code లో check() rule ని ఒక function గా రాస్తుంది: rebuilt, recorded difference 0.01 లోపు అయితే same. ఈ నెల 2.69 అంటే door తెరుచుకుంది; data token పోయి ఉంటే 3.18, వెంటనే తెలుస్తుంది.",
+   "program": true,
+   "prompt": [
+    "def check(recorded, rebuilt, tol=0.01):",
+    "    if round(abs(rebuilt - recorded), 2) <= tol:",
+    "        return \"same: the door still opens\"",
+    "    return \"NOT the same: find the missing key now\"",
+    "",
+    "# try it once a month, best on another laptop, not only when somebody asks",
+    "print(\"this month, all keys kept:\", check(2.69, 2.69))",
+    "print(\"a month with a lost data token:\", check(2.69, 3.18))"
+   ],
+   "newLine": 6,
+   "answer": [
+    "this month, all keys kept: same: the door still opens",
+    "a month with a lost data token: NOT the same: find the missing key now"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "def check(recorded, rebuilt, tol=0.01):",
+        "    if round(abs(rebuilt - recorded), 2) <= tol:",
+        "        return \"same: the door still opens\"",
+        "    return \"NOT the same: find the missing key now\"",
+        "",
+        "# try it once a month, best on another laptop, not only when somebody asks",
+        "print(\"this month, all keys kept:\", check(2.69, 2.69))",
+        "print(\"a month with a lost data token:\", check(2.69, 3.18))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "this month, all keys kept: same: the door still opens",
+        "a month with a lost data token: NOT the same: find the missing key now"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Reproducible, commit id, dvc repro",
+   "text": "ఈ lesson లో పేర్లు: reproducible, commit id, dvc repro. గుర్తుంచుకోండి: ఐదు keys, code, data, settings, libraries, seed; వాటిలో నాలుగు files Git లో, seed config.yaml లో, కాబట్టి ఒక్క commit id చాలు. Commit first, then train; rebuild ని నెలకి ఒకసారి try చేయండి; \"same\" అంటే ఏమిటో ముందే రాయండి (2.69, 0.01 అటు ఇటు). Code ఈ మూడు పేర్లు, వాటి అర్థం print చేస్తుంది; dvc repro మీ own computer లో run చేయండి.",
+   "program": true,
+   "prompt": [
+    "names = {\"reproducible\": \"anyone gets the SAME number again from your notes alone\",",
+    "         \"commit id\": \"one id that points to code, data token, settings and libraries\",",
+    "         \"dvc repro\": \"reruns only the stages whose deps changed\"}",
+    "for name, meaning in names.items():",
+    "    print(f\"{name:12} | {meaning}\")",
+    "print(\"five keys open the old door: code, data, settings, libraries, seed\")"
+   ],
+   "newLine": 0,
+   "answer": [
+    "reproducible | anyone gets the SAME number again from your notes alone",
+    "commit id    | one id that points to code, data token, settings and libraries",
+    "dvc repro    | reruns only the stages whose deps changed",
+    "five keys open the old door: code, data, settings, libraries, seed"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "names = {\"reproducible\": \"anyone gets the SAME number again from your notes alone\",",
+        "         \"commit id\": \"one id that points to code, data token, settings and libraries\",",
+        "         \"dvc repro\": \"reruns only the stages whose deps changed\"}",
+        "for name, meaning in names.items():",
+        "    print(f\"{name:12} | {meaning}\")",
+        "print(\"five keys open the old door: code, data, settings, libraries, seed\")"
+       ],
+       "cur": 0
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "reproducible | anyone gets the SAME number again from your notes alone",
+        "commit id    | one id that points to code, data token, settings and libraries",
+        "dvc repro    | reruns only the stages whose deps changed",
+        "five keys open the old door: code, data, settings, libraries, seed"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Reproducible: anyone gets the same number again from your notes. It needs five keys: code (Git commit), data (DVC token), settings (config.yaml), libraries (requirements.txt) and luck (the seed).",
+  "Write the commit id with every run: git rev-parse --short HEAD and mlflow.set_tag(\"commit\", sha). Run git status --short first; an M line means the id would be a lie.",
+  "Rebuild on your own computer: git checkout v1, dvc checkout, pip install -r requirements.txt, python src/train.py gave 2.69 again (real).",
+  "Each lost key shows (real): wrong data version 3.18, rows in a new order 2.75, seed 8 in place of 7 2.75, against 2.69.",
+  "dvc.yaml names each stage's cmd, deps and outs; dvc repro reruns it only when something changed (\"Stage 'train' didn't change, skipping\").",
+  "Agree in advance what same means (2.69 plus or minus 0.01), and test a rebuild once a month, best on another laptop."
+ ],
+ "recap": [
+  "Five keys open the old door; one commit id points to all of them.",
+  "Commit first, then train, so the id in the diary is honest.",
+  "dvc repro rebuilds only what changed; try a full rebuild every month, not only when somebody asks."
+ ]
+}
