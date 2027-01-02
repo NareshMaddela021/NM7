@@ -21,8 +21,9 @@ export const programPath = (id) => `${BASE}/${id}`;
 export const titleOf = (id, p) => (id === CAPSTONE ? `Final project: ${p.name} capstone` : FILE.courses[id]?.title || id);
 export const aboutOf = (id) => (id === CAPSTONE ? FILE.capstone.about : FILE.courses[id]?.about || '');
 
-/** The courses built in nm7 Courses (a placeholder or the capstone is Coming soon). */
-export const builtCourses = () => new Set(PROGRAMS.flatMap((p) => p.courses.map((s) => s.id)).filter((id) => id !== CAPSTONE && courseById(id)));
+/** The courses built in nm7 Courses (a placeholder or the capstone is Coming soon; a course listed while it is still
+ *  being written stays a placeholder, and Coming soon, until it leaves the placeholders list). */
+export const builtCourses = () => new Set(PROGRAMS.flatMap((p) => p.courses.map((s) => s.id)).filter((id) => id !== CAPSTONE && courseById(id) && !FILE.placeholders.includes(id)));
 
 /** The path (backend app/roleprograms/rules.py path(), the same rules): finished anywhere counts everywhere; the first
  *  built required course not finished is Continue; an optional one opens once the required courses before it are

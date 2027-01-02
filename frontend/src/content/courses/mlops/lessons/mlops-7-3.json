@@ -1,0 +1,772 @@
+{
+ "id": "mlops-7-3",
+ "course": "mlops",
+ "chapter": 7,
+ "n": 3,
+ "title": "Data drift",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student spots data drift by cutting the training data into five equal boxes, works out PSI by hand and in numpy, reads the 0.1 and 0.2 rule, and checks the data and the row count before any alarm.",
+ "words": [
+  {
+   "te": "డేటా మారడం",
+   "en": "data drift",
+   "meaning": "The new data no longer looks like the training data: the model stayed, the world moved."
+  },
+  {
+   "te": "పంపిణీ",
+   "en": "distribution (spread)",
+   "meaning": "How the values are spread out: how many small, middle and big flats, not only the average."
+  },
+  {
+   "te": "సమాన భాగాలు",
+   "en": "quantile boxes",
+   "meaning": "Boxes cut where the training data has the same share of rows in each, like five boxes of 20 percent."
+  },
+  {
+   "te": "స్థిరత్వ సూచిక",
+   "en": "PSI",
+   "meaning": "Population Stability Index: the sum over the boxes of (new share - old share) x ln(new share / old share)."
+  },
+  {
+   "te": "తప్పుడు హెచ్చరిక",
+   "en": "false alarm",
+   "meaning": "An alarm with no real drift, common when only a few rows are checked."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "The shirt did not shrink, the boy grew",
+   "text": "మీ flat price model January లో అద్భుతం; September లో అదే model, అదే code, కానీ answers అన్నీ wrong. ఎవరూ దాన్ని ముట్టుకోలేదు. మారింది model కాదు, ప్రపంచం: ఇప్పుడు వచ్చే new data మనం నేర్పిన data లా లేదు. దీన్నే data drift అంటారు. రెండేళ్ళ క్రితం కొన్న చొక్కా ఇప్పుడు బాబుకి పట్టట్లేదు: చొక్కా చిన్నది కాలేదు, బాబు పెరిగాడు. Model ఆ చొక్కా, data ఆ బాబు. ఎందుకు ముఖ్యం? ఏ error రాదు, app నడుస్తూనే ఉంటుంది, answers మాత్రం silent గా wrong అవుతాయి. నిజమైన ధర నెలల తర్వాత తెలుస్తుంది; drift ఈ రోజే warning ఇస్తుంది. Example 1 (made-up data): average size 1,087 నుంచి 1,406 కి, error 2.6 నుంచి 9.7 lakh కి.",
+   "program": true,
+   "prompt": [
+    "months = [\"Jan\", \"Mar\", \"Jun\", \"Sep\"]",
+    "avg_size = [1087, 1124, 1238, 1406]   # example 1 (made-up data): the flats people ask about",
+    "error = [2.6, 3.0, 4.5, 9.7]          # the same model, never touched: average error in lakh",
+    "",
+    "# in the project: for each month, X, y = load(month); e = abs(model.predict(X) - y).mean()",
+    "for m, s, e in zip(months, avg_size, error):",
+    "    print(m, \"avg size\", s, \"sq ft | error\", e, \"lakh\")",
+    "print(\"error grew\", round(error[-1] / error[0], 1), \"times; not one letter of code changed\")"
+   ],
+   "newLine": 6,
+   "answer": [
+    "Jan avg size 1087 sq ft | error 2.6 lakh",
+    "Mar avg size 1124 sq ft | error 3.0 lakh",
+    "Jun avg size 1238 sq ft | error 4.5 lakh",
+    "Sep avg size 1406 sq ft | error 9.7 lakh",
+    "error grew 3.7 times; not one letter of code changed"
+   ],
+   "chart": {
+    "kind": "line",
+    "title": "Average error (lakh), the same model",
+    "labels": [
+     "Jan",
+     "Mar",
+     "Jun",
+     "Sep"
+    ],
+    "series": [
+     {
+      "name": "error",
+      "values": [
+       2.6,
+       3,
+       4.5,
+       9.7
+      ]
+     }
+    ]
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "months = [\"Jan\", \"Mar\", \"Jun\", \"Sep\"]",
+        "avg_size = [1087, 1124, 1238, 1406]   # example 1 (made-up data): the flats people ask about",
+        "error = [2.6, 3.0, 4.5, 9.7]          # the same model, never touched: average error in lakh",
+        "",
+        "# in the project: for each month, X, y = load(month); e = abs(model.predict(X) - y).mean()",
+        "for m, s, e in zip(months, avg_size, error):",
+        "    print(m, \"avg size\", s, \"sq ft | error\", e, \"lakh\")",
+        "print(\"error grew\", round(error[-1] / error[0], 1), \"times; not one letter of code changed\")"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "chart",
+       "chart": "line",
+       "name": "Average error (lakh), the same model",
+       "labels": [
+        "Jan",
+        "Mar",
+        "Jun",
+        "Sep"
+       ],
+       "series": [
+        {
+         "name": "error",
+         "values": [
+          2.6,
+          3,
+          4.5,
+          9.7
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Jan avg size 1087 sq ft | error 2.6 lakh",
+        "Mar avg size 1124 sq ft | error 3.0 lakh",
+        "Jun avg size 1238 sq ft | error 4.5 lakh",
+        "Sep avg size 1406 sq ft | error 9.7 lakh",
+        "error grew 3.7 times; not one letter of code changed"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Compare the whole spread: five equal boxes",
+   "text": "ఎలా పట్టుకోవాలి? Average మాత్రమే చూస్తే సరిపోదు: సగం చిన్నవి, సగం పెద్దవి వస్తే average మారదు. అందుకే మొత్తం spread compare చేయాలి. Example 2: training data (flats.csv లోని 1200 flats) ని ఐదు equal boxes గా కోస్తాం: np.quantile(old, [0, .2, .4, .6, .8, 1]) edges ఇస్తుంది, ఒక్కో box లో 20 percent. ఇప్పుడు September flats ని అవే boxes లో వేస్తే (np.histogram) చివరి box లో 75 percent! కళ్ళకే కనిపిస్తోంది. Boxes ఎప్పుడూ training data తోనే కోయాలి: new data తో కోస్తే ప్రతి month 20 percent వస్తుంది, drift కనిపించదు.",
+   "program": true,
+   "prompt": [
+    "# edges = np.quantile(flats[\"size\"], [0, .2, .4, .6, .8, 1])   (flats.csv, the training data)",
+    "old = [240, 240, 238, 240, 242]   # np.histogram(flats[\"size\"], edges)[0]: 1200 training flats",
+    "new = [2, 10, 21, 42, 225]        # np.histogram(sep[\"size\"], edges)[0]: 300 flats in September",
+    "",
+    "for k in range(5):",
+    "    print(f\"box {k + 1}: training {100 * old[k] / sum(old):.0f} percent, September {100 * new[k] / sum(new):.0f} percent\")"
+   ],
+   "newLine": 4,
+   "answer": [
+    "box 1: training 20 percent, September 1 percent",
+    "box 2: training 20 percent, September 3 percent",
+    "box 3: training 20 percent, September 7 percent",
+    "box 4: training 20 percent, September 14 percent",
+    "box 5: training 20 percent, September 75 percent"
+   ],
+   "chart": {
+    "kind": "bars",
+    "title": "Flats in each size box (percent)",
+    "labels": [
+     "<900",
+     "900+",
+     "1034+",
+     "1120+",
+     "1250+"
+    ],
+    "series": [
+     {
+      "name": "training",
+      "values": [
+       20,
+       20,
+       20,
+       20,
+       20
+      ]
+     },
+     {
+      "name": "September",
+      "values": [
+       1,
+       3,
+       7,
+       14,
+       75
+      ]
+     }
+    ]
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# edges = np.quantile(flats[\"size\"], [0, .2, .4, .6, .8, 1])   (flats.csv, the training data)",
+        "old = [240, 240, 238, 240, 242]   # np.histogram(flats[\"size\"], edges)[0]: 1200 training flats",
+        "new = [2, 10, 21, 42, 225]        # np.histogram(sep[\"size\"], edges)[0]: 300 flats in September",
+        "",
+        "for k in range(5):",
+        "    print(f\"box {k + 1}: training {100 * old[k] / sum(old):.0f} percent, September {100 * new[k] / sum(new):.0f} percent\")"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "chart",
+       "chart": "bars",
+       "name": "Flats in each size box (percent)",
+       "labels": [
+        "<900",
+        "900+",
+        "1034+",
+        "1120+",
+        "1250+"
+       ],
+       "series": [
+        {
+         "name": "training",
+         "values": [
+          20,
+          20,
+          20,
+          20,
+          20
+         ]
+        },
+        {
+         "name": "September",
+         "values": [
+          1,
+          3,
+          7,
+          14,
+          75
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "box 1: training 20 percent, September 1 percent",
+        "box 2: training 20 percent, September 3 percent",
+        "box 3: training 20 percent, September 7 percent",
+        "box 4: training 20 percent, September 14 percent",
+        "box 5: training 20 percent, September 75 percent"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "PSI: one number for how different",
+   "text": "దాన్ని ఒక్క number గా మారుద్దాం: పేరు PSI (Population Stability Index). ప్రతి box కి new percent, old percent, వాటి difference. Ratio అంటే new ని old తో divide చేస్తే వచ్చేది. Difference ని ఆ ratio log (ln) తో multiply చేయి, అన్ని boxes add చేయి: PSI = sum of (new - old) x ln(new / old). చేత్తో ఒకసారి, మూడు boxes: A 0.069, B 0.041, C 0.067, total 0.177. గమనించండి: box A లో flats తగ్గాయి, box C లో పెరిగాయి, రెండూ plus గా add అవుతాయి, ఎందుకంటే difference, log ఎప్పుడూ ఒకే sign లో ఉంటాయి.",
+   "program": true,
+   "prompt": [
+    "import math",
+    "",
+    "old = [0.20, 0.30, 0.50]   # shares of boxes A, B, C before",
+    "new = [0.10, 0.20, 0.70]   # shares now",
+    "total = 0",
+    "for box, p, q in zip(\"ABC\", old, new):",
+    "    part = (q - p) * math.log(q / p)     # (new - old) x ln(new / old)",
+    "    total += part",
+    "    print(f\"{box}  old {p:.2f}  new {q:.2f}  part {part:.3f}\")",
+    "print(f\"PSI {total:.3f}\")"
+   ],
+   "newLine": 6,
+   "answer": [
+    "A  old 0.20  new 0.10  part 0.069",
+    "B  old 0.30  new 0.20  part 0.041",
+    "C  old 0.50  new 0.70  part 0.067",
+    "PSI 0.177"
+   ],
+   "chart": {
+    "kind": "bars",
+    "title": "Three boxes: old and new shares",
+    "labels": [
+     "A",
+     "B",
+     "C"
+    ],
+    "series": [
+     {
+      "name": "old p",
+      "values": [
+       0.2,
+       0.3,
+       0.5
+      ]
+     },
+     {
+      "name": "new q",
+      "values": [
+       0.1,
+       0.2,
+       0.7
+      ]
+     }
+    ]
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import math",
+        "",
+        "old = [0.20, 0.30, 0.50]   # shares of boxes A, B, C before",
+        "new = [0.10, 0.20, 0.70]   # shares now",
+        "total = 0",
+        "for box, p, q in zip(\"ABC\", old, new):",
+        "    part = (q - p) * math.log(q / p)     # (new - old) x ln(new / old)",
+        "    total += part",
+        "    print(f\"{box}  old {p:.2f}  new {q:.2f}  part {part:.3f}\")",
+        "print(f\"PSI {total:.3f}\")"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "chart",
+       "chart": "bars",
+       "name": "Three boxes: old and new shares",
+       "labels": [
+        "A",
+        "B",
+        "C"
+       ],
+       "series": [
+        {
+         "name": "old p",
+         "values": [
+          0.2,
+          0.3,
+          0.5
+         ]
+        },
+        {
+         "name": "new q",
+         "values": [
+          0.1,
+          0.2,
+          0.7
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "A  old 0.20  new 0.10  part 0.069",
+        "B  old 0.30  new 0.20  part 0.041",
+        "C  old 0.50  new 0.70  part 0.067",
+        "PSI 0.177"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "The real run: the alarm rang in June",
+   "text": "ఎంతైతే ఎక్కువ? చాలామంది వాడే rule: 0.1 లోపు fine, 0.1 నుంచి 0.2 watch it, 0.2 దాటితే investigate (వెంటనే చూడాలి). ఇది law కాదు, అలవాటు; మీ data కి సరిపడా మార్చుకోవచ్చు. Code ఐదే lines: ప్రతి box లో count ని percent చేయి; empty box ఉంటే log(0) పనిచేయదు, అందుకే clip(1e-4) తో ఒక చిన్న number. ఇప్పుడు నిజంగా run చేస్తే ఇదీ result (the real run): January, March silent; June లో alarm మోగింది. అంటే September లో 9.7 lakh loss కంటే మూడు నెలల ముందే మనకి తెలిసేది!",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def psi(old, new):",
+    "    p = np.array(old) / sum(old)            # in the project: histogram(old, edges)[0]",
+    "    q = np.array(new) / sum(new)",
+    "    q = q.clip(1e-4)                        # never log(0)",
+    "    return float(((q - p) * np.log(q / p)).sum())",
+    "",
+    "old = [240, 240, 238, 240, 242]             # flats.csv in five equal size boxes",
+    "months = {\"Jan\": [44, 56, 58, 68, 74], \"Mar\": [41, 55, 61, 67, 76],",
+    "          \"Jun\": [14, 27, 45, 73, 141], \"Sep\": [2, 10, 21, 42, 225]}",
+    "for month, counts in months.items():",
+    "    s = psi(old, counts)",
+    "    print(month, f\"PSI {s:.2f}\", \"ALARM\" if s > 0.2 else \"quiet\")"
+   ],
+   "newLine": 4,
+   "answer": [
+    "Jan PSI 0.03 quiet",
+    "Mar PSI 0.04 quiet",
+    "Jun PSI 0.56 ALARM",
+    "Sep PSI 1.83 ALARM"
+   ],
+   "chart": {
+    "kind": "line",
+    "title": "PSI, month by month",
+    "labels": [
+     "Jan",
+     "Mar",
+     "Jun",
+     "Sep"
+    ],
+    "series": [
+     {
+      "name": "psi",
+      "values": [
+       0.03,
+       0.04,
+       0.56,
+       1.83
+      ]
+     }
+    ],
+    "line": {
+     "name": "alarm line 0.2",
+     "value": 0.2
+    }
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def psi(old, new):",
+        "    p = np.array(old) / sum(old)            # in the project: histogram(old, edges)[0]",
+        "    q = np.array(new) / sum(new)",
+        "    q = q.clip(1e-4)                        # never log(0)",
+        "    return float(((q - p) * np.log(q / p)).sum())",
+        "",
+        "old = [240, 240, 238, 240, 242]             # flats.csv in five equal size boxes",
+        "months = {\"Jan\": [44, 56, 58, 68, 74], \"Mar\": [41, 55, 61, 67, 76],",
+        "          \"Jun\": [14, 27, 45, 73, 141], \"Sep\": [2, 10, 21, 42, 225]}",
+        "for month, counts in months.items():",
+        "    s = psi(old, counts)",
+        "    print(month, f\"PSI {s:.2f}\", \"ALARM\" if s > 0.2 else \"quiet\")"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "chart",
+       "chart": "line",
+       "name": "PSI, month by month",
+       "labels": [
+        "Jan",
+        "Mar",
+        "Jun",
+        "Sep"
+       ],
+       "series": [
+        {
+         "name": "psi",
+         "values": [
+          0.03,
+          0.04,
+          0.56,
+          1.83
+         ]
+        }
+       ],
+       "line": {
+        "name": "alarm line 0.2",
+        "value": 0.2
+       }
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Jan PSI 0.03 quiet",
+        "Mar PSI 0.04 quiet",
+        "Jun PSI 0.56 ALARM",
+        "Sep PSI 1.83 ALARM"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "PSI is 0.35: what do you do first?",
+   "text": "ఒక చిన్న check. ఈ రోజు flat size కి PSI 0.35 వచ్చింది. ముందు ఏం చేస్తారు: వెంటనే మళ్ళీ train చేస్తారా, లేక data చూస్తారా? Code ఈ రోజు వచ్చిన sizes చూస్తుంది. Answer చెప్పే ముందు guess చేయండి.",
+   "program": true,
+   "prompt": [
+    "sizes_today = [102, 95, 111, 120, 98, 88, 130, 105]   # \"size\" values sent to the app today",
+    "sizes_today.sort()",
+    "median = (sizes_today[3] + sizes_today[4]) / 2",
+    "print(\"median size today\", median)",
+    "print(\"smallest flat in training: 450 sq ft\")",
+    "if median < 300:",
+    "    print(\"first check: is size in square metres?\", round(median * 10.764), \"sq ft\")"
+   ],
+   "newLine": 5,
+   "answer": [
+    "median size today 103.5",
+    "smallest flat in training: 450 sq ft",
+    "first check: is size in square metres? 1114 sq ft"
+   ],
+   "guess": {
+    "question": "PSI for flat size today is 0.35. What do you do first?",
+    "options": [
+     "Retrain the model now",
+     "Look at the data first"
+    ],
+    "answer": 1,
+    "explain": "Look at the data. It may be a broken input: square metres typed as square feet (a median of 103.5 sq m is about 1,114 sq ft). Retraining on that wrong data makes the model worse."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "sizes_today = [102, 95, 111, 120, 98, 88, 130, 105]   # \"size\" values sent to the app today",
+        "sizes_today.sort()",
+        "median = (sizes_today[3] + sizes_today[4]) / 2",
+        "print(\"median size today\", median)",
+        "print(\"smallest flat in training: 450 sq ft\")",
+        "if median < 300:",
+        "    print(\"first check: is size in square metres?\", round(median * 10.764), \"sq ft\")"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "sizes_today = [102, 95, 111, 120, 98, 88, 130, 105]   # \"size\" values sent to the app today",
+        "sizes_today.sort()",
+        "median = (sizes_today[3] + sizes_today[4]) / 2",
+        "print(\"median size today\", median)",
+        "print(\"smallest flat in training: 450 sq ft\")",
+        "if median < 300:",
+        "    print(\"first check: is size in square metres?\", round(median * 10.764), \"sq ft\")"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "median size today 103.5",
+        "smallest flat in training: 450 sq ft",
+        "first check: is size in square metres? 1114 sq ft"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: too few rows",
+   "text": "ఒక common mistake: చాలా తక్కువ data మీద drift చూడడం. అసలు drift లేకపోయినా, 20 flats తో చూస్తే ఒక box లో 7, ఇంకో box లో 1 లాంటివి మామూలుగా వస్తాయి, PSI 0.2 దాటుతుంది. Video లో real run: drift లేని అవే flats, 20 flats తో చూస్తే 54 percent false alarms, 300 flats తో చూస్తే 0 percent. Rule: alarm ముందు rows count చూడండి; చాలా తక్కువ ఉంటే (ఉదాహరణకు 50 లోపు) judge చేయకండి, ఇంకా data వచ్చేవరకు ఆగండి.",
+   "program": true,
+   "prompt": [
+    "import math",
+    "",
+    "def psi(old, new):",
+    "    p = [c / sum(old) for c in old]",
+    "    q = [max(c / sum(new), 0.0001) for c in new]",
+    "    return sum((b - a) * math.log(b / a) for a, b in zip(p, q))",
+    "",
+    "old = [240, 240, 238, 240, 242]      # training, five equal boxes",
+    "few = [7, 1, 5, 3, 4]                # 20 flats of the SAME kind, by chance",
+    "many = [61, 58, 62, 59, 60]          # 300 flats of the same kind",
+    "print(\"20 flats  PSI\", round(psi(old, few), 2))",
+    "print(\"300 flats PSI\", round(psi(old, many), 3))",
+    "print(\"the video's real run: false alarm 54 percent with 20 flats, 0 percent with 300\")"
+   ],
+   "newLine": 8,
+   "answer": [
+    "20 flats  PSI 0.32",
+    "300 flats PSI 0.001",
+    "the video's real run: false alarm 54 percent with 20 flats, 0 percent with 300"
+   ],
+   "chart": {
+    "kind": "bars",
+    "title": "False alarms with no drift at all (percent, real run)",
+    "labels": [
+     "20 flats",
+     "300 flats"
+    ],
+    "series": [
+     {
+      "name": "false alarm",
+      "values": [
+       54,
+       0
+      ]
+     }
+    ]
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import math",
+        "",
+        "def psi(old, new):",
+        "    p = [c / sum(old) for c in old]",
+        "    q = [max(c / sum(new), 0.0001) for c in new]",
+        "    return sum((b - a) * math.log(b / a) for a, b in zip(p, q))",
+        "",
+        "old = [240, 240, 238, 240, 242]      # training, five equal boxes",
+        "few = [7, 1, 5, 3, 4]                # 20 flats of the SAME kind, by chance",
+        "many = [61, 58, 62, 59, 60]          # 300 flats of the same kind",
+        "print(\"20 flats  PSI\", round(psi(old, few), 2))",
+        "print(\"300 flats PSI\", round(psi(old, many), 3))",
+        "print(\"the video's real run: false alarm 54 percent with 20 flats, 0 percent with 300\")"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "chart",
+       "chart": "bars",
+       "name": "False alarms with no drift at all (percent, real run)",
+       "labels": [
+        "20 flats",
+        "300 flats"
+       ],
+       "series": [
+        {
+         "name": "false alarm",
+         "values": [
+          54,
+          0
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "20 flats  PSI 0.32",
+        "300 flats PSI 0.001",
+        "the video's real run: false alarm 54 percent with 20 flats, 0 percent with 300"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Data drift, PSI and Evidently",
+   "text": "ఈ lesson లో పేర్లు: data drift (new data training data లా లేకపోవడం), PSI, Evidently. ప్రతి column కి ఇలా చేత్తో రాయక్కర్లేదు: Evidently అనే free tool అన్ని columns చూసి ఒక report (drift.html) ఇస్తుంది; లోపల జరిగేది ఇప్పుడు మీకు తెలుసు. Example 3, ఒక warning (real): flats size మారలేదు, కానీ square foot ధర పెరిగింది; PSI 0.03 అంటోంది, error మాత్రం 9.0 lakh! ఇలాంటిది PSI కి కనిపించదు, దాన్ని 7.4 లో పట్టుకుంటాం. గుర్తుంచుకోండి: చొక్కా మారలేదు, బాబు పెరిగాడు; అందుకే అప్పుడప్పుడు కొలత తీసుకోవాలి.",
+   "program": true,
+   "prompt": [
+    "# Evidently, to read (run it on your own computer: pip install evidently):",
+    "# from evidently import Report",
+    "# from evidently.presets import DataDriftPreset",
+    "# r = Report([DataDriftPreset()])",
+    "# r.run(new_df, old_df).save_html(\"drift.html\")",
+    "",
+    "case = {\"Flats asked for\": \"the same as before\", \"Price per sq ft\": \"went up\",",
+    "        \"PSI\": \"0.03, looks fine\", \"Avg error\": \"9.0 lakh!\"}",
+    "for look, result in case.items():      # example 3: the case PSI cannot see (real)",
+    "    print(f\"{look}: {result}\")"
+   ],
+   "newLine": 6,
+   "answer": [
+    "Flats asked for: the same as before",
+    "Price per sq ft: went up",
+    "PSI: 0.03, looks fine",
+    "Avg error: 9.0 lakh!"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# Evidently, to read (run it on your own computer: pip install evidently):",
+        "# from evidently import Report",
+        "# from evidently.presets import DataDriftPreset",
+        "# r = Report([DataDriftPreset()])",
+        "# r.run(new_df, old_df).save_html(\"drift.html\")",
+        "",
+        "case = {\"Flats asked for\": \"the same as before\", \"Price per sq ft\": \"went up\",",
+        "        \"PSI\": \"0.03, looks fine\", \"Avg error\": \"9.0 lakh!\"}",
+        "for look, result in case.items():      # example 3: the case PSI cannot see (real)",
+        "    print(f\"{look}: {result}\")"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Flats asked for: the same as before",
+        "Price per sq ft: went up",
+        "PSI: 0.03, looks fine",
+        "Avg error: 9.0 lakh!"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Data drift: the new data no longer looks like the training data. Nothing crashes; the answers quietly get worse.",
+  "In example 1 (made-up data) the average flat grew from 1,087 to 1,406 sq ft and the same model's error from 2.6 to 9.7 lakh.",
+  "An average can hide drift; compare the whole spread: five equal boxes cut on the training data, then the share of new rows in each.",
+  "PSI = sum of (new - old) x ln(new / old) over the boxes; the hand example gives 0.069 + 0.041 + 0.067 = 0.177.",
+  "Common rule: below 0.1 fine, 0.1 to 0.2 watch it, above 0.2 investigate. The real run: 0.03, 0.04, 0.56 (the alarm in June), 1.83.",
+  "Before acting, look at the data (square metres typed as square feet) and the row count (20 rows gave 54 percent false alarms, 300 gave 0)."
+ ],
+ "recap": [
+  "The world moved, the model did not: measure the new data against the training data every month.",
+  "PSI compares the spread box by box; clip empty boxes so the log works, and keep the boxes from the training data.",
+  "PSI sees the inputs only: a price change with the same flats (example 3, PSI 0.03, error 9.0 lakh) needs the checks of 7.4."
+ ]
+}

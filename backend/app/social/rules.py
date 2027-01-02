@@ -361,6 +361,7 @@ COURSE_TITLES = {
     "ml": "Machine learning, step by step",
     "dl": "Deep learning, step by step",
     "nl": "NLP, step by step",
+    "mlops": "MLOps, step by step",
     "excel": "Excel for data analysts",
     "web": "How the web works and APIs",
     "aptitude": "Aptitude, visually",

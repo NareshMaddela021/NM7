@@ -55,6 +55,7 @@ COURSE_NAMES = {
     "ml": "Machine learning",
     "dl": "Deep learning",
     "nl": "NLP",
+    "mlops": "MLOps",
     "aptitude": "Aptitude",
     "excel": "Excel",
     "web": "Web & APIs",

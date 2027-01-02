@@ -1,0 +1,104 @@
+{
+ "lesson": "mlops-7-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "Data drift = the new data no longer looks like the training data. No error shows; only the answers get worse.",
+   "Cut five equal boxes on the training data (quantiles 0, 0.2, 0.4, 0.6, 0.8, 1) and keep them fixed for every month.",
+   "PSI = sum over the boxes of (new share - old share) x ln(new share / old share). Clip an empty new box to 0.0001.",
+   "Rule of thumb: below 0.1 fine, 0.1 to 0.2 watch it, above 0.2 investigate. Teams tune it for their data.",
+   "PSI 0.35? Look at the data first (a unit mistake?), and never judge a month on a few rows."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\nprices = np.array([42, 55, 61, 48, 70, 66, 52, 58, 75, 45])\nedges = np.quantile(prices, np.linspace(0, 1, 6))\nprint(edges)   # 6 edges: 5 boxes with the same number of rows\n",
+    "note": "np.quantile at 0, 0.2, ... 1 gives the edges of five equal boxes. Cut them on the training data only."
+   },
+   {
+    "code": "counts = np.histogram([50, 64, 71, 73], edges)[0]\nprint(counts, counts / counts.sum())\n",
+    "note": "np.histogram counts the values in each box; divide by the total for the shares. Open the ends (-1e9, 1e9) so new values outside the old range still count."
+   },
+   {
+    "code": "import math\n\nbefore, after = 0.25, 0.40\nprint(round((after - before) * math.log(after / before), 3))   # 0.071\n",
+    "note": "One box's part of PSI. It is never below 0: a box that lost rows and a box that gained rows both add."
+   },
+   {
+    "code": "shares = np.array([0.0, 0.3, 0.7])\nprint(shares.clip(1e-4))   # an empty box becomes 0.0001, so the log works\n",
+    "note": "clip(1e-4) on the new shares keeps ln(0) away; without it the PSI is inf or the program stops."
+   },
+   {
+    "code": "# Evidently, to read (run it on your own computer):\n# from evidently import Report\n# from evidently.presets import DataDriftPreset\n# r = Report([DataDriftPreset()])\n# r.run(new_df, old_df).save_html(\"drift.html\")\n",
+    "note": "A free tool that checks every column and writes an HTML report. Inside, it does what you wrote by hand."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Cutting the boxes on the new month's data, so every month shows 20 percent in each box.",
+    "fix": "Cut the edges once on the training data and reuse them for every month."
+   },
+   {
+    "mistake": "Judging drift on 20 rows: the video's real run gave 54 percent false alarms with no drift at all.",
+    "fix": "Wait for enough rows (300 gave 0 false alarms); skip a month with too few."
+   },
+   {
+    "mistake": "Retraining as soon as PSI rings.",
+    "fix": "Look at the data first: a broken input such as square metres in place of square feet also rings, and retraining on it makes things worse."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "The flat price model was never touched, yet its error went from 2.6 lakh in January to 9.7 lakh in September. What changed?",
+   "options": [
+    "The code has a bug",
+    "The data: people now ask about bigger flats",
+    "The server got slower",
+    "The model file got smaller"
+   ],
+   "answer": 1,
+   "explain": "This is data drift: the flats asked about moved (average 1,087 to 1,406 sq ft) while the model stayed the same."
+  },
+  {
+   "q": "Old shares 0.20, 0.30, 0.50 and new shares 0.10, 0.20, 0.70. What is the PSI?",
+   "options": [
+    "0.177",
+    "0.000",
+    "0.300",
+    "1.000"
+   ],
+   "answer": 0,
+   "explain": "0.069 + 0.041 + 0.067 = 0.177: each box adds (new - old) x ln(new / old)."
+  },
+  {
+   "q": "Half the new flats are small and half are huge, and the average size is the same as before. What does PSI show?",
+   "options": [
+    "0, because the average did not move",
+    "A high value, because the spread moved",
+    "An error",
+    "The same as the average"
+   ],
+   "answer": 1,
+   "explain": "PSI compares the share in every box; the new flats pile into the first and last boxes, so PSI is high even though the average hides it."
+  },
+  {
+   "q": "PSI for flat size today is 0.35 and the median size sent is 104. What do you do first?",
+   "options": [
+    "Retrain on today's data",
+    "Look at the data: size may be in square metres",
+    "Lower the alarm line to 0.5"
+   ],
+   "answer": 1,
+   "explain": "No flat is 104 sq ft: it is likely square metres typed as square feet. Retraining on that wrong input makes the model worse."
+  },
+  {
+   "q": "You check drift on only 20 flats and see PSI 0.32. The video's real run says what about this?",
+   "options": [
+    "20 flats are plenty",
+    "With 20 flats more than half the checks gave false alarms; 300 flats gave none",
+    "PSI cannot be worked out on 20 flats",
+    "Always retrain at 0.32"
+   ],
+   "answer": 1,
+   "explain": "With no drift at all, 20 flats gave 54 percent false alarms and 300 flats gave 0 percent. Wait for enough rows before acting."
+  }
+ ]
+}

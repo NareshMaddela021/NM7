@@ -68,9 +68,11 @@ def program_of_plan(plan: str) -> str | None:
 
 
 def built_courses() -> set[str]:
+    """The courses with live lessons (catalog LESSONS), less the placeholders: a course listed while it is still being
+    written (its first parts live as drafts) stays Coming soon in every program until it leaves the placeholders."""
     from app.lessons import catalog as C
 
-    return set(C.LESSONS)
+    return set(C.LESSONS) - set(data()["placeholders"])
 
 
 def title_of(step_id: str, p: dict[str, Any]) -> str:

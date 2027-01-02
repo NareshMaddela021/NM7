@@ -103,6 +103,7 @@ describe('Courses page', () => {
     expect(q('cx-card-ml').textContent).toContain('Machine learning, step by step'); // and Machine learning
     expect(q('cx-card-dl').textContent).toContain('Deep learning, step by step'); // and Deep learning
     expect(q('cx-card-nl').textContent).toContain('NLP, step by step'); // and NLP
+    expect(q('cx-card-mlops').textContent).toContain('MLOps, step by step'); // and MLOps
   });
   it('Continue points at the first lesson not done', async () => {
     progress.done = { 'sql-1-1': { at: 'x' }, 'sql-1-2': { at: 'x' } };

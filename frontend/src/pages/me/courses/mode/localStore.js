@@ -78,7 +78,8 @@ export const APT_STORE = createLocalStore('nm7-aptitudecourse-v1'); // the Aptit
 export const ML_STORE = createLocalStore('nm7-mlcourse-v1'); // the Machine learning course
 export const DL_STORE = createLocalStore('nm7-dlcourse-v1'); // the Deep learning course
 export const NL_STORE = createLocalStore('nm7-nlcourse-v1'); // the NLP course
-const STORES = { dsa: DSA_STORE, py: PY_STORE, js: JS_STORE, pe: PE_STORE, ge: GE_STORE, ag: AG_STORE, pm: PM_STORE, da: DA_STORE, st: ST_STORE, pb: PB_STORE, excel: EXCEL_STORE, aptitude: APT_STORE, ml: ML_STORE, dl: DL_STORE, nl: NL_STORE };
+export const MLOPS_STORE = createLocalStore('nm7-mlopscourse-v1'); // the MLOps course
+const STORES = { dsa: DSA_STORE, py: PY_STORE, js: JS_STORE, pe: PE_STORE, ge: GE_STORE, ag: AG_STORE, pm: PM_STORE, da: DA_STORE, st: ST_STORE, pb: PB_STORE, excel: EXCEL_STORE, aptitude: APT_STORE, ml: ML_STORE, dl: DL_STORE, nl: NL_STORE, mlops: MLOPS_STORE };
 export const storeOf = (courseId) => STORES[courseId] || SQL;
 
 /** The whole store ({ start, intro, quiz, q }), re-rendering on change. */

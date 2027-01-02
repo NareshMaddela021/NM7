@@ -112,6 +112,12 @@ const loadDl = () => {
   if (!dlOrder) dlOrder = import('../../../../lib/dlcourse/load').then((m) => m.DL_LOAD.loadOrder()).then(dsaOrderOf, () => { dlOrder = null; return null; });
   return dlOrder;
 };
+// the MLOps course's order the same way (content/mlopscourse/order.json)
+let mlopsOrder = null;
+const loadMlops = () => {
+  if (!mlopsOrder) mlopsOrder = import('../../../../lib/mlopscourse/load').then((m) => m.MLOPS_LOAD.loadOrder()).then(dsaOrderOf, () => { mlopsOrder = null; return null; });
+  return mlopsOrder;
+};
 // the NLP course's order the same way (content/nlcourse/order.json)
 let nlOrder = null;
 const loadNl = () => {
@@ -223,7 +229,14 @@ export const COURSE_MODES = {
     sideKey: 'nm7-nlcourse-side', narrowKey: 'nm7-nlcourse-side-narrow', rowsKey: 'nm7-nlcourse-rows', loadOrder: loadNl,
     noGrand: true,
   },
+  // the MLOps course: the same as NLP (plain Python, numpy and pandas practice, no quick check, no grand assignments);
+  // Start here is three videos, 0.1 to 0.3
+  mlops: {
+    id: 'mlops', base: '/me/courses/mlops', brand: 'MLOps, step by step', topics: false, startLabel: 'Start here · What is MLOps',
+    sideKey: 'nm7-mlopscourse-side', narrowKey: 'nm7-mlopscourse-side-narrow', rowsKey: 'nm7-mlopscourse-rows', loadOrder: loadMlops,
+    noGrand: true,
+  },
 };
 /** The course mode courses' addresses (MeLayout: no site menu there). */
-export const COURSE_MODE_PATH = /^\/me\/courses\/(sql|dsa|py|js|pe|ge|ag|pm|da|st|pb|excel|aptitude|ml|dl|nl)(\/|$)/;
+export const COURSE_MODE_PATH = /^\/me\/courses\/(sql|dsa|py|js|pe|ge|ag|pm|da|st|pb|excel|aptitude|ml|dl|nl|mlops)(\/|$)/;
 export const modeOf = (courseId) => COURSE_MODES[courseId] || COURSE_MODES.sql;

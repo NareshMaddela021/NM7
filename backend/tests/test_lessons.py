@@ -88,6 +88,7 @@ def test_the_practice_problems_are_the_lesson_files():
                         "ml",
                         "dl",
                         "nl",
+                        "mlops",
                     )
                     and lid not in C.PRACTICE
                 ), lid

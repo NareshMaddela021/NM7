@@ -14,6 +14,7 @@ import { IcMaximize, IcMenu, IcX } from '../../../components/icons';
 import { CODE_LANGS, codeLines, raceOf, showValue } from '../../../lib/lessons/dsa/play';
 import Divider, { clampTo } from '../practice/problem/Divider';
 import { CardsView, FlowView } from './PyViews';
+import { ChartView } from './ChartView';
 import { scaleOf } from './sceneScale';
 
 export const LANG_LABEL = { plain: 'Plain steps', python: 'Python', java: 'Java', cpp: 'C++', javascript: 'JavaScript' };
@@ -277,17 +278,26 @@ function ConsoleView({ v }) {
 
 const VIEWS = { array: ArrayView, buckets: BucketsView, stack: StackView, queue: QueueView, list: ListView, tree: TreeView, graph: GraphView, calls: CallsView,
   grid: (p) => <TableView {...p} kind="grid" />, dp: (p) => <TableView {...p} kind="dp" />, console: ConsoleView,
-  cards: CardsView, flow: FlowView }; // PLAN PY: Chapter 0's pictures (PyViews.jsx)
+  cards: CardsView, flow: FlowView, // PLAN PY: Chapter 0's pictures (PyViews.jsx)
+  chart: ChartView }; // a step's graph (ChartView.jsx): the code on its left
 export const VIEW_KINDS = Object.keys(VIEWS);
 
-/** The stage: every view of the snapshot. */
+/** The stage: every view of the snapshot. A graph (the "chart" view) right after a view of code goes on its right:
+ *  the code on the left, the graph on the right, stacked on phones (styles/courses.css .dx-split). */
 export function Stage({ frame }) {
+  const views = frame?.views || [];
+  const one = (v, k) => {
+    const View = VIEWS[v.kind];
+    return View ? <View key={`${k}:${v.kind}`} v={v} /> : null;
+  };
+  const at = views.findIndex((v, k) => k > 0 && v.kind === 'chart');
   return (
     <div className="dx-stage" data-testid="dx-stage">
-      {(frame?.views || []).map((v, k) => {
-        const View = VIEWS[v.kind];
-        return View ? <View key={`${k}:${v.kind}`} v={v} /> : null;
-      })}
+      {at < 0 ? views.map(one) : [
+        ...views.slice(0, at - 1).map(one),
+        <div key="split" className="dx-split" data-testid="dx-split">{one(views[at - 1], at - 1)}{one(views[at], at)}</div>,
+        ...views.slice(at + 1).map((v, k) => one(v, at + 1 + k)),
+      ]}
     </div>
   );
 }

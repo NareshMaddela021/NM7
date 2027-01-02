@@ -1,0 +1,17 @@
+services:
+  api:
+    image: flat-price:1
+    volumes: ["./models:/app/models:ro"]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/health')"]
+      interval: 5s
+  web:
+    image: python:3.13-slim
+    command: python /web/web.py
+    volumes: ["./web:/web:ro"]
+    environment:
+      API_URL: http://api:8000
+    ports: ["3000:3000"]
+    depends_on:
+      api: {condition: service_healthy}
