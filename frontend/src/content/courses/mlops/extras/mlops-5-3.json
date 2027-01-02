@@ -1,0 +1,95 @@
+{
+ "lesson": "mlops-5-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "docker run -d --name flat -p 8000:8000 flat-price:1: background, a name, a door, the image.",
+   "-p outside:inside: open localhost:<outside> in the browser.",
+   "The app must listen on --host 0.0.0.0; 127.0.0.1 answers only inside the box.",
+   "Not in docker ps? docker ps -a shows the exit code; docker logs shows why.",
+   "Fix code in the project and build again, never inside a running box."
+  ],
+  "syntax": [
+   {
+    "code": "# Docker, to read (run it on your own computer):\n# docker run -d --name flat -p 8000:8000 flat-price:1\n# docker ps                 # flat ... Up 5 seconds\n# curl localhost:8000/health   # {\"ok\":true}\n# docker logs flat          # startup complete, the requests and their codes\n",
+    "note": "Open, check, ask, read: the four commands of a first run."
+   },
+   {
+    "code": "# Docker, to read (run it on your own computer):\n# docker run -d -p 8000:8000 -v ./models:/app/models:ro flat-price:1\n# docker stop flat ; docker start flat ; docker rm -f flat\n# docker exec -it flat sh   # look inside, type exit to leave\n",
+    "note": "Lend the models folder read only, and the everyday commands."
+   },
+   {
+    "code": "outside, inside = \"9000:8000\".split(\":\")\nprint(\"browser: localhost:\" + outside, \"| box listens on\", inside)\n",
+    "note": "The left number is yours, the right number is the box's."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Forgetting -p.",
+    "fix": "curl says failed to connect: add -p 8000:8000."
+   },
+   {
+    "mistake": "CMD with --host 127.0.0.1.",
+    "fix": "Connection reset by peer: listen on 0.0.0.0."
+   },
+   {
+    "mistake": "Editing code inside the box with exec.",
+    "fix": "The next box will not have it: fix the project, build again."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "docker run -p 9000:8000 flat-price:1. Which address do you open in the browser?",
+   "options": [
+    "localhost:9000",
+    "localhost:8000",
+    "localhost:17000"
+   ],
+   "answer": 0,
+   "explain": "Left is outside and yours (9000); right is inside the box (8000)."
+  },
+  {
+   "q": "The door is open, but curl says Connection reset by peer. What is the likely cause?",
+   "options": [
+    "The image is too big",
+    "No -p was given",
+    "The app listens on 127.0.0.1 inside the box",
+    "The model file is missing"
+   ],
+   "answer": 2,
+   "explain": "127.0.0.1 means only me, inside; --host 0.0.0.0 lets anyone knock."
+  },
+  {
+   "q": "docker ps shows nothing, docker ps -a shows flat Exited (3). What do you do next?",
+   "options": [
+    "Run docker build again",
+    "Read docker logs flat",
+    "Add -p 8000:8000",
+    "Change the port to 9000"
+   ],
+   "answer": 1,
+   "explain": "The box stopped at once; the logs say why (in the video: FileNotFoundError: models/model.joblib)."
+  },
+  {
+   "q": "What does -v ./models:/app/models:ro do?",
+   "options": [
+    "Copies the models into the image for ever",
+    "Opens door 8000",
+    "Deletes the models folder",
+    "Lends your models folder to the box, read only"
+   ],
+   "answer": 3,
+   "explain": "The box reads your folder; change the model and restart, with no new build."
+  },
+  {
+   "q": "You fixed a bug inside the box with docker exec. What happens with the next box you run?",
+   "options": [
+    "It has the bug again: a new box starts from the image",
+    "It has the fix",
+    "It will not start"
+   ],
+   "answer": 0,
+   "explain": "Boxes forget: fix the code or the Dockerfile and build again."
+  }
+ ]
+}

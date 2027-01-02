@@ -1,0 +1,469 @@
+{
+ "id": "mlops-4-4",
+ "course": "mlops",
+ "chapter": 4,
+ "n": 4,
+ "title": "Overnight batch predictions",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student writes an overnight batch job that reads, checks (a rejected list), stops on too many bad rows, predicts and signs each row, saves in two steps, runs from cron and tells a human.",
+ "words": [
+  {
+   "te": "రాత్రి పని",
+   "en": "batch job",
+   "meaning": "A script that runs by itself at a fixed time, does one big job and stops."
+  },
+  {
+   "te": "సమయానికి లేపేది",
+   "en": "cron",
+   "meaning": "The Linux timer that starts a command at set times; 0 2 * * * is every day at 2:00."
+  },
+  {
+   "te": "తిరస్కరించిన rows",
+   "en": "rejected rows",
+   "meaning": "Rows that fail the checks, saved to their own file with a reason for a person to read."
+  },
+  {
+   "te": "సంతకం",
+   "en": "model and made_on columns",
+   "meaning": "Two columns on every output row saying which model made the price and on which day."
+  },
+  {
+   "te": "మళ్ళీ చేసినా అదే",
+   "en": "idempotent",
+   "meaning": "Running it twice gives the same result: no double rows, no harm."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Sorted at 4 am, at your door by 6",
+   "text": "రాత్రి రెండింటికి అందరూ నిద్రపోతున్నారు; ఒక చిన్న script మేలుకుంటుంది, 20,000 flats కి ధరలు వేస్తుంది, ఒక్క second లో, మళ్ళీ నిద్రపోతుంది. Batch job అంటే ఒక fixed time కి తనే run అయ్యే script: ఒక పెద్ద పని చేసి ఆగిపోతుంది. పేపర్ వాళ్ళు పొద్దున 4 కే bundles కడతారు, 6 కి మీ ఇంటి ముందు పేపర్; మీరు లేచేసరికి పని అయిపోయింది. ఎందుకు జాగ్రత్త? రాత్రి 2 కి ఎవరూ చూడరు; కాబట్టి అది తనని తనే check చేసుకోవాలి, ఏదైనా wrong అయితే గట్టిగా అరవాలి. ఎక్కడ? Site మీద fair prices, పొద్దున్నే \"మీకు నచ్చే flats\" list, రేపటి పంట ధరలు. నాలుగు steps: read, check, predict, save. మొదటి రోజు predict ఒక్కటే ముఖ్యం అనిపిస్తుంది; నెల తర్వాత check, save ముఖ్యం అని తెలుస్తుంది.",
+   "program": true,
+   "prompt": [
+    "steps = [\"read\", \"check\", \"predict\", \"save\"]      # batch.py, every night at 2 a.m.",
+    "for k, s in enumerate(steps, 1):",
+    "    print(k, s)",
+    "print(\"nobody is watching at 2 a.m.: it must check itself, and shout if something is wrong\")"
+   ],
+   "newLine": 0,
+   "answer": [
+    "1 read",
+    "2 check",
+    "3 predict",
+    "4 save",
+    "nobody is watching at 2 a.m.: it must check itself, and shout if something is wrong"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "steps = [\"read\", \"check\", \"predict\", \"save\"]      # batch.py, every night at 2 a.m.",
+        "for k, s in enumerate(steps, 1):",
+        "    print(k, s)",
+        "print(\"nobody is watching at 2 a.m.: it must check itself, and shout if something is wrong\")"
+       ],
+       "cur": 0
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "1 read",
+        "2 check",
+        "3 predict",
+        "4 save",
+        "nobody is watching at 2 a.m.: it must check itself, and shout if something is wrong"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Example 1: read and check (real)",
+   "text": "మొదటి example: read, తర్వాత check. పోయిన lesson లోని guard rules ఇవే: size 300 నుంచి 5000, metro_km 0 నుంచి 50, age 0 నుంచి 100. between() ఒక column మొత్తాన్ని ఒకేసారి check చేస్తుంది; &= తో మూడు rules కలుపుతాం; empty cell ఏ between లోనూ పడదు. Good కానివి ~good తో rejected అనే వేరే file లోకి; వాటిని పారేయకండి, పొద్దున ఎవరో చూడాలి. Video లో నిజంగా run చేస్తే (real): 20000 read, 19995 priced, 5 rejected; id 11 size 0, id 78 age -3, id 501 size 120000, id 9001 size లేదు. Live API లో ఇవి ఐదు errors; ఇక్కడ పొద్దున చూసుకోవడానికి ఒక చిన్న list. Code అదే check ని ఆ flats మీద చేస్తుంది.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "# df = pd.read_csv(\"new_flats.csv\")        (20000 rows in the video)",
+    "df = pd.DataFrame({\"id\": [1, 11, 78, 501, 9001],",
+    "                   \"size\": [924, 0, 1100, 120000, None],",
+    "                   \"metro_km\": [4.3, 2.0, 3.1, 2.0, 1.5], \"age\": [4, 5, -3, 5, 7]})",
+    "good = df[\"size\"].between(300, 5000)",
+    "good &= df[\"metro_km\"].between(0, 50)",
+    "good &= df[\"age\"].between(0, 100)",
+    "print(\"rejected ids:\", list(df.loc[~good, \"id\"]))        # df[~good].to_csv(\"rejected.csv\")",
+    "print(\"the real run: 20000 read, 19995 priced, 5 rejected\")"
+   ],
+   "newLine": 6,
+   "answer": [
+    "rejected ids: [11, 78, 501, 9001]",
+    "the real run: 20000 read, 19995 priced, 5 rejected"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "# df = pd.read_csv(\"new_flats.csv\")        (20000 rows in the video)",
+        "df = pd.DataFrame({\"id\": [1, 11, 78, 501, 9001],",
+        "                   \"size\": [924, 0, 1100, 120000, None],",
+        "                   \"metro_km\": [4.3, 2.0, 3.1, 2.0, 1.5], \"age\": [4, 5, -3, 5, 7]})",
+        "good = df[\"size\"].between(300, 5000)",
+        "good &= df[\"metro_km\"].between(0, 50)",
+        "good &= df[\"age\"].between(0, 100)",
+        "print(\"rejected ids:\", list(df.loc[~good, \"id\"]))        # df[~good].to_csv(\"rejected.csv\")",
+        "print(\"the real run: 20000 read, 19995 priced, 5 rejected\")"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "rejected ids: [11, 78, 501, 9001]",
+        "the real run: 20000 read, 19995 priced, 5 rejected"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Example 2: know when to stop (real)",
+   "text": "రెండో example: ఒకరోజు 2000 flats size 0 తో వచ్చాయి. అంటే problem మన వైపు కాదు, పంపిన వాళ్ళ వైపు పెద్దది. Rule: good rows 95 percent కంటే తక్కువ అయితే ఆగిపో, sys.exit(\"too many bad rows, stop\"). అప్పుడు site మీద నిన్నటి ధరలు అలాగే ఉంటాయి; wrong ధరలతో నిండిన file కంటే అది చాలా మేలు. Video లో real run లో ఇదే message వచ్చింది. Code లో decide() ఆ rule: రెండు రాత్రులు, ఒకటి 5 bad rows తో (go), ఒకటి 2000 size 0 rows తో (stop). sys.exit script ని ఆపి, ఆ message ని error గా చూపిస్తుంది; cron, logs దాన్ని పట్టుకుంటాయి.",
+   "program": true,
+   "prompt": [
+    "def decide(read, good):",
+    "    if good < 0.95 * read:",
+    "        return \"too many bad rows, stop\"       # sys.exit(...) in batch.py",
+    "    return \"go\"",
+    "",
+    "print(\"a normal night:\", decide(20000, 19995))",
+    "print(\"2000 flats came with size 0:\", decide(20000, 20000 - 2000 - 5))",
+    "print(\"yesterday's prices stay on the site\")"
+   ],
+   "newLine": 1,
+   "answer": [
+    "a normal night: go",
+    "2000 flats came with size 0: too many bad rows, stop",
+    "yesterday's prices stay on the site"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "def decide(read, good):",
+        "    if good < 0.95 * read:",
+        "        return \"too many bad rows, stop\"       # sys.exit(...) in batch.py",
+        "    return \"go\"",
+        "",
+        "print(\"a normal night:\", decide(20000, 19995))",
+        "print(\"2000 flats came with size 0:\", decide(20000, 20000 - 2000 - 5))",
+        "print(\"yesterday's prices stay on the site\")"
+       ],
+       "cur": 1
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "a normal night: go",
+        "2000 flats came with size 0: too many bad rows, stop",
+        "yesterday's prices stay on the site"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Examples 3 and 4: predict, sign, save in two steps",
+   "text": "మూడో example: predict, దాంతో పాటు రెండు columns: ఏ model చెప్పింది (model), ఏ రోజు చెప్పింది (made_on). ఇది సంతకం లాంటిది; ఈ ధర ఎక్కడిది అని అడిగితే answer row మీదే ఉంది. Video లో వచ్చిన output row (real): 1, 924.0, 4.3, 4, 49.4, 1, 2027-01-01. నాలుగో example, save: నేరుగా prices.csv లో రాయకండి; మధ్యలో current పోతే సగం file మిగులుతుంది. ముందు prices.csv.tmp లో రాసి, పూర్తయ్యాక os.replace తో పేరు మార్చండి; పేరు మార్చడం ఒక్క క్షణం. Code లో disk ఒక dict లా: tmp లో రాసి, తర్వాత replace. Site కి ఎప్పుడూ పూర్తి file మాత్రమే కనిపిస్తుంది.",
+   "program": true,
+   "prompt": [
+    "row = {\"id\": 1, \"size\": 924.0, \"metro_km\": 4.3, \"age\": 4}",
+    "row[\"price_lakh\"] = 49.4                 # ok[\"price_lakh\"] = m.predict(ok[cols]) (real)",
+    "row[\"model\"] = \"1\"                       # which model said it",
+    "row[\"made_on\"] = \"2027-01-01\"            # which day",
+    "print(\", \".join(str(v) for v in row.values()))",
+    "",
+    "disk = {\"prices.csv\": \"yesterday's full file\"}",
+    "disk[\"prices.csv.tmp\"] = \"today's full file\"            # ok.to_csv(\"prices.csv.tmp\")",
+    "disk[\"prices.csv\"] = disk.pop(\"prices.csv.tmp\")         # os.replace(\"prices.csv.tmp\", \"prices.csv\")",
+    "print(disk)"
+   ],
+   "newLine": 6,
+   "answer": [
+    "1, 924.0, 4.3, 4, 49.4, 1, 2027-01-01",
+    "{'prices.csv': \"today's full file\"}"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "row = {\"id\": 1, \"size\": 924.0, \"metro_km\": 4.3, \"age\": 4}",
+        "row[\"price_lakh\"] = 49.4                 # ok[\"price_lakh\"] = m.predict(ok[cols]) (real)",
+        "row[\"model\"] = \"1\"                       # which model said it",
+        "row[\"made_on\"] = \"2027-01-01\"            # which day",
+        "print(\", \".join(str(v) for v in row.values()))",
+        "",
+        "disk = {\"prices.csv\": \"yesterday's full file\"}",
+        "disk[\"prices.csv.tmp\"] = \"today's full file\"            # ok.to_csv(\"prices.csv.tmp\")",
+        "disk[\"prices.csv\"] = disk.pop(\"prices.csv.tmp\")         # os.replace(\"prices.csv.tmp\", \"prices.csv\")",
+        "print(disk)"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "1, 924.0, 4.3, 4, 49.4, 1, 2027-01-01",
+        "{'prices.csv': \"today's full file\"}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "The job died in the middle of saving",
+   "text": "ఒక చిన్న check. Job 2:00:01 కి, save మధ్యలో ఆగిపోయింది. మనం .tmp, os.replace పద్ధతి వాడాం. Site మీద ఏం కనిపిస్తుంది: సగం file ఆ, నిన్నటి పూర్తి file ఆ? Code ఆ రాత్రిని dict disk తో చూపిస్తుంది. Answer చూసే ముందు guess చేయండి.",
+   "program": true,
+   "prompt": [
+    "disk = {\"prices.csv\": \"yesterday's full file\"}",
+    "disk[\"prices.csv.tmp\"] = \"half written\"      # the job dies here, at 2:00:01",
+    "# os.replace never ran",
+    "",
+    "print(\"the site reads prices.csv:\", disk[\"prices.csv\"])",
+    "print(\"only the .tmp is half:\", disk[\"prices.csv.tmp\"])"
+   ],
+   "newLine": 2,
+   "answer": [
+    "the site reads prices.csv: yesterday's full file",
+    "only the .tmp is half: half written"
+   ],
+   "guess": {
+    "question": "The job died at 2:00:01, in the middle of saving. We used .tmp and os.replace. What does the site show?",
+    "options": [
+     "A half file",
+     "Yesterday's full file",
+     "An empty page"
+    ],
+    "answer": 1,
+    "explain": "Yesterday's full file. The half file is only the .tmp, and nobody reads it; os.replace never ran."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "disk = {\"prices.csv\": \"yesterday's full file\"}",
+        "disk[\"prices.csv.tmp\"] = \"half written\"      # the job dies here, at 2:00:01",
+        "# os.replace never ran",
+        "",
+        "print(\"the site reads prices.csv:\", disk[\"prices.csv\"])",
+        "print(\"only the .tmp is half:\", disk[\"prices.csv.tmp\"])"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "disk = {\"prices.csv\": \"yesterday's full file\"}",
+        "disk[\"prices.csv.tmp\"] = \"half written\"      # the job dies here, at 2:00:01",
+        "# os.replace never ran",
+        "",
+        "print(\"the site reads prices.csv:\", disk[\"prices.csv\"])",
+        "print(\"only the .tmp is half:\", disk[\"prices.csv.tmp\"])"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "the site reads prices.csv: yesterday's full file",
+        "only the .tmp is half: half written"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: yesterday's data, no error",
+   "text": "ఒక common mistake: new data 2:30 కి వస్తుంది, job 2:00 కే run అవుతోంది. ఏ error లేదు, job బాగానే నడుస్తుంది, కానీ నిన్నటి flats మీదే ధరలు వేస్తోంది. పొద్దున message కూడా \"done\" అనే చెప్తుంది! Fix: predict ముందు input file date చూడండి; ఈ రోజుది కాకపోతే ఆగి అరవండి. Code లో file date, ఈ రోజు date compare అవుతాయి. ఇంకా మంచిది: data వచ్చాకే job start చేయండి, example కి 3:00 కి.",
+   "program": true,
+   "prompt": [
+    "import datetime",
+    "",
+    "today = datetime.date(2027, 1, 5)",
+    "file_made = datetime.date(2027, 1, 4)    # the job ran at 2:00, the new file comes at 2:30",
+    "if file_made != today:",
+    "    print(\"stop: the input is from\", file_made, \"not\", today)",
+    "else:",
+    "    print(\"fresh input, go\")"
+   ],
+   "newLine": 4,
+   "answer": [
+    "stop: the input is from 2027-01-04 not 2027-01-05"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import datetime",
+        "",
+        "today = datetime.date(2027, 1, 5)",
+        "file_made = datetime.date(2027, 1, 4)    # the job ran at 2:00, the new file comes at 2:30",
+        "if file_made != today:",
+        "    print(\"stop: the input is from\", file_made, \"not\", today)",
+        "else:",
+        "    print(\"fresh input, go\")"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "stop: the input is from 2027-01-04 not 2027-01-05"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Batch job, cron, rejected, idempotent",
+   "text": "ఈ lesson లో పేర్లు: batch job, cron, rejected rows, idempotent. ఐదో example: రాత్రి 2 కి ఎవరు లేపుతారు? Linux లో cron: crontab -e లో 0 2 * * * అంటే ప్రతి రోజూ 2 గంటల 0 minutes కి; Windows లో Task Scheduler ఉంది, mouse తో పెట్టుకోవచ్చు. మంచి అలవాటు: పొరపాటున రెండుసార్లు run అయినా అదే file మళ్ళీ వస్తుంది, double rows లేవు; దీన్ని idempotent అంటారు, lift button ని పది సార్లు నొక్కినా lift ఒక్కసారే వస్తుంది. పొద్దున ఒక message రావాలి: ఎన్ని ధరలు, ఎన్ని rejected, ఎంతసేపు; message రాకపోతే ఏదో problem. Own computer లో: python src/batch.py data/new_flats.csv prices.csv.",
+   "program": true,
+   "prompt": [
+    "# cron, to read (run it on your own computer: crontab -e on Linux):",
+    "# 0 2 * * *  cd /flat && python src/batch.py data/new_flats.csv prices.csv",
+    "# minute hour day month weekday",
+    "read, priced, secs = 20000, 19995, 1          # the real night",
+    "print(f\"Flat prices done. {priced:,} priced, {read - priced} rejected, {secs} second\")",
+    "print(\"NO message = something is wrong\")"
+   ],
+   "newLine": 4,
+   "answer": [
+    "Flat prices done. 19,995 priced, 5 rejected, 1 second",
+    "NO message = something is wrong"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# cron, to read (run it on your own computer: crontab -e on Linux):",
+        "# 0 2 * * *  cd /flat && python src/batch.py data/new_flats.csv prices.csv",
+        "# minute hour day month weekday",
+        "read, priced, secs = 20000, 19995, 1          # the real night",
+        "print(f\"Flat prices done. {priced:,} priced, {read - priced} rejected, {secs} second\")",
+        "print(\"NO message = something is wrong\")"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Flat prices done. 19,995 priced, 5 rejected, 1 second",
+        "NO message = something is wrong"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Four steps: read, check, predict, save. Nobody watches at 2 a.m., so the job checks itself and shouts.",
+  "Real run: 20000 read, 19995 priced, 5 rejected (id 11 size 0, id 78 age -3, id 501 size 120000, id 9001 size missing), saved to a rejected file.",
+  "Stop when fewer than 95 percent of the rows are good (\"too many bad rows, stop\"); yesterday's prices stay on the site.",
+  "Sign each row with model and made_on (real: 1, 924.0, 4.3, 4, 49.4, 1, 2027-01-01). Save to prices.csv.tmp, then os.replace.",
+  "cron 0 2 * * * runs it at 2:00 every day (Task Scheduler on Windows). Check the input file's date first; make the job idempotent; send one message every morning.",
+  "On your own computer: python src/batch.py data/new_flats.csv prices.csv prints \"read, priced, rejected\". If models/model.joblib is missing, run python src/train.py first."
+ ],
+ "recap": [
+  "Nobody is watching, so the job checks itself: a rejected list, and a stop on too many bad rows.",
+  "Predict, sign, then save in two steps: the site never sees a half file.",
+  "Run it at a fixed time, safely twice, and always tell a human; no message means trouble."
+ ]
+}

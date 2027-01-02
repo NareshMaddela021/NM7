@@ -1,0 +1,504 @@
+{
+ "id": "mlops-5-3",
+ "course": "mlops",
+ "chapter": 5,
+ "n": 3,
+ "title": "Running the model in Docker",
+ "minutes": 13,
+ "video": null,
+ "goal": "The student runs the flat price box with docker run -p, checks it with docker ps, curl and docker logs, and fixes the three common errors: no door, the wrong address and a box that stopped at once.",
+ "words": [
+  {
+   "te": "తలుపు number",
+   "en": "port",
+   "meaning": "A numbered door of a computer; our API waits behind 8000."
+  },
+  {
+   "te": "బయటి door : లోపలి door",
+   "en": "-p outside:inside",
+   "meaning": "Opens a door of your computer to a door inside the box, like -p 9000:8000."
+  },
+  {
+   "te": "ఎవరైనా తట్టొచ్చు",
+   "en": "0.0.0.0",
+   "meaning": "The address that lets anyone knock; 127.0.0.1 means only me, inside the box."
+  },
+  {
+   "te": "box చెప్పే కథ",
+   "en": "docker logs",
+   "meaning": "What the box printed: startup, every request with its code, and the errors."
+  },
+  {
+   "te": "అప్పు ఇచ్చిన folder",
+   "en": "volume (-v)",
+   "meaning": "Your folder lent to the box, like -v ./models:/app/models:ro (ro is read only)."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "The box is closed on all sides",
+   "text": "మన box ready, run చేశాం; browser లో open చేస్తే ఏమీ రావట్లేదు, logs మాత్రం running అంటున్నాయి. ఈ problem ప్రతి ఒక్కరికీ మొదటి రోజే వస్తుంది. docker run అంటే box open చేసి లోపల ఉన్నది start చేయడం. కానీ box అన్ని వైపులా మూసి ఉంటుంది: door మీరే తెరవాలి. Apartment లో చాలా doors, ప్రతి door కి number; computer లో ఈ doors ని ports అంటారు. మన API 8000 door దగ్గర ఉంది. ఎందుకు నేర్చుకోవాలి? మొదట్లో వచ్చే Docker problems లో పది లో తొమ్మిది ఇవే: door, address, logs. Example 1 code: -d background లో, --name పేరు, -p outside:inside.",
+   "program": true,
+   "prompt": [
+    "# Docker, to read (run it on your own computer):",
+    "#   docker run -d --name flat -p 8000:8000 flat-price:1",
+    "flags = {\"-d\": \"in the background\", \"--name flat\": \"a name we can call\",",
+    "         \"-p 8000:8000\": \"outside door : inside door\", \"flat-price:1\": \"the image to open\"}",
+    "for flag, job in flags.items():",
+    "    print(f\"{flag:14} {job}\")"
+   ],
+   "newLine": 2,
+   "answer": [
+    "-d             in the background",
+    "--name flat    a name we can call",
+    "-p 8000:8000   outside door : inside door",
+    "flat-price:1   the image to open"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# Docker, to read (run it on your own computer):",
+        "#   docker run -d --name flat -p 8000:8000 flat-price:1",
+        "flags = {\"-d\": \"in the background\", \"--name flat\": \"a name we can call\",",
+        "         \"-p 8000:8000\": \"outside door : inside door\", \"flat-price:1\": \"the image to open\"}",
+        "for flag, job in flags.items():",
+        "    print(f\"{flag:14} {job}\")"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "-d             in the background",
+        "--name flat    a name we can call",
+        "-p 8000:8000   outside door : inside door",
+        "flat-price:1   the image to open"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Is it alive? Ask for a price (real)",
+   "text": "బతికే ఉందా? docker ps లో flat, Up 5 seconds; ports column లో 8000 నుంచి 8000 కి ఒక arrow: door తెరిచి ఉంది. curl localhost:8000/health అడిగితే {\"ok\":true}. ఇప్పుడు ధర అడుగుదాం: 1200 sq ft, metro 2 km, age 5 years: 69.5 lakh. మన laptop లో వచ్చిన number కూడా ఇదే; box లో కూడా అదే. ఇదే మనకి కావాల్సింది. Example 2, docker logs flat: Application startup complete, రెండు requests, రెండూ 200. ఏదైనా problem వస్తే మొదట చూడాల్సింది logs. Code ఈ real outputs ని ఒక్కో command కింద print చేస్తుంది.",
+   "program": true,
+   "prompt": [
+    "# Docker, to read (run it on your own computer); the video's real outputs:",
+    "seen = {",
+    "    \"docker ps\": \"flat   flat-price:1   Up 5 seconds   0.0.0.0:8000 (to 8000/tcp)\",",
+    "    \"curl localhost:8000/health\": '{\"ok\":true}',",
+    "    \"curl -X POST localhost:8000/predict (1200, 2, 5)\": '{\"price_lakh\":69.5,\"version\":\"1\"}',",
+    "    \"docker logs flat\": 'startup complete | \"GET /health\" 200 OK | \"POST /predict\" 200 OK',",
+    "}",
+    "for cmd, out in seen.items():",
+    "    print(cmd)",
+    "    print(\"   \", out)",
+    "print(\"the same 69.5 as on our laptop\")"
+   ],
+   "newLine": 2,
+   "answer": [
+    "docker ps",
+    "    flat   flat-price:1   Up 5 seconds   0.0.0.0:8000 (to 8000/tcp)",
+    "curl localhost:8000/health",
+    "    {\"ok\":true}",
+    "curl -X POST localhost:8000/predict (1200, 2, 5)",
+    "    {\"price_lakh\":69.5,\"version\":\"1\"}",
+    "docker logs flat",
+    "    startup complete | \"GET /health\" 200 OK | \"POST /predict\" 200 OK",
+    "the same 69.5 as on our laptop"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# Docker, to read (run it on your own computer); the video's real outputs:",
+        "seen = {",
+        "    \"docker ps\": \"flat   flat-price:1   Up 5 seconds   0.0.0.0:8000 (to 8000/tcp)\",",
+        "    \"curl localhost:8000/health\": '{\"ok\":true}',",
+        "    \"curl -X POST localhost:8000/predict (1200, 2, 5)\": '{\"price_lakh\":69.5,\"version\":\"1\"}',",
+        "    \"docker logs flat\": 'startup complete | \"GET /health\" 200 OK | \"POST /predict\" 200 OK',",
+        "}",
+        "for cmd, out in seen.items():",
+        "    print(cmd)",
+        "    print(\"   \", out)",
+        "print(\"the same 69.5 as on our laptop\")"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "docker ps",
+        "    flat   flat-price:1   Up 5 seconds   0.0.0.0:8000 (to 8000/tcp)",
+        "curl localhost:8000/health",
+        "    {\"ok\":true}",
+        "curl -X POST localhost:8000/predict (1200, 2, 5)",
+        "    {\"price_lakh\":69.5,\"version\":\"1\"}",
+        "docker logs flat",
+        "    startup complete | \"GET /health\" 200 OK | \"POST /predict\" 200 OK",
+        "the same 69.5 as on our laptop"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Problem 1 and 2: no door, the wrong address (real)",
+   "text": "మొదటి problem: -p మర్చిపోయాం. Box లోపల అంతా బాగుంది, కానీ బయట నుంచి curl: (7) failed to connect. Door తెరవలేదు. రెండో problem: door తెరిచాం, అయినా Connection reset by peer. ఎందుకు? App 127.0.0.1 address లో వింటోంది: అంటే box లోపల వాళ్ళు మాత్రమే అడగొచ్చు. 0.0.0.0 అంటే ఎవరైనా తట్టొచ్చు; అందుకే Dockerfile CMD లో --host 0.0.0.0 రాశాం. Code లో knock() function: door లేకపోతే failed, host 127.0.0.1 అయితే reset, రెండూ సరిగ్గా ఉంటే ok. మూడు boxes, మూడు results, video లో వచ్చినట్టే.",
+   "program": true,
+   "prompt": [
+    "def knock(box):",
+    "    if box[\"door\"] is None:",
+    "        return \"curl: (7) failed to connect\"",
+    "    if box[\"host\"] != \"0.0.0.0\":",
+    "        return \"Connection reset by peer\"     # 127.0.0.1 = only me, inside",
+    "    return '{\"ok\":true}'",
+    "",
+    "boxes = {\"no -p\": {\"door\": None, \"host\": \"0.0.0.0\"},",
+    "         \"host 127.0.0.1\": {\"door\": 8000, \"host\": \"127.0.0.1\"},",
+    "         \"both right\": {\"door\": 8000, \"host\": \"0.0.0.0\"}}",
+    "for name, box in boxes.items():",
+    "    print(f\"{name:15}\", knock(box))"
+   ],
+   "newLine": 7,
+   "answer": [
+    "no -p           curl: (7) failed to connect",
+    "host 127.0.0.1  Connection reset by peer",
+    "both right      {\"ok\":true}"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "def knock(box):",
+        "    if box[\"door\"] is None:",
+        "        return \"curl: (7) failed to connect\"",
+        "    if box[\"host\"] != \"0.0.0.0\":",
+        "        return \"Connection reset by peer\"     # 127.0.0.1 = only me, inside",
+        "    return '{\"ok\":true}'",
+        "",
+        "boxes = {\"no -p\": {\"door\": None, \"host\": \"0.0.0.0\"},",
+        "         \"host 127.0.0.1\": {\"door\": 8000, \"host\": \"127.0.0.1\"},",
+        "         \"both right\": {\"door\": 8000, \"host\": \"0.0.0.0\"}}",
+        "for name, box in boxes.items():",
+        "    print(f\"{name:15}\", knock(box))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "no -p           curl: (7) failed to connect",
+        "host 127.0.0.1  Connection reset by peer",
+        "both right      {\"ok\":true}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Problem 3, and the card to keep",
+   "text": "మూడో problem: docker ps లో ఏమీ లేదు. docker ps -a కలిపితే Exited (3): అంటే start అయి వెంటనే ఆగిపోయింది. docker logs flat చూస్తే FileNotFoundError: models/model.joblib, model file లేదు. Logs ఎప్పుడూ నిజం చెప్తాయి. ఈ card దగ్గర ఉంచుకోండి: connect కాకపోతే docker ps లో door ఉందా చూడండి; reset అయితే host 0.0.0.0 ఆ? ps లో లేకపోతే ps -a, తర్వాత logs; 422 లేదా 500 వస్తే logs. Code ఆ card ని ఒక dict గా పెట్టి, ఒక్కో symptom కి ఏం చూడాలో print చేస్తుంది.",
+   "program": true,
+   "prompt": [
+    "# the card to keep; the commands run on your own computer",
+    "card = {\"cannot connect\": \"docker ps: is the door open?\",",
+    "        \"connection reset\": \"host must be 0.0.0.0\",",
+    "        \"not in docker ps\": \"docker ps -a, then docker logs\",",
+    "        \"422 or 500\": \"docker logs\"}",
+    "for seen, look in card.items():",
+    "    print(f\"{seen:17} look at: {look}\")",
+    "print(\"problem 3 (real): docker ps -a > flat Exited (3)\")",
+    "print(\"docker logs > FileNotFoundError: models/model.joblib\")"
+   ],
+   "newLine": 4,
+   "answer": [
+    "cannot connect    look at: docker ps: is the door open?",
+    "connection reset  look at: host must be 0.0.0.0",
+    "not in docker ps  look at: docker ps -a, then docker logs",
+    "422 or 500        look at: docker logs",
+    "problem 3 (real): docker ps -a > flat Exited (3)",
+    "docker logs > FileNotFoundError: models/model.joblib"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# the card to keep; the commands run on your own computer",
+        "card = {\"cannot connect\": \"docker ps: is the door open?\",",
+        "        \"connection reset\": \"host must be 0.0.0.0\",",
+        "        \"not in docker ps\": \"docker ps -a, then docker logs\",",
+        "        \"422 or 500\": \"docker logs\"}",
+        "for seen, look in card.items():",
+        "    print(f\"{seen:17} look at: {look}\")",
+        "print(\"problem 3 (real): docker ps -a > flat Exited (3)\")",
+        "print(\"docker logs > FileNotFoundError: models/model.joblib\")"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "cannot connect    look at: docker ps: is the door open?",
+        "connection reset  look at: host must be 0.0.0.0",
+        "not in docker ps  look at: docker ps -a, then docker logs",
+        "422 or 500        look at: docker logs",
+        "problem 3 (real): docker ps -a > flat Exited (3)",
+        "docker logs > FileNotFoundError: models/model.joblib"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "-p 9000:8000: which address do you open?",
+   "text": "ఒక చిన్న check. docker run -p 9000:8000 flat-price:1. Browser లో ఏ address open చేస్తారు? Code -p value ని రెండు parts గా విడదీస్తుంది. Answer చూసే ముందు guess చేయండి.",
+   "program": true,
+   "prompt": [
+    "p = \"9000:8000\"",
+    "outside, inside = p.split(\":\")",
+    "print(\"left, outside, yours:\", outside)",
+    "print(\"right, inside, the box:\", inside)",
+    "print(\"open localhost:\" + outside)"
+   ],
+   "newLine": 2,
+   "answer": [
+    "left, outside, yours: 9000",
+    "right, inside, the box: 8000",
+    "open localhost:9000"
+   ],
+   "guess": {
+    "question": "docker run -p 9000:8000 flat-price:1. Which address do you open in the browser?",
+    "options": [
+     "localhost:8000",
+     "localhost:9000",
+     "localhost:17000"
+    ],
+    "answer": 1,
+    "explain": "localhost:9000. The left number is outside and yours; the right one is inside the box."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "p = \"9000:8000\"",
+        "outside, inside = p.split(\":\")",
+        "print(\"left, outside, yours:\", outside)",
+        "print(\"right, inside, the box:\", inside)",
+        "print(\"open localhost:\" + outside)"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "p = \"9000:8000\"",
+        "outside, inside = p.split(\":\")",
+        "print(\"left, outside, yours:\", outside)",
+        "print(\"right, inside, the box:\", inside)",
+        "print(\"open localhost:\" + outside)"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "left, outside, yours: 9000",
+        "right, inside, the box: 8000",
+        "open localhost:9000"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: fixing the code inside the box",
+   "text": "ఒక common mistake: docker exec -it flat sh తో box లోపలికి వెళ్ళి అక్కడే code సరిచేయడం. ఆ box పనిచేస్తుంది, కానీ తర్వాతి box కి ఆ fix ఉండదు: new box ఎప్పుడూ image నుంచే మొదలవుతుంది (5.1: boxes forget). Code లో: image లో bug ఉన్న app.py; లోపల fix చేశాం; box తీసేసి new box open చేస్తే bug తిరిగి వచ్చింది. సరైన దారి: మీ project లో code fix చేయండి, docker build మళ్ళీ చేయండి, new box run చేయండి.",
+   "program": true,
+   "prompt": [
+    "image = {\"app.py\": \"bug\"}            # what the image holds",
+    "box = dict(image)                    # a box opened from it",
+    "box[\"app.py\"] = \"fixed\"              # docker exec -it flat sh, edit inside (own computer)",
+    "print(\"this box:\", box[\"app.py\"])",
+    "box = dict(image)                    # docker rm -f flat; docker run ... again",
+    "print(\"next box:\", box[\"app.py\"])",
+    "image[\"app.py\"] = \"fixed\"            # the right way: fix the code, docker build again",
+    "print(\"after a new build:\", dict(image)[\"app.py\"])"
+   ],
+   "newLine": 3,
+   "answer": [
+    "this box: fixed",
+    "next box: bug",
+    "after a new build: fixed"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "image = {\"app.py\": \"bug\"}            # what the image holds",
+        "box = dict(image)                    # a box opened from it",
+        "box[\"app.py\"] = \"fixed\"              # docker exec -it flat sh, edit inside (own computer)",
+        "print(\"this box:\", box[\"app.py\"])",
+        "box = dict(image)                    # docker rm -f flat; docker run ... again",
+        "print(\"next box:\", box[\"app.py\"])",
+        "image[\"app.py\"] = \"fixed\"            # the right way: fix the code, docker build again",
+        "print(\"after a new build:\", dict(image)[\"app.py\"])"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "this box: fixed",
+        "next box: bug",
+        "after a new build: fixed"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Port, docker ps, docker logs, volume",
+   "text": "ఈ lesson లో పేర్లు: port (door), docker ps, docker logs, volume. Example 3: model మార్చిన ప్రతిసారీ box మళ్ళీ pack చేయాలా? వద్దు: -v ./models:/app/models:ro తో మీ models folder ని box కి అప్పు ఇస్తారు; ro అంటే read only. Model మార్చి restart చేస్తే చాలు. ఇంకో నాలుగు commands: stop, start, rm -f (remove), exec -it flat sh (లోపలికి వెళ్ళి చూడడానికి; exit తో బయటికి). మీ computer లో: పై commands type చేసి, ప్రతి దాని output video తో compare చేయండి. గుర్తుంచుకోండి: door తెరవండి, 0.0.0.0 రాయండి, logs చదవండి.",
+   "program": true,
+   "prompt": [
+    "# Docker, to read (run it on your own computer):",
+    "#   docker run -d -p 8000:8000 -v ./models:/app/models:ro flat-price:1",
+    "#   docker stop flat | docker start flat | docker rm -f flat | docker exec -it flat sh",
+    "v = \"./models:/app/models:ro\"",
+    "yours, boxs, mode = v.split(\":\")",
+    "print(\"your folder\", yours, \"is seen in the box as\", boxs)",
+    "print(\"read only\" if mode == \"ro\" else \"read and write\")"
+   ],
+   "newLine": 4,
+   "answer": [
+    "your folder ./models is seen in the box as /app/models",
+    "read only"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# Docker, to read (run it on your own computer):",
+        "#   docker run -d -p 8000:8000 -v ./models:/app/models:ro flat-price:1",
+        "#   docker stop flat | docker start flat | docker rm -f flat | docker exec -it flat sh",
+        "v = \"./models:/app/models:ro\"",
+        "yours, boxs, mode = v.split(\":\")",
+        "print(\"your folder\", yours, \"is seen in the box as\", boxs)",
+        "print(\"read only\" if mode == \"ro\" else \"read and write\")"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "your folder ./models is seen in the box as /app/models",
+        "read only"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "docker run -d --name flat -p 8000:8000 flat-price:1 opens the box in the background; -p is outside door : inside door.",
+  "Check it: docker ps shows Up and the door; curl localhost:8000/health gave {\"ok\":true} and the price 69.5 lakh, the same as the laptop (real run).",
+  "No -p: failed to connect. --host 127.0.0.1: Connection reset by peer. Not in docker ps: docker ps -a shows Exited (3), and docker logs shows FileNotFoundError: models/model.joblib (real runs).",
+  "The card: cannot connect, look at docker ps; reset, host 0.0.0.0; not in ps, ps -a then logs; 422 or 500, docker logs.",
+  "-v ./models:/app/models:ro lends your models folder to the box, so a new model needs only a restart. stop, start, rm -f and exec -it ... sh are the other four commands.",
+  "Never fix code inside a box with exec: the next box starts from the image. Fix the project and build again."
+ ],
+ "recap": [
+  "Open the door with -p, listen on 0.0.0.0, and read docker logs when anything is wrong.",
+  "The left number is yours, the right number is the box's.",
+  "A fix made inside a box dies with it; fix the Dockerfile or the code and build again."
+ ]
+}

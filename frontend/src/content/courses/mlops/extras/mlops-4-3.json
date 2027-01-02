@@ -1,0 +1,95 @@
+{
+ "lesson": "mlops-4-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "A model gives a number for any input; the guard at the API decides what may reach it.",
+   "pydantic Field(ge=..., le=...): both ends allowed; a wrong type or a value outside gives a 422 with the field and a message.",
+   "Limits come from the training data (flats.csv size 450 to 1,666); hard limits refuse, the training range warns.",
+   "Rules between fields (floor <= total_floors) need their own check.",
+   "A good message says the rule, what was sent and the likely fix (square metres?)."
+  ],
+  "syntax": [
+   {
+    "code": "# pydantic, to read (run it on your own computer):\n# from pydantic import BaseModel, Field\n# class Flat(BaseModel):\n#     size: float = Field(ge=300, le=5000)\n#     metro_km: float = Field(ge=0, le=50)\n#     age: int = Field(ge=0, le=100)\n# def predict(f: Flat): ...\n",
+    "note": "The guard of the flat price app. One type hint, f: Flat, makes FastAPI check every request before predict runs."
+   },
+   {
+    "code": "try:\n    rooms = float(\"3 BHK\")\nexcept ValueError as e:\n    print(\"not a number:\", e)\n",
+    "note": "float() of text that is not a number raises ValueError: that is where \"unable to parse string as a number\" comes from."
+   },
+   {
+    "code": "marks = 104\nprint(0 <= marks <= 100)      # False: outside the limits\n",
+    "note": "A chained comparison is the plain Python form of ge and le."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Checking only in the web page form.",
+    "fix": "Anyone can call the API directly; the guard must stand at the API."
+   },
+   {
+    "mistake": "Refusing every flat outside the training range.",
+    "fix": "Refuse the impossible; answer the unusual with a note about low confidence."
+   },
+   {
+    "mistake": "Replying only \"error\".",
+    "fix": "Say the rule, the value sent and the likely fix, so the user can correct it."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Without a guard, the video's model got size 120000 (two extra zeros). What did it answer?",
+   "options": [
+    "An error",
+    "7531.0 lakh, with no error",
+    "422",
+    "69.5 lakh"
+   ],
+   "answer": 1,
+   "explain": "A model never says \"I do not understand\": it gave 7531.0 lakh (about 75 crores) and no error at all."
+  },
+  {
+   "q": "size: float = Field(ge=300, le=5000). Which size is accepted?",
+   "options": [
+    "299",
+    "5000",
+    "5001",
+    "\"1200 sqft\""
+   ],
+   "answer": 1,
+   "explain": "ge and le include the ends, so 5000 passes. 299 and 5001 are outside; \"1200 sqft\" is not a number."
+  },
+  {
+   "q": "The caller sent the size as \"1200\" (in quotes). What did the real API do?",
+   "options": [
+    "Refused it with 422",
+    "Turned it into the number 1200 and answered 69.5",
+    "Crashed with 500"
+   ],
+   "answer": 1,
+   "explain": "pydantic turns a text that is a number into that number, so the answer was 69.5 lakh."
+  },
+  {
+   "q": "The training flats are 450 to 1,666 sq ft. A seller asks about a 3000 sq ft flat. What is the best answer?",
+   "options": [
+    "Refuse it with 422",
+    "Crash",
+    "Answer, with a note: very large flat, low confidence",
+    "Answer with 0"
+   ],
+   "answer": 2,
+   "explain": "Refuse the impossible, warn about the unusual: 3000 sq ft is a real flat, but the model is guessing there."
+  },
+  {
+   "q": "Where must the input check stand?",
+   "options": [
+    "At the API, because anyone can call it directly",
+    "Only in the web page form",
+    "Only in the model"
+   ],
+   "answer": 0,
+   "explain": "A mobile app or a script can call the API without the form, so the guard must be at the API (a form check is extra)."
+  }
+ ]
+}

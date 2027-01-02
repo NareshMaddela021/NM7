@@ -1,0 +1,574 @@
+{
+ "id": "mlops-6-4",
+ "course": "mlops",
+ "chapter": 6,
+ "n": 4,
+ "title": "Safe releases and rollback",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student releases a new model to a small share first with a logged canary, decides the stop rule before the release, climbs 5, 25, 100 percent and rolls back to the last good version in seconds.",
+ "words": [
+  {
+   "te": "సురక్షిత విడుదల",
+   "en": "safe release",
+   "meaning": "Give the new version to a few people first, watch, then to everyone."
+  },
+  {
+   "te": "కానరీ",
+   "en": "canary",
+   "meaning": "A small share of visitors, like 5 percent, who get the new version first."
+  },
+  {
+   "te": "వెనక్కి వెళ్ళడం",
+   "en": "rollback",
+   "meaning": "Going back to the last good version fast: move the model alias or run the old image."
+  },
+  {
+   "te": "ఎప్పుడు ఆపాలి",
+   "en": "stop rule",
+   "meaning": "Written before the release: what to watch, after how many answers, and when a script stops it."
+  },
+  {
+   "te": "నీడ మోడల్",
+   "en": "shadow",
+   "meaning": "The new model answers every request next to the old one, but users see only the old answer."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "One spoon before 500 plates",
+   "text": "మన new version సిద్ధం: tests green, gate open. 10,000 మందికి ఒకేసారి ఇచ్చేద్దామా? ఏదో తెలియని problem ఉంటే అందరికీ wrong answer. వేరే దారి ఉంది. Safe release అంటే ముందు కొంతమందికి ఇచ్చి, చూసి, తర్వాత అందరికీ. Rollback అంటే problem వస్తే బాగున్న ముందు version కి వెంటనే వెళ్ళడం. పెళ్ళి వంటలో 500 మందికి వడ్డించే ముందు ఒకరికి ఒక spoon ఇచ్చి రుచి చూడమంటారు: ఉప్పు ఎక్కువైతే ఒక్కరికే తెలుస్తుంది. ఎందుకు? Tests మీరు ఊహించినవి మాత్రమే check చేస్తాయి; real users మీరు ఊహించనివి తెస్తారు. Payment, food apps కూడా ఇలాగే ఇస్తాయి. నాలుగు ways: అందరికీ ఒకేసారి, canary (ముందు 5 percent), blue-green (రెండు sets, ఒక switch), shadow (new model పక్కన కూర్చుని answers ఇస్తుంది, users కి చూపించం).",
+   "program": true,
+   "prompt": [
+    "ways = [(\"All at once\", \"simple\", \"everyone hit\"),",
+    "        (\"Canary\", \"5 percent first\", \"a few hit\"),",
+    "        (\"Blue-green\", \"two sets, one switch\", \"fast way back\"),",
+    "        (\"Shadow\", \"new one only watches\", \"nobody hit\")]",
+    "print(f\"{'Way':12} {'How':21} If bad\")",
+    "for way, how, if_bad in ways:",
+    "    print(f\"{way:12} {how:21} {if_bad}\")"
+   ],
+   "newLine": 4,
+   "answer": [
+    "Way          How                   If bad",
+    "All at once  simple                everyone hit",
+    "Canary       5 percent first       a few hit",
+    "Blue-green   two sets, one switch  fast way back",
+    "Shadow       new one only watches  nobody hit"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "ways = [(\"All at once\", \"simple\", \"everyone hit\"),",
+        "        (\"Canary\", \"5 percent first\", \"a few hit\"),",
+        "        (\"Blue-green\", \"two sets, one switch\", \"fast way back\"),",
+        "        (\"Shadow\", \"new one only watches\", \"nobody hit\")]",
+        "print(f\"{'Way':12} {'How':21} If bad\")",
+        "for way, how, if_bad in ways:",
+        "    print(f\"{way:12} {how:21} {if_bad}\")"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Way          How                   If bad",
+        "All at once  simple                everyone hit",
+        "Canary       5 percent first       a few hit",
+        "Blue-green   two sets, one switch  fast way back",
+        "Shadow       new one only watches  nobody hit"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Example 1: a canary in 7 lines",
+   "text": "మొదటి example, canary: 5 percent మందికి version 2, మిగతా వాళ్ళకి version 1. ప్రతి visitor కి random() ఒక number ఇస్తుంది; 0.05 కంటే తక్కువ అయితే v2. ఎవరికి ఏది ఇచ్చామో log లో రాయాలి: log(who, flat, answer). అది రాయకపోతే తర్వాత compare చేయలేం. Code లో random.seed(7): ప్రతి computer లో ఒకే split, కాబట్టి మీరు run చేసినా ఇవే numbers. 10,000 visitors లో v2 కి వెళ్ళినవాళ్ళు సుమారు 500; exact గా 5 percent రాదు, chance కొంచెం కదిలిస్తుంది.",
+   "program": true,
+   "prompt": [
+    "import random",
+    "",
+    "random.seed(7)",
+    "log = []",
+    "for flat in range(10000):            # 10,000 visitors",
+    "    if random.random() < 0.05:",
+    "        who = \"v2\"                   # answer = v2(flat)",
+    "    else:",
+    "        who = \"v1\"                   # answer = v1(flat)",
+    "    log.append((who, flat))          # log(who, flat, answer)",
+    "v2 = sum(1 for who, _ in log if who == \"v2\")",
+    "print(\"v1 answered\", len(log) - v2)",
+    "print(\"v2 answered\", v2)",
+    "print(\"first log lines:\", log[:3])"
+   ],
+   "newLine": 5,
+   "answer": [
+    "v1 answered 9494",
+    "v2 answered 506",
+    "first log lines: [('v1', 0), ('v1', 1), ('v1', 2)]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import random",
+        "",
+        "random.seed(7)",
+        "log = []",
+        "for flat in range(10000):            # 10,000 visitors",
+        "    if random.random() < 0.05:",
+        "        who = \"v2\"                   # answer = v2(flat)",
+        "    else:",
+        "        who = \"v1\"                   # answer = v1(flat)",
+        "    log.append((who, flat))          # log(who, flat, answer)",
+        "v2 = sum(1 for who, _ in log if who == \"v2\")",
+        "print(\"v1 answered\", len(log) - v2)",
+        "print(\"v2 answered\", v2)",
+        "print(\"first log lines:\", log[:3])"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "v1 answered 9494",
+        "v2 answered 506",
+        "first log lines: [('v1', 0), ('v1', 1), ('v1', 2)]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "The same bug, two releases (simulated)",
+   "text": "రెండో example (real run): కావాలనే ఒక bad version చేశాం. v2 flat వయసు (age) మర్చిపోయింది, ప్రతి flat new లా కనిపించింది. Average error 2.79 నుంచి 5.10 కి. Crash లేదు, 200 OK: అందుకే ఇది ప్రమాదం. ఇప్పుడు 10,000 visitors అనుకుని రెండు కథలు (simulated): అందరికీ ఒకేసారి ఇస్తే 2060 మందికి 8 lakh కంటే ఎక్కువ wrong ధర. Canary తో? v2 50 మందికి ఇచ్చాక problem కనిపించి ఆగిపోయింది; wrong ధర 11 మందికి మాత్రమే. Code లో ప్రతి visitor కి రెండు random numbers: v2 wrong గా చెప్తుందా, canary coin. ఈ seed (4301) తో ఈ simulation video numbers నే ఇస్తుంది.",
+   "program": true,
+   "prompt": [
+    "import random",
+    "",
+    "random.seed(4301)",
+    "all_wrong = served = wrong = 0",
+    "stopped = False",
+    "for visitor in range(10000):",
+    "    bad = random.random() < 0.206          # would v2 give this flat a bad price?",
+    "    to_v2 = random.random() < 0.05         # canary 5 percent",
+    "    all_wrong += bad                        # story 1: everyone got v2",
+    "    if to_v2 and not stopped:               # story 2: the canary",
+    "        served += 1",
+    "        wrong += bad",
+    "        stopped = served in (50, 500) and wrong * 100 > 15 * served",
+    "print(\"all at once: wrong answers\", all_wrong)",
+    "print(\"canary 5 percent, stop if > 15 percent wrong: v2 served\", served, \"then stopped\")",
+    "print(\"canary: wrong answers\", wrong)"
+   ],
+   "newLine": 11,
+   "answer": [
+    "all at once: wrong answers 2060",
+    "canary 5 percent, stop if > 15 percent wrong: v2 served 50 then stopped",
+    "canary: wrong answers 11"
+   ],
+   "chart": {
+    "kind": "bars",
+    "title": "People who got a bad price",
+    "labels": [
+     "all at once",
+     "canary"
+    ],
+    "series": [
+     {
+      "name": "n",
+      "values": [
+       2060,
+       11
+      ]
+     }
+    ]
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import random",
+        "",
+        "random.seed(4301)",
+        "all_wrong = served = wrong = 0",
+        "stopped = False",
+        "for visitor in range(10000):",
+        "    bad = random.random() < 0.206          # would v2 give this flat a bad price?",
+        "    to_v2 = random.random() < 0.05         # canary 5 percent",
+        "    all_wrong += bad                        # story 1: everyone got v2",
+        "    if to_v2 and not stopped:               # story 2: the canary",
+        "        served += 1",
+        "        wrong += bad",
+        "        stopped = served in (50, 500) and wrong * 100 > 15 * served",
+        "print(\"all at once: wrong answers\", all_wrong)",
+        "print(\"canary 5 percent, stop if > 15 percent wrong: v2 served\", served, \"then stopped\")",
+        "print(\"canary: wrong answers\", wrong)"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "chart",
+       "chart": "bars",
+       "name": "People who got a bad price",
+       "labels": [
+        "all at once",
+        "canary"
+       ],
+       "series": [
+        {
+         "name": "n",
+         "values": [
+          2060,
+          11
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "all at once: wrong answers 2060",
+        "canary 5 percent, stop if > 15 percent wrong: v2 served 50 then stopped",
+        "canary: wrong answers 11"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Example 3 and 4: the stop rule, then climb slowly",
+   "text": "మూడో example: ఎప్పుడు ఆపాలో release కి ముందే రాసుకోండి: ఏం చూస్తాం (error, speed, complaints), ఎన్ని answers తర్వాత (50, తర్వాత 500), ఎంత దాటితే ఆపాలి (15 percent badly wrong). ఎవరు ఆపాలి? Script; రాత్రి 11 కి meeting పెట్టి మాట్లాడుకోవడం కాదు. ఒక కష్టం: flat నిజమైన ధర నెలల తర్వాత తెలుస్తుంది. ఈ రోజు అదే flat కి v1, v2 answers compare చేయండి; చాలా దూరంగా ఉంటే ఒక మనిషిని అడగండి. Example 4: 5 percent ఒక గంట, 25 percent ఒక సాయంత్రం, తర్వాత 100 percent. ఏ step లో bad అయినా వెంటనే 0. Code ఆ rule ని మూడు steps మీద run చేస్తుంది.",
+   "program": true,
+   "prompt": [
+    "def stop_rule(served, wrong):              # written BEFORE the release",
+    "    if served < 50:",
+    "        return \"too early\"",
+    "    return \"STOP\" if wrong * 100 > 15 * served else \"fine\"",
+    "",
+    "climb = [(5, \"one hour\", 60, 3), (25, \"one evening\", 500, 20), (100, \"\", 0, 0)]",
+    "for share, how_long, served, wrong in climb:",
+    "    if share == 100:",
+    "        print(\"100 percent: everyone\")",
+    "        break",
+    "    result = stop_rule(served, wrong)",
+    "    print(f\"{share} percent {how_long}: {wrong} of {served} badly wrong, {result}\")",
+    "    if result == \"STOP\":",
+    "        print(\"back to 0 percent\")",
+    "        break"
+   ],
+   "newLine": 0,
+   "answer": [
+    "5 percent one hour: 3 of 60 badly wrong, fine",
+    "25 percent one evening: 20 of 500 badly wrong, fine",
+    "100 percent: everyone"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "def stop_rule(served, wrong):              # written BEFORE the release",
+        "    if served < 50:",
+        "        return \"too early\"",
+        "    return \"STOP\" if wrong * 100 > 15 * served else \"fine\"",
+        "",
+        "climb = [(5, \"one hour\", 60, 3), (25, \"one evening\", 500, 20), (100, \"\", 0, 0)]",
+        "for share, how_long, served, wrong in climb:",
+        "    if share == 100:",
+        "        print(\"100 percent: everyone\")",
+        "        break",
+        "    result = stop_rule(served, wrong)",
+        "    print(f\"{share} percent {how_long}: {wrong} of {served} badly wrong, {result}\")",
+        "    if result == \"STOP\":",
+        "        print(\"back to 0 percent\")",
+        "        break"
+       ],
+       "cur": 0
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "5 percent one hour: 3 of 60 badly wrong, fine",
+        "25 percent one evening: 20 of 500 badly wrong, fine",
+        "100 percent: everyone"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "v2 is bad: 20 minutes to fix, or roll back?",
+   "text": "ఒక చిన్న check. Version 2 bad. Teammate అంటున్నాడు: \"ఇరవై minutes ఇవ్వు, fix చేస్తా.\" మీరు ముందు ఏం చేస్తారు? Code రెండు ways back ని చూపిస్తుంది: model bad అయితే registry లో alias మార్చడం (2.4 లో చూశాం), code bad అయితే ముందు image version run చేయడం. రెండూ మీ own computer లేదా server లో, seconds లో అవుతాయి. Answer చూసే ముందు guess చేయండి.",
+   "program": true,
+   "prompt": [
+    "# MLflow and Docker, to read (run them on your own computer or the server):",
+    "# model bad: client.set_registered_model_alias(\"flat-price\", \"live\", 1)",
+    "# code bad:  docker run -p 8000:8000 ghcr.io/naresh/flat-price:v1.3",
+    "releases = [(\"v1.2\", \"good\"), (\"v1.3\", \"good\"), (\"v1.4\", \"bad\")]",
+    "live, state = releases[-1]",
+    "back = [tag for tag, s in releases[:-1] if s == \"good\"][-1]",
+    "print(\"live\", live, \"is\", state)",
+    "print(\"first: roll back to\", back, \"(seconds)\")",
+    "print(\"then: fix calmly and release v1.5\")"
+   ],
+   "newLine": 6,
+   "answer": [
+    "live v1.4 is bad",
+    "first: roll back to v1.3 (seconds)",
+    "then: fix calmly and release v1.5"
+   ],
+   "guess": {
+    "question": "v2 is bad. Your teammate says: \"Give me 20 minutes, I will fix it.\" What do you do first?",
+    "options": [
+     "Give them 20 minutes to fix it",
+     "Roll back first, then fix calmly"
+    ],
+    "answer": 1,
+    "explain": "Roll back first, then fix calmly. 20 minutes of wrong prices is 20 minutes too many; no debugging while users see wrong prices."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# MLflow and Docker, to read (run them on your own computer or the server):",
+        "# model bad: client.set_registered_model_alias(\"flat-price\", \"live\", 1)",
+        "# code bad:  docker run -p 8000:8000 ghcr.io/naresh/flat-price:v1.3",
+        "releases = [(\"v1.2\", \"good\"), (\"v1.3\", \"good\"), (\"v1.4\", \"bad\")]",
+        "live, state = releases[-1]",
+        "back = [tag for tag, s in releases[:-1] if s == \"good\"][-1]",
+        "print(\"live\", live, \"is\", state)",
+        "print(\"first: roll back to\", back, \"(seconds)\")",
+        "print(\"then: fix calmly and release v1.5\")"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# MLflow and Docker, to read (run them on your own computer or the server):",
+        "# model bad: client.set_registered_model_alias(\"flat-price\", \"live\", 1)",
+        "# code bad:  docker run -p 8000:8000 ghcr.io/naresh/flat-price:v1.3",
+        "releases = [(\"v1.2\", \"good\"), (\"v1.3\", \"good\"), (\"v1.4\", \"bad\")]",
+        "live, state = releases[-1]",
+        "back = [tag for tag, s in releases[:-1] if s == \"good\"][-1]",
+        "print(\"live\", live, \"is\", state)",
+        "print(\"first: roll back to\", back, \"(seconds)\")",
+        "print(\"then: fix calmly and release v1.5\")"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "live v1.4 is bad",
+        "first: roll back to v1.3 (seconds)",
+        "then: fix calmly and release v1.5"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: releasing on Friday at 6 pm",
+   "text": "ఒక common mistake: Friday సాయంత్రం ఆరింటికి release చేయడం. Saturday పాడైతే ఎవరు చూస్తారు? Monday లేదా Tuesday పొద్దున release చేయండి: team అంతా ఉంటుంది. ఇంకో మాట: rollback ని ముందే practice చేయండి; నిజంగా పాడైన రోజు మొదటిసారి try చేయకండి. Code datetime తో రోజు కనుక్కుని, release time ని team rule తో check చేస్తుంది.",
+   "program": true,
+   "prompt": [
+    "import datetime",
+    "",
+    "NAMES = [\"Monday\", \"Tuesday\", \"Wednesday\", \"Thursday\", \"Friday\", \"Saturday\", \"Sunday\"]",
+    "plans = [(datetime.date(2027, 1, 8), 18), (datetime.date(2027, 1, 12), 10)]",
+    "for day, hour in plans:",
+    "    name = NAMES[day.weekday()]",
+    "    if name == \"Friday\" and hour >= 16:",
+    "        print(day, f\"{hour}:00\", name, \"| if it breaks, who is watching on Saturday?\")",
+    "    else:",
+    "        print(day, f\"{hour}:00\", name, \"| ok, the whole team is here\")"
+   ],
+   "newLine": 7,
+   "answer": [
+    "2027-01-08 18:00 Friday | if it breaks, who is watching on Saturday?",
+    "2027-01-12 10:00 Tuesday | ok, the whole team is here"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import datetime",
+        "",
+        "NAMES = [\"Monday\", \"Tuesday\", \"Wednesday\", \"Thursday\", \"Friday\", \"Saturday\", \"Sunday\"]",
+        "plans = [(datetime.date(2027, 1, 8), 18), (datetime.date(2027, 1, 12), 10)]",
+        "for day, hour in plans:",
+        "    name = NAMES[day.weekday()]",
+        "    if name == \"Friday\" and hour >= 16:",
+        "        print(day, f\"{hour}:00\", name, \"| if it breaks, who is watching on Saturday?\")",
+        "    else:",
+        "        print(day, f\"{hour}:00\", name, \"| ok, the whole team is here\")"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "2027-01-08 18:00 Friday | if it breaks, who is watching on Saturday?",
+        "2027-01-12 10:00 Tuesday | ok, the whole team is here"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Canary, blue-green, shadow and rollback",
+   "text": "ఈ lesson లో పేర్లు: canary (ముందు కొద్దిమందికి), blue-green (రెండు sets, switch మారిస్తే అందరూ new కి; bad అయితే switch వెనక్కి), shadow (new model అన్ని requests కి answer చేస్తుంది, కానీ users కి old answer మాత్రమే; new answers log లో compare కోసం), rollback (బాగున్న ముందు version కి వెంటనే). Code blue-green switch ని, shadow ని చూపిస్తుంది. గుర్తుంచుకోండి: 500 plates కంటే ముందు ఒక్క spoon. ముందు roll back, తర్వాత ప్రశాంతంగా fix.",
+   "program": true,
+   "prompt": [
+    "sets = {\"blue\": \"v1\", \"green\": \"v2\"}",
+    "live = \"blue\"",
+    "print(\"users get\", sets[live])",
+    "live = \"green\"                              # blue-green: flip the switch",
+    "print(\"switch: users get\", sets[live])",
+    "live = \"blue\"                               # bad? flip it back, in a second",
+    "print(\"rollback: users get\", sets[live])",
+    "",
+    "shown, shadow = 66.6, 58.9                  # shadow: v2 answers too, users see only v1",
+    "print(\"user sees\", shown, \"| log keeps v2\", shadow, \"| gap\", round(abs(shown - shadow), 1))"
+   ],
+   "newLine": 3,
+   "answer": [
+    "users get v1",
+    "switch: users get v2",
+    "rollback: users get v1",
+    "user sees 66.6 | log keeps v2 58.9 | gap 7.7"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "sets = {\"blue\": \"v1\", \"green\": \"v2\"}",
+        "live = \"blue\"",
+        "print(\"users get\", sets[live])",
+        "live = \"green\"                              # blue-green: flip the switch",
+        "print(\"switch: users get\", sets[live])",
+        "live = \"blue\"                               # bad? flip it back, in a second",
+        "print(\"rollback: users get\", sets[live])",
+        "",
+        "shown, shadow = 66.6, 58.9                  # shadow: v2 answers too, users see only v1",
+        "print(\"user sees\", shown, \"| log keeps v2\", shadow, \"| gap\", round(abs(shown - shadow), 1))"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "users get v1",
+        "switch: users get v2",
+        "rollback: users get v1",
+        "user sees 66.6 | log keeps v2 58.9 | gap 7.7"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Safe release: a few people first, watch, then all. Rollback: back to the last good version, fast. Tests check what you thought of; users bring the rest.",
+  "Four ways: all at once (everyone hit), canary 5 percent (a few hit), blue-green (fast way back), shadow (nobody hit).",
+  "A canary logs who answered every request: log(who, flat, answer). Without it you cannot compare v1 and v2.",
+  "v2 forgot the age: 2.79 to 5.10 lakh with no crash (real run). For 10,000 visitors all at once 2060 got a bad price; the canary stopped after 50 answers with 11 (simulated).",
+  "Write the stop rule before the release (after 50, then 500 answers; stop above 15 percent badly wrong) and climb 5, 25, 100 percent; bad at any step means 0.",
+  "Two ways back, both seconds: move the registry alias for a bad model, docker run the old image tag for bad code. Practise it, and do not release on Friday at 6 pm."
+ ],
+ "recap": [
+  "One spoon before 500 plates: a canary lets a few people find the problem.",
+  "The stop rule is written before the release and a script follows it.",
+  "Roll back first, then fix calmly."
+ ]
+}

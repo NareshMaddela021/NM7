@@ -1,0 +1,99 @@
+{
+ "lesson": "mlops-6-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "metrics.json = {\"error\": ..., \"worst\": ..., \"by_group\": {...}}: written by train.py, read by gate.py.",
+   "Rule 1: error above 4 fails. Rule 2: error above live + 0.1 fails (0.1 forgives luck).",
+   "Rule 3: any group above 5 fails; gate.py also fails a worst answer above 15.",
+   "Collect every failure in a list, print them, then sys.exit(1 if fails else 0).",
+   "In the workflow: train, gate, ship. A red gate means ship never runs."
+  ],
+  "syntax": [
+   {
+    "code": "import json\n\ntext = json.dumps({\"error\": 3.1, \"by_group\": {\"near\": 2.9}})\nprint(text)\nprint(json.loads(text)[\"by_group\"][\"near\"])\n",
+    "note": "json.dumps turns a dict into text and json.loads reads it back; train.py uses json.dump to a file and gate.py json.load."
+   },
+   {
+    "code": "fails = []\nif 3.4 > 2.69 + 0.1:\n    fails.append(\"worse than live\")\nprint(fails)\n",
+    "note": "Each rule is an if that appends a message; an empty list means the gate is open."
+   },
+   {
+    "code": "groups = {\"north\": 4.2, \"south\": 6.1}\nprint([g for g, e in groups.items() if e > 5])\n",
+    "note": "Loop over the groups so a new group is checked too, without a new line of code."
+   },
+   {
+    "code": "# GitHub Actions, to read (run it on your own computer):\n#       - run: python src/train.py\n#       - run: python src/gate.py      # exit 1 stops here\n#       - run: echo \"ship it\"\n",
+    "note": "Put the gate between train and ship; the steps after a red step do not run."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Raising the limit from 4 to 5 because the gate is red.",
+    "fix": "The model did not improve. Change a limit only with a reason written down, agreed by two people."
+   },
+   {
+    "mistake": "Checking only the average error.",
+    "fix": "An average of 3.36 hid far flats at 6.38: check every group."
+   },
+   {
+    "mistake": "Testing the new model on other test data than the live one.",
+    "fix": "Use the same test data for both, and refresh it sometimes so it matches today's flats."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "All code tests are green, but the new model is worse than the live one. What should stop it?",
+   "options": [
+    "Nothing, green tests mean ship",
+    "A quality gate that compares its numbers with the live model",
+    "A bigger server",
+    "The users' complaints"
+   ],
+   "answer": 1,
+   "explain": "Code tests do not know model quality. The gate compares metrics.json with live_metrics.json and says stop."
+  },
+  {
+   "q": "The live error is 2.69. Which new model passes rule 2 (not worse than live + 0.1)?",
+   "options": [
+    "2.75",
+    "3.0",
+    "3.4",
+    "4.05"
+   ],
+   "answer": 0,
+   "explain": "The line is 2.79: 2.75 is within it; 3.0, 3.4 and 4.05 are worse than live."
+  },
+  {
+   "q": "A model's average error is 3.36, below the limit 4. Far flats have 6.38. What does the gate do?",
+   "options": [
+    "Opens: the average is fine",
+    "Closes: a group is above 5",
+    "Opens, but sends an email"
+   ],
+   "answer": 1,
+   "explain": "The average hid the far flats; the group rule (above 5) closes the gate."
+  },
+  {
+   "q": "How does the gate make the GitHub step red?",
+   "options": [
+    "It prints the word red",
+    "It deletes metrics.json",
+    "It raises the limit",
+    "It ends with sys.exit(1) when any rule fails"
+   ],
+   "answer": 3,
+   "explain": "GitHub looks at the exit code: 1 is red, and the steps after it do not run."
+  },
+  {
+   "q": "The gate is red and a teammate wants to move the limit from 4 to 5 tonight. What is the right way?",
+   "options": [
+    "Do it, the release is late",
+    "Write the reason down and get a second person to agree first",
+    "Delete the gate step"
+   ],
+   "answer": 1,
+   "explain": "Changing the limit is like changing the thermometer: do it only with a written reason agreed by two people."
+  }
+ ]
+}

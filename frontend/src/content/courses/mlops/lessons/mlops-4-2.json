@@ -1,0 +1,573 @@
+{
+ "id": "mlops-4-2",
+ "course": "mlops",
+ "chapter": 4,
+ "n": 2,
+ "title": "An API that does not break",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student loads the model once, gives the API a /predict answer with its version and a /health door, reads the four status codes, and never hides an error as a price of 0.",
+ "words": [
+  {
+   "te": "కౌంటర్ కిటికీ",
+   "en": "API",
+   "meaning": "A counter window for programs: send an input, get an answer, always in the same shape."
+  },
+  {
+   "te": "ఒక్కసారి లోడ్",
+   "en": "load once (lifespan)",
+   "meaning": "Load the model when the server starts and keep it in a box, so no request pays for loading."
+  },
+  {
+   "te": "ఆరోగ్య ద్వారం",
+   "en": "/health",
+   "meaning": "A door a machine asks every 30 seconds: is the model in the box?"
+  },
+  {
+   "te": "స్టేటస్ కోడ్",
+   "en": "status code",
+   "meaning": "The number that says what happened: 200 OK, 422 bad input, 500 our code broke, 503 not ready yet."
+  },
+  {
+   "te": "ఆగే సమయం",
+   "en": "timeout",
+   "meaning": "How long the caller waits before it gives up and shows a clear message."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "The generator is ready before the power goes",
+   "text": "మన API demo లో super గా పనిచేసింది; live లో మొదటి రోజే మూడు సార్లు ఆగిపోయింది. Model same; మారింది ఏంటి? నిజమైన మనుషులు వచ్చారు. API అంటే ఒక counter window: input ఇస్తే answer ఇస్తుంది. Strong API ఇంకో పని కూడా చేస్తుంది: ఏదైనా wrong అయితే clear గా చెప్తుంది. షాపులో current పోతుందని తెలుసు, ఎప్పుడో తెలియదు; అందుకే ముందే generator పెట్టారు. API కూడా అంతే: పాడైతే ఏం చేయాలో ముందే సిద్ధం చేయాలి. ఎందుకు? ఒక్క API ఆగితే దాన్ని వాడే apps అన్నీ ఆగిపోతాయి; user కి తిరుగుతున్న circle మాత్రమే కనిపిస్తుంది. Flat price app, food delivery time, UPI fraud check అన్నీ ఇలా API ని అడుగుతాయి. మొదటి API ని Machine learning course 19.2 A prediction API లో కట్టాం; ఇక్కడ దాన్ని strong చేస్తాం.",
+   "program": true,
+   "prompt": [
+    "def counter_window(size):                 # an API: give an input, get an answer",
+    "    if not isinstance(size, (int, float)):",
+    "        return 422, \"the size must be a number\"   # a strong API says clearly what is wrong",
+    "    return 200, \"a price for this flat\"",
+    "",
+    "print(counter_window(1200))",
+    "print(counter_window(\"big\"))"
+   ],
+   "newLine": 1,
+   "answer": [
+    "(200, 'a price for this flat')",
+    "(422, 'the size must be a number')"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "def counter_window(size):                 # an API: give an input, get an answer",
+        "    if not isinstance(size, (int, float)):",
+        "        return 422, \"the size must be a number\"   # a strong API says clearly what is wrong",
+        "    return 200, \"a price for this flat\"",
+        "",
+        "print(counter_window(1200))",
+        "print(counter_window(\"big\"))"
+       ],
+       "cur": 1
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "(200, 'a price for this flat')",
+        "(422, 'the size must be a number')"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Example 1: load the model once",
+   "text": "మొదటి example: model ని ఎప్పుడు load చేయాలి? Server start అయినప్పుడు, ఒక్కసారి. Load చేసి ఒక box (dict) లో పెట్టేయండి. FastAPI లో lifespan function లో yield కంటే పైన ఉన్నది start అయినప్పుడు ఒక్కసారి run అవుతుంది: box[\"model\"] = joblib.load(PATH). Comments లోని FastAPI code మీ own computer లో run చేయండి. కింద plain Python లో అదే idea: start() ఒక్కసారి load చేస్తుంది, predict() box నుంచి తీసుకుంటుంది. Loads counter చూడండి: 3 requests కి ఒకే load. Load ని predict లోపల రాస్తే ప్రతి request కి ఒక load, అదే slow.",
+   "program": true,
+   "prompt": [
+    "# FastAPI, to read (run it on your own computer):",
+    "# box = {}",
+    "# @asynccontextmanager",
+    "# async def start(app):",
+    "#     box[\"model\"] = joblib.load(PATH)    # runs once, when the server starts",
+    "#     yield",
+    "# app = FastAPI(lifespan=start)",
+    "",
+    "box, loads = {}, 0",
+    "def start():",
+    "    global loads",
+    "    loads += 1",
+    "    box[\"model\"] = \"the model\"            # joblib.load(PATH) in the real app",
+    "",
+    "def predict(flat):",
+    "    return box[\"model\"]                   # no loading here: read the box",
+    "start()",
+    "for flat in [\"A\", \"B\", \"C\"]:",
+    "    predict(flat)",
+    "print(\"requests 3, loads\", loads)"
+   ],
+   "newLine": 10,
+   "answer": [
+    "requests 3, loads 1"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# FastAPI, to read (run it on your own computer):",
+        "# box = {}",
+        "# @asynccontextmanager",
+        "# async def start(app):",
+        "#     box[\"model\"] = joblib.load(PATH)    # runs once, when the server starts",
+        "#     yield",
+        "# app = FastAPI(lifespan=start)",
+        "",
+        "box, loads = {}, 0",
+        "def start():",
+        "    global loads",
+        "    loads += 1",
+        "    box[\"model\"] = \"the model\"            # joblib.load(PATH) in the real app",
+        "",
+        "def predict(flat):",
+        "    return box[\"model\"]                   # no loading here: read the box",
+        "start()",
+        "for flat in [\"A\", \"B\", \"C\"]:",
+        "    predict(flat)",
+        "print(\"requests 3, loads\", loads)"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "requests 3, loads 1"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "How much it matters (real)",
+   "text": "ప్రతిసారీ load చేస్తే ఏమవుతుంది? Video లో మా forest model తో నిజంగా చూశాం (real): ఒక్క answer కి 60 milliseconds; ఒక్కసారే load చేస్తే 12. ఐదు రెట్లు fast! ఒక్క line ఎక్కడ రాశామో, అదే difference. Code లో comments లో రెండు predict లు: slow దానిలో joblib.load ప్రతిసారీ run అవుతుంది, fast దానిలో box నుంచి చదువుతుంది. తర్వాతి lines ఆ real numbers తో ratio, రోజంతా (ఒక second కి ఒక request, 86400 requests) ఎంత time save అవుతుందో compute చేస్తాయి.",
+   "program": true,
+   "prompt": [
+    "# def predict(f):              # slow",
+    "#     m = joblib.load(PATH)    # every time!",
+    "#     return m.predict(f)",
+    "# def predict(f):              # fast",
+    "#     return box[\"model\"].predict(f)",
+    "every_time, once = 60, 12      # ms for one answer, forest model (real)",
+    "",
+    "print(\"load every time:\", every_time, \"ms\")",
+    "print(\"load once:      \", once, \"ms\")",
+    "print(f\"{every_time / once:.1f} times faster\")",
+    "print(f\"a day of 86400 requests saves {(every_time - once) * 86400 / 3600000:.2f} hours\")"
+   ],
+   "newLine": 7,
+   "answer": [
+    "load every time: 60 ms",
+    "load once:       12 ms",
+    "5.0 times faster",
+    "a day of 86400 requests saves 1.15 hours"
+   ],
+   "chart": {
+    "kind": "bars",
+    "title": "One answer, forest model (ms)",
+    "labels": [
+     "load every time",
+     "load once"
+    ],
+    "series": [
+     {
+      "name": "ms",
+      "values": [
+       60,
+       12
+      ]
+     }
+    ]
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# def predict(f):              # slow",
+        "#     m = joblib.load(PATH)    # every time!",
+        "#     return m.predict(f)",
+        "# def predict(f):              # fast",
+        "#     return box[\"model\"].predict(f)",
+        "every_time, once = 60, 12      # ms for one answer, forest model (real)",
+        "",
+        "print(\"load every time:\", every_time, \"ms\")",
+        "print(\"load once:      \", once, \"ms\")",
+        "print(f\"{every_time / once:.1f} times faster\")",
+        "print(f\"a day of 86400 requests saves {(every_time - once) * 86400 / 3600000:.2f} hours\")"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "chart",
+       "chart": "bars",
+       "name": "One answer, forest model (ms)",
+       "labels": [
+        "load every time",
+        "load once"
+       ],
+       "series": [
+        {
+         "name": "ms",
+         "values": [
+          60,
+          12
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "load every time: 60 ms",
+        "load once:       12 ms",
+        "5.0 times faster",
+        "a day of 86400 requests saves 1.15 hours"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Examples 2 and 3: the answer and the health door",
+   "text": "రెండో example, answer: flat ని table గా మార్చి predict; answer తో పాటు version కూడా పంపండి, రేపు ఈ ధర ఏ model చెప్పిందో వెంటనే తెలుస్తుంది. మూడో example, /health: model box లో ఉందా లేదా చెప్తుంది; దీన్ని ఒక machine ప్రతి 30 seconds కి అడుగుతుంది, No అంటే alarm. Own computer లో: uvicorn app:app --app-dir src run చేసి localhost:8000/docs తెరవండి; FastAPI తనే ఒక page తయారు చేస్తుంది, అక్కడే try చేయొచ్చు. Video లో real: 1200 sq ft, 2 km, 5 years కి code 200, ధర 69.5, version 1. తర్వాత కావాలనే model తీసేశాం (real): /health false, /predict 500. Health door లేకపోతే మొదట తెలిసేది customer కి.",
+   "program": true,
+   "prompt": [
+    "# FastAPI, to read (run it on your own computer: uvicorn app:app --app-dir src):",
+    "# @app.post(\"/predict\")",
+    "# def predict(f: Flat):",
+    "#     x = pd.DataFrame([f.model_dump()])",
+    "#     p = box[\"model\"].predict(x)[0]",
+    "#     return {\"price_lakh\": round(float(p), 1), \"version\": \"1\"}",
+    "# @app.get(\"/health\")",
+    "# def health():",
+    "#     return {\"ok\": \"model\" in box}",
+    "import json",
+    "box = {\"model\": \"loaded\"}",
+    "print(\"/predict 200\", json.dumps({\"price_lakh\": 69.5, \"version\": \"1\"}))   # the real answer",
+    "print(\"/health\", json.dumps({\"ok\": \"model\" in box}))",
+    "box.pop(\"model\")                                                          # break it on purpose",
+    "print(\"/health\", json.dumps({\"ok\": \"model\" in box}))",
+    "print(\"/predict 500 Internal Server Error\")                               # what the real app gave"
+   ],
+   "newLine": 13,
+   "answer": [
+    "/predict 200 {\"price_lakh\": 69.5, \"version\": \"1\"}",
+    "/health {\"ok\": true}",
+    "/health {\"ok\": false}",
+    "/predict 500 Internal Server Error"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# FastAPI, to read (run it on your own computer: uvicorn app:app --app-dir src):",
+        "# @app.post(\"/predict\")",
+        "# def predict(f: Flat):",
+        "#     x = pd.DataFrame([f.model_dump()])",
+        "#     p = box[\"model\"].predict(x)[0]",
+        "#     return {\"price_lakh\": round(float(p), 1), \"version\": \"1\"}",
+        "# @app.get(\"/health\")",
+        "# def health():",
+        "#     return {\"ok\": \"model\" in box}",
+        "import json",
+        "box = {\"model\": \"loaded\"}",
+        "print(\"/predict 200\", json.dumps({\"price_lakh\": 69.5, \"version\": \"1\"}))   # the real answer",
+        "print(\"/health\", json.dumps({\"ok\": \"model\" in box}))",
+        "box.pop(\"model\")                                                          # break it on purpose",
+        "print(\"/health\", json.dumps({\"ok\": \"model\" in box}))",
+        "print(\"/predict 500 Internal Server Error\")                               # what the real app gave"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "/predict 200 {\"price_lakh\": 69.5, \"version\": \"1\"}",
+        "/health {\"ok\": true}",
+        "/health {\"ok\": false}",
+        "/predict 500 Internal Server Error"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "The API replied 422: is it broken?",
+   "text": "ఒక చిన్న check. ముందు నాలుగు codes గుర్తుంచుకోండి: 200 OK; 422 మీరు పంపిన input wrong; 500 మా code పాడైంది; 503 ఇంకా ready కాలేదు, కొంచెం ఆగండి. ఇప్పుడు ఒకరు size బదులు \"big\" అని పంపారు; API 422 అంది. మన API పాడైనట్టా? Code ఆ నాలుగు codes table ని, ఎవరు fix చేయాలో చూపిస్తుంది. Answer చూసే ముందు guess చేయండి.",
+   "program": true,
+   "prompt": [
+    "codes = {200: (\"OK\", \"nobody\"), 422: (\"bad input\", \"the caller\"),",
+    "         500: (\"our code broke\", \"us\"), 503: (\"not ready yet\", \"us, wait a bit\")}",
+    "for c, (meaning, who) in codes.items():",
+    "    print(c, meaning, \"| who fixes:\", who)",
+    "",
+    "sent = {\"size\": \"big\", \"metro_km\": 2, \"age\": 5}",
+    "print(\"we sent size\", repr(sent[\"size\"]), \"and got 422:\", codes[422][0])"
+   ],
+   "newLine": 6,
+   "answer": [
+    "200 OK | who fixes: nobody",
+    "422 bad input | who fixes: the caller",
+    "500 our code broke | who fixes: us",
+    "503 not ready yet | who fixes: us, wait a bit",
+    "we sent size 'big' and got 422: bad input"
+   ],
+   "guess": {
+    "question": "The size was sent as \"big\" and the API replied 422. Is our API broken?",
+    "options": [
+     "Yes, it should have given a price",
+     "No, it is working well",
+     "Yes, it should have said 500"
+    ],
+    "answer": 1,
+    "explain": "No! It refused a bad input and said so clearly. 422 means the caller has to fix the input; a broken API says 500."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "codes = {200: (\"OK\", \"nobody\"), 422: (\"bad input\", \"the caller\"),",
+        "         500: (\"our code broke\", \"us\"), 503: (\"not ready yet\", \"us, wait a bit\")}",
+        "for c, (meaning, who) in codes.items():",
+        "    print(c, meaning, \"| who fixes:\", who)",
+        "",
+        "sent = {\"size\": \"big\", \"metro_km\": 2, \"age\": 5}",
+        "print(\"we sent size\", repr(sent[\"size\"]), \"and got 422:\", codes[422][0])"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "codes = {200: (\"OK\", \"nobody\"), 422: (\"bad input\", \"the caller\"),",
+        "         500: (\"our code broke\", \"us\"), 503: (\"not ready yet\", \"us, wait a bit\")}",
+        "for c, (meaning, who) in codes.items():",
+        "    print(c, meaning, \"| who fixes:\", who)",
+        "",
+        "sent = {\"size\": \"big\", \"metro_km\": 2, \"age\": 5}",
+        "print(\"we sent size\", repr(sent[\"size\"]), \"and got 422:\", codes[422][0])"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "200 OK | who fixes: nobody",
+        "422 bad input | who fixes: the caller",
+        "500 our code broke | who fixes: us",
+        "503 not ready yet | who fixes: us, wait a bit",
+        "we sent size 'big' and got 422: bad input"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: a price of 0",
+   "text": "ఒక common mistake: error వస్తే try: ... except: return {\"price_lakh\": 0}. ఇది safe అనిపిస్తుంది, కానీ zero కూడా ఒక answer లా కనిపిస్తుంది: page మీద \"0 lakh\" flat, logs లో ఏ error లేదు, ఎవరికీ తెలియదు. Error, error లాగే కనిపించాలి. Code లో రెండు functions: bad() model లేకపోయినా 0 పంపుతుంది; good() clear code (503, ఇంకా ready కాలేదు) పంపుతుంది. Caller రెండో దాన్ని చూసి \"price not available now\" చూపిస్తాడు; మొదటి దాన్ని నిజమైన ధర అనుకుంటాడు.",
+   "program": true,
+   "prompt": [
+    "box = {}                                   # the model failed to load",
+    "",
+    "def bad(flat):",
+    "    try:",
+    "        return 200, {\"price_lakh\": box[\"model\"]}",
+    "    except Exception:",
+    "        return 200, {\"price_lakh\": 0}      # looks like a real answer!",
+    "",
+    "def good(flat):",
+    "    if \"model\" not in box:",
+    "        return 503, {\"detail\": \"not ready yet\"}",
+    "    return 200, {\"price_lakh\": box[\"model\"]}",
+    "",
+    "print(\"bad: \", bad({\"size\": 1200}))",
+    "print(\"good:\", good({\"size\": 1200}))"
+   ],
+   "newLine": 7,
+   "answer": [
+    "bad:  (200, {'price_lakh': 0})",
+    "good: (503, {'detail': 'not ready yet'})"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "box = {}                                   # the model failed to load",
+        "",
+        "def bad(flat):",
+        "    try:",
+        "        return 200, {\"price_lakh\": box[\"model\"]}",
+        "    except Exception:",
+        "        return 200, {\"price_lakh\": 0}      # looks like a real answer!",
+        "",
+        "def good(flat):",
+        "    if \"model\" not in box:",
+        "        return 503, {\"detail\": \"not ready yet\"}",
+        "    return 200, {\"price_lakh\": box[\"model\"]}",
+        "",
+        "print(\"bad: \", bad({\"size\": 1200}))",
+        "print(\"good:\", good({\"size\": 1200}))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "bad:  (200, {'price_lakh': 0})",
+        "good: (503, {'detail': 'not ready yet'})"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Health, status code, timeout",
+   "text": "ఈ lesson లో పేర్లు: /health (బాగున్నావా అని అడిగే door), status code (200, 422, 500, 503), timeout. నాలుగో example అడిగే వాళ్ళ వైపు: httpx.post(URL, json=flat, timeout=2). 2 seconds లో answer రాకపోతే \"price not available now\" అని చూపించండి; ఎప్పటికీ ఆగిపోయి ఉండకూడదు. Code లో ఆ rule plain Python లో: ప్రతి answer కి పట్టిన time చూసి, 2000 ms దాటితే message. గుర్తుంచుకోండి: current పోతుంది, generator ముందే ఉండాలి; API పాడయ్యే రోజుకి ముందే plan చేయండి. ఇప్పుడు మీరు try చేయండి!",
+   "program": true,
+   "prompt": [
+    "# the caller's side, to read (run it on your own computer):",
+    "# r = httpx.post(URL, json=flat, timeout=2)",
+    "answers = [(12, 69.5), (2600, 69.5)]       # (ms it took, price)",
+    "for ms, price in answers:",
+    "    if ms > 2000:                          # no answer in 2 seconds?",
+    "        print(ms, \"ms: price not available now\")",
+    "    else:",
+    "        print(ms, \"ms: price\", price, \"lakh\")"
+   ],
+   "newLine": 4,
+   "answer": [
+    "12 ms: price 69.5 lakh",
+    "2600 ms: price not available now"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# the caller's side, to read (run it on your own computer):",
+        "# r = httpx.post(URL, json=flat, timeout=2)",
+        "answers = [(12, 69.5), (2600, 69.5)]       # (ms it took, price)",
+        "for ms, price in answers:",
+        "    if ms > 2000:                          # no answer in 2 seconds?",
+        "        print(ms, \"ms: price not available now\")",
+        "    else:",
+        "        print(ms, \"ms: price\", price, \"lakh\")"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "12 ms: price 69.5 lakh",
+        "2600 ms: price not available now"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Load the model once when the server starts (FastAPI lifespan) and keep it in a box: 12 ms an answer instead of 60 ms (real run).",
+  "Send the version with every answer: {\"price_lakh\": 69.5, \"version\": \"1\"} (the real answer for 1200 sq ft, 2 km, 5 years).",
+  "/health says whether the model is in the box. With the model removed (real): /health {\"ok\": false} and /predict 500.",
+  "Four codes: 200 OK, 422 bad input (the caller fixes), 500 our code broke, 503 not ready yet. The caller uses a timeout of about 2 seconds.",
+  "On your own computer: pip install fastapi uvicorn, run uvicorn app:app --app-dir src, open localhost:8000/docs and try /predict. A missing models/model.joblib gives health false: train first (python src/train.py).",
+  "Never return a price of 0 from an except block: an error must look like an error."
+ ],
+ "recap": [
+  "Plan for the day it breaks: load once, a /health door, clear codes.",
+  "A 422 is the API working well; a 500 or 503 is ours to fix.",
+  "The caller never hangs: no answer in 2 seconds, show \"price not available now\"."
+ ]
+}

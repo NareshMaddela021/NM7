@@ -1,0 +1,795 @@
+{
+ "lesson": "mlops-4-2",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "The power will go, we only do not know when: a good shop has the generator ready before it does. A good API is ready for the day it breaks."
+  },
+  "example": "The flat price API loads the model once at start: one answer takes 12 ms instead of 60 ms (real run). When the model went missing, /health said {\"ok\": false} and /predict gave 500.",
+  "name": "An API that does not break",
+  "definition": "An API is a counter window: you give an input, it gives an answer. A strong API loads the model once, has a /health door, and says clearly when something is wrong.",
+  "usedIn": "Flat price apps, food delivery time estimates, UPI fraud checks and crop disease apps: every app or page that asks a model through its API."
+ },
+ "questions": [
+  {
+   "id": "mlops-4-2-q1",
+   "display": "4.2.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Four codes to know",
+   "prompt": "The first line is n. Then n status codes, one per line.\nFor each print <code> <meaning>, <who fixes>: 200 OK, nobody fixes; 422 bad input, the caller fixes; 500 our code broke, we fix; 503 not ready yet, we fix, wait a bit. Any other code prints <code> not one of the four.",
+   "tests": [
+    {
+     "in": "4\n200\n422\n500\n503\n",
+     "out": "200 OK, nobody fixes\n422 bad input, the caller fixes\n500 our code broke, we fix\n503 not ready yet, we fix, wait a bit"
+    },
+    {
+     "in": "3\n422\n422\n200\n",
+     "out": "422 bad input, the caller fixes\n422 bad input, the caller fixes\n200 OK, nobody fixes"
+    },
+    {
+     "in": "2\n404\n500\n",
+     "out": "404 not one of the four\n500 our code broke, we fix"
+    },
+    {
+     "in": "1\n503\n",
+     "out": "503 not ready yet, we fix, wait a bit"
+    },
+    {
+     "in": "5\n500\n200\n301\n422\n503\n",
+     "out": "500 our code broke, we fix\n200 OK, nobody fixes\n301 not one of the four\n422 bad input, the caller fixes\n503 not ready yet, we fix, wait a bit"
+    },
+    {
+     "in": "2\n200\n200\n",
+     "out": "200 OK, nobody fixes\n200 OK, nobody fixes"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The four codes of the video, in order. Each says who has to act: nobody, the caller, or us."
+    },
+    {
+     "test": 1,
+     "why": "Two bad inputs and one good answer: the caller fixes the 422s, our API is fine."
+    },
+    {
+     "test": 2,
+     "why": "404 is not in the lesson's table; 500 means our code broke."
+    }
+   ],
+   "hints": {
+    "idea": "A status code tells the caller what happened before they read the answer.",
+    "approach": "Keep the table in a dict and use .get(code, default) for the rest.",
+    "outline": "TABLE = {200: \"...\", 422: \"...\", 500: \"...\", 503: \"...\"}; for each code print(c, TABLE.get(c, \"not one of the four\"))."
+   },
+   "tutorial": {
+    "steps": [
+     "Write the dict of the four codes.",
+     "Read n and each code as an int.",
+     "Print the code and its text, or not one of the four."
+    ],
+    "why": "4xx means the caller sent something wrong, 5xx means the server has a problem. A dict lookup is O(1) per code."
+   },
+   "solution": {
+    "python": "TABLE = {\n    200: \"OK, nobody fixes\",\n    422: \"bad input, the caller fixes\",\n    500: \"our code broke, we fix\",\n    503: \"not ready yet, we fix, wait a bit\",\n}\nn = int(input())\nfor _ in range(n):\n    c = int(input())\n    print(c, TABLE.get(c, \"not one of the four\"))\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nfor _ in range(n):\n    c = int(input())\n    # look the code up\n    print(c, \"OK, nobody fixes\")\n"
+   }
+  },
+  {
+   "id": "mlops-4-2-q2",
+   "display": "4.2.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Load once: how much faster",
+   "prompt": "One line: milliseconds for one answer when the model is loaded every time, milliseconds when it is loaded once, and the number of requests, like 60 12 1000.\nPrint faster <ratio, 1 decimal> times, then saved <seconds saved over all the requests, 1 decimal> seconds for <n> requests.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "60 12 1000\n",
+     "out": "faster 5.0 times\nsaved 48.0 seconds for 1000 requests"
+    },
+    {
+     "in": "60 12 86400\n",
+     "out": "faster 5.0 times\nsaved 4147.2 seconds for 86400 requests"
+    },
+    {
+     "in": "250 20 500\n",
+     "out": "faster 12.5 times\nsaved 115.0 seconds for 500 requests"
+    },
+    {
+     "in": "45 9 2000\n",
+     "out": "faster 5.0 times\nsaved 72.0 seconds for 2000 requests"
+    },
+    {
+     "in": "31 4 700\n",
+     "out": "faster 7.8 times\nsaved 18.9 seconds for 700 requests"
+    },
+    {
+     "in": "120 15 10000\n",
+     "out": "faster 8.0 times\nsaved 1050.0 seconds for 10000 requests"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The video's forest model (real): 60 ms against 12 ms is 5.0 times faster, and 1000 requests save 48.0 seconds of waiting."
+    },
+    {
+     "test": 1,
+     "why": "One request a second for a whole day: 86400 requests save 4147.2 seconds, more than an hour, from one line written in the right place."
+    },
+    {
+     "test": 2,
+     "why": "A bigger model that takes long to load: faster 12.5 times."
+    }
+   ],
+   "hints": {
+    "idea": "Loading a model file is slow; predicting with a loaded model is fast. Load once at start and every answer skips the slow part.",
+    "approach": "ratio = slow / fast; saved = (slow - fast) x n milliseconds, divided by 1000 for seconds.",
+    "outline": "print(f\"faster {slow / fast:.1f} times\"); print(f\"saved {(slow - fast) * n / 1000:.1f} seconds for {n} requests\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the two times and n.",
+     "ratio = slow / fast.",
+     "saved seconds = (slow - fast) x n / 1000.",
+     "Print both lines."
+    ],
+    "why": "Where you write one line (inside predict or in the start function) decides this. O(1)."
+   },
+   "solution": {
+    "python": "slow, fast, n = input().split()\nslow, fast, n = float(slow), float(fast), int(n)\nprint(f\"faster {slow / fast:.1f} times\")\nprint(f\"saved {(slow - fast) * n / 1000:.1f} seconds for {n} requests\")\n"
+   },
+   "starter": {
+    "python": "slow, fast, n = input().split()\n# the ratio and the seconds saved\nprint(\"faster\", slow, \"times\")\n"
+   }
+  },
+  {
+   "id": "mlops-4-2-q3",
+   "display": "4.2.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Health says, predict does",
+   "prompt": "The first line is n. Then n lines, each what is in the box at that moment: names separated by spaces, or the word empty.\nFor each line print health {\"ok\": true} or health {\"ok\": false} (true only when model is in the box), then predict 200 if the model is there, else predict 500 (what the video's app really answered).",
+   "tests": [
+    {
+     "in": "2\nmodel\nempty\n",
+     "out": "health {\"ok\": true} predict 200\nhealth {\"ok\": false} predict 500"
+    },
+    {
+     "in": "3\nmodel version\nversion\nmodel\n",
+     "out": "health {\"ok\": true} predict 200\nhealth {\"ok\": false} predict 500\nhealth {\"ok\": true} predict 200"
+    },
+    {
+     "in": "1\nempty\n",
+     "out": "health {\"ok\": false} predict 500"
+    },
+    {
+     "in": "2\nmodels\nmodel\n",
+     "out": "health {\"ok\": false} predict 500\nhealth {\"ok\": true} predict 200"
+    },
+    {
+     "in": "4\nversion model\nempty\nempty\nmodel\n",
+     "out": "health {\"ok\": true} predict 200\nhealth {\"ok\": false} predict 500\nhealth {\"ok\": false} predict 500\nhealth {\"ok\": true} predict 200"
+    },
+    {
+     "in": "1\nmodel\n",
+     "out": "health {\"ok\": true} predict 200"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "A box with the model: health true and predict 200. The box after we took the model away on purpose: health false and predict 500, the video's real run."
+    },
+    {
+     "test": 1,
+     "why": "A box with only the version but no model is not healthy."
+    },
+    {
+     "test": 2,
+     "why": "An empty box: this is a server whose model failed to load. Health says so before a customer does."
+    }
+   ],
+   "hints": {
+    "idea": "/health answers one question: is the model in the box? json.dumps turns True into true, as the API shows it.",
+    "approach": "Read each line; the word empty means no names. Check \"model\" in the list.",
+    "outline": "box = [] if line == [\"empty\"] else line; ok = \"model\" in box; print(\"health\", json.dumps({\"ok\": ok}), \"predict\", 200 if ok else 500)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n.",
+     "Turn each line into a list of names (empty means none).",
+     "ok = \"model\" in the list.",
+     "Print the health answer with json.dumps and the predict code."
+    ],
+    "why": "A machine asks /health every 30 seconds; without it, the first to find out is a customer. O(names) per line."
+   },
+   "solution": {
+    "python": "import json\n\nn = int(input())\nfor _ in range(n):\n    line = input().split()\n    box = [] if line == [\"empty\"] else line\n    ok = \"model\" in box\n    print(\"health\", json.dumps({\"ok\": ok}), \"predict\", 200 if ok else 500)\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nfor _ in range(n):\n    box = input().split()\n    # is the model in the box?\n    print(\"health\", {\"ok\": True}, \"predict\", 200)\n"
+   },
+   "mistake": {
+    "text": "Printing the Python dict, {'ok': True}.",
+    "why": "The API speaks JSON: json.dumps gives {\"ok\": true} with double quotes and a small t."
+   }
+  },
+  {
+   "id": "mlops-4-2-q4",
+   "display": "4.2.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "The answer with its version",
+   "prompt": "The first line is the model: an intercept and the numbers for size, metro_km and age, like -0.6608 0.0628 -1.4261 -0.4641 (price = intercept + b1 x size + b2 x metro_km + b3 x age). The second line is the model version. Then n, then n flats: size metro_km age.\nFor each flat print the answer as JSON, like {\"price_lakh\": 69.5, \"version\": \"1\"}: the price rounded to 1 decimal and the version as text.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "-0.6608 0.0628 -1.4261 -0.4641\n1\n1\n1200 2 5\n",
+     "out": "{\"price_lakh\": 69.5, \"version\": \"1\"}"
+    },
+    {
+     "in": "-0.6608 0.0628 -1.4261 -0.4641\n1\n2\n924 4.3 4\n1500 1.0 2\n",
+     "out": "{\"price_lakh\": 49.4, \"version\": \"1\"}\n{\"price_lakh\": 91.2, \"version\": \"1\"}"
+    },
+    {
+     "in": "-0.6608 0.0628 -1.4261 -0.4641\n2\n1\n700 8.0 15\n",
+     "out": "{\"price_lakh\": 24.9, \"version\": \"2\"}"
+    },
+    {
+     "in": "-0.6608 0.0628 -1.4261 -0.4641\n3\n3\n1100 0.9 2\n1300 3.3 11\n850 6.1 1\n",
+     "out": "{\"price_lakh\": 66.2, \"version\": \"3\"}\n{\"price_lakh\": 71.2, \"version\": \"3\"}\n{\"price_lakh\": 43.6, \"version\": \"3\"}"
+    },
+    {
+     "in": "-0.6608 0.0628 -1.4261 -0.4641\n2\n1\n1666 5.4 1\n",
+     "out": "{\"price_lakh\": 95.8, \"version\": \"2\"}"
+    },
+    {
+     "in": "-0.6608 0.0628 -1.4261 -0.4641\n1\n2\n450 2.0 0\n1020 7.7 18\n",
+     "out": "{\"price_lakh\": 24.7, \"version\": \"1\"}\n{\"price_lakh\": 44.1, \"version\": \"1\"}"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The video's try (real): 1200 sq ft, 2 km, 5 years gives 69.5 lakh, version 1. The numbers of the model are the project's LinearRegression, rounded."
+    },
+    {
+     "test": 1,
+     "why": "924 sq ft, 4.3 km, 4 years is the 4.4 output row: {\"price_lakh\": 49.4, \"version\": \"1\"}. Tomorrow, if somebody asks about this price, the version says which model said it."
+    },
+    {
+     "test": 2,
+     "why": "Version 2 of the model: {\"price_lakh\": 24.9, \"version\": \"2\"}. The version travels with every answer."
+    }
+   ],
+   "hints": {
+    "idea": "An answer is a price and the version of the model that made it.",
+    "approach": "Work the price out with the formula, round it to 1 decimal, and let json.dumps write the dict.",
+    "outline": "p = b0 + b1 * size + b2 * km + b3 * age; print(json.dumps({\"price_lakh\": round(p, 1), \"version\": version}))."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the four model numbers and the version.",
+     "Read n and each flat.",
+     "p = intercept + b1 x size + b2 x metro_km + b3 x age.",
+     "Print json.dumps of the price rounded to 1 decimal and the version."
+    ],
+    "why": "This is example 2 of the lesson without FastAPI: the same dict a /predict door returns. O(n)."
+   },
+   "solution": {
+    "python": "import json\n\nb0, b1, b2, b3 = map(float, input().split())\nversion = input().strip()\nn = int(input())\nfor _ in range(n):\n    size, km, age = map(float, input().split())\n    p = b0 + b1 * size + b2 * km + b3 * age\n    print(json.dumps({\"price_lakh\": round(p, 1), \"version\": version}))\n"
+   },
+   "starter": {
+    "python": "import json\n\nb = list(map(float, input().split()))\nversion = input().strip()\nn = int(input())\nfor _ in range(n):\n    size, km, age = map(float, input().split())\n    # the price, then the JSON answer\n    print(json.dumps({\"price_lakh\": 0}))\n"
+   }
+  },
+  {
+   "id": "mlops-4-2-q5",
+   "display": "4.2.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Load every time or load once",
+   "prompt": "The first line: milliseconds to load the model file and milliseconds for one prediction, like 48 12. The second line: every (load inside predict) or once (load at start). The third line: n requests.\nSimulate it with a box (a dict) and a load() that adds 1 to a counter: with once, load at start before the requests; with every, load inside each request. Print loads <count>, total <milliseconds> ms and average <ms per request, 1 decimal> ms.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "48 12\nevery\n1000\n",
+     "out": "loads 1000\ntotal 60000 ms\naverage 60.0 ms"
+    },
+    {
+     "in": "48 12\nonce\n1000\n",
+     "out": "loads 1\ntotal 12048 ms\naverage 12.0 ms"
+    },
+    {
+     "in": "200 5\nonce\n40\n",
+     "out": "loads 1\ntotal 400 ms\naverage 10.0 ms"
+    },
+    {
+     "in": "200 5\nevery\n40\n",
+     "out": "loads 40\ntotal 8200 ms\naverage 205.0 ms"
+    },
+    {
+     "in": "30 2\nonce\n1\n",
+     "out": "loads 1\ntotal 32 ms\naverage 32.0 ms"
+    },
+    {
+     "in": "75 11\nevery\n3\n",
+     "out": "loads 3\ntotal 258 ms\naverage 86.0 ms"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Loading inside predict: 1000 loads, and every answer takes 48 + 12 = 60 ms, the video's slow number."
+    },
+    {
+     "test": 1,
+     "why": "Loading once at start: 1 load for 1000 requests, about 12 ms each, the video's fast number (real run: 60 against 12)."
+    },
+    {
+     "test": 2,
+     "why": "A big model (200 ms to load) and only 40 requests: once still wins, average 10.0 ms."
+    }
+   ],
+   "hints": {
+    "idea": "The box is filled once when the server starts; predict only reads from it.",
+    "approach": "A global counter in load(); in once mode call it before the loop, in every mode call it inside predict.",
+    "outline": "if mode == \"once\": box[\"model\"] = load(); for each request: predict(); total = loads * load_ms + n * pred_ms; print loads, total and total / n."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the two times, the mode and n.",
+     "Write load() that counts and predict() that loads only in every mode.",
+     "In once mode fill the box before the requests.",
+     "Run predict n times.",
+     "total = loads x load_ms + n x pred_ms; print the three lines."
+    ],
+    "why": "This is example 1 of the lesson: what lifespan does in FastAPI. Only the place of one line changes, and the loads go from n to 1. O(n)."
+   },
+   "solution": {
+    "python": "load_ms, pred_ms = map(float, input().split())\nmode = input().strip()\nn = int(input())\nbox = {}\nloads = 0\n\ndef load():\n    global loads\n    loads += 1\n    return \"model\"\n\ndef predict():\n    if mode == \"every\":\n        m = load()\n    else:\n        m = box[\"model\"]\n    return m\n\nif mode == \"once\":\n    box[\"model\"] = load()\nfor _ in range(n):\n    predict()\ntotal = loads * load_ms + n * pred_ms\nprint(\"loads\", loads)\nprint(f\"total {total:.0f} ms\")\nprint(f\"average {total / n:.1f} ms\")\n"
+   },
+   "starter": {
+    "python": "load_ms, pred_ms = map(float, input().split())\nmode = input().strip()\nn = int(input())\n# count the loads, then the times\nprint(\"loads\", n)\n"
+   }
+  },
+  {
+   "id": "mlops-4-2-q6",
+   "display": "4.2.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "The caller's timeout",
+   "prompt": "The first line is the timeout in seconds, like 2. Then n, then n answers the API gave, each the milliseconds it took and what it sent: a price like 1500 69.5, or an error like 300 error500.\nThe caller waits at most the timeout: slower than that, or any error, shows price not available now; else it shows price <price> lakh. Print request <k>: <what the user sees> for each, then shown <count> not available <count>.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "2\n3\n12 69.5\n2500 71.0\n300 error500\n",
+     "out": "request 1: price 69.5 lakh\nrequest 2: price not available now\nrequest 3: price not available now\nshown 1 not available 2"
+    },
+    {
+     "in": "2\n2\n1999 49.4\n2001 49.4\n",
+     "out": "request 1: price 49.4 lakh\nrequest 2: price not available now\nshown 1 not available 1"
+    },
+    {
+     "in": "1\n4\n900 61.2\n1100 61.2\n40 error503\n80 57.9\n",
+     "out": "request 1: price 61.2 lakh\nrequest 2: price not available now\nrequest 3: price not available now\nrequest 4: price 57.9 lakh\nshown 2 not available 2"
+    },
+    {
+     "in": "5\n1\n4800 88.0\n",
+     "out": "request 1: price 88.0 lakh\nshown 1 not available 0"
+    },
+    {
+     "in": "2\n3\n15 error422\n20 64.6\n2000 35.5\n",
+     "out": "request 1: price not available now\nrequest 2: price 64.6 lakh\nrequest 3: price 35.5 lakh\nshown 2 not available 1"
+    },
+    {
+     "in": "3\n2\n3500 70.0\n12 error500\n",
+     "out": "request 1: price not available now\nrequest 2: price not available now\nshown 0 not available 2"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "12 ms is fine. 2500 ms is past the 2 second timeout: the caller stops waiting and shows a clear message. A 500 is never shown as a price."
+    },
+    {
+     "test": 1,
+     "why": "1999 ms is just in time; 2001 ms is not. The caller never hangs forever."
+    },
+    {
+     "test": 2,
+     "why": "A 1 second timeout: 1100 ms is too slow, and a 503 (not ready yet) also shows the message."
+    }
+   ],
+   "hints": {
+    "idea": "Example 4: the caller's side. Give up after the timeout and show a message, never a spinner forever.",
+    "approach": "Turn the timeout into milliseconds. An answer is bad when it is too slow or starts with error.",
+    "outline": "limit = seconds * 1000; for each answer: if ms > limit or what.startswith(\"error\"): not available; else print the price; count."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the timeout and turn it into milliseconds.",
+     "For each answer split it into ms and what.",
+     "Too slow or an error: print price not available now.",
+     "Else print the price and count it.",
+     "Print the two counts."
+    ],
+    "why": "httpx.post(URL, json=flat, timeout=2) does this in a real caller. A clear message is better than a page that never loads. O(n)."
+   },
+   "solution": {
+    "python": "limit = float(input()) * 1000\nn = int(input())\nshown = 0\nfor k in range(1, n + 1):\n    ms, what = input().split()\n    if float(ms) > limit or what.startswith(\"error\"):\n        print(f\"request {k}: price not available now\")\n    else:\n        print(f\"request {k}: price {what} lakh\")\n        shown += 1\nprint(\"shown\", shown, \"not available\", n - shown)\n"
+   },
+   "starter": {
+    "python": "limit = float(input())\nn = int(input())\nfor k in range(1, n + 1):\n    ms, what = input().split()\n    # too slow or an error?\n    print(f\"request {k}: price {what} lakh\")\n"
+   }
+  },
+  {
+   "id": "mlops-4-2-q7",
+   "display": "4.2.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "An error must look like an error",
+   "prompt": "The first line is n. Then n lines, what happened inside /predict: a price like 69.5, crash (our code broke), loading (the model is not ready yet) or bad (the input was wrong).\nPrint the right answer for each: 200 price_lakh <price>, 500 our code broke, 503 not ready yet, or 422 bad input. Then print errors <count>, and last with except return 0 users see price 0 lakh <count> times (the common mistake turns every crash and loading into a price of 0).",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "4\n69.5\ncrash\nbad\n49.4\n",
+     "out": "200 price_lakh 69.5\n500 our code broke\n422 bad input\n200 price_lakh 49.4\nerrors 2\nwith except return 0 users see price 0 lakh 1 times"
+    },
+    {
+     "in": "3\nloading\nloading\n61.2\n",
+     "out": "503 not ready yet\n503 not ready yet\n200 price_lakh 61.2\nerrors 2\nwith except return 0 users see price 0 lakh 2 times"
+    },
+    {
+     "in": "2\n57.9\n64.6\n",
+     "out": "200 price_lakh 57.9\n200 price_lakh 64.6\nerrors 0\nwith except return 0 users see price 0 lakh 0 times"
+    },
+    {
+     "in": "5\ncrash\ncrash\ncrash\nbad\n70.0\n",
+     "out": "500 our code broke\n500 our code broke\n500 our code broke\n422 bad input\n200 price_lakh 70.0\nerrors 4\nwith except return 0 users see price 0 lakh 3 times"
+    },
+    {
+     "in": "1\nbad\n",
+     "out": "422 bad input\nerrors 1\nwith except return 0 users see price 0 lakh 0 times"
+    },
+    {
+     "in": "4\nloading\ncrash\n35.5\nbad\n",
+     "out": "503 not ready yet\n500 our code broke\n200 price_lakh 35.5\n422 bad input\nerrors 3\nwith except return 0 users see price 0 lakh 2 times"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "One crash and one bad input: errors 2. With the mistake try: ... except: return {\"price_lakh\": 0}, the crash looks like a flat worth 0 lakh."
+    },
+    {
+     "test": 1,
+     "why": "Right after the server starts the model is still loading: 503 tells the caller to wait a bit. A 0 would be a wrong price on the page."
+    },
+    {
+     "test": 2,
+     "why": "Two good answers, no errors: 200 each."
+    }
+   ],
+   "hints": {
+    "idea": "Zero looks like an answer. An error must look like an error: the right code, and no price.",
+    "approach": "An if / elif chain on the word; two counters, one for errors and one for the answers the mistake would turn into 0.",
+    "outline": "crash: 500 and count both; loading: 503 and count both; bad: 422 and count errors (the guard stops it before the except); else 200 with the price."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n.",
+     "crash prints 500, loading prints 503, bad prints 422, a number prints 200 with the price.",
+     "Count the errors.",
+     "Count how many would become price 0 with the bare except (crash and loading).",
+     "Print the two counts."
+    ],
+    "why": "A 0 price is worse than an error: nobody is told, and the page shows a wrong number. O(n)."
+   },
+   "solution": {
+    "python": "n = int(input())\nerrors = zeros = 0\nfor _ in range(n):\n    x = input().strip()\n    if x == \"crash\":\n        print(500, \"our code broke\")\n        errors += 1\n        zeros += 1\n    elif x == \"loading\":\n        print(503, \"not ready yet\")\n        errors += 1\n        zeros += 1\n    elif x == \"bad\":\n        print(422, \"bad input\")\n        errors += 1\n    else:\n        print(200, \"price_lakh\", x)\nprint(\"errors\", errors)\nprint(\"with except return 0 users see price 0 lakh\", zeros, \"times\")\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nfor _ in range(n):\n    x = input().strip()\n    # the right code for each\n    print(200, \"price_lakh\", x)\n"
+   },
+   "mistake": {
+    "text": "Returning {\"price_lakh\": 0} from an except block.",
+    "why": "Zero looks like an answer; return a 500 or 503 so the caller and the logs see the error."
+   }
+  },
+  {
+   "id": "mlops-4-2-q8",
+   "display": "4.2.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "A health check every 30 seconds",
+   "prompt": "The first line is n. Then n answers of /health, one per check, 30 seconds apart, the first at 0 seconds: true or false.\nFor each stretch of false print down from <second of the first false> to <second of the next true>, or down from <second> still down if it lasts to the end. Then print alarms <number of stretches> and down <checks that said false x 30> seconds.",
+   "tests": [
+    {
+     "in": "6\ntrue\ntrue\nfalse\nfalse\ntrue\ntrue\n",
+     "out": "down from 60 to 120\nalarms 1\ndown 60 seconds"
+    },
+    {
+     "in": "5\ntrue\nfalse\ntrue\nfalse\nfalse\n",
+     "out": "down from 30 to 60\ndown from 90 still down\nalarms 2\ndown 90 seconds"
+    },
+    {
+     "in": "3\ntrue\ntrue\ntrue\n",
+     "out": "alarms 0\ndown 0 seconds"
+    },
+    {
+     "in": "4\nfalse\ntrue\ntrue\ntrue\n",
+     "out": "down from 0 to 30\nalarms 1\ndown 30 seconds"
+    },
+    {
+     "in": "7\ntrue\nfalse\nfalse\nfalse\ntrue\nfalse\ntrue\n",
+     "out": "down from 30 to 120\ndown from 150 to 180\nalarms 2\ndown 120 seconds"
+    },
+    {
+     "in": "2\nfalse\nfalse\n",
+     "out": "down from 0 still down\nalarms 1\ndown 60 seconds"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The model went missing at 60 seconds and was back at 120: one alarm, 60 seconds down. The machine saw it within 30 seconds; no customer had to tell us."
+    },
+    {
+     "test": 1,
+     "why": "Two stretches: one short, and one still going at the end. The second needs a person now."
+    },
+    {
+     "test": 2,
+     "why": "Healthy all the time: no alarm, 0 seconds down."
+    }
+   ],
+   "hints": {
+    "idea": "Nobody asks /health by hand: a machine asks every 30 seconds, and a stretch of false answers is one problem, not many.",
+    "approach": "Turn the answers into True and False. Walk with an index; when you meet a false, move on while it stays false.",
+    "outline": "k = 0; while k < n: if not ans[k]: start = k; move k while false; alarms += 1; print to k * 30 or still down; else k += 1."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the answers as True / False.",
+     "Walk the list; at a false remember where it started.",
+     "Skip to the next true; that is the end of the stretch.",
+     "Print the stretch with seconds (index x 30) and count it.",
+     "Print the alarm count and the seconds down."
+    ],
+    "why": "One alarm per stretch keeps a person from getting the same alert every 30 seconds (7.5 says more about alerts). O(n)."
+   },
+   "solution": {
+    "python": "n = int(input())\nans = [input().strip() == \"true\" for _ in range(n)]\nalarms = 0\nk = 0\nwhile k < n:\n    if not ans[k]:\n        start = k\n        while k < n and not ans[k]:\n            k += 1\n        alarms += 1\n        if k < n:\n            print(\"down from\", start * 30, \"to\", k * 30)\n        else:\n            print(\"down from\", start * 30, \"still down\")\n    else:\n        k += 1\nprint(\"alarms\", alarms)\nprint(\"down\", 30 * ans.count(False), \"seconds\")\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nans = [input().strip() for _ in range(n)]\n# find each stretch of false\nprint(\"alarms\", 0)\n"
+   }
+  },
+  {
+   "id": "mlops-4-2-q9",
+   "display": "4.2.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "A tiny API without FastAPI",
+   "prompt": "The first line is model loaded or model missing. The second line is the model, like -0.6608 0.0628 -1.4261 -0.4641. Then n, then n requests: GET /health, POST /predict <size> <metro_km> <age>, or any other path.\nAnswer like the lesson's app: /health gives 200 {\"ok\": true or false}; /predict gives 422 {\"detail\": \"bad input\"} if a value is not a number, 500 {\"detail\": \"Internal Server Error\"} if the model is missing, else 200 {\"price_lakh\": <price, 1 decimal>, \"version\": \"1\"}; anything else gives 404 {\"detail\": \"Not Found\"}. Print <code> <JSON body> for each, then codes <code>:<count> for each code seen, smallest code first.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "model loaded\n-0.6608 0.0628 -1.4261 -0.4641\n4\nGET /health\nPOST /predict 1200 2 5\nPOST /predict big 2 5\nGET /price\n",
+     "out": "200 {\"ok\": true}\n200 {\"price_lakh\": 69.5, \"version\": \"1\"}\n422 {\"detail\": \"bad input\"}\n404 {\"detail\": \"Not Found\"}\ncodes 200:2 404:1 422:1"
+    },
+    {
+     "in": "model missing\n-0.6608 0.0628 -1.4261 -0.4641\n2\nGET /health\nPOST /predict 1200 2 5\n",
+     "out": "200 {\"ok\": false}\n500 {\"detail\": \"Internal Server Error\"}\ncodes 200:1 500:1"
+    },
+    {
+     "in": "model loaded\n-0.6608 0.0628 -1.4261 -0.4641\n3\nPOST /predict 924 4.3 4\nPOST /predict 1500 1 2\nGET /health\n",
+     "out": "200 {\"price_lakh\": 49.4, \"version\": \"1\"}\n200 {\"price_lakh\": 91.2, \"version\": \"1\"}\n200 {\"ok\": true}\ncodes 200:3"
+    },
+    {
+     "in": "model missing\n-0.6608 0.0628 -1.4261 -0.4641\n3\nPOST /predict 1200sqft 2 5\nGET /docs\nGET /health\n",
+     "out": "422 {\"detail\": \"bad input\"}\n404 {\"detail\": \"Not Found\"}\n200 {\"ok\": false}\ncodes 200:1 404:1 422:1"
+    },
+    {
+     "in": "model loaded\n-0.6608 0.0628 -1.4261 -0.4641\n3\nPOST /predict 700 8 15\nPOST /predict 1100 x 2\nPOST /predict 1100 0.9 2\n",
+     "out": "200 {\"price_lakh\": 24.9, \"version\": \"1\"}\n422 {\"detail\": \"bad input\"}\n200 {\"price_lakh\": 66.2, \"version\": \"1\"}\ncodes 200:2 422:1"
+    },
+    {
+     "in": "model loaded\n-0.6608 0.0628 -1.4261 -0.4641\n1\nGET /health\n",
+     "out": "200 {\"ok\": true}\ncodes 200:1"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Both doors work: health true, 1200 sq ft gives 69.5 with version 1, \"big\" is refused with 422 (the check question: that is the API working well), and a path it does not have gives 404."
+    },
+    {
+     "test": 1,
+     "why": "The video's break it on purpose (real): the model is missing, health says false and predict gives 500. Without /health, the first to find out is a customer."
+    },
+    {
+     "test": 2,
+     "why": "Three good requests: 200 {\"price_lakh\": 49.4, \"version\": \"1\"} is the 4.4 flat; codes 200:3."
+    }
+   ],
+   "hints": {
+    "idea": "Every request gets a code and a body: which door, is the input a number, is the model in the box.",
+    "approach": "Fill the box only when the first line says model loaded. Check the input before the model: a bad input is 422 even when the model is missing.",
+    "outline": "def answer(line): health; predict: try float(...) except ValueError: 422; model missing: 500; else 200 with the price; other: 404. Count the codes in a dict and print them sorted."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the state and the model numbers; fill the box if the model is loaded.",
+     "Write answer(line) for the two doors and the rest.",
+     "In /predict: turn the three values into numbers (422 if one fails), then 500 if there is no model, else the price.",
+     "Print the code and json.dumps of the body; count the codes.",
+     "Print the codes sorted."
+    ],
+    "why": "FastAPI does the routing and the 422 for you; writing it by hand shows what each code means. The order matters: the input check comes first, as in FastAPI. O(n)."
+   },
+   "solution": {
+    "python": "import json\n\nstate = input().strip()                      # model loaded, or model missing\nb0, b1, b2, b3 = map(float, input().split())\nbox = {\"model\": (b0, b1, b2, b3)} if state == \"model loaded\" else {}\ncodes = {}\n\ndef answer(line):\n    parts = line.split()\n    if parts[:2] == [\"GET\", \"/health\"]:\n        return 200, {\"ok\": \"model\" in box}\n    if parts[:2] == [\"POST\", \"/predict\"]:\n        try:\n            size, km, age = (float(x) for x in parts[2:5])\n        except ValueError:\n            return 422, {\"detail\": \"bad input\"}\n        if \"model\" not in box:\n            return 500, {\"detail\": \"Internal Server Error\"}\n        a, s, k, g = box[\"model\"]\n        return 200, {\"price_lakh\": round(a + s * size + k * km + g * age, 1), \"version\": \"1\"}\n    return 404, {\"detail\": \"Not Found\"}\n\nn = int(input())\nfor _ in range(n):\n    code, body = answer(input())\n    codes[code] = codes.get(code, 0) + 1\n    print(code, json.dumps(body))\nprint(\"codes\", \" \".join(f\"{c}:{codes[c]}\" for c in sorted(codes)))\n"
+   },
+   "starter": {
+    "python": "import json\n\nstate = input().strip()\nmodel = list(map(float, input().split()))\nn = int(input())\nfor _ in range(n):\n    line = input()\n    # which door, and which code?\n    print(200, json.dumps({\"ok\": True}))\n"
+   }
+  },
+  {
+   "id": "mlops-4-2-q10",
+   "display": "4.2.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Try again or not",
+   "prompt": "The first line is n. Then n lines, one per request: the results the API would give try after try, like 503 200 (the first try says 503, a second try would say 200). A result is 200, 422, 500, 503 or timeout.\nThe caller tries at most 2 times. 200 shows the price; 422 stops at once with fix the input (the same bad input fails again); 500, 503 and timeout try again. If no try gives 200 or 422, the user sees price not available now. Print request <k>: <price shown, fix the input or price not available now> after <tries> try or tries, then shown <count> of <n>.",
+   "tests": [
+    {
+     "in": "4\n200\n503 200\n422\n500 500 200\n",
+     "out": "request 1: price shown after 1 try\nrequest 2: price shown after 2 tries\nrequest 3: fix the input after 1 try\nrequest 4: price not available now after 2 tries\nshown 2 of 4"
+    },
+    {
+     "in": "3\ntimeout 200\ntimeout timeout\n422 200\n",
+     "out": "request 1: price shown after 2 tries\nrequest 2: price not available now after 2 tries\nrequest 3: fix the input after 1 try\nshown 1 of 3"
+    },
+    {
+     "in": "2\n503 503 503\n200 422\n",
+     "out": "request 1: price not available now after 2 tries\nrequest 2: price shown after 1 try\nshown 1 of 2"
+    },
+    {
+     "in": "1\n500 422\n",
+     "out": "request 1: fix the input after 2 tries\nshown 0 of 1"
+    },
+    {
+     "in": "5\n200\n200\n503 200\ntimeout 422\n500\n",
+     "out": "request 1: price shown after 1 try\nrequest 2: price shown after 1 try\nrequest 3: price shown after 2 tries\nrequest 4: fix the input after 2 tries\nrequest 5: price not available now after 1 try\nshown 3 of 5"
+    },
+    {
+     "in": "3\n422 422\n503\ntimeout 500 200\n",
+     "out": "request 1: fix the input after 1 try\nrequest 2: price not available now after 1 try\nrequest 3: price not available now after 2 tries\nshown 0 of 3"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "503 (not ready yet, wait a bit) then 200: shown after 2 tries. 422 stops at once. 500 twice: the third try is never made, so the user sees the clear message."
+    },
+    {
+     "test": 1,
+     "why": "A timeout then 200 is shown; two timeouts are not. 422 stops at the first try even though a second would have said 200: a bad input is the caller's to fix."
+    },
+    {
+     "test": 2,
+     "why": "503 three times: only 2 tries are made. 200 first time: done."
+    }
+   ],
+   "hints": {
+    "idea": "Who fixes decides what the caller does: 422 is the caller's own problem, so trying again is useless; 5xx and timeouts may pass, so one more try is fair.",
+    "approach": "Walk at most the first 2 results; break on 200 or 422; whatever is left after the loop is not available.",
+    "outline": "for t in tries[:2]: used += 1; if 200: shown, break; if 422: fix the input, break; after the loop, no result means not available; print with try or tries."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n.",
+     "For each request walk the first 2 results and count the tries used.",
+     "200: price shown; 422: fix the input; stop either way.",
+     "Nothing decided after 2 tries: price not available now.",
+     "Print the line with try or tries, then the shown count."
+    ],
+    "why": "A limit on tries keeps a broken API from being hammered by its callers, and never retrying a 422 saves time. O(n)."
+   },
+   "solution": {
+    "python": "n = int(input())\nshown = 0\nfor k in range(1, n + 1):\n    tries = input().split()\n    result, used = None, 0\n    for t in tries[:2]:                     # at most 2 tries\n        used += 1\n        if t == \"200\":\n            result = \"price shown\"\n            break\n        if t == \"422\":\n            result = \"fix the input\"      # retrying the same bad input cannot help\n            break\n        # 500, 503 or timeout: try again\n    if result is None:\n        result = \"price not available now\"\n    shown += result == \"price shown\"\n    print(f\"request {k}: {result} after {used} {'try' if used == 1 else 'tries'}\")\nprint(\"shown\", shown, \"of\", n)\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nfor k in range(1, n + 1):\n    tries = input().split()\n    # walk the tries, at most 2\n    print(f\"request {k}: price shown after 1 try\")\n"
+   }
+  },
+  {
+   "id": "mlops-4-2-q11",
+   "display": "Assignment 4.2",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "One day of the flat API",
+   "prompt": "The first line is the model version, the second the model (-0.6608 0.0628 -1.4261 -0.4641 style). Then n, then n lines. A request line ends with the milliseconds it took: GET /health 3, POST /predict <size> <metro_km> <age> 12, or another path. Two other lines: REMOVE (someone takes the model out of the box) and RESTART (the server starts again and loads the model).\nLoad the model once at start. Answer like 4.2.9 but with this version in the answer. The caller gives up after 2000 ms: then print <line> <code> caller gave up: price not available now, else <line> <code> <JSON body>. For REMOVE and RESTART print <line> model removed or <line> restarted. At the end print loads <count>, codes <code>:<count> (smallest first), caller gave up <count> and first 500 at line <line or none>.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "1\n-0.6608 0.0628 -1.4261 -0.4641\n7\nGET /health 3\nPOST /predict 1200 2 5 12\nREMOVE\nGET /health 2\nPOST /predict 1200 2 5 15\nRESTART\nPOST /predict 1200 2 5 11\n",
+     "out": "1 200 {\"ok\": true}\n2 200 {\"price_lakh\": 69.5, \"version\": \"1\"}\n3 model removed\n4 200 {\"ok\": false}\n5 500 {\"detail\": \"Internal Server Error\"}\n6 restarted\n7 200 {\"price_lakh\": 69.5, \"version\": \"1\"}\nloads 2\ncodes 200:4 500:1\ncaller gave up 0\nfirst 500 at line 5"
+    },
+    {
+     "in": "2\n-0.6608 0.0628 -1.4261 -0.4641\n3\nPOST /predict 924 4.3 4 14\nPOST /predict big 2 5 5\nPOST /predict 1500 1 2 2400\n",
+     "out": "1 200 {\"price_lakh\": 49.4, \"version\": \"2\"}\n2 422 {\"detail\": \"bad input\"}\n3 200 caller gave up: price not available now\nloads 1\ncodes 200:2 422:1\ncaller gave up 1\nfirst 500 at line none"
+    },
+    {
+     "in": "1\n-0.6608 0.0628 -1.4261 -0.4641\n3\nGET /health 1\nGET /docs 30\nPOST /predict 700 8 15 13\n",
+     "out": "1 200 {\"ok\": true}\n2 404 {\"detail\": \"Not Found\"}\n3 200 {\"price_lakh\": 24.9, \"version\": \"1\"}\nloads 1\ncodes 200:2 404:1\ncaller gave up 0\nfirst 500 at line none"
+    },
+    {
+     "in": "3\n-0.6608 0.0628 -1.4261 -0.4641\n6\nREMOVE\nPOST /predict 1100 0.9 2 10\nPOST /predict x 0.9 2 9\nGET /health 2\nRESTART\nGET /health 2\n",
+     "out": "1 model removed\n2 500 {\"detail\": \"Internal Server Error\"}\n3 422 {\"detail\": \"bad input\"}\n4 200 {\"ok\": false}\n5 restarted\n6 200 {\"ok\": true}\nloads 2\ncodes 200:2 422:1 500:1\ncaller gave up 0\nfirst 500 at line 2"
+    },
+    {
+     "in": "2\n-0.6608 0.0628 -1.4261 -0.4641\n1\nPOST /predict 1100 0.9 2 2100\n",
+     "out": "1 200 caller gave up: price not available now\nloads 1\ncodes 200:1\ncaller gave up 1\nfirst 500 at line none"
+    },
+    {
+     "in": "1\n-0.6608 0.0628 -1.4261 -0.4641\n4\nPOST /predict 1300 3.3 11 12\nREMOVE\nPOST /predict 1300 3.3 11 3000\nPOST /predict 1300 3.3 11 14\n",
+     "out": "1 200 {\"price_lakh\": 71.2, \"version\": \"1\"}\n2 model removed\n3 500 caller gave up: price not available now\n4 500 {\"detail\": \"Internal Server Error\"}\nloads 1\ncodes 200:1 500:2\ncaller gave up 1\nfirst 500 at line 3"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "A day in short: healthy, a price of 69.5 (version 1), then the model is taken out: health false and predict 500 (the video's real run). A restart loads it again: loads 2."
+    },
+    {
+     "test": 1,
+     "why": "Version 2 travels with the answer. \"big\" is a 422, the caller's problem. The third answer took 2400 ms, so the caller had already shown price not available now."
+    },
+    {
+     "test": 2,
+     "why": "No break this time: health, a 404 for a path the API does not have, and a price."
+    }
+   ],
+   "hints": {
+    "idea": "The whole lesson in one program: load once, two doors, the four codes, the version in every answer and the caller's timeout.",
+    "approach": "Reuse answer() of 4.2.9 with the version. A start() that fills the box and counts loads; REMOVE pops the model, RESTART calls start() again. The last word of a request is its milliseconds.",
+    "outline": "start(); for each line: REMOVE / RESTART, else ms = float(parts[-1]); code, body = answer(parts[:-1]); count the code; remember the first 500; if ms > 2000 print gave up, else the body. Then the four summary lines."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the version and the model; start() loads it once.",
+     "For each line: REMOVE empties the box, RESTART loads again.",
+     "A request: split off the milliseconds, answer it, count its code and the first 500.",
+     "Slower than 2000 ms: print the caller's message; else print the JSON.",
+     "Print loads, codes, gave up and the first 500 line."
+    ],
+    "why": "It joins the lesson: the box is filled once, /health tells a machine the model is gone before customers do, every code says who fixes, and the caller never hangs. O(n)."
+   },
+   "solution": {
+    "python": "import json\n\nversion = input().strip()\nb = tuple(map(float, input().split()))\nlimit_ms = 2000\nbox = {}\nloads = 0\n\ndef start():                      # lifespan: load once when the server starts\n    global loads\n    loads += 1\n    box[\"model\"] = b\n\ndef answer(parts):\n    if parts[:2] == [\"GET\", \"/health\"]:\n        return 200, {\"ok\": \"model\" in box}\n    if parts[:2] == [\"POST\", \"/predict\"]:\n        try:\n            size, km, age = (float(x) for x in parts[2:5])\n        except ValueError:\n            return 422, {\"detail\": \"bad input\"}\n        if \"model\" not in box:\n            return 500, {\"detail\": \"Internal Server Error\"}\n        a, s, k, g = box[\"model\"]\n        return 200, {\"price_lakh\": round(a + s * size + k * km + g * age, 1), \"version\": version}\n    return 404, {\"detail\": \"Not Found\"}\n\nstart()\ncodes, late, first_500 = {}, 0, \"none\"\nn = int(input())\nfor i in range(1, n + 1):\n    parts = input().split()\n    if parts[0] == \"REMOVE\":\n        box.pop(\"model\", None)\n        print(i, \"model removed\")\n        continue\n    if parts[0] == \"RESTART\":\n        start()\n        print(i, \"restarted\")\n        continue\n    ms = float(parts[-1])\n    code, body = answer(parts[:-1])\n    codes[code] = codes.get(code, 0) + 1\n    if code == 500 and first_500 == \"none\":\n        first_500 = str(i)\n    if ms > limit_ms:\n        late += 1\n        print(i, code, \"caller gave up: price not available now\")\n    else:\n        print(i, code, json.dumps(body))\nprint(\"loads\", loads)\nprint(\"codes\", \" \".join(f\"{c}:{codes[c]}\" for c in sorted(codes)))\nprint(\"caller gave up\", late)\nprint(\"first 500 at line\", first_500)\n"
+   },
+   "starter": {
+    "python": "import json\n\nversion = input().strip()\nmodel = list(map(float, input().split()))\nn = int(input())\nfor i in range(1, n + 1):\n    parts = input().split()\n    # REMOVE, RESTART, or a request with its milliseconds\n    print(i, 200)\n"
+   }
+  }
+ ]
+}

@@ -1,0 +1,99 @@
+{
+ "lesson": "mlops-6-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "Image name = <registry>/<owner>/<name>:<tag>, like ghcr.io/naresh/flat-price:v1.4. No tag means latest.",
+   "Registries: Docker Hub (biggest, public), ghcr.io (next to your GitHub code), your cloud's own registry.",
+   "release.yml: on: push: tags: [\"v*\"]; permissions: packages: write; login with ${{ secrets.GITHUB_TOKEN }}; tags: ...:${{ github.ref_name }}.",
+   "Release: git tag v1.4 then git push origin v1.4; the server runs docker pull with the same tag.",
+   "Pin live servers to a version tag; never push a new box under an old tag; keep private models out of public images."
+  ],
+  "syntax": [
+   {
+    "code": "# GitHub Actions, to read (run it on your own computer: .github/workflows/release.yml)\n# name: release\n# on:\n#   push:\n#     tags: [\"v*\"]\n# permissions:\n#   contents: read\n#   packages: write\n# jobs:\n#   image:\n#     runs-on: ubuntu-latest\n#     steps:\n#       - uses: actions/checkout@v7\n#       - uses: docker/login-action@v4\n#         with:\n#           registry: ghcr.io\n#           username: ${{ github.actor }}\n#           password: ${{ secrets.GITHUB_TOKEN }}\n#       - uses: docker/build-push-action@v7\n#         with:\n#           push: true\n#           tags: ghcr.io/naresh/flat-price:${{ github.ref_name }}\n",
+    "note": "The project's release.yml. The token is made by GitHub for each run; no password is ever typed in the file."
+   },
+   {
+    "code": "# on your own computer:\n# git tag v1.4\n# git push origin v1.4\n# on the server:\n# docker pull ghcr.io/naresh/flat-price:v1.4\n# docker run -p 8000:8000 ghcr.io/naresh/flat-price:v1.4\n",
+    "note": "One release, two commands; the server pulls exactly the box with that label."
+   },
+   {
+    "code": "ref = \"ghcr.io/sita/leaf-check:v0.3\"\nprint(ref.rsplit(\":\", 1))\n",
+    "note": "rsplit(\":\", 1) splits the name from its tag at the last colon."
+   },
+   {
+    "code": "tags = [\"v1.9\", \"v1.10\", \"v1.2\"]\nprint(sorted(tags))\nprint(sorted(tags, key=lambda t: [int(x) for x in t[1:].split(\".\")]))\n",
+    "note": "As text v1.10 comes before v1.9; sort versions by their numbers."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Pushing a fixed image again under the old tag v1.4.",
+    "fix": "Make v1.5: one label, one box, forever."
+   },
+   {
+    "mistake": "Running latest on a live server.",
+    "fix": "Use the version tag: with latest nobody can say what runs, or roll back to it."
+   },
+   {
+    "mistake": "Putting a private model in a public image.",
+    "fix": "Check the package visibility before the first publish; keep it private."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "In ghcr.io/naresh/flat-price:v1.4, what is v1.4?",
+   "options": [
+    "The registry",
+    "The owner",
+    "The tag: which version",
+    "The server"
+   ],
+   "answer": 2,
+   "explain": "Read it like an address: shop ghcr.io, whose naresh, what flat-price, which version v1.4 (the tag)."
+  },
+  {
+   "q": "Why let GitHub build and publish the image instead of your laptop?",
+   "options": [
+    "GitHub builds only what is in Git; your laptop may have changes you forgot to commit",
+    "Laptops cannot run Docker",
+    "GitHub images are smaller"
+   ],
+   "answer": 0,
+   "explain": "A box built from Git can be built again by anyone; a laptop box may carry uncommitted changes."
+  },
+  {
+   "q": "Where does the password in docker/login-action come from?",
+   "options": [
+    "Typed in release.yml",
+    "A file in the repo",
+    "An email from GitHub",
+    "${{ secrets.GITHUB_TOKEN }}, made by GitHub for each run"
+   ],
+   "answer": 3,
+   "explain": "GitHub makes the token for every run and it stops working after the run; nothing is written in the file."
+  },
+  {
+   "q": "A live server should run which label?",
+   "options": [
+    "latest",
+    "v1.4",
+    "No label at all"
+   ],
+   "answer": 1,
+   "explain": "v1.4 never changes; latest moves every release, so nobody could say what the server runs."
+  },
+  {
+   "q": "build has needs: [test, gate]. The gate is red. What happens?",
+   "options": [
+    "build runs anyway",
+    "build and publish are skipped: no green, no box",
+    "Only publish is skipped",
+    "The gate is ignored on tags"
+   ],
+   "answer": 1,
+   "explain": "needs makes build wait for green test and gate; publish needs build, so nothing is published."
+  }
+ ]
+}

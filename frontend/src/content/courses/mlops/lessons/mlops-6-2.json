@@ -1,0 +1,651 @@
+{
+ "id": "mlops-6-2",
+ "course": "mlops",
+ "chapter": 6,
+ "n": 2,
+ "title": "A quality gate for models",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student writes metrics.json and a gate that compares it with live_metrics.json: the limit 4, not worse than live + 0.1, worst 15, every group 5, and exit 1 so GitHub stops the release.",
+ "words": [
+  {
+   "te": "నాణ్యత గేటు",
+   "en": "quality gate",
+   "meaning": "A small script that compares the new model's numbers with limits and the live model, and says go or stop."
+  },
+  {
+   "te": "కొలతలు",
+   "en": "metrics",
+   "meaning": "The numbers of a model that train.py writes to metrics.json: error, worst answer, error by group."
+  },
+  {
+   "te": "గుంపు లోపం",
+   "en": "group error",
+   "meaning": "The average error inside one kind of flat (small, big, far); an average over all can hide it."
+  },
+  {
+   "te": "పరిమితి",
+   "en": "limit",
+   "meaning": "A number a new model may not cross, like an average error of 4 lakh."
+  },
+  {
+   "te": "లైవ్ మోడల్",
+   "en": "live model",
+   "meaning": "The model users get answers from now; a new model must not be worse than it."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Test each can before the big tank",
+   "text": "ఈ రోజు tests అన్నీ green, code బాగుంది; కానీ new model old model కంటే bad గా ఉంది. Code tests కి ఇది తెలియదు. మరి ఎవరు ఆపాలి? Quality gate: numbers ని compare చేసి \"వెళ్ళు\" లేదా \"ఆగు\" అని చెప్పే చిన్న script. పాల కేంద్రంలో ప్రతి can ని ముందు test చేస్తారు; బాగుంటేనే పెద్ద tank లో పోస్తారు, ఒక్క bad can మొత్తం tank ని పాడుచేస్తుంది. Live లోకి వెళ్ళే model ఆ can లాంటిదే. ఎందుకు? \"బాగున్నట్టుంది\" అనేది number కాదు; gate Monday కీ, Friday రాత్రికీ ఒకేలా చెప్తుంది. Example 1: train.py train అయ్యాక numbers ని metrics.json లో రాస్తుంది: average error, worst answer, ఒక్కో group error (small flats, big flats, metro కి దూరంగా far). ఈ numbers video లోని example.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "",
+    "text = '{\"error\": 2.69, \"worst\": 10.1, \"by_group\": {\"small\": 2.65, \"big\": 2.91, \"far\": 2.46}}'",
+    "new = json.loads(text)          # example 1: what train.py writes to metrics.json",
+    "print(\"average error\", new[\"error\"], \"lakh\")",
+    "print(\"worst answer \", new[\"worst\"], \"lakh\")",
+    "for name, e in new[\"by_group\"].items():",
+    "    print(\"group\", name, e)"
+   ],
+   "newLine": 3,
+   "answer": [
+    "average error 2.69 lakh",
+    "worst answer  10.1 lakh",
+    "group small 2.65",
+    "group big 2.91",
+    "group far 2.46"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "",
+        "text = '{\"error\": 2.69, \"worst\": 10.1, \"by_group\": {\"small\": 2.65, \"big\": 2.91, \"far\": 2.46}}'",
+        "new = json.loads(text)          # example 1: what train.py writes to metrics.json",
+        "print(\"average error\", new[\"error\"], \"lakh\")",
+        "print(\"worst answer \", new[\"worst\"], \"lakh\")",
+        "for name, e in new[\"by_group\"].items():",
+        "    print(\"group\", name, e)"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "average error 2.69 lakh",
+        "worst answer  10.1 lakh",
+        "group small 2.65",
+        "group big 2.91",
+        "group far 2.46"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Example 2: the rules, and the exit",
+   "text": "రెండో example, gate: new numbers ఒక file (metrics.json), live లో ఉన్న model numbers ఇంకో file (live_metrics.json). Rule 1: error 4 కంటే ఎక్కువ ఉండకూడదు. Rule 2: live కంటే bad గా ఉండకూడదు; 0.1 ఎందుకు కలిపాం? చిన్న luck difference ని క్షమించడానికి. Rule 3: ఏ group లోనూ error 5 దాటకూడదు; project gate.py లో worst answer 15 దాటకూడదు అనే rule కూడా ఉంది. ప్రతి fail ఒక list లో చేరుతుంది. చివర ఏదైనా fail ఉంటే sys.exit(1): 6.1 లో చూశాం, exit 1 అంటే GitHub లో red. Code లో gate ఒక function: అదే model మళ్ళీ వస్తే list empty, gate open, exit 0.",
+   "program": true,
+   "prompt": [
+    "def gate(new, live):",
+    "    fails = []",
+    "    if new[\"error\"] > 4:",
+    "        fails.append(\"above the limit\")",
+    "    if new[\"error\"] > live[\"error\"] + 0.1:",
+    "        fails.append(\"worse than live\")",
+    "    if new[\"worst\"] > 15:",
+    "        fails.append(f\"worst answer {new['worst']}\")",
+    "    for name, e in new[\"by_group\"].items():",
+    "        if e > 5:",
+    "            fails.append(f\"{name}: {e}\")",
+    "    return fails",
+    "",
+    "live = {\"error\": 2.69, \"worst\": 10.1, \"by_group\": {\"small\": 2.65, \"big\": 2.91, \"far\": 2.46}}",
+    "same = dict(live)                      # the same model again",
+    "fails = gate(same, live)",
+    "for f in fails:",
+    "    print(\"FAIL\", f)",
+    "print(\"gate closed\" if fails else \"gate open\", \"| exit\", 1 if fails else 0)   # sys.exit(1 if fails else 0) in gate.py"
+   ],
+   "newLine": 1,
+   "answer": [
+    "gate open | exit 0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "def gate(new, live):",
+        "    fails = []",
+        "    if new[\"error\"] > 4:",
+        "        fails.append(\"above the limit\")",
+        "    if new[\"error\"] > live[\"error\"] + 0.1:",
+        "        fails.append(\"worse than live\")",
+        "    if new[\"worst\"] > 15:",
+        "        fails.append(f\"worst answer {new['worst']}\")",
+        "    for name, e in new[\"by_group\"].items():",
+        "        if e > 5:",
+        "            fails.append(f\"{name}: {e}\")",
+        "    return fails",
+        "",
+        "live = {\"error\": 2.69, \"worst\": 10.1, \"by_group\": {\"small\": 2.65, \"big\": 2.91, \"far\": 2.46}}",
+        "same = dict(live)                      # the same model again",
+        "fails = gate(same, live)",
+        "for f in fails:",
+        "    print(\"FAIL\", f)",
+        "print(\"gate closed\" if fails else \"gate open\", \"| exit\", 1 if fails else 0)   # sys.exit(1 if fails else 0) in gate.py"
+       ],
+       "cur": 1
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "gate open | exit 0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Example 3: four models at the gate (real)",
+   "text": "మూడో example: నలుగురు gate దగ్గరికి వచ్చారు; video లో నిజంగా run చేస్తే ఇదీ result (real). Live error 2.69, కాబట్టి line 2.69 + 0.1 = 2.79. అదే model మళ్ళీ: 2.69, gate open. Age column లేని model: 3.4, live కంటే bad. Tree depth 5: 4.05, limit 4 దాటింది. Forest 300: 3.0; చూడడానికి పెద్ద model, కానీ live కంటే bad, ఆగిపోయింది. Code లో rules ఒక order లో: ముందు limit, తర్వాత live. మొదట fail అయిన rule పేరే print అవుతుంది. పెద్ద model అంటే మంచి model కాదు: gate numbers ని మాత్రమే నమ్ముతుంది.",
+   "program": true,
+   "prompt": [
+    "live = 2.69",
+    "models = {\"same model again\": 2.69, \"no age column\": 3.4,",
+    "          \"tree, depth 5\": 4.05, \"forest 300\": 3.0}",
+    "for name, e in models.items():",
+    "    if e > 4:",
+    "        why = \"above the limit\"",
+    "    elif e > live + 0.1:",
+    "        why = \"worse than live\"",
+    "    else:",
+    "        why = \"gate open\"",
+    "    print(f\"{name:17} {e:<5} {why}\")",
+    "print(f\"line: live + 0.1 = {live + 0.1:.2f}\")"
+   ],
+   "newLine": 5,
+   "answer": [
+    "same model again  2.69  gate open",
+    "no age column     3.4   worse than live",
+    "tree, depth 5     4.05  above the limit",
+    "forest 300        3.0   worse than live",
+    "line: live + 0.1 = 2.79"
+   ],
+   "chart": {
+    "kind": "bars",
+    "title": "Error of each new model (lakh)",
+    "labels": [
+     "same",
+     "no age",
+     "tree 5",
+     "forest"
+    ],
+    "series": [
+     {
+      "name": "err",
+      "values": [
+       2.69,
+       3.4,
+       4.05,
+       3
+      ]
+     }
+    ],
+    "line": {
+     "name": "live + 0.1 = 2.79",
+     "value": 2.79
+    }
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "live = 2.69",
+        "models = {\"same model again\": 2.69, \"no age column\": 3.4,",
+        "          \"tree, depth 5\": 4.05, \"forest 300\": 3.0}",
+        "for name, e in models.items():",
+        "    if e > 4:",
+        "        why = \"above the limit\"",
+        "    elif e > live + 0.1:",
+        "        why = \"worse than live\"",
+        "    else:",
+        "        why = \"gate open\"",
+        "    print(f\"{name:17} {e:<5} {why}\")",
+        "print(f\"line: live + 0.1 = {live + 0.1:.2f}\")"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "chart",
+       "chart": "bars",
+       "name": "Error of each new model (lakh)",
+       "labels": [
+        "same",
+        "no age",
+        "tree 5",
+        "forest"
+       ],
+       "series": [
+        {
+         "name": "err",
+         "values": [
+          2.69,
+          3.4,
+          4.05,
+          3
+         ]
+        }
+       ],
+       "line": {
+        "name": "live + 0.1 = 2.79",
+        "value": 2.79
+       }
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "same model again  2.69  gate open",
+        "no age column     3.4   worse than live",
+        "tree, depth 5     4.05  above the limit",
+        "forest 300        3.0   worse than live",
+        "line: live + 0.1 = 2.79"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Example 4: the average was hiding it (real)",
+   "text": "నాలుగో example, ముఖ్యమైనది (real). ఈ forest model metro కి 6 km లోపు flats మీద మాత్రమే train అయింది. Average error 3.36: limit 4 లోపే, బాగానే కనిపిస్తోంది. కానీ దూరంగా ఉన్న flats (8 km పైన) లో 6.38! Worst answer 20.7. Average ఆ group ని దాచేసింది; group rule పట్టుకుంది. (Live 2.69 తో పోలిస్తే rule 2 కూడా పట్టుకుంటుంది; కానీ live model లేని మొదటి release లో group rule ఒక్కటే కాపాడుతుంది.) ఇందుకే train.py average ఒక్కటే కాదు, by_group కూడా రాస్తుంది. Groups ఎలా? ఈ course లో small అంటే size 900 లోపు, big అంటే 1250 లేదా ఎక్కువ, far అంటే metro కి 8 km పైన: మీ users ఎవరో, ఆ groups.",
+   "program": true,
+   "prompt": [
+    "new = {\"error\": 3.36, \"worst\": 20.7, \"by_group\": {\"small\": 3.93, \"big\": 3.4, \"far\": 6.38}}",
+    "# a forest trained only on flats within 6 km of a metro (real)",
+    "print(\"average error\", new[\"error\"], \"looks okay\" if new[\"error\"] <= 4 else \"above the limit\")",
+    "for name, e in new[\"by_group\"].items():",
+    "    if e > 5:",
+    "        print(f\"FAIL group {name} (>8km): {e}\" if name == \"far\" else f\"FAIL group {name}: {e}\")",
+    "if new[\"worst\"] > 15:",
+    "    print(\"FAIL worst answer\", new[\"worst\"])"
+   ],
+   "newLine": 4,
+   "answer": [
+    "average error 3.36 looks okay",
+    "FAIL group far (>8km): 6.38",
+    "FAIL worst answer 20.7"
+   ],
+   "chart": {
+    "kind": "bars",
+    "title": "Error by group (lakh)",
+    "labels": [
+     "average",
+     "small",
+     "big",
+     "far"
+    ],
+    "series": [
+     {
+      "name": "err",
+      "values": [
+       3.36,
+       3.93,
+       3.4,
+       6.38
+      ]
+     }
+    ],
+    "line": {
+     "name": "group limit 5",
+     "value": 5
+    }
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "new = {\"error\": 3.36, \"worst\": 20.7, \"by_group\": {\"small\": 3.93, \"big\": 3.4, \"far\": 6.38}}",
+        "# a forest trained only on flats within 6 km of a metro (real)",
+        "print(\"average error\", new[\"error\"], \"looks okay\" if new[\"error\"] <= 4 else \"above the limit\")",
+        "for name, e in new[\"by_group\"].items():",
+        "    if e > 5:",
+        "        print(f\"FAIL group {name} (>8km): {e}\" if name == \"far\" else f\"FAIL group {name}: {e}\")",
+        "if new[\"worst\"] > 15:",
+        "    print(\"FAIL worst answer\", new[\"worst\"])"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "chart",
+       "chart": "bars",
+       "name": "Error by group (lakh)",
+       "labels": [
+        "average",
+        "small",
+        "big",
+        "far"
+       ],
+       "series": [
+        {
+         "name": "err",
+         "values": [
+          3.36,
+          3.93,
+          3.4,
+          6.38
+         ]
+        }
+       ],
+       "line": {
+        "name": "group limit 5",
+        "value": 5
+       }
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "average error 3.36 looks okay",
+        "FAIL group far (>8km): 6.38",
+        "FAIL worst answer 20.7"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Better on average, worse for small flats",
+   "text": "ఒక చిన్న check. Live model error 2.69. New model average 2.60: live కంటే మంచిది. కానీ small flats error 2.65 నుంచి 5.80 కి వెళ్ళింది. Gate open ఆ, closed ఆ? Code మన gate function ని ఈ numbers మీద run చేస్తుంది. Answer చూసే ముందు guess చేయండి.",
+   "program": true,
+   "prompt": [
+    "def gate(new, live):",
+    "    fails = []",
+    "    if new[\"error\"] > 4:",
+    "        fails.append(\"above the limit\")",
+    "    if new[\"error\"] > live[\"error\"] + 0.1:",
+    "        fails.append(\"worse than live\")",
+    "    if new[\"worst\"] > 15:",
+    "        fails.append(f\"worst answer {new['worst']}\")",
+    "    for name, e in new[\"by_group\"].items():",
+    "        if e > 5:",
+    "            fails.append(f\"{name}: {e}\")",
+    "    return fails",
+    "",
+    "live = {\"error\": 2.69, \"worst\": 10.1, \"by_group\": {\"small\": 2.65, \"big\": 2.91, \"far\": 2.46}}",
+    "new = {\"error\": 2.60, \"worst\": 11.2, \"by_group\": {\"small\": 5.80, \"big\": 2.7, \"far\": 2.5}}",
+    "fails = gate(new, live)",
+    "for f in fails:",
+    "    print(\"FAIL\", f)",
+    "print(\"gate closed\" if fails else \"gate open\")"
+   ],
+   "newLine": 17,
+   "answer": [
+    "FAIL small: 5.8",
+    "gate closed"
+   ],
+   "guess": {
+    "question": "Live error 2.69. The new model has 2.60 on average, but small flats went from 2.65 to 5.80. Gate open or closed?",
+    "options": [
+     "Open: the average is better",
+     "Closed: 5.80 is above the group limit of 5"
+    ],
+    "answer": 1,
+    "explain": "Closed. 5.80 is above the group limit of 5. Better for most, unfair to some: such a model must not go live."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "def gate(new, live):",
+        "    fails = []",
+        "    if new[\"error\"] > 4:",
+        "        fails.append(\"above the limit\")",
+        "    if new[\"error\"] > live[\"error\"] + 0.1:",
+        "        fails.append(\"worse than live\")",
+        "    if new[\"worst\"] > 15:",
+        "        fails.append(f\"worst answer {new['worst']}\")",
+        "    for name, e in new[\"by_group\"].items():",
+        "        if e > 5:",
+        "            fails.append(f\"{name}: {e}\")",
+        "    return fails",
+        "",
+        "live = {\"error\": 2.69, \"worst\": 10.1, \"by_group\": {\"small\": 2.65, \"big\": 2.91, \"far\": 2.46}}",
+        "new = {\"error\": 2.60, \"worst\": 11.2, \"by_group\": {\"small\": 5.80, \"big\": 2.7, \"far\": 2.5}}",
+        "fails = gate(new, live)",
+        "for f in fails:",
+        "    print(\"FAIL\", f)",
+        "print(\"gate closed\" if fails else \"gate open\")"
+       ],
+       "cur": 17
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "def gate(new, live):",
+        "    fails = []",
+        "    if new[\"error\"] > 4:",
+        "        fails.append(\"above the limit\")",
+        "    if new[\"error\"] > live[\"error\"] + 0.1:",
+        "        fails.append(\"worse than live\")",
+        "    if new[\"worst\"] > 15:",
+        "        fails.append(f\"worst answer {new['worst']}\")",
+        "    for name, e in new[\"by_group\"].items():",
+        "        if e > 5:",
+        "            fails.append(f\"{name}: {e}\")",
+        "    return fails",
+        "",
+        "live = {\"error\": 2.69, \"worst\": 10.1, \"by_group\": {\"small\": 2.65, \"big\": 2.91, \"far\": 2.46}}",
+        "new = {\"error\": 2.60, \"worst\": 11.2, \"by_group\": {\"small\": 5.80, \"big\": 2.7, \"far\": 2.5}}",
+        "fails = gate(new, live)",
+        "for f in fails:",
+        "    print(\"FAIL\", f)",
+        "print(\"gate closed\" if fails else \"gate open\")"
+       ],
+       "cur": 17
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "FAIL small: 5.8",
+        "gate closed"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: moving the limit",
+   "text": "ఒక common mistake: gate red వచ్చింది, \"limit 4 నుంచి 5 కి మార్చేద్దాం\". Thermometer ని మార్చి జ్వరం తగ్గింది అన్నట్టు: model ఏమీ మెరుగుపడలేదు. Limit మార్చాలంటే కారణం రాయాలి, ఇద్దరు ఒప్పుకోవాలి. ఎంత strict గా ఉండాలి? చాలా tight అయితే మంచి models కూడా ఆగుతాయి, team విసిగి gate తీసేస్తుంది; loose అయితే bad ones వెళ్ళిపోతాయి. \"Live కంటే bad గా ఉండకూడదు\" అనే rule తో మొదలుపెట్టండి. ఇంకో rule: రెండు models కీ test data ఒకటే ఉండాలి; కానీ అప్పుడప్పుడు update చేయండి, రెండేళ్ళ క్రితం flats తో test చేస్తే ఆ ప్రపంచం ఇప్పుడు లేదు.",
+   "program": true,
+   "prompt": [
+    "error = 4.05                   # tree, depth 5",
+    "for limit in [4, 5]:           # 5: \"just raise it\", no reason written, nobody else asked",
+    "    print(\"limit\", limit, \"| gate\", \"closed\" if error > limit else \"open\")",
+    "print(\"the model is the same 4.05 both times: the thermometer changed, not the fever\")"
+   ],
+   "newLine": 1,
+   "answer": [
+    "limit 4 | gate closed",
+    "limit 5 | gate open",
+    "the model is the same 4.05 both times: the thermometer changed, not the fever"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "error = 4.05                   # tree, depth 5",
+        "for limit in [4, 5]:           # 5: \"just raise it\", no reason written, nobody else asked",
+        "    print(\"limit\", limit, \"| gate\", \"closed\" if error > limit else \"open\")",
+        "print(\"the model is the same 4.05 both times: the thermometer changed, not the fever\")"
+       ],
+       "cur": 1
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "limit 4 | gate closed",
+        "limit 5 | gate open",
+        "the model is the same 4.05 both times: the thermometer changed, not the fever"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Quality gate, metrics and group error",
+   "text": "ఈ lesson లో పేర్లు: quality gate, metrics (metrics.json), group error. Example 5: workflow లో మూడు lines: train, gate, తర్వాత ship. Gate red అయితే కింద ఉన్న steps run అవ్వవు, live model కి ఏమీ కాదు. Code ఆ మూడు steps ని చూపిస్తుంది (workflow YAML comments గా, మీ own computer లో .github/workflows/ లో పెట్టి push చేయాలి). మీ own computer లో: python src/gate.py; open అయితే \"gate open\", లేకపోతే FAIL lines, exit 1. గుర్తుంచుకోండి: can ని test చేశాకే tank లో పోయాలి: not worse than live, for every group.",
+   "program": true,
+   "prompt": [
+    "# GitHub Actions, to read (run it on your own computer):",
+    "#       - run: python src/train.py",
+    "#       - run: python src/gate.py",
+    "#       - run: echo \"ship it\"",
+    "steps = [(\"train\", 0), (\"gate\", 1), (\"ship\", 0)]     # the gate said stop: exit 1",
+    "stopped = False",
+    "for name, code in steps:",
+    "    if stopped:",
+    "        print(name, \"| never runs, the live model is safe\")",
+    "        continue",
+    "    print(name, \"| exit\", code)",
+    "    stopped = code != 0"
+   ],
+   "newLine": 4,
+   "answer": [
+    "train | exit 0",
+    "gate | exit 1",
+    "ship | never runs, the live model is safe"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# GitHub Actions, to read (run it on your own computer):",
+        "#       - run: python src/train.py",
+        "#       - run: python src/gate.py",
+        "#       - run: echo \"ship it\"",
+        "steps = [(\"train\", 0), (\"gate\", 1), (\"ship\", 0)]     # the gate said stop: exit 1",
+        "stopped = False",
+        "for name, code in steps:",
+        "    if stopped:",
+        "        print(name, \"| never runs, the live model is safe\")",
+        "        continue",
+        "    print(name, \"| exit\", code)",
+        "    stopped = code != 0"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "train | exit 0",
+        "gate | exit 1",
+        "ship | never runs, the live model is safe"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A quality gate is a small script that compares numbers and says go or stop; \"looks good to me\" is not a number.",
+  "train.py writes metrics.json (example: error 2.69, worst 10.1, small 2.65, big 2.91, far 2.46); gate.py compares it with live_metrics.json.",
+  "The rules of gate.py: error at most 4, not above live + 0.1, worst at most 15, every group at most 5. Any fail: sys.exit(1), red on GitHub.",
+  "The real run: same 2.69 open; no age 3.4 and forest 3.0 worse than live (2.79); tree 4.05 above the limit; an average of 3.36 hid far flats at 6.38.",
+  "Start with \"not worse than live\"; change a limit only with a reason written down, by two people; keep the same test data for both models and refresh it sometimes.",
+  "On your own computer: python src/gate.py prints FAIL lines and gate closed (exit 1) or gate open; in the workflow, train, gate, then ship."
+ ],
+ "recap": [
+  "Test the can before the tank: the gate reads metrics.json and live_metrics.json and stops a worse model.",
+  "Look at every group, not only the average: better for most can be unfair to some.",
+  "A red gate skips the ship step, so the live model stays safe."
+ ]
+}

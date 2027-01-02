@@ -1,0 +1,801 @@
+{
+ "lesson": "mlops-5-2",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A cupboard comes with an instructions sheet: step 1, step 2. Whoever builds it, it is the same cupboard. A Dockerfile is that sheet."
+  },
+  "example": "Eight lines pack our flat price API. The first build took 27.9 s, the same build again 0.4 s, and after one code change 0.5 s; with the libraries copied after the code it took 41.5 s (real runs).",
+  "name": "Dockerfile and layers",
+  "definition": "A Dockerfile is the recipe Docker reads from top to bottom to pack an image. Each line makes a layer; a line that did not change reuses its saved layer.",
+  "usedIn": "Every team that ships an API in a box: flat price apps, UPI fraud checks, crop photo apps and food delivery time models."
+ },
+ "questions": [
+  {
+   "id": "mlops-5-2-q1",
+   "display": "5.2.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Count the instructions",
+   "prompt": "Lines until the end: a Dockerfile. Skip empty lines and lines that start with #.\nPrint lines <count of instruction lines>, then for each instruction (the first word, like FROM or COPY) in the order it first appears print <instruction> <count>.",
+   "tests": [
+    {
+     "in": "FROM python:3.13-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY src/ src/\nCOPY models/ models/\nEXPOSE 8000\nCMD [\"uvicorn\", \"app:app\", \"--app-dir\", \"src\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]\n",
+     "out": "lines 8\nFROM 1\nWORKDIR 1\nCOPY 3\nRUN 1\nEXPOSE 1\nCMD 1"
+    },
+    {
+     "in": "FROM python:3.13-slim\nWORKDIR /app\nCOPY . .\nRUN pip install --no-cache-dir -r requirements.txt\nEXPOSE 8000\nCMD [\"uvicorn\", \"app:app\", \"--app-dir\", \"src\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]\n",
+     "out": "lines 6\nFROM 1\nWORKDIR 1\nCOPY 1\nRUN 1\nEXPOSE 1\nCMD 1"
+    },
+    {
+     "in": "# a small box\nFROM python:3.12-slim\n\nCOPY app.py .\nCMD [\"python\", \"app.py\"]\n",
+     "out": "lines 3\nFROM 1\nCOPY 1\nCMD 1"
+    },
+    {
+     "in": "FROM python:3.13-slim\nRUN pip install numpy\nRUN pip install pandas\nRUN pip install scikit-learn\nCOPY . .\n",
+     "out": "lines 5\nFROM 1\nRUN 3\nCOPY 1"
+    },
+    {
+     "in": "FROM python:3.13-slim\nWORKDIR /app\nENV PORT=8000\nCOPY requirements.txt .\nRUN pip install -r requirements.txt\nCOPY src/ src/\n# the model comes later\nEXPOSE 8000\nCMD [\"python\", \"src/app.py\"]\n",
+     "out": "lines 8\nFROM 1\nWORKDIR 1\nENV 1\nCOPY 2\nRUN 1\nEXPOSE 1\nCMD 1"
+    },
+    {
+     "in": "FROM python:3.13-slim\nCOPY a.txt .\nCOPY b.txt .\nCOPY c.txt .\nCOPY d.txt .\n",
+     "out": "lines 5\nFROM 1\nCOPY 4"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The video's eight lines: FROM, WORKDIR, three COPY lines (requirements, src, models), one RUN, EXPOSE and CMD."
+    },
+    {
+     "test": 1,
+     "why": "The bad order of the video: one COPY . . copies everything at once, so only six lines."
+    },
+    {
+     "test": 2,
+     "why": "Comments and empty lines are not instructions: 3 lines."
+    }
+   ],
+   "hints": {
+    "idea": "A Dockerfile is a recipe read from top to bottom; every line starts with one instruction word.",
+    "approach": "Read all lines, drop the empty and # ones, then count the first word of each with a dict (a dict keeps the order of first appearance).",
+    "outline": "rows = [...]; print(\"lines\", len(rows)); count = {}; for r in rows: w = r.split()[0]; count[w] = count.get(w, 0) + 1; print each."
+   },
+   "tutorial": {
+    "steps": [
+     "Read all lines and strip them.",
+     "Keep only lines that are not empty and do not start with #.",
+     "Print the count of lines.",
+     "Count the first word of each line in a dict and print it in order."
+    ],
+    "why": "Knowing the instructions is the first step to reading any Dockerfile. O(lines)."
+   },
+   "solution": {
+    "python": "import sys\n\nrows = [l.strip() for l in sys.stdin.read().split(\"\\n\")]\nrows = [r for r in rows if r and not r.startswith(\"#\")]\nprint(\"lines\", len(rows))\ncount = {}\nfor r in rows:\n    word = r.split()[0]\n    count[word] = count.get(word, 0) + 1\nfor word, c in count.items():\n    print(word, c)\n"
+   },
+   "starter": {
+    "python": "import sys\n\nrows = [l.strip() for l in sys.stdin.read().split(\"\\n\")]\n# skip empty and # lines, then count the first words\nprint(\"lines\", len(rows))\n"
+   }
+  },
+  {
+   "id": "mlops-5-2-q2",
+   "display": "5.2.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Pin the base image",
+   "prompt": "The first line is n, then n FROM lines like FROM python:3.13-slim.\nFor each, print <image>: ok when it has a tag after : that is not latest, else <image>: pin a version. Last print pinned <k> of <n>.",
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "2\nFROM python:3.13-slim\nFROM python:latest\n",
+     "out": "python:3.13-slim: ok\npython:latest: pin a version\npinned 1 of 2"
+    },
+    {
+     "in": "3\nFROM python\nFROM python:3.12\nFROM ubuntu:24.04\n",
+     "out": "python: pin a version\npython:3.12: ok\nubuntu:24.04: ok\npinned 2 of 3"
+    },
+    {
+     "in": "1\nFROM python:3.13-slim\n",
+     "out": "python:3.13-slim: ok\npinned 1 of 1"
+    },
+    {
+     "in": "2\nFROM node:latest\nFROM node\n",
+     "out": "node:latest: pin a version\nnode: pin a version\npinned 0 of 2"
+    },
+    {
+     "in": "4\nFROM python:3.11-slim\nFROM python:3.13-slim\nFROM python:latest\nFROM debian:12\n",
+     "out": "python:3.11-slim: ok\npython:3.13-slim: ok\npython:latest: pin a version\ndebian:12: ok\npinned 3 of 4"
+    },
+    {
+     "in": "1\nFROM python:latest\n",
+     "out": "python:latest: pin a version\npinned 0 of 1"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The video's line 1 is pinned; python:latest is the common mistake of the video: \"latest\" today is not \"latest\" next year."
+    },
+    {
+     "test": 1,
+     "why": "No tag at all means latest too: pin it."
+    },
+    {
+     "test": 2,
+     "why": "One pinned line: pinned 1 of 1."
+    }
+   ],
+   "hints": {
+    "idea": "A tag after the colon names the version. No tag, or latest, changes under you.",
+    "approach": "Take the second word, split it on \":\" and look at the tag.",
+    "outline": "image = input().split()[1]; tag = image.split(\":\")[1] if \":\" in image else \"\"; ok when tag and tag != \"latest\"."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n.",
+     "For each FROM line take the image.",
+     "Find its tag, empty when there is no colon.",
+     "ok for a tag that is not latest; count it.",
+     "Print pinned k of n."
+    ],
+    "why": "Pinned bases make the same box next year as today, like the pinned requirements of 1.3. O(n)."
+   },
+   "solution": {
+    "python": "n = int(input())\nk = 0\nfor _ in range(n):\n    image = input().split()[1]\n    tag = image.split(\":\")[1] if \":\" in image else \"\"\n    if tag and tag != \"latest\":\n        k += 1\n        print(f\"{image}: ok\")\n    else:\n        print(f\"{image}: pin a version\")\nprint(\"pinned\", k, \"of\", n)\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nfor _ in range(n):\n    image = input().split()[1]\n    # ok or pin a version\n    print(f\"{image}: ok\")\n"
+   },
+   "mistake": {
+    "text": "Taking FROM python as pinned because it names python.",
+    "why": "With no tag Docker takes latest: write the version."
+   }
+  },
+  {
+   "id": "mlops-5-2-q3",
+   "display": "5.2.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Time saved by a good order",
+   "prompt": "One line: the seconds of one build after a code change with the good order, the same with the bad order, and the builds in a day, like 0.5 41.5 20.\nPrint saved per build <bad - good> s, then saved per day <that x builds> s, then that is <the day's saving / 60> minutes. All with 1 decimal.",
+   "tolerance": 0.1,
+   "tests": [
+    {
+     "in": "0.5 41.5 20\n",
+     "out": "saved per build 41.0 s\nsaved per day 820.0 s\nthat is 13.7 minutes"
+    },
+    {
+     "in": "0.5 41.5 50\n",
+     "out": "saved per build 41.0 s\nsaved per day 2050.0 s\nthat is 34.2 minutes"
+    },
+    {
+     "in": "1.2 65.0 12\n",
+     "out": "saved per build 63.8 s\nsaved per day 765.6 s\nthat is 12.8 minutes"
+    },
+    {
+     "in": "0.8 30.2 7\n",
+     "out": "saved per build 29.4 s\nsaved per day 205.8 s\nthat is 3.4 minutes"
+    },
+    {
+     "in": "2.0 2.0 10\n",
+     "out": "saved per build 0.0 s\nsaved per day 0.0 s\nthat is 0.0 minutes"
+    },
+    {
+     "in": "0.6 90.6 33\n",
+     "out": "saved per build 90.0 s\nsaved per day 2970.0 s\nthat is 49.5 minutes"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The video's real run: 0.5 s with the good order against 41.5 s with the bad one. 41.0 s a build, 820.0 s a day of 20 builds: 13.7 minutes."
+    },
+    {
+     "test": 1,
+     "why": "On a busy day of 50 builds: 2050.0 s, 34.2 minutes of waiting saved."
+    },
+    {
+     "test": 2,
+     "why": "A box with heavier libraries: 63.8 s a build, 765.6 s a day."
+    }
+   ],
+   "hints": {
+    "idea": "The cache saves time only when pip install sits above the code: every build that follows a code change pays the difference.",
+    "approach": "Subtract, then multiply by the builds; divide by 60 for minutes.",
+    "outline": "per = bad - good; print per, per * n and per * n / 60 with 1 decimal."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the two times as floats and the builds as an int.",
+     "per = bad - good.",
+     "day = per x builds.",
+     "Print the three lines; minutes = day / 60."
+    ],
+    "why": "Small per build, big per day: the video asks you to imagine 20 builds a day. O(1)."
+   },
+   "solution": {
+    "python": "good, bad, n = input().split()\ngood, bad, n = float(good), float(bad), int(n)\nper = bad - good\nprint(f\"saved per build {per:.1f} s\")\nprint(f\"saved per day {per * n:.1f} s\")\nprint(f\"that is {per * n / 60:.1f} minutes\")\n"
+   },
+   "starter": {
+    "python": "good, bad, n = input().split()\n# the saving per build and per day\nprint(\"saved per build\", bad, \"s\")\n"
+   }
+  },
+  {
+   "id": "mlops-5-2-q4",
+   "display": "5.2.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "What .dockerignore keeps out",
+   "prompt": "The first line is the .dockerignore patterns separated by spaces, like .venv data .git .env. Then the project's paths, one per line, until the end.\nA path is kept out when it equals a pattern or starts with a pattern and /. Print in the box: <path> or kept out: <path> for each. Last print warning: .env goes in the box when .env is in the box, else secrets kept out.",
+   "tests": [
+    {
+     "in": ".venv data mlruns .git .env __pycache__\nsrc/app.py\nmodels/model.joblib\n.env\ndata/flats.csv\n.venv/bin/python\nrequirements.txt\n",
+     "out": "in the box: src/app.py\nin the box: models/model.joblib\nkept out: .env\nkept out: data/flats.csv\nkept out: .venv/bin/python\nin the box: requirements.txt\nsecrets kept out"
+    },
+    {
+     "in": ".venv .git\nsrc/app.py\n.env\n.git/config\n",
+     "out": "in the box: src/app.py\nin the box: .env\nkept out: .git/config\nwarning: .env goes in the box"
+    },
+    {
+     "in": "data .env\ndatabase/notes.txt\ndata/flats.csv\n.env\n",
+     "out": "in the box: database/notes.txt\nkept out: data/flats.csv\nkept out: .env\nsecrets kept out"
+    },
+    {
+     "in": ".env mlruns\nmlruns/0/meta.yaml\nsrc/train.py\n",
+     "out": "kept out: mlruns/0/meta.yaml\nin the box: src/train.py\nsecrets kept out"
+    },
+    {
+     "in": "__pycache__ .env\nsrc/__pycache__/app.pyc\n__pycache__/x.pyc\n.env\n",
+     "out": "in the box: src/__pycache__/app.pyc\nkept out: __pycache__/x.pyc\nkept out: .env\nsecrets kept out"
+    },
+    {
+     "in": ".venv\n.env\nsrc/app.py\n",
+     "out": "in the box: .env\nin the box: src/app.py\nwarning: .env goes in the box"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The video's .dockerignore (example 4): the venv, data, mlruns, .git and .env stay out; the code, the model and requirements.txt go in."
+    },
+    {
+     "test": 1,
+     "why": "No .env pattern: the file with secrets would go into the box, and whoever has the box has them."
+    },
+    {
+     "test": 2,
+     "why": "database/notes.txt does not start with data/, so it goes in; data/flats.csv is kept out."
+    }
+   ],
+   "hints": {
+    "idea": "Whatever is not ignored is copied into the box. Secrets in a box reach everyone who gets the box.",
+    "approach": "For each path test p == x or p.startswith(x + \"/\") for any pattern x.",
+    "outline": "out = any(p == x or p.startswith(x + \"/\") for x in pats); print the line; remember when .env is in the box."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the patterns and the paths.",
+     "For each path check every pattern.",
+     "Print in the box or kept out.",
+     "Watch for .env getting in and print the warning line."
+    ],
+    "why": "A simple version of the real rules: a pattern names a file or a folder at the top of the project. O(paths x patterns)."
+   },
+   "solution": {
+    "python": "import sys\n\nlines = [l.strip() for l in sys.stdin.read().split(\"\\n\") if l.strip()]\npats = lines[0].split()\nenv_in = False\nfor p in lines[1:]:\n    out = any(p == x or p.startswith(x + \"/\") for x in pats)\n    print((\"kept out: \" if out else \"in the box: \") + p)\n    if p == \".env\" and not out:\n        env_in = True\nprint(\"warning: .env goes in the box\" if env_in else \"secrets kept out\")\n"
+   },
+   "starter": {
+    "python": "import sys\n\nlines = [l.strip() for l in sys.stdin.read().split(\"\\n\") if l.strip()]\npats = lines[0].split()\nfor p in lines[1:]:\n    # kept out when it equals a pattern or starts with pattern + \"/\"\n    print(\"in the box: \" + p)\n"
+   },
+   "mistake": {
+    "text": "Checking p.startswith(\"data\") so database/notes.txt is kept out too.",
+    "why": "A folder ends at a slash: test p.startswith(\"data/\") or p == \"data\"."
+   }
+  },
+  {
+   "id": "mlops-5-2-q5",
+   "display": "5.2.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Which lines run again",
+   "prompt": "The first line is k, the number of the first Dockerfile line that changed (1 is the first line). Then the Dockerfile until the end (no empty lines).\nDocker checks from the top: lines above k use the saved layer, line k and every line below it run again. Print <line number> <instruction> reused or run again for each line, then reused <a> run again <b>.",
+   "tests": [
+    {
+     "in": "5\nFROM python:3.13-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY src/ src/\nCOPY models/ models/\nEXPOSE 8000\nCMD [\"uvicorn\", \"app:app\", \"--app-dir\", \"src\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]\n",
+     "out": "1 FROM reused\n2 WORKDIR reused\n3 COPY reused\n4 RUN reused\n5 COPY run again\n6 COPY run again\n7 EXPOSE run again\n8 CMD run again\nreused 4 run again 4"
+    },
+    {
+     "in": "3\nFROM python:3.13-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY src/ src/\nCOPY models/ models/\nEXPOSE 8000\nCMD [\"uvicorn\", \"app:app\", \"--app-dir\", \"src\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]\n",
+     "out": "1 FROM reused\n2 WORKDIR reused\n3 COPY run again\n4 RUN run again\n5 COPY run again\n6 COPY run again\n7 EXPOSE run again\n8 CMD run again\nreused 2 run again 6"
+    },
+    {
+     "in": "3\nFROM python:3.13-slim\nWORKDIR /app\nCOPY . .\nRUN pip install --no-cache-dir -r requirements.txt\nEXPOSE 8000\nCMD [\"uvicorn\", \"app:app\", \"--app-dir\", \"src\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]\n",
+     "out": "1 FROM reused\n2 WORKDIR reused\n3 COPY run again\n4 RUN run again\n5 EXPOSE run again\n6 CMD run again\nreused 2 run again 4"
+    },
+    {
+     "in": "1\nFROM python:3.13-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY src/ src/\nCOPY models/ models/\nEXPOSE 8000\nCMD [\"uvicorn\", \"app:app\", \"--app-dir\", \"src\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]\n",
+     "out": "1 FROM run again\n2 WORKDIR run again\n3 COPY run again\n4 RUN run again\n5 COPY run again\n6 COPY run again\n7 EXPOSE run again\n8 CMD run again\nreused 0 run again 8"
+    },
+    {
+     "in": "8\nFROM python:3.13-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY src/ src/\nCOPY models/ models/\nEXPOSE 8000\nCMD [\"uvicorn\", \"app:app\", \"--app-dir\", \"src\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]\n",
+     "out": "1 FROM reused\n2 WORKDIR reused\n3 COPY reused\n4 RUN reused\n5 COPY reused\n6 COPY reused\n7 EXPOSE reused\n8 CMD run again\nreused 7 run again 1"
+    },
+    {
+     "in": "2\nFROM python:3.13-slim\nCOPY a .\nRUN make\n",
+     "out": "1 FROM reused\n2 COPY run again\n3 RUN run again\nreused 1 run again 2"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "One line of code changed: line 5 (COPY src) and everything below run again; FROM to pip install are reused. That is the 0.5 s rebuild of the video."
+    },
+    {
+     "test": 1,
+     "why": "requirements.txt changed: from line 3 down runs again, pip install too. The check question of the video."
+    },
+    {
+     "test": 2,
+     "why": "The bad order: COPY . . is line 3, so a code change also runs pip install again (the 41.5 s of the video)."
+    }
+   ],
+   "hints": {
+    "idea": "The rule of layers: not changed, use the saved layer; changed, redo this line and everything below it.",
+    "approach": "Number the lines from 1 and compare each number with k.",
+    "outline": "for i, r in enumerate(rows, 1): print(i, r.split()[0], \"reused\" if i < k else \"run again\"); then the two counts."
+   },
+   "tutorial": {
+    "steps": [
+     "Read k and the Dockerfile lines.",
+     "Walk the lines with their numbers from 1.",
+     "Lines before k are reused; k and below run again.",
+     "Print the counts."
+    ],
+    "why": "Everything below a changed line runs again, even lines that did not change: that is why the order matters. O(lines)."
+   },
+   "solution": {
+    "python": "import sys\n\nlines = [l.strip() for l in sys.stdin.read().split(\"\\n\") if l.strip()]\nk = int(lines[0])\nrows = lines[1:]\nfor i, r in enumerate(rows, 1):\n    print(i, r.split()[0], \"reused\" if i < k else \"run again\")\nprint(\"reused\", min(k - 1, len(rows)), \"run again\", max(len(rows) - k + 1, 0))\n"
+   },
+   "starter": {
+    "python": "import sys\n\nlines = [l.strip() for l in sys.stdin.read().split(\"\\n\") if l.strip()]\nk = int(lines[0])\nfor i, r in enumerate(lines[1:], 1):\n    print(i, r.split()[0], \"reused\")\n"
+   }
+  },
+  {
+   "id": "mlops-5-2-q6",
+   "display": "5.2.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "A changed file",
+   "prompt": "The first line is the path of the one file that changed, like src/app.py. Then the Dockerfile until the end.\nA COPY line copies its sources (every word after COPY except the last): a source covers a file when it is ., equal to the file, or a folder the file starts with (src/ covers src/app.py). The first COPY line that covers the file is the first line that runs again. Print first changed line <k>: <that line>, then reused <a> run again <b>. When no COPY covers it, print nothing to rebuild.",
+   "tests": [
+    {
+     "in": "src/app.py\nFROM python:3.13-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY src/ src/\nCOPY models/ models/\nEXPOSE 8000\nCMD [\"uvicorn\", \"app:app\", \"--app-dir\", \"src\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]\n",
+     "out": "first changed line 5: COPY src/ src/\nreused 4 run again 4"
+    },
+    {
+     "in": "requirements.txt\nFROM python:3.13-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY src/ src/\nCOPY models/ models/\nEXPOSE 8000\nCMD [\"uvicorn\", \"app:app\", \"--app-dir\", \"src\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]\n",
+     "out": "first changed line 3: COPY requirements.txt .\nreused 2 run again 6"
+    },
+    {
+     "in": "src/app.py\nFROM python:3.13-slim\nWORKDIR /app\nCOPY . .\nRUN pip install --no-cache-dir -r requirements.txt\nEXPOSE 8000\nCMD [\"uvicorn\", \"app:app\", \"--app-dir\", \"src\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]\n",
+     "out": "first changed line 3: COPY . .\nreused 2 run again 4"
+    },
+    {
+     "in": "models/model.joblib\nFROM python:3.13-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY src/ src/\nCOPY models/ models/\nEXPOSE 8000\nCMD [\"uvicorn\", \"app:app\", \"--app-dir\", \"src\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]\n",
+     "out": "first changed line 6: COPY models/ models/\nreused 5 run again 3"
+    },
+    {
+     "in": "README.md\nFROM python:3.13-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY src/ src/\nCOPY models/ models/\nEXPOSE 8000\nCMD [\"uvicorn\", \"app:app\", \"--app-dir\", \"src\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]\n",
+     "out": "nothing to rebuild"
+    },
+    {
+     "in": "src/app.py\nFROM python:3.13-slim\nCOPY src/app.py src/app.py\nCOPY src/ src/\nRUN python -m compileall src\n",
+     "out": "first changed line 2: COPY src/app.py src/app.py\nreused 1 run again 3"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "One line of src/app.py changed: line 5 COPY src/ src/ is the first to run again; pip install above it is reused (the 0.5 s of the video)."
+    },
+    {
+     "test": 1,
+     "why": "A new library in requirements.txt: line 3 runs again and so does everything below it, pip install too. This is the video's check answer."
+    },
+    {
+     "test": 2,
+     "why": "The bad order: COPY . . covers every file, so a code change reaches pip install again (the 41.5 s of the video)."
+    }
+   ],
+   "hints": {
+    "idea": "The first layer that sees a changed file is where the rebuild starts; everything below follows.",
+    "approach": "Write covers(src, file); walk the lines and stop at the first COPY with a source that covers the file.",
+    "outline": "for i, r in enumerate(rows, 1): w = r.split(); if w[0] == \"COPY\" and any(covers(s, file) for s in w[1:-1]): first = i; break."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the file and the Dockerfile.",
+     "Write covers for one source.",
+     "Find the first COPY line whose sources cover the file.",
+     "Print that line and the reused and run again counts, or nothing to rebuild."
+    ],
+    "why": "This is how Docker decides which cached layers to keep after you edit a file. O(lines)."
+   },
+   "solution": {
+    "python": "import sys\n\nlines = [l.strip() for l in sys.stdin.read().split(\"\\n\") if l.strip()]\nfile, rows = lines[0], lines[1:]\n\ndef covers(src, f):\n    return src == \".\" or f == src or f.startswith(src.rstrip(\"/\") + \"/\")\n\nfirst = None\nfor i, r in enumerate(rows, 1):\n    w = r.split()\n    if w[0] == \"COPY\" and any(covers(s, file) for s in w[1:-1]):\n        first = i\n        break\nif first is None:\n    print(\"nothing to rebuild\")\nelse:\n    print(f\"first changed line {first}: {rows[first - 1]}\")\n    print(\"reused\", first - 1, \"run again\", len(rows) - first + 1)\n"
+   },
+   "starter": {
+    "python": "import sys\n\nlines = [l.strip() for l in sys.stdin.read().split(\"\\n\") if l.strip()]\nfile, rows = lines[0], lines[1:]\n# find the first COPY line that copies this file\nprint(\"nothing to rebuild\")\n"
+   },
+   "mistake": {
+    "text": "Taking the COPY line that matches best, not the first one.",
+    "why": "Docker walks from the top: the first line that sees the change starts the rebuild."
+   }
+  },
+  {
+   "id": "mlops-5-2-q7",
+   "display": "5.2.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Good order or bad order",
+   "prompt": "Lines until the end: a Dockerfile.\nFind the first RUN line that has pip install. A COPY line copies code when any of its sources (every word after COPY except the last) is not requirements.txt. If a code COPY comes before the pip line, print bad order: line <c> copies code before pip install on line <p>. If none does, print good order: pip install on line <p> is cached when code changes. With no pip line print no pip install.",
+   "tests": [
+    {
+     "in": "FROM python:3.13-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY src/ src/\nCOPY models/ models/\nEXPOSE 8000\nCMD [\"uvicorn\", \"app:app\", \"--app-dir\", \"src\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]\n",
+     "out": "good order: pip install on line 4 is cached when code changes"
+    },
+    {
+     "in": "FROM python:3.13-slim\nWORKDIR /app\nCOPY . .\nRUN pip install --no-cache-dir -r requirements.txt\nEXPOSE 8000\nCMD [\"uvicorn\", \"app:app\", \"--app-dir\", \"src\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]\n",
+     "out": "bad order: line 3 copies code before pip install on line 4"
+    },
+    {
+     "in": "FROM python:3.13-slim\nCOPY app.py .\nCMD [\"python\", \"app.py\"]\n",
+     "out": "no pip install"
+    },
+    {
+     "in": "FROM python:3.13-slim\nWORKDIR /app\nCOPY src/ src/\nCOPY requirements.txt .\nRUN pip install -r requirements.txt\n",
+     "out": "bad order: line 3 copies code before pip install on line 5"
+    },
+    {
+     "in": "FROM python:3.13-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install -r requirements.txt\nCOPY . .\n",
+     "out": "good order: pip install on line 4 is cached when code changes"
+    },
+    {
+     "in": "FROM python:3.13-slim\nCOPY requirements.txt config.yaml ./\nRUN pip install -r requirements.txt\nCOPY src/ src/\n",
+     "out": "bad order: line 2 copies code before pip install on line 3"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The video's good order: only requirements.txt is copied before pip install, so a code change takes 0.5 s (real run)."
+    },
+    {
+     "test": 1,
+     "why": "The video's bad order: COPY . . on line 3 copies the code first, so a code change runs pip install again (41.5 s, real run)."
+    },
+    {
+     "test": 2,
+     "why": "No pip install in this box: nothing to cache."
+    }
+   ],
+   "hints": {
+    "idea": "Slow changes on top, fast changes below: pip install must come before any line that copies code.",
+    "approach": "Find the pip line with next(...); then look for a COPY above it with a source that is not requirements.txt.",
+    "outline": "pip = next(i for RUN lines with \"pip install\"); code = next(i for COPY lines above pip with a source != \"requirements.txt\"); print the verdict."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the lines.",
+     "Find the first RUN with pip install.",
+     "Look above it for a COPY that copies more than requirements.txt.",
+     "Print bad order with both line numbers, or good order."
+    ],
+    "why": "A config file copied with requirements.txt also changes the pip layer when it changes, so it counts as code here. O(lines)."
+   },
+   "solution": {
+    "python": "import sys\n\nrows = [l.strip() for l in sys.stdin.read().split(\"\\n\") if l.strip()]\npip = next((i for i, r in enumerate(rows, 1) if r.startswith(\"RUN\") and \"pip install\" in r), None)\nif pip is None:\n    print(\"no pip install\")\nelse:\n    code = next((i for i, r in enumerate(rows[:pip - 1], 1) if r.startswith(\"COPY\") and any(s != \"requirements.txt\" for s in r.split()[1:-1])), None)\n    if code:\n        print(f\"bad order: line {code} copies code before pip install on line {pip}\")\n    else:\n        print(f\"good order: pip install on line {pip} is cached when code changes\")\n"
+   },
+   "starter": {
+    "python": "import sys\n\nrows = [l.strip() for l in sys.stdin.read().split(\"\\n\") if l.strip()]\n# find the pip line, then a code COPY above it\nprint(\"good order\")\n"
+   }
+  },
+  {
+   "id": "mlops-5-2-q8",
+   "display": "5.2.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Fix the order",
+   "prompt": "Lines until the end: a Dockerfile with one RUN ... pip install ... line and no COPY requirements.txt line.\nIf a COPY line comes before the pip line, rewrite the file: keep the lines before that first COPY, then COPY requirements.txt ., then the pip line, then the rest in their old order. Print the new Dockerfile, then moved pip install above line <the old number of that first COPY>. If no COPY comes before it, print the file as it is, then already good.",
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "FROM python:3.13-slim\nWORKDIR /app\nCOPY . .\nRUN pip install --no-cache-dir -r requirements.txt\nEXPOSE 8000\nCMD [\"uvicorn\", \"app:app\", \"--app-dir\", \"src\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]\n",
+     "out": "FROM python:3.13-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nEXPOSE 8000\nCMD [\"uvicorn\", \"app:app\", \"--app-dir\", \"src\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]\nmoved pip install above line 3"
+    },
+    {
+     "in": "FROM python:3.13-slim\nWORKDIR /app\nRUN pip install numpy pandas\nCOPY . .\n",
+     "out": "FROM python:3.13-slim\nWORKDIR /app\nRUN pip install numpy pandas\nCOPY . .\nalready good"
+    },
+    {
+     "in": "FROM python:3.12-slim\nCOPY src/ src/\nCOPY models/ models/\nRUN pip install -r requirements.txt\nCMD [\"python\", \"src/app.py\"]\n",
+     "out": "FROM python:3.12-slim\nCOPY requirements.txt .\nRUN pip install -r requirements.txt\nCOPY src/ src/\nCOPY models/ models/\nCMD [\"python\", \"src/app.py\"]\nmoved pip install above line 2"
+    },
+    {
+     "in": "FROM python:3.13-slim\nWORKDIR /app\nCOPY . .\nENV X=1\nRUN pip install --no-cache-dir -r requirements.txt\nEXPOSE 8000\n",
+     "out": "FROM python:3.13-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nENV X=1\nEXPOSE 8000\nmoved pip install above line 3"
+    },
+    {
+     "in": "FROM python:3.13-slim\nRUN pip install -r requirements.txt\n",
+     "out": "FROM python:3.13-slim\nRUN pip install -r requirements.txt\nalready good"
+    },
+    {
+     "in": "FROM python:3.13-slim\nCOPY . .\nRUN pip install -r requirements.txt\nRUN python -m compileall .\n",
+     "out": "FROM python:3.13-slim\nCOPY requirements.txt .\nRUN pip install -r requirements.txt\nCOPY . .\nRUN python -m compileall .\nmoved pip install above line 2"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The video's bad order turned into its good order: COPY requirements.txt . and pip install go above COPY . ., so a code change no longer reinstalls the libraries."
+    },
+    {
+     "test": 1,
+     "why": "pip install already sits above the code: nothing to move."
+    },
+    {
+     "test": 2,
+     "why": "Both code copies (src and models) move below pip install."
+    }
+   ],
+   "hints": {
+    "idea": "Fixing the order means moving the slow, rarely changing step (the libraries) above the fast, often changing one (the code).",
+    "approach": "Find the pip line and the first COPY above it; build a new list from slices.",
+    "outline": "new = rows[:copy] + [\"COPY requirements.txt .\", rows[pip]] + rows[copy:pip] + rows[pip + 1:]."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the lines.",
+     "Find the pip line and the first COPY above it.",
+     "With no such COPY print the file and already good.",
+     "Else build the new list from slices and print it.",
+     "Print which line the pip install moved above."
+    ],
+    "why": "pip needs requirements.txt inside the box, so it is copied alone just before pip install. O(lines)."
+   },
+   "solution": {
+    "python": "import sys\n\nrows = [l.strip() for l in sys.stdin.read().split(\"\\n\") if l.strip()]\npip = next(i for i, r in enumerate(rows) if r.startswith(\"RUN\") and \"pip install\" in r)\ncopy = next((i for i, r in enumerate(rows[:pip]) if r.startswith(\"COPY\")), None)\nif copy is None:\n    print(\"\\n\".join(rows))\n    print(\"already good\")\nelse:\n    new = rows[:copy] + [\"COPY requirements.txt .\", rows[pip]] + rows[copy:pip] + rows[pip + 1:]\n    print(\"\\n\".join(new))\n    print(\"moved pip install above line\", copy + 1)\n"
+   },
+   "starter": {
+    "python": "import sys\n\nrows = [l.strip() for l in sys.stdin.read().split(\"\\n\") if l.strip()]\n# move pip install above the first COPY\nprint(\"\\n\".join(rows))\n"
+   },
+   "mistake": {
+    "text": "Moving pip install to the top without copying requirements.txt first.",
+    "why": "pip install -r requirements.txt needs the file in the box: COPY it alone, just above."
+   }
+  },
+  {
+   "id": "mlops-5-2-q9",
+   "display": "5.2.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Rebuild time",
+   "prompt": "The first line is the one file that changed. Then the Dockerfile until the end, each line ending in | <seconds that line takes> (made-up times).\nA COPY line copies its sources (every word after COPY except the last): a source covers a file when it is ., equal to the file, or a folder the file starts with (src/ covers src/app.py). The first covering COPY line and every line below it run again; the lines above are reused and take 0 s. Print full build <sum of all times> s, then first changed line <k> and rebuild <sum from line k down> s, or nothing to rebuild and rebuild 0.0 s. Last print saved <full - rebuild> s. Times with 1 decimal.",
+   "tolerance": 0.1,
+   "tests": [
+    {
+     "in": "src/app.py\nFROM python:3.13-slim | 3.0\nWORKDIR /app | 0.1\nCOPY requirements.txt . | 0.1\nRUN pip install --no-cache-dir -r requirements.txt | 24.0\nCOPY src/ src/ | 0.2\nCOPY models/ models/ | 0.3\nEXPOSE 8000 | 0.0\nCMD [\"uvicorn\", \"app:app\"] | 0.0\n",
+     "out": "full build 27.7 s\nfirst changed line 5\nrebuild 0.5 s\nsaved 27.2 s"
+    },
+    {
+     "in": "src/app.py\nFROM python:3.13-slim | 3.0\nWORKDIR /app | 0.1\nCOPY . . | 0.6\nRUN pip install --no-cache-dir -r requirements.txt | 24.0\nEXPOSE 8000 | 0.0\nCMD [\"uvicorn\", \"app:app\"] | 0.0\n",
+     "out": "full build 27.7 s\nfirst changed line 3\nrebuild 24.6 s\nsaved 3.1 s"
+    },
+    {
+     "in": "requirements.txt\nFROM python:3.13-slim | 3.0\nWORKDIR /app | 0.1\nCOPY requirements.txt . | 0.1\nRUN pip install --no-cache-dir -r requirements.txt | 24.0\nCOPY src/ src/ | 0.2\nCOPY models/ models/ | 0.3\nEXPOSE 8000 | 0.0\nCMD [\"uvicorn\", \"app:app\"] | 0.0\n",
+     "out": "full build 27.7 s\nfirst changed line 3\nrebuild 24.6 s\nsaved 3.1 s"
+    },
+    {
+     "in": "notes.md\nFROM python:3.13-slim | 3.0\nWORKDIR /app | 0.1\nCOPY requirements.txt . | 0.1\nRUN pip install --no-cache-dir -r requirements.txt | 24.0\nCOPY src/ src/ | 0.2\nCOPY models/ models/ | 0.3\nEXPOSE 8000 | 0.0\nCMD [\"uvicorn\", \"app:app\"] | 0.0\n",
+     "out": "full build 27.7 s\nnothing to rebuild\nrebuild 0.0 s\nsaved 27.7 s"
+    },
+    {
+     "in": "models/model.joblib\nFROM python:3.13-slim | 3.0\nWORKDIR /app | 0.1\nCOPY requirements.txt . | 0.1\nRUN pip install --no-cache-dir -r requirements.txt | 24.0\nCOPY src/ src/ | 0.2\nCOPY models/ models/ | 0.3\nEXPOSE 8000 | 0.0\nCMD [\"uvicorn\", \"app:app\"] | 0.0\n",
+     "out": "full build 27.7 s\nfirst changed line 6\nrebuild 0.3 s\nsaved 27.4 s"
+    },
+    {
+     "in": "data/flats.csv\nFROM python:3.13-slim | 2.5\nCOPY data/ data/ | 1.4\nRUN python prepare.py | 12.3\nCOPY src/ src/ | 0.2\n",
+     "out": "full build 16.4 s\nfirst changed line 2\nrebuild 13.9 s\nsaved 2.5 s"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "With the good order a code change starts at line 5: 0.2 + 0.3 = 0.5 s out of 27.7 s, like the video's real 0.5 s."
+    },
+    {
+     "test": 1,
+     "why": "With the bad order COPY . . on line 3 sees the change, so pip install runs again: 24.6 s."
+    },
+    {
+     "test": 2,
+     "why": "A new library: from line 3 down, 24.6 s. Still cheaper than the full 27.7 s because FROM and WORKDIR are reused."
+    }
+   ],
+   "hints": {
+    "idea": "Cached lines cost nothing; the rebuild costs the first changed line and every line below it.",
+    "approach": "Split each line at the last |; find the first covering COPY as in 5.2.6; add the times from there.",
+    "outline": "rows = [(text, seconds)]; full = sum; first = index of the first covering COPY; rebuild = sum(times[first:]); print the four lines."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the file and the lines; split each at the last |.",
+     "Add all times for the full build.",
+     "Find the first COPY that covers the file.",
+     "Add the times from that line to the end, or 0.0.",
+     "Print full, the line, rebuild and saved."
+    ],
+    "why": "It puts seconds on the rule of layers: the same edit costs 0.5 s or 24.6 s depending only on the order of the lines. O(lines)."
+   },
+   "solution": {
+    "python": "import sys\n\nlines = [l.strip() for l in sys.stdin.read().split(\"\\n\") if l.strip()]\nfile = lines[0]\nrows = [(l.rsplit(\"|\", 1)[0].strip(), float(l.rsplit(\"|\", 1)[1])) for l in lines[1:]]\n\ndef covers(src, f):\n    return src == \".\" or f == src or f.startswith(src.rstrip(\"/\") + \"/\")\n\nfull = sum(t for _, t in rows)\nprint(f\"full build {full:.1f} s\")\nfirst = next((i for i, (r, _) in enumerate(rows) if r.split()[0] == \"COPY\" and any(covers(s, file) for s in r.split()[1:-1])), None)\nif first is None:\n    rebuild = 0.0\n    print(\"nothing to rebuild\")\nelse:\n    rebuild = sum(t for _, t in rows[first:])\n    print(\"first changed line\", first + 1)\nprint(f\"rebuild {rebuild:.1f} s\")\nprint(f\"saved {full - rebuild:.1f} s\")\n"
+   },
+   "starter": {
+    "python": "import sys\n\nlines = [l.strip() for l in sys.stdin.read().split(\"\\n\") if l.strip()]\nfile = lines[0]\nrows = [(l.rsplit(\"|\", 1)[0].strip(), float(l.rsplit(\"|\", 1)[1])) for l in lines[1:]]\nfull = sum(t for _, t in rows)\nprint(f\"full build {full:.1f} s\")\n# find the first covering COPY and add the times from there\n"
+   }
+  },
+  {
+   "id": "mlops-5-2-q10",
+   "display": "5.2.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Dockerfile check",
+   "prompt": "The first line is the .dockerignore patterns, like ignore: .venv data .git .env. Then a Dockerfile until the end. Check, in line order:\nFROM with no tag or latest: line <k>: pin the base image version. A COPY with a source that is not requirements.txt above the first RUN pip install: line <k>: install the libraries before copying code. COPY . . when .env is not a pattern: line <k>: .env goes in the box. A CMD with 127.0.0.1: line <k>: use --host 0.0.0.0. No CMD line at all: no CMD: the box does not know what to run (after the others). Last print problems <count>, or looks good when there are none. Line numbers count the Dockerfile lines from 1.",
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "ignore: .venv data mlruns .git .env __pycache__\nFROM python:3.13-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY src/ src/\nCOPY models/ models/\nEXPOSE 8000\nCMD [\"uvicorn\", \"app:app\", \"--app-dir\", \"src\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]\n",
+     "out": "looks good"
+    },
+    {
+     "in": "ignore: .venv .git\nFROM python:latest\nWORKDIR /app\nCOPY . .\nRUN pip install -r requirements.txt\nCMD [\"uvicorn\", \"app:app\", \"--host\", \"127.0.0.1\"]\n",
+     "out": "line 1: pin the base image version\nline 3: install the libraries before copying code\nline 3: .env goes in the box\nline 5: use --host 0.0.0.0\nproblems 4"
+    },
+    {
+     "in": "ignore: .env\nFROM python\nCOPY requirements.txt .\nRUN pip install -r requirements.txt\nCOPY src/ src/\n",
+     "out": "line 1: pin the base image version\nno CMD: the box does not know what to run\nproblems 2"
+    },
+    {
+     "in": "ignore: .venv .env\nFROM python:3.13-slim\nCOPY . .\nRUN pip install -r requirements.txt\nCMD [\"python\", \"app.py\"]\n",
+     "out": "line 2: install the libraries before copying code\nproblems 1"
+    },
+    {
+     "in": "ignore: .git\nFROM python:3.12-slim\nCOPY requirements.txt .\nRUN pip install -r requirements.txt\nCOPY . .\nCMD [\"uvicorn\", \"app:app\", \"--host\", \"0.0.0.0\"]\n",
+     "out": "line 4: .env goes in the box\nproblems 1"
+    },
+    {
+     "in": "ignore: .venv .env\nFROM ubuntu:latest\nRUN apt-get update\nCOPY src/ src/\nRUN pip install -r requirements.txt\nCMD [\"python\", \"src/app.py\", \"--host\", \"127.0.0.1\"]\n",
+     "out": "line 1: pin the base image version\nline 3: install the libraries before copying code\nline 5: use --host 0.0.0.0\nproblems 3"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The video's Dockerfile with its .dockerignore: a pinned base, requirements first, the host 0.0.0.0 and a CMD: looks good."
+    },
+    {
+     "test": 1,
+     "why": "Four problems in one file: latest, code before pip, .env not ignored with COPY . ., and the host 127.0.0.1 that 5.3 shows failing."
+    },
+    {
+     "test": 2,
+     "why": "No tag on FROM and no CMD line: 2 problems."
+    }
+   ],
+   "hints": {
+    "idea": "A review checklist from the lesson: pinned base, libraries before code, secrets kept out, the right host, a CMD.",
+    "approach": "Find the first pip line once; then walk the lines with their numbers and test each rule; the no CMD rule comes after the loop.",
+    "outline": "pip = first RUN pip line number; for i, r in enumerate(rows, 1): the four line rules append messages; then the CMD rule; print all and the last line."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the patterns (the words after ignore:) and the Dockerfile.",
+     "Find the line number of the first pip install.",
+     "Walk the lines and test the four line rules in that order.",
+     "Add the no CMD message when there is no CMD.",
+     "Print the messages, then problems k or looks good."
+    ],
+    "why": "Every rule is one the lesson or the video explains; together they catch most first-day Dockerfile mistakes. O(lines)."
+   },
+   "solution": {
+    "python": "import sys\n\nlines = [l.strip() for l in sys.stdin.read().split(\"\\n\") if l.strip()]\npats = lines[0].split()[1:]\nrows = lines[1:]\npip = next((i for i, r in enumerate(rows, 1) if r.startswith(\"RUN\") and \"pip install\" in r), len(rows) + 1)\nbad = []\nfor i, r in enumerate(rows, 1):\n    w = r.split()\n    if w[0] == \"FROM\" and (\":\" not in w[1] or w[1].endswith(\":latest\")):\n        bad.append(f\"line {i}: pin the base image version\")\n    if w[0] == \"COPY\" and i < pip and any(s != \"requirements.txt\" for s in w[1:-1]):\n        bad.append(f\"line {i}: install the libraries before copying code\")\n    if w[0] == \"COPY\" and \".\" in w[1:-1] and \".env\" not in pats:\n        bad.append(f\"line {i}: .env goes in the box\")\n    if w[0] == \"CMD\" and \"127.0.0.1\" in r:\n        bad.append(f\"line {i}: use --host 0.0.0.0\")\nif not any(r.startswith(\"CMD\") for r in rows):\n    bad.append(\"no CMD: the box does not know what to run\")\nfor b in bad:\n    print(b)\nprint(f\"problems {len(bad)}\" if bad else \"looks good\")\n"
+   },
+   "starter": {
+    "python": "import sys\n\nlines = [l.strip() for l in sys.stdin.read().split(\"\\n\") if l.strip()]\npats = lines[0].split()[1:]\nrows = lines[1:]\n# the five checks\nprint(\"looks good\")\n"
+   }
+  },
+  {
+   "id": "mlops-5-2-q11",
+   "display": "Assignment 5.2",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Which order wins the day",
+   "prompt": "The input has three parts: a line A, then Dockerfile A with | <seconds> at the end of each line (made-up times); a line B, then Dockerfile B the same way; a line changes, then one changed file per build of the day.\nThe first build of the day is a full build. Every later build reruns from the first COPY line that covers its file (A COPY line copies its sources (every word after COPY except the last): a source covers a file when it is ., equal to the file, or a folder the file starts with (src/ covers src/app.py).) to the end; a file no COPY covers costs 0 s. Print A day <seconds> s and B day <seconds> s, then A is better by <difference> s, B is better by <difference> s, or the same. Times with 1 decimal.",
+   "tolerance": 0.1,
+   "tests": [
+    {
+     "in": "A\nFROM python:3.13-slim | 3.0\nWORKDIR /app | 0.1\nCOPY requirements.txt . | 0.1\nRUN pip install --no-cache-dir -r requirements.txt | 24.0\nCOPY src/ src/ | 0.2\nCOPY models/ models/ | 0.3\nEXPOSE 8000 | 0.0\nCMD [\"uvicorn\", \"app:app\"] | 0.0\nB\nFROM python:3.13-slim | 3.0\nWORKDIR /app | 0.1\nCOPY . . | 0.6\nRUN pip install --no-cache-dir -r requirements.txt | 24.0\nEXPOSE 8000 | 0.0\nCMD [\"uvicorn\", \"app:app\"] | 0.0\nchanges\nsrc/app.py\nsrc/app.py\nsrc/app.py\nsrc/app.py\nsrc/app.py\nsrc/app.py\nsrc/app.py\nsrc/app.py\nsrc/app.py\nsrc/app.py\nsrc/app.py\nsrc/app.py\nsrc/app.py\nsrc/app.py\nsrc/app.py\nsrc/app.py\nsrc/app.py\nsrc/app.py\nsrc/app.py\nsrc/app.py\n",
+     "out": "A day 37.2 s\nB day 495.1 s\nA is better by 457.9 s"
+    },
+    {
+     "in": "A\nFROM python:3.13-slim | 3.0\nWORKDIR /app | 0.1\nCOPY . . | 0.6\nRUN pip install --no-cache-dir -r requirements.txt | 24.0\nEXPOSE 8000 | 0.0\nCMD [\"uvicorn\", \"app:app\"] | 0.0\nB\nFROM python:3.13-slim | 3.0\nWORKDIR /app | 0.1\nCOPY requirements.txt . | 0.1\nRUN pip install --no-cache-dir -r requirements.txt | 24.0\nCOPY src/ src/ | 0.2\nCOPY models/ models/ | 0.3\nEXPOSE 8000 | 0.0\nCMD [\"uvicorn\", \"app:app\"] | 0.0\nchanges\nsrc/app.py\nsrc/app.py\nrequirements.txt\nsrc/app.py\nmodels/model.joblib\n",
+     "out": "A day 126.1 s\nB day 53.6 s\nB is better by 72.5 s"
+    },
+    {
+     "in": "A\nFROM python:3.13-slim | 3.0\nWORKDIR /app | 0.1\nCOPY requirements.txt . | 0.1\nRUN pip install --no-cache-dir -r requirements.txt | 24.0\nCOPY src/ src/ | 0.2\nCOPY models/ models/ | 0.3\nEXPOSE 8000 | 0.0\nCMD [\"uvicorn\", \"app:app\"] | 0.0\nB\nFROM python:3.13-slim | 3.0\nWORKDIR /app | 0.1\nCOPY . . | 0.6\nRUN pip install --no-cache-dir -r requirements.txt | 24.0\nEXPOSE 8000 | 0.0\nCMD [\"uvicorn\", \"app:app\"] | 0.0\nchanges\nrequirements.txt\nrequirements.txt\nrequirements.txt\n",
+     "out": "A day 76.9 s\nB day 76.9 s\nthe same"
+    },
+    {
+     "in": "A\nFROM python:3.13-slim | 3.0\nWORKDIR /app | 0.1\nCOPY requirements.txt . | 0.1\nRUN pip install --no-cache-dir -r requirements.txt | 31.0\nCOPY src/ src/ | 0.2\nCOPY models/ models/ | 0.3\nEXPOSE 8000 | 0.0\nCMD [\"uvicorn\", \"app:app\"] | 0.0\nB\nFROM python:3.13-slim | 3.0\nWORKDIR /app | 0.1\nCOPY . . | 0.6\nRUN pip install --no-cache-dir -r requirements.txt | 31.0\nEXPOSE 8000 | 0.0\nCMD [\"uvicorn\", \"app:app\"] | 0.0\nchanges\nsrc/app.py\nREADME.md\nsrc/app.py\nsrc/app.py\n",
+     "out": "A day 35.7 s\nB day 129.5 s\nA is better by 93.8 s"
+    },
+    {
+     "in": "A\nFROM python:3.13-slim | 3.0\nWORKDIR /app | 0.1\nCOPY requirements.txt . | 0.1\nRUN pip install --no-cache-dir -r requirements.txt | 24.0\nCOPY src/ src/ | 0.2\nCOPY models/ models/ | 0.3\nEXPOSE 8000 | 0.0\nCMD [\"uvicorn\", \"app:app\"] | 0.0\nB\nFROM python:3.13-slim | 3.0\nWORKDIR /app | 0.1\nCOPY requirements.txt . | 0.1\nRUN pip install --no-cache-dir -r requirements.txt | 31.0\nCOPY src/ src/ | 0.2\nCOPY models/ models/ | 0.3\nEXPOSE 8000 | 0.0\nCMD [\"uvicorn\", \"app:app\"] | 0.0\nchanges\nsrc/app.py\nsrc/app.py\n",
+     "out": "A day 28.2 s\nB day 35.2 s\nA is better by 7.0 s"
+    },
+    {
+     "in": "A\nFROM python:3.13-slim | 3.0\nWORKDIR /app | 0.1\nCOPY . . | 0.6\nRUN pip install --no-cache-dir -r requirements.txt | 31.0\nEXPOSE 8000 | 0.0\nCMD [\"uvicorn\", \"app:app\"] | 0.0\nB\nFROM python:3.13-slim | 3.0\nWORKDIR /app | 0.1\nCOPY requirements.txt . | 0.1\nRUN pip install --no-cache-dir -r requirements.txt | 31.0\nCOPY src/ src/ | 0.2\nCOPY models/ models/ | 0.3\nEXPOSE 8000 | 0.0\nCMD [\"uvicorn\", \"app:app\"] | 0.0\nchanges\nsrc/a.py\nsrc/b.py\nsrc/c.py\nsrc/d.py\nsrc/e.py\nsrc/f.py\nsrc/g.py\nsrc/h.py\n",
+     "out": "A day 255.9 s\nB day 38.2 s\nB is better by 217.7 s"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "A day of 20 builds, like the video asks you to imagine: the good order pays the full build once and 0.5 s after each code change; the bad order pays 24.6 s each time. A is better by 457.9 s."
+    },
+    {
+     "test": 1,
+     "why": "Now B is the good order. Even with one requirements.txt change (which reruns pip for both) B wins: B is better by 72.5 s."
+    },
+    {
+     "test": 2,
+     "why": "Only requirements.txt changes: both orders rerun pip install every time (24.6 s each), so the same. The good order helps code changes, not library changes."
+    }
+   ],
+   "hints": {
+    "idea": "Put a price on the order of the lines: the same day of edits costs very different waiting times.",
+    "approach": "Split the input at the lines A, B and changes; write cost(rows, file) for one rebuild; a day is the full build plus the rebuilds of the later changes.",
+    "outline": "parse each part into (words, seconds); cost finds the first covering COPY and adds the times from there; day = full + sum(cost for changes[1:]); compare."
+   },
+   "tutorial": {
+    "steps": [
+     "Split the input into A, B and the changes.",
+     "Parse each Dockerfile into words and seconds.",
+     "Write cost for one changed file.",
+     "A day = the full build + the cost of every later change.",
+     "Print both days and which is better."
+    ],
+    "why": "It joins the lesson: the rule of layers, the first covering COPY and the good order, measured over a real working day. O(changes x lines)."
+   },
+   "solution": {
+    "python": "import sys\n\nlines = [l.strip() for l in sys.stdin.read().split(\"\\n\") if l.strip()]\na, b, c = lines.index(\"A\"), lines.index(\"B\"), lines.index(\"changes\")\n\ndef parse(part):\n    return [(l.rsplit(\"|\", 1)[0].split(), float(l.rsplit(\"|\", 1)[1])) for l in part]\n\ndef covers(src, f):\n    return src == \".\" or f == src or f.startswith(src.rstrip(\"/\") + \"/\")\n\ndef cost(rows, f):\n    for i, (w, _) in enumerate(rows):\n        if w[0] == \"COPY\" and any(covers(s, f) for s in w[1:-1]):\n            return sum(t for _, t in rows[i:])\n    return 0.0\n\ndef day(rows, changes):\n    return sum(t for _, t in rows) + sum(cost(rows, f) for f in changes[1:])\n\nchanges = lines[c + 1:]\nda, db = day(parse(lines[a + 1:b]), changes), day(parse(lines[b + 1:c]), changes)\nprint(f\"A day {da:.1f} s\")\nprint(f\"B day {db:.1f} s\")\nif abs(da - db) < 0.05:\n    print(\"the same\")\nelse:\n    print(f\"{'A' if da < db else 'B'} is better by {abs(da - db):.1f} s\")\n"
+   },
+   "starter": {
+    "python": "import sys\n\nlines = [l.strip() for l in sys.stdin.read().split(\"\\n\") if l.strip()]\na, b, c = lines.index(\"A\"), lines.index(\"B\"), lines.index(\"changes\")\n# the day of each Dockerfile: one full build, then a rebuild per change\nprint(\"the same\")\n"
+   }
+  }
+ ]
+}

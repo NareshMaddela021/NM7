@@ -1,0 +1,95 @@
+{
+ "lesson": "mlops-4-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "Live (online) = answer when asked. Batch = answer everything at once before anybody asks; overnight = a batch run at night.",
+   "Decide with two questions: inputs known before? yesterday's answer fine? Both yes: overnight; any no: live.",
+   "A batch is the same model called once on a whole table: the same answers, far less time (7.4 s against 0.001 s for 20,000, real).",
+   "Live costs a server all day and its failures reach users; overnight costs minutes and gives you time to fix.",
+   "Use both: saved prices for known items, live for new ones."
+  ],
+  "syntax": [
+   {
+    "code": "import pandas as pd\n\nrows = pd.DataFrame({\"size\": [924, 1200], \"metro_km\": [4.3, 2.0], \"age\": [4, 5]})\none_row = rows.iloc[[0]]      # two brackets: still a table with one row\nprint(one_row.shape, rows.shape)\n",
+    "note": "predict wants a table. iloc[[i]] keeps one row as a table; predict on the whole table is the batch way."
+   },
+   {
+    "code": "import time\n\nstart = time.perf_counter()\ntotal = sum(range(100000))\nprint(f\"{1000 * (time.perf_counter() - start):.1f} ms\")\n",
+    "note": "time.perf_counter() measures how long a piece of code takes; measure one by one and together to see the difference yourself."
+   },
+   {
+    "code": "cache = {\"A-101\": 52.0}\nflat = \"B-204\"\nprint(cache.get(flat, \"not saved: ask live\"))\n",
+    "note": "dict.get with a default is the day-time lookup of the \"use both\" design."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Making everything live because it sounds modern.",
+    "fix": "Start with overnight when the two questions say yes; it is simpler and cheaper."
+   },
+   {
+    "mistake": "Calling predict once per row inside a loop for a whole file.",
+    "fix": "Call predict once on the whole table: the per-call extra work is paid once."
+   },
+   {
+    "mistake": "Overnight only, so a flat listed at noon has no price till the night.",
+    "fix": "Use both: saved prices for known flats, a live call for new ones."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "A UPI payment must be checked for fraud before it goes through. Which way fits?",
+   "options": [
+    "Overnight, with the other payments",
+    "Live, because the payment is not known before",
+    "Once a week"
+   ],
+   "answer": 1,
+   "explain": "The input (this payment) is not known before, so one question already says no: live."
+  },
+  {
+   "q": "In the video's real run, 20,000 flats priced one by one took 7.4 seconds. How long did one call with all of them take?",
+   "options": [
+    "0.001 seconds",
+    "3.7 seconds",
+    "7.4 seconds",
+    "74 seconds"
+   ],
+   "answer": 0,
+   "explain": "Under a millisecond: the extra work of each call is paid once instead of 20,000 times."
+  },
+  {
+   "q": "Which is true of overnight predictions?",
+   "options": [
+    "They are always fresh to the second",
+    "A new flat gets its price right away",
+    "If the job fails, you have time to fix it before users see it",
+    "They need a server awake all day"
+   ],
+   "answer": 2,
+   "explain": "Overnight answers are hours old and new flats wait till night, but a failure at 2 am can be fixed before the morning."
+  },
+  {
+   "q": "A site shows a fair price on 20,000 listed flats and also lets sellers type in a new flat. What design fits best?",
+   "options": [
+    "Everything live",
+    "Everything overnight",
+    "Save overnight prices for listed flats, ask live for new flats",
+    "No model, only the seller's price"
+   ],
+   "answer": 2,
+   "explain": "Example 4 of the lesson: use both. Known flats are priced at night; only new flats need the live API."
+  },
+  {
+   "q": "At 8 am, 50,000 users get \"3 flats you may like today\". Live or overnight?",
+   "options": [
+    "Overnight: the users are known and last night's list is fine",
+    "Live: it is sent in the morning",
+    "Live: 50,000 is too many for a batch"
+   ],
+   "answer": 0,
+   "explain": "Both questions say yes, so overnight. 50,000 is easy for a batch: it is one call on a table."
+  }
+ ]
+}

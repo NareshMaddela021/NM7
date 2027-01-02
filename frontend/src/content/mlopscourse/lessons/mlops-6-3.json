@@ -1,0 +1,789 @@
+{
+ "lesson": "mlops-6-3",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "In a courier godown every parcel carries a label: a parcel without a label reaches nobody."
+  },
+  "example": "The box was on a laptop and the server in another town. Two commands, git tag v1.4 and git push origin v1.4, made GitHub build the image and publish it as ghcr.io/naresh/flat-price:v1.4; the server then ran docker pull and got exactly that box.",
+  "name": "Publishing an image: registry and tag",
+  "definition": "Publish: put the image in a registry (an online shop for images) with a clear label, the tag, so any server can pull it.",
+  "usedIn": "Apps that run on many servers in many cities, college projects shared with a teammate's server, and every release that must be rolled back to a known version."
+ },
+ "questions": [
+  {
+   "id": "mlops-6-3-q1",
+   "display": "6.3.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Read the label",
+   "prompt": "One line: an image name like ghcr.io/naresh/flat-price:v1.4, read left to right like an address: <shop>/<whose>/<what>:<version>. When there is no :<version>, Docker uses latest.\nPrint four lines: shop <shop>, whose <whose>, what <what>, version <version>.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "ghcr.io/naresh/flat-price:v1.4\n",
+     "out": "shop ghcr.io\nwhose naresh\nwhat flat-price\nversion v1.4"
+    },
+    {
+     "in": "ghcr.io/meena/rain-alert\n",
+     "out": "shop ghcr.io\nwhose meena\nwhat rain-alert\nversion latest"
+    },
+    {
+     "in": "docker.io/ravi/crop-price:v2.0\n",
+     "out": "shop docker.io\nwhose ravi\nwhat crop-price\nversion v2.0"
+    },
+    {
+     "in": "ghcr.io/sita/leaf-check:v0.3\n",
+     "out": "shop ghcr.io\nwhose sita\nwhat leaf-check\nversion v0.3"
+    },
+    {
+     "in": "ghcr.io/anil/flat-price:latest\n",
+     "out": "shop ghcr.io\nwhose anil\nwhat flat-price\nversion latest"
+    },
+    {
+     "in": "ghcr.io/kiran/bus-eta:v1.10\n",
+     "out": "shop ghcr.io\nwhose kiran\nwhat bus-eta\nversion v1.10"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Example 1 of the video: ghcr.io is the shop, naresh is whose, flat-price is what, v1.4 is which version."
+    },
+    {
+     "test": 1,
+     "why": "No version after the name: Docker quietly uses latest, a label that moves."
+    },
+    {
+     "test": 2,
+     "why": "Another shop, another owner: the same four parts, read left to right."
+    }
+   ],
+   "hints": {
+    "idea": "An image name is an address: which shop (registry), whose, what, which version (the tag).",
+    "approach": "split(\"/\") gives three parts; the last one splits at \":\" with partition, which also works when there is no \":\".",
+    "outline": "shop, whose, rest = name.split(\"/\"); what, _, version = rest.partition(\":\"); print version or \"latest\"."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the name.",
+     "Split it at \"/\" into shop, whose and the rest.",
+     "partition(\":\") splits the rest into what and version.",
+     "Print the four lines, latest when the version is empty."
+    ],
+    "why": "A parcel without a label reaches nobody: the tag is the label that says which box this is. O(length of the name)."
+   },
+   "solution": {
+    "python": "name = input().strip()\nshop, whose, rest = name.split(\"/\")\nwhat, _, version = rest.partition(\":\")\nprint(\"shop\", shop)\nprint(\"whose\", whose)\nprint(\"what\", what)\nprint(\"version\", version or \"latest\")\n"
+   },
+   "starter": {
+    "python": "name = input().strip()\n# split at / and then at :\nprint(\"shop\", name)\n"
+   }
+  },
+  {
+   "id": "mlops-6-3-q2",
+   "display": "6.3.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Does this tag start a release?",
+   "prompt": "release.yml starts on: push: tags: [\"v*\"]. For GitHub that means a tag that starts with a small v and has no / in it. The first line is n. Then n tag names.\nFor each print <tag> release or <tag> no release. Then print releases <k>.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "3\nv1.4\ntest-build\nV1.5\n",
+     "out": "v1.4 release\ntest-build no release\nV1.5 no release\nreleases 1"
+    },
+    {
+     "in": "2\nv1.4\nv1.5\n",
+     "out": "v1.4 release\nv1.5 release\nreleases 2"
+    },
+    {
+     "in": "4\nversion-notes\nv2/beta\nrelease-1\nv0.9\n",
+     "out": "version-notes release\nv2/beta no release\nrelease-1 no release\nv0.9 release\nreleases 2"
+    },
+    {
+     "in": "1\nlatest\n",
+     "out": "latest no release\nreleases 0"
+    },
+    {
+     "in": "3\nv1.10\nv\nfix-age\n",
+     "out": "v1.10 release\nv release\nfix-age no release\nreleases 2"
+    },
+    {
+     "in": "2\nnightly\nbackup\n",
+     "out": "nightly no release\nbackup no release\nreleases 0"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Only v1.4 starts a release; test-build does not, and V1.5 with a capital V does not either: the match is exact."
+    },
+    {
+     "test": 1,
+     "why": "Two version tags, two releases."
+    },
+    {
+     "test": 2,
+     "why": "Careful: version-notes also starts with v, so v* releases it. v2/beta has a /, so it does not."
+    }
+   ],
+   "hints": {
+    "idea": "The release workflow does not run on every push, only when someone pushes a tag whose name matches v*.",
+    "approach": "For each tag test startswith(\"v\") and that \"/\" is not in it.",
+    "outline": "ok = tag.startswith(\"v\") and \"/\" not in tag; count with k += ok."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n and each tag.",
+     "A release needs a small v first and no /.",
+     "Print release or no release.",
+     "Print the count."
+    ],
+    "why": "Use clear version tags only (v1.4, v1.5): a tag like version-notes would start a release by accident. O(n)."
+   },
+   "solution": {
+    "python": "n = int(input())\nk = 0\nfor _ in range(n):\n    tag = input().strip()\n    ok = tag.startswith(\"v\") and \"/\" not in tag\n    k += ok\n    print(tag, \"release\" if ok else \"no release\")\nprint(\"releases\", k)\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nfor _ in range(n):\n    tag = input().strip()\n    # a small v first, and no /\n    print(tag, \"release\")\n"
+   }
+  },
+  {
+   "id": "mlops-6-3-q3",
+   "display": "6.3.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Lowercase image names",
+   "prompt": "An image name may not have capital letters in its owner or name part, but a GitHub account or repo often has them. One line: <owner> <repo> <git tag>, like Naresh Flat-Price v1.4.\nPrint the image name ghcr.io/<owner>/<repo>:<tag> with the owner and repo in small letters (the tag as it is). Then print lowercased when something changed, else already lowercase.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "Naresh Flat-Price v1.4\n",
+     "out": "ghcr.io/naresh/flat-price:v1.4\nlowercased"
+    },
+    {
+     "in": "meena rain-alert v0.2\n",
+     "out": "ghcr.io/meena/rain-alert:v0.2\nalready lowercase"
+    },
+    {
+     "in": "RAVI crop-price v2.0\n",
+     "out": "ghcr.io/ravi/crop-price:v2.0\nlowercased"
+    },
+    {
+     "in": "sita Leaf-Check v0.3\n",
+     "out": "ghcr.io/sita/leaf-check:v0.3\nlowercased"
+    },
+    {
+     "in": "anil bus-eta v1.10\n",
+     "out": "ghcr.io/anil/bus-eta:v1.10\nalready lowercase"
+    },
+    {
+     "in": "KiranK FloodWatch v3.1\n",
+     "out": "ghcr.io/kirank/floodwatch:v3.1\nlowercased"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The account is Naresh and the repo Flat-Price, but the image name must be ghcr.io/naresh/flat-price:v1.4."
+    },
+    {
+     "test": 1,
+     "why": "Already small letters: nothing changes."
+    },
+    {
+     "test": 2,
+     "why": "RAVI becomes ravi; the tag v2.0 stays as it is."
+    }
+   ],
+   "hints": {
+    "idea": "Docker refuses an image name with capital letters in the owner or name; making them small avoids that error.",
+    "approach": "Split the line into three parts and use .lower() on the owner and repo only.",
+    "outline": "name = f\"ghcr.io/{owner.lower()}/{repo.lower()}:{tag}\"; compare owner + repo with its lower() to see if it changed."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the owner, repo and tag.",
+     "Lowercase the owner and the repo.",
+     "Print the image name.",
+     "Print lowercased or already lowercase."
+    ],
+    "why": "The tag stays exactly as pushed so the image version and the Git tag always match. O(length)."
+   },
+   "solution": {
+    "python": "owner, repo, tag = input().split()\nname = f\"ghcr.io/{owner.lower()}/{repo.lower()}:{tag}\"\nprint(name)\nprint(\"lowercased\" if owner + repo != (owner + repo).lower() else \"already lowercase\")\n"
+   },
+   "starter": {
+    "python": "owner, repo, tag = input().split()\n# build the name in small letters\nprint(f\"ghcr.io/{owner}/{repo}:{tag}\")\n"
+   }
+  },
+  {
+   "id": "mlops-6-3-q4",
+   "display": "6.3.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Pinned or moving?",
+   "prompt": "A live server should run a fixed version like v1.4; latest (or no tag, which means latest) moves every release, so nobody can say what runs. The first line is n. Then n lines: <server> <image name>.\nFor each print <server> pinned <tag>, or <server> moving: cannot say what runs. Then print pinned <k> of <n>.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "3\nhyd-1 ghcr.io/naresh/flat-price:v1.4\nhyd-2 ghcr.io/naresh/flat-price:latest\nvzg-1 ghcr.io/naresh/flat-price\n",
+     "out": "hyd-1 pinned v1.4\nhyd-2 moving: cannot say what runs\nvzg-1 moving: cannot say what runs\npinned 1 of 3"
+    },
+    {
+     "in": "2\na ghcr.io/sita/leaf-check:v0.3\nb ghcr.io/sita/leaf-check:v0.3\n",
+     "out": "a pinned v0.3\nb pinned v0.3\npinned 2 of 2"
+    },
+    {
+     "in": "1\nwgl-1 ghcr.io/ravi/crop-price:latest\n",
+     "out": "wgl-1 moving: cannot say what runs\npinned 0 of 1"
+    },
+    {
+     "in": "4\ns1 ghcr.io/x/y:v2.0\ns2 ghcr.io/x/y:v1.9\ns3 ghcr.io/x/y\ns4 ghcr.io/x/y:v2.0\n",
+     "out": "s1 pinned v2.0\ns2 pinned v1.9\ns3 moving: cannot say what runs\ns4 pinned v2.0\npinned 3 of 4"
+    },
+    {
+     "in": "2\nbox-1 ghcr.io/anil/bus-eta:v1.10\nbox-2 ghcr.io/anil/bus-eta:latest\n",
+     "out": "box-1 pinned v1.10\nbox-2 moving: cannot say what runs\npinned 1 of 2"
+    },
+    {
+     "in": "3\np ghcr.io/k/z:v0.1\nq ghcr.io/k/z:v0.2\nr ghcr.io/k/z:v0.3\n",
+     "out": "p pinned v0.1\nq pinned v0.2\nr pinned v0.3\npinned 3 of 3"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "hyd-1 is pinned to v1.4. hyd-2 runs latest and vzg-1 gives no tag (also latest): after the next release they run something else without anyone deciding it."
+    },
+    {
+     "test": 1,
+     "why": "Both servers run v0.3: anyone can say what runs."
+    },
+    {
+     "test": 2,
+     "why": "A single server on latest: moving."
+    }
+   ],
+   "hints": {
+    "idea": "v1.4 never changes again; latest moves with every release. On a live server use the version number.",
+    "approach": "The tag is the part after \":\" in the last \"/\" part; no \":\" means latest.",
+    "outline": "tag = image.split(\"/\")[-1].partition(\":\")[2] or \"latest\"; latest is moving, anything else pinned."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n and each server with its image.",
+     "Take the last \"/\" part and the text after its \":\"; empty means latest.",
+     "Print moving for latest, else pinned with the tag.",
+     "Print the pinned count."
+    ],
+    "why": "With latest, a rollback is also unclear: \"go back\" to what? A pinned tag makes every server's version a fact. O(n)."
+   },
+   "solution": {
+    "python": "n = int(input())\nk = 0\nfor _ in range(n):\n    server, image = input().split()\n    tag = image.split(\"/\")[-1].partition(\":\")[2] or \"latest\"\n    if tag == \"latest\":\n        print(server, \"moving: cannot say what runs\")\n    else:\n        k += 1\n        print(server, \"pinned\", tag)\nprint(\"pinned\", k, \"of\", n)\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nfor _ in range(n):\n    server, image = input().split()\n    # find the tag after the last :\n    print(server, \"pinned\")\n"
+   }
+  },
+  {
+   "id": "mlops-6-3-q5",
+   "display": "6.3.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "The next version",
+   "prompt": "Line 1: the version tags already on the shelf, like v1.2 v1.3 v1.4 (vMAJOR.MINOR, in any order). Line 2: small (a fix or small change) or big. Line 3: the tag a teammate wants to push.\nThe newest is the largest by numbers (v1.10 is newer than v1.9). The next version after a small change adds 1 to MINOR; after a big change it is v<MAJOR + 1>.0. Print newest <tag>, next <tag>, then <asked> refused: already used when the asked tag is on the shelf, else <asked> ok.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "v1.2 v1.3 v1.4\nsmall\nv1.4\n",
+     "out": "newest v1.4\nnext v1.5\nv1.4 refused: already used"
+    },
+    {
+     "in": "v1.2 v1.3 v1.4\nsmall\nv1.5\n",
+     "out": "newest v1.4\nnext v1.5\nv1.5 ok"
+    },
+    {
+     "in": "v1.9 v1.10 v1.8\nsmall\nv1.10\n",
+     "out": "newest v1.10\nnext v1.11\nv1.10 refused: already used"
+    },
+    {
+     "in": "v0.3 v0.2\nbig\nv1.0\n",
+     "out": "newest v0.3\nnext v1.0\nv1.0 ok"
+    },
+    {
+     "in": "v2.0 v1.15 v1.9\nbig\nv2.0\n",
+     "out": "newest v2.0\nnext v3.0\nv2.0 refused: already used"
+    },
+    {
+     "in": "v3.7\nsmall\nv3.9\n",
+     "out": "newest v3.7\nnext v3.8\nv3.9 ok"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The check question of the video: v1.4 had a bug and you fixed it. Pushing it again as v1.4 is refused; the fix is v1.5."
+    },
+    {
+     "test": 1,
+     "why": "The same shelf, asked for v1.5: ok."
+    },
+    {
+     "test": 2,
+     "why": "As text, \"v1.9\" looks bigger than \"v1.10\"; as numbers 10 > 9, so the newest is v1.10 and the next is v1.11."
+    }
+   ],
+   "hints": {
+    "idea": "A label is forever: once v1.4 is on the shelf, a new box gets a new label.",
+    "approach": "Turn each tag into (major, minor) numbers with a small key function and use max(shelf, key=key).",
+    "outline": "key = lambda t: tuple(map(int, t[1:].split(\".\"))); newest = max(shelf, key=key); build the next tag; check asked in shelf."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the shelf, the kind of change and the asked tag.",
+     "Compare tags by their numbers, not as text.",
+     "Find the newest and build the next tag.",
+     "Refuse the asked tag when it is already used."
+    ],
+    "why": "Two different boxes with one label means nobody knows which is where. A new number costs nothing. O(tags)."
+   },
+   "solution": {
+    "python": "def key(t):\n    major, minor = t[1:].split(\".\")\n    return int(major), int(minor)\n\nshelf = input().split()\nkind = input().strip()\nasked = input().strip()\nnewest = max(shelf, key=key)\nmajor, minor = key(newest)\nnext_tag = f\"v{major}.{minor + 1}\" if kind == \"small\" else f\"v{major + 1}.0\"\nprint(\"newest\", newest)\nprint(\"next\", next_tag)\nprint(asked, \"refused: already used\" if asked in shelf else \"ok\")\n"
+   },
+   "starter": {
+    "python": "shelf = input().split()\nkind = input().strip()\nasked = input().strip()\n# the newest by numbers, then the next one\nprint(\"newest\", shelf[-1])\n"
+   },
+   "mistake": {
+    "text": "Using max(shelf) on the text.",
+    "why": "Text compares letter by letter, so \"v1.9\" beats \"v1.10\". Compare numbers."
+   }
+  },
+  {
+   "id": "mlops-6-3-q6",
+   "display": "6.3.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "No green, no box",
+   "prompt": "The release line has jobs with needs, like build needs test and gate. The first line is n. Then n lines in order: <job> <the jobs it needs joined by commas, or a dash when none> <its result if it runs: passed or failed>.\nA job runs only when every job it needs ran and passed; otherwise it is skipped. Print <job> passed, <job> failed, or <job> skipped (needs <the first needed job that did not pass>). Then print image published when a job named publish passed, else no image.",
+   "tests": [
+    {
+     "in": "4\ntest - passed\ngate - failed\nbuild test,gate passed\npublish build passed\n",
+     "out": "test passed\ngate failed\nbuild skipped (needs gate)\npublish skipped (needs build)\nno image"
+    },
+    {
+     "in": "4\ntest - passed\ngate - passed\nbuild test,gate passed\npublish build passed\n",
+     "out": "test passed\ngate passed\nbuild passed\npublish passed\nimage published"
+    },
+    {
+     "in": "4\ntest - failed\ngate - passed\nbuild test,gate passed\npublish build passed\n",
+     "out": "test failed\ngate passed\nbuild skipped (needs test)\npublish skipped (needs build)\nno image"
+    },
+    {
+     "in": "3\ntest - passed\nbuild test failed\npublish build passed\n",
+     "out": "test passed\nbuild failed\npublish skipped (needs build)\nno image"
+    },
+    {
+     "in": "5\nlint - passed\ntest - passed\ngate test passed\nbuild test,gate passed\npublish build,lint passed\n",
+     "out": "lint passed\ntest passed\ngate passed\nbuild passed\npublish passed\nimage published"
+    },
+    {
+     "in": "2\ntest - passed\npublish test passed\n",
+     "out": "test passed\npublish passed\nimage published"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The gate is red, so build is skipped, and publish too: no green, no box."
+    },
+    {
+     "test": 1,
+     "why": "Everything green: the image is built and published."
+    },
+    {
+     "test": 2,
+     "why": "The tests failed: build names test as the reason, and nothing is published."
+    }
+   ],
+   "hints": {
+    "idea": "needs: [test, gate] in the workflow makes build wait for both, and a job that did not pass stops everything after it.",
+    "approach": "Keep a dict of job to state; before running a job, list the needed jobs whose state is not passed.",
+    "outline": "missing = [j for j in needs if state.get(j) != \"passed\"]; if missing: skipped with missing[0]; else the job's own result."
+   },
+   "tutorial": {
+    "steps": [
+     "Read each job, its needs and its result.",
+     "Turn a dash into an empty list and \"a,b\" into [\"a\", \"b\"].",
+     "If any needed job did not pass, the job is skipped: print the first one.",
+     "Else record and print its result.",
+     "Print image published only if publish passed."
+    ],
+    "why": "This is the whole line of the video: test, then gate, then build, then publish. One pass in order: O(jobs + needs)."
+   },
+   "solution": {
+    "python": "n = int(input())\nstate = {}\nfor _ in range(n):\n    job, needs, result = input().split()\n    needs = [] if needs == \"-\" else needs.split(\",\")\n    missing = [j for j in needs if state.get(j) != \"passed\"]\n    if missing:\n        state[job] = \"skipped\"\n        print(job, f\"skipped (needs {missing[0]})\")\n    else:\n        state[job] = result\n        print(job, result)\nprint(\"image published\" if state.get(\"publish\") == \"passed\" else \"no image\")\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nfor _ in range(n):\n    job, needs, result = input().split()\n    # check the needs first\n    print(job, result)\n"
+   }
+  },
+  {
+   "id": "mlops-6-3-q7",
+   "display": "6.3.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "One label, two boxes",
+   "prompt": "Every push to the registry is a tag and a digest (the short fingerprint of the box: same digest, same box). The first line is n. Then n lines in time order: <tag> <digest>.\nlatest is meant to move, so leave it out. For every other tag that was pushed with more than one different digest print <tag>: <count> different boxes: <the digests in the order they came, joined by \", \">, in the order the tags first came. If there is none, print every label has one box.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "4\nv1.3 a1f3\nv1.4 9c2e\nlatest 9c2e\nv1.4 5b7d\n",
+     "out": "v1.4: 2 different boxes: 9c2e, 5b7d"
+    },
+    {
+     "in": "3\nv1.3 a1f3\nlatest a1f3\nv1.4 9c2e\n",
+     "out": "every label has one box"
+    },
+    {
+     "in": "6\nv2.0 11aa\nv2.0 11aa\nlatest 11aa\nv2.1 22bb\nlatest 22bb\nv2.0 33cc\n",
+     "out": "v2.0: 2 different boxes: 11aa, 33cc"
+    },
+    {
+     "in": "2\nlatest aaaa\nlatest bbbb\n",
+     "out": "every label has one box"
+    },
+    {
+     "in": "5\nv0.1 e1\nv0.2 e2\nv0.1 e3\nv0.2 e4\nv0.1 e1\n",
+     "out": "v0.1: 2 different boxes: e1, e3\nv0.2: 2 different boxes: e2, e4"
+    },
+    {
+     "in": "1\nv9.9 ff\n",
+     "out": "every label has one box"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "v1.4 was pushed again after the bug fix with another box: two servers that both say v1.4 can run different code."
+    },
+    {
+     "test": 1,
+     "why": "Every version label points to one box; latest moving is fine."
+    },
+    {
+     "test": 2,
+     "why": "Pushing the same box again is harmless (11aa twice); the trouble is the third push of v2.0 with a new box."
+    }
+   ],
+   "hints": {
+    "idea": "A tag is a promise: one label, one box, forever. The digest tells you if the box under a label changed.",
+    "approach": "Keep a dict of tag to its list of different digests, skipping latest; a list longer than 1 is a broken promise.",
+    "outline": "boxes = seen.setdefault(tag, []); append the digest if new; then print the tags whose list has more than one."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the pushes in order.",
+     "Skip latest.",
+     "For every other tag keep the different digests in order.",
+     "Print the tags with more than one, or the all good line."
+    ],
+    "why": "A dict keeps the order the tags first came, so the report follows the history. O(n) with small lists."
+   },
+   "solution": {
+    "python": "n = int(input())\nseen = {}\nfor _ in range(n):\n    tag, digest = input().split()\n    if tag == \"latest\":\n        continue\n    boxes = seen.setdefault(tag, [])\n    if digest not in boxes:\n        boxes.append(digest)\nbad = [(t, b) for t, b in seen.items() if len(b) > 1]\nfor t, b in bad:\n    print(f\"{t}: {len(b)} different boxes: {', '.join(b)}\")\nif not bad:\n    print(\"every label has one box\")\n"
+   },
+   "starter": {
+    "python": "n = int(input())\npushes = [input().split() for _ in range(n)]\n# group the digests of each tag\nprint(\"every label has one box\")\n"
+   }
+  },
+  {
+   "id": "mlops-6-3-q8",
+   "display": "6.3.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "What GitHub builds",
+   "prompt": "The Dockerfile copies requirements.txt, everything in src/ and everything in models/ into the image. The first line is n. Then n lines: <file path> <committed or changed> (changed = changed on your laptop but not committed).\nGitHub builds only what is in Git. For each changed file that goes into the image print <path>: in a laptop build only. Then print differences <k>, and the two builds are the same when k is 0, else build it on GitHub.",
+   "tests": [
+    {
+     "in": "4\nsrc/app.py changed\nsrc/train.py committed\nnotes.txt changed\nrequirements.txt committed\n",
+     "out": "src/app.py: in a laptop build only\ndifferences 1\nbuild it on GitHub"
+    },
+    {
+     "in": "2\nsrc/app.py committed\nREADME.md changed\n",
+     "out": "differences 0\nthe two builds are the same"
+    },
+    {
+     "in": "3\nmodels/model.joblib changed\nrequirements.txt changed\ntests/test_flat.py changed\n",
+     "out": "models/model.joblib: in a laptop build only\nrequirements.txt: in a laptop build only\ndifferences 2\nbuild it on GitHub"
+    },
+    {
+     "in": "1\nsrc/batch.py changed\n",
+     "out": "src/batch.py: in a laptop build only\ndifferences 1\nbuild it on GitHub"
+    },
+    {
+     "in": "4\ndata/flats.csv changed\nsrc/gate.py committed\nsrcs/old.py changed\nmodels/model.joblib committed\n",
+     "out": "differences 0\nthe two builds are the same"
+    },
+    {
+     "in": "2\nrequirements.txt changed\nsrc/watch.py changed\n",
+     "out": "requirements.txt: in a laptop build only\nsrc/watch.py: in a laptop build only\ndifferences 2\nbuild it on GitHub"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "src/app.py was changed but not committed: a box built on your laptop has it, GitHub's box does not. notes.txt is not in the image at all."
+    },
+    {
+     "test": 1,
+     "why": "Only README.md is changed, and it is not copied into the image: the two builds are the same."
+    },
+    {
+     "test": 2,
+     "why": "A new model file and a new requirements.txt that nobody committed: the laptop box would carry both."
+    }
+   ],
+   "hints": {
+    "idea": "Why let a machine build it? Your laptop may have a change you forgot to commit; GitHub builds only what is in Git.",
+    "approach": "A file goes into the image when it is requirements.txt or starts with src/ or models/; count the changed ones.",
+    "outline": "in_image = path == \"requirements.txt\" or path.startswith(\"src/\") or path.startswith(\"models/\"); print and count when state == \"changed\"."
+   },
+   "tutorial": {
+    "steps": [
+     "Read each path and its state.",
+     "Decide if the Dockerfile copies it.",
+     "Print the changed files that go into the image.",
+     "Print the count and the last line."
+    ],
+    "why": "Watch the edges: srcs/old.py does not start with \"src/\". A box built from Git can be built again by anyone. O(n)."
+   },
+   "solution": {
+    "python": "n = int(input())\nk = 0\nfor _ in range(n):\n    path, state = input().split()\n    in_image = path == \"requirements.txt\" or path.startswith(\"src/\") or path.startswith(\"models/\")\n    if state == \"changed\" and in_image:\n        k += 1\n        print(f\"{path}: in a laptop build only\")\nprint(\"differences\", k)\nprint(\"the two builds are the same\" if k == 0 else \"build it on GitHub\")\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nfor _ in range(n):\n    path, state = input().split()\n    # which changed files go into the image?\nprint(\"differences\", 0)\n"
+   }
+  },
+  {
+   "id": "mlops-6-3-q9",
+   "display": "6.3.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "What runs where",
+   "prompt": "First a number n, then n pushes in time order: <tag> <digest> (a later push of the same tag moves that label to the new box). Then a number m, then m servers: <server> <tag it runs>.\nPrint the shelf: every version tag (vMAJOR.MINOR) in number order with its last digest, then latest <digest> = <the version tags with the same digest, in number order>, or = no version (only if latest was pushed). Then for each server print <server> <tag> <digest>, adding moving for latest, or <server> <tag> not on the shelf.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "5\nv1.3 a1f3\nlatest a1f3\nv1.4 9c2e\nlatest 9c2e\nv1.10 77aa\n3\nhyd-1 v1.4\nhyd-2 latest\nvzg-1 v1.2\n",
+     "out": "v1.3 a1f3\nv1.4 9c2e\nv1.10 77aa\nlatest 9c2e = v1.4\nhyd-1 v1.4 9c2e\nhyd-2 latest 9c2e moving\nvzg-1 v1.2 not on the shelf"
+    },
+    {
+     "in": "2\nv0.1 e1\nlatest e1\n2\na v0.1\nb latest\n",
+     "out": "v0.1 e1\nlatest e1 = v0.1\na v0.1 e1\nb latest e1 moving"
+    },
+    {
+     "in": "4\nv2.0 11aa\nv1.9 0f0f\nv2.0 33cc\nlatest 33cc\n1\nwgl-1 v2.0\n",
+     "out": "v1.9 0f0f\nv2.0 33cc\nlatest 33cc = v2.0\nwgl-1 v2.0 33cc"
+    },
+    {
+     "in": "3\nv1.2 b2\nv1.11 c3\nv1.9 d4\n2\nx v1.11\ny latest\n",
+     "out": "v1.2 b2\nv1.9 d4\nv1.11 c3\nx v1.11 c3\ny latest not on the shelf"
+    },
+    {
+     "in": "4\nv3.0 aa\nlatest aa\nv3.1 bb\nlatest cc\n1\nz latest\n",
+     "out": "v3.0 aa\nv3.1 bb\nlatest cc = no version\nz latest cc moving"
+    },
+    {
+     "in": "1\nv5.5 99\n1\ns v5.5\n",
+     "out": "v5.5 99\ns v5.5 99"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "v1.10 was pushed last but latest still points at the v1.4 box: latest moves only when it is pushed. vzg-1 asks for v1.2, which is not on the shelf."
+    },
+    {
+     "test": 1,
+     "why": "One version: latest and v0.1 are the same box."
+    },
+    {
+     "test": 2,
+     "why": "v2.0 was pushed twice, so its label now sits on the second box 33cc; a server that pulled v2.0 earlier has the other one."
+    }
+   ],
+   "hints": {
+    "idea": "The registry is a shelf of labels pointing at boxes. A server's tag says which label it follows; the digest says which box it really has.",
+    "approach": "A dict tag to digest, where a later push overwrites. Sort the version tags with a (major, minor) key; find the versions that share latest's digest.",
+    "outline": "shelf[tag] = digest; versions = sorted(non-latest tags, key=key); same = [t for t in versions if shelf[t] == shelf[\"latest\"]]; then read the servers."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the pushes into a dict; later pushes win.",
+     "Print the version tags in number order with their digests.",
+     "Print where latest points and which versions share its box.",
+     "Read the servers and print what each runs, marking latest as moving."
+    ],
+    "why": "This is why a live server uses v1.4 and never latest: with a label that moves, you cannot say what runs. Sorting the tags is O(t log t)."
+   },
+   "solution": {
+    "python": "def key(t):\n    major, minor = t[1:].split(\".\")\n    return int(major), int(minor)\n\nshelf = {}\nfor _ in range(int(input())):\n    tag, digest = input().split()\n    shelf[tag] = digest                      # a later push moves the label\nversions = sorted((t for t in shelf if t != \"latest\"), key=key)\nfor t in versions:\n    print(t, shelf[t])\nif \"latest\" in shelf:\n    same = [t for t in versions if shelf[t] == shelf[\"latest\"]]\n    print(\"latest\", shelf[\"latest\"], \"= \" + \" \".join(same) if same else \"= no version\")\nfor _ in range(int(input())):\n    server, tag = input().split()\n    if tag not in shelf:\n        print(server, tag, \"not on the shelf\")\n    elif tag == \"latest\":\n        print(server, tag, shelf[tag], \"moving\")\n    else:\n        print(server, tag, shelf[tag])\n"
+   },
+   "starter": {
+    "python": "shelf = {}\nfor _ in range(int(input())):\n    tag, digest = input().split()\n    shelf[tag] = digest\n# sort the versions by number, then the servers\nfor t in shelf:\n    print(t, shelf[t])\n"
+   }
+  },
+  {
+   "id": "mlops-6-3-q10",
+   "display": "6.3.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "The release, a dry run",
+   "prompt": "The input has lines <key> <value> for the keys tag, owner, name, test, gate, visibility (public or private) and private_model (yes or no), in any order. Read until the input ends.\nWalk the release: if the tag does not match v* (a small v first, no /) print no release: <tag> does not match v* and stop. Else print test <result> and gate <result>, stopping at the first that is not passed with build skipped, publish skipped: no green, no box. If the image is public and holds a private model print stopped: a private model in a PUBLIC image. Otherwise print build passed, published <image> and on the server: docker pull <image>, where the image is ghcr.io/<owner>/<name>:<tag> with owner and name in small letters.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "tag v1.4\nowner Naresh\nname flat-price\ntest passed\ngate passed\nvisibility private\nprivate_model yes\n",
+     "out": "test passed\ngate passed\nbuild passed\npublished ghcr.io/naresh/flat-price:v1.4\non the server: docker pull ghcr.io/naresh/flat-price:v1.4"
+    },
+    {
+     "in": "tag v1.5\nowner naresh\nname flat-price\ntest passed\ngate failed\nvisibility private\nprivate_model yes\n",
+     "out": "test passed\ngate failed\nbuild skipped, publish skipped: no green, no box"
+    },
+    {
+     "in": "tag v2.0\nowner Ravi\nname Crop-Price\ntest passed\ngate passed\nvisibility public\nprivate_model yes\n",
+     "out": "test passed\ngate passed\nstopped: a private model in a PUBLIC image"
+    },
+    {
+     "in": "tag test-build\nowner sita\nname leaf-check\ntest passed\ngate passed\nvisibility public\nprivate_model no\n",
+     "out": "no release: test-build does not match v*"
+    },
+    {
+     "in": "tag v0.3\nowner sita\nname leaf-check\ntest failed\ngate passed\nvisibility public\nprivate_model no\n",
+     "out": "test failed\nbuild skipped, publish skipped: no green, no box"
+    },
+    {
+     "in": "tag v1.1\nowner Meena\nname Rain-Alert\ntest passed\ngate passed\nvisibility public\nprivate_model no\n",
+     "out": "test passed\ngate passed\nbuild passed\npublished ghcr.io/meena/rain-alert:v1.1\non the server: docker pull ghcr.io/meena/rain-alert:v1.1"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The video's release: the tag v1.4 starts it, test and gate are green, the image is private, so it is published and any server can pull exactly that box."
+    },
+    {
+     "test": 1,
+     "why": "The gate is red: no build and no publish; the live version stays."
+    },
+    {
+     "test": 2,
+     "why": "Green, but the image is public and holds a private model: anyone could pull it and take the model out. Stop and check the visibility."
+    }
+   ],
+   "hints": {
+    "idea": "A release is a line of checks, each of which can stop it: the tag, the tests, the gate, the visibility. Only then build and publish.",
+    "approach": "Read the keys into a dict until EOFError. Then walk the checks in order and stop at the first that fails.",
+    "outline": "info[k] = v for every line; check the tag; loop over test and gate; check public plus private model; build the lowercase image name and print the last three lines."
+   },
+   "tutorial": {
+    "steps": [
+     "Read every line into a dict of key to value.",
+     "Check that the tag matches v*.",
+     "Print test and gate; stop at the first that did not pass.",
+     "Stop if a private model would go into a public image.",
+     "Print build passed, published and the docker pull line with the lowercase image name."
+    ],
+    "why": "On GitHub each check is a step or a job with needs, and the login uses ${{ secrets.GITHUB_TOKEN }}, never a typed password. Here the logic runs in plain Python: O(lines)."
+   },
+   "solution": {
+    "python": "info = {}\nwhile True:\n    try:\n        line = input().strip()\n    except EOFError:\n        break\n    if line:\n        k, v = line.split(\" \", 1)\n        info[k] = v\ntag = info[\"tag\"]\nif not (tag.startswith(\"v\") and \"/\" not in tag):\n    print(\"no release:\", tag, \"does not match v*\")\nelse:\n    image = f\"ghcr.io/{info['owner'].lower()}/{info['name'].lower()}:{tag}\"\n    done = True\n    for job in [\"test\", \"gate\"]:\n        print(job, info[job])\n        if info[job] != \"passed\":\n            print(\"build skipped, publish skipped: no green, no box\")\n            done = False\n            break\n    if done and info[\"visibility\"] == \"public\" and info[\"private_model\"] == \"yes\":\n        print(\"stopped: a private model in a PUBLIC image\")\n        done = False\n    if done:\n        print(\"build passed\")\n        print(\"published\", image)\n        print(\"on the server: docker pull\", image)\n"
+   },
+   "starter": {
+    "python": "info = {}\nwhile True:\n    try:\n        line = input().strip()\n    except EOFError:\n        break\n    if line:\n        k, v = line.split(\" \", 1)\n        info[k] = v\n# walk the release line\nprint(\"published\")\n"
+   }
+  },
+  {
+   "id": "mlops-6-3-q11",
+   "display": "Assignment 6.3",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Release week",
+   "prompt": "Line 1: <owner> <repo>. Line 2: n. Then n tag pushes in time order: <tag> <test result> <gate result> (passed or failed).\nFor each: a tag that does not match v* (a small v first, no /) prints <tag>: no release. Else if test or gate did not pass print <tag>: stopped at <test, or gate when test passed>, no box. Else if the tag is already on the shelf print <tag>: refused, already used. Else put it on the shelf, move latest to it and print <tag>: published ghcr.io/<owner>/<repo>:<tag> (owner and repo in small letters). At the end print shelf: <the tags in number order> (or empty) and latest: <tag> (or none).",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "Naresh flat-price\n5\nv1.3 passed passed\nv1.4 passed passed\nv1.4 passed passed\nv1.5 passed failed\nv1.5 passed passed\n",
+     "out": "v1.3: published ghcr.io/naresh/flat-price:v1.3\nv1.4: published ghcr.io/naresh/flat-price:v1.4\nv1.4: refused, already used\nv1.5: stopped at gate, no box\nv1.5: published ghcr.io/naresh/flat-price:v1.5\nshelf: v1.3 v1.4 v1.5\nlatest: v1.5"
+    },
+    {
+     "in": "sita leaf-check\n3\ntest-build passed passed\nv0.1 failed passed\nv0.1 passed passed\n",
+     "out": "test-build: no release\nv0.1: stopped at test, no box\nv0.1: published ghcr.io/sita/leaf-check:v0.1\nshelf: v0.1\nlatest: v0.1"
+    },
+    {
+     "in": "Ravi Crop-Price\n4\nv1.9 passed passed\nv1.10 passed passed\nv1.2 passed passed\nV2.0 passed passed\n",
+     "out": "v1.9: published ghcr.io/ravi/crop-price:v1.9\nv1.10: published ghcr.io/ravi/crop-price:v1.10\nv1.2: published ghcr.io/ravi/crop-price:v1.2\nV2.0: no release\nshelf: v1.2 v1.9 v1.10\nlatest: v1.2"
+    },
+    {
+     "in": "meena rain-alert\n2\nv0.1 failed failed\nnightly passed passed\n",
+     "out": "v0.1: stopped at test, no box\nnightly: no release\nshelf: empty\nlatest: none"
+    },
+    {
+     "in": "Anil Bus-ETA\n4\nv2.0 passed passed\nv2.1 passed failed\nv2.0 passed passed\nv2.1 passed passed\n",
+     "out": "v2.0: published ghcr.io/anil/bus-eta:v2.0\nv2.1: stopped at gate, no box\nv2.0: refused, already used\nv2.1: published ghcr.io/anil/bus-eta:v2.1\nshelf: v2.0 v2.1\nlatest: v2.1"
+    },
+    {
+     "in": "kiran flood-watch\n1\nv3.3 passed passed\n",
+     "out": "v3.3: published ghcr.io/kiran/flood-watch:v3.3\nshelf: v3.3\nlatest: v3.3"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "A week of the flat price app: v1.3 and v1.4 are published; the fixed v1.4 is refused (it must be v1.5); v1.5 first stops at the gate, then goes through."
+    },
+    {
+     "test": 1,
+     "why": "test-build is not a release tag; v0.1 stops at the tests first and is published once they pass."
+    },
+    {
+     "test": 2,
+     "why": "v1.2 came last, so latest is v1.2, but the shelf in number order puts v1.10 after v1.9. V2.0 with a capital V starts nothing."
+    }
+   ],
+   "hints": {
+    "idea": "A release week joins the whole lesson: the tag filter, no green no box, one label one box, lowercase names and a shelf in number order.",
+    "approach": "Keep a list shelf and a variable latest; check the four cases in the order of the prompt for every push.",
+    "outline": "for each push: not v* / stopped / refused / published; shelf.append(tag); latest = tag; at the end sorted(shelf, key=key)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the owner and repo, then n.",
+     "For each push check the tag, then test and gate, then the shelf.",
+     "Publish: add the tag, move latest, print the lowercase image name.",
+     "Print the shelf in number order and latest."
+    ],
+    "why": "latest is simply the last thing published, not the biggest number: another reason live servers use a version tag. O(n log n) for the final sort."
+   },
+   "solution": {
+    "python": "def key(t):\n    major, minor = t[1:].split(\".\")\n    return int(major), int(minor)\n\nowner, name = input().split()\nshelf = []\nlatest = None\nfor _ in range(int(input())):\n    tag, test, gate = input().split()\n    if not (tag.startswith(\"v\") and \"/\" not in tag):\n        print(f\"{tag}: no release\")\n    elif test != \"passed\" or gate != \"passed\":\n        print(f\"{tag}: stopped at {'test' if test != 'passed' else 'gate'}, no box\")\n    elif tag in shelf:\n        print(f\"{tag}: refused, already used\")\n    else:\n        shelf.append(tag)\n        latest = tag\n        print(f\"{tag}: published ghcr.io/{owner.lower()}/{name.lower()}:{tag}\")\nprint(\"shelf:\", \" \".join(sorted(shelf, key=key)) if shelf else \"empty\")\nprint(\"latest:\", latest or \"none\")\n"
+   },
+   "starter": {
+    "python": "owner, name = input().split()\nn = int(input())\nfor _ in range(n):\n    tag, test, gate = input().split()\n    # the tag, test and gate, then the shelf\n    print(f\"{tag}: published\")\nprint(\"shelf:\", \"empty\")\n"
+   }
+  }
+ ]
+}

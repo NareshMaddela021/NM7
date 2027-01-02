@@ -1,0 +1,96 @@
+{
+ "lesson": "mlops-5-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "FROM a pinned base, WORKDIR, COPY requirements.txt, RUN pip install, COPY code and model, EXPOSE, CMD.",
+   "Each line is a layer. A changed line and every line below it run again; lines above are reused.",
+   "Good order: requirements and pip install above the code. Real runs: 0.5 s against 41.5 s after a code change.",
+   "Never FROM python:latest: write the version.",
+   ".dockerignore keeps .venv, data, mlruns, .git and .env out of the box."
+  ],
+  "syntax": [
+   {
+    "code": "# Dockerfile, to read (build it on your own computer):\n# FROM python:3.13-slim\n# WORKDIR /app\n# COPY requirements.txt .\n# RUN pip install --no-cache-dir -r requirements.txt\n# COPY src/ src/\n# COPY models/ models/\n# EXPOSE 8000\n# CMD [\"uvicorn\", \"app:app\", \"--app-dir\", \"src\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]\n",
+    "note": "The project's eight lines, in the good order."
+   },
+   {
+    "code": "# Docker, to read (run it on your own computer):\n# docker build -t flat-price:1 .     # the dot is the folder to pack\n# docker images                      # flat-price   1   ...\n",
+    "note": "Build and list the image. The first build took 27.9 s in the video, a rebuild with no change 0.4 s."
+   },
+   {
+    "code": "layers = [\"FROM\", \"WORKDIR\", \"COPY req\", \"RUN pip\", \"COPY src\"]\nchanged = 2   # index of the first changed layer\nprint(layers[:changed], \"reused;\", layers[changed:], \"run again\")\n",
+    "note": "The rule of layers in one line of Python: everything from the first changed layer runs again."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "COPY . . before RUN pip install.",
+    "fix": "Copy requirements.txt alone, install, then copy the code, so a code change does not reinstall the libraries."
+   },
+   {
+    "mistake": "FROM python:latest.",
+    "fix": "Pin the version (python:3.13-slim): latest changes under you."
+   },
+   {
+    "mistake": "No .dockerignore, so .env and data go into the box.",
+    "fix": "List .venv, data, mlruns, .git, .env and __pycache__ in .dockerignore."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "In docker build -t flat-price:1 . what does the final dot mean?",
+   "options": [
+    "The version",
+    "The folder to pack: this folder",
+    "The end of the command",
+    "Build quietly"
+   ],
+   "answer": 1,
+   "explain": "-t gives the name and version; the dot is the folder Docker packs. Many people forget it."
+  },
+  {
+   "q": "In the video, the first build took 27.9 s and the same build again took 0.4 s. Why so fast the second time?",
+   "options": [
+    "Docker reused the saved layers of lines that did not change",
+    "The internet was faster",
+    "The image got smaller",
+    "pip skipped the libraries by mistake"
+   ],
+   "answer": 0,
+   "explain": "Each line's result is saved as a layer; unchanged lines reuse it."
+  },
+  {
+   "q": "You change one line in src/app.py. With COPY . . above RUN pip install, what runs again?",
+   "options": [
+    "Only COPY . .",
+    "Nothing",
+    "Only FROM",
+    "COPY . . and pip install and everything below"
+   ],
+   "answer": 3,
+   "explain": "COPY . . sees the change, so it and every line below run again: 41.5 s in the video against 0.5 s with the good order."
+  },
+  {
+   "q": "You add one library to requirements.txt (good order). Which lines are reused?",
+   "options": [
+    "FROM and WORKDIR",
+    "All eight",
+    "None"
+   ],
+   "answer": 0,
+   "explain": "COPY requirements.txt and everything below run again; FROM and WORKDIR above it are reused."
+  },
+  {
+   "q": "Why write FROM python:3.13-slim and not FROM python:latest?",
+   "options": [
+    "latest is slower to type",
+    "latest is not allowed",
+    "latest today is not latest next year; a pinned version builds the same box every time",
+    "slim has more libraries"
+   ],
+   "answer": 2,
+   "explain": "Pin the base like you pin requirements: the same recipe should give the same box."
+  }
+ ]
+}

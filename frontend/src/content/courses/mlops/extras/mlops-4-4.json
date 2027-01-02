@@ -1,0 +1,101 @@
+{
+ "lesson": "mlops-4-4",
+ "cheatSheet": {
+  "keyPoints": [
+   "Batch job = read, check, predict, save, at a fixed time, with nobody watching.",
+   "Rejected rows go to their own file; stop the whole job when fewer than 95 percent are good.",
+   "Sign every row (model, made_on) and save with a .tmp file and os.replace.",
+   "cron 0 2 * * * = every day at 02:00. Check that the input is tonight's file.",
+   "Idempotent: a second run writes the same file. One message every morning; silence is a warning."
+  ],
+  "syntax": [
+   {
+    "code": "import pandas as pd\n\nmarks = pd.DataFrame({\"roll\": [1, 2, 3], \"score\": [88, 104, None]})\nok = marks[\"score\"].between(0, 100)       # NaN is never between\nprint(marks[~ok])\n",
+    "note": "between() checks a whole column at once; ~ picks the rows that failed, to save them for a person."
+   },
+   {
+    "code": "# ok.to_csv(\"prices.csv.tmp\", index=False)   # write the new file next to the old one\n# os.replace(\"prices.csv.tmp\", \"prices.csv\")   # swap the names in one step\n",
+    "note": "Write the new file next to the old one, then swap names in one step; a crash leaves the old file whole."
+   },
+   {
+    "code": "# cron, to read (run it on your own computer: crontab -e):\n# 0 2 * * *  cd /flat && python src/batch.py data/new_flats.csv prices.csv\n# minute hour day month weekday\n",
+    "note": "A cron line: five time fields, then the command. On Windows use Task Scheduler."
+   },
+   {
+    "code": "import sys\n\ngood, read = 18000, 20000\nif good < 0.95 * read:\n    sys.exit(\"too many bad rows, stop\")\n",
+    "note": "sys.exit with a message stops the script with an error that cron and the logs can see."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Writing prices.csv directly.",
+    "fix": "A crash in the middle leaves a half file on the site; write .tmp, then os.replace."
+   },
+   {
+    "mistake": "Starting at 2:00 when the new data comes at 2:30.",
+    "fix": "It runs fine on yesterday's flats; check the input file's date first, or start after the data comes."
+   },
+   {
+    "mistake": "Throwing away the bad rows.",
+    "fix": "Save them to a rejected file with a reason; somebody must look at them in the morning."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "In the video's real run, how did the batch job end?",
+   "options": [
+    "20000 read, 19995 priced, 5 rejected",
+    "20000 read, 20000 priced, 0 rejected",
+    "too many bad rows, stop",
+    "5 read, 5 rejected"
+   ],
+   "answer": 0,
+   "explain": "Five flats broke the rules (size 0, age -3, size 120000, size missing ...) and went to the rejected list; the rest were priced."
+  },
+  {
+   "q": "2000 of 20000 flats came with size 0. What should the job do?",
+   "options": [
+    "Price the good 18000 and replace the site's file",
+    "Stop, because fewer than 95 percent are good; yesterday's prices stay",
+    "Price all 20000",
+    "Delete prices.csv"
+   ],
+   "answer": 1,
+   "explain": "That many bad rows means a problem on the sender's side. Yesterday's prices are far better than a file built on broken data."
+  },
+  {
+   "q": "Why write prices.csv.tmp and then os.replace?",
+   "options": [
+    "It is faster to write",
+    "The site never sees a half file",
+    "It makes the file smaller",
+    "cron needs it"
+   ],
+   "answer": 1,
+   "explain": "The rename happens in one step, so readers see either yesterday's full file or today's full file."
+  },
+  {
+   "q": "What does the cron line 0 2 * * * mean?",
+   "options": [
+    "Every 2 minutes",
+    "At 00:02 every day",
+    "Every day at 02:00",
+    "On the 2nd of every month"
+   ],
+   "answer": 2,
+   "explain": "The fields are minute hour day month weekday: minute 0, hour 2, every day, every month, every weekday."
+  },
+  {
+   "q": "The job ran twice by mistake and the file has the same rows as after one run. This job is ...",
+   "options": [
+    "idempotent",
+    "rejected",
+    "stale",
+    "live"
+   ],
+   "answer": 0,
+   "explain": "Idempotent: running it again gives the same result, like pressing a lift button ten times."
+  }
+ ]
+}

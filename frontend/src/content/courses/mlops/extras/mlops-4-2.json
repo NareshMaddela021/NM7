@@ -1,0 +1,100 @@
+{
+ "lesson": "mlops-4-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "Load the model once at start (lifespan) into a box; every request reads the box (real: 12 ms against 60 ms).",
+   "POST /predict returns the price and the version; GET /health returns {\"ok\": true or false}.",
+   "200 OK, 422 bad input (caller), 500 our code broke (us), 503 not ready yet (us, wait a bit).",
+   "The caller sets a timeout (2 seconds) and shows \"price not available now\" instead of hanging.",
+   "An error must look like an error: never a price of 0."
+  ],
+  "syntax": [
+   {
+    "code": "# FastAPI, to read (run it on your own computer):\n# box = {}\n# @asynccontextmanager\n# async def start(app):\n#     box[\"model\"] = joblib.load(\"models/model.joblib\")\n#     yield\n# app = FastAPI(lifespan=start)\n#\n# @app.get(\"/health\")\n# def health():\n#     return {\"ok\": \"model\" in box}\n",
+    "note": "The start function runs once when the server starts; the /health door reads the same box."
+   },
+   {
+    "code": "# on your own computer:\n# pip install fastapi uvicorn\n# uvicorn app:app --app-dir src\n# then open localhost:8000/docs and try POST /predict\n",
+    "note": "FastAPI makes the /docs page for you; give this page to the frontend team."
+   },
+   {
+    "code": "import json\n\nprint(json.dumps({\"ok\": False}))          # {\"ok\": false}\nprint(json.dumps({\"price_lakh\": 52.0}))\n",
+    "note": "An API answer is JSON: json.dumps writes true / false and double quotes."
+   },
+   {
+    "code": "# the caller, to read (run it on your own computer):\n# r = httpx.post(URL, json=flat, timeout=2)\n# no answer in 2 seconds: show \"price not available now\"\n",
+    "note": "Every caller sets a timeout; waiting forever is how one slow API stops a whole page."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Loading the model inside the predict function.",
+    "fix": "Load once at start into a box; predict only reads it."
+   },
+   {
+    "mistake": "try: ... except: return {\"price_lakh\": 0}",
+    "fix": "Return a 500 or 503; zero looks like an answer and hides the error."
+   },
+   {
+    "mistake": "No /health door, so the first to find out is a customer.",
+    "fix": "Add GET /health and let a machine ask it every 30 seconds."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "In the video's real run with the forest model, one answer took 60 ms when the model was loaded every time. How long when it was loaded once?",
+   "options": [
+    "60 ms",
+    "48 ms",
+    "12 ms",
+    "5 ms"
+   ],
+   "answer": 2,
+   "explain": "12 ms, five times faster: the only change was where one line (joblib.load) was written."
+  },
+  {
+   "q": "The model file went missing. What did the video's app answer?",
+   "options": [
+    "/health {\"ok\": false} and /predict 500",
+    "/health {\"ok\": true} and /predict 200",
+    "/health 404 and /predict 422"
+   ],
+   "answer": 0,
+   "explain": "Health said false and predict gave 500 Internal Server Error; a machine asking /health every 30 seconds finds this before a customer does."
+  },
+  {
+   "q": "Which status code means \"the input you sent is wrong, you fix it\"?",
+   "options": [
+    "200",
+    "500",
+    "503",
+    "422"
+   ],
+   "answer": 3,
+   "explain": "422 is bad input: the caller fixes it. 500 and 503 are ours to fix."
+  },
+  {
+   "q": "Why send \"version\": \"1\" with every price?",
+   "options": [
+    "It makes the answer faster",
+    "Tomorrow you can tell which model said this price",
+    "FastAPI needs it to start",
+    "It checks the input"
+   ],
+   "answer": 1,
+   "explain": "If someone asks where a price came from, the version names the model at once."
+  },
+  {
+   "q": "What is wrong with except: return {\"price_lakh\": 0}?",
+   "options": [
+    "Nothing, it keeps the page working",
+    "It is slow",
+    "Zero looks like a real answer, so the error is hidden",
+    "It returns 422"
+   ],
+   "answer": 2,
+   "explain": "A 0 lakh flat appears on the page and nobody is told. An error must look like an error: return a 500 or 503."
+  }
+ ]
+}
