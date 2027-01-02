@@ -1,0 +1,558 @@
+{
+ "id": "mlops-4-3",
+ "course": "mlops",
+ "chapter": 4,
+ "n": 3,
+ "title": "Checking the inputs",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student puts a guard at the API: pydantic Field limits taken from the training range, the 422 messages, refuse the impossible and warn about the unusual, and a kind message.",
+ "words": [
+  {
+   "te": "గేటు దగ్గర కాపలా",
+   "en": "input check (validation)",
+   "meaning": "Checking every request before the model sees it: the type, the limits, and fields that must agree."
+  },
+  {
+   "te": "rules రాసే class",
+   "en": "pydantic model",
+   "meaning": "A class like Flat(BaseModel) that lists each field with its type and its Field rules."
+  },
+  {
+   "te": "కనీసం, గరిష్టం",
+   "en": "ge / le",
+   "meaning": "greater than or equal, less than or equal: the two ends of a Field limit, both allowed."
+  },
+  {
+   "te": "నేర్చుకున్న పరిధి",
+   "en": "training range",
+   "meaning": "From the smallest to the largest value in the training data (450 to 1,666 sq ft); outside it the model guesses."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "The guard stands at the gate",
+   "text": "ఒకరు size లో 1200 బదులు పొరపాటున రెండు zeros ఎక్కువ కొట్టారు: 120000. Model ఏమందో తెలుసా? 7531 lakh, అంటే దాదాపు 75 crores! ఒక్క error కూడా రాలేదు. Input check అంటే door దగ్గర ఒక guard: wrong inputs model దాకా వెళ్ళవు. Apartment gate దగ్గర guard ఎవరు, ఏ flat కి అని అడుగుతాడు; gate దగ్గరే ఆపుతాడు, ఇంట్లోకి వచ్చాక కాదు. మన API కి కూడా gate దగ్గరే check కావాలి. ఎందుకు? Model ఎప్పుడూ \"నాకు అర్థం కాలేదు\" అనదు; ఏం ఇచ్చినా ఒక number ఇచ్చేస్తుంది. అదే ప్రమాదం. ఎక్కడ? Flat form లో sq ft, square metres; UPI amount; exam marks; రైతు ఎకరాల count: మనుషులు type చేసే ప్రతి number.",
+   "program": true,
+   "prompt": [
+    "def model(size):            # a model never says \"I do not understand\"",
+    "    return \"a number\"",
+    "",
+    "for size in [1200, 120000, 0, \"big\"]:",
+    "    print(f\"size {size!r}: the model gives {model(size)}\")",
+    "print(\"the guard must stop the wrong ones at the gate\")"
+   ],
+   "newLine": 4,
+   "answer": [
+    "size 1200: the model gives a number",
+    "size 120000: the model gives a number",
+    "size 0: the model gives a number",
+    "size 'big': the model gives a number",
+    "the guard must stop the wrong ones at the gate"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "def model(size):            # a model never says \"I do not understand\"",
+        "    return \"a number\"",
+        "",
+        "for size in [1200, 120000, 0, \"big\"]:",
+        "    print(f\"size {size!r}: the model gives {model(size)}\")",
+        "print(\"the guard must stop the wrong ones at the gate\")"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "size 1200: the model gives a number",
+        "size 120000: the model gives a number",
+        "size 0: the model gives a number",
+        "size 'big': the model gives a number",
+        "the guard must stop the wrong ones at the gate"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Example 1: no guard (real)",
+   "text": "మొదటి example, guard లేకుండా; video లో నిజంగా run చేసిన numbers (real). 1200 sq ft కి 69.5 lakh, సరైనదే. 120000 (రెండు zeros ఎక్కువ) కి 7531.0 lakh. Model కి ఆశ్చర్యం ఉండదు. ఇంకో రెండు: size 0 కి minus 5.8 lakh, ధర minus లో! Size 112 కి 1.2 lakh; అది square metres లో రాశారు. 112 square metres అంటే మామూలు flat (దాదాపు 1,206 sq ft); seller వేరే unit వాడాడు, flat బొమ్మ ఇల్లు ధరకి వెళ్ళింది. Code ఆ నాలుగు real answers ని print చేసి, 112 x 10.764 తో sq ft లోకి మారుస్తుంది. నాలుగిట్లో ఒక్కటే సరైనది, మూడూ silent గా wrong.",
+   "program": true,
+   "prompt": [
+    "# m.predict(size=...) with metro_km 2 and age 5, the project's model (real run)",
+    "answers = {1200: 69.5, 120000: 7531.0, 0: -5.8, 112: 1.2}",
+    "for size, price in answers.items():",
+    "    print(f\"size {size:>6}: {price} lakh\")",
+    "print(\"112 sq metres is\", round(112 * 10.764), \"sq ft: a normal flat in the other unit\")"
+   ],
+   "newLine": 1,
+   "answer": [
+    "size   1200: 69.5 lakh",
+    "size 120000: 7531.0 lakh",
+    "size      0: -5.8 lakh",
+    "size    112: 1.2 lakh",
+    "112 sq metres is 1206 sq ft: a normal flat in the other unit"
+   ],
+   "chart": {
+    "kind": "bars",
+    "title": "Price the model gave (lakh)",
+    "labels": [
+     "1200",
+     "120000"
+    ],
+    "series": [
+     {
+      "name": "p",
+      "values": [
+       69.5,
+       7531
+      ]
+     }
+    ]
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# m.predict(size=...) with metro_km 2 and age 5, the project's model (real run)",
+        "answers = {1200: 69.5, 120000: 7531.0, 0: -5.8, 112: 1.2}",
+        "for size, price in answers.items():",
+        "    print(f\"size {size:>6}: {price} lakh\")",
+        "print(\"112 sq metres is\", round(112 * 10.764), \"sq ft: a normal flat in the other unit\")"
+       ],
+       "cur": 1
+      },
+      {
+       "kind": "chart",
+       "chart": "bars",
+       "name": "Price the model gave (lakh)",
+       "labels": [
+        "1200",
+        "120000"
+       ],
+       "series": [
+        {
+         "name": "p",
+         "values": [
+          69.5,
+          7531
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "size   1200: 69.5 lakh",
+        "size 120000: 7531.0 lakh",
+        "size      0: -5.8 lakh",
+        "size    112: 1.2 lakh",
+        "112 sq metres is 1206 sq ft: a normal flat in the other unit"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Examples 2 and 3: hire the guard (real)",
+   "text": "రెండో example, guard ని పెట్టుకుందాం: Pydantic. Size 300 నుంచి 5000; ge అంటే దీని కంటే తక్కువ వద్దు, le అంటే దీని కంటే ఎక్కువ వద్దు; age whole number (int). మూడు lines లో guard ready. దీన్ని on చేయడానికి def predict(f: Flat) అని రాయండి, అంతే: మీ code run అవ్వకముందే FastAPI ప్రతి request ని check చేస్తుంది. మూడో example, video లో real tries: \"1200 sqft\" కి 422, \"valid number\" message, ఏ value వల్లో కూడా చూపిస్తుంది. Metro లేదు: Field required. Size 120000 పంపితే: less than or equal to 5000. Age -3 పంపితే: greater than or equal to 0. \"1200\" quotes లో: number గా మార్చుకుని 69.5 ఇచ్చింది. Code plain Python లో అదే rules.",
+   "program": true,
+   "prompt": [
+    "# pydantic, to read (run it on your own computer):",
+    "# class Flat(BaseModel):",
+    "#     size: float = Field(ge=300, le=5000)",
+    "#     metro_km: float = Field(ge=0, le=50)",
+    "#     age: int = Field(ge=0, le=100)",
+    "def check(name, v, lo, hi):",
+    "    if v is None:",
+    "        return \"Field required\"",
+    "    try:",
+    "        v = float(v)",
+    "    except ValueError:",
+    "        return \"Input should be a valid number, unable to parse string as a number\"",
+    "    if v < lo:",
+    "        return f\"Input should be greater than or equal to {lo}\"",
+    "    if v > hi:",
+    "        return f\"Input should be less than or equal to {hi}\"",
+    "    return \"accepted\"",
+    "",
+    "tries = [(\"size\", \"1200 sqft\", 300, 5000), (\"metro_km\", None, 0, 50),",
+    "         (\"size\", 120000, 300, 5000), (\"age\", -3, 0, 100), (\"size\", \"1200\", 300, 5000)]",
+    "for name, v, lo, hi in tries:",
+    "    print(f\"{name} {v!r}: {check(name, v, lo, hi)}\")",
+    "print(\"the real API answered 69.5 for size '1200'\")"
+   ],
+   "newLine": 5,
+   "answer": [
+    "size '1200 sqft': Input should be a valid number, unable to parse string as a number",
+    "metro_km None: Field required",
+    "size 120000: Input should be less than or equal to 5000",
+    "age -3: Input should be greater than or equal to 0",
+    "size '1200': accepted",
+    "the real API answered 69.5 for size '1200'"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# pydantic, to read (run it on your own computer):",
+        "# class Flat(BaseModel):",
+        "#     size: float = Field(ge=300, le=5000)",
+        "#     metro_km: float = Field(ge=0, le=50)",
+        "#     age: int = Field(ge=0, le=100)",
+        "def check(name, v, lo, hi):",
+        "    if v is None:",
+        "        return \"Field required\"",
+        "    try:",
+        "        v = float(v)",
+        "    except ValueError:",
+        "        return \"Input should be a valid number, unable to parse string as a number\"",
+        "    if v < lo:",
+        "        return f\"Input should be greater than or equal to {lo}\"",
+        "    if v > hi:",
+        "        return f\"Input should be less than or equal to {hi}\"",
+        "    return \"accepted\"",
+        "",
+        "tries = [(\"size\", \"1200 sqft\", 300, 5000), (\"metro_km\", None, 0, 50),",
+        "         (\"size\", 120000, 300, 5000), (\"age\", -3, 0, 100), (\"size\", \"1200\", 300, 5000)]",
+        "for name, v, lo, hi in tries:",
+        "    print(f\"{name} {v!r}: {check(name, v, lo, hi)}\")",
+        "print(\"the real API answered 69.5 for size '1200'\")"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "size '1200 sqft': Input should be a valid number, unable to parse string as a number",
+        "metro_km None: Field required",
+        "size 120000: Input should be less than or equal to 5000",
+        "age -3: Input should be greater than or equal to 0",
+        "size '1200': accepted",
+        "the real API answered 69.5 for size '1200'"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Example 4: choose the limits, refuse or warn",
+   "text": "మరి limits ఎలా పెట్టాలి? Training data చూడండి (real): చిన్న flat 450, పెద్దది 1,666 sq ft. దాని బయట model ఊహిస్తోంది, అంతే. 3000 sq ft కి guard ఆపదు, కానీ answer ని నమ్మకండి. నాలుగో example: అన్నిటినీ ఆపక్కర్లేదు. అసాధ్యమైనవి ఆపండి (422); అరుదైనవి warning తో answer ఇవ్వండి: size 1700 దాటితే \"very large flat, low confidence\" అనే note. User కి చూపించే message కూడా ముఖ్యం: \"error\" అని మాత్రమే చెప్తే ఏం చేయాలి? Size ఎంత ఉండాలో, మీరు ఏం పంపారో చెప్పండి; square metres లో రాశారా అని అడగండి. వాళ్ళే సరిచేసుకుంటారు.",
+   "program": true,
+   "prompt": [
+    "smallest, largest = 450, 1666      # df[\"size\"].min(), .max() on flats.csv (real)",
+    "",
+    "def guard(size):",
+    "    if not 300 <= size <= 5000:                       # impossible: refuse",
+    "        msg = f\"Size must be between 300 and 5000 sq ft. You sent {size}.\"",
+    "        if 300 <= size * 10.764 <= 5000:",
+    "            msg += \" Is it in square metres?\"          # say it kindly",
+    "        return 422, msg",
+    "    if size > 1700:                                   # unusual: answer with a warning",
+    "        return 200, \"note: very large flat, low confidence\"",
+    "    return 200, \"ok\"",
+    "",
+    "print(\"training sizes:\", smallest, \"to\", largest)",
+    "for size in [1200, 3000, 112]:",
+    "    print(size, guard(size))"
+   ],
+   "newLine": 7,
+   "answer": [
+    "training sizes: 450 to 1666",
+    "1200 (200, 'ok')",
+    "3000 (200, 'note: very large flat, low confidence')",
+    "112 (422, 'Size must be between 300 and 5000 sq ft. You sent 112. Is it in square metres?')"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "smallest, largest = 450, 1666      # df[\"size\"].min(), .max() on flats.csv (real)",
+        "",
+        "def guard(size):",
+        "    if not 300 <= size <= 5000:                       # impossible: refuse",
+        "        msg = f\"Size must be between 300 and 5000 sq ft. You sent {size}.\"",
+        "        if 300 <= size * 10.764 <= 5000:",
+        "            msg += \" Is it in square metres?\"          # say it kindly",
+        "        return 422, msg",
+        "    if size > 1700:                                   # unusual: answer with a warning",
+        "        return 200, \"note: very large flat, low confidence\"",
+        "    return 200, \"ok\"",
+        "",
+        "print(\"training sizes:\", smallest, \"to\", largest)",
+        "for size in [1200, 3000, 112]:",
+        "    print(size, guard(size))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "training sizes: 450 to 1666",
+        "1200 (200, 'ok')",
+        "3000 (200, 'note: very large flat, low confidence')",
+        "112 (422, 'Size must be between 300 and 5000 sq ft. You sent 112. Is it in square metres?')"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Floor 42 in a 10-floor building",
+   "text": "ఒక చిన్న check. 10 floors ఉన్న building లో floor 42 అని పంపారు. Floor మీద ge / le limit ఒక్కటే పెడితే (example కి 0 నుంచి 60), ఇది దొరుకుతుందా? Code ముందు floor ఒక్కదాన్నే check చేస్తుంది, తర్వాత రెండు fields కలిపి. Answer చూసే ముందు guess చేయండి.",
+   "program": true,
+   "prompt": [
+    "flat = {\"floor\": 42, \"total_floors\": 10}",
+    "",
+    "alone = 0 <= flat[\"floor\"] <= 60                   # Field(ge=0, le=60) on floor alone",
+    "together = flat[\"floor\"] <= flat[\"total_floors\"]   # compare two fields",
+    "print(\"floor alone passes:\", alone)",
+    "print(\"floor <= total_floors:\", together)"
+   ],
+   "newLine": 3,
+   "answer": [
+    "floor alone passes: True",
+    "floor <= total_floors: False"
+   ],
+   "guess": {
+    "question": "floor = 42 in a 10-floor building. Can ge / le on floor alone catch this?",
+    "options": [
+     "Yes, a limit on floor is enough",
+     "No, compare two fields: floor <= total_floors"
+    ],
+    "answer": 1,
+    "explain": "No. 42 is a fine floor somewhere else. Only a rule that compares two fields, floor <= total_floors, catches it."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "flat = {\"floor\": 42, \"total_floors\": 10}",
+        "",
+        "alone = 0 <= flat[\"floor\"] <= 60                   # Field(ge=0, le=60) on floor alone",
+        "together = flat[\"floor\"] <= flat[\"total_floors\"]   # compare two fields",
+        "print(\"floor alone passes:\", alone)",
+        "print(\"floor <= total_floors:\", together)"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "flat = {\"floor\": 42, \"total_floors\": 10}",
+        "",
+        "alone = 0 <= flat[\"floor\"] <= 60                   # Field(ge=0, le=60) on floor alone",
+        "together = flat[\"floor\"] <= flat[\"total_floors\"]   # compare two fields",
+        "print(\"floor alone passes:\", alone)",
+        "print(\"floor <= total_floors:\", together)"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "floor alone passes: True",
+        "floor <= total_floors: False"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: checking only in the web page",
+   "text": "ఒక common mistake: web page form లో మాత్రమే check చేయడం. Form లో JavaScript size 300 నుంచి 5000 అని చూస్తుంది, బాగుంది; కానీ API ని ఎవరైనా direct గా పిలవొచ్చు: mobile app, వేరే team script, old form. వాళ్ళు form దాటి వస్తారు. Code లో మూడు callers: form ద్వారా వచ్చిన request check అవుతుంది, మిగతా రెండు direct గా వెళ్తాయి, 120000 model దాకా చేరుతుంది. Guard API దగ్గరే ఉండాలి; form check అదనంగా ఉంటే మంచిదే, కానీ దాని మీద ఆధారపడకూడదు.",
+   "program": true,
+   "prompt": [
+    "def form_check(size):                  # the check in the web page only",
+    "    return 300 <= size <= 5000",
+    "",
+    "callers = [(\"web page form\", 120000, True), (\"mobile app\", 120000, False),",
+    "           (\"a team's script\", 0, False)]",
+    "for who, size, through_form in callers:",
+    "    reaches = not through_form or form_check(size)",
+    "    print(f\"{who}: size {size} reaches the model: {reaches}\")",
+    "print(\"the guard must stand at the API\")"
+   ],
+   "newLine": 4,
+   "answer": [
+    "web page form: size 120000 reaches the model: False",
+    "mobile app: size 120000 reaches the model: True",
+    "a team's script: size 0 reaches the model: True",
+    "the guard must stand at the API"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "def form_check(size):                  # the check in the web page only",
+        "    return 300 <= size <= 5000",
+        "",
+        "callers = [(\"web page form\", 120000, True), (\"mobile app\", 120000, False),",
+        "           (\"a team's script\", 0, False)]",
+        "for who, size, through_form in callers:",
+        "    reaches = not through_form or form_check(size)",
+        "    print(f\"{who}: size {size} reaches the model: {reaches}\")",
+        "print(\"the guard must stand at the API\")"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "web page form: size 120000 reaches the model: False",
+        "mobile app: size 120000 reaches the model: True",
+        "a team's script: size 0 reaches the model: True",
+        "the guard must stand at the API"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Pydantic, Field, ge, le",
+   "text": "ఈ lesson లో పేర్లు: Pydantic (inputs check చేసే library), Field (ఒక field కి rules), ge (greater than or equal), le (less than or equal), 422. గుర్తుంచుకోండి: guard gate దగ్గర ఉండాలి, ఇంట్లో కాదు. Own computer లో: app.py లో class Flat రాసి def predict(f: Flat) పెట్టండి, uvicorn run చేసి localhost:8000/docs లో size కి \"1200 sqft\" పంపండి; 422, \"Input should be a valid number\" చూస్తారు. ఇప్పుడు మీరు try చేయండి!",
+   "program": true,
+   "prompt": [
+    "# pydantic and FastAPI, to read (run it on your own computer):",
+    "# def predict(f: Flat):     # FastAPI checks every request BEFORE this runs",
+    "names = {\"Pydantic\": \"the library that checks the inputs\",",
+    "         \"Field(ge=300, le=5000)\": \"300 <= size <= 5000\",",
+    "         \"422\": \"the caller sent a bad input, with a clear message\"}",
+    "for name, meaning in names.items():",
+    "    print(f\"{name}: {meaning}\")"
+   ],
+   "newLine": 2,
+   "answer": [
+    "Pydantic: the library that checks the inputs",
+    "Field(ge=300, le=5000): 300 <= size <= 5000",
+    "422: the caller sent a bad input, with a clear message"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# pydantic and FastAPI, to read (run it on your own computer):",
+        "# def predict(f: Flat):     # FastAPI checks every request BEFORE this runs",
+        "names = {\"Pydantic\": \"the library that checks the inputs\",",
+        "         \"Field(ge=300, le=5000)\": \"300 <= size <= 5000\",",
+        "         \"422\": \"the caller sent a bad input, with a clear message\"}",
+        "for name, meaning in names.items():",
+        "    print(f\"{name}: {meaning}\")"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Pydantic: the library that checks the inputs",
+        "Field(ge=300, le=5000): 300 <= size <= 5000",
+        "422: the caller sent a bad input, with a clear message"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A model never says \"I do not understand\": without a guard 120000 sq ft gave 7531.0 lakh, size 0 gave -5.8 and size 112 (square metres) gave 1.2 (real).",
+  "pydantic: size: float = Field(ge=300, le=5000), metro_km 0 to 50, age: int 0 to 100. def predict(f: Flat) switches it on; FastAPI checks before your code runs.",
+  "The real 422 messages: \"Input should be a valid number, unable to parse string as a number\", \"Field required\", \"less than or equal to 5000\", \"greater than or equal to 0\"; \"1200\" in quotes is accepted (69.5).",
+  "Take limits from the training data (450 to 1,666 sq ft). Refuse the impossible; warn about the unusual (above 1700: low confidence).",
+  "Some rules need two fields: floor <= total_floors. Say it kindly: the rule, what was sent, the likely fix.",
+  "Check at the API, not only in the web page: anyone can call the API directly."
+ ],
+ "recap": [
+  "Stop it at the gate: a guard of types and limits before the model.",
+  "Impossible: 422 with a clear message. Unusual: an answer with a note.",
+  "Limits come from the training data, and the guard lives in the API."
+ ]
+}

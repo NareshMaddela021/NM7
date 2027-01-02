@@ -1,0 +1,810 @@
+{
+ "lesson": "mlops-6-4",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Before a wedding feast for 500, one person tastes a spoon: if the salt is wrong, only one person knows, not 500."
+  },
+  "example": "v2 of the flat price model forgot the age column: its error went from 2.79 to 5.10 lakh and it never crashed (real run). Given to 10,000 visitors at once, 2060 got a bad price; a 5 percent canary stopped after 50 answers and only 11 did (simulated).",
+  "name": "Safe releases and rollback",
+  "definition": "Safe release: give the new version to a few people first, watch, then to all. Rollback: go back to the last good version, fast.",
+  "usedIn": "Payment apps trying a new fraud model on a few users, food apps changing delivery times city by city, and any model release that must be undone in seconds."
+ },
+ "questions": [
+  {
+   "id": "mlops-6-4-q1",
+   "display": "6.4.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "A canary with a seed",
+   "prompt": "One line: <visitors> <share for v2>, like 10000 0.05.\nCall random.seed(7) once, so the split is the same on every computer. For each visitor draw one random.random(): below the share sends the visitor to v2, else to v1. Print v1 <count>, v2 <count>, then v2 share <v2 / visitors x 100, 2 decimals> percent.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "10000 0.05\n",
+     "out": "v1 9494\nv2 506\nv2 share 5.06 percent"
+    },
+    {
+     "in": "200 0.05\n",
+     "out": "v1 189\nv2 11\nv2 share 5.50 percent"
+    },
+    {
+     "in": "1000 0.25\n",
+     "out": "v1 723\nv2 277\nv2 share 27.70 percent"
+    },
+    {
+     "in": "50 0.5\n",
+     "out": "v1 21\nv2 29\nv2 share 58.00 percent"
+    },
+    {
+     "in": "5000 0.01\n",
+     "out": "v1 4948\nv2 52\nv2 share 1.04 percent"
+    },
+    {
+     "in": "400 0.1\n",
+     "out": "v1 356\nv2 44\nv2 share 11.00 percent"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "10,000 visitors with a 5 percent canary: about 500 get v2 (v2 506). The seed makes the split the same on every computer."
+    },
+    {
+     "test": 1,
+     "why": "Only 200 visitors: 5 percent is about 10, and chance moves it (v2 11)."
+    },
+    {
+     "test": 2,
+     "why": "The 25 percent step of the climb: about a quarter go to v2."
+    }
+   ],
+   "hints": {
+    "idea": "A canary sends a small share of visitors to the new version; a random number per visitor decides who.",
+    "approach": "random.seed(7) once, then random.random() < share for each visitor; sum the True ones.",
+    "outline": "v2 = sum(1 for _ in range(n) if random.random() < share); v1 = n - v2; the share is 100 x v2 / n."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the visitors and the share.",
+     "Seed the random numbers once with 7.",
+     "Count the visitors whose random number is below the share.",
+     "Print v1, v2 and the real share."
+    ],
+    "why": "The real share is close to the plan but not exact; with a seed the same visitors go to v2 every time you run it. O(visitors)."
+   },
+   "solution": {
+    "python": "import random\n\nn, share = input().split()\nn, share = int(n), float(share)\nrandom.seed(7)\nv2 = sum(1 for _ in range(n) if random.random() < share)\nprint(\"v1\", n - v2)\nprint(\"v2\", v2)\nprint(f\"v2 share {100 * v2 / n:.2f} percent\")\n"
+   },
+   "starter": {
+    "python": "import random\n\nn, share = input().split()\nn, share = int(n), float(share)\n# seed once with 7, then one random number per visitor\nprint(\"v1\", n)\nprint(\"v2\", 0)\n"
+   }
+  },
+  {
+   "id": "mlops-6-4-q2",
+   "display": "6.4.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Badly wrong answers",
+   "prompt": "Line 1: the limit in lakh (an answer more than this away from the true price is badly wrong). Line 2: n. Then n lines: <true price> <the model's price>.\nPrint badly wrong <k> of <n>, then <k / n x 100, 1 decimal> percent.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "8\n5\n69.3 66.6\n65.4 52.0\n47.5 48.1\n82.7 70.9\n40.6 44.0\n",
+     "out": "badly wrong 2 of 5\n40.0 percent"
+    },
+    {
+     "in": "8\n3\n60 61\n55 54\n70 70.5\n",
+     "out": "badly wrong 0 of 3\n0.0 percent"
+    },
+    {
+     "in": "5\n4\n50 56\n50 44\n50 55\n50 45.5\n",
+     "out": "badly wrong 2 of 4\n50.0 percent"
+    },
+    {
+     "in": "8\n2\n30 38.5\n30 21.4\n",
+     "out": "badly wrong 2 of 2\n100.0 percent"
+    },
+    {
+     "in": "10\n4\n90 70\n90 85\n90 99\n90 101\n",
+     "out": "badly wrong 2 of 4\n50.0 percent"
+    },
+    {
+     "in": "8\n1\n77.0 85.0\n",
+     "out": "badly wrong 0 of 1\n0.0 percent"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "v2 forgot the age: two of five flats are more than 8 lakh off (65.4 said 52.0, 82.7 said 70.9). 40 percent."
+    },
+    {
+     "test": 1,
+     "why": "Every answer is within 1 lakh: 0 badly wrong."
+    },
+    {
+     "test": 2,
+     "why": "With a limit of 5, 56 and 44 are 6 away, 55 is exactly 5 (not more), 45.5 is 4.5: 2 of 4."
+    }
+   ],
+   "hints": {
+    "idea": "The stop rule needs one number per answer: was it badly wrong? Here, more than the limit away from the true price.",
+    "approach": "abs(said - true) > limit is True or False; add them up.",
+    "outline": "k += abs(said - true) > limit; percent = 100 x k / n."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the limit and n.",
+     "For each answer work out how far it is from the true price.",
+     "Count those more than the limit away.",
+     "Print the count and the percent."
+    ],
+    "why": "In the video's story a wrong price means more than 8 lakh off. \"More than\" keeps an answer exactly 8 away as fine. O(n)."
+   },
+   "solution": {
+    "python": "limit = float(input())\nn = int(input())\nk = 0\nfor _ in range(n):\n    true, said = map(float, input().split())\n    k += abs(said - true) > limit\nprint(\"badly wrong\", k, \"of\", n)\nprint(f\"{100 * k / n:.1f} percent\")\n"
+   },
+   "starter": {
+    "python": "limit = float(input())\nn = int(input())\nrows = [input().split() for _ in range(n)]\n# count the answers more than the limit away\nprint(\"badly wrong\", 0, \"of\", n)\n"
+   }
+  },
+  {
+   "id": "mlops-6-4-q3",
+   "display": "6.4.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "The stop rule",
+   "prompt": "The rule written before the release: look after 50 answers, and stop when more than 15 percent are badly wrong. The first line is n. Then n snapshots in time order: <answers so far> <badly wrong so far>.\nFor each snapshot print <answers> too early when below 50, else <answers> <percent, 1 decimal> percent go on, or <answers> <percent> percent STOP. After the first STOP read nothing more. Last print stopped at <answers>, or never stopped.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "3\n20 5\n50 11\n500 110\n",
+     "out": "20 too early\n50 22.0 percent STOP\nstopped at 50"
+    },
+    {
+     "in": "3\n40 2\n50 3\n500 30\n",
+     "out": "40 too early\n50 6.0 percent go on\n500 6.0 percent go on\nnever stopped"
+    },
+    {
+     "in": "2\n50 7\n500 80\n",
+     "out": "50 14.0 percent go on\n500 16.0 percent STOP\nstopped at 500"
+    },
+    {
+     "in": "1\n30 30\n",
+     "out": "30 too early\nnever stopped"
+    },
+    {
+     "in": "4\n50 7\n100 15\n200 31\n500 60\n",
+     "out": "50 14.0 percent go on\n100 15.0 percent go on\n200 15.5 percent STOP\nstopped at 200"
+    },
+    {
+     "in": "2\n60 10\n80 20\n",
+     "out": "60 16.7 percent STOP\nstopped at 60"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The video's canary (simulated): after 50 answers 11 were badly wrong, 22.0 percent, above 15: the script stops v2 there. The 20 early answers are not judged."
+    },
+    {
+     "test": 1,
+     "why": "A good version: 6 percent at 500 answers, it never stops."
+    },
+    {
+     "test": 2,
+     "why": "7 of 50 is 14.0 percent, still fine; 80 of 500 is 16.0 percent: stop."
+    }
+   ],
+   "hints": {
+    "idea": "Decide before the release: what to look at, after how many answers, and at what share to stop. Then a script stops it, not a debate at 11 at night.",
+    "approach": "Skip snapshots under 50; for the others compare 100 x wrong / answers with 15; break at the first stop.",
+    "outline": "if served < 50: too early; p = 100 * wrong / served; p > 15: STOP and break; else go on."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the snapshots one by one.",
+     "Under 50 answers: too early to judge.",
+     "Else work out the percent and compare it with 15.",
+     "At the first STOP remember the answers and stop reading.",
+     "Print where it stopped, or never stopped."
+    ],
+    "why": "A few answers can be unlucky, so the rule waits for 50 before judging. O(snapshots)."
+   },
+   "solution": {
+    "python": "n = int(input())\nstop = None\nfor _ in range(n):\n    served, wrong = map(int, input().split())\n    if served < 50:\n        print(served, \"too early\")\n        continue\n    p = 100 * wrong / served\n    if p > 15:\n        print(served, f\"{p:.1f} percent STOP\")\n        stop = served\n        break\n    print(served, f\"{p:.1f} percent go on\")\nprint(f\"stopped at {stop}\" if stop else \"never stopped\")\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nfor _ in range(n):\n    served, wrong = map(int, input().split())\n    # too early, go on or STOP\n    print(served, \"go on\")\nprint(\"never stopped\")\n"
+   }
+  },
+  {
+   "id": "mlops-6-4-q4",
+   "display": "6.4.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Climb slowly",
+   "prompt": "Line 1: the steps of the climb in percent, like 5 25 100. Line 2: how each step looked, fine or bad, one per step.\nWalk the steps: print <step> percent fine and go up, or <step> percent bad: back to 0 percent and stop. Last print v2 at 100 percent when every step was fine, else v2 at 0 percent.",
+   "tests": [
+    {
+     "in": "5 25 100\nfine fine fine\n",
+     "out": "5 percent fine\n25 percent fine\n100 percent fine\nv2 at 100 percent"
+    },
+    {
+     "in": "5 25 100\nfine bad fine\n",
+     "out": "5 percent fine\n25 percent bad: back to 0 percent\nv2 at 0 percent"
+    },
+    {
+     "in": "5 25 100\nbad fine fine\n",
+     "out": "5 percent bad: back to 0 percent\nv2 at 0 percent"
+    },
+    {
+     "in": "1 5 10 50 100\nfine fine fine fine bad\n",
+     "out": "1 percent fine\n5 percent fine\n10 percent fine\n50 percent fine\n100 percent bad: back to 0 percent\nv2 at 0 percent"
+    },
+    {
+     "in": "10 100\nfine fine\n",
+     "out": "10 percent fine\n100 percent fine\nv2 at 100 percent"
+    },
+    {
+     "in": "5 100\nfine bad\n",
+     "out": "5 percent fine\n100 percent bad: back to 0 percent\nv2 at 0 percent"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The video's climb: 5 percent for an hour, 25 percent for an evening, then everyone."
+    },
+    {
+     "test": 1,
+     "why": "Bad at 25 percent: everyone goes back to v1 at once, and the last step never happens."
+    },
+    {
+     "test": 2,
+     "why": "Bad in the first hour: only 5 percent of visitors ever saw v2."
+    }
+   ],
+   "hints": {
+    "idea": "Climb slowly: a small share first, watch, then more. Bad at any step means back to 0.",
+    "approach": "zip the steps with how they looked; break at the first bad; a for ... else runs the else only when there was no break.",
+    "outline": "for s, how in zip(steps, looks): if bad: print the back line and v2 at 0, break; else print fine. else: print v2 at 100 percent."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the steps and how each looked.",
+     "Walk them in order.",
+     "At a bad step print the back line and v2 at 0 percent, and stop.",
+     "If no step was bad print v2 at 100 percent."
+    ],
+    "why": "Every step is a chance to find a problem while only a few people see it. O(steps)."
+   },
+   "solution": {
+    "python": "steps = input().split()\nlooks = input().split()\nfor s, how in zip(steps, looks):\n    if how == \"bad\":\n        print(f\"{s} percent bad: back to 0 percent\")\n        print(\"v2 at 0 percent\")\n        break\n    print(f\"{s} percent fine\")\nelse:\n    print(\"v2 at 100 percent\")\n"
+   },
+   "starter": {
+    "python": "steps = input().split()\nlooks = input().split()\n# stop at the first bad step\nprint(\"v2 at 100 percent\")\n"
+   }
+  },
+  {
+   "id": "mlops-6-4-q5",
+   "display": "6.4.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Same flat, two answers",
+   "prompt": "The true price of a flat comes months later, so today compare v2 with v1 on the same flat. Line 1: the gap in lakh that counts as far apart. Line 2: n. Then n lines: <flat id> <v1 price> <v2 price>.\nFor each flat whose |v2 - v1| is more than the gap print flat <id>: v1 <v1> v2 <v2> far apart, ask a human (prices with 1 decimal). Then print average gap <average |v2 - v1| of all flats, 2 decimals> and ask a human about <k> of <n>.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "8\n4\n11 69.5 66.0\n78 71.2 58.9\n501 49.4 47.0\n9001 82.0 69.3\n",
+     "out": "flat 78: v1 71.2 v2 58.9 far apart, ask a human\nflat 9001: v1 82.0 v2 69.3 far apart, ask a human\naverage gap 7.73\nask a human about 2 of 4"
+    },
+    {
+     "in": "8\n3\n1 60.0 61.2\n2 55.0 54.1\n3 70.0 70.4\n",
+     "out": "average gap 0.83\nask a human about 0 of 3"
+    },
+    {
+     "in": "5\n3\n7 40.0 46.0\n8 40.0 34.5\n9 40.0 45.0\n",
+     "out": "flat 7: v1 40.0 v2 46.0 far apart, ask a human\nflat 8: v1 40.0 v2 34.5 far apart, ask a human\naverage gap 5.50\nask a human about 2 of 3"
+    },
+    {
+     "in": "2\n2\na 30 33\nb 30 27.9\n",
+     "out": "flat a: v1 30.0 v2 33.0 far apart, ask a human\nflat b: v1 30.0 v2 27.9 far apart, ask a human\naverage gap 2.55\nask a human about 2 of 2"
+    },
+    {
+     "in": "10\n1\nx 90 70\n",
+     "out": "flat x: v1 90.0 v2 70.0 far apart, ask a human\naverage gap 20.00\nask a human about 1 of 1"
+    },
+    {
+     "in": "8\n5\nf1 50 50\nf2 60 60\nf3 70 61\nf4 80 80\nf5 45 53.5\n",
+     "out": "flat f3: v1 70.0 v2 61.0 far apart, ask a human\nflat f5: v1 45.0 v2 53.5 far apart, ask a human\naverage gap 3.50\nask a human about 2 of 5"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Two flats are more than 8 lakh apart: v2 says 58.9 where v1 says 71.2. We do not know the truth yet, so a person looks at those flats."
+    },
+    {
+     "test": 1,
+     "why": "v2 agrees with v1 within about 1 lakh everywhere: nothing to ask."
+    },
+    {
+     "test": 2,
+     "why": "A gap of exactly 5.0 (40 against 45) is not more than 5: only two flats go to a human."
+    }
+   ],
+   "hints": {
+    "idea": "Without the true price, a big difference between the old and the new answer for the same flat is the first warning.",
+    "approach": "Keep every |v2 - v1| in a list for the average; print and count the ones above the gap.",
+    "outline": "gaps.append(abs(b - a)); if abs(b - a) > gap: print and k += 1; the average is sum(gaps) / n."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the gap and n.",
+     "For each flat work out |v2 - v1|.",
+     "Print the flats above the gap and count them.",
+     "Print the average gap and the count."
+    ],
+    "why": "A person checks only the few flats that disagree; in the video's simulation the true price was known, so it was easier. O(n)."
+   },
+   "solution": {
+    "python": "gap = float(input())\nn = int(input())\ngaps = []\nk = 0\nfor _ in range(n):\n    fid, a, b = input().split()\n    a, b = float(a), float(b)\n    gaps.append(abs(b - a))\n    if abs(b - a) > gap:\n        k += 1\n        print(f\"flat {fid}: v1 {a:.1f} v2 {b:.1f} far apart, ask a human\")\nprint(f\"average gap {sum(gaps) / n:.2f}\")\nprint(\"ask a human about\", k, \"of\", n)\n"
+   },
+   "starter": {
+    "python": "gap = float(input())\nn = int(input())\nrows = [input().split() for _ in range(n)]\n# compare v2 with v1 for each flat\nprint(\"ask a human about\", 0, \"of\", n)\n"
+   }
+  },
+  {
+   "id": "mlops-6-4-q6",
+   "display": "6.4.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Error of each version from the log",
+   "prompt": "The canary logs who answered: log(who, flat, answer). Later the true price arrives. The first line is n. Then n log lines: <v1 or v2> <true price> <answer>.\nPrint v1 error <average |answer - true|, 2 decimals> answers <count>, then the same for v2 (a version with no answers prints <version> no answers). Then print roll back to v1 when v2's error is above v1's + 0.1, keep v2 when not, or not enough data when a version has no answers.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "6\nv1 69.3 66.6\nv2 65.4 58.0\nv1 47.5 49.0\nv2 82.7 76.1\nv1 40.6 43.0\nv2 52.0 49.9\n",
+     "out": "v1 error 2.20 answers 3\nv2 error 5.37 answers 3\nroll back to v1"
+    },
+    {
+     "in": "4\nv1 60 62\nv2 60 61\nv1 50 48\nv2 50 50.5\n",
+     "out": "v1 error 2.00 answers 2\nv2 error 0.75 answers 2\nkeep v2"
+    },
+    {
+     "in": "3\nv1 70 72\nv1 71 69\nv1 60 61\n",
+     "out": "v1 error 1.67 answers 3\nv2 no answers\nnot enough data"
+    },
+    {
+     "in": "4\nv2 60 70\nv1 60 61\nv2 50 41\nv1 50 50\n",
+     "out": "v1 error 0.50 answers 2\nv2 error 9.50 answers 2\nroll back to v1"
+    },
+    {
+     "in": "2\nv1 55 57.1\nv2 55 57.15\n",
+     "out": "v1 error 2.10 answers 1\nv2 error 2.15 answers 1\nkeep v2"
+    },
+    {
+     "in": "5\nv1 40 44\nv2 40 44.2\nv1 30 30\nv2 30 30\nv2 35 35\n",
+     "out": "v1 error 2.00 answers 2\nv2 error 1.40 answers 3\nkeep v2"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Like the video's real run, where v1 had 2.79 and v2 5.10: here v2 is clearly worse, so roll back."
+    },
+    {
+     "test": 1,
+     "why": "v2 is a little better than v1: keep it and climb to the next step."
+    },
+    {
+     "test": 2,
+     "why": "Only v1 answered (the canary got no visitors yet): not enough data to decide."
+    }
+   ],
+   "hints": {
+    "idea": "Without the \"who\" in every log line you cannot compare the two versions. With it, the errors split into two groups.",
+    "approach": "A dict of version to list of errors; average each list; compare with 0.1 of room.",
+    "outline": "errs[who].append(abs(said - true)); print each average and count; decide with b > a + 0.1."
+   },
+   "tutorial": {
+    "steps": [
+     "Read each log line and add |answer - true| to its version's list.",
+     "Print the average error and count of v1 and v2.",
+     "If a version has no answers print not enough data.",
+     "Else roll back when v2 is worse than v1 + 0.1, else keep v2."
+    ],
+    "why": "The rule is the same as the gate's \"not worse than live\", now on real users' flats. O(n)."
+   },
+   "solution": {
+    "python": "n = int(input())\nerrs = {\"v1\": [], \"v2\": []}\nfor _ in range(n):\n    who, true, said = input().split()\n    errs[who].append(abs(float(said) - float(true)))\nfor v in [\"v1\", \"v2\"]:\n    if errs[v]:\n        print(v, f\"error {sum(errs[v]) / len(errs[v]):.2f}\", \"answers\", len(errs[v]))\n    else:\n        print(v, \"no answers\")\nif not errs[\"v1\"] or not errs[\"v2\"]:\n    print(\"not enough data\")\nelse:\n    a = sum(errs[\"v1\"]) / len(errs[\"v1\"])\n    b = sum(errs[\"v2\"]) / len(errs[\"v2\"])\n    print(\"roll back to v1\" if b > a + 0.1 else \"keep v2\")\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nlog = [input().split() for _ in range(n)]\n# split the errors by version\nprint(\"keep v2\")\n"
+   }
+  },
+  {
+   "id": "mlops-6-4-q7",
+   "display": "6.4.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Which version to go back to",
+   "prompt": "Line 1: the image name without a tag, like ghcr.io/naresh/flat-price. Line 2: n. Then n releases, oldest first: <tag> <good or bad>; the last one is live now.\nIf the live one is good print live <tag> is fine, nothing to do. Else print live <tag> is bad, then roll back to <the newest good tag before it> and docker run -p 8000:8000 <image>:<that tag>; with no good tag before it print no good version to go back to.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "ghcr.io/naresh/flat-price\n4\nv1.1 good\nv1.2 bad\nv1.3 good\nv1.4 bad\n",
+     "out": "live v1.4 is bad\nroll back to v1.3\ndocker run -p 8000:8000 ghcr.io/naresh/flat-price:v1.3"
+    },
+    {
+     "in": "ghcr.io/naresh/flat-price\n2\nv1.3 good\nv1.4 good\n",
+     "out": "live v1.4 is fine, nothing to do"
+    },
+    {
+     "in": "ghcr.io/sita/leaf-check\n3\nv0.1 good\nv0.2 bad\nv0.3 bad\n",
+     "out": "live v0.3 is bad\nroll back to v0.1\ndocker run -p 8000:8000 ghcr.io/sita/leaf-check:v0.1"
+    },
+    {
+     "in": "ghcr.io/ravi/crop-price\n1\nv2.0 bad\n",
+     "out": "live v2.0 is bad\nno good version to go back to"
+    },
+    {
+     "in": "ghcr.io/anil/bus-eta\n3\nv1.8 good\nv1.9 good\nv1.10 bad\n",
+     "out": "live v1.10 is bad\nroll back to v1.9\ndocker run -p 8000:8000 ghcr.io/anil/bus-eta:v1.9"
+    },
+    {
+     "in": "ghcr.io/meena/rain-alert\n2\nv0.5 bad\nv0.6 bad\n",
+     "out": "live v0.6 is bad\nno good version to go back to"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "v1.4 is bad: the newest good one before it is v1.3 (v1.2 was bad too). Code bad? Run the old image: it takes seconds."
+    },
+    {
+     "test": 1,
+     "why": "The live version is fine: no rollback."
+    },
+    {
+     "test": 2,
+     "why": "v0.2 was bad as well, so the way back skips it and goes to v0.1."
+    }
+   ],
+   "hints": {
+    "idea": "Rollback means going back to the last good version, fast. A pinned version tag makes that one command.",
+    "approach": "Keep the releases in a list; check the last one; search the ones before it for the newest good tag.",
+    "outline": "live, state = rel[-1]; good = [t for t, s in rel[:-1] if s == \"good\"]; good[-1] is the way back."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the image and the releases.",
+     "Look at the live one (the last).",
+     "If it is bad, find the newest good release before it.",
+     "Print the roll back and docker run lines, or that there is none."
+    ],
+    "why": "For a bad model the way back is moving the registry alias (set_alias to the old version, 2.4); for bad code it is the old image. Practise both before the bad day. O(n)."
+   },
+   "solution": {
+    "python": "image = input().strip()\nn = int(input())\nrel = [input().split() for _ in range(n)]\nlive, state = rel[-1]\nif state == \"good\":\n    print(f\"live {live} is fine, nothing to do\")\nelse:\n    print(f\"live {live} is bad\")\n    good = [t for t, s in rel[:-1] if s == \"good\"]\n    if good:\n        print(\"roll back to\", good[-1])\n        print(f\"docker run -p 8000:8000 {image}:{good[-1]}\")\n    else:\n        print(\"no good version to go back to\")\n"
+   },
+   "starter": {
+    "python": "image = input().strip()\nn = int(input())\nrel = [input().split() for _ in range(n)]\n# the newest good tag before the live one\nprint(\"roll back to\", rel[0][0])\n"
+   }
+  },
+  {
+   "id": "mlops-6-4-q8",
+   "display": "6.4.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Not on Friday evening",
+   "prompt": "The team rule: no release on Saturday or Sunday, and none on Friday from 16:00. The first line is n. Then n planned releases: <YYYY-MM-DD> <HH:MM>.\nUse datetime.date to find the day. For each print <date> <time> <day name> and then ok, refused: who is watching on Saturday? (Friday from 16:00) or refused: weekend. Then print ok <k> of <n>. Day names: Monday to Sunday.",
+   "tests": [
+    {
+     "in": "3\n2027-01-08 18:00\n2027-01-12 10:00\n2027-01-09 11:00\n",
+     "out": "2027-01-08 18:00 Friday refused: who is watching on Saturday?\n2027-01-12 10:00 Tuesday ok\n2027-01-09 11:00 Saturday refused: weekend\nok 1 of 3"
+    },
+    {
+     "in": "2\n2027-01-11 09:30\n2027-01-13 14:00\n",
+     "out": "2027-01-11 09:30 Monday ok\n2027-01-13 14:00 Wednesday ok\nok 2 of 2"
+    },
+    {
+     "in": "3\n2027-01-15 15:59\n2027-01-15 16:00\n2027-01-17 10:00\n",
+     "out": "2027-01-15 15:59 Friday ok\n2027-01-15 16:00 Friday refused: who is watching on Saturday?\n2027-01-17 10:00 Sunday refused: weekend\nok 1 of 3"
+    },
+    {
+     "in": "1\n2027-02-05 18:30\n",
+     "out": "2027-02-05 18:30 Friday refused: who is watching on Saturday?\nok 0 of 1"
+    },
+    {
+     "in": "4\n2027-03-01 11:00\n2027-03-05 09:00\n2027-03-06 09:00\n2027-03-05 17:45\n",
+     "out": "2027-03-01 11:00 Monday ok\n2027-03-05 09:00 Friday ok\n2027-03-06 09:00 Saturday refused: weekend\n2027-03-05 17:45 Friday refused: who is watching on Saturday?\nok 2 of 4"
+    },
+    {
+     "in": "2\n2027-12-31 20:00\n2028-01-03 10:00\n",
+     "out": "2027-12-31 20:00 Friday refused: who is watching on Saturday?\n2028-01-03 10:00 Monday ok\nok 1 of 2"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Friday 8 January 2027 at 6 pm is the video's common mistake: if it breaks, who is watching on Saturday? Tuesday morning is fine: the whole team is there."
+    },
+    {
+     "test": 1,
+     "why": "Monday and Wednesday in working hours: both ok."
+    },
+    {
+     "test": 2,
+     "why": "Friday 15:59 is still ok; 16:00 is refused; Sunday is refused."
+    }
+   ],
+   "hints": {
+    "idea": "A release needs people watching it afterwards. Friday evening and the weekend have nobody.",
+    "approach": "datetime.date(y, m, d).weekday() gives 0 for Monday up to 6 for Sunday; read the hour from HH:MM.",
+    "outline": "day >= 5: weekend; day == 4 and hour >= 16: Friday evening; else ok. NAMES[day] gives the name."
+   },
+   "tutorial": {
+    "steps": [
+     "Read each date and time.",
+     "Find the weekday with datetime.date(...).weekday().",
+     "Check the weekend first, then Friday from 16:00.",
+     "Print the line and count the ok ones."
+    ],
+    "why": "A rule a script checks is kept even when the team is in a hurry. O(n)."
+   },
+   "solution": {
+    "python": "import datetime\n\nNAMES = [\"Monday\", \"Tuesday\", \"Wednesday\", \"Thursday\", \"Friday\", \"Saturday\", \"Sunday\"]\nn = int(input())\nk = 0\nfor _ in range(n):\n    d, t = input().split()\n    y, m, dd = map(int, d.split(\"-\"))\n    day = datetime.date(y, m, dd).weekday()\n    hour = int(t.split(\":\")[0])\n    if day >= 5:\n        why = \"refused: weekend\"\n    elif day == 4 and hour >= 16:\n        why = \"refused: who is watching on Saturday?\"\n    else:\n        why = \"ok\"\n        k += 1\n    print(d, t, NAMES[day], why)\nprint(\"ok\", k, \"of\", n)\n"
+   },
+   "starter": {
+    "python": "import datetime\n\nn = int(input())\nfor _ in range(n):\n    d, t = input().split()\n    # find the day, then the rule\n    print(d, t, \"ok\")\n"
+   }
+  },
+  {
+   "id": "mlops-6-4-q9",
+   "display": "6.4.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Two stories, simulated",
+   "prompt": "One line: <visitors> <canary share> <chance v2 is badly wrong>, like 10000 0.05 0.206.\nCall random.seed(4301) once. For each visitor draw two numbers in this order: bad = random.random() < chance (v2 would be badly wrong for this visitor), then to_v2 = random.random() < share. Story 1, all at once: every visitor gets v2, so count every bad. Story 2, canary: a visitor with to_v2 gets v2 while it is not stopped; count served and wrong; when served reaches 50 or 500, stop if wrong is more than 15 percent of served. Print all at once: wrong answers <k>, then canary: v2 served <s> then stopped (or never stopped), then canary: wrong answers <w>.",
+   "tests": [
+    {
+     "in": "10000 0.05 0.206\n",
+     "out": "all at once: wrong answers 2060\ncanary: v2 served 50 then stopped\ncanary: wrong answers 11"
+    },
+    {
+     "in": "10000 0.05 0.03\n",
+     "out": "all at once: wrong answers 321\ncanary: v2 served 511 never stopped\ncanary: wrong answers 17"
+    },
+    {
+     "in": "5000 0.1 0.2\n",
+     "out": "all at once: wrong answers 1017\ncanary: v2 served 50 then stopped\ncanary: wrong answers 11"
+    },
+    {
+     "in": "2000 0.05 0.5\n",
+     "out": "all at once: wrong answers 993\ncanary: v2 served 50 then stopped\ncanary: wrong answers 28"
+    },
+    {
+     "in": "10000 0.05 0.14\n",
+     "out": "all at once: wrong answers 1434\ncanary: v2 served 50 then stopped\ncanary: wrong answers 9"
+    },
+    {
+     "in": "800 0.5 0.1\n",
+     "out": "all at once: wrong answers 82\ncanary: v2 served 403 never stopped\ncanary: wrong answers 42"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The video's two stories (simulated): all at once, 2060 people get a bad price; the canary stops after v2 served 50, and only 11 got a bad price."
+    },
+    {
+     "test": 1,
+     "why": "A good v2 (3 percent bad): the canary never stops and climbs on."
+    },
+    {
+     "test": 2,
+     "why": "A bad v2 with a 10 percent canary: it is stopped at the first look (canary: v2 served 50 then stopped)."
+    }
+   ],
+   "hints": {
+    "idea": "The same bug, two releases: everybody at once, or a few first with a written stop rule. The simulation counts who got a bad price in each.",
+    "approach": "Draw bad first and to_v2 second for every visitor, so both stories see the same visitors. Check the rule only when served becomes 50 or 500.",
+    "outline": "all_wrong += bad for everyone; if to_v2 and not stopped: served += 1; wrong += bad; if served in (50, 500) and wrong * 100 > 15 * served: stopped = served."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the numbers and call random.seed(4301) once.",
+     "For each visitor draw bad, then to_v2.",
+     "Story 1 counts every bad.",
+     "Story 2 serves v2 only to to_v2 visitors until the rule stops it at 50 or 500.",
+     "Print the three lines."
+    ],
+    "why": "Comparing wrong * 100 with 15 * served keeps whole numbers, so no rounding edge. One pass: O(visitors)."
+   },
+   "solution": {
+    "python": "import random\n\nn, share, p_bad = input().split()\nn, share, p_bad = int(n), float(share), float(p_bad)\nrandom.seed(4301)\nall_wrong = 0\nserved = wrong = 0\nstopped = None\nfor _ in range(n):\n    bad = random.random() < p_bad          # would v2 get this flat badly wrong?\n    to_v2 = random.random() < share        # the canary's coin\n    all_wrong += bad\n    if to_v2 and stopped is None:\n        served += 1\n        wrong += bad\n        if served in (50, 500) and wrong * 100 > 15 * served:\n            stopped = served\nprint(\"all at once: wrong answers\", all_wrong)\nprint(f\"canary: v2 served {served}\", f\"then stopped\" if stopped else \"never stopped\")\nprint(\"canary: wrong answers\", wrong)\n"
+   },
+   "starter": {
+    "python": "import random\n\nn, share, p_bad = input().split()\nn, share, p_bad = int(n), float(share), float(p_bad)\nrandom.seed(4301)\n# two random numbers per visitor, in order\nprint(\"all at once: wrong answers\", 0)\n"
+   }
+  },
+  {
+   "id": "mlops-6-4-q10",
+   "display": "6.4.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "The bad version, on flats.csv",
+   "prompt": "flats.csv (size, metro_km, age, price) is the project data. The input is the limit in lakh for badly wrong.\nTrain like train.py: train_test_split on size, metro_km, age with test_size=0.25, random_state=7, then LinearRegression. v1 is this model. v2 has the bug of the video: it forgot the age, so it predicts with age 0 for every flat (use b.assign(age=0)). On the test flats print v1 average error <2 decimals>, v2 average error <2 decimals>, v2 badly wrong <k> of <test flats> (error above the limit), v2 never crashed: 200 OK for every flat, then roll back to v1 when v2's error is above v1's + 0.1, else keep v2.",
+   "packages": [
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "size,metro_km,age,price\n1295.0,2.7,4,74.0\n899.0,9.7,2,42.8\n979.0,1.2,14,48.1\n1035.0,3.6,5,59.0\n1053.0,1.5,4,65.9\n885.0,3.0,14,42.5\n1385.0,2.3,11,76.4\n1059.0,0.2,6,60.6\n960.0,6.7,8,47.2\n1201.0,5.1,14,64.1\n1410.0,2.5,6,81.8\n1146.0,2.5,2,68.4\n1095.0,0.3,13,61.8\n1435.0,2.6,7,82.0\n1285.0,3.7,7,69.1\n1111.0,1.7,0,61.1\n886.0,4.1,7,50.8\n1183.0,1.8,6,69.5\n857.0,2.8,3,51.0\n998.0,4.1,18,52.7\n1118.0,1.5,18,63.2\n1123.0,3.2,0,65.4\n1187.0,2.3,16,56.0\n1107.0,8.1,1,52.1\n1026.0,3.7,3,56.2\n1242.0,6.2,11,66.3\n1254.0,12.6,7,49.4\n1219.0,2.5,3,67.7\n1246.0,4.2,1,65.5\n843.0,1.8,19,46.3\n660.0,1.9,13,30.0\n902.0,5.2,16,42.5\n922.0,4.3,8,50.0\n995.0,0.6,17,51.4\n982.0,3.3,16,44.5\n1157.0,1.9,5,61.7\n1209.0,1.6,17,71.2\n1367.0,6.0,7,79.4\n600.0,4.5,17,19.0\n934.0,3.2,4,53.6\n963.0,7.5,3,49.1\n754.0,1.9,12,41.8\n1341.0,2.8,4,79.9\n1208.0,0.8,4,64.5\n1033.0,3.4,0,59.3\n1100.0,0.9,2,65.4\n1068.0,2.9,12,50.7\n951.0,6.4,19,38.5\n1133.0,3.8,17,61.0\n1006.0,11.1,13,35.8\n1018.0,8.1,2,50.3\n1433.0,0.6,8,85.1\n1064.0,5.5,2,61.6\n1086.0,6.9,19,46.5\n1047.0,5.0,6,61.5\n992.0,6.2,16,41.5\n1084.0,0.9,0,63.6\n1423.0,1.7,17,78.1\n687.0,3.3,0,32.6\n739.0,0.3,1,43.3\n612.0,4.7,7,28.0\n951.0,3.1,17,46.1\n925.0,6.0,4,44.0\n1185.0,3.1,10,72.6\n1253.0,3.0,9,68.5\n948.0,5.0,3,58.1\n1103.0,9.6,6,51.9\n1217.0,1.3,8,69.3\n1170.0,1.0,5,66.6\n1182.0,1.0,2,68.5\n1089.0,1.9,14,63.3\n965.0,0.7,8,54.4\n1295.0,3.2,2,81.4\n604.0,8.3,3,23.2\n1012.0,4.5,12,53.7\n1134.0,6.9,10,55.6\n1372.0,2.3,8,77.2\n1293.0,1.7,2,72.1\n1425.0,3.3,10,85.6\n1228.0,5.2,13,63.8\n778.0,4.4,17,34.2\n1014.0,4.7,4,57.0\n1099.0,2.8,14,54.2\n1396.0,3.2,7,81.1\n1228.0,3.0,3,64.6\n1160.0,2.3,14,66.6\n958.0,1.2,9,55.9\n1016.0,9.8,16,46.8\n1076.0,1.9,13,61.7\n1209.0,2.8,4,73.4\n1280.0,1.3,13,72.2\n1023.0,2.3,4,69.6\n703.0,6.5,19,26.0\n913.0,1.4,5,49.6\n1035.0,0.9,17,58.4\n886.0,5.0,3,41.3\n1319.0,2.4,19,73.5\n719.0,4.3,12,36.1\n952.0,3.0,11,46.8\n1143.0,2.0,7,61.8\n988.0,1.2,18,53.3\n892.0,1.1,19,48.3\n1399.0,9.0,14,63.9\n1153.0,6.5,14,55.1\n1124.0,4.3,16,59.0\n1148.0,3.6,0,64.2\n1051.0,2.3,19,56.5\n1366.0,7.2,17,73.1\n638.0,9.2,5,32.5\n1050.0,5.3,18,50.6\n767.0,3.9,7,38.8\n832.0,3.3,13,43.7\n887.0,8.6,13,36.2\n1094.0,0.9,16,54.6\n931.0,1.8,18,44.3\n872.0,1.2,11,36.6\n1031.0,6.7,7,43.5\n1147.0,1.2,2,73.4\n1189.0,3.9,2,68.8\n1283.0,4.8,13,66.7\n1330.0,3.6,7,71.8\n1485.0,9.5,10,76.1\n1082.0,2.2,14,64.3\n1272.0,1.5,0,79.7\n1407.0,3.4,14,75.2\n1295.0,4.4,2,66.7\n1362.0,1.9,4,87.8\n1428.0,2.2,16,76.2\n909.0,0.4,13,49.0\n1013.0,6.7,4,54.3\n1170.0,2.6,7,70.0\n816.0,10.9,0,37.8\n1283.0,3.5,3,68.9\n1298.0,5.5,15,67.8\n1115.0,3.5,1,60.9\n729.0,0.9,7,41.2\n1416.0,5.2,18,78.8\n856.0,3.3,17,37.1\n1053.0,1.9,1,63.7\n1236.0,1.4,14,67.3\n1257.0,3.7,14,63.1\n1032.0,1.7,4,56.6\n1087.0,5.7,15,55.5\n834.0,2.4,1,48.9\n1072.0,8.0,16,43.8\n795.0,2.0,5,46.2\n914.0,1.9,0,58.8\n1082.0,3.8,8,55.9\n1088.0,1.6,19,54.6\n715.0,1.5,18,37.2\n959.0,3.6,8,56.8\n1159.0,8.2,16,58.7\n1179.0,4.3,7,61.0\n764.0,6.8,8,29.5\n1059.0,6.4,4,57.2\n915.0,10.3,5,36.7\n1229.0,2.2,1,77.5\n954.0,7.8,9,41.6\n1075.0,3.7,12,56.7\n848.0,4.0,9,44.6\n780.0,1.1,17,36.5\n1302.0,0.3,12,74.4\n1003.0,2.4,11,55.6\n988.0,7.8,19,39.5\n768.0,1.9,6,35.5\n950.0,6.4,18,38.5\n1133.0,12.1,12,44.6\n782.0,4.0,3,35.0\n493.0,6.7,6,20.9\n1189.0,5.6,11,58.4\n1384.0,1.1,1,79.2\n1207.0,2.1,17,64.6\n1545.0,1.3,16,91.2\n1449.0,1.8,8,89.1\n1116.0,0.5,8,62.8\n1291.0,6.5,13,70.0\n941.0,4.9,14,44.5\n1087.0,6.7,7,56.0\n826.0,2.6,10,41.2\n1124.0,2.7,0,64.4\n748.0,2.4,18,43.1\n1145.0,3.3,16,65.0\n1004.0,1.1,6,57.7\n1093.0,4.4,11,58.6\n1493.0,0.2,19,80.8\n830.0,5.1,16,32.9\n965.0,6.8,10,42.2\n1174.0,1.2,13,66.3\n1602.0,4.4,2,97.0\n1030.0,3.0,4,55.1\n1069.0,12.8,1,49.5\n1536.0,12.8,11,72.3\n1182.0,2.8,0,65.3\n1030.0,2.4,12,53.3\n1151.0,3.6,14,61.3\n898.0,7.9,6,43.4\n1157.0,3.3,12,62.7\n940.0,11.4,2,37.2\n800.0,2.7,9,37.5\n942.0,5.7,5,50.1\n1424.0,2.8,10,76.0\n664.0,2.4,18,29.8\n1142.0,7.5,13,57.7\n1358.0,4.1,8,75.4\n695.0,2.4,13,26.2\n910.0,3.7,10,38.2\n885.0,5.7,19,39.1\n835.0,3.9,4,38.8\n847.0,2.2,6,45.5\n1142.0,0.8,3,73.4\n1014.0,3.4,0,55.1\n1250.0,5.3,3,63.8\n896.0,3.8,13,50.2\n1377.0,1.0,9,82.4\n1079.0,6.6,2,58.8\n1112.0,4.7,13,58.2\n1118.0,5.9,6,61.6\n953.0,1.0,5,58.8\n1026.0,1.7,11,57.2\n1062.0,2.0,7,53.3\n1073.0,7.0,11,50.7\n966.0,8.7,11,37.7\n1040.0,0.6,4,63.7\n1118.0,3.9,10,56.7\n1476.0,3.2,0,79.9\n1247.0,1.8,4,79.6\n1334.0,5.2,5,69.6\n1146.0,4.0,4,62.7\n1040.0,1.3,14,57.6\n1135.0,2.7,10,68.2\n1333.0,2.7,11,70.1\n1264.0,0.7,2,75.3\n968.0,3.3,10,52.0\n1116.0,3.2,13,56.4\n1021.0,2.9,19,45.2\n1222.0,10.7,19,55.4\n1083.0,4.3,9,52.8\n1073.0,6.9,2,53.0\n969.0,3.9,7,58.7\n1368.0,4.4,2,73.3\n1004.0,1.1,10,55.6\n908.0,3.2,19,45.2\n1038.0,4.3,18,50.3\n1078.0,1.7,5,76.4\n1149.0,0.6,7,63.3\n631.0,3.5,9,35.0\n861.0,4.5,5,49.4\n1050.0,5.0,12,44.7\n728.0,10.5,14,24.5\n951.0,2.9,13,46.2\n1017.0,9.9,17,44.9\n660.0,5.7,0,34.7\n833.0,1.2,16,46.9\n967.0,4.0,10,48.2\n1147.0,4.6,19,56.6\n1064.0,2.8,10,54.8\n963.0,0.8,16,45.6\n1093.0,13.4,18,33.2\n1108.0,4.0,17,54.4\n1043.0,1.7,7,55.7\n768.0,3.7,17,31.8\n1250.0,15.6,4,57.0\n1366.0,1.1,11,76.2\n1451.0,5.7,11,80.7\n1193.0,1.8,14,65.4\n1295.0,9.9,7,66.3\n1160.0,3.3,4,68.1\n1093.0,6.7,10,55.8\n1209.0,3.6,3,66.4\n480.0,6.1,17,15.8\n927.0,1.5,10,49.3\n797.0,1.9,0,47.8\n1218.0,2.3,11,62.2\n1202.0,6.5,19,59.2\n878.0,1.4,10,51.0\n1464.0,2.0,5,85.3\n885.0,4.5,3,50.1\n1037.0,1.5,6,56.8\n1540.0,1.2,11,85.4\n1095.0,1.1,14,53.1\n1275.0,16.3,13,54.9\n1244.0,5.7,18,57.0\n1336.0,3.3,1,80.3\n1169.0,2.7,19,61.7\n1326.0,5.0,4,76.1\n1251.0,1.1,16,67.5\n951.0,0.1,8,53.2\n1239.0,2.0,13,71.8\n1276.0,2.5,15,73.2\n805.0,3.7,11,42.4\n1145.0,7.4,16,53.2\n1543.0,2.2,1,95.3\n986.0,1.3,4,59.3\n1406.0,2.5,5,85.0\n1069.0,5.6,6,54.4\n900.0,4.5,3,44.2\n1456.0,5.6,6,80.6\n1309.0,4.4,8,68.9\n1093.0,3.2,15,53.6\n968.0,4.4,13,46.7\n"
+   },
+   "tests": [
+    {
+     "in": "8\n",
+     "out": "v1 average error 3.63\nv2 average error 5.14\nv2 badly wrong 16 of 75\nv2 never crashed: 200 OK for every flat\nroll back to v1",
+     "files": {
+      "flats.csv": "size,metro_km,age,price\n1295.0,2.7,4,74.0\n899.0,9.7,2,42.8\n979.0,1.2,14,48.1\n1035.0,3.6,5,59.0\n1053.0,1.5,4,65.9\n885.0,3.0,14,42.5\n1385.0,2.3,11,76.4\n1059.0,0.2,6,60.6\n960.0,6.7,8,47.2\n1201.0,5.1,14,64.1\n1410.0,2.5,6,81.8\n1146.0,2.5,2,68.4\n1095.0,0.3,13,61.8\n1435.0,2.6,7,82.0\n1285.0,3.7,7,69.1\n1111.0,1.7,0,61.1\n886.0,4.1,7,50.8\n1183.0,1.8,6,69.5\n857.0,2.8,3,51.0\n998.0,4.1,18,52.7\n1118.0,1.5,18,63.2\n1123.0,3.2,0,65.4\n1187.0,2.3,16,56.0\n1107.0,8.1,1,52.1\n1026.0,3.7,3,56.2\n1242.0,6.2,11,66.3\n1254.0,12.6,7,49.4\n1219.0,2.5,3,67.7\n1246.0,4.2,1,65.5\n843.0,1.8,19,46.3\n660.0,1.9,13,30.0\n902.0,5.2,16,42.5\n922.0,4.3,8,50.0\n995.0,0.6,17,51.4\n982.0,3.3,16,44.5\n1157.0,1.9,5,61.7\n1209.0,1.6,17,71.2\n1367.0,6.0,7,79.4\n600.0,4.5,17,19.0\n934.0,3.2,4,53.6\n963.0,7.5,3,49.1\n754.0,1.9,12,41.8\n1341.0,2.8,4,79.9\n1208.0,0.8,4,64.5\n1033.0,3.4,0,59.3\n1100.0,0.9,2,65.4\n1068.0,2.9,12,50.7\n951.0,6.4,19,38.5\n1133.0,3.8,17,61.0\n1006.0,11.1,13,35.8\n1018.0,8.1,2,50.3\n1433.0,0.6,8,85.1\n1064.0,5.5,2,61.6\n1086.0,6.9,19,46.5\n1047.0,5.0,6,61.5\n992.0,6.2,16,41.5\n1084.0,0.9,0,63.6\n1423.0,1.7,17,78.1\n687.0,3.3,0,32.6\n739.0,0.3,1,43.3\n612.0,4.7,7,28.0\n951.0,3.1,17,46.1\n925.0,6.0,4,44.0\n1185.0,3.1,10,72.6\n1253.0,3.0,9,68.5\n948.0,5.0,3,58.1\n1103.0,9.6,6,51.9\n1217.0,1.3,8,69.3\n1170.0,1.0,5,66.6\n1182.0,1.0,2,68.5\n1089.0,1.9,14,63.3\n965.0,0.7,8,54.4\n1295.0,3.2,2,81.4\n604.0,8.3,3,23.2\n1012.0,4.5,12,53.7\n1134.0,6.9,10,55.6\n1372.0,2.3,8,77.2\n1293.0,1.7,2,72.1\n1425.0,3.3,10,85.6\n1228.0,5.2,13,63.8\n778.0,4.4,17,34.2\n1014.0,4.7,4,57.0\n1099.0,2.8,14,54.2\n1396.0,3.2,7,81.1\n1228.0,3.0,3,64.6\n1160.0,2.3,14,66.6\n958.0,1.2,9,55.9\n1016.0,9.8,16,46.8\n1076.0,1.9,13,61.7\n1209.0,2.8,4,73.4\n1280.0,1.3,13,72.2\n1023.0,2.3,4,69.6\n703.0,6.5,19,26.0\n913.0,1.4,5,49.6\n1035.0,0.9,17,58.4\n886.0,5.0,3,41.3\n1319.0,2.4,19,73.5\n719.0,4.3,12,36.1\n952.0,3.0,11,46.8\n1143.0,2.0,7,61.8\n988.0,1.2,18,53.3\n892.0,1.1,19,48.3\n1399.0,9.0,14,63.9\n1153.0,6.5,14,55.1\n1124.0,4.3,16,59.0\n1148.0,3.6,0,64.2\n1051.0,2.3,19,56.5\n1366.0,7.2,17,73.1\n638.0,9.2,5,32.5\n1050.0,5.3,18,50.6\n767.0,3.9,7,38.8\n832.0,3.3,13,43.7\n887.0,8.6,13,36.2\n1094.0,0.9,16,54.6\n931.0,1.8,18,44.3\n872.0,1.2,11,36.6\n1031.0,6.7,7,43.5\n1147.0,1.2,2,73.4\n1189.0,3.9,2,68.8\n1283.0,4.8,13,66.7\n1330.0,3.6,7,71.8\n1485.0,9.5,10,76.1\n1082.0,2.2,14,64.3\n1272.0,1.5,0,79.7\n1407.0,3.4,14,75.2\n1295.0,4.4,2,66.7\n1362.0,1.9,4,87.8\n1428.0,2.2,16,76.2\n909.0,0.4,13,49.0\n1013.0,6.7,4,54.3\n1170.0,2.6,7,70.0\n816.0,10.9,0,37.8\n1283.0,3.5,3,68.9\n1298.0,5.5,15,67.8\n1115.0,3.5,1,60.9\n729.0,0.9,7,41.2\n1416.0,5.2,18,78.8\n856.0,3.3,17,37.1\n1053.0,1.9,1,63.7\n1236.0,1.4,14,67.3\n1257.0,3.7,14,63.1\n1032.0,1.7,4,56.6\n1087.0,5.7,15,55.5\n834.0,2.4,1,48.9\n1072.0,8.0,16,43.8\n795.0,2.0,5,46.2\n914.0,1.9,0,58.8\n1082.0,3.8,8,55.9\n1088.0,1.6,19,54.6\n715.0,1.5,18,37.2\n959.0,3.6,8,56.8\n1159.0,8.2,16,58.7\n1179.0,4.3,7,61.0\n764.0,6.8,8,29.5\n1059.0,6.4,4,57.2\n915.0,10.3,5,36.7\n1229.0,2.2,1,77.5\n954.0,7.8,9,41.6\n1075.0,3.7,12,56.7\n848.0,4.0,9,44.6\n780.0,1.1,17,36.5\n1302.0,0.3,12,74.4\n1003.0,2.4,11,55.6\n988.0,7.8,19,39.5\n768.0,1.9,6,35.5\n950.0,6.4,18,38.5\n1133.0,12.1,12,44.6\n782.0,4.0,3,35.0\n493.0,6.7,6,20.9\n1189.0,5.6,11,58.4\n1384.0,1.1,1,79.2\n1207.0,2.1,17,64.6\n1545.0,1.3,16,91.2\n1449.0,1.8,8,89.1\n1116.0,0.5,8,62.8\n1291.0,6.5,13,70.0\n941.0,4.9,14,44.5\n1087.0,6.7,7,56.0\n826.0,2.6,10,41.2\n1124.0,2.7,0,64.4\n748.0,2.4,18,43.1\n1145.0,3.3,16,65.0\n1004.0,1.1,6,57.7\n1093.0,4.4,11,58.6\n1493.0,0.2,19,80.8\n830.0,5.1,16,32.9\n965.0,6.8,10,42.2\n1174.0,1.2,13,66.3\n1602.0,4.4,2,97.0\n1030.0,3.0,4,55.1\n1069.0,12.8,1,49.5\n1536.0,12.8,11,72.3\n1182.0,2.8,0,65.3\n1030.0,2.4,12,53.3\n1151.0,3.6,14,61.3\n898.0,7.9,6,43.4\n1157.0,3.3,12,62.7\n940.0,11.4,2,37.2\n800.0,2.7,9,37.5\n942.0,5.7,5,50.1\n1424.0,2.8,10,76.0\n664.0,2.4,18,29.8\n1142.0,7.5,13,57.7\n1358.0,4.1,8,75.4\n695.0,2.4,13,26.2\n910.0,3.7,10,38.2\n885.0,5.7,19,39.1\n835.0,3.9,4,38.8\n847.0,2.2,6,45.5\n1142.0,0.8,3,73.4\n1014.0,3.4,0,55.1\n1250.0,5.3,3,63.8\n896.0,3.8,13,50.2\n1377.0,1.0,9,82.4\n1079.0,6.6,2,58.8\n1112.0,4.7,13,58.2\n1118.0,5.9,6,61.6\n953.0,1.0,5,58.8\n1026.0,1.7,11,57.2\n1062.0,2.0,7,53.3\n1073.0,7.0,11,50.7\n966.0,8.7,11,37.7\n1040.0,0.6,4,63.7\n1118.0,3.9,10,56.7\n1476.0,3.2,0,79.9\n1247.0,1.8,4,79.6\n1334.0,5.2,5,69.6\n1146.0,4.0,4,62.7\n1040.0,1.3,14,57.6\n1135.0,2.7,10,68.2\n1333.0,2.7,11,70.1\n1264.0,0.7,2,75.3\n968.0,3.3,10,52.0\n1116.0,3.2,13,56.4\n1021.0,2.9,19,45.2\n1222.0,10.7,19,55.4\n1083.0,4.3,9,52.8\n1073.0,6.9,2,53.0\n969.0,3.9,7,58.7\n1368.0,4.4,2,73.3\n1004.0,1.1,10,55.6\n908.0,3.2,19,45.2\n1038.0,4.3,18,50.3\n1078.0,1.7,5,76.4\n1149.0,0.6,7,63.3\n631.0,3.5,9,35.0\n861.0,4.5,5,49.4\n1050.0,5.0,12,44.7\n728.0,10.5,14,24.5\n951.0,2.9,13,46.2\n1017.0,9.9,17,44.9\n660.0,5.7,0,34.7\n833.0,1.2,16,46.9\n967.0,4.0,10,48.2\n1147.0,4.6,19,56.6\n1064.0,2.8,10,54.8\n963.0,0.8,16,45.6\n1093.0,13.4,18,33.2\n1108.0,4.0,17,54.4\n1043.0,1.7,7,55.7\n768.0,3.7,17,31.8\n1250.0,15.6,4,57.0\n1366.0,1.1,11,76.2\n1451.0,5.7,11,80.7\n1193.0,1.8,14,65.4\n1295.0,9.9,7,66.3\n1160.0,3.3,4,68.1\n1093.0,6.7,10,55.8\n1209.0,3.6,3,66.4\n480.0,6.1,17,15.8\n927.0,1.5,10,49.3\n797.0,1.9,0,47.8\n1218.0,2.3,11,62.2\n1202.0,6.5,19,59.2\n878.0,1.4,10,51.0\n1464.0,2.0,5,85.3\n885.0,4.5,3,50.1\n1037.0,1.5,6,56.8\n1540.0,1.2,11,85.4\n1095.0,1.1,14,53.1\n1275.0,16.3,13,54.9\n1244.0,5.7,18,57.0\n1336.0,3.3,1,80.3\n1169.0,2.7,19,61.7\n1326.0,5.0,4,76.1\n1251.0,1.1,16,67.5\n951.0,0.1,8,53.2\n1239.0,2.0,13,71.8\n1276.0,2.5,15,73.2\n805.0,3.7,11,42.4\n1145.0,7.4,16,53.2\n1543.0,2.2,1,95.3\n986.0,1.3,4,59.3\n1406.0,2.5,5,85.0\n1069.0,5.6,6,54.4\n900.0,4.5,3,44.2\n1456.0,5.6,6,80.6\n1309.0,4.4,8,68.9\n1093.0,3.2,15,53.6\n968.0,4.4,13,46.7\n"
+     }
+    },
+    {
+     "in": "5\n",
+     "out": "v1 average error 3.11\nv2 average error 5.03\nv2 badly wrong 26 of 75\nv2 never crashed: 200 OK for every flat\nroll back to v1",
+     "files": {
+      "flats.csv": "size,metro_km,age,price\n1026.0,3.7,3,56.2\n1172.0,0.4,10,65.0\n902.0,0.6,8,51.1\n1101.0,1.5,2,64.2\n1416.0,5.2,18,78.8\n1072.0,8.0,16,43.8\n1031.0,6.7,7,43.5\n873.0,3.7,7,49.0\n1232.0,3.3,6,69.0\n1148.0,1.2,15,61.8\n1080.0,2.6,10,54.9\n1399.0,9.0,14,63.9\n1540.0,6.7,6,84.1\n905.0,3.2,10,45.5\n999.0,0.6,1,62.2\n934.0,2.3,16,42.0\n870.0,1.3,14,47.3\n1302.0,2.6,13,70.4\n995.0,0.6,17,51.4\n1316.0,5.9,1,74.6\n1061.0,1.1,17,58.6\n1026.0,1.7,11,57.2\n1246.0,2.7,7,69.8\n970.0,8.5,19,41.9\n1055.0,9.6,17,39.7\n525.0,0.8,7,25.6\n933.0,8.9,11,43.5\n757.0,0.8,2,42.3\n1145.0,3.3,16,65.0\n1180.0,1.7,17,65.7\n1014.0,4.7,4,57.0\n1293.0,1.7,2,72.1\n749.0,2.4,10,41.3\n1105.0,3.0,9,59.8\n1230.0,6.3,13,63.5\n1187.0,2.8,10,70.1\n870.0,0.9,15,41.1\n1242.0,6.2,11,66.3\n1227.0,6.8,13,59.2\n912.0,0.3,1,56.5\n609.0,4.4,17,21.8\n1208.0,1.0,4,74.5\n1264.0,9.0,4,67.6\n1165.0,12.8,0,52.1\n1006.0,1.8,7,59.6\n1529.0,0.9,11,87.4\n1147.0,4.6,19,56.6\n1160.0,3.9,18,57.0\n1117.0,4.5,6,55.2\n1118.0,0.3,3,69.4\n1076.0,1.9,13,61.7\n658.0,1.5,9,34.1\n790.0,1.8,2,47.2\n780.0,5.0,17,30.5\n1329.0,3.3,7,74.9\n870.0,11.8,1,35.9\n1079.0,1.8,3,66.5\n969.0,3.9,7,58.7\n1186.0,4.8,8,62.4\n929.0,7.6,5,45.4\n856.0,1.6,18,42.1\n1034.0,5.7,18,52.0\n1097.0,4.2,9,60.3\n1097.0,0.5,12,64.2\n1095.0,1.1,14,53.1\n1118.0,1.5,18,63.2\n836.0,3.8,9,45.5\n764.0,6.8,8,29.5\n835.0,3.9,4,38.8\n1280.0,0.6,15,80.0\n1336.0,3.3,1,80.3\n1417.0,8.1,8,70.0\n1297.0,5.8,9,67.4\n1058.0,1.5,7,58.6\n1045.0,6.3,13,43.8\n1089.0,2.5,1,59.5\n1067.0,11.5,15,43.9\n1085.0,5.8,10,51.4\n958.0,5.4,4,45.0\n1239.0,1.9,3,69.6\n919.0,4.0,7,48.3\n911.0,7.2,14,36.9\n710.0,1.2,4,44.6\n1083.0,4.7,8,55.5\n1120.0,2.5,16,62.0\n943.0,2.3,0,54.7\n1291.0,4.5,11,70.8\n856.0,3.1,9,48.4\n715.0,1.5,18,37.2\n493.0,6.7,6,20.9\n1085.0,3.6,7,62.3\n862.0,0.8,8,49.8\n1099.0,1.7,18,54.2\n847.0,2.2,6,45.5\n954.0,7.8,9,41.6\n885.0,3.0,14,42.5\n800.0,2.7,9,37.5\n1332.0,2.4,0,74.2\n1312.0,6.4,5,61.8\n660.0,5.7,0,34.7\n1451.0,5.7,11,80.7\n1342.0,2.1,10,73.0\n768.0,1.9,6,35.5\n1033.0,1.0,6,61.5\n1493.0,0.2,19,80.8\n1084.0,0.9,0,63.6\n1652.0,8.7,1,86.0\n810.0,3.8,8,43.1\n1218.0,2.3,11,62.2\n1021.0,2.9,19,45.2\n724.0,3.0,1,40.0\n1127.0,11.7,1,58.3\n797.0,1.9,0,47.8\n1025.0,0.8,1,63.2\n1169.0,3.5,9,65.0\n886.0,4.1,7,50.8\n1036.0,0.8,17,55.2\n1464.0,2.0,5,85.3\n1536.0,4.4,18,78.7\n1313.0,5.4,17,70.8\n1099.0,1.3,12,63.9\n1052.0,6.2,9,54.2\n1545.0,1.3,16,91.2\n1511.0,3.6,16,82.1\n1016.0,8.0,10,49.6\n1068.0,2.9,12,50.7\n881.0,4.5,5,46.2\n716.0,3.8,4,36.5\n1017.0,0.8,16,51.6\n1144.0,5.1,9,57.0\n998.0,7.1,17,39.2\n1131.0,4.1,7,58.0\n1024.0,13.1,17,44.9\n1175.0,1.5,6,75.0\n926.0,3.3,1,51.0\n1166.0,6.1,8,58.8\n765.0,7.7,2,42.0\n1509.0,1.4,19,87.5\n941.0,1.0,13,52.2\n999.0,4.6,5,50.1\n1549.0,3.4,9,92.5\n1299.0,6.4,3,77.7\n1275.0,16.3,13,54.9\n1056.0,3.4,13,48.8\n1127.0,3.4,4,62.4\n1151.0,3.6,14,61.3\n1181.0,7.6,9,59.6\n1114.0,1.4,14,65.9\n1032.0,2.3,4,63.0\n1093.0,8.6,2,59.5\n1272.0,1.5,0,79.7\n1051.0,2.3,19,56.5\n703.0,6.5,19,26.0\n877.0,1.5,9,49.4\n1377.0,3.1,11,72.8\n1033.0,3.4,0,59.3\n1201.0,4.0,18,61.9\n1108.0,5.3,7,58.5\n1181.0,3.1,15,61.4\n1211.0,2.5,10,65.7\n1265.0,1.5,2,77.1\n1059.0,5.9,11,49.2\n651.0,3.1,5,30.9\n1098.0,1.8,19,56.5\n700.0,4.7,12,33.3\n1043.0,2.0,15,54.4\n816.0,5.5,17,34.5\n1168.0,3.0,2,65.8\n724.0,1.9,4,34.7\n995.0,4.6,1,52.8\n1256.0,0.9,15,61.6\n1295.0,2.7,4,74.0\n1295.0,4.4,2,66.7\n1055.0,5.7,5,50.0\n1433.0,0.6,8,85.1\n956.0,4.0,6,54.1\n1164.0,8.8,5,55.8\n1351.0,1.0,12,68.1\n1357.0,0.3,18,77.0\n770.0,1.3,14,37.8\n1156.0,4.8,17,61.9\n1092.0,1.9,17,57.2\n1280.0,1.3,13,72.2\n1046.0,8.7,18,45.2\n1147.0,1.2,2,73.4\n1012.0,9.4,6,48.6\n863.0,15.3,10,28.2\n993.0,2.3,19,53.2\n999.0,1.9,18,49.3\n909.0,0.4,13,49.0\n998.0,4.1,10,55.6\n872.0,1.2,11,36.6\n1208.0,0.8,4,64.5\n1222.0,0.9,3,78.4\n703.0,14.8,15,11.7\n1000.0,2.6,14,53.8\n951.0,0.1,8,53.2\n1122.0,1.1,6,61.2\n1326.0,4.7,3,77.0\n1270.0,7.3,11,59.2\n1186.0,6.2,1,65.8\n1441.0,2.9,18,78.2\n897.0,5.5,15,43.4\n1600.0,2.6,15,87.4\n1264.0,2.6,5,71.0\n1063.0,1.6,2,68.0\n957.0,4.7,2,54.4\n1240.0,12.3,0,63.3\n1195.0,1.6,5,68.7\n1089.0,2.3,11,58.2\n1241.0,4.4,19,62.0\n1182.0,1.0,2,68.5\n852.0,1.9,19,41.5\n1140.0,0.9,12,60.2\n1079.0,6.6,2,58.8\n1212.0,1.9,4,70.4\n1396.0,3.2,7,81.1\n616.0,3.3,8,28.5\n1210.0,8.0,16,60.6\n1162.0,3.5,11,61.2\n1091.0,4.6,11,50.3\n1084.0,3.5,0,70.3\n1182.0,4.1,2,72.3\n1325.0,3.3,13,76.8\n1247.0,1.8,4,79.6\n1086.0,6.9,19,46.5\n1118.0,3.9,10,56.7\n1073.0,1.4,9,58.9\n928.0,2.7,1,52.8\n1350.0,1.9,0,78.0\n1170.0,1.0,5,66.6\n1266.0,3.6,5,72.1\n1111.0,1.1,15,60.4\n1328.0,3.6,11,74.9\n1239.0,2.0,13,71.8\n1126.0,3.4,2,70.7\n992.0,1.8,8,56.3\n1065.0,2.2,12,60.2\n1303.0,2.6,13,74.8\n1279.0,7.1,14,69.1\n1055.0,3.1,3,65.6\n682.0,4.2,10,33.2\n1028.0,4.5,0,55.1\n717.0,3.2,7,37.1\n1065.0,2.2,14,54.4\n1007.0,3.8,16,47.7\n918.0,2.6,2,56.6\n1298.0,1.3,13,69.0\n839.0,10.5,0,34.3\n981.0,4.1,3,48.6\n728.0,10.5,14,24.5\n1148.0,3.0,18,57.1\n1112.0,1.2,1,69.0\n885.0,5.7,19,39.1\n1201.0,5.1,14,64.1\n1090.0,1.2,0,59.3\n1086.0,3.8,7,58.3\n1091.0,1.8,19,55.7\n949.0,0.5,15,47.0\n1018.0,2.0,4,58.6\n757.0,2.7,0,47.3\n1164.0,3.0,1,69.5\n1491.0,3.4,3,87.8\n1220.0,4.0,6,63.0\n1148.0,4.7,4,62.2\n953.0,1.0,5,58.8\n1003.0,2.4,11,55.6\n772.0,2.4,3,37.7\n1161.0,7.1,9,58.3\n765.0,7.9,7,31.1\n1319.0,2.4,19,73.5\n1054.0,2.1,12,55.7\n887.0,3.4,1,47.3\n889.0,1.8,2,53.2\n1014.0,4.5,7,51.9\n1075.0,6.2,5,53.0\n763.0,1.1,18,26.8\n1082.0,2.2,14,64.3\n990.0,4.9,18,45.7\n1086.0,4.9,9,58.2\n1166.0,2.0,2,75.1\n1081.0,2.7,15,53.1\n904.0,3.3,6,47.5\n1273.0,6.2,4,74.4\n1088.0,2.7,10,57.3\n1225.0,6.8,5,57.9\n945.0,13.8,16,19.7\n1059.0,1.5,5,64.6\n1219.0,3.5,0,71.0\n1355.0,1.2,14,79.6\n1288.0,4.9,14,64.3\n619.0,3.3,2,35.8\n816.0,10.9,0,37.8\n877.0,3.7,19,39.7\n1033.0,2.9,13,56.7\n1428.0,2.2,16,76.2\n1406.0,2.5,5,85.0\n868.0,8.5,14,37.4\n1372.0,2.3,8,77.2\n1491.0,3.3,10,84.9\n"
+     }
+    },
+    {
+     "in": "10\n",
+     "out": "v1 average error 2.71\nv2 average error 4.47\nv2 badly wrong 4 of 75\nv2 never crashed: 200 OK for every flat\nroll back to v1",
+     "files": {
+      "flats.csv": "size,metro_km,age,price\n1050.0,5.3,18,50.6\n1063.0,1.6,2,68.0\n1157.0,3.3,12,62.7\n1076.0,9.1,18,46.5\n958.0,5.4,4,45.0\n1086.0,4.5,16,48.3\n1050.0,1.8,13,59.0\n814.0,2.2,6,47.1\n1027.0,8.8,18,42.1\n1037.0,1.5,6,56.8\n925.0,2.8,18,49.7\n1236.0,1.4,14,67.3\n1233.0,2.5,11,63.8\n600.0,4.5,17,19.0\n988.0,3.4,2,61.1\n1265.0,8.3,12,60.6\n1196.0,3.3,10,69.9\n1273.0,6.2,4,74.4\n724.0,3.0,1,40.0\n1046.0,8.7,18,45.2\n1093.0,17.2,12,31.6\n1133.0,2.8,2,66.2\n730.0,5.4,3,36.6\n1093.0,4.4,11,58.6\n912.0,3.6,13,46.6\n1460.0,5.6,5,77.4\n981.0,3.9,12,53.9\n1175.0,1.5,6,75.0\n981.0,3.5,10,52.7\n852.0,5.5,14,33.7\n1098.0,1.8,19,56.5\n867.0,5.8,12,42.1\n1211.0,1.4,17,59.5\n847.0,2.2,6,45.5\n1255.0,3.5,11,71.0\n968.0,3.3,10,52.0\n1073.0,1.7,2,63.6\n1006.0,1.8,7,59.6\n885.0,11.6,11,36.5\n1253.0,4.1,2,71.5\n1511.0,1.7,18,81.3\n1508.0,2.7,16,84.0\n1358.0,4.1,8,75.4\n1384.0,1.1,1,79.2\n1065.0,2.2,14,54.4\n1064.0,2.8,10,54.8\n1179.0,4.3,7,61.0\n1043.0,2.0,15,54.4\n1115.0,3.3,3,60.3\n1053.0,1.9,1,63.7\n1118.0,3.9,10,56.7\n1225.0,4.1,14,65.2\n1023.0,2.3,4,69.6\n1074.0,1.6,13,54.9\n1039.0,0.8,11,53.6\n1283.0,3.5,3,68.9\n1333.0,5.7,18,69.3\n1038.0,0.6,8,60.4\n1536.0,4.4,18,78.7\n717.0,3.2,7,37.1\n1178.0,1.8,11,66.5\n928.0,2.1,5,44.6\n1048.0,3.1,0,52.9\n1018.0,1.7,10,52.4\n1099.0,5.2,12,57.4\n1145.0,2.5,8,67.6\n1035.0,3.6,5,59.0\n1361.0,6.7,8,64.7\n855.0,5.2,15,35.1\n963.0,7.5,3,49.1\n1291.0,4.5,11,70.8\n863.0,15.3,10,28.2\n951.0,3.1,17,46.1\n1112.0,4.7,13,58.2\n1160.0,2.3,14,66.6\n925.0,6.0,4,44.0\n1090.0,1.2,0,59.3\n954.0,7.8,9,41.6\n1246.0,1.9,13,70.9\n1164.0,8.8,5,55.8\n882.0,4.1,9,46.1\n1264.0,0.7,2,75.3\n716.0,3.8,4,36.5\n937.0,0.9,6,55.0\n1281.0,6.2,15,65.7\n870.0,0.9,15,41.1\n1375.0,0.4,14,72.7\n1111.0,4.7,6,61.9\n1316.0,5.9,1,74.6\n1097.0,6.0,12,55.0\n1338.0,1.8,17,73.5\n1211.0,2.6,17,58.0\n1213.0,5.3,3,65.1\n1093.0,3.0,1,55.8\n1086.0,4.9,9,58.2\n940.0,7.3,9,49.9\n1071.0,3.3,13,54.2\n834.0,2.4,1,48.9\n755.0,4.9,9,39.6\n991.0,0.8,13,50.6\n968.0,2.8,2,52.2\n1225.0,6.8,5,57.9\n1033.0,3.4,0,59.3\n968.0,4.4,13,46.7\n696.0,2.7,17,36.7\n794.0,2.1,5,48.0\n1127.0,3.4,4,62.4\n1129.0,0.4,4,67.6\n1160.0,4.7,1,69.2\n1417.0,4.1,19,79.2\n1050.0,5.1,17,52.8\n1092.0,1.9,17,57.2\n1087.0,5.7,15,55.5\n1274.0,0.5,7,81.1\n1230.0,2.8,4,76.7\n1286.0,9.3,5,64.3\n1055.0,3.1,3,65.6\n962.0,2.9,9,56.3\n1209.0,1.0,15,68.4\n700.0,0.9,3,38.9\n904.0,2.6,11,45.6\n1078.0,1.7,5,76.4\n856.0,3.9,3,37.2\n1453.0,7.2,1,73.2\n1549.0,3.4,9,92.5\n1035.0,0.9,17,58.4\n886.0,5.0,3,41.3\n978.0,2.8,10,48.6\n1051.0,4.4,19,52.0\n952.0,3.0,11,46.8\n1149.0,2.3,18,60.9\n1529.0,0.9,11,87.4\n1424.0,2.8,10,76.0\n1243.0,0.6,13,70.4\n1313.0,2.8,0,76.7\n1100.0,5.5,14,51.9\n768.0,3.7,17,31.8\n1107.0,1.4,4,65.3\n1350.0,2.8,7,75.9\n1007.0,1.6,14,53.6\n1146.0,2.5,2,68.4\n1292.0,2.0,0,75.3\n1183.0,2.9,17,60.4\n1430.0,0.3,10,79.5\n868.0,8.5,14,37.4\n1088.0,5.8,9,51.3\n1351.0,1.0,12,68.1\n1350.0,1.9,0,78.0\n1118.0,0.3,3,69.4\n970.0,8.5,19,41.9\n1093.0,3.2,15,53.6\n1070.0,13.1,6,45.2\n976.0,0.6,11,50.4\n960.0,5.2,6,48.1\n1196.0,6.0,7,66.5\n1156.0,0.8,13,63.8\n1243.0,1.9,19,68.3\n1089.0,0.8,14,56.2\n880.0,3.2,8,45.5\n1061.0,1.0,5,60.6\n1184.0,3.2,6,66.4\n1023.0,2.5,19,55.3\n1295.0,4.4,2,66.7\n683.0,13.4,18,11.4\n879.0,5.1,7,45.4\n1089.0,1.9,14,63.3\n819.0,1.5,12,38.4\n825.0,4.7,5,38.0\n990.0,4.9,18,45.7\n700.0,4.7,12,33.3\n1437.0,0.9,17,78.9\n1113.0,2.6,2,66.3\n1168.0,3.0,2,65.8\n1178.0,4.2,5,61.2\n1025.0,8.3,1,42.9\n1139.0,2.1,11,63.3\n1126.0,6.3,6,62.0\n1142.0,0.8,3,73.4\n1277.0,4.1,6,78.9\n928.0,3.0,0,56.7\n1003.0,1.5,3,56.8\n1099.0,1.7,18,54.2\n629.0,3.5,8,31.2\n947.0,6.1,1,52.1\n1051.0,2.3,19,56.5\n1174.0,1.4,9,63.0\n719.0,4.3,12,36.1\n934.0,6.6,1,48.7\n1150.0,2.1,4,73.4\n1012.0,4.5,12,53.7\n1450.0,1.8,11,79.3\n1085.0,1.4,4,56.3\n643.0,1.3,11,30.3\n885.0,5.7,19,39.1\n764.0,6.8,8,29.5\n1359.0,2.2,3,82.7\n1018.0,8.6,4,50.6\n992.0,0.9,15,51.6\n1295.0,9.9,7,66.3\n877.0,3.8,4,44.1\n1093.0,9.3,13,52.6\n1207.0,2.1,17,64.6\n1066.0,3.5,17,54.5\n1187.0,2.3,16,56.0\n1355.0,6.4,9,74.7\n1184.0,1.9,7,67.1\n1147.0,4.6,19,56.6\n887.0,8.6,13,36.2\n631.0,3.5,9,35.0\n1031.0,6.7,7,43.5\n1195.0,1.6,5,68.7\n964.0,1.9,5,53.3\n1187.0,2.8,10,70.1\n1366.0,7.2,17,73.1\n814.0,3.1,10,37.5\n1164.0,3.0,1,69.5\n1181.0,3.1,15,61.4\n1088.0,2.7,10,57.3\n857.0,2.8,3,51.0\n1288.0,9.0,13,54.7\n945.0,3.8,9,50.3\n1377.0,2.4,4,84.4\n1014.0,4.7,4,57.0\n1065.0,10.7,0,51.6\n1111.0,1.1,15,60.4\n979.0,19.9,10,31.4\n1368.0,4.4,2,73.3\n652.0,3.3,14,31.2\n1087.0,8.0,3,55.9\n1065.0,6.4,8,47.2\n1657.0,5.2,9,88.7\n1306.0,2.8,5,74.5\n1067.0,4.8,3,55.5\n1531.0,2.0,2,90.4\n1055.0,9.6,17,39.7\n1561.0,1.0,17,93.4\n1362.0,1.9,4,87.8\n1032.0,1.7,4,56.6\n999.0,1.9,18,49.3\n834.0,1.1,2,49.5\n1052.0,6.2,9,54.2\n922.0,3.2,2,53.8\n1243.0,7.3,17,56.2\n855.0,2.5,0,52.5\n1345.0,4.0,5,78.6\n1147.0,4.4,0,75.2\n1220.0,4.0,6,63.0\n1087.0,6.7,7,56.0\n1545.0,1.3,16,91.2\n832.0,1.9,8,44.3\n870.0,1.3,14,47.3\n1180.0,8.7,12,56.2\n1057.0,4.1,16,54.2\n981.0,4.1,3,48.6\n936.0,4.1,3,46.2\n1016.0,1.1,3,59.4\n609.0,4.4,17,21.8\n1100.0,0.9,2,65.4\n1214.0,1.2,11,68.0\n710.0,1.2,4,44.6\n976.0,3.4,11,48.4\n885.0,4.4,12,40.7\n1126.0,1.6,6,60.8\n1178.0,4.3,16,57.9\n1175.0,5.6,1,68.2\n861.0,9.3,6,35.6\n1107.0,2.3,0,64.7\n961.0,0.9,5,54.6\n1159.0,8.2,16,58.7\n898.0,3.2,0,54.9\n1088.0,1.6,19,54.6\n1435.0,2.6,7,82.0\n1476.0,3.2,0,79.9\n948.0,4.9,10,46.1\n1087.0,4.0,12,53.6\n1419.0,2.1,1,81.0\n1157.0,1.9,5,61.7\n1242.0,6.2,11,66.3\n1407.0,3.4,14,75.2\n990.0,5.0,9,47.5\n1302.0,0.3,12,74.4\n835.0,3.9,4,38.8\n1229.0,2.2,1,77.5\n780.0,5.0,17,30.5\n1449.0,3.7,17,76.0\n951.0,6.4,19,38.5\n592.0,5.3,16,18.7\n899.0,4.9,16,42.1\n959.0,5.1,5,46.7\n1060.0,1.4,5,63.3\n1152.0,3.4,11,65.1\n1030.0,3.0,4,55.1\n543.0,6.2,4,23.2\n1326.0,3.5,4,79.0\n885.0,4.5,3,50.1\n1456.0,5.6,6,80.6\n1274.0,2.4,5,71.5\n695.0,2.4,13,26.2\n1396.0,3.2,7,81.1\n895.0,7.1,13,38.8\n"
+     }
+    },
+    {
+     "in": "8\n",
+     "out": "v1 average error 3.26\nv2 average error 5.46\nv2 badly wrong 18 of 75\nv2 never crashed: 200 OK for every flat\nroll back to v1",
+     "files": {
+      "flats.csv": "size,metro_km,age,price\n1050.0,2.2,5,61.3\n899.0,2.5,11,46.5\n885.0,5.7,19,39.1\n1212.0,1.9,4,70.4\n993.0,2.3,19,53.2\n941.0,4.9,14,44.5\n1025.0,8.3,1,42.9\n1028.0,4.5,0,55.1\n1069.0,7.2,9,51.5\n1178.0,1.8,11,66.5\n1362.0,1.4,9,85.3\n1046.0,4.1,3,57.4\n1146.0,4.0,4,62.7\n1016.0,9.8,16,46.8\n1272.0,1.5,0,79.7\n1445.0,2.1,2,89.4\n1160.0,2.3,14,66.6\n886.0,12.7,3,39.3\n1229.0,4.9,5,66.0\n1166.0,2.0,2,75.1\n1086.0,4.9,9,58.2\n1326.0,3.2,11,74.0\n1054.0,2.1,12,55.7\n820.0,1.5,5,45.5\n957.0,6.9,16,47.7\n1180.0,8.7,12,56.2\n1351.0,1.0,12,68.1\n1178.0,4.5,11,58.2\n801.0,0.4,1,47.8\n1425.0,3.3,10,85.6\n1666.0,5.4,1,96.1\n1165.0,12.8,0,52.1\n1059.0,5.9,11,49.2\n912.0,1.5,4,47.0\n912.0,3.6,13,46.6\n1041.0,1.8,9,53.1\n1090.0,1.2,0,59.3\n959.0,5.1,5,46.7\n863.0,15.3,10,28.2\n1326.0,3.5,4,79.0\n1280.0,0.6,15,80.0\n992.0,6.2,16,41.5\n937.0,2.5,1,56.8\n1316.0,5.9,1,74.6\n1160.0,3.9,18,57.0\n1124.0,2.7,0,64.4\n1032.0,2.3,4,63.0\n1016.0,1.1,3,59.4\n1126.0,1.6,6,60.8\n895.0,7.1,13,38.8\n1098.0,1.8,19,56.5\n918.0,8.0,2,44.4\n1357.0,0.3,18,77.0\n1291.0,4.5,11,70.8\n1474.0,1.4,4,87.8\n1114.0,2.1,3,59.1\n1375.0,0.4,14,72.7\n1027.0,8.8,18,42.1\n1094.0,6.4,2,60.9\n1048.0,3.1,0,52.9\n1142.0,0.8,3,73.4\n873.0,3.7,7,49.0\n1076.0,9.1,18,46.5\n1355.0,1.2,14,79.6\n834.0,1.1,2,49.5\n571.0,4.6,17,22.1\n1045.0,6.3,13,43.8\n1183.0,2.9,17,60.4\n1256.0,0.9,15,61.6\n1148.0,4.7,17,61.1\n898.0,3.2,0,54.9\n1246.0,2.7,7,69.8\n1037.0,1.5,6,56.8\n981.0,4.1,3,48.6\n1175.0,1.5,6,75.0\n1174.0,7.4,6,61.0\n1148.0,3.0,18,57.1\n868.0,8.5,14,37.4\n1061.0,2.2,4,63.7\n981.0,1.5,16,50.9\n797.0,1.9,0,47.8\n710.0,1.2,4,44.6\n1019.0,5.5,19,45.5\n870.0,1.3,14,47.3\n1393.0,1.7,14,73.8\n1069.0,5.6,6,54.4\n757.0,2.7,0,47.3\n1058.0,0.3,1,62.6\n1166.0,9.2,7,59.2\n728.0,10.5,14,24.5\n1658.0,5.9,13,95.1\n1262.0,4.8,3,71.3\n1222.0,3.1,4,72.0\n1093.0,8.6,2,59.5\n1358.0,0.8,3,83.1\n905.0,0.3,11,56.7\n1314.0,0.6,0,86.5\n619.0,3.3,2,35.8\n815.0,2.9,9,46.9\n1265.0,1.5,2,77.1\n1184.0,1.9,7,67.1\n1449.0,3.7,17,76.0\n1121.0,4.3,4,63.6\n654.0,4.0,7,31.4\n1095.0,0.9,13,59.6\n1120.0,2.5,16,62.0\n1305.0,4.7,16,63.2\n832.0,1.9,8,44.3\n1410.0,3.0,6,80.8\n1276.0,2.5,15,73.2\n1160.0,3.3,4,68.1\n1384.0,1.1,1,79.2\n1189.0,5.6,11,58.4\n1037.0,2.8,1,55.2\n765.0,7.7,2,42.0\n695.0,2.4,13,26.2\n1035.0,0.9,17,58.4\n988.0,1.2,18,53.3\n1350.0,1.9,0,78.0\n904.0,3.3,6,47.5\n1030.0,2.4,12,53.3\n863.0,4.8,16,40.1\n1159.0,8.2,16,58.7\n1211.0,2.6,17,58.0\n816.0,3.0,19,38.3\n1147.0,1.2,2,73.4\n1059.0,6.4,4,57.2\n1093.0,13.4,18,33.2\n1043.0,1.7,7,55.7\n1016.0,8.0,10,49.6\n1133.0,12.1,12,44.6\n968.0,7.2,13,47.1\n1339.0,2.5,17,65.8\n1395.0,2.6,8,82.7\n1306.0,2.8,5,74.5\n1250.0,5.3,3,63.8\n1108.0,4.0,17,54.4\n1290.0,1.1,15,70.3\n1070.0,12.2,11,46.1\n662.0,4.4,8,26.3\n1056.0,2.3,7,60.4\n1146.0,2.5,2,68.4\n1240.0,2.7,15,65.0\n1067.0,4.8,3,55.5\n809.0,8.1,3,37.6\n918.0,2.6,2,56.6\n911.0,2.0,18,44.9\n1345.0,4.0,5,78.6\n1164.0,3.0,1,69.5\n1330.0,7.2,19,62.9\n802.0,5.9,9,34.5\n1419.0,2.1,1,81.0\n900.0,4.5,3,44.2\n1052.0,2.6,11,62.5\n1047.0,11.1,5,51.3\n700.0,0.9,3,38.9\n1275.0,16.3,13,54.9\n1271.0,3.9,9,70.4\n1127.0,11.7,1,58.3\n1239.0,3.3,6,74.7\n885.0,5.8,2,39.0\n1050.0,1.8,13,59.0\n972.0,3.0,0,57.7\n945.0,3.8,9,50.3\n865.0,3.5,13,43.7\n1298.0,5.5,15,67.8\n984.0,3.1,2,56.0\n934.0,6.6,1,48.7\n1261.0,0.6,3,83.3\n762.0,1.8,12,35.8\n1298.0,1.3,13,69.0\n1143.0,2.4,14,66.2\n1087.0,6.7,7,56.0\n1349.0,9.9,10,66.8\n1062.0,2.0,7,53.3\n767.0,13.8,18,20.7\n1065.0,6.4,8,47.2\n1002.0,4.5,1,53.6\n1055.0,11.6,11,44.2\n1352.0,2.9,11,74.5\n1406.0,2.5,5,85.0\n1182.0,4.1,2,72.3\n918.0,0.6,10,47.9\n887.0,2.0,12,49.0\n687.0,3.3,0,32.6\n1273.0,6.2,4,74.4\n870.0,11.8,1,35.9\n1350.0,2.6,1,80.0\n990.0,4.9,18,45.7\n1038.0,4.3,18,50.3\n1320.0,1.6,16,68.4\n1264.0,9.0,4,67.6\n1396.0,0.7,1,83.2\n1023.0,2.3,4,69.6\n1140.0,0.9,12,60.2\n750.0,1.1,16,45.7\n1076.0,2.7,13,55.7\n856.0,3.9,3,37.2\n1509.0,1.4,19,87.5\n1483.0,3.6,15,82.4\n1157.0,4.1,4,62.4\n1257.0,3.7,14,63.1\n925.0,6.0,4,44.0\n947.0,6.1,1,52.1\n1093.0,17.2,12,31.6\n1282.0,6.3,16,66.1\n924.0,3.2,10,50.7\n998.0,6.6,19,46.2\n1152.0,3.4,11,65.1\n1129.0,0.4,4,67.6\n1474.0,1.7,13,74.3\n798.0,5.2,4,42.4\n1050.0,5.0,12,44.7\n1135.0,0.5,9,64.0\n1254.0,1.6,18,70.4\n1331.0,3.7,7,72.3\n927.0,1.5,10,49.3\n1479.0,10.1,12,66.6\n1020.0,6.6,13,48.1\n1180.0,1.7,17,65.7\n1208.0,1.0,4,74.5\n882.0,4.1,9,46.1\n865.0,4.0,10,43.1\n1311.0,4.1,19,67.1\n1022.0,8.4,14,44.0\n1328.0,5.3,17,69.2\n1281.0,6.2,15,65.7\n990.0,7.4,1,52.6\n1045.0,3.0,6,56.7\n1162.0,3.5,11,61.2\n724.0,1.9,4,34.7\n1069.0,9.5,5,49.3\n1082.0,2.5,8,57.8\n1095.0,0.3,13,61.8\n922.0,4.3,8,50.0\n1396.0,2.0,17,75.1\n1331.0,4.0,0,75.3\n1145.0,3.9,18,57.6\n763.0,6.1,1,32.7\n1253.0,4.1,2,71.5\n1025.0,1.9,4,59.2\n970.0,8.5,19,41.9\n1060.0,2.5,0,58.3\n1097.0,6.0,12,55.0\n1407.0,3.4,14,75.2\n1178.0,4.3,16,57.9\n1064.0,5.5,2,61.6\n1248.0,1.2,15,70.0\n1073.0,1.4,9,58.9\n1003.0,1.5,3,56.8\n1100.0,0.9,2,65.4\n734.0,2.0,18,38.7\n703.0,6.5,19,26.0\n951.0,6.4,19,38.5\n959.0,3.4,2,52.5\n1126.0,6.3,6,62.0\n1048.0,2.9,11,56.9\n1209.0,3.6,3,66.4\n858.0,6.9,14,36.2\n1377.0,1.0,9,82.4\n995.0,0.6,17,51.4\n1166.0,2.1,5,69.3\n1071.0,0.6,5,55.2\n1090.0,0.9,12,60.5\n1088.0,5.8,9,51.3\n1041.0,1.4,0,63.1\n842.0,6.9,1,45.6\n759.0,3.1,12,38.1\n1064.0,2.8,10,54.8\n1118.0,0.3,3,69.4\n1239.0,2.0,13,71.8\n1074.0,1.6,13,54.9\n848.0,4.0,9,44.6\n1225.0,6.8,5,57.9\n893.0,7.6,6,39.1\n794.0,2.0,12,40.4\n1336.0,1.1,10,73.6\n1267.0,3.1,0,79.8\n1118.0,5.9,6,61.6\n949.0,0.5,15,47.0\n854.0,12.8,11,30.1\n1073.0,7.0,11,50.7\n1430.0,0.3,10,79.5\n1006.0,2.5,15,49.9\n1233.0,1.5,11,65.5\n1113.0,4.5,16,56.1\n990.0,5.0,9,47.5\n1129.0,3.5,7,56.0\n1041.0,4.4,19,49.7\n958.0,5.4,4,45.0\n819.0,1.5,12,38.4\n738.0,1.8,17,36.0\n1055.0,9.6,17,39.7\n1405.0,2.0,4,78.9\n1023.0,2.5,19,55.3\n973.0,2.8,11,47.6\n926.0,3.3,1,51.0\n1012.0,9.4,6,48.6\n1099.0,1.7,18,54.2\n1003.0,2.8,14,47.1\n"
+     }
+    },
+    {
+     "in": "3\n",
+     "out": "v1 average error 2.98\nv2 average error 4.40\nv2 badly wrong 42 of 75\nv2 never crashed: 200 OK for every flat\nroll back to v1",
+     "files": {
+      "flats.csv": "size,metro_km,age,price\n1291.0,6.5,13,70.0\n1536.0,4.4,18,78.7\n899.0,9.7,2,42.8\n1512.0,2.6,12,89.0\n1262.0,3.0,3,73.5\n976.0,3.4,11,48.4\n762.0,1.8,12,35.8\n1190.0,1.7,8,62.2\n1209.0,1.6,17,71.2\n904.0,2.6,11,50.1\n1035.0,5.7,17,46.5\n1140.0,0.9,12,60.2\n800.0,2.7,9,37.5\n1298.0,1.3,13,69.0\n795.0,2.0,5,46.2\n882.0,2.9,5,51.8\n1174.0,1.2,13,66.3\n886.0,12.7,3,39.3\n654.0,4.0,7,31.4\n1227.0,6.8,13,59.2\n1291.0,4.5,11,70.8\n1274.0,2.4,5,71.5\n670.0,4.3,4,31.3\n1065.0,6.4,8,47.2\n999.0,4.6,5,50.1\n1184.0,4.7,2,72.4\n912.0,1.5,4,47.0\n1042.0,3.1,0,54.0\n1135.0,2.7,10,68.2\n1085.0,1.4,4,56.3\n1390.0,5.1,4,74.8\n1157.0,1.9,5,61.7\n959.0,4.6,0,49.5\n1018.0,1.7,10,52.4\n1118.0,0.3,3,69.4\n1214.0,1.2,11,68.0\n1038.0,0.6,8,60.4\n962.0,2.9,9,56.3\n870.0,11.8,1,35.9\n1165.0,12.8,0,52.1\n1289.0,0.8,6,71.4\n925.0,2.8,18,49.7\n887.0,3.4,1,47.3\n1035.0,1.4,16,53.2\n1196.0,6.0,7,66.5\n1273.0,5.5,4,68.2\n1239.0,3.3,6,74.7\n1135.0,0.5,9,64.0\n1030.0,2.4,12,53.3\n985.0,11.8,6,34.5\n1110.0,6.8,10,47.2\n703.0,14.8,15,11.7\n870.0,1.3,14,47.3\n905.0,3.2,10,45.5\n880.0,3.2,8,45.5\n885.0,2.1,1,51.1\n940.0,11.4,2,37.2\n1018.0,5.5,5,54.2\n1088.0,2.7,10,57.3\n873.0,8.7,19,37.1\n887.0,2.0,12,49.0\n1428.0,2.2,16,76.2\n710.0,1.2,4,44.6\n1147.0,4.6,19,56.6\n856.0,1.6,18,42.1\n1159.0,8.2,16,58.7\n1187.0,2.3,16,56.0\n1368.0,4.4,2,73.3\n1067.0,4.8,3,55.5\n878.0,1.4,10,51.0\n1491.0,3.4,3,87.8\n998.0,4.1,18,52.7\n832.0,1.9,8,44.3\n805.0,3.7,11,42.4\n763.0,6.1,1,32.7\n1228.0,5.2,13,63.8\n1053.0,1.9,1,63.7\n643.0,7.9,2,29.6\n922.0,1.5,1,48.2\n819.0,1.5,12,38.4\n940.0,7.3,9,49.9\n1435.0,4.2,10,75.5\n1099.0,1.7,18,54.2\n652.0,3.3,14,31.2\n978.0,2.8,10,48.6\n1362.0,1.4,9,85.3\n1174.0,6.4,7,58.3\n1301.0,4.3,17,71.5\n1483.0,3.6,15,82.4\n1118.0,1.5,18,63.2\n1264.0,2.4,3,74.6\n1208.0,0.8,4,64.5\n748.0,2.4,18,43.1\n968.0,2.8,2,52.2\n851.0,6.1,17,36.6\n1116.0,3.2,13,56.4\n1449.0,1.8,8,89.1\n664.0,2.4,18,29.8\n1017.0,9.9,17,44.9\n1236.0,1.4,14,67.3\n1417.0,4.1,19,79.2\n1124.0,2.7,0,64.4\n1185.0,2.5,8,64.9\n1026.0,3.7,3,56.2\n1247.0,1.8,4,79.6\n958.0,3.6,9,56.1\n1509.0,1.4,19,87.5\n1086.0,3.8,7,58.3\n1485.0,9.5,10,76.1\n1019.0,4.5,12,51.6\n1195.0,4.8,17,60.8\n926.0,3.3,1,51.0\n952.0,3.0,11,46.8\n1150.0,2.1,4,73.4\n1090.0,0.9,12,60.5\n965.0,0.7,8,54.4\n1183.0,2.9,17,60.4\n1358.0,4.1,8,75.4\n1179.0,4.3,7,61.0\n1030.0,3.0,4,55.1\n1366.0,1.1,11,76.2\n609.0,4.4,17,21.8\n724.0,1.9,4,34.7\n1286.0,9.3,5,64.3\n1079.0,6.6,2,58.8\n1615.0,6.9,16,81.2\n1097.0,6.0,12,55.0\n1561.0,1.0,17,93.4\n1609.0,2.2,7,94.4\n1178.0,1.8,11,66.5\n1067.0,11.5,15,43.9\n749.0,2.4,10,41.3\n667.0,1.7,13,30.0\n1275.0,16.3,13,54.9\n933.0,8.9,11,43.5\n1350.0,1.9,0,78.0\n1036.0,2.0,14,46.8\n867.0,11.3,3,39.8\n1070.0,12.2,11,46.1\n1018.0,3.7,2,57.1\n592.0,5.3,16,18.7\n638.0,9.2,5,32.5\n843.0,1.8,19,46.3\n1137.0,3.7,9,61.9\n1166.0,2.0,2,75.1\n1303.0,2.6,13,74.8\n854.0,12.8,11,30.1\n1329.0,3.3,7,74.9\n1014.0,4.7,4,57.0\n1209.0,2.8,4,73.4\n1111.0,1.1,15,60.4\n1007.0,1.6,14,53.6\n1126.0,2.3,18,57.2\n1166.0,9.2,7,59.2\n1511.0,1.7,18,81.3\n1126.0,3.4,2,70.7\n839.0,10.5,0,34.3\n1016.0,9.8,16,46.8\n768.0,1.9,6,35.5\n1435.0,2.6,14,78.3\n1113.0,4.5,16,56.1\n1349.0,3.1,12,71.8\n1250.0,4.2,19,67.9\n934.0,2.3,16,42.0\n810.0,3.8,8,43.1\n1647.0,1.9,15,95.5\n1187.0,2.8,10,70.1\n768.0,3.7,17,31.8\n1050.0,5.0,12,44.7\n1222.0,3.1,4,72.0\n450.0,4.6,9,15.5\n1345.0,1.1,3,79.7\n998.0,4.1,10,55.6\n1328.0,5.3,17,69.2\n1108.0,1.6,12,62.6\n1120.0,1.4,11,64.6\n1330.0,3.6,7,71.8\n1208.0,1.0,4,74.5\n1511.0,3.6,16,82.1\n904.0,2.6,11,45.6\n1543.0,2.2,1,95.3\n1083.0,4.3,9,52.8\n1254.0,1.6,18,70.4\n1236.0,4.1,0,70.0\n922.0,3.2,2,53.8\n1146.0,2.5,2,68.4\n1108.0,5.3,7,58.5\n1077.0,3.8,17,53.9\n1332.0,2.4,0,74.2\n1474.0,1.7,13,74.3\n1091.0,0.7,11,65.3\n868.0,0.8,1,48.2\n1057.0,4.1,16,54.2\n780.0,1.1,17,36.5\n1262.0,4.8,3,71.3\n1091.0,1.8,19,55.7\n942.0,5.7,5,50.1\n1094.0,1.9,14,58.7\n1117.0,4.5,6,55.2\n1043.0,1.7,7,55.7\n1336.0,1.1,10,73.6\n1003.0,2.2,17,56.4\n754.0,1.9,12,41.8\n992.0,3.7,18,44.2\n1169.0,2.7,19,61.7\n890.0,3.6,9,45.4\n834.0,2.4,1,48.9\n1272.0,1.5,0,79.7\n651.0,3.1,5,30.9\n1035.0,3.6,5,59.0\n928.0,3.0,0,56.7\n1178.0,5.5,17,58.1\n1118.0,3.9,10,56.7\n1303.0,0.4,11,75.2\n1075.0,6.2,5,53.0\n1061.0,2.2,11,52.2\n1134.0,2.5,18,59.1\n1003.0,1.5,3,56.8\n1366.0,7.2,17,73.1\n826.0,3.2,10,35.3\n1546.0,3.7,8,84.9\n1451.0,5.7,11,80.7\n996.0,1.6,0,57.1\n1211.0,2.6,17,58.0\n1065.0,2.2,12,60.2\n928.0,2.7,1,52.8\n1055.0,3.1,3,65.6\n1069.0,1.0,13,60.0\n1272.0,4.5,4,70.5\n990.0,5.0,9,47.5\n1085.0,0.5,16,59.1\n1331.0,4.0,0,75.3\n895.0,7.8,11,41.6\n886.0,4.1,7,50.8\n981.0,1.5,16,50.9\n1026.0,4.0,17,48.3\n934.0,3.2,4,53.6\n1251.0,1.1,16,67.5\n1425.0,3.3,10,85.6\n1202.0,6.5,19,59.2\n806.0,2.4,10,41.3\n892.0,1.1,19,48.3\n1120.0,10.0,11,48.9\n1112.0,1.2,1,69.0\n961.0,0.9,5,54.6\n1352.0,2.9,11,74.5\n1149.0,0.6,7,63.3\n1100.0,0.9,2,65.4\n891.0,7.4,18,36.0\n1375.0,0.4,14,72.7\n1101.0,10.0,5,52.5\n1113.0,7.3,1,59.5\n1345.0,1.9,0,81.5\n1252.0,0.6,13,70.1\n1391.0,1.7,0,85.8\n1025.0,0.8,1,63.2\n1076.0,2.7,13,55.7\n1082.0,2.0,6,54.6\n1123.0,3.9,14,60.3\n865.0,4.0,10,43.1\n1071.0,3.3,13,54.2\n1314.0,0.6,0,86.5\n1263.0,3.4,17,70.7\n1240.0,2.7,9,74.9\n1085.0,3.6,7,62.3\n875.0,5.9,8,41.6\n1082.0,3.8,8,55.9\n1246.0,4.2,1,65.5\n835.0,3.9,4,38.8\n1293.0,1.7,2,72.1\n1179.0,8.0,10,54.3\n885.0,4.5,3,50.1\n729.0,9.4,15,25.8\n1221.0,6.7,17,59.0\n1043.0,3.1,0,60.5\n936.0,4.1,3,46.2\n1060.0,1.4,5,63.3\n1084.0,3.5,0,70.3\n1046.0,8.7,18,45.2\n842.0,1.7,13,39.4\n957.0,6.9,16,47.7\n1202.0,4.3,12,65.7\n782.0,4.0,3,35.0\n1362.0,11.2,3,63.4\n899.0,4.9,16,42.1\n877.0,3.7,19,39.7\n861.0,4.5,5,49.4\n979.0,1.2,14,48.1\n1107.0,8.1,1,52.1\n1246.0,3.3,5,67.4\n925.0,6.0,4,44.0\n806.0,5.2,19,36.2\n1160.0,4.7,1,69.2\n1136.0,1.4,19,58.7\n1508.0,2.7,16,84.0\n1334.0,5.2,5,69.6\n1146.0,4.0,4,62.7\n1395.0,2.6,8,82.7\n765.0,7.7,2,42.0\n1076.0,9.1,18,46.5\n"
+     }
+    },
+    {
+     "in": "12\n",
+     "out": "v1 average error 2.70\nv2 average error 4.69\nv2 badly wrong 3 of 75\nv2 never crashed: 200 OK for every flat\nroll back to v1",
+     "files": {
+      "flats.csv": "size,metro_km,age,price\n1108.0,4.0,17,54.4\n1043.0,3.1,0,60.5\n1095.0,0.9,13,59.6\n1594.0,3.1,9,91.4\n1325.0,3.3,13,76.8\n919.0,4.0,7,48.3\n1178.0,4.3,16,57.9\n1233.0,2.8,6,71.8\n1341.0,0.2,18,83.0\n1032.0,1.7,4,56.6\n1476.0,3.2,0,79.9\n1209.0,1.0,15,68.4\n1094.0,0.9,16,54.6\n1226.0,15.7,8,49.1\n1160.0,3.3,4,68.1\n1107.0,2.3,0,64.7\n619.0,3.3,2,35.8\n1100.0,0.4,14,61.1\n1121.0,4.3,4,63.6\n990.0,4.9,18,45.7\n1449.0,1.8,8,89.1\n772.0,2.4,3,37.7\n870.0,11.8,1,35.9\n835.0,3.9,4,38.8\n682.0,5.3,12,30.9\n998.0,1.0,2,59.5\n1099.0,2.8,14,54.2\n1123.0,3.9,14,60.3\n922.0,1.5,18,47.9\n1338.0,1.8,17,73.5\n662.0,4.4,8,26.3\n1268.0,2.8,10,69.0\n885.0,11.6,11,36.5\n1435.0,2.6,14,78.3\n998.0,6.6,19,46.2\n1186.0,0.9,9,60.9\n1110.0,6.8,10,47.2\n951.0,0.1,8,53.2\n757.0,0.8,2,42.3\n1302.0,0.3,12,74.4\n729.0,0.9,7,41.2\n1144.0,5.1,9,57.0\n1597.0,5.1,14,81.7\n1146.0,4.0,4,62.7\n925.0,2.8,18,49.7\n1247.0,1.2,9,65.5\n963.0,0.8,16,45.6\n954.0,2.8,7,48.8\n1156.0,0.8,13,63.8\n1057.0,6.2,1,57.8\n1298.0,1.3,13,69.0\n1271.0,3.9,9,70.4\n1193.0,1.8,14,65.4\n1085.0,3.6,7,62.3\n928.0,2.7,1,52.8\n1020.0,2.6,4,64.2\n1040.0,1.3,14,57.6\n1101.0,1.5,2,64.2\n1118.0,5.8,19,53.3\n1105.0,3.0,9,59.8\n1657.0,5.2,9,88.7\n1561.0,1.0,17,93.4\n1100.0,0.9,2,65.4\n1385.0,2.3,11,76.4\n1351.0,1.0,12,68.1\n1099.0,1.3,12,63.9\n1175.0,1.5,6,75.0\n1017.0,9.9,17,44.9\n1331.0,3.7,7,72.3\n1091.0,4.2,9,60.4\n1026.0,4.0,17,48.3\n1291.0,6.5,13,70.0\n717.0,3.2,7,37.1\n1357.0,0.9,7,73.2\n1277.0,4.1,6,78.9\n1115.0,3.5,1,60.9\n999.0,7.4,1,50.1\n940.0,7.3,9,49.9\n765.0,7.9,7,31.1\n1460.0,5.6,5,77.4\n872.0,1.2,11,36.6\n989.0,3.2,17,42.1\n1067.0,4.8,3,55.5\n700.0,4.7,12,33.3\n629.0,3.5,8,31.2\n1263.0,3.4,17,70.7\n904.0,2.6,11,50.1\n1211.0,1.4,17,59.5\n1328.0,3.6,11,74.9\n1145.0,7.4,16,53.2\n1027.0,8.8,18,42.1\n1014.0,3.4,0,55.1\n1085.0,1.4,4,56.3\n868.0,8.5,14,37.4\n968.0,4.4,13,46.7\n903.0,0.7,5,52.8\n819.0,1.5,12,38.4\n1097.0,6.0,12,55.0\n1063.0,1.6,2,68.0\n1035.0,0.9,17,58.4\n1162.0,3.5,11,61.2\n1180.0,1.7,17,65.7\n882.0,4.1,9,46.1\n1064.0,5.5,2,61.6\n1109.0,3.2,9,63.2\n1080.0,2.6,10,54.9\n1172.0,0.4,10,65.0\n988.0,7.8,19,39.5\n895.0,7.8,11,41.6\n968.0,3.3,10,52.0\n1030.0,3.0,4,55.1\n1450.0,1.8,11,79.3\n1093.0,17.2,12,31.6\n1255.0,3.0,17,63.8\n1352.0,4.9,1,75.9\n660.0,1.9,13,30.0\n1153.0,6.5,14,55.1\n958.0,5.4,4,45.0\n1250.0,6.0,0,69.2\n1332.0,2.5,2,80.0\n1126.0,1.6,6,60.8\n1103.0,0.8,8,70.0\n959.0,3.6,8,56.8\n1441.0,2.9,18,78.2\n1089.0,2.3,11,58.2\n941.0,1.0,13,52.2\n928.0,2.1,5,44.6\n1082.0,3.8,8,55.9\n963.0,7.5,3,49.1\n902.0,5.2,16,42.5\n1017.0,5.3,11,54.6\n1181.0,3.1,15,61.4\n1066.0,5.6,8,59.1\n1073.0,6.9,2,53.0\n1069.0,9.5,5,49.3\n1066.0,3.5,17,54.5\n769.0,11.2,6,24.5\n1239.0,3.3,6,74.7\n1265.0,1.5,2,77.1\n1178.0,4.2,5,61.2\n1170.0,2.6,7,70.0\n904.0,2.6,11,45.6\n855.0,5.2,15,35.1\n1108.0,1.6,7,57.4\n847.0,2.2,6,45.5\n899.0,9.7,2,42.8\n912.0,3.6,13,46.6\n918.0,6.2,13,42.9\n1211.0,2.6,16,66.9\n954.0,7.8,9,41.6\n1435.0,4.2,10,75.5\n713.0,6.7,7,28.5\n768.0,3.7,17,31.8\n1082.0,1.5,0,64.0\n836.0,3.2,9,41.5\n750.0,1.1,16,45.7\n852.0,5.5,14,33.7\n1085.0,5.8,10,51.4\n760.0,0.8,9,45.0\n1036.0,0.8,17,55.2\n949.0,0.5,15,47.0\n1091.0,4.6,3,58.2\n870.0,0.9,15,41.1\n1184.0,1.9,7,67.1\n1067.0,11.5,15,43.9\n981.0,1.1,19,50.3\n1023.0,2.3,4,69.6\n1421.0,0.6,16,81.9\n881.0,4.5,5,46.2\n1092.0,1.9,17,57.2\n1184.0,4.7,2,72.4\n525.0,0.8,7,25.6\n1474.0,1.7,13,74.3\n1112.0,4.7,13,58.2\n1303.0,0.4,11,75.2\n960.0,5.2,6,48.1\n1592.0,4.8,4,91.8\n1007.0,1.6,14,53.6\n1513.0,2.2,14,88.3\n778.0,4.4,17,34.2\n1247.0,7.1,19,59.8\n780.0,1.1,17,36.5\n1046.0,4.1,3,57.4\n922.0,2.7,7,55.5\n1147.0,1.0,2,71.2\n1157.0,4.9,4,63.1\n755.0,4.9,9,39.6\n832.0,1.9,8,44.3\n981.0,1.5,16,50.9\n998.0,4.1,10,55.6\n1141.0,1.1,13,64.7\n1075.0,3.7,12,56.7\n1312.0,6.4,5,61.8\n968.0,2.8,2,52.2\n1037.0,1.5,6,56.8\n958.0,3.6,9,56.1\n904.0,3.3,6,47.5\n972.0,3.0,0,57.7\n1442.0,2.2,2,89.5\n1264.0,2.6,5,71.0\n948.0,4.9,10,46.1\n1105.0,10.9,0,55.7\n1004.0,1.1,6,57.7\n1023.0,2.5,19,55.3\n1065.0,2.2,14,54.4\n1195.0,4.8,17,60.8\n749.0,2.4,10,41.3\n855.0,2.5,0,52.5\n1072.0,8.0,16,43.8\n1349.0,3.1,12,71.8\n898.0,3.2,0,54.9\n912.0,0.3,1,56.5\n1115.0,4.2,10,64.2\n732.0,2.1,17,29.0\n892.0,1.1,19,48.3\n911.0,2.0,18,44.9\n847.0,8.6,8,30.7\n995.0,3.7,15,53.1\n1262.0,5.0,12,58.9\n1382.0,1.4,6,78.0\n1035.0,1.4,16,53.2\n798.0,5.2,4,42.4\n1103.0,9.6,6,51.9\n1609.0,2.2,7,94.4\n1034.0,3.0,1,62.0\n1384.0,1.1,1,79.2\n1142.0,7.5,13,57.7\n1025.0,8.3,1,42.9\n703.0,14.8,15,11.7\n1343.0,4.3,12,75.5\n1018.0,3.7,2,57.1\n899.0,2.5,11,46.5\n981.0,5.5,9,46.0\n1143.0,2.4,14,66.2\n847.0,1.1,5,48.8\n1368.0,4.4,2,73.3\n1175.0,5.6,1,68.2\n896.0,4.1,9,42.4\n901.0,2.1,8,45.6\n1102.0,1.1,13,60.8\n1134.0,2.5,18,59.1\n886.0,12.7,3,39.3\n1128.0,0.9,7,63.2\n922.0,4.3,8,50.0\n873.0,8.7,19,37.1\n1288.0,9.0,13,54.7\n1133.0,3.8,17,61.0\n1183.0,1.6,6,71.8\n1275.0,16.3,13,54.9\n937.0,3.5,5,46.7\n1178.0,4.5,11,58.2\n1065.0,2.2,12,60.2\n919.0,1.3,18,44.2\n1520.0,2.1,15,82.9\n1075.0,3.0,17,53.0\n1262.0,3.0,3,73.5\n1367.0,6.0,7,79.4\n1086.0,4.5,16,48.3\n1405.0,2.0,4,78.9\n1012.0,0.3,19,58.1\n1266.0,4.1,14,64.0\n1266.0,3.6,5,72.1\n1168.0,3.0,2,65.8\n1178.0,5.5,17,58.1\n1250.0,15.6,4,57.0\n1032.0,2.3,4,63.0\n1020.0,6.6,13,48.1\n935.0,2.0,12,51.1\n871.0,0.2,11,43.3\n1445.0,2.1,2,89.4\n1264.0,9.0,4,67.6\n1054.0,0.6,7,68.7\n1239.0,16.1,0,56.1\n1077.0,3.8,17,53.9\n1050.0,5.3,18,50.6\n1209.0,1.6,17,71.2\n604.0,8.3,3,23.2\n1361.0,6.7,8,64.7\n941.0,4.9,14,44.5\n1174.0,1.4,9,63.0\n1294.0,2.8,0,73.8\n1227.0,0.6,13,64.9\n1326.0,3.5,4,79.0\n546.0,2.3,3,27.6\n1250.0,4.2,19,67.9\n1436.0,3.6,14,73.2\n1329.0,6.4,14,62.3\n1025.0,5.5,11,52.4\n1262.0,4.8,3,71.3\n1289.0,0.8,6,71.4\n1253.0,3.0,9,68.5\n1087.0,3.5,5,65.5\n927.0,1.5,10,49.3\n702.0,0.5,0,45.9\n734.0,2.0,18,38.7\n1240.0,12.3,0,63.3\n1145.0,4.9,4,62.2\n1406.0,2.5,5,85.0\n1279.0,7.1,14,69.1\n1148.0,4.7,4,62.2\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Our own bad version on 300 project flats: v1 average error 3.63 against v2 average error 5.14. No crash, 200 OK, and that is why it is dangerous."
+    },
+    {
+     "test": 1,
+     "why": "With a stricter limit of 5 lakh more of v2's answers count as badly wrong (v2 badly wrong 26 of 75)."
+    },
+    {
+     "test": 2,
+     "why": "With a loose limit of 10 lakh fewer answers count (v2 badly wrong 4 of 75), but the average still says roll back: the forgotten age hurts every old flat a little."
+    }
+   ],
+   "hints": {
+    "idea": "A bug that does not crash passes every health check: only the numbers show it. The video's real run: v1 2.79, v2 5.10.",
+    "approach": "Train once; v1 = model.predict(b); v2 = model.predict(b.assign(age=0)); compare both with the true prices d.",
+    "outline": "e1 = abs(v1 - d); e2 = abs(v2 - d); print the two averages, (e2 > limit).sum(), the 200 OK line and the decision with 0.1 of room."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the limit and flats.csv.",
+     "Split and train as train.py does.",
+     "v1 predicts the test flats; v2 predicts them with age set to 0.",
+     "Work out both average errors and v2's badly wrong count.",
+     "Print the lines and the decision."
+    ],
+    "why": "Every old flat now looks new, so v2 prices it too high: the error is one-sided and grows with the age. Training is the slow part; the rest is O(rows)."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import train_test_split\n\nlimit = float(input())\ndf = pd.read_csv(\"flats.csv\")\nF = [\"size\", \"metro_km\", \"age\"]\na, b, c, d = train_test_split(df[F], df[\"price\"], test_size=0.25, random_state=7)\nmodel = LinearRegression().fit(a, c)\nv1 = model.predict(b)\nv2 = model.predict(b.assign(age=0))          # the bug: v2 forgot the age, every flat looks new\ne1 = abs(v1 - d)\ne2 = abs(v2 - d)\nprint(f\"v1 average error {e1.mean():.2f}\")\nprint(f\"v2 average error {e2.mean():.2f}\")\nprint(\"v2 badly wrong\", int((e2 > limit).sum()), \"of\", len(d))\nprint(\"v2 never crashed: 200 OK for every flat\")\nprint(\"roll back to v1\" if e2.mean() > e1.mean() + 0.1 else \"keep v2\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import train_test_split\n\nlimit = float(input())\ndf = pd.read_csv(\"flats.csv\")\n# train v1, then v2 with age 0\nprint(\"keep v2\")\n"
+   }
+  },
+  {
+   "id": "mlops-6-4-q11",
+   "display": "Assignment 6.4",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "The release runbook",
+   "prompt": "Line 1: the release <YYYY-MM-DD> <HH:MM>. Line 2: <old version> <new version>. Line 3: the stop rule <least answers> <max wrong percent>, like 50 15. Then stage lines <share percent> <answers> <badly wrong>, and a last line end.\nFirst the calendar rule of 6.4.8: on Saturday, Sunday or Friday from 16:00 print refused: <day name> <HH:MM>, who is watching? and stop. Else walk the stages: with fewer answers than the least print <share> percent: served <a>, too few to judge and <new> waits at <share> percent, and stop; with a wrong percent above the max print <share> percent: served <a>, wrong <p, 1 decimal> percent STOP and roll back to <old>: docker run -p 8000:8000 flat-price:<old>, and stop; else print the same line with fine and go on. After the last stage print <new> at <share> percent.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "2027-01-12 10:00\nv1.3 v1.4\n50 15\n5 60 3\n25 400 14\n100 2000 60\nend\n",
+     "out": "5 percent: served 60, wrong 5.0 percent fine\n25 percent: served 400, wrong 3.5 percent fine\n100 percent: served 2000, wrong 3.0 percent fine\nv1.4 at 100 percent"
+    },
+    {
+     "in": "2027-01-12 10:00\nv1.3 v1.4\n50 15\n5 50 11\n25 400 90\n100 2000 400\nend\n",
+     "out": "5 percent: served 50, wrong 22.0 percent STOP\nroll back to v1.3: docker run -p 8000:8000 flat-price:v1.3"
+    },
+    {
+     "in": "2027-01-08 18:00\nv1.3 v1.4\n50 15\n5 60 3\nend\n",
+     "out": "refused: Friday 18:00, who is watching?"
+    },
+    {
+     "in": "2027-01-13 11:30\nv2.0 v2.1\n50 15\n5 30 1\n25 300 3\nend\n",
+     "out": "5 percent: served 30, too few to judge\nv2.1 waits at 5 percent"
+    },
+    {
+     "in": "2027-01-14 09:00\nv0.9 v1.0\n100 10\n5 120 6\n25 600 66\n100 3000 90\nend\n",
+     "out": "5 percent: served 120, wrong 5.0 percent fine\n25 percent: served 600, wrong 11.0 percent STOP\nroll back to v0.9: docker run -p 8000:8000 flat-price:v0.9"
+    },
+    {
+     "in": "2027-01-10 10:00\nv1.1 v1.2\n50 15\n5 60 3\nend\n",
+     "out": "refused: Sunday 10:00, who is watching?"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Tuesday morning, and every stage stays under 15 percent wrong: v1.4 climbs 5, 25, 100 and reaches everyone."
+    },
+    {
+     "test": 1,
+     "why": "The video's bad version: 11 of the first 50 answers (22.0 percent) are badly wrong, so the script stops it at 5 percent and rolls back to v1.3 at once."
+    },
+    {
+     "test": 2,
+     "why": "Friday at 6 pm: refused before it starts. If it broke, nobody would be watching on Saturday."
+    }
+   ],
+   "hints": {
+    "idea": "A runbook is the whole release written before it starts: when, how far to climb, when to stop and where to go back.",
+    "approach": "Check the day first; then read stage lines with iter(input, \"end\"); each stage is too few, STOP or fine; a for ... else prints the final share.",
+    "outline": "day = datetime.date(y, m, d).weekday(); refuse day >= 5 or Friday from 16:00; for line in iter(input, \"end\"): three cases with break; else: print the new version at the last share."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the time, the versions and the rule.",
+     "Refuse a weekend or Friday evening release.",
+     "For each stage: too few answers means wait; above the max means STOP and roll back; else fine.",
+     "If every stage was fine print the new version at the last share."
+    ],
+    "why": "It joins the lesson: the calendar rule, the stop rule decided before the release, climbing slowly and the rollback command. Roll back first, fix calmly later. O(stages)."
+   },
+   "solution": {
+    "python": "import datetime\n\nNAMES = [\"Monday\", \"Tuesday\", \"Wednesday\", \"Thursday\", \"Friday\", \"Saturday\", \"Sunday\"]\nwhen, at = input().split()\nold, new = input().split()\nleast, max_pct = map(int, input().split())\ny, m, d = map(int, when.split(\"-\"))\nday = datetime.date(y, m, d).weekday()\nif day >= 5 or (day == 4 and int(at.split(\":\")[0]) >= 16):\n    print(f\"refused: {NAMES[day]} {at}, who is watching?\")\nelse:\n    share = 0\n    for line in iter(input, \"end\"):\n        share, served, wrong = map(int, line.split())\n        if served < least:\n            print(f\"{share} percent: served {served}, too few to judge\")\n            print(f\"{new} waits at {share} percent\")\n            break\n        pct = 100 * wrong / served\n        if pct > max_pct:\n            print(f\"{share} percent: served {served}, wrong {pct:.1f} percent STOP\")\n            print(f\"roll back to {old}: docker run -p 8000:8000 flat-price:{old}\")\n            break\n        print(f\"{share} percent: served {served}, wrong {pct:.1f} percent fine\")\n    else:\n        print(f\"{new} at {share} percent\")\n"
+   },
+   "starter": {
+    "python": "import datetime\n\nwhen, at = input().split()\nold, new = input().split()\nleast, max_pct = map(int, input().split())\n# the calendar first, then the stages until end\nprint(new, \"at 100 percent\")\n"
+   }
+  }
+ ]
+}

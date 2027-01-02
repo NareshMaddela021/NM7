@@ -1,0 +1,806 @@
+{
+ "lesson": "mlops-5-1",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A port container never asks what is inside: the same box goes on any ship, train or lorry, and opens the same everywhere."
+  },
+  "example": "Our flat price API packed in a box runs on any computer: inside the box, python --version prints Python 3.13.18 even when the laptop has 3.11 (real run). Running, it uses 121 MB; its image is 720 MB.",
+  "name": "Container and image",
+  "definition": "A container is a closed box with your code, its libraries, Python and the small part of Linux it needs. An image is the packed box; a container is one running copy of it.",
+  "usedIn": "Almost every cloud server, GitHub checks, ML training jobs, and the APIs of food delivery, UPI and flat price apps across India."
+ },
+ "questions": [
+  {
+   "id": "mlops-5-1-q1",
+   "display": "5.1.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Libraries in the image",
+   "prompt": "One line: three sizes in MB of one box: its running memory, its Python libraries and its whole image on disk, like 121 390 720.\nPrint libraries <libraries / image x 100> percent of the image, then the rest <image - libraries> MB, then memory <memory / image x 100> percent of the image. Percents with 1 decimal.",
+   "tolerance": 0.1,
+   "tests": [
+    {
+     "in": "121 390 720\n",
+     "out": "libraries 54.2 percent of the image\nthe rest 330 MB\nmemory 16.8 percent of the image"
+    },
+    {
+     "in": "95 310 540\n",
+     "out": "libraries 57.4 percent of the image\nthe rest 230 MB\nmemory 17.6 percent of the image"
+    },
+    {
+     "in": "200 1500 2100\n",
+     "out": "libraries 71.4 percent of the image\nthe rest 600 MB\nmemory 9.5 percent of the image"
+    },
+    {
+     "in": "60 130 170\n",
+     "out": "libraries 76.5 percent of the image\nthe rest 40 MB\nmemory 35.3 percent of the image"
+    },
+    {
+     "in": "121 390 1000\n",
+     "out": "libraries 39.0 percent of the image\nthe rest 610 MB\nmemory 12.1 percent of the image"
+    },
+    {
+     "in": "300 800 1240\n",
+     "out": "libraries 64.5 percent of the image\nthe rest 440 MB\nmemory 24.2 percent of the image"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The video's real box: 390 / 720 = 0.5417, so 54.2 percent of the image is Python libraries; 720 - 390 = 330 MB is Python, Linux files, our code and the model. Running, it needs only 121 MB, 16.8 percent of the image."
+    },
+    {
+     "test": 1,
+     "why": "A smaller box: 310 / 540 = 57.4 percent libraries and 230 MB for the rest."
+    },
+    {
+     "test": 2,
+     "why": "A big box with heavy libraries: 1500 / 2100 = 71.4 percent; memory 200 / 2100 = 9.5 percent."
+    }
+   ],
+   "hints": {
+    "idea": "The image is the packed box on disk; the memory is what one running container uses. Most of our image is the Python libraries.",
+    "approach": "Read three ints, then divide and multiply by 100; subtract for the rest.",
+    "outline": "memory, libs, image = map(int, input().split()); print(f\"libraries {libs / image * 100:.1f} percent of the image\"); then the rest and the memory line."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the three sizes as int.",
+     "libraries share = libs / image x 100, with 1 decimal.",
+     "the rest = image - libs.",
+     "memory share = memory / image x 100."
+    ],
+    "why": "The sizes say where a box's weight is: to make a box smaller, look at the libraries first. O(1)."
+   },
+   "solution": {
+    "python": "memory, libs, image = map(int, input().split())\nprint(f\"libraries {libs / image * 100:.1f} percent of the image\")\nprint(f\"the rest {image - libs} MB\")\nprint(f\"memory {memory / image * 100:.1f} percent of the image\")\n"
+   },
+   "starter": {
+    "python": "memory, libs, image = map(int, input().split())\n# the libraries' share of the image, the rest, the memory's share\nprint(\"libraries\", libs)\n"
+   },
+   "mistake": {
+    "text": "Adding the memory to the image size.",
+    "why": "Memory is what a running box uses; the image is what sits on disk. They are two different things, never one total."
+   }
+  },
+  {
+   "id": "mlops-5-1-q2",
+   "display": "5.1.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "The box has its own Python",
+   "prompt": "Two lines: what python --version prints on your laptop, then what it prints inside the box, like Python 3.11.9 and Python 3.13.18.\nPrint laptop <major.minor> box <major.minor>, then same when the two major.minor are equal, else different: the box brings its own Python.",
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "Python 3.11.9\nPython 3.13.18\n",
+     "out": "laptop 3.11 box 3.13\ndifferent: the box brings its own Python"
+    },
+    {
+     "in": "Python 3.13.2\nPython 3.13.18\n",
+     "out": "laptop 3.13 box 3.13\nsame"
+    },
+    {
+     "in": "Python 3.12.4\nPython 3.13.18\n",
+     "out": "laptop 3.12 box 3.13\ndifferent: the box brings its own Python"
+    },
+    {
+     "in": "Python 3.10.12\nPython 3.12.7\n",
+     "out": "laptop 3.10 box 3.12\ndifferent: the box brings its own Python"
+    },
+    {
+     "in": "Python 3.13.18\nPython 3.13.18\n",
+     "out": "laptop 3.13 box 3.13\nsame"
+    },
+    {
+     "in": "Python 3.9.6\nPython 3.11.9\n",
+     "out": "laptop 3.9 box 3.11\ndifferent: the box brings its own Python"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The video's case: the laptop has 3.11, the box printed Python 3.13.18 (real run). Different, and that is fine: the box carries its own Python."
+    },
+    {
+     "test": 1,
+     "why": "3.13.2 and 3.13.18 are both 3.13: same. Only major.minor is compared."
+    },
+    {
+     "test": 2,
+     "why": "3.12 on the laptop against 3.13 in the box: different."
+    }
+   ],
+   "hints": {
+    "idea": "Split \"Python 3.13.18\" on spaces to get the version, then on dots to get major and minor.",
+    "approach": "Join the first two parts with a dot and compare the two strings.",
+    "outline": "lap = input().split()[1].split(\".\"); a = \".\".join(lap[:2]); the same for the box; print and compare."
+   },
+   "tutorial": {
+    "steps": [
+     "Read both lines.",
+     "Take the version word and split it on dots.",
+     "Keep major.minor of each.",
+     "Print both, then same or different."
+    ],
+    "why": "Inside a container the Python version is the box's, not the laptop's: that is why \"works on my laptop\" ends. O(1)."
+   },
+   "solution": {
+    "python": "lap = input().split()[1].split(\".\")\nbox = input().split()[1].split(\".\")\na, b = \".\".join(lap[:2]), \".\".join(box[:2])\nprint(\"laptop\", a, \"box\", b)\nprint(\"same\" if a == b else \"different: the box brings its own Python\")\n"
+   },
+   "starter": {
+    "python": "lap = input()\nbox = input()\n# take the major.minor of each and compare\nprint(lap, box)\n"
+   },
+   "mistake": {
+    "text": "Comparing the versions as numbers, so 3.9 looks bigger than 3.13.",
+    "why": "Versions are parts, not decimals: compare major and minor as parts."
+   }
+  },
+  {
+   "id": "mlops-5-1-q3",
+   "display": "5.1.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "How many boxes fit",
+   "prompt": "One line: a server's free memory in MB and the memory one running box uses in MB, like 2048 121.\nPrint fits <how many whole boxes fit>, then left <the MB left over> MB.",
+   "tests": [
+    {
+     "in": "2048 121\n",
+     "out": "fits 16\nleft 112 MB"
+    },
+    {
+     "in": "1024 121\n",
+     "out": "fits 8\nleft 56 MB"
+    },
+    {
+     "in": "8192 390\n",
+     "out": "fits 21\nleft 2 MB"
+    },
+    {
+     "in": "500 121\n",
+     "out": "fits 4\nleft 16 MB"
+    },
+    {
+     "in": "100 121\n",
+     "out": "fits 0\nleft 100 MB"
+    },
+    {
+     "in": "4096 256\n",
+     "out": "fits 16\nleft 0 MB"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Our flat price box uses 121 MB running (real run). 2048 // 121 = 16 boxes, and 2048 - 16 x 121 = 112 MB is left."
+    },
+    {
+     "test": 1,
+     "why": "A 1 GB server: 1024 // 121 = 8 boxes, 56 MB left."
+    },
+    {
+     "test": 2,
+     "why": "Bigger boxes of 390 MB: 8192 // 390 = 21, with 2 MB left."
+    }
+   ],
+   "hints": {
+    "idea": "Many containers can run from one image; each running one needs its own memory.",
+    "approach": "Whole boxes is integer division //; the left over is the remainder %.",
+    "outline": "free, one = map(int, input().split()); print(\"fits\", free // one); print(\"left\", free % one, \"MB\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the free memory and one box's memory.",
+     "fits = free // one.",
+     "left = free % one.",
+     "Print both lines."
+    ],
+    "why": "A server plan starts with this: how many copies of the box fit in memory. O(1)."
+   },
+   "solution": {
+    "python": "free, one = map(int, input().split())\nprint(\"fits\", free // one)\nprint(\"left\", free % one, \"MB\")\n"
+   },
+   "starter": {
+    "python": "free, one = map(int, input().split())\n# whole boxes, and what is left\nprint(\"fits\", free / one)\n"
+   }
+  },
+  {
+   "id": "mlops-5-1-q4",
+   "display": "5.1.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Works on my laptop",
+   "prompt": "Two lines of key=value pairs separated by spaces: the laptop's setup, then the server's, like python=3.11 numpy=2.6.0 os=windows.\nFor each key of the laptop, in its order, whose value differs on the server print <key>: laptop <value> server <value> (server missing when the server has no such key). Last print same setup when nothing differs, else differences <count>.",
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "python=3.11 numpy=2.6.0 os=windows\npython=3.13 numpy=2.6.0 os=linux\n",
+     "out": "python: laptop 3.11 server 3.13\nos: laptop windows server linux\ndifferences 2"
+    },
+    {
+     "in": "python=3.13 pandas=3.1.2 scikit-learn=1.10.0\npython=3.13 pandas=3.1.2 scikit-learn=1.10.0\n",
+     "out": "same setup"
+    },
+    {
+     "in": "python=3.13 scikit-learn=1.10.0 joblib=1.6.0\npython=3.13 scikit-learn=1.7.2\n",
+     "out": "scikit-learn: laptop 1.10.0 server 1.7.2\njoblib: laptop 1.6.0 server missing\ndifferences 2"
+    },
+    {
+     "in": "os=mac python=3.12\nos=linux python=3.12 numpy=2.6.0\n",
+     "out": "os: laptop mac server linux\ndifferences 1"
+    },
+    {
+     "in": "numpy=2.6.0\nnumpy=1.26.4\n",
+     "out": "numpy: laptop 2.6.0 server 1.26.4\ndifferences 1"
+    },
+    {
+     "in": "python=3.13 os=linux fastapi=0.170.9 uvicorn=0.58.0\nos=linux python=3.13 fastapi=0.170.9 uvicorn=0.58.0\n",
+     "out": "same setup"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The laptop has Python 3.11 on Windows, the server 3.13 on Linux: 2 differences. This is the \"works on my laptop\" trouble that a container ends."
+    },
+    {
+     "test": 1,
+     "why": "Every key has the same value: same setup."
+    },
+    {
+     "test": 2,
+     "why": "scikit-learn 1.10.0 against 1.7.2 (the version trouble of 1.3) and joblib missing on the server: 2 differences."
+    }
+   ],
+   "hints": {
+    "idea": "A setup is a set of key=value facts. Two machines behave the same only when the facts match.",
+    "approach": "Make two dicts with dict(p.split(\"=\") for p in line.split()), then walk the laptop's dict and use .get(key, \"missing\") on the server's.",
+    "outline": "k = 0; for key, val in lap.items(): other = srv.get(key, \"missing\"); if other != val: k += 1 and print; then the last line."
+   },
+   "tutorial": {
+    "steps": [
+     "Read both lines into dicts.",
+     "Walk the laptop's keys in order.",
+     "Look the key up on the server, missing when absent.",
+     "Print each difference and count it.",
+     "Print same setup or differences k."
+    ],
+    "why": "A container carries the laptop's setup to the server, so this list becomes empty. O(keys)."
+   },
+   "solution": {
+    "python": "lap = dict(p.split(\"=\") for p in input().split())\nsrv = dict(p.split(\"=\") for p in input().split())\nk = 0\nfor key, val in lap.items():\n    other = srv.get(key, \"missing\")\n    if other != val:\n        k += 1\n        print(f\"{key}: laptop {val} server {other}\")\nprint(\"same setup\" if k == 0 else f\"differences {k}\")\n"
+   },
+   "starter": {
+    "python": "lap = dict(p.split(\"=\") for p in input().split())\nsrv = dict(p.split(\"=\") for p in input().split())\n# print each key whose value differs\nprint(\"same setup\")\n"
+   }
+  },
+  {
+   "id": "mlops-5-1-q5",
+   "display": "5.1.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "One mould, many containers",
+   "prompt": "The first line is n, then n lines, each run, rm or rmi, for one image (present at the start).\nrun: with the image, one more container: print run: containers <count>; with no image print run: no image, build it first. rm: one container fewer: print rm: containers <count>, or rm: nothing to remove. rmi (remove the image): refused while containers use it: print rmi refused: <count> containers use it; else print rmi: image removed (or rmi: no image when it is already gone). Last print containers <count> image <yes or no>.",
+   "tests": [
+    {
+     "in": "12\nrun\nrun\nrun\nrun\nrun\nrun\nrun\nrun\nrun\nrun\nrm\nrmi\n",
+     "out": "run: containers 1\nrun: containers 2\nrun: containers 3\nrun: containers 4\nrun: containers 5\nrun: containers 6\nrun: containers 7\nrun: containers 8\nrun: containers 9\nrun: containers 10\nrm: containers 9\nrmi refused: 9 containers use it\ncontainers 9 image yes"
+    },
+    {
+     "in": "5\nrun\nrm\nrmi\nrun\nrm\n",
+     "out": "run: containers 1\nrm: containers 0\nrmi: image removed\nrun: no image, build it first\nrm: nothing to remove\ncontainers 0 image no"
+    },
+    {
+     "in": "4\nrm\nrun\nrun\nrmi\n",
+     "out": "rm: nothing to remove\nrun: containers 1\nrun: containers 2\nrmi refused: 2 containers use it\ncontainers 2 image yes"
+    },
+    {
+     "in": "3\nrmi\nrmi\nrun\n",
+     "out": "rmi: image removed\nrmi: no image\nrun: no image, build it first\ncontainers 0 image no"
+    },
+    {
+     "in": "6\nrun\nrun\nrm\nrm\nrm\nrmi\n",
+     "out": "run: containers 1\nrun: containers 2\nrm: containers 1\nrm: containers 0\nrm: nothing to remove\nrmi: image removed\ncontainers 0 image no"
+    },
+    {
+     "in": "7\nrun\nrun\nrun\nrm\nrmi\nrun\nrm\n",
+     "out": "run: containers 1\nrun: containers 2\nrun: containers 3\nrm: containers 2\nrmi refused: 2 containers use it\nrun: containers 3\nrm: containers 2\ncontainers 2 image yes"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The video's check: 10 containers from one image, one deleted, 9 left, and the image is still there (rmi is refused). Eat one idli, the mould stays."
+    },
+    {
+     "test": 1,
+     "why": "One container comes and goes; then the image can be removed, and a new run has no image to start from."
+    },
+    {
+     "test": 2,
+     "why": "rm with no container has nothing to remove; with 2 containers running rmi is refused."
+    }
+   ],
+   "hints": {
+    "idea": "An image is the mould, a container is one idli from it: removing a container never touches the image, and the image cannot go while containers use it.",
+    "approach": "Keep two values: image (True or False) and boxes (a count). Handle each command with if and elif.",
+    "outline": "for each cmd: run adds one if image; rm takes one if boxes; rmi: refused if boxes, else remove the image once; last line."
+   },
+   "tutorial": {
+    "steps": [
+     "Start with image = True and boxes = 0.",
+     "run: add a container when the image is there.",
+     "rm: remove one when there is one.",
+     "rmi: refuse while boxes > 0, else remove the image.",
+     "Print the last state."
+    ],
+    "why": "This is the image and container rule of the lesson as a small state machine. O(n)."
+   },
+   "solution": {
+    "python": "n = int(input())\nimage, boxes = True, 0\nfor _ in range(n):\n    cmd = input().strip()\n    if cmd == \"run\":\n        if image:\n            boxes += 1\n            print(\"run: containers\", boxes)\n        else:\n            print(\"run: no image, build it first\")\n    elif cmd == \"rm\":\n        if boxes:\n            boxes -= 1\n            print(\"rm: containers\", boxes)\n        else:\n            print(\"rm: nothing to remove\")\n    elif boxes:\n        print(f\"rmi refused: {boxes} containers use it\")\n    elif image:\n        image = False\n        print(\"rmi: image removed\")\n    else:\n        print(\"rmi: no image\")\nprint(\"containers\", boxes, \"image\", \"yes\" if image else \"no\")\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nimage, boxes = True, 0\nfor _ in range(n):\n    cmd = input().strip()\n    # run, rm or rmi\nprint(\"containers\", boxes, \"image\", \"yes\")\n"
+   }
+  },
+  {
+   "id": "mlops-5-1-q6",
+   "display": "5.1.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Boxes forget",
+   "prompt": "The first line is the folder kept outside the box (a volume), like /data, or - for none. Then lines until the end, each one of: write <path>, ls, new.\nwrite puts a file in the box. ls prints the files the box has, sorted, separated by spaces, or (empty). new removes the box and opens a new one from the same image: files inside the volume folder stay, the rest are lost; print new box: lost <count> files. Last print kept <count> files.",
+   "tests": [
+    {
+     "in": "-\nwrite /app/note.txt\nls\nnew\nls\n",
+     "out": "/app/note.txt\nnew box: lost 1 files\n(empty)\nkept 0 files"
+    },
+    {
+     "in": "/data\nwrite /app/note.txt\nwrite /data/log.txt\nnew\nls\n",
+     "out": "new box: lost 1 files\n/data/log.txt\nkept 1 files"
+    },
+    {
+     "in": "/data\nwrite /data/a.csv\nwrite /data/b.csv\nwrite /app/tmp.txt\nls\nnew\nnew\nls\n",
+     "out": "/app/tmp.txt /data/a.csv /data/b.csv\nnew box: lost 1 files\nnew box: lost 0 files\n/data/a.csv /data/b.csv\nkept 2 files"
+    },
+    {
+     "in": "/logs\nls\nwrite /logs/day1.log\nwrite /logs/day2.log\nnew\nwrite /app/x.txt\nls\n",
+     "out": "(empty)\nnew box: lost 0 files\n/app/x.txt /logs/day1.log /logs/day2.log\nkept 3 files"
+    },
+    {
+     "in": "-\nwrite /app/a.txt\nwrite /app/b.txt\nwrite /tmp/c.txt\nnew\nwrite /app/d.txt\nls\n",
+     "out": "new box: lost 3 files\n/app/d.txt\nkept 1 files"
+    },
+    {
+     "in": "/data\nwrite /database/users.db\nwrite /data/users.db\nnew\nls\n",
+     "out": "new box: lost 1 files\n/data/users.db\nkept 1 files"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The video's real example 3: a note written in the box is gone after the box is removed and a new one opened. Containers forget."
+    },
+    {
+     "test": 1,
+     "why": "With /data kept outside, log.txt lives on in the new box; note.txt inside /app is lost."
+    },
+    {
+     "test": 2,
+     "why": "Two new boxes in a row: the two files in /data stay both times; tmp.txt is lost once."
+    }
+   ],
+   "hints": {
+    "idea": "A new container starts clean from the image. Only what lives outside (a volume) stays: logs, uploads, databases.",
+    "approach": "Keep a set of paths. On new keep only the paths that start with the volume folder plus \"/\".",
+    "outline": "read all lines; keep = lines[0]; for each command: write adds, ls prints sorted or (empty), new keeps the volume files and prints the lost count."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the volume folder and the commands.",
+     "write: add the path to a set.",
+     "ls: print the sorted paths or (empty).",
+     "new: keep the paths under the volume folder, count the rest as lost.",
+     "Print how many files are kept at the end."
+    ],
+    "why": "Forgetting is good (every box starts clean) and careful (keep logs, uploads and databases outside). /database is not inside /data: compare with the slash. O(commands x files)."
+   },
+   "solution": {
+    "python": "import sys\n\nlines = sys.stdin.read().split(\"\\n\")\nkeep = lines[0].strip()\nfiles = set()\nfor line in lines[1:]:\n    p = line.split()\n    if not p:\n        continue\n    if p[0] == \"write\":\n        files.add(p[1])\n    elif p[0] == \"ls\":\n        print(\" \".join(sorted(files)) or \"(empty)\")\n    elif p[0] == \"new\":\n        stay = {f for f in files if keep != \"-\" and f.startswith(keep.rstrip(\"/\") + \"/\")}\n        print(\"new box: lost\", len(files) - len(stay), \"files\")\n        files = stay\nprint(\"kept\", len(files), \"files\")\n"
+   },
+   "starter": {
+    "python": "import sys\n\nlines = sys.stdin.read().split(\"\\n\")\nkeep = lines[0].strip()\nfiles = set()\n# write, ls and new\nprint(\"kept\", len(files), \"files\")\n"
+   },
+   "mistake": {
+    "text": "Checking f.startswith(\"/data\") only, so /database/users.db counts as kept.",
+    "why": "A folder ends at a slash: test startswith(\"/data/\")."
+   }
+  },
+  {
+   "id": "mlops-5-1-q7",
+   "display": "5.1.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Which tool packs enough",
+   "prompt": "A venv packs libraries; a container packs libraries, python and linux; a virtual machine (vm) packs libraries, python, linux and computer (a whole computer).\nThe first line is n, then n lines like billing: libraries, python. For each app print <app>: <the smallest tool that packs every need: venv, container or vm>. Last print venv <count> container <count> vm <count>.",
+   "tests": [
+    {
+     "in": "3\nnotebook: libraries\nflat api: libraries, python, linux\nold app: libraries, python, linux, computer\n",
+     "out": "notebook: venv\nflat api: container\nold app: vm\nvenv 1 container 1 vm 1"
+    },
+    {
+     "in": "2\nbilling: python, libraries\nreport: libraries\n",
+     "out": "billing: container\nreport: venv\nvenv 1 container 1 vm 0"
+    },
+    {
+     "in": "4\nwindows tool: computer\nscript: libraries\ntrain job: linux, libraries\nweb: python\n",
+     "out": "windows tool: vm\nscript: venv\ntrain job: container\nweb: container\nvenv 1 container 2 vm 1"
+    },
+    {
+     "in": "1\nshop api: linux, python, libraries\n",
+     "out": "shop api: container\nvenv 0 container 1 vm 0"
+    },
+    {
+     "in": "3\na: libraries\nb: libraries\nc: libraries\n",
+     "out": "a: venv\nb: venv\nc: venv\nvenv 3 container 0 vm 0"
+    },
+    {
+     "in": "2\nx: computer, libraries\ny: linux\n",
+     "out": "x: vm\ny: container\nvenv 0 container 1 vm 1"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Example 1 of the video as a rule: a venv packs only the libraries; a container adds Python and the Linux files; a vm adds a whole computer. The container sits in the middle."
+    },
+    {
+     "test": 1,
+     "why": "Billing needs its own Python too, so a venv is not enough: container. The report only needs libraries: venv."
+    },
+    {
+     "test": 2,
+     "why": "A tool that needs a whole computer needs a vm; a train job that needs Linux files needs a container."
+    }
+   ],
+   "hints": {
+    "idea": "Pick the smallest box that holds every need: check the tools from small to big and stop at the first whose packs cover the needs.",
+    "approach": "Turn the needs into a set and use the subset test need <= packs.",
+    "outline": "PACKS in order small to big; tool = next(t for t, packs in PACKS if need <= packs); count it; print."
+   },
+   "tutorial": {
+    "steps": [
+     "List the three tools from small to big with what each packs.",
+     "For each app, read its needs as a set.",
+     "Take the first tool whose set covers the needs.",
+     "Count the tools and print the last line."
+    ],
+    "why": "Smaller is faster: that is why containers, not virtual machines, carry most models. O(apps x needs)."
+   },
+   "solution": {
+    "python": "PACKS = [(\"venv\", {\"libraries\"}), (\"container\", {\"libraries\", \"python\", \"linux\"}),\n         (\"vm\", {\"libraries\", \"python\", \"linux\", \"computer\"})]\ncount = {t: 0 for t, _ in PACKS}\nfor _ in range(int(input())):\n    app, needs = input().split(\":\")\n    need = {w.strip() for w in needs.split(\",\")}\n    tool = next(t for t, packs in PACKS if need <= packs)\n    count[tool] += 1\n    print(f\"{app.strip()}: {tool}\")\nprint(\" \".join(f\"{t} {c}\" for t, c in count.items()))\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nfor _ in range(n):\n    app, needs = input().split(\":\")\n    # the smallest tool that packs every need\n    print(f\"{app.strip()}: container\")\n"
+   }
+  },
+  {
+   "id": "mlops-5-1-q8",
+   "display": "5.1.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Read docker stats",
+   "prompt": "Lines until the end: the first is the header NAME MEM, then one line per running box like flat 121.4MiB. The memory ends in KiB, MiB or GiB (1 GiB = 1024 MiB, 1 MiB = 1024 KiB).\nPrint each box as <name> <memory in MiB> MiB, then total <sum> MiB, then biggest <name>. Numbers with 1 decimal.",
+   "tolerance": 0.1,
+   "tests": [
+    {
+     "in": "NAME MEM\nflat 121.4MiB\n",
+     "out": "flat 121.4 MiB\ntotal 121.4 MiB\nbiggest flat"
+    },
+    {
+     "in": "NAME MEM\nflat 121.4MiB\nweb 38.2MiB\ndb 0.25GiB\n",
+     "out": "flat 121.4 MiB\nweb 38.2 MiB\ndb 256.0 MiB\ntotal 415.6 MiB\nbiggest db"
+    },
+    {
+     "in": "NAME MEM\nnotes 512KiB\nflat 120.9MiB\n",
+     "out": "notes 0.5 MiB\nflat 120.9 MiB\ntotal 121.4 MiB\nbiggest flat"
+    },
+    {
+     "in": "NAME MEM\nbig 1.5GiB\nsmall 900KiB\n",
+     "out": "big 1536.0 MiB\nsmall 0.9 MiB\ntotal 1536.9 MiB\nbiggest big"
+    },
+    {
+     "in": "NAME MEM\na 10.0MiB\nb 20.5MiB\nc 30.2MiB\nd 5.1MiB\n",
+     "out": "a 10.0 MiB\nb 20.5 MiB\nc 30.2 MiB\nd 5.1 MiB\ntotal 65.8 MiB\nbiggest c"
+    },
+    {
+     "in": "NAME MEM\ntrain 2.25GiB\nflat 121.4MiB\n",
+     "out": "train 2304.0 MiB\nflat 121.4 MiB\ntotal 2425.4 MiB\nbiggest train"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The video's real number: our flat price API uses about 121 MB running."
+    },
+    {
+     "test": 1,
+     "why": "0.25 GiB x 1024 = 256.0 MiB, so the database box is the biggest; total 121.4 + 38.2 + 256.0 = 415.6 MiB."
+    },
+    {
+     "test": 2,
+     "why": "512 KiB / 1024 = 0.5 MiB: tiny next to the flat box."
+    }
+   ],
+   "hints": {
+    "idea": "docker stats shows each running box's memory with its unit; bring all to one unit before adding.",
+    "approach": "Cut the last 3 letters for the unit, turn the rest into a float and multiply by the unit's scale.",
+    "outline": "scale = {\"KiB\": 1 / 1024, \"MiB\": 1, \"GiB\": 1024}; mem[name] = float(m[:-3]) * scale[m[-3:]]; print; total; max(mem, key=mem.get)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read all lines and skip the header.",
+     "Split each line into name and memory.",
+     "Change the memory to MiB with the unit's scale.",
+     "Print each, then the total and the biggest."
+    ],
+    "why": "Adding 0.25 GiB and 121.4 MiB as plain numbers is a wrong total; one unit first. O(boxes)."
+   },
+   "solution": {
+    "python": "import sys\n\nrows = [l.split() for l in sys.stdin.read().split(\"\\n\")[1:] if l.strip()]\nscale = {\"KiB\": 1 / 1024, \"MiB\": 1, \"GiB\": 1024}\nmem = {}\nfor name, m in rows:\n    mem[name] = float(m[:-3]) * scale[m[-3:]]\n    print(f\"{name} {mem[name]:.1f} MiB\")\nprint(f\"total {sum(mem.values()):.1f} MiB\")\nprint(\"biggest\", max(mem, key=mem.get))\n"
+   },
+   "starter": {
+    "python": "import sys\n\nrows = [l.split() for l in sys.stdin.read().split(\"\\n\")[1:] if l.strip()]\nfor name, m in rows:\n    # turn m into MiB\n    print(name, m)\n"
+   }
+  },
+  {
+   "id": "mlops-5-1-q9",
+   "display": "5.1.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "A day of boxes",
+   "prompt": "The first line is the volume folder shared by every box (like /data), or - for none. Then lines until the end: run <name>, write <name> <path>, ls <name>, rm <name>.\nrun opens a box (print <name> is already running when it is). write puts a file: in the volume folder every box sees it, anywhere else only that box. ls prints the files the box sees, sorted, separated by spaces, or (empty). rm removes the box: print rm <name>: lost <count> files (its own files). Last print running <names sorted, separated by spaces, or none> and volume files <count>.",
+   "tests": [
+    {
+     "in": "/data\nrun a\nrun b\nwrite a /app/note.txt\nwrite a /data/log.txt\nls a\nls b\nrm a\nls b\n",
+     "out": "/app/note.txt /data/log.txt\n/data/log.txt\nrm a: lost 1 files\n/data/log.txt\nrunning b\nvolume files 1"
+    },
+    {
+     "in": "-\nrun flat\nwrite flat /app/x.txt\nrm flat\nrun flat\nls flat\n",
+     "out": "rm flat: lost 1 files\n(empty)\nrunning flat\nvolume files 0"
+    },
+    {
+     "in": "/uploads\nrun web\nrun web\nwrite web /uploads/p1.jpg\nwrite web /uploads/p2.jpg\nwrite web /tmp/t\nrm web\nrun api\nls api\n",
+     "out": "web is already running\nrm web: lost 1 files\n/uploads/p1.jpg /uploads/p2.jpg\nrunning api\nvolume files 2"
+    },
+    {
+     "in": "/data\nrun x\nrun y\nrun z\nwrite y /data/a\nwrite z /app/b\nwrite z /app/c\nrm z\nls x\n",
+     "out": "rm z: lost 2 files\n/data/a\nrunning x y\nvolume files 1"
+    },
+    {
+     "in": "/logs\nrun a\nls a\nwrite a /logs/1.log\nwrite a /logsold/2.log\nrm a\n",
+     "out": "(empty)\nrm a: lost 1 files\nrunning none\nvolume files 1"
+    },
+    {
+     "in": "/data\nrun m\nwrite m /data/k.csv\nrun n\nwrite n /app/n.txt\nls n\nrm n\nrm m\nrun p\nls p\n",
+     "out": "/app/n.txt /data/k.csv\nrm n: lost 1 files\nrm m: lost 0 files\n/data/k.csv\nrunning p\nvolume files 1"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Two boxes from one image share /data: b sees log.txt that a wrote, but not a's own note.txt. Removing a loses 1 file; log.txt stays."
+    },
+    {
+     "test": 1,
+     "why": "With no volume the new flat box starts empty: the note of the old one is gone, as in the video."
+    },
+    {
+     "test": 2,
+     "why": "A second run of web is refused; the photos in /uploads outlive the web box and the new api box sees them."
+    }
+   ],
+   "hints": {
+    "idea": "Each container has its own files; a volume is a folder outside every box, so all boxes share it and it outlives them.",
+    "approach": "Keep a dict name to set of own files, and one shared set for the volume. ls joins the two sets.",
+    "outline": "for each line: run adds an empty set; write goes to shared or to the box; ls prints the union sorted; rm pops the box and prints its size; last two lines."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the volume folder.",
+     "run: create an empty set for the box, or say it is already running.",
+     "write: add the path to the shared set (volume) or to the box's set.",
+     "ls: print the box's set joined with the shared set.",
+     "rm: remove the box and print how many own files it lost.",
+     "Print the running boxes and the volume count."
+    ],
+    "why": "Many containers from one image, each forgetting its own files, one volume for what must live on: the whole lesson in one program. O(commands x files)."
+   },
+   "solution": {
+    "python": "import sys\n\nlines = sys.stdin.read().split(\"\\n\")\nkeep = lines[0].strip()\ninside = lambda p: keep != \"-\" and p.startswith(keep.rstrip(\"/\") + \"/\")\nboxes, shared = {}, set()\nfor line in lines[1:]:\n    p = line.split()\n    if not p:\n        continue\n    cmd, name = p[0], p[1]\n    if cmd == \"run\":\n        if name in boxes:\n            print(name, \"is already running\")\n        else:\n            boxes[name] = set()\n    elif cmd == \"write\":\n        (shared if inside(p[2]) else boxes[name]).add(p[2])\n    elif cmd == \"ls\":\n        print(\" \".join(sorted(boxes[name] | shared)) or \"(empty)\")\n    elif cmd == \"rm\":\n        print(f\"rm {name}: lost {len(boxes.pop(name))} files\")\nprint(\"running\", \" \".join(sorted(boxes)) or \"none\")\nprint(\"volume files\", len(shared))\n"
+   },
+   "starter": {
+    "python": "import sys\n\nlines = sys.stdin.read().split(\"\\n\")\nkeep = lines[0].strip()\nboxes, shared = {}, set()\n# run, write, ls and rm\nprint(\"running\", \"none\")\n"
+   }
+  },
+  {
+   "id": "mlops-5-1-q10",
+   "display": "5.1.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Server plan",
+   "prompt": "The first line is a server's memory in MB. Then lines until the end, in order of importance: <app> <MB per box> <boxes wanted>.\nPlace the apps in that order: each gets as many of its boxes as still fit in the free memory. Print <app> placed <k> of <wanted>. Then used <MB> MB free <MB> MB. Last print all fit when every box was placed, else short by <the MB still needed for the boxes not placed> MB.",
+   "tests": [
+    {
+     "in": "2048\nflat 121 4\nweb 40 2\n",
+     "out": "flat placed 4 of 4\nweb placed 2 of 2\nused 564 MB free 1484 MB\nall fit"
+    },
+    {
+     "in": "1024\nflat 121 10\nweb 40 3\n",
+     "out": "flat placed 8 of 10\nweb placed 1 of 3\nused 1008 MB free 16 MB\nshort by 322 MB"
+    },
+    {
+     "in": "4096\ndb 1024 2\nflat 121 20\nweb 40 4\n",
+     "out": "db placed 2 of 2\nflat placed 16 of 20\nweb placed 2 of 4\nused 4064 MB free 32 MB\nshort by 564 MB"
+    },
+    {
+     "in": "500\nbig 600 1\nsmall 100 3\n",
+     "out": "big placed 0 of 1\nsmall placed 3 of 3\nused 300 MB free 200 MB\nshort by 600 MB"
+    },
+    {
+     "in": "8192\nflat 121 30\n",
+     "out": "flat placed 30 of 30\nused 3630 MB free 4562 MB\nall fit"
+    },
+    {
+     "in": "1000\na 300 2\nb 250 2\nc 100 1\n",
+     "out": "a placed 2 of 2\nb placed 1 of 2\nc placed 1 of 1\nused 950 MB free 50 MB\nshort by 250 MB"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "4 flat boxes of 121 MB (the video's real running memory) and 2 web boxes of 40 MB use 564 MB of 2048: all fit."
+    },
+    {
+     "test": 1,
+     "why": "1024 MB holds 8 flat boxes (968 MB); 56 MB is left, one web box of 40. Still needed: 2 x 121 + 2 x 40 = 322 MB."
+    },
+    {
+     "test": 2,
+     "why": "The database takes 2048 MB first; 16 flat boxes fit in the rest, 4 are short, and no web box fits."
+    }
+   ],
+   "hints": {
+    "idea": "Plan like a server does: the most important app first, whole boxes only, and say clearly what does not fit.",
+    "approach": "Walk the apps in order; k = min(wanted, free // MB); take k x MB from free and add the rest to the missing MB.",
+    "outline": "free = first line; for each app: k = min(want, free // mb); free -= k * mb; used += k * mb; missing += (want - k) * mb; print; then the two last lines."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the server memory.",
+     "For each app in order, place as many boxes as fit.",
+     "Keep the used MB, the free MB and the missing MB.",
+     "Print each app, then used and free.",
+     "Print all fit or short by the missing MB."
+    ],
+    "why": "A later app may still fit in what is left (a small box after a big one failed): greedy in the given order. O(apps)."
+   },
+   "solution": {
+    "python": "import sys\n\nlines = [l.split() for l in sys.stdin.read().split(\"\\n\") if l.strip()]\nfree = int(lines[0][0])\nused = missing = 0\nfor app, mb, want in lines[1:]:\n    mb, want = int(mb), int(want)\n    k = min(want, free // mb)\n    free -= k * mb\n    used += k * mb\n    missing += (want - k) * mb\n    print(app, \"placed\", k, \"of\", want)\nprint(\"used\", used, \"MB free\", free, \"MB\")\nprint(\"all fit\" if missing == 0 else f\"short by {missing} MB\")\n"
+   },
+   "starter": {
+    "python": "import sys\n\nlines = [l.split() for l in sys.stdin.read().split(\"\\n\") if l.strip()]\nfree = int(lines[0][0])\nfor app, mb, want in lines[1:]:\n    # as many as fit\n    print(app, \"placed\", want, \"of\", want)\n"
+   },
+   "mistake": {
+    "text": "Stopping at the first app that does not fully fit.",
+    "why": "Keep going: a smaller box later may still fit in the memory that is left."
+   }
+  },
+  {
+   "id": "mlops-5-1-q11",
+   "display": "Assignment 5.1",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Ready to ship the box",
+   "prompt": "The first line is the Python the project needs, like python 3.13. The second is what python --version prints in the box, like Python 3.13.18. Then the lines of requirements.txt (name==version, or only a name when not pinned) until a line freeze, then the box's pip freeze lines (name==version) until the end.\nPrint python ok, or python: need <v> box <major.minor>. Then for each requirement in order: <name> ok, <name>: need <v> box <v>, <name>: missing in the box, or <name>: not pinned (when it has no ==). Last print ready to ship when every line is ok, else fix <count> things.",
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "python 3.13\nPython 3.13.18\nfastapi==0.170.9\nuvicorn==0.58.0\nscikit-learn==1.10.0\npandas==3.1.2\njoblib==1.6.0\nfreeze\nfastapi==0.170.9\njoblib==1.6.0\nnumpy==2.6.0\npandas==3.1.2\nscikit-learn==1.10.0\nscipy==1.18.1\nuvicorn==0.58.0\n",
+     "out": "python ok\nfastapi ok\nuvicorn ok\nscikit-learn ok\npandas ok\njoblib ok\nready to ship"
+    },
+    {
+     "in": "python 3.13\nPython 3.11.9\nscikit-learn==1.10.0\npandas==3.1.2\nfreeze\nscikit-learn==1.7.2\npandas==3.1.2\n",
+     "out": "python: need 3.13 box 3.11\nscikit-learn: need 1.10.0 box 1.7.2\npandas ok\nfix 2 things"
+    },
+    {
+     "in": "python 3.13\nPython 3.13.2\nfastapi\nnumpy==2.6.0\njoblib==1.6.0\nfreeze\nfastapi==0.170.9\nnumpy==2.6.0\n",
+     "out": "python ok\nfastapi: not pinned\nnumpy ok\njoblib: missing in the box\nfix 2 things"
+    },
+    {
+     "in": "python 3.12\nPython 3.12.7\npandas==3.1.2\nfreeze\npandas==3.1.2\n",
+     "out": "python ok\npandas ok\nready to ship"
+    },
+    {
+     "in": "python 3.13\nPython 3.12.7\nnumpy==2.6.0\npandas\nscipy==1.18.1\nfreeze\nnumpy==2.1.0\nscipy==1.18.1\n",
+     "out": "python: need 3.13 box 3.12\nnumpy: need 2.6.0 box 2.1.0\npandas: not pinned\nscipy ok\nfix 3 things"
+    },
+    {
+     "in": "python 3.13\nPython 3.13.18\nuvicorn==0.58.0\nfastapi==0.170.9\nfreeze\nuvicorn==0.57.0\n",
+     "out": "python ok\nuvicorn: need 0.58.0 box 0.57.0\nfastapi: missing in the box\nfix 2 things"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The project's real requirements.txt against a box with Python 3.13.18 (the video's real run) and the same pins: every line ok, ready to ship. Extra packages in the freeze (numpy, scipy) are fine."
+    },
+    {
+     "test": 1,
+     "why": "The 1.3 trouble in a box: Python 3.11 where 3.13 is needed, and scikit-learn 1.7.2 where 1.10.0 is pinned: fix 2 things."
+    },
+    {
+     "test": 2,
+     "why": "fastapi has no pin (the box may get any version next year) and joblib is missing in the box: fix 2 things."
+    }
+   ],
+   "hints": {
+    "idea": "A box runs the same everywhere only if what is inside is what the project pinned: the Python version and every library version.",
+    "approach": "Find the line freeze with lines.index, make a dict from the freeze lines, then check each requirement in order.",
+    "outline": "need_py, box_py from the first two lines; reqs = lines[2:cut]; freeze = dict(...); check python; for each requirement: not pinned, missing, other version or ok; count the bad ones."
+   },
+   "tutorial": {
+    "steps": [
+     "Read all lines; split at the line freeze.",
+     "Compare the needed Python with the box's major.minor.",
+     "For each requirement: no == means not pinned.",
+     "Else look it up in the freeze: missing, another version, or ok.",
+     "Count the problems and print the last line."
+    ],
+    "why": "It joins 1.3 (pinned versions) with 5.1 (the box carries its own Python and libraries): a box is only as good as its pins. O(lines)."
+   },
+   "solution": {
+    "python": "import sys\n\nlines = [l.strip() for l in sys.stdin.read().split(\"\\n\") if l.strip()]\nneed_py = lines[0].split()[1]\nbox_py = \".\".join(lines[1].split()[1].split(\".\")[:2])\ncut = lines.index(\"freeze\")\nreqs, freeze = lines[2:cut], dict(l.split(\"==\") for l in lines[cut + 1:])\nbad = 0\nif need_py == box_py:\n    print(\"python ok\")\nelse:\n    bad += 1\n    print(f\"python: need {need_py} box {box_py}\")\nfor r in reqs:\n    if \"==\" not in r:\n        bad += 1\n        print(f\"{r}: not pinned\")\n        continue\n    name, v = r.split(\"==\")\n    if name not in freeze:\n        bad += 1\n        print(f\"{name}: missing in the box\")\n    elif freeze[name] != v:\n        bad += 1\n        print(f\"{name}: need {v} box {freeze[name]}\")\n    else:\n        print(name, \"ok\")\nprint(\"ready to ship\" if bad == 0 else f\"fix {bad} things\")\n"
+   },
+   "starter": {
+    "python": "import sys\n\nlines = [l.strip() for l in sys.stdin.read().split(\"\\n\") if l.strip()]\ncut = lines.index(\"freeze\")\n# check python, then every requirement against the freeze\nprint(\"ready to ship\")\n"
+   },
+   "mistake": {
+    "text": "Treating an unpinned line as fine because the box has some version today.",
+    "why": "Without == the next build may install another version: pin it, as 1.3 teaches."
+   }
+  }
+ ]
+}

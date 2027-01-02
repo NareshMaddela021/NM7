@@ -1,0 +1,638 @@
+{
+ "id": "mlops-5-2",
+ "course": "mlops",
+ "chapter": 5,
+ "n": 2,
+ "title": "Writing a Dockerfile",
+ "minutes": 13,
+ "video": null,
+ "goal": "The student writes the project's eight-line Dockerfile, explains each line, uses the layer cache with the good order (requirements before code), pins the base image and keeps secrets out with .dockerignore.",
+ "words": [
+  {
+   "te": "box తయారీ విధానం",
+   "en": "Dockerfile",
+   "meaning": "The recipe Docker reads from top to bottom to pack an image."
+  },
+  {
+   "te": "పొర",
+   "en": "layer",
+   "meaning": "The saved result of one Dockerfile line; an unchanged line reuses it."
+  },
+  {
+   "te": "దాచుకున్న పని",
+   "en": "build cache",
+   "meaning": "The saved layers that make a second build take 0.4 s in place of 27.9 s."
+  },
+  {
+   "te": "మొదలు box",
+   "en": "base image",
+   "meaning": "The box FROM starts from, like python:3.13-slim. Pin its version."
+  },
+  {
+   "te": "box లోకి వద్దు list",
+   "en": ".dockerignore",
+   "meaning": "The list of files and folders that never go into the box, like .venv, data and .env."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A recipe of eight lines",
+   "text": "ఎనిమిది lines రాస్తే చాలు, మన model ప్రపంచంలో ఏ computer లో అయినా run అవుతుంది. Dockerfile అంటే ఒక recipe: Docker దాన్ని పైనుంచి కిందకి చదివి box pack చేస్తుంది. Cupboard తో వచ్చే instructions sheet లాగా: ఎవరు కట్టినా అదే cupboard. ఎందుకు రాయాలి? పదిహేను install commands ఎవరూ గుర్తుంచుకోరు; file లో ఉంటే Git లో history కూడా ఉంటుంది. Line 1 FROM: zero నుంచి కాదు, Python ఉన్న box తో మొదలు (slim అంటే అనవసరమైనవి తీసేసిన చిన్న box). Line 2 WORKDIR: ఇక నుంచి /app folder లో పని. Line 3 COPY: requirements file మాత్రమే లోపలికి. Line 4 RUN: libraries ని install చేస్తుంది. Code ఇంకా పెట్టలేదు, గమనించండి.",
+   "program": true,
+   "prompt": [
+    "# the Dockerfile of our project, to read (build it on your own computer)",
+    "dockerfile = [",
+    "    \"FROM python:3.13-slim\",",
+    "    \"WORKDIR /app\",",
+    "    \"COPY requirements.txt .\",",
+    "    \"RUN pip install --no-cache-dir -r requirements.txt\",",
+    "    \"COPY src/ src/\",",
+    "    \"COPY models/ models/\",",
+    "    \"EXPOSE 8000\",",
+    "    'CMD [\"uvicorn\", \"app:app\", \"--app-dir\", \"src\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]',",
+    "]",
+    "for k, line in enumerate(dockerfile, 1):",
+    "    print(k, line.split()[0], \"|\", line[:40])"
+   ],
+   "newLine": 11,
+   "answer": [
+    "1 FROM | FROM python:3.13-slim",
+    "2 WORKDIR | WORKDIR /app",
+    "3 COPY | COPY requirements.txt .",
+    "4 RUN | RUN pip install --no-cache-dir -r requir",
+    "5 COPY | COPY src/ src/",
+    "6 COPY | COPY models/ models/",
+    "7 EXPOSE | EXPOSE 8000",
+    "8 CMD | CMD [\"uvicorn\", \"app:app\", \"--app-dir\", "
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# the Dockerfile of our project, to read (build it on your own computer)",
+        "dockerfile = [",
+        "    \"FROM python:3.13-slim\",",
+        "    \"WORKDIR /app\",",
+        "    \"COPY requirements.txt .\",",
+        "    \"RUN pip install --no-cache-dir -r requirements.txt\",",
+        "    \"COPY src/ src/\",",
+        "    \"COPY models/ models/\",",
+        "    \"EXPOSE 8000\",",
+        "    'CMD [\"uvicorn\", \"app:app\", \"--app-dir\", \"src\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]',",
+        "]",
+        "for k, line in enumerate(dockerfile, 1):",
+        "    print(k, line.split()[0], \"|\", line[:40])"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "1 FROM | FROM python:3.13-slim",
+        "2 WORKDIR | WORKDIR /app",
+        "3 COPY | COPY requirements.txt .",
+        "4 RUN | RUN pip install --no-cache-dir -r requir",
+        "5 COPY | COPY src/ src/",
+        "6 COPY | COPY models/ models/",
+        "7 EXPOSE | EXPOSE 8000",
+        "8 CMD | CMD [\"uvicorn\", \"app:app\", \"--app-dir\", "
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Lines 5 to 8, then pack the box",
+   "text": "ఇప్పుడు line 5 మన code (COPY src/), line 6 మన model (COPY models/). ఇప్పుడు box లో అన్నీ ఉన్నాయి. Line 7 EXPOSE 8000: ఈ box 8000 door వాడుతుంది అనే note. Line 8 CMD: box open చేసినప్పుడు ఏం run అవ్వాలి. అందులో --host 0.0.0.0 చాలా ముఖ్యం, ఎందుకో 5.3 లో చూస్తాం. Example 1: pack చేద్దాం: docker build -t flat-price:1 . ; -t తర్వాత పేరు, colon తర్వాత version; చివర dot అంటే \"ఈ folder ని pack చేయి\". ఆ dot చాలామంది మర్చిపోతారు. Code ఆ command ని parts గా విడదీసి ఒక్కో part పని print చేస్తుంది.",
+   "program": true,
+   "prompt": [
+    "# Docker, to read (run it on your own computer):  docker build -t flat-price:1 .",
+    "cmd = \"docker build -t flat-price:1 .\".split()",
+    "name, version = cmd[cmd.index(\"-t\") + 1].split(\":\")",
+    "print(\"name:\", name)",
+    "print(\"version:\", version)",
+    "print(\"folder to pack:\", cmd[-1], \"(the dot: this folder)\")",
+    "print(\"lines 5 and 6 copy our code and model; 7 notes door 8000; 8 says what to run\")"
+   ],
+   "newLine": 2,
+   "answer": [
+    "name: flat-price",
+    "version: 1",
+    "folder to pack: . (the dot: this folder)",
+    "lines 5 and 6 copy our code and model; 7 notes door 8000; 8 says what to run"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# Docker, to read (run it on your own computer):  docker build -t flat-price:1 .",
+        "cmd = \"docker build -t flat-price:1 .\".split()",
+        "name, version = cmd[cmd.index(\"-t\") + 1].split(\":\")",
+        "print(\"name:\", name)",
+        "print(\"version:\", version)",
+        "print(\"folder to pack:\", cmd[-1], \"(the dot: this folder)\")",
+        "print(\"lines 5 and 6 copy our code and model; 7 notes door 8000; 8 says what to run\")"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "name: flat-price",
+        "version: 1",
+        "folder to pack: . (the dot: this folder)",
+        "lines 5 and 6 copy our code and model; 7 notes door 8000; 8 says what to run"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "It remembers: layers (real)",
+   "text": "రెండో example (real run): మొదటిసారి build 27.9 seconds. మళ్ళీ అదే command, 0.4. Code లో ఒక line మార్చి build చేస్తే 0.5! ఎలా? Docker ప్రతి line result ని save చేసుకుంటుంది; వీటిని layers అంటారు. ఒక్క rule: పైనుంచి చూస్తుంది; line మారకపోతే save అయిన layer వాడుతుంది; ఒక line మారితే అది, దాని కింద ఉన్నవన్నీ మళ్ళీ చేస్తుంది. Code లో changed_at = 5 అంటే src లో file మారింది: lines 1 నుంచి 4 (pip install తో సహా) reused, 5 నుంచి 8 మళ్ళీ. అందుకే 0.5 seconds. Graph లో video లోని మూడు build times.",
+   "program": true,
+   "prompt": [
+    "# the Dockerfile of our project, to read (build it on your own computer)",
+    "dockerfile = [",
+    "    \"FROM python:3.13-slim\",",
+    "    \"WORKDIR /app\",",
+    "    \"COPY requirements.txt .\",",
+    "    \"RUN pip install --no-cache-dir -r requirements.txt\",",
+    "    \"COPY src/ src/\",",
+    "    \"COPY models/ models/\",",
+    "    \"EXPOSE 8000\",",
+    "    'CMD [\"uvicorn\", \"app:app\", \"--app-dir\", \"src\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]',",
+    "]",
+    "changed_at = 5                      # one line of src/app.py changed",
+    "for k, line in enumerate(dockerfile, 1):",
+    "    print(k, line.split()[0], \"reused\" if k < changed_at else \"run again\")",
+    "print(\"build times (real): first 27.9 s, again 0.4 s, code changed 0.5 s\")"
+   ],
+   "newLine": 11,
+   "answer": [
+    "1 FROM reused",
+    "2 WORKDIR reused",
+    "3 COPY reused",
+    "4 RUN reused",
+    "5 COPY run again",
+    "6 COPY run again",
+    "7 EXPOSE run again",
+    "8 CMD run again",
+    "build times (real): first 27.9 s, again 0.4 s, code changed 0.5 s"
+   ],
+   "chart": {
+    "kind": "bars",
+    "title": "Build time (seconds)",
+    "labels": [
+     "first",
+     "again",
+     "code changed"
+    ],
+    "series": [
+     {
+      "name": "s",
+      "values": [
+       27.9,
+       0.4,
+       0.5
+      ]
+     }
+    ]
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# the Dockerfile of our project, to read (build it on your own computer)",
+        "dockerfile = [",
+        "    \"FROM python:3.13-slim\",",
+        "    \"WORKDIR /app\",",
+        "    \"COPY requirements.txt .\",",
+        "    \"RUN pip install --no-cache-dir -r requirements.txt\",",
+        "    \"COPY src/ src/\",",
+        "    \"COPY models/ models/\",",
+        "    \"EXPOSE 8000\",",
+        "    'CMD [\"uvicorn\", \"app:app\", \"--app-dir\", \"src\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]',",
+        "]",
+        "changed_at = 5                      # one line of src/app.py changed",
+        "for k, line in enumerate(dockerfile, 1):",
+        "    print(k, line.split()[0], \"reused\" if k < changed_at else \"run again\")",
+        "print(\"build times (real): first 27.9 s, again 0.4 s, code changed 0.5 s\")"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "chart",
+       "chart": "bars",
+       "name": "Build time (seconds)",
+       "labels": [
+        "first",
+        "again",
+        "code changed"
+       ],
+       "series": [
+        {
+         "name": "s",
+         "values": [
+          27.9,
+          0.4,
+          0.5
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "1 FROM reused",
+        "2 WORKDIR reused",
+        "3 COPY reused",
+        "4 RUN reused",
+        "5 COPY run again",
+        "6 COPY run again",
+        "7 EXPOSE run again",
+        "8 CMD run again",
+        "build times (real): first 27.9 s, again 0.4 s, code changed 0.5 s"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "The order matters: 0.5 s or 41.5 s (real)",
+   "text": "మూడో example: ఇప్పుడు అర్థమవుతుంది, requirements ఎందుకు ముందు copy చేశామో. Bad order లో COPY . . అన్నీ ఒకేసారి copy చేస్తుంది; code లో ఒక line మారినా ఆ COPY line మారినట్టే, దాని కింద ఉన్న pip install మళ్ళీ మొదటి నుంచి. Real run లో good order కి 0.5 seconds, bad order కి 41.5 seconds. Code లో first_rerun() function: changed file ని cover చేసే మొదటి COPY line ఏదో వెతుకుతుంది (\".\" అన్నీ cover చేస్తుంది, src/ దాని లోపలి files ని). రోజుకి 20 builds అయితే: 20 x 41.5 = 830 seconds, 20 x 0.5 = 10 seconds. Rule: తక్కువ మారేవి పైన, ఎక్కువ మారేవి కింద.",
+   "program": true,
+   "prompt": [
+    "good = [\"FROM\", \"WORKDIR\", \"COPY requirements.txt .\", \"RUN pip install\", \"COPY src/ src/\"]",
+    "bad = [\"FROM\", \"WORKDIR\", \"COPY . .\", \"RUN pip install\"]",
+    "",
+    "def first_rerun(lines, file):",
+    "    for k, line in enumerate(lines, 1):",
+    "        w = line.split()",
+    "        if w[0] == \"COPY\" and any(s == \".\" or file.startswith(s) for s in w[1:-1]):",
+    "            return k",
+    "",
+    "for name, lines, secs in [(\"good\", good, 0.5), (\"bad\", bad, 41.5)]:",
+    "    k = first_rerun(lines, \"src/app.py\")",
+    "    redo = [l.split()[0] + (\" pip\" if \"pip\" in l else \"\") for l in lines[k - 1:]]",
+    "    print(f\"{name}: from line {k}: {redo}  {secs} s (real), 20 builds {20 * secs:.0f} s\")"
+   ],
+   "newLine": 5,
+   "answer": [
+    "good: from line 5: ['COPY']  0.5 s (real), 20 builds 10 s",
+    "bad: from line 3: ['COPY', 'RUN pip']  41.5 s (real), 20 builds 830 s"
+   ],
+   "chart": {
+    "kind": "bars",
+    "title": "After one code change (seconds)",
+    "labels": [
+     "good order",
+     "bad order"
+    ],
+    "series": [
+     {
+      "name": "s",
+      "values": [
+       0.5,
+       41.5
+      ]
+     }
+    ]
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "good = [\"FROM\", \"WORKDIR\", \"COPY requirements.txt .\", \"RUN pip install\", \"COPY src/ src/\"]",
+        "bad = [\"FROM\", \"WORKDIR\", \"COPY . .\", \"RUN pip install\"]",
+        "",
+        "def first_rerun(lines, file):",
+        "    for k, line in enumerate(lines, 1):",
+        "        w = line.split()",
+        "        if w[0] == \"COPY\" and any(s == \".\" or file.startswith(s) for s in w[1:-1]):",
+        "            return k",
+        "",
+        "for name, lines, secs in [(\"good\", good, 0.5), (\"bad\", bad, 41.5)]:",
+        "    k = first_rerun(lines, \"src/app.py\")",
+        "    redo = [l.split()[0] + (\" pip\" if \"pip\" in l else \"\") for l in lines[k - 1:]]",
+        "    print(f\"{name}: from line {k}: {redo}  {secs} s (real), 20 builds {20 * secs:.0f} s\")"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "chart",
+       "chart": "bars",
+       "name": "After one code change (seconds)",
+       "labels": [
+        "good order",
+        "bad order"
+       ],
+       "series": [
+        {
+         "name": "s",
+         "values": [
+          0.5,
+          41.5
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "good: from line 5: ['COPY']  0.5 s (real), 20 builds 10 s",
+        "bad: from line 3: ['COPY', 'RUN pip']  41.5 s (real), 20 builds 830 s"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "A new library: which steps run again?",
+   "text": "ఒక చిన్న check. requirements.txt లో ఒక new library కలిపారు. ఏ steps మళ్ళీ run అవుతాయి? Code layers rule ని ఈ change మీద run చేస్తుంది. Answer చూసే ముందు guess చేయండి.",
+   "program": true,
+   "prompt": [
+    "# the Dockerfile of our project, to read (build it on your own computer)",
+    "dockerfile = [",
+    "    \"FROM python:3.13-slim\",",
+    "    \"WORKDIR /app\",",
+    "    \"COPY requirements.txt .\",",
+    "    \"RUN pip install --no-cache-dir -r requirements.txt\",",
+    "    \"COPY src/ src/\",",
+    "    \"COPY models/ models/\",",
+    "    \"EXPOSE 8000\",",
+    "    'CMD [\"uvicorn\", \"app:app\", \"--app-dir\", \"src\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]',",
+    "]",
+    "file = \"requirements.txt\"",
+    "first = next(k for k, l in enumerate(dockerfile, 1) if l.startswith(\"COPY\") and file in l)",
+    "for k, line in enumerate(dockerfile, 1):",
+    "    print(k, line.split()[0], \"reused\" if k < first else \"run again\")"
+   ],
+   "newLine": 11,
+   "answer": [
+    "1 FROM reused",
+    "2 WORKDIR reused",
+    "3 COPY run again",
+    "4 RUN run again",
+    "5 COPY run again",
+    "6 COPY run again",
+    "7 EXPOSE run again",
+    "8 CMD run again"
+   ],
+   "guess": {
+    "question": "You added one library to requirements.txt. Which steps run again?",
+    "options": [
+     "Only RUN pip install",
+     "COPY requirements.txt and every line below it",
+     "Every line, FROM too"
+    ],
+    "answer": 1,
+    "explain": "COPY requirements.txt sees the change, so it and everything below (pip install, COPY src ...) run again. FROM and WORKDIR are reused."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# the Dockerfile of our project, to read (build it on your own computer)",
+        "dockerfile = [",
+        "    \"FROM python:3.13-slim\",",
+        "    \"WORKDIR /app\",",
+        "    \"COPY requirements.txt .\",",
+        "    \"RUN pip install --no-cache-dir -r requirements.txt\",",
+        "    \"COPY src/ src/\",",
+        "    \"COPY models/ models/\",",
+        "    \"EXPOSE 8000\",",
+        "    'CMD [\"uvicorn\", \"app:app\", \"--app-dir\", \"src\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]',",
+        "]",
+        "file = \"requirements.txt\"",
+        "first = next(k for k, l in enumerate(dockerfile, 1) if l.startswith(\"COPY\") and file in l)",
+        "for k, line in enumerate(dockerfile, 1):",
+        "    print(k, line.split()[0], \"reused\" if k < first else \"run again\")"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# the Dockerfile of our project, to read (build it on your own computer)",
+        "dockerfile = [",
+        "    \"FROM python:3.13-slim\",",
+        "    \"WORKDIR /app\",",
+        "    \"COPY requirements.txt .\",",
+        "    \"RUN pip install --no-cache-dir -r requirements.txt\",",
+        "    \"COPY src/ src/\",",
+        "    \"COPY models/ models/\",",
+        "    \"EXPOSE 8000\",",
+        "    'CMD [\"uvicorn\", \"app:app\", \"--app-dir\", \"src\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]',",
+        "]",
+        "file = \"requirements.txt\"",
+        "first = next(k for k, l in enumerate(dockerfile, 1) if l.startswith(\"COPY\") and file in l)",
+        "for k, line in enumerate(dockerfile, 1):",
+        "    print(k, line.split()[0], \"reused\" if k < first else \"run again\")"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "1 FROM reused",
+        "2 WORKDIR reused",
+        "3 COPY run again",
+        "4 RUN run again",
+        "5 COPY run again",
+        "6 COPY run again",
+        "7 EXPOSE run again",
+        "8 CMD run again"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: FROM python:latest",
+   "text": "ఒక common mistake: FROM python:latest అని రాయడం. ఈ రోజు latest వేరు, వచ్చే ఏడాది latest వేరు; ఒక రోజు build చేస్తే Python 3.13, ఇంకో రోజు వేరే version, libraries break అవుతాయి. Version number రాయండి: python:3.13-slim. Code లో ప్రతి FROM line కి colon తర్వాత ఉన్న tag తీసుకుంటాం; tag లేకపోయినా, latest అయినా \"pin it\". 1.3 లో requirements pin చేసినట్టే base image కూడా pin చేయాలి.",
+   "program": true,
+   "prompt": [
+    "froms = [\"FROM python:latest\", \"FROM python\", \"FROM python:3.13-slim\"]",
+    "for line in froms:",
+    "    image = line.split()[1]",
+    "    tag = image.split(\":\")[1] if \":\" in image else \"latest\"",
+    "    print(f\"{line:24} tag {tag:10}\", \"pin it\" if tag == \"latest\" else \"ok\")"
+   ],
+   "newLine": 3,
+   "answer": [
+    "FROM python:latest       tag latest     pin it",
+    "FROM python              tag latest     pin it",
+    "FROM python:3.13-slim    tag 3.13-slim  ok"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "froms = [\"FROM python:latest\", \"FROM python\", \"FROM python:3.13-slim\"]",
+        "for line in froms:",
+        "    image = line.split()[1]",
+        "    tag = image.split(\":\")[1] if \":\" in image else \"latest\"",
+        "    print(f\"{line:24} tag {tag:10}\", \"pin it\" if tag == \"latest\" else \"ok\")"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "FROM python:latest       tag latest     pin it",
+        "FROM python              tag latest     pin it",
+        "FROM python:3.13-slim    tag 3.13-slim  ok"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "FROM, COPY, RUN, layers",
+   "text": "ఈ lesson లో పేర్లు: FROM, COPY, RUN, CMD, layers. Example 4, .dockerignore: box లోకి ఏవి వద్దు? .venv, data, mlruns, .git, ముఖ్యంగా .env: passwords box లోకి వెళ్తే, box ఎవరి దగ్గర ఉంటే వాళ్ళకి దొరుకుతాయి. Model box లోనే ఉండాలా? మనది చిన్నది, COPY చేశాం; 2 GB model అయితే బయట ఉంచి, start అయినప్పుడు registry లోని live label నుంచి download చేయండి. మీ computer లో: project folder లో docker build -t flat-price:1 . type చేయండి; చివర dot మర్చిపోతే \"requires exactly 1 argument\" అనే error వస్తుంది, dot కలిపి మళ్ళీ run చేయండి. గుర్తుంచుకోండి: తక్కువ మారేవి పైన, ఎక్కువ మారేవి కింద.",
+   "program": true,
+   "prompt": [
+    "# .dockerignore (example 4), to read; build on your own computer",
+    "ignore = [\".venv\", \"data\", \"mlruns\", \".git\", \".env\", \"__pycache__\"]",
+    "project = [\"src/app.py\", \"models/model.joblib\", \"requirements.txt\", \".env\", \"data/flats.csv\"]",
+    "for p in project:",
+    "    out = any(p == x or p.startswith(x + \"/\") for x in ignore)",
+    "    print(\"kept out \" if out else \"in the box\", p)"
+   ],
+   "newLine": 2,
+   "answer": [
+    "in the box src/app.py",
+    "in the box models/model.joblib",
+    "in the box requirements.txt",
+    "kept out  .env",
+    "kept out  data/flats.csv"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# .dockerignore (example 4), to read; build on your own computer",
+        "ignore = [\".venv\", \"data\", \"mlruns\", \".git\", \".env\", \"__pycache__\"]",
+        "project = [\"src/app.py\", \"models/model.joblib\", \"requirements.txt\", \".env\", \"data/flats.csv\"]",
+        "for p in project:",
+        "    out = any(p == x or p.startswith(x + \"/\") for x in ignore)",
+        "    print(\"kept out \" if out else \"in the box\", p)"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "in the box src/app.py",
+        "in the box models/model.joblib",
+        "in the box requirements.txt",
+        "kept out  .env",
+        "kept out  data/flats.csv"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A Dockerfile is a recipe read from top to bottom: FROM, WORKDIR, COPY requirements.txt, RUN pip install, COPY src, COPY models, EXPOSE 8000, CMD with --host 0.0.0.0.",
+  "docker build -t flat-price:1 . packs it: -t the name and version, the dot the folder. Forget the dot and the build asks for exactly 1 argument.",
+  "Each line makes a layer. Not changed: the saved layer is reused. Changed: that line and every line below run again. Real runs: 27.9 s, then 0.4 s, then 0.5 s after a code change.",
+  "Slow changes on top, fast changes below: requirements and pip install before the code. The good order took 0.5 s after a code change, the bad order 41.5 s (real).",
+  "Pin the base image (python:3.13-slim, never latest) and keep .venv, data, mlruns, .git and .env out with .dockerignore.",
+  "A small model is copied into the box; a huge one stays outside and is downloaded at start."
+ ],
+ "recap": [
+  "Eight lines turn the project into a box that runs on any computer.",
+  "Docker reuses every layer above the first changed line, so copy requirements.txt and install before the code.",
+  "Pin the versions and keep secrets out of the box."
+ ]
+}

@@ -1,0 +1,97 @@
+{
+ "lesson": "mlops-5-4",
+ "cheatSheet": {
+  "keyPoints": [
+   "compose.yaml lists the services; docker compose up -d starts them all.",
+   "The service name is the address: the web box calls the api service on port 8000.",
+   "localhost inside a box means that box itself.",
+   "healthcheck plus depends_on with condition service_healthy: web waits for the api.",
+   "Passwords go in .env (env_file: .env), never in compose.yaml."
+  ],
+  "syntax": [
+   {
+    "code": "# compose.yaml, to read (run it on your own computer):\n# services:\n#   api:\n#     image: flat-price:1\n#     volumes: [\"./models:/app/models:ro\"]\n#     restart: unless-stopped\n#     healthcheck:\n#       test: ask /health every 5 s\n#   web:\n#     image: python:3.13-slim\n#     environment:\n#       API_URL: http://api:8000\n#     ports: [\"3000:3000\"]\n#     depends_on:\n#       api: {condition: service_healthy}\n",
+    "note": "The video's two boxes: the api with no ports and a health check, the web box with the door 3000."
+   },
+   {
+    "code": "# Docker Compose, to read (run it on your own computer):\n# docker compose up -d          # start everything\n# docker compose ps             # who is running?\n# docker compose logs -f api    # follow one box\n# docker compose up -d --build  # after you change code\n# docker compose down           # stop and remove all\n",
+    "note": "The five commands of the lesson."
+   },
+   {
+    "code": "url = \"http://api:8000\"\nprint(url.split(\"//\")[1].split(\":\"))   # ['api', '8000']: the host is a service name\n",
+    "note": "Split a URL into host and port to check it names a service, not localhost."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "API_URL with localhost in the web box.",
+    "fix": "Use the service name: the api service on port 8000."
+   },
+   {
+    "mistake": "DB_PASSWORD written in compose.yaml.",
+    "fix": "Put it in .env, keep .env out of Git, and write env_file: .env."
+   },
+   {
+    "mistake": "web starting before the api has loaded its model.",
+    "fix": "Give the api a healthcheck and web depends_on with condition service_healthy."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "In compose.yaml the api service is called prices. What URL does the web box use?",
+   "options": [
+    "prices:8000",
+    "localhost:8000",
+    "api:8000",
+    "web:8000"
+   ],
+   "answer": 0,
+   "explain": "The service name is the address."
+  },
+  {
+   "q": "API_URL is localhost:8000 in the web box and the page says price not available now. Why?",
+   "options": [
+    "The api has no model",
+    "Inside the web box, localhost means the web box itself",
+    "Port 8000 is too high",
+    "Compose needs a restart"
+   ],
+   "answer": 1,
+   "explain": "The web box asked itself and got Connection refused (real run). Name the other box."
+  },
+  {
+   "q": "Why does the web box have ports: [\"3000:3000\"] and the api none?",
+   "options": [
+    "The api is broken",
+    "Compose allows one door only",
+    "The browser needs only the web box; the api is reached by the web box inside",
+    "The api uses no port"
+   ],
+   "answer": 2,
+   "explain": "Only what outside people must see gets a door; the api is reached by name from inside."
+  },
+  {
+   "q": "What does depends_on: api: {condition: service_healthy} do?",
+   "options": [
+    "Starts web only after the api's health check says ok",
+    "Stops the api when web stops",
+    "Copies the api into web",
+    "Publishes the api's port"
+   ],
+   "answer": 0,
+   "explain": "The healthcheck asks /health every 5 s; web starts once the api is healthy."
+  },
+  {
+   "q": "Where should DB_PASSWORD go?",
+   "options": [
+    "In compose.yaml, because it is private",
+    "In the Dockerfile",
+    "In the README",
+    "In .env, named by env_file: .env, with .env kept out of Git"
+   ],
+   "answer": 3,
+   "explain": "compose.yaml goes to Git; secrets stay in .env."
+  }
+ ]
+}

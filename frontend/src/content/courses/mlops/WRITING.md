@@ -51,7 +51,8 @@ video's label, exactly**:
 
 - **real**: the video ran it. Say so: "వీడియోలో నిజంగా run చేస్తే ..." (the real run).
 - **simulated**: made by a small simulation in the video. Say "simulated" in the text and in any graph title.
-- **example**: an illustration, never a real run or a real price. Say "example" ("ఉదాహరణకు"). **Kubernetes in 9.1
+- **example**: an illustration, never a real run or a real price. Say "example" with the everyday English word
+  inside the Telugu sentence ("ఇది ఒక example"), never the textbook Telugu word. **Kubernetes in 9.1
   is an example, not a real run; the LLM prices in 9.3 are examples, not real prices.**
 - made-up data: the data was made by nm7 (flats.csv, months.csv). Say "made-up data" where the video does.
 
@@ -82,7 +83,7 @@ numbers on the course data, and those numbers are whatever the generator prints.
 | 5.2 Writing a Dockerfile | builds 27.9 s, 0.4 s, 0.5 s; a good order 0.5 s against a bad one 41.5 s (real) |
 | 5.3 Running the model in Docker | the docker outputs and the three errors, as shown (real) |
 | 5.4 Docker Compose | "1200 sq ft flat: 69.5 lakh"; the localhost mistake (real) |
-| 6.1 GitHub Actions | the YAML error, as shown (real) |
+| 6.1 GitHub Actions | the YAML error, as shown (real); push 1 5 passed, push 2 2 failed, 3 passed (example) |
 | 6.2 A quality gate for models | four models at the gate: same 2.69, no age 3.4, tree 5 4.05, forest 3.0, live + 0.1 = 2.79; the average hiding a group: 3.36, small 3.93, big 3.4, far 6.38, worst 20.7 (real); metrics.json 2.69, worst 10.1, groups small 2.65, big 2.91, far 2.46 (example) |
 | 6.3 Building and publishing the image | the image name `ghcr.io/naresh/flat-price:<tag>` as the workflow shows it (real) |
 | 6.4 Safe releases and rollback | v1 2.79 against v2 5.10 (real run); 2060 against 11, v2 served 50 (simulated) |
@@ -174,8 +175,12 @@ Read CSVs with pandas (`pd.read_csv`) or `csv.DictReader`.
 | `hourly.csv` | requests and errors per hour (made up) | `hour, requests, errors` | 7.2, 7.5 |
 | `sales.csv` | flats sold, with the live model's price (made up) | `month, size, metro_km, age, price, predicted` | 7.4, 8.x |
 | `llm_calls.csv` | calls of an LLM helper (made up; prices are examples) | `call_id, prompt, input_tokens, output_tokens, cached, passed` | 9.3 |
-| `metrics.json` | the new model's numbers for the gate | `error, worst, by_group` | 6.2, 8.2 |
+| `metrics.json` | the new model's numbers for the gate | `error, worst, by_group` (groups below) | 6.2, 8.2 |
 | `live_metrics.json` | the live model's numbers | `error, worst, by_group` | 6.2, 8.2 |
+
+**The groups of `by_group` are the same everywhere** (6.2, 8.2, 10.1 and every practice problem): `small` = size
+under 900, `big` = size 1250 or more, `far` = metro_km above 8. On the project's test part (LinearRegression,
+`test_size` 0.25, `seed` 7) they give the video's example file: error 2.69, worst 10.1, small 2.65, big 2.91, far 2.46.
 
 To add a column or a file, add it to `datasets.json` (with its meaning and a small sample) in the same pull request.
 The real project files (train.py, app.py, batch.py, gate.py, retrain.py, watch.py, the tests, Dockerfile,

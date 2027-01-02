@@ -1,0 +1,99 @@
+{
+ "lesson": "mlops-6-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "A workflow is a file in .github/workflows/; on: says when it starts, a job is one computer, a step is one line of work.",
+   "The computer starts empty: checkout brings the code, setup-python brings Python, then the same commands you type on your laptop.",
+   "Exit code 0 = green tick; anything else = red cross. Any script can use sys.exit(1).",
+   "cron is UTC: India = UTC + 5:30, so 2:00 am in India is \"30 20 * * *\".",
+   "Secrets live in Settings > Secrets and reach the step as ${{ secrets.NAME }}; in Python read os.environ[\"NAME\"]."
+  ],
+  "syntax": [
+   {
+    "code": "# GitHub Actions, to read (run it on your own computer: .github/workflows/check.yml, then git push)\n# name: check\n# on:\n#   push:\n#     branches: [main]\n#   pull_request:\n# jobs:\n#   test:\n#     runs-on: ubuntu-latest\n#     steps:\n#       - uses: actions/checkout@v7\n#       - uses: actions/setup-python@v7\n#         with: {python-version: \"3.13\"}\n#       - run: pip install -r requirements.txt pytest pyyaml\n#       - run: pytest -q\n",
+    "note": "The whole check.yml of the project. Each \"- \" step line has the same number of spaces in front."
+   },
+   {
+    "code": "import sys\n\nproblems = [\"price 6930000 is not in lakh\"]\nfor p in problems:\n    print(\"FAIL\", p)\nsys.exit(1 if problems else 0)   # not 0: the step is red on GitHub\n",
+    "note": "Any script can make a step red: end with a number that is not 0. The next lesson's gate works this way."
+   },
+   {
+    "code": "# GitHub Actions, to read (own computer):\n# on:\n#   schedule:\n#     - cron: \"0 3 * * 1\"     # 03:00 UTC on Monday = 8:30 am in India\n#       - run: python src/report.py\n#         env:\n#           KEY: ${{ secrets.KEY }}\n",
+    "note": "A clock start and a secret. The file names the secret; the value stays in Settings > Secrets and shows as *** in logs."
+   },
+   {
+    "code": "line = \"        - run: pytest -q\"\nprint(len(line) - len(line.lstrip(\" \")), \"spaces in front\")\n",
+    "note": "When GitHub says could not parse as YAML, count the spaces in front of each line first."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Skipping the check \"just this once\" when a test is red.",
+    "fix": "A check skipped once is skipped forever: fix the test or the code, keep the check."
+   },
+   {
+    "mistake": "Writing cron \"0 2 * * *\" for 2:00 am in India.",
+    "fix": "GitHub uses UTC: write \"30 20 * * *\"."
+   },
+   {
+    "mistake": "A module installed on your laptop but missing from requirements.txt (No module named yaml on GitHub).",
+    "fix": "Add it to requirements.txt; the GitHub computer starts empty every time."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "What is GitHub Actions?",
+   "options": [
+    "A computer that GitHub starts for you when something happens, like a push",
+    "A button that merges pull requests faster",
+    "A Python library you import in your tests",
+    "A place to store model files"
+   ],
+   "answer": 0,
+   "explain": "It starts a computer on an event (push, pull request, a clock) and runs the steps of your workflow there."
+  },
+  {
+   "q": "Where must the workflow file be for GitHub to see it?",
+   "options": [
+    "In the project's root folder",
+    "In src/",
+    "In .github/workflows/",
+    "Anywhere, if its name ends in .yml"
+   ],
+   "answer": 2,
+   "explain": "Only files in .github/workflows/ are workflows; put it anywhere else and GitHub does not see it."
+  },
+  {
+   "q": "pytest prints 2 failed, 3 passed. What does GitHub show?",
+   "options": [
+    "A green tick, because most tests passed",
+    "A red cross, because the exit code is not 0",
+    "Nothing until someone reads the log"
+   ],
+   "answer": 1,
+   "explain": "GitHub looks only at the exit code: one failed test makes it 1, and the step is red."
+  },
+  {
+   "q": "You want a job at 2:00 am India time. Which cron line?",
+   "options": [
+    "\"0 2 * * *\"",
+    "\"30 2 * * *\"",
+    "\"0 20 * * *\"",
+    "\"30 20 * * *\""
+   ],
+   "answer": 3,
+   "explain": "GitHub's clock is UTC and India is 5:30 ahead: 2:00 in India is 20:30 UTC, so \"30 20 * * *\"."
+  },
+  {
+   "q": "Tests pass on your laptop but GitHub says No module named yaml. What is the fix?",
+   "options": [
+    "Skip the check this once",
+    "Add pyyaml to requirements.txt",
+    "Change runs-on to windows-latest"
+   ],
+   "answer": 1,
+   "explain": "Your laptop had pyyaml from before; the GitHub computer starts empty, so requirements.txt must list it."
+  }
+ ]
+}

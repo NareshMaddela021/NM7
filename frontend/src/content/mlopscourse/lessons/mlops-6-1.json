@@ -1,0 +1,800 @@
+{
+ "lesson": "mlops-6-1",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Every bag goes through the metro scanner, however late you are: every push goes through the tests, and nobody has to remember."
+  },
+  "example": "On a Friday evening someone pushed without running the tests; on Monday the app was down. With a check.yml file, GitHub runs pytest on every push: push 1 gave 5 passed and a green tick, push 2 (a price typed in rupees) gave 2 failed and a red cross.",
+  "name": "GitHub Actions and CI",
+  "definition": "GitHub Actions: a computer that GitHub starts for you when something happens, like a push. CI (continuous integration): checking every small change at once, by a machine.",
+  "usedIn": "Every team project: payment apps run their tests before any change reaches users, college project teams guard their main branch, and night jobs run on a schedule."
+ },
+ "questions": [
+  {
+   "id": "mlops-6-1-q1",
+   "display": "6.1.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Read the pytest summary",
+   "prompt": "One line: the last line pytest prints, like 2 failed, 3 passed in 0.75s. Its parts before \" in \" are \"<count> <word>\" separated by commas; the words are passed, failed or skipped.\nPrint passed <count> failed <count> (0 when a word is not there). Then print exit 0 green tick when nothing failed, else exit 1 red cross: this number is how GitHub knows.",
+   "tests": [
+    {
+     "in": "5 passed in 0.75s\n",
+     "out": "passed 5 failed 0\nexit 0 green tick"
+    },
+    {
+     "in": "2 failed, 3 passed in 0.80s\n",
+     "out": "passed 3 failed 2\nexit 1 red cross"
+    },
+    {
+     "in": "12 passed, 2 skipped in 3.10s\n",
+     "out": "passed 12 failed 0\nexit 0 green tick"
+    },
+    {
+     "in": "3 failed in 0.40s\n",
+     "out": "passed 0 failed 3\nexit 1 red cross"
+    },
+    {
+     "in": "1 passed, 1 failed in 0.20s\n",
+     "out": "passed 1 failed 1\nexit 1 red cross"
+    },
+    {
+     "in": "4 failed, 20 passed, 1 skipped in 6.02s\n",
+     "out": "passed 20 failed 4\nexit 1 red cross"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Push 1 of the video: 5 passed and nothing failed, so pytest ends with 0 and GitHub shows the green tick."
+    },
+    {
+     "test": 1,
+     "why": "Push 2 of the video: the price was typed in rupees, 2 tests failed. Any failed test makes the exit code 1: the red cross."
+    },
+    {
+     "test": 2,
+     "why": "Skipped tests are not failures: 12 passed, 0 failed, exit 0."
+    }
+   ],
+   "hints": {
+    "idea": "pytest ends with a number: 0 when all is fine, not 0 when a test failed. GitHub only looks at that number.",
+    "approach": "Cut the line at \" in \", split the rest at commas, and read each part as a count and a word into a dict.",
+    "outline": "body = line.rsplit(\" in \", 1)[0]; for part in body.split(\",\"): n, word = part.split(); counts[word] = int(n); then counts.get(\"failed\", 0)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the line and keep the part before \" in \".",
+     "Split it at the commas; each part is a count and a word.",
+     "Store them in a dict and read passed and failed with .get(word, 0).",
+     "Print the counts, then exit 1 red cross if anything failed, else exit 0 green tick."
+    ],
+    "why": "GitHub Actions never reads the test names: it sees only the exit code of each command. Reading the summary is one pass over a few parts: O(parts)."
+   },
+   "solution": {
+    "python": "line = input().strip()\nbody = line.rsplit(\" in \", 1)[0]\ncounts = {}\nfor part in body.split(\",\"):\n    n, word = part.split()\n    counts[word] = int(n)\npassed = counts.get(\"passed\", 0)\nfailed = counts.get(\"failed\", 0)\nprint(\"passed\", passed, \"failed\", failed)\nprint(\"exit 1 red cross\" if failed else \"exit 0 green tick\")\n"
+   },
+   "starter": {
+    "python": "line = input().strip()\n# split off \" in ...\", then read each \"<count> <word>\"\nprint(\"passed\", 0, \"failed\", 0)\nprint(\"exit 0 green tick\")\n"
+   },
+   "mistake": {
+    "text": "Reading \"2 failed, 3 passed\" as green because most tests passed.",
+    "why": "One failed test is enough for exit 1 and a red cross."
+   }
+  },
+  {
+   "id": "mlops-6-1-q2",
+   "display": "6.1.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "An Indian time in UTC",
+   "prompt": "One line: a time in India, like 02:00 (24-hour clock). GitHub's schedule clock is UTC, and India is 5 hours 30 minutes ahead of UTC.\nPrint UTC <hh:mm> (two digits each), then the cron line cron \"<minute> <hour> * * *\" with plain numbers (no leading zeros), like cron \"30 20 * * *\". The day may go back by one: ignore the day.",
+   "tests": [
+    {
+     "in": "02:00\n",
+     "out": "UTC 20:30\ncron \"30 20 * * *\""
+    },
+    {
+     "in": "09:00\n",
+     "out": "UTC 03:30\ncron \"30 3 * * *\""
+    },
+    {
+     "in": "05:30\n",
+     "out": "UTC 00:00\ncron \"0 0 * * *\""
+    },
+    {
+     "in": "00:15\n",
+     "out": "UTC 18:45\ncron \"45 18 * * *\""
+    },
+    {
+     "in": "23:59\n",
+     "out": "UTC 18:29\ncron \"29 18 * * *\""
+    },
+    {
+     "in": "14:45\n",
+     "out": "UTC 09:15\ncron \"15 9 * * *\""
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The video's night job: 2:00 am in India is 20:30 UTC of the day before, so the cron line is \"30 20 * * *\"."
+    },
+    {
+     "test": 1,
+     "why": "9:00 am in India minus 5:30 is 03:30 UTC: cron \"30 3 * * *\"."
+    },
+    {
+     "test": 2,
+     "why": "5:30 am in India is exactly midnight UTC: cron \"0 0 * * *\"."
+    }
+   ],
+   "hints": {
+    "idea": "Work in minutes from midnight: India minus 330 minutes is UTC. The % 1440 brings a negative time back into the day.",
+    "approach": "Turn hh:mm into minutes, take 330 away, % (24 * 60), then split back with // 60 and % 60.",
+    "outline": "t = (h * 60 + m - 330) % 1440; print(f\"UTC {t // 60:02d}:{t % 60:02d}\"); the cron line puts the minute first, then the hour."
+   },
+   "tutorial": {
+    "steps": [
+     "Read hours and minutes.",
+     "minutes = h x 60 + m - 330.",
+     "Use % 1440 so 2:00 am becomes 20:30 of the day before.",
+     "Print the UTC time, then the cron line: minute first, then hour."
+    ],
+    "why": "A job written for 2:00 with cron \"0 2 * * *\" would run at 7:30 am in India, in the middle of the day's traffic. O(1)."
+   },
+   "solution": {
+    "python": "h, m = map(int, input().strip().split(\":\"))\nt = (h * 60 + m - 330) % (24 * 60)\nprint(f\"UTC {t // 60:02d}:{t % 60:02d}\")\nprint(f'cron \"{t % 60} {t // 60} * * *\"')\n"
+   },
+   "starter": {
+    "python": "h, m = map(int, input().strip().split(\":\"))\n# take 5 hours 30 minutes away\nprint(f\"UTC {h:02d}:{m:02d}\")\n"
+   },
+   "mistake": {
+    "text": "Writing cron \"0 2 * * *\" for 2:00 am in India.",
+    "why": "GitHub reads cron in UTC: 2:00 am in India is \"30 20 * * *\"."
+   }
+  },
+  {
+   "id": "mlops-6-1-q3",
+   "display": "6.1.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Does the workflow start?",
+   "prompt": "check.yml starts on: push to the branch main, or any pull_request. The first line is n. Then n events, one per line, like push main, push fix-age or pull_request fix-age (the kind, then the branch).\nFor each event print <the event> runs or <the event> no run. Then print runs <k> of <n>.",
+   "tests": [
+    {
+     "in": "3\npush main\npush fix-age\npull_request fix-age\n",
+     "out": "push main runs\npush fix-age no run\npull_request fix-age runs\nruns 2 of 3"
+    },
+    {
+     "in": "2\npush main\npush main\n",
+     "out": "push main runs\npush main runs\nruns 2 of 2"
+    },
+    {
+     "in": "4\npush new-chart\npush docs\npull_request docs\npush release\n",
+     "out": "push new-chart no run\npush docs no run\npull_request docs runs\npush release no run\nruns 1 of 4"
+    },
+    {
+     "in": "1\npush feature-x\n",
+     "out": "push feature-x no run\nruns 0 of 1"
+    },
+    {
+     "in": "5\npull_request a\npull_request b\npush main\npush b\npush Main\n",
+     "out": "pull_request a runs\npull_request b runs\npush main runs\npush b no run\npush Main no run\nruns 3 of 5"
+    },
+    {
+     "in": "3\npush mains\npull_request main\npush main\n",
+     "out": "push mains no run\npull_request main runs\npush main runs\nruns 2 of 3"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Example 1 of the video: a push to main runs; a push to another branch does not; a pull request from that branch does, so the tests run before it reaches main."
+    },
+    {
+     "test": 1,
+     "why": "Two pushes to main: both run the tests."
+    },
+    {
+     "test": 2,
+     "why": "Only the pull request runs: pushes to other branches wait until someone opens a pull request."
+    }
+   ],
+   "hints": {
+    "idea": "The on: block is a rule on two things: the kind of event and the branch.",
+    "approach": "Split each line into kind and branch, then test (push and main) or pull_request.",
+    "outline": "runs = (kind == \"push\" and branch == \"main\") or kind == \"pull_request\"; count with k += runs."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n and each event line.",
+     "Split it into kind and branch.",
+     "It runs when kind is push and branch is main, or kind is pull_request.",
+     "Print the result, then the count."
+    ],
+    "why": "Branch names are exact: Main and mains are not main. O(n)."
+   },
+   "solution": {
+    "python": "n = int(input())\nk = 0\nfor _ in range(n):\n    line = input().strip()\n    kind, branch = line.split()\n    runs = (kind == \"push\" and branch == \"main\") or kind == \"pull_request\"\n    k += runs\n    print(line, \"runs\" if runs else \"no run\")\nprint(\"runs\", k, \"of\", n)\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nfor _ in range(n):\n    line = input().strip()\n    # push to main, or any pull_request\n    print(line, \"runs\")\n"
+   }
+  },
+  {
+   "id": "mlops-6-1-q4",
+   "display": "6.1.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Count the spaces",
+   "prompt": "The input is the steps part of a workflow file, every line as it is (read all of it with sys.stdin.read()). A step line starts with \"- \" after its spaces. Every step line must have the same number of spaces in front as the first step line; other lines (like with:) do not count.\nFor each step line that differs print line <its line number, from 1>: <n> spaces, expected <m>. If there is at least one, print could not parse as YAML last; else print all steps line up.",
+   "tests": [
+    {
+     "in": "    steps:\n     - uses: actions/checkout@v7\n     - uses: actions/setup-python@v7\n     - run: pip install -r requirements.txt pytest pyyaml\n      - run: pytest -q\n",
+     "out": "line 5: 6 spaces, expected 5\ncould not parse as YAML"
+    },
+    {
+     "in": "    steps:\n      - uses: actions/checkout@v7\n      - run: pytest -q\n",
+     "out": "all steps line up"
+    },
+    {
+     "in": "  steps:\n    - uses: actions/checkout@v7\n    - uses: actions/setup-python@v7\n      with: {python-version: \"3.13\"}\n   - run: pytest -q\n",
+     "out": "line 5: 3 spaces, expected 4\ncould not parse as YAML"
+    },
+    {
+     "in": "steps:\n  - run: python src/train.py\n   - run: python src/gate.py\n - run: echo ship\n",
+     "out": "line 3: 3 spaces, expected 2\nline 4: 1 spaces, expected 2\ncould not parse as YAML"
+    },
+    {
+     "in": "      - run: a\n      - run: b\n      - run: c\n      - run: d\n",
+     "out": "all steps line up"
+    },
+    {
+     "in": "    - uses: x\n        with: {y: 1}\n    - run: z\n     - run: w\n    - run: v\n",
+     "out": "line 4: 5 spaces, expected 4\ncould not parse as YAML"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The video's most common error (real): the pytest line has 6 spaces where the others have 5. YAML reads spaces as meaning, so it stops with could not parse as YAML."
+    },
+    {
+     "test": 1,
+     "why": "Both step lines have 6 spaces: all steps line up."
+    },
+    {
+     "test": 2,
+     "why": "The with: line has more spaces, but it is not a step line, so it is fine. The last step has 3 spaces, not 4."
+    }
+   ],
+   "hints": {
+    "idea": "In YAML the spaces in front of a line say where it belongs. One space more or less and the file cannot be read.",
+    "approach": "Read all lines; for the lines that start with \"- \" after stripping, count the spaces with len(line) - len(line.lstrip(\" \")).",
+    "outline": "Remember the first step line's count as want; print every other step line whose count differs; at the end print the last line."
+   },
+   "tutorial": {
+    "steps": [
+     "Read everything with sys.stdin.read() and split at \"\\n\".",
+     "Skip lines that do not start with \"- \" after their spaces.",
+     "The first step line sets the expected count.",
+     "Print each differing line with its number; then the last line."
+    ],
+    "why": "When an error message is hard to read, counting spaces is the first thing to do. One pass over the lines: O(lines)."
+   },
+   "solution": {
+    "python": "import sys\n\nlines = sys.stdin.read().split(\"\\n\")\nwant = None\nbad = 0\nfor k, line in enumerate(lines, 1):\n    if not line.strip().startswith(\"- \"):\n        continue\n    n = len(line) - len(line.lstrip(\" \"))\n    if want is None:\n        want = n\n    elif n != want:\n        bad += 1\n        print(f\"line {k}: {n} spaces, expected {want}\")\nprint(\"could not parse as YAML\" if bad else \"all steps line up\")\n"
+   },
+   "starter": {
+    "python": "import sys\n\nlines = sys.stdin.read().split(\"\\n\")\n# count the spaces in front of each \"- \" line\nprint(\"all steps line up\")\n"
+   }
+  },
+  {
+   "id": "mlops-6-1-q5",
+   "display": "6.1.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Missing from requirements",
+   "prompt": "Two lines. Line 1: the modules the project imports, like pandas yaml sys sklearn. Line 2: requirements.txt, like fastapi==0.170.9 pandas==3.1.2 (the name is before ==).\nThe install name of sklearn is scikit-learn and of yaml is pyyaml; every other module has its own name. sys, os, json, math, csv, time and pathlib come with Python and need nothing. For each module (in order) that is not in requirements print missing <install name> (import <module>). Then print GitHub: No module named <the first missing module>, or nothing missing then GitHub: green.",
+   "tests": [
+    {
+     "in": "pandas yaml sys sklearn\nfastapi==0.170.9 uvicorn==0.58.0 scikit-learn==1.10.0 pandas==3.1.2 joblib==1.6.0\n",
+     "out": "missing pyyaml (import yaml)\nGitHub: No module named yaml"
+    },
+    {
+     "in": "pandas joblib sklearn json\nscikit-learn==1.10.0 pandas==3.1.2 joblib==1.6.0\n",
+     "out": "nothing missing\nGitHub: green"
+    },
+    {
+     "in": "numpy pandas sklearn yaml\npandas==3.1.2 pyyaml==6.0.3\n",
+     "out": "missing numpy (import numpy)\nmissing scikit-learn (import sklearn)\nGitHub: No module named numpy"
+    },
+    {
+     "in": "math csv os\nfastapi==0.170.9\n",
+     "out": "nothing missing\nGitHub: green"
+    },
+    {
+     "in": "fastapi pydantic uvicorn\nfastapi==0.170.9 uvicorn==0.58.0\n",
+     "out": "missing pydantic (import pydantic)\nGitHub: No module named pydantic"
+    },
+    {
+     "in": "yaml sklearn joblib\nnumpy==2.6.0\n",
+     "out": "missing pyyaml (import yaml)\nmissing scikit-learn (import sklearn)\nmissing joblib (import joblib)\nGitHub: No module named yaml"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The check question of the video: tests/test_flat.py imports yaml, but requirements.txt has no pyyaml. Your laptop had it from before; GitHub starts empty and says No module named yaml."
+    },
+    {
+     "test": 1,
+     "why": "Every outside module is in requirements.txt and json comes with Python: GitHub goes green."
+    },
+    {
+     "test": 2,
+     "why": "numpy and scikit-learn are missing; GitHub stops at the first import it cannot find, numpy."
+    }
+   ],
+   "hints": {
+    "idea": "A module name and its install name are not always the same: import yaml, pip install pyyaml.",
+    "approach": "Make a set of the names before == in line 2; map each module to its install name with a small dict; skip the built-in ones.",
+    "outline": "have = {r.split(\"==\")[0] for r in line2.split()}; for m in modules: name = NAMES.get(m, m); if m not in BUILT_IN and name not in have: print and remember."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the modules and the requirements.",
+     "Keep only the name before == of each requirement, in a set.",
+     "For each module, find its install name and skip built-in modules.",
+     "Print every missing one, then GitHub's first error or green."
+    ],
+    "why": "GitHub's computer starts empty every time, so it tells the truth about requirements.txt that your laptop hides. A set makes each lookup O(1): O(modules + requirements)."
+   },
+   "solution": {
+    "python": "NAMES = {\"sklearn\": \"scikit-learn\", \"yaml\": \"pyyaml\"}\nBUILT_IN = {\"sys\", \"os\", \"json\", \"math\", \"csv\", \"time\", \"pathlib\"}\nmodules = input().split()\nhave = {r.split(\"==\")[0] for r in input().split()}\nmissing = []\nfor m in modules:\n    name = NAMES.get(m, m)\n    if m not in BUILT_IN and name not in have:\n        missing.append(m)\n        print(f\"missing {name} (import {m})\")\nif missing:\n    print(\"GitHub: No module named\", missing[0])\nelse:\n    print(\"nothing missing\")\n    print(\"GitHub: green\")\n"
+   },
+   "starter": {
+    "python": "NAMES = {\"sklearn\": \"scikit-learn\", \"yaml\": \"pyyaml\"}\nmodules = input().split()\nhave = input().split()\n# compare the install names with the names before ==\nprint(\"nothing missing\")\nprint(\"GitHub: green\")\n"
+   },
+   "mistake": {
+    "text": "Looking for \"sklearn\" in requirements.txt.",
+    "why": "Its install name is scikit-learn, and yaml's is pyyaml."
+   }
+  },
+  {
+   "id": "mlops-6-1-q6",
+   "display": "6.1.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "The job stops at the first red step",
+   "prompt": "The first line is n. Then n lines, one step each in order: <step name> <exit code>, like pytest 1. GitHub runs the steps one by one and stops at the first exit code that is not 0; the steps after it do not run.\nPrint <name> ok for a 0, <name> FAILED (exit <code>) for the first other code, and <name> skipped for every step after it. Then print job green, or job red at <the failed step>.",
+   "tests": [
+    {
+     "in": "5\ncheckout 0\nsetup-python 0\ninstall 0\npytest 1\nship 0\n",
+     "out": "checkout ok\nsetup-python ok\ninstall ok\npytest FAILED (exit 1)\nship skipped\njob red at pytest"
+    },
+    {
+     "in": "4\ncheckout 0\nsetup-python 0\ninstall 0\npytest 0\n",
+     "out": "checkout ok\nsetup-python ok\ninstall ok\npytest ok\njob green"
+    },
+    {
+     "in": "4\ncheckout 0\ninstall 1\npytest 0\ngate 0\n",
+     "out": "checkout ok\ninstall FAILED (exit 1)\npytest skipped\ngate skipped\njob red at install"
+    },
+    {
+     "in": "3\ntrain 0\ngate 1\nship 0\n",
+     "out": "train ok\ngate FAILED (exit 1)\nship skipped\njob red at gate"
+    },
+    {
+     "in": "2\ncheckout 0\npytest 2\n",
+     "out": "checkout ok\npytest FAILED (exit 2)\njob red at pytest"
+    },
+    {
+     "in": "6\na 0\nb 0\nc 0\nd 0\ne 0\nf 127\n",
+     "out": "a ok\nb ok\nc ok\nd ok\ne ok\nf FAILED (exit 127)\njob red at f"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Push 2 of the video: pytest ends with 1, so the job is red at pytest and the ship step never runs."
+    },
+    {
+     "test": 1,
+     "why": "Every step ends with 0: green tick."
+    },
+    {
+     "test": 2,
+     "why": "pip install failed (exit 1), so pytest never even ran: fix the first red step first."
+    }
+   ],
+   "hints": {
+    "idea": "A job is a list of steps that runs top to bottom and stops at the first exit code that is not 0.",
+    "approach": "Keep a variable failed = None; once it has a name, every later step is skipped.",
+    "outline": "for each step: if failed: skipped; elif code == \"0\": ok; else: failed = name and FAILED. After the loop print the job line."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n, then each step name and exit code.",
+     "Before any failure, 0 is ok and anything else is FAILED.",
+     "Remember the failed step; every step after it is skipped.",
+     "Print job green, or job red at that step."
+    ],
+    "why": "This is why a gate step placed before the ship step can stop a release: the ship step is skipped. O(n)."
+   },
+   "solution": {
+    "python": "n = int(input())\nfailed = None\nfor _ in range(n):\n    name, code = input().split()\n    if failed:\n        print(name, \"skipped\")\n    elif code == \"0\":\n        print(name, \"ok\")\n    else:\n        failed = name\n        print(name, f\"FAILED (exit {code})\")\nprint(f\"job red at {failed}\" if failed else \"job green\")\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nfor _ in range(n):\n    name, code = input().split()\n    # stop at the first code that is not 0\n    print(name, \"ok\")\nprint(\"job green\")\n"
+   }
+  },
+  {
+   "id": "mlops-6-1-q7",
+   "display": "6.1.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Can this pull request merge?",
+   "prompt": "The branch rule says: a pull request can merge into main only when its check named test has passed. The first line is n. Then n lines like pr12 test:passed lint:failed (the pull request, then its checks as name:result; a result is passed, failed or pending).\nFor each print <pr> can merge, <pr> blocked: test <result>, or <pr> blocked: no test check. Then print <k> of <n> can merge. Other checks do not matter.",
+   "tests": [
+    {
+     "in": "3\npr12 test:passed lint:failed\npr13 test:failed\npr14 lint:passed\n",
+     "out": "pr12 can merge\npr13 blocked: test failed\npr14 blocked: no test check\n1 of 3 can merge"
+    },
+    {
+     "in": "2\npr20 test:passed\npr21 lint:passed test:passed\n",
+     "out": "pr20 can merge\npr21 can merge\n2 of 2 can merge"
+    },
+    {
+     "in": "4\npr7 test:pending\npr8 test:failed lint:passed\npr9 test:passed\npr10 build:passed\n",
+     "out": "pr7 blocked: test pending\npr8 blocked: test failed\npr9 can merge\npr10 blocked: no test check\n1 of 4 can merge"
+    },
+    {
+     "in": "1\npr1 test:failed\n",
+     "out": "pr1 blocked: test failed\n0 of 1 can merge"
+    },
+    {
+     "in": "3\npr30\npr31 test:passed\npr32 tests:passed\n",
+     "out": "pr30 blocked: no test check\npr31 can merge\npr32 blocked: no test check\n1 of 3 can merge"
+    },
+    {
+     "in": "2\npr40 lint:failed test:passed build:failed\npr41 test:pending lint:passed\n",
+     "out": "pr40 can merge\npr41 blocked: test pending\n1 of 2 can merge"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "pr12 passed test, so the lint failure does not block it; pr13 failed test and stays out of main, even if someone clicks merge; pr14 has no test check at all."
+    },
+    {
+     "test": 1,
+     "why": "Both passed test: 2 of 2 can merge."
+    },
+    {
+     "test": 2,
+     "why": "A pending test is not passed yet: pr7 waits. pr10 has only a build check: blocked."
+    }
+   ],
+   "hints": {
+    "idea": "The rule in the repo settings turns the red cross into a closed door: no green test, no merge.",
+    "approach": "Split each line into the name and the checks; make a dict of name to result; look up \"test\".",
+    "outline": "pr, *checks = line.split(); result = dict(c.split(\":\") for c in checks).get(\"test\"); three cases: passed, None, anything else."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n and each line.",
+     "The first word is the pull request; the rest are name:result pairs.",
+     "Build a dict and look up test.",
+     "passed: can merge; missing: no test check; else blocked with the result.",
+     "Count the ones that can merge."
+    ],
+    "why": "Without this rule a red pull request can still be merged by a hurried click. O(checks) per pull request."
+   },
+   "solution": {
+    "python": "n = int(input())\nk = 0\nfor _ in range(n):\n    pr, *checks = input().split()\n    result = dict(c.split(\":\") for c in checks).get(\"test\")\n    if result == \"passed\":\n        k += 1\n        print(pr, \"can merge\")\n    elif result is None:\n        print(pr, \"blocked: no test check\")\n    else:\n        print(pr, \"blocked: test\", result)\nprint(k, \"of\", n, \"can merge\")\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nfor _ in range(n):\n    pr, *checks = input().split()\n    # find the test check\n    print(pr, \"can merge\")\n"
+   },
+   "mistake": {
+    "text": "Counting \"tests:passed\" as the test check.",
+    "why": "The name must be exactly test; a check with another name does not open the door."
+   }
+  },
+  {
+   "id": "mlops-6-1-q8",
+   "display": "6.1.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "A weekly schedule in UTC",
+   "prompt": "One line: a day and a time in India, like Mon 02:00. India is 5 hours 30 minutes ahead of UTC, so the UTC day can be the day before. The days are Sun Mon Tue Wed Thu Fri Sat, and cron numbers them 0 (Sun) to 6 (Sat).\nPrint UTC <day> <hh:mm>, then cron \"<minute> <hour> * * <day number>\" with plain numbers, like cron \"30 20 * * 0\".",
+   "tests": [
+    {
+     "in": "Mon 02:00\n",
+     "out": "UTC Sun 20:30\ncron \"30 20 * * 0\""
+    },
+    {
+     "in": "Wed 11:00\n",
+     "out": "UTC Wed 05:30\ncron \"30 5 * * 3\""
+    },
+    {
+     "in": "Sun 01:00\n",
+     "out": "UTC Sat 19:30\ncron \"30 19 * * 6\""
+    },
+    {
+     "in": "Sat 05:29\n",
+     "out": "UTC Fri 23:59\ncron \"59 23 * * 5\""
+    },
+    {
+     "in": "Fri 18:45\n",
+     "out": "UTC Fri 13:15\ncron \"15 13 * * 5\""
+    },
+    {
+     "in": "Tue 05:30\n",
+     "out": "UTC Tue 00:00\ncron \"0 0 * * 2\""
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "2:00 am on Monday in India is 20:30 on Sunday in UTC, so the day number is 0, not 1."
+    },
+    {
+     "test": 1,
+     "why": "11:00 am on Wednesday is 05:30 UTC the same day: cron \"30 5 * * 3\"."
+    },
+    {
+     "test": 2,
+     "why": "1:00 am on Sunday goes back to Saturday 19:30 UTC: the week wraps, so Sun becomes Sat (6)."
+    }
+   ],
+   "hints": {
+    "idea": "Count minutes from the start of the week (Sunday 00:00), take 330 away, and wrap with % (7 x 1440).",
+    "approach": "DAYS.index(day) x 1440 + h x 60 + m - 330; then % 10080; divmod by 1440 gives the day and the minutes.",
+    "outline": "t = (DAYS.index(day) * 1440 + h * 60 + m - 330) % (7 * 1440); d, t = divmod(t, 1440); print the day name and the cron line."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the day and the time.",
+     "Turn them into minutes since Sunday 00:00 and take 330 away.",
+     "Wrap with % (7 x 1440) so Sunday can go back to Saturday.",
+     "divmod by 1440 for the day and the minute of the day.",
+     "Print the UTC day and time, then the cron line."
+    ],
+    "why": "A weekly report set for Monday 2:00 am with day 1 would run on Monday evening in India, a whole day late. O(1)."
+   },
+   "solution": {
+    "python": "DAYS = [\"Sun\", \"Mon\", \"Tue\", \"Wed\", \"Thu\", \"Fri\", \"Sat\"]\nday, hm = input().split()\nh, m = map(int, hm.split(\":\"))\nt = DAYS.index(day) * 1440 + h * 60 + m - 330\nt %= 7 * 1440\nd, t = divmod(t, 1440)\nprint(f\"UTC {DAYS[d]} {t // 60:02d}:{t % 60:02d}\")\nprint(f'cron \"{t % 60} {t // 60} * * {d}\"')\n"
+   },
+   "starter": {
+    "python": "DAYS = [\"Sun\", \"Mon\", \"Tue\", \"Wed\", \"Thu\", \"Fri\", \"Sat\"]\nday, hm = input().split()\n# the same day, 5:30 earlier?\nprint(\"UTC\", day, hm)\n"
+   }
+  },
+  {
+   "id": "mlops-6-1-q9",
+   "display": "6.1.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "A week of runs",
+   "prompt": "check.yml starts on push to some branches, on any pull_request, and on a daily schedule in UTC. Line 1: the push branches, like main. Line 2: the cron line in UTC, like 30 20 * * * (only the minute and hour matter: it runs every day). Line 3: n. Then n events of one week in India time (Mon to Sun), like Fri 18:05 push main or Tue 11:20 pull_request fix-age.\nIndia is 5 hours 30 minutes ahead of UTC, so the schedule runs at the same India time on each of the 7 days. Print every run of the week in time order, one per line: <day> <hh:mm> schedule, or the event as given; at the same minute the schedule comes first, then events in input order. Then print runs <total>: push <count>, pull_request <count>, schedule 7, and no run for <k> push or pushes (pushes to other branches).",
+   "tests": [
+    {
+     "in": "main\n30 20 * * *\n3\nMon 10:15 push main\nTue 11:20 pull_request fix-age\nFri 18:05 push fix-age\n",
+     "out": "Mon 02:00 schedule\nMon 10:15 push main\nTue 02:00 schedule\nTue 11:20 pull_request fix-age\nWed 02:00 schedule\nThu 02:00 schedule\nFri 02:00 schedule\nSat 02:00 schedule\nSun 02:00 schedule\nruns 9: push 1, pull_request 1, schedule 7\nno run for 1 push"
+    },
+    {
+     "in": "main dev\n0 4 * * *\n4\nWed 09:30 push dev\nWed 09:30 push main\nSat 23:10 push try\nSun 09:30 pull_request dev\n",
+     "out": "Mon 09:30 schedule\nTue 09:30 schedule\nWed 09:30 schedule\nWed 09:30 push dev\nWed 09:30 push main\nThu 09:30 schedule\nFri 09:30 schedule\nSat 09:30 schedule\nSun 09:30 schedule\nSun 09:30 pull_request dev\nruns 10: push 2, pull_request 1, schedule 7\nno run for 1 push"
+    },
+    {
+     "in": "main\n45 21 * * *\n2\nMon 03:15 push main\nMon 03:16 push main\n",
+     "out": "Mon 03:15 schedule\nMon 03:15 push main\nMon 03:16 push main\nTue 03:15 schedule\nWed 03:15 schedule\nThu 03:15 schedule\nFri 03:15 schedule\nSat 03:15 schedule\nSun 03:15 schedule\nruns 9: push 2, pull_request 0, schedule 7\nno run for 0 pushes"
+    },
+    {
+     "in": "release\n0 0 * * *\n3\nThu 05:30 push release\nThu 05:29 push main\nThu 06:00 push main\n",
+     "out": "Mon 05:30 schedule\nTue 05:30 schedule\nWed 05:30 schedule\nThu 05:30 schedule\nThu 05:30 push release\nFri 05:30 schedule\nSat 05:30 schedule\nSun 05:30 schedule\nruns 8: push 1, pull_request 0, schedule 7\nno run for 2 pushes"
+    },
+    {
+     "in": "main\n15 2 * * *\n0\n",
+     "out": "Mon 07:45 schedule\nTue 07:45 schedule\nWed 07:45 schedule\nThu 07:45 schedule\nFri 07:45 schedule\nSat 07:45 schedule\nSun 07:45 schedule\nruns 7: push 0, pull_request 0, schedule 7\nno run for 0 pushes"
+    },
+    {
+     "in": "main\n30 18 * * *\n5\nSun 23:59 push main\nMon 00:00 pull_request x\nTue 12:00 push hotfix\nTue 12:00 push main\nSat 00:00 push main\n",
+     "out": "Mon 00:00 schedule\nMon 00:00 pull_request x\nTue 00:00 schedule\nTue 12:00 push main\nWed 00:00 schedule\nThu 00:00 schedule\nFri 00:00 schedule\nSat 00:00 schedule\nSat 00:00 push main\nSun 00:00 schedule\nSun 23:59 push main\nruns 11: push 3, pull_request 1, schedule 7\nno run for 1 push"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "cron 30 20 UTC is 02:00 in India, so 7 night runs at 02:00. The push to main and the pull request run; the push to fix-age does not (only main starts a push run): runs 9: push 1, pull_request 1, schedule 7."
+    },
+    {
+     "test": 1,
+     "why": "04:00 UTC is 09:30 in India. On Wednesday the schedule, the push to dev and the push to main all fall at 09:30: the schedule first, then the events in input order. The push to try starts nothing."
+    },
+    {
+     "test": 2,
+     "why": "21:45 UTC is 03:15 in India, the same minute as the Monday push: the schedule prints first. Both pushes to main run, so 9 runs in all."
+    }
+   ],
+   "hints": {
+    "idea": "A workflow can start three ways: a push to a listed branch, any pull request, and the clock. Put all of them on one timeline of the week, in India time.",
+    "approach": "Turn every run into minutes from Monday 00:00 (day index x 1440 + h x 60 + m). Add 330 to the cron time and wrap with % 1440; make 7 schedule runs. Sort by (minute, order) with the schedule before the events.",
+    "outline": "runs = [(d*1440 + t, -1, text) for d in range(7)]; for each event k: if it starts a run, runs.append((minute, k, text)); print the texts of sorted(runs); then the two summary lines."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the branches and the cron minute and hour.",
+     "Move the cron time to India: + 330 minutes, % 1440.",
+     "Make the 7 schedule runs, one a day.",
+     "Read each event; keep a pull request always, a push only to a listed branch; count the others.",
+     "Sort all runs by minute, schedule first at a tie, and print them.",
+     "Print the totals and the pushes that started nothing."
+    ],
+    "why": "It joins the lesson's three triggers (on: push with branches, pull_request, schedule) with the UTC clock of example 5. Sorting the week is O(r log r) for r runs."
+   },
+   "solution": {
+    "python": "DAYS = [\"Mon\", \"Tue\", \"Wed\", \"Thu\", \"Fri\", \"Sat\", \"Sun\"]\nbranches = input().split()\nminute, hour = map(int, input().split()[:2])\nt = (hour * 60 + minute + 330) % 1440           # the cron time, moved to India\nruns = [(d * 1440 + t, -1, f\"{DAYS[d]} {t // 60:02d}:{t % 60:02d} schedule\") for d in range(7)]\ncount = {\"push\": 0, \"pull_request\": 0}\nskipped = 0\nn = int(input())\nfor k in range(n):\n    day, hm, kind, branch = input().split()\n    h, m = map(int, hm.split(\":\"))\n    if kind == \"pull_request\" or branch in branches:\n        runs.append((DAYS.index(day) * 1440 + h * 60 + m, k, f\"{day} {hm} {kind} {branch}\"))\n        count[kind] += 1\n    else:\n        skipped += 1\nfor _, _, what in sorted(runs):\n    print(what)\nprint(f\"runs {len(runs)}: push {count['push']}, pull_request {count['pull_request']}, schedule 7\")\nprint(\"no run for\", skipped, \"push\" if skipped == 1 else \"pushes\")\n"
+   },
+   "starter": {
+    "python": "branches = input().split()\nminute, hour = map(int, input().split()[:2])\nn = int(input())\nfor k in range(n):\n    print(input())          # which of these start check.yml?\n"
+   },
+   "mistake": {
+    "text": "Printing the schedule at 20:30, the UTC time.",
+    "why": "GitHub reads cron in UTC; in India that night run is at 02:00, and it must sit there on the timeline."
+   }
+  },
+  {
+   "id": "mlops-6-1-q10",
+   "display": "6.1.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Read a workflow file",
+   "prompt": "The input is a whole workflow file (read it with sys.stdin.read()), written like check.yml: name: at the left; an on: part whose events have 2 spaces (push:, pull_request:, schedule:) and their details 4 or more spaces (branches: [main], tags: [\"v*\"], - cron: \"30 20 * * *\"); a jobs: part with one job at 2 spaces, runs-on: and steps: at 4, and each step \"- uses: ...\" or \"- run: ...\" at 6 spaces (lines like with: do not count; a - cron line under on: is a detail).\nFirst, every line after jobs: that starts with \"- \" (a step) must have exactly 6 spaces: if any has not, print line <k>: <n> spaces, expected 6 for each and then could not parse as YAML, and nothing else. Otherwise print name <name>; on <event> with to <branches>, of tags <tags> or the cron value when there are details (one line per event, quotes and [ ] taken out); job <job> on <runs-on>, <n> steps; step <k> <uses or run> <what>.",
+   "tests": [
+    {
+     "in": "name: check\non:\n  push:\n    branches: [main]\n  pull_request:\n\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v7\n      - uses: actions/setup-python@v7\n        with: {python-version: \"3.13\"}\n      - run: pip install -r requirements.txt pytest pyyaml\n      - run: pytest -q\n",
+     "out": "name check\non push to main\non pull_request\njob test on ubuntu-latest, 4 steps\nstep 1 uses actions/checkout@v7\nstep 2 uses actions/setup-python@v7\nstep 3 run pip install -r requirements.txt pytest pyyaml\nstep 4 run pytest -q"
+    },
+    {
+     "in": "name: release\non:\n  push:\n    tags: [\"v*\"]\n\njobs:\n  image:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v7\n      - uses: docker/login-action@v4\n      - uses: docker/build-push-action@v7\n",
+     "out": "name release\non push of tags v*\njob image on ubuntu-latest, 3 steps\nstep 1 uses actions/checkout@v7\nstep 2 uses docker/login-action@v4\nstep 3 uses docker/build-push-action@v7"
+    },
+    {
+     "in": "name: check\non:\n  push:\n    branches: [main]\n  pull_request:\n\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v7\n      - uses: actions/setup-python@v7\n        with: {python-version: \"3.13\"}\n      - run: pip install -r requirements.txt pytest pyyaml\n       - run: pytest -q\n",
+     "out": "line 15: 7 spaces, expected 6\ncould not parse as YAML"
+    },
+    {
+     "in": "name: night\non:\n  schedule:\n    - cron: \"30 20 * * *\"\n  push:\n    branches: [main, dev]\njobs:\n  batch:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v7\n      - run: python src/batch.py data/new.csv out/prices.csv\n",
+     "out": "name night\non schedule 30 20 * * *\non push to main, dev\njob batch on ubuntu-latest, 2 steps\nstep 1 uses actions/checkout@v7\nstep 2 run python src/batch.py data/new.csv out/prices.csv"
+    },
+    {
+     "in": "name: gate\non:\n  pull_request:\njobs:\n  quality:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v7\n      - run: python src/train.py\n      - run: python src/gate.py\n      - run: echo \"ship it\"\n",
+     "out": "name gate\non pull_request\njob quality on ubuntu-latest, 4 steps\nstep 1 uses actions/checkout@v7\nstep 2 run python src/train.py\nstep 3 run python src/gate.py\nstep 4 run echo \"ship it\""
+    },
+    {
+     "in": "name: night\non:\n  schedule:\n   - cron: \"30 20 * * *\"\n  push:\n    branches: [main, dev]\njobs:\n  batch:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v7\n     - run: python src/batch.py data/new.csv out/prices.csv\n",
+     "out": "line 12: 5 spaces, expected 6\ncould not parse as YAML"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The project's check.yml: it starts on a push to main and on any pull request, and its test job has 4 steps. The with: line belongs to setup-python and is not a step."
+    },
+    {
+     "test": 1,
+     "why": "The release workflow of 6.3 starts only on tags that begin with v."
+    },
+    {
+     "test": 2,
+     "why": "The video's space error: the pytest line has 7 spaces. Nothing else is read, just like GitHub refuses the whole file."
+    }
+   ],
+   "hints": {
+    "idea": "A workflow file is plain text with meaning in its spaces. Reading it by hand shows what GitHub sees: when it starts, on which computer, and which steps in which order.",
+    "approach": "Check the step lines (\"- \" after jobs:) first. Then walk the lines keeping which top part you are in (the last line with 0 spaces), and read the events, the job and the steps by their spaces.",
+    "outline": "spaces = len(l) - len(l.lstrip(\" \")); part = the key of the last 0-space line; in on: 2 spaces is an event, more is its detail; in jobs: 2 spaces is the job, runs-on: its computer, \"- \" lines its steps."
+   },
+   "tutorial": {
+    "steps": [
+     "Read all lines; check that every \"- \" line after jobs: has 6 spaces; print the errors and stop if not.",
+     "Walk the lines and remember the top part (name, on, jobs).",
+     "Under on: collect each event and its detail (branches, tags or cron).",
+     "Under jobs: keep the job name, runs-on and the uses or run steps in order.",
+     "Print the name, the events, the job line and the numbered steps."
+    ],
+    "why": "GitHub does the same reading before it starts any computer, and it refuses the whole file on one wrong space. One pass over the lines: O(lines)."
+   },
+   "solution": {
+    "python": "import sys\n\nlines = sys.stdin.read().rstrip(\"\\n\").split(\"\\n\")\nspaces = lambda l: len(l) - len(l.lstrip(\" \"))\ntop = [k for k, l in enumerate(lines) if l.startswith(\"jobs:\")]\nafter = top[0] if top else len(lines)\nbad = [(k + 1, spaces(l)) for k, l in enumerate(lines) if k > after and l.strip().startswith(\"- \") and spaces(l) != 6]\nif bad:\n    for k, n in bad:\n        print(f\"line {k}: {n} spaces, expected 6\")\n    print(\"could not parse as YAML\")\n    sys.exit(0)\n\npart, events, job, steps = None, [], None, []\nfor l in lines:\n    s, key = l.strip(), l.strip().split(\":\")[0]\n    if spaces(l) == 0:\n        part = key\n        if key == \"name\":\n            print(\"name\", s.split(\":\", 1)[1].strip())\n    elif part == \"on\" and spaces(l) == 2:\n        events.append([key, \"\"])\n    elif part == \"on\" and spaces(l) > 2:\n        value = s.split(\":\", 1)[1].strip().strip(\"[]\").replace('\"', \"\")\n        events[-1][1] = (\"to \" if key == \"branches\" else \"of tags \" if key == \"tags\" else \"\") + value\n    elif part == \"jobs\" and spaces(l) == 2:\n        job = key\n    elif part == \"jobs\" and key == \"runs-on\":\n        runs_on = s.split(\":\", 1)[1].strip()\n    elif part == \"jobs\" and s.startswith(\"- \"):\n        kind, what = s[2:].split(\":\", 1)\n        steps.append(f\"{kind} {what.strip()}\")\nfor kind, detail in events:\n    print(\" \".join(x for x in [\"on\", kind, detail] if x))\nprint(f\"job {job} on {runs_on}, {len(steps)} steps\")\nfor k, s in enumerate(steps, 1):\n    print(\"step\", k, s)\n"
+   },
+   "starter": {
+    "python": "import sys\n\nlines = sys.stdin.read().split(\"\\n\")\n# the space check first, then name, events, the job and its steps\nprint(\"name\", lines[0].split(\":\", 1)[1].strip())\n"
+   }
+  },
+  {
+   "id": "mlops-6-1-q11",
+   "display": "Assignment 6.1",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "A week of pushes",
+   "prompt": "Every line is one push to main: <day> <author> <the pytest summary>, like Fri sita 2 failed, 3 passed in 0.80s (the summary is read as in 6.1.1). There is no count line: read all lines with sys.stdin.read().\nFor each push print <day> <author> red <failed> failed, or <day> <author> green <passed> passed. Then print red pushes <k> of <n>; longest red run <the most red pushes in a row>; first break: <day> <author> of the first red push (or none); and main is red now or main is green now (after the last push).",
+   "tests": [
+    {
+     "in": "Mon ravi 5 passed in 0.75s\nTue anil 5 passed in 0.74s\nFri sita 2 failed, 3 passed in 0.80s\nMon ravi 5 passed in 0.76s\n",
+     "out": "Mon ravi green 5 passed\nTue anil green 5 passed\nFri sita red 2 failed\nMon ravi green 5 passed\nred pushes 1 of 4\nlongest red run 1\nfirst break: Fri sita\nmain is green now"
+    },
+    {
+     "in": "Mon meena 5 passed in 0.70s\nWed meena 6 passed in 0.90s\n",
+     "out": "Mon meena green 5 passed\nWed meena green 6 passed\nred pushes 0 of 2\nlongest red run 0\nfirst break: none\nmain is green now"
+    },
+    {
+     "in": "Tue anil 1 failed, 4 passed in 0.70s\nTue anil 2 failed, 3 passed in 0.72s\nWed sita 5 passed in 0.75s\nThu ravi 1 failed, 4 passed in 0.71s\n",
+     "out": "Tue anil red 1 failed\nTue anil red 2 failed\nWed sita green 5 passed\nThu ravi red 1 failed\nred pushes 3 of 4\nlongest red run 2\nfirst break: Tue anil\nmain is red now"
+    },
+    {
+     "in": "Fri ravi 3 failed, 2 passed in 0.60s\n",
+     "out": "Fri ravi red 3 failed\nred pushes 1 of 1\nlongest red run 1\nfirst break: Fri ravi\nmain is red now"
+    },
+    {
+     "in": "Mon a 5 passed in 1.0s\nTue b 1 failed, 4 passed in 1.0s\nWed c 1 failed, 4 passed in 1.0s\nThu d 2 failed, 3 passed in 1.0s\nFri e 5 passed, 1 skipped in 1.0s\nSat f 5 passed in 1.0s\n",
+     "out": "Mon a green 5 passed\nTue b red 1 failed\nWed c red 1 failed\nThu d red 2 failed\nFri e green 5 passed\nSat f green 5 passed\nred pushes 3 of 6\nlongest red run 3\nfirst break: Tue b\nmain is green now"
+    },
+    {
+     "in": "Sun kiran 7 passed in 2.00s\nMon kiran 1 failed, 6 passed, 1 skipped in 2.10s\n",
+     "out": "Sun kiran green 7 passed\nMon kiran red 1 failed\nred pushes 1 of 2\nlongest red run 1\nfirst break: Mon kiran\nmain is red now"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The video's Friday: sita pushed in a hurry and 2 tests failed. With GitHub Actions the red cross came in minutes, and Monday's push is green again."
+    },
+    {
+     "test": 1,
+     "why": "A quiet week: no red push, first break: none."
+    },
+    {
+     "test": 2,
+     "why": "anil broke main twice in a row on Tuesday, sita fixed it on Wednesday, and ravi broke it again on Thursday: main is red now."
+    }
+   ],
+   "hints": {
+    "idea": "A team looks at the history, not one push: how often main was red, for how long, and who should look first.",
+    "approach": "Split each line into day, author and the rest with split(\" \", 2); read the summary like 6.1.1; keep a running count of red pushes in a row.",
+    "outline": "for each push: failed > 0: red += 1, run += 1, longest = max(longest, run), remember the first; else run = 0. After the loop run > 0 means main is red now."
+   },
+   "tutorial": {
+    "steps": [
+     "Read all lines and split each into day, author and summary.",
+     "Read passed and failed from the summary.",
+     "Print each push as red or green.",
+     "Keep the count of red pushes, the current red run, the longest red run and the first red push.",
+     "Print the four summary lines."
+    ],
+    "why": "It joins the lesson: the exit code of every push (6.1.1), and the team habit that a red main is fixed first. One pass: O(pushes)."
+   },
+   "solution": {
+    "python": "import sys\n\npushes = [l.split(\" \", 2) for l in sys.stdin.read().strip().split(\"\\n\")]\nred, run, longest, first = 0, 0, 0, None\nfor day, who, summary in pushes:\n    counts = {}\n    for part in summary.rsplit(\" in \", 1)[0].split(\",\"):\n        n, word = part.split()\n        counts[word] = int(n)\n    failed = counts.get(\"failed\", 0)\n    if failed:\n        red += 1\n        run += 1\n        longest = max(longest, run)\n        first = first or f\"{day} {who}\"\n        print(day, who, \"red\", failed, \"failed\")\n    else:\n        run = 0\n        print(day, who, \"green\", counts.get(\"passed\", 0), \"passed\")\nprint(\"red pushes\", red, \"of\", len(pushes))\nprint(\"longest red run\", longest)\nprint(\"first break:\", first or \"none\")\nprint(\"main is red now\" if run else \"main is green now\")\n"
+   },
+   "starter": {
+    "python": "import sys\n\npushes = sys.stdin.read().strip().split(\"\\n\")\nfor p in pushes:\n    # read the summary of each push\n    print(p)\nprint(\"main is green now\")\n"
+   }
+  }
+ ]
+}

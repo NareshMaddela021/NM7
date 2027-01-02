@@ -1,0 +1,504 @@
+{
+ "id": "mlops-5-4",
+ "course": "mlops",
+ "chapter": 5,
+ "n": 4,
+ "title": "Docker Compose",
+ "minutes": 13,
+ "video": null,
+ "goal": "The student writes a compose.yaml with the api and web boxes, reaches a box by its service name (never localhost), makes web wait for a healthy api, and keeps secrets in .env.",
+ "words": [
+  {
+   "te": "boxes అన్నిటి list",
+   "en": "Docker Compose",
+   "meaning": "One file (compose.yaml) that lists all your boxes and how they talk, started with one command."
+  },
+  {
+   "te": "compose లో ఒక box",
+   "en": "service",
+   "meaning": "One box in compose.yaml; its name is its address for the other boxes."
+  },
+  {
+   "te": "ఆరోగ్య check",
+   "en": "healthcheck",
+   "meaning": "Compose asks the box's /health every few seconds to know it is ready."
+  },
+  {
+   "te": "ముందు ఎవరు లేవాలి",
+   "en": "depends_on",
+   "meaning": "Which service must start (or be healthy) before this one starts."
+  },
+  {
+   "te": "రహస్యాల file",
+   "en": ".env file",
+   "meaning": "A file kept out of Git that holds passwords and keys; compose names it with env_file: .env."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "One file, one command, all the boxes",
+   "text": "ఇప్పటిదాకా ఒక్క box. నిజమైన app లో web page ఒక box, API ఒక box, database ఒక box; మూడు పెద్ద commands ప్రతి రోజూ type చేస్తారా? వద్దు: ఒక్క file, ఒక్క command. Docker Compose అంటే మీ boxes అన్నిటి list ఉన్న ఒక file; అవి ఒకదానితో ఒకటి ఎలా మాట్లాడాలో కూడా అందులోనే. పెళ్ళి band లాగా: ఇరవై మంది, ఒక్కొక్కరికీ వేరే పని, leader సైగ చేస్తే అందరూ కలిసి మొదలు. ఎందుకు? Team లోకి new మనిషి వస్తే ఒక్క command తో మొత్తం system. ఎక్కడ? Laptop, tests, ఒక చిన్న server; చాలా servers కి Chapter 9. మన system: browser, web box (3000) ని అడుగుతుంది; web, api box (8000) ని.",
+   "program": true,
+   "prompt": [
+    "system = [(\"browser\", None), (\"web\", 3000), (\"api\", 8000)]",
+    "for (a, _), (b, port) in zip(system, system[1:]):",
+    "    print(f\"{a} asks {b} on port {port}\")",
+    "print(\"only web has a door outside; the api is reached by name, inside\")"
+   ],
+   "newLine": 2,
+   "answer": [
+    "browser asks web on port 3000",
+    "web asks api on port 8000",
+    "only web has a door outside; the api is reached by name, inside"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "system = [(\"browser\", None), (\"web\", 3000), (\"api\", 8000)]",
+        "for (a, _), (b, port) in zip(system, system[1:]):",
+        "    print(f\"{a} asks {b} on port {port}\")",
+        "print(\"only web has a door outside; the api is reached by name, inside\")"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "browser asks web on port 3000",
+        "web asks api on port 8000",
+        "only web has a door outside; the api is reached by name, inside"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "The api box and the web box in compose.yaml",
+   "text": "మొదటి example, compose.yaml లో services కింద api: ఏ image (flat-price:1), models folder అప్పు (volumes), restart: unless-stopped అంటే అది పడిపోతే తనే మళ్ళీ లేస్తుంది. Ports రాయలేదు, గమనించండి. రెండో example, web box: environment లో API_URL, అంటే http, api, 8000. ఆ api అనేది పైన మనం పెట్టిన service పేరు: Compose లో box పేరే దాని address. Ports మాత్రం web కి ఉన్నాయి (3000:3000), ఎందుకంటే బయట వాళ్ళు చూడాల్సింది ఇదే. Code లో ఈ file ని ఒక Python dict గా చూస్తున్నాం: API_URL లో // తర్వాత, : ముందు ఉన్న host ని services లో వెతికితే api దొరుకుతుంది.",
+   "program": true,
+   "prompt": [
+    "# compose.yaml, to read (run it on your own computer with docker compose):",
+    "#   services:",
+    "#     api:",
+    "#       image: flat-price:1",
+    "#       volumes: [\"./models:/app/models:ro\"]",
+    "#       restart: unless-stopped",
+    "#     web:",
+    "#       image: python:3.13-slim",
+    "#       environment:",
+    "#         API_URL: http://api:8000",
+    "#       ports: [\"3000:3000\"]",
+    "services = {\"api\": {\"ports\": []}, \"web\": {\"ports\": [\"3000:3000\"], \"API_URL\": \"http://api:8000\"}}",
+    "host = services[\"web\"][\"API_URL\"].split(\"//\")[1].split(\":\")[0]",
+    "print(\"web calls\", host, \"| is it a service?\", host in services)",
+    "for name, s in services.items():",
+    "    print(name, \"outside door:\", s[\"ports\"] or \"none\")"
+   ],
+   "newLine": 11,
+   "answer": [
+    "web calls api | is it a service? True",
+    "api outside door: none",
+    "web outside door: ['3000:3000']"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# compose.yaml, to read (run it on your own computer with docker compose):",
+        "#   services:",
+        "#     api:",
+        "#       image: flat-price:1",
+        "#       volumes: [\"./models:/app/models:ro\"]",
+        "#       restart: unless-stopped",
+        "#     web:",
+        "#       image: python:3.13-slim",
+        "#       environment:",
+        "#         API_URL: http://api:8000",
+        "#       ports: [\"3000:3000\"]",
+        "services = {\"api\": {\"ports\": []}, \"web\": {\"ports\": [\"3000:3000\"], \"API_URL\": \"http://api:8000\"}}",
+        "host = services[\"web\"][\"API_URL\"].split(\"//\")[1].split(\":\")[0]",
+        "print(\"web calls\", host, \"| is it a service?\", host in services)",
+        "for name, s in services.items():",
+        "    print(name, \"outside door:\", s[\"ports\"] or \"none\")"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "web calls api | is it a service? True",
+        "api outside door: none",
+        "web outside door: ['3000:3000']"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "One command, and the famous mistake (real)",
+   "text": "ఒక్క command: docker compose up -d. Real run లో: api Healthy, web Started; browser లో localhost:3000 open చేస్తే 1200 sq ft flat: 69.5 lakh. రెండు boxes కలిసి మాట్లాడుకున్నాయి. Example 3, అందరూ చేసే mistake (real): API_URL లో localhost రాశాం: price not available now (Connection refused). ఎందుకు? Web box లోపల localhost అంటే web box నే; అది తనని తనే అడుగుతోంది. పక్క box కావాలంటే దాని పేరు రాయాలి. Code లో web_page() function: URL host localhost అయితే refused, service పేరు అయితే api ఇచ్చే 69.5 price.",
+   "program": true,
+   "prompt": [
+    "api_answers = {1200: 69.5}            # what the api box said in the real run",
+    "",
+    "def web_page(api_url, size):",
+    "    host = api_url.split(\"//\")[1].split(\":\")[0]",
+    "    if host in (\"localhost\", \"127.0.0.1\"):    # inside web, localhost is web itself",
+    "        return \"price not available now (Connection refused)\"",
+    "    return f\"{size} sq ft flat: {api_answers[size]} lakh\"",
+    "",
+    "print(\"up -d  > api Healthy, web Started\")",
+    "print(\"http://api:8000       \", web_page(\"http://api:8000\", 1200))",
+    "print(\"http://localhost:8000 \", web_page(\"http://localhost:8000\", 1200))"
+   ],
+   "newLine": 3,
+   "answer": [
+    "up -d  > api Healthy, web Started",
+    "http://api:8000        1200 sq ft flat: 69.5 lakh",
+    "http://localhost:8000  price not available now (Connection refused)"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "api_answers = {1200: 69.5}            # what the api box said in the real run",
+        "",
+        "def web_page(api_url, size):",
+        "    host = api_url.split(\"//\")[1].split(\":\")[0]",
+        "    if host in (\"localhost\", \"127.0.0.1\"):    # inside web, localhost is web itself",
+        "        return \"price not available now (Connection refused)\"",
+        "    return f\"{size} sq ft flat: {api_answers[size]} lakh\"",
+        "",
+        "print(\"up -d  > api Healthy, web Started\")",
+        "print(\"http://api:8000       \", web_page(\"http://api:8000\", 1200))",
+        "print(\"http://localhost:8000 \", web_page(\"http://localhost:8000\", 1200))"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "up -d  > api Healthy, web Started",
+        "http://api:8000        1200 sq ft flat: 69.5 lakh",
+        "http://localhost:8000  price not available now (Connection refused)"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Wait for me, and one box falls (real)",
+   "text": "నాలుగో example: web ముందే లేచి api ఇంకా లేవకపోతే? Healthcheck: ప్రతి 5 seconds కి /health అడుగు. depends_on తో condition: service_healthy: api healthy అయ్యాకే web start. Chapter 4 లో health door ఎందుకు పెట్టామో ఇప్పుడు అర్థమైంది. Code లో checks list: fail, fail, ok; 5 seconds కి ఒకటి; మొదటి ok దగ్గర web start (ఈ times ఒక example). ఐదో example (real): api ని కావాలనే ఆపేశాం; web పడిపోలేదు, \"price not available now\" అంది; api మళ్ళీ start చేస్తే ధర వచ్చింది. Timeout, clear message: 4.2 చేసిన మేలు ఇదే.",
+   "program": true,
+   "prompt": [
+    "# compose.yaml, to read (own computer):  healthcheck: ask /health every 5 s",
+    "#   web:  depends_on:  api: {condition: service_healthy}",
+    "checks = [\"fail\", \"fail\", \"ok\"]          # an example: the api loads its model",
+    "for k, result in enumerate(checks, 1):",
+    "    print(f\"{5 * k} s  /health {result}\")",
+    "    if result == \"ok\":",
+    "        print(f\"web starts at {5 * k} s\")",
+    "        break",
+    "api_up = False                           # docker compose stop api  (real)",
+    "print(\"price not available now\" if not api_up else \"69.5\")",
+    "api_up = True                            # docker compose start api",
+    "print(\"1200 sq ft flat: 69.5 lakh\" if api_up else \"\")"
+   ],
+   "newLine": 4,
+   "answer": [
+    "5 s  /health fail",
+    "10 s  /health fail",
+    "15 s  /health ok",
+    "web starts at 15 s",
+    "price not available now",
+    "1200 sq ft flat: 69.5 lakh"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# compose.yaml, to read (own computer):  healthcheck: ask /health every 5 s",
+        "#   web:  depends_on:  api: {condition: service_healthy}",
+        "checks = [\"fail\", \"fail\", \"ok\"]          # an example: the api loads its model",
+        "for k, result in enumerate(checks, 1):",
+        "    print(f\"{5 * k} s  /health {result}\")",
+        "    if result == \"ok\":",
+        "        print(f\"web starts at {5 * k} s\")",
+        "        break",
+        "api_up = False                           # docker compose stop api  (real)",
+        "print(\"price not available now\" if not api_up else \"69.5\")",
+        "api_up = True                            # docker compose start api",
+        "print(\"1200 sq ft flat: 69.5 lakh\" if api_up else \"\")"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "5 s  /health fail",
+        "10 s  /health fail",
+        "15 s  /health ok",
+        "web starts at 15 s",
+        "price not available now",
+        "1200 sq ft flat: 69.5 lakh"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "The service is called prices: which URL?",
+   "text": "ఒక చిన్న check. ఈసారి service పేరు prices అని పెట్టారు (image flat-price:1). Web box API_URL లో ______ దగ్గర ఏ పేరు రాయాలి (port 8000)? Code services ని dict లో పెట్టి, ఆ పేరుతో address తయారు చేస్తుంది. Answer చూసే ముందు guess చేయండి.",
+   "program": true,
+   "prompt": [
+    "services = {\"prices\": {\"image\": \"flat-price:1\", \"port\": 8000},",
+    "            \"web\": {\"image\": \"python:3.13-slim\", \"port\": 3000}}",
+    "name = [n for n in services if n != \"web\"][0]",
+    "print(\"API_URL:\", \"http://api:8000\".replace(\"api\", name))     # the service name in place of api",
+    "print(\"the service name is the address\")"
+   ],
+   "newLine": 2,
+   "answer": [
+    "API_URL: http://prices:8000",
+    "the service name is the address"
+   ],
+   "guess": {
+    "question": "The api service is now called prices. Which name does the web box write in API_URL, before :8000?",
+    "options": [
+     "localhost",
+     "api",
+     "prices"
+    ],
+    "answer": 2,
+    "explain": "prices. The service name is the address; api is not a name any more, and localhost is the web box itself."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "services = {\"prices\": {\"image\": \"flat-price:1\", \"port\": 8000},",
+        "            \"web\": {\"image\": \"python:3.13-slim\", \"port\": 3000}}",
+        "name = [n for n in services if n != \"web\"][0]",
+        "print(\"API_URL:\", \"http://api:8000\".replace(\"api\", name))     # the service name in place of api",
+        "print(\"the service name is the address\")"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "services = {\"prices\": {\"image\": \"flat-price:1\", \"port\": 8000},",
+        "            \"web\": {\"image\": \"python:3.13-slim\", \"port\": 3000}}",
+        "name = [n for n in services if n != \"web\"][0]",
+        "print(\"API_URL:\", \"http://api:8000\".replace(\"api\", name))     # the service name in place of api",
+        "print(\"the service name is the address\")"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "API_URL: http://prices:8000",
+        "the service name is the address"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: a password in compose.yaml",
+   "text": "ఒక common mistake: compose file లో password రాసేయడం (DB_PASSWORD: abc123). ఈ file Git లోకి వెళ్తుంది; Git history చదివే ప్రతి ఒక్కరికీ అది దొరుకుతుంది. సరైన దారి: password ని .env file లో పెట్టండి (.env ని .gitignore లో, .dockerignore లో ఉంచండి), compose లో env_file: .env అని దాని పేరు మాత్రమే రాయండి. Box లోపల code దాన్ని os.environ నుంచి చదువుతుంది. Code లో: compose లోని keys ని check చేసి, secret పేర్లు ఉన్నవాటిని గుర్తిస్తాం; తర్వాత os.environ.get తో చదువుతాం (ఇక్కడ set చేయలేదు కాబట్టి not set).",
+   "program": true,
+   "prompt": [
+    "# compose.yaml, the mistake (to read):   environment:  DB_PASSWORD: abc123",
+    "# the fix (own computer):   env_file: .env     (.env stays out of Git)",
+    "import os",
+    "",
+    "keys = [\"API_URL\", \"DB_PASSWORD\"]",
+    "for k in keys:",
+    "    secret = any(w in k for w in (\"PASSWORD\", \"SECRET\", \"TOKEN\", \"KEY\"))",
+    "    print(k, \"move it to .env\" if secret else \"ok in compose.yaml\")",
+    "print(\"in the box:\", os.environ.get(\"DB_PASSWORD\", \"not set\"))"
+   ],
+   "newLine": 4,
+   "answer": [
+    "API_URL ok in compose.yaml",
+    "DB_PASSWORD move it to .env",
+    "in the box: not set"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# compose.yaml, the mistake (to read):   environment:  DB_PASSWORD: abc123",
+        "# the fix (own computer):   env_file: .env     (.env stays out of Git)",
+        "import os",
+        "",
+        "keys = [\"API_URL\", \"DB_PASSWORD\"]",
+        "for k in keys:",
+        "    secret = any(w in k for w in (\"PASSWORD\", \"SECRET\", \"TOKEN\", \"KEY\"))",
+        "    print(k, \"move it to .env\" if secret else \"ok in compose.yaml\")",
+        "print(\"in the box:\", os.environ.get(\"DB_PASSWORD\", \"not set\"))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "API_URL ok in compose.yaml",
+        "DB_PASSWORD move it to .env",
+        "in the box: not set"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Services, healthcheck, depends_on",
+   "text": "ఈ lesson లో పేర్లు: service (compose లో ఒక box), healthcheck, depends_on. ఐదు commands: up -d అన్నీ start; ps ఎవరు run అవుతున్నారు; logs -f api ఒక box ని follow చేయి; code మార్చాక up -d --build; down అన్నీ ఆపి తీసేయి. మీ computer లో: project folder లో compose.yaml పెట్టి docker compose up -d type చేయండి; api Healthy, web Started వస్తే browser లో localhost:3000. \"price not available now\" వస్తే API_URL లో localhost ఉందేమో చూడండి, service పేరు రాయండి. గుర్తుంచుకోండి: band లో అందరూ ఒక్క సైగతో మొదలుపెడతారు.",
+   "program": true,
+   "prompt": [
+    "# Docker Compose, to read (run it on your own computer):",
+    "five = {\"up -d\": \"start everything\", \"ps\": \"who is running?\",",
+    "        \"logs -f api\": \"follow one box\", \"up -d --build\": \"after you change code\",",
+    "        \"down\": \"stop and remove all\"}",
+    "for cmd, job in five.items():",
+    "    print(f\"docker compose {cmd:14} {job}\")"
+   ],
+   "newLine": 1,
+   "answer": [
+    "docker compose up -d          start everything",
+    "docker compose ps             who is running?",
+    "docker compose logs -f api    follow one box",
+    "docker compose up -d --build  after you change code",
+    "docker compose down           stop and remove all"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# Docker Compose, to read (run it on your own computer):",
+        "five = {\"up -d\": \"start everything\", \"ps\": \"who is running?\",",
+        "        \"logs -f api\": \"follow one box\", \"up -d --build\": \"after you change code\",",
+        "        \"down\": \"stop and remove all\"}",
+        "for cmd, job in five.items():",
+        "    print(f\"docker compose {cmd:14} {job}\")"
+       ],
+       "cur": 1
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "docker compose up -d          start everything",
+        "docker compose ps             who is running?",
+        "docker compose logs -f api    follow one box",
+        "docker compose up -d --build  after you change code",
+        "docker compose down           stop and remove all"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Docker Compose is one file (compose.yaml) that lists the boxes and how they talk; docker compose up -d starts them all with one command.",
+  "A service's name is its address: the web box calls the api service on port 8000 (API_URL in compose.yaml). Only web has ports (3000:3000); the api stays inside.",
+  "Inside a box, localhost is that box itself: API_URL localhost:8000 gave Connection refused in the real run, and the page said price not available now.",
+  "A healthcheck asks /health every 5 s; depends_on with condition service_healthy makes web wait for the api.",
+  "When the api stopped, web still answered price not available now; started again, 1200 sq ft flat: 69.5 lakh (real run).",
+  "Never write a password in compose.yaml (it goes to Git): put it in .env and write env_file: .env. The five commands: up -d, ps, logs -f, up -d --build, down."
+ ],
+ "recap": [
+  "One file, one command, all the boxes.",
+  "Call another box by its service name, never localhost, and let web wait for a healthy api.",
+  "Secrets live in .env, never in compose.yaml."
+ ]
+}

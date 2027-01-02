@@ -1,0 +1,522 @@
+{
+ "id": "mlops-4-1",
+ "course": "mlops",
+ "chapter": 4,
+ "n": 1,
+ "title": "Live or overnight predictions",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student tells live from overnight (batch) predictions with two questions, sees why one call for 20,000 flats beats 20,000 calls, and plans a site that uses both.",
+ "words": [
+  {
+   "te": "అడిగినప్పుడే జవాబు",
+   "en": "live (online) prediction",
+   "meaning": "The model answers at the moment somebody asks, like a dosa made after you order."
+  },
+  {
+   "te": "ఒకేసారి అన్నీ",
+   "en": "batch prediction",
+   "meaning": "The model answers a whole list at once, before anybody asks, and the answers are saved."
+  },
+  {
+   "te": "రాత్రి పని",
+   "en": "overnight job",
+   "meaning": "A batch that runs at night, so the saved answers are ready in the morning."
+  },
+  {
+   "te": "ప్రతి call కి అదనపు పని",
+   "en": "per-call overhead",
+   "meaning": "The small extra work every call does (reading the input, setting up, answering), paid once per call."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Idli is overnight, dosa is live",
+   "text": "ఇప్పుడు model ready అయింది; answers ఎలా ఇవ్వాలి? రెండు పద్ధతులు ఉన్నాయి. Live అంటే ఎవరైనా అడిగినప్పుడే answer. Batch అంటే ఎవరూ అడగకముందే అన్ని answers ఒకేసారి తయారు చేసి save చేయడం; ఎక్కువగా రాత్రి చేస్తారు, అందుకే overnight అని కూడా అంటారు. Tiffin centre లో idli లు పొద్దున్నే trays లో చేసి పెడతారు, అది batch; dosa మీరు అడిగాకే వేస్తారు, అది live. ఎందుకు ముఖ్యం? Live కి server రోజంతా మేలుకుని ఉండాలి, batch కి కొన్ని minutes చాలు; ఈ ఒక్క decision మీ cost ని పది రెట్లు మార్చొచ్చు. ఎక్కడ ఏది? UPI fraud check live, ఎందుకంటే payment ముందే తెలియదు. Food delivery time కూడా live. మీకు నచ్చే movies, ఏ customers వెళ్ళిపోవచ్చు, ఇవి రాత్రే చేసి పెట్టొచ్చు.",
+   "program": true,
+   "prompt": [
+    "jobs = {                                   # where each one is used (the video's table)",
+    "    \"UPI fraud check\": \"live\",             # the payment is not known before",
+    "    \"Food delivery time\": \"live\",",
+    "    \"Movies you may like\": \"overnight\",    # made at night, shown in the morning",
+    "    \"Who may leave us?\": \"overnight\",",
+    "}",
+    "for job, way in jobs.items():",
+    "    print(f\"{job:20} {way}\")"
+   ],
+   "newLine": 6,
+   "answer": [
+    "UPI fraud check      live",
+    "Food delivery time   live",
+    "Movies you may like  overnight",
+    "Who may leave us?    overnight"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "jobs = {                                   # where each one is used (the video's table)",
+        "    \"UPI fraud check\": \"live\",             # the payment is not known before",
+        "    \"Food delivery time\": \"live\",",
+        "    \"Movies you may like\": \"overnight\",    # made at night, shown in the morning",
+        "    \"Who may leave us?\": \"overnight\",",
+        "}",
+        "for job, way in jobs.items():",
+        "    print(f\"{job:20} {way}\")"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "UPI fraud check      live",
+        "Food delivery time   live",
+        "Movies you may like  overnight",
+        "Who may leave us?    overnight"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Two questions decide it",
+   "text": "ఏది ఎంచుకోవాలో రెండు questions తో decide చేయొచ్చు. ఒకటి: inputs మనకి ముందే తెలుసా? రెండు: నిన్నటి answer ఈ రోజుకి సరిపోతుందా? రెండిటికీ yes అయితే overnight; ఒక్క no ఉన్నా live. Code లో def way(known, fine) ఆ rule: known and fine అయితే \"overnight\", లేకపోతే \"live\". Example 1: ఒక seller మన app లో తన flat size ఇప్పుడే type చేశాడు; ముందే తెలుసా? లేదు, కాబట్టి live. Example 2: site లో ఇప్పటికే 20,000 flats ఉన్నాయి, ప్రతి page మీద fair price చూపించాలి; inputs ముందే తెలుసు, నిన్నటి ధర సరిపోతుంది, కాబట్టి overnight. చివరి line లో \"and\" గమనించండి: \"or\" రాస్తే ఒక్క yes తో overnight అయిపోతుంది, అది wrong.",
+   "program": true,
+   "prompt": [
+    "def way(known_before, yesterday_ok):",
+    "    if known_before and yesterday_ok:     # yes + yes",
+    "        return \"overnight\"",
+    "    return \"live\"                         # any no",
+    "",
+    "# example 1: \"What is the price of THIS flat?\" typed by a seller just now",
+    "print(\"example 1:\", way(known_before=False, yesterday_ok=False))",
+    "# example 2: a fair price on each of the 20,000 flats already on the site",
+    "print(\"example 2:\", way(known_before=True, yesterday_ok=True))"
+   ],
+   "newLine": 1,
+   "answer": [
+    "example 1: live",
+    "example 2: overnight"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "def way(known_before, yesterday_ok):",
+        "    if known_before and yesterday_ok:     # yes + yes",
+        "        return \"overnight\"",
+        "    return \"live\"                         # any no",
+        "",
+        "# example 1: \"What is the price of THIS flat?\" typed by a seller just now",
+        "print(\"example 1:\", way(known_before=False, yesterday_ok=False))",
+        "# example 2: a fair price on each of the 20,000 flats already on the site",
+        "print(\"example 2:\", way(known_before=True, yesterday_ok=True))"
+       ],
+       "cur": 1
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "example 1: live",
+        "example 2: overnight"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "The same work, two ways (real)",
+   "text": "ఇది example 3, video లో నిజంగా run చేసింది (real): అవే 20,000 flats. ఒక్కోటిగా predict చేస్తే, అంటే 20,000 మంది visitors ఒక్కొక్కరు అడిగినట్టు, 7.4 seconds. అన్నీ ఒకే m.predict(X) call లో ఇస్తే 0.001 seconds, ఒక millisecond కంటే తక్కువ! ఎందుకు? ప్రతి call కి ఒక చిన్న extra పని ఉంటుంది: input ని table గా మార్చడం, checks, answer తయారు చేయడం. ఒక్కోటిగా చేస్తే ఆ extra పని 20,000 సార్లు; batch లో ఒక్కసారే. Code లో మొదటి lines video లోని loop, comment గా. తర్వాత lines ఆ real numbers తో ఒక్క call కి ఎంత time (7.4 / 20000 = 0.37 ms), ఎన్ని రెట్లు fast అనేది compute చేస్తాయి. Answers మాత్రం రెండు పద్ధతుల్లోనూ ఒకటే; మారేది time మాత్రమే.",
+   "program": true,
+   "prompt": [
+    "# the video's code (real run on 20,000 flats):",
+    "#   for i in range(20000):          # one by one, like 20,000 visitors",
+    "#       m.predict(X.iloc[[i]])",
+    "#   m.predict(X)                    # all together",
+    "one_by_one, together, n = 7.4, 0.001, 20000     # seconds (real)",
+    "",
+    "print(\"one by one:\", one_by_one, \"seconds\")",
+    "print(\"together:  \", together, \"seconds\")",
+    "print(f\"each call costs about {1000 * one_by_one / n:.2f} ms of extra work\")",
+    "print(f\"together is {one_by_one / together:.0f} times faster\")"
+   ],
+   "newLine": 5,
+   "answer": [
+    "one by one: 7.4 seconds",
+    "together:   0.001 seconds",
+    "each call costs about 0.37 ms of extra work",
+    "together is 7400 times faster"
+   ],
+   "chart": {
+    "kind": "bars",
+    "title": "20,000 prices (seconds)",
+    "labels": [
+     "one by one",
+     "together"
+    ],
+    "series": [
+     {
+      "name": "s",
+      "values": [
+       7.4,
+       0.001
+      ]
+     }
+    ]
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# the video's code (real run on 20,000 flats):",
+        "#   for i in range(20000):          # one by one, like 20,000 visitors",
+        "#       m.predict(X.iloc[[i]])",
+        "#   m.predict(X)                    # all together",
+        "one_by_one, together, n = 7.4, 0.001, 20000     # seconds (real)",
+        "",
+        "print(\"one by one:\", one_by_one, \"seconds\")",
+        "print(\"together:  \", together, \"seconds\")",
+        "print(f\"each call costs about {1000 * one_by_one / n:.2f} ms of extra work\")",
+        "print(f\"together is {one_by_one / together:.0f} times faster\")"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "chart",
+       "chart": "bars",
+       "name": "20,000 prices (seconds)",
+       "labels": [
+        "one by one",
+        "together"
+       ],
+       "series": [
+        {
+         "name": "s",
+         "values": [
+          7.4,
+          0.001
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "one by one: 7.4 seconds",
+        "together:   0.001 seconds",
+        "each call costs about 0.37 ms of extra work",
+        "together is 7400 times faster"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Side by side, and using both",
+   "text": "పక్కపక్కన పెట్టి చూద్దాం. Fresh: live ఎప్పుడూ fresh; overnight కొన్ని గంటల ముందుది. New flat: live వెంటనే చెప్తుంది; overnight రాత్రి వరకు ఆగాలి. Cost: live కి server రోజంతా, overnight కి కొన్ని minutes. Fail అయితే? Live లో users వెంటనే చూస్తారు; overnight లో బాగు చేయడానికి time ఉంటుంది. Example 4: రెండూ కలిపి వాడొచ్చు, చాలా companies ఇలాగే చేస్తాయి. రాత్రి 20,000 ధరలు చేసి save. పగలు saved ధర ఉంటే అదే చూపించు; new flat అయితే మాత్రం live ని అడుగు. Code లో saved ఒక dict: flat 1 కి రాత్రి చేసి save చేసిన ధర 49.4. ask_live() live API కి గుర్తు; ఆ API ని 4.2 లో కడతాం, ఇక్కడ అది 1200 sq ft flat కి 69.5 ఇస్తుంది.",
+   "program": true,
+   "prompt": [
+    "saved = {1: 49.4}                 # made last night: flat 1, 924 sq ft",
+    "",
+    "def ask_live(flat):",
+    "    return 69.5                   # the live API (built in 4.2), for 1200 sq ft, 2 km, 5 years",
+    "",
+    "def price(flat_id, flat=None):",
+    "    if flat_id in saved:          # day: saved price? show it",
+    "        return saved[flat_id], \"saved last night\"",
+    "    return ask_live(flat), \"asked live\"      # new flat? ask live",
+    "",
+    "print(price(1))",
+    "print(price(None, {\"size\": 1200, \"metro_km\": 2, \"age\": 5}))"
+   ],
+   "newLine": 6,
+   "answer": [
+    "(49.4, 'saved last night')",
+    "(69.5, 'asked live')"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "saved = {1: 49.4}                 # made last night: flat 1, 924 sq ft",
+        "",
+        "def ask_live(flat):",
+        "    return 69.5                   # the live API (built in 4.2), for 1200 sq ft, 2 km, 5 years",
+        "",
+        "def price(flat_id, flat=None):",
+        "    if flat_id in saved:          # day: saved price? show it",
+        "        return saved[flat_id], \"saved last night\"",
+        "    return ask_live(flat), \"asked live\"      # new flat? ask live",
+        "",
+        "print(price(1))",
+        "print(price(None, {\"size\": 1200, \"metro_km\": 2, \"age\": 5}))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "(49.4, 'saved last night')",
+        "(69.5, 'asked live')"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "A message at 8 am: live or overnight?",
+   "text": "ఒక చిన్న check. పొద్దున 8 గంటలకి 50,000 users కి ఒక message: \"Good morning! 3 flats you may like today\". ఇది live గా చేయాలా, overnight గా చేయాలా? Code రెండు questions అడుగుతుంది: users ఎవరో ముందే తెలుసా? రాత్రి చేసిన list పొద్దునకి సరిపోతుందా? Answer చూసే ముందు మీరే guess చేయండి.",
+   "program": true,
+   "prompt": [
+    "def way(known_before, yesterday_ok):",
+    "    return \"overnight\" if known_before and yesterday_ok else \"live\"",
+    "",
+    "users = 50000                  # the message goes at 8 am to 50,000 users",
+    "known_before = True            # we know every user the night before",
+    "last_night_ok = True           # a list made at 2 am is fine at 8 am",
+    "print(users, \"messages:\", way(known_before, last_night_ok))"
+   ],
+   "newLine": 5,
+   "answer": [
+    "50000 messages: overnight"
+   ],
+   "guess": {
+    "question": "A message \"3 flats you may like today\" goes at 8 am to 50,000 users. Live or overnight?",
+    "options": [
+     "Live",
+     "Overnight"
+    ],
+    "answer": 1,
+    "explain": "Overnight. We know the users before, and last night's list is fine in the morning: both questions say yes."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "def way(known_before, yesterday_ok):",
+        "    return \"overnight\" if known_before and yesterday_ok else \"live\"",
+        "",
+        "users = 50000                  # the message goes at 8 am to 50,000 users",
+        "known_before = True            # we know every user the night before",
+        "last_night_ok = True           # a list made at 2 am is fine at 8 am",
+        "print(users, \"messages:\", way(known_before, last_night_ok))"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "def way(known_before, yesterday_ok):",
+        "    return \"overnight\" if known_before and yesterday_ok else \"live\"",
+        "",
+        "users = 50000                  # the message goes at 8 am to 50,000 users",
+        "known_before = True            # we know every user the night before",
+        "last_night_ok = True           # a list made at 2 am is fine at 8 am",
+        "print(users, \"messages:\", way(known_before, last_night_ok))"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "50000 messages: overnight"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: everything live",
+   "text": "ఒక common mistake: live అంటే modern అని, అన్నీ live చేయడం. Overnight సరిపోతే దానితోనే మొదలుపెట్టండి; simple, cost తక్కువ, fail అయితే users కి కనిపించకముందే బాగు చేసుకునే time ఉంటుంది. Code ఈ lesson లోని ఆరు jobs ని రెండు questions తో check చేస్తుంది. నిజంగా live కావాల్సినవి రెండే: UPI fraud, seller type చేసిన flat. మిగతా నాలుగూ overnight సరిపోతుంది. అంటే \"అన్నీ live\" అని మొదలుపెడితే, నాలుగు jobs కి అనవసరంగా server రోజంతా మేలుకుని ఉంటుంది.",
+   "program": true,
+   "prompt": [
+    "jobs = [(\"UPI fraud check\", False, False), (\"Price of THIS flat\", False, False),",
+    "        (\"Movies you may like\", True, True), (\"Who may leave us?\", True, True),",
+    "        (\"Fair price on 20,000 flats\", True, True), (\"8 am message\", True, True)]",
+    "",
+    "need_live = [name for name, known, fine in jobs if not (known and fine)]",
+    "print(\"really need live:\", need_live)",
+    "print(len(jobs) - len(need_live), \"of\", len(jobs), \"jobs are fine overnight\")",
+    "print(\"start with overnight if it is enough: simpler and cheaper\")"
+   ],
+   "newLine": 4,
+   "answer": [
+    "really need live: ['UPI fraud check', 'Price of THIS flat']",
+    "4 of 6 jobs are fine overnight",
+    "start with overnight if it is enough: simpler and cheaper"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "jobs = [(\"UPI fraud check\", False, False), (\"Price of THIS flat\", False, False),",
+        "        (\"Movies you may like\", True, True), (\"Who may leave us?\", True, True),",
+        "        (\"Fair price on 20,000 flats\", True, True), (\"8 am message\", True, True)]",
+        "",
+        "need_live = [name for name, known, fine in jobs if not (known and fine)]",
+        "print(\"really need live:\", need_live)",
+        "print(len(jobs) - len(need_live), \"of\", len(jobs), \"jobs are fine overnight\")",
+        "print(\"start with overnight if it is enough: simpler and cheaper\")"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "really need live: ['UPI fraud check', 'Price of THIS flat']",
+        "4 of 6 jobs are fine overnight",
+        "start with overnight if it is enough: simpler and cheaper"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Live, batch, overnight",
+   "text": "ఈ lesson లో పేర్లు: live (online prediction, అడిగినప్పుడే answer), batch (అన్నీ ఒకేసారి), overnight (batch ని రాత్రి run చేయడం). గుర్తుంచుకోండి: idli ముందే చేసి పెట్టొచ్చు, dosa అడిగాకే. Rule: inputs ముందే తెలిసి, నిన్నటి answer సరిపోతే overnight; లేకపోతే live; చాలా apps రెండూ కలిపి వాడతాయి. తర్వాతి lessons లో రెండూ కడతాం: 4.2, 4.3 లో live API, 4.4 లో overnight batch job. ఇప్పుడు మీరు try చేయండి!",
+   "program": true,
+   "prompt": [
+    "names = {",
+    "    \"live\": \"answer when somebody asks (dosa)\",",
+    "    \"batch\": \"answer everything at once, before anybody asks (idli)\",",
+    "    \"overnight\": \"a batch that runs at night, saved for the day\",",
+    "}",
+    "for name, meaning in names.items():",
+    "    print(f\"{name}: {meaning}\")",
+    "print(\"known before and yesterday is fine: overnight\")"
+   ],
+   "newLine": 4,
+   "answer": [
+    "live: answer when somebody asks (dosa)",
+    "batch: answer everything at once, before anybody asks (idli)",
+    "overnight: a batch that runs at night, saved for the day",
+    "known before and yesterday is fine: overnight"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "names = {",
+        "    \"live\": \"answer when somebody asks (dosa)\",",
+        "    \"batch\": \"answer everything at once, before anybody asks (idli)\",",
+        "    \"overnight\": \"a batch that runs at night, saved for the day\",",
+        "}",
+        "for name, meaning in names.items():",
+        "    print(f\"{name}: {meaning}\")",
+        "print(\"known before and yesterday is fine: overnight\")"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "live: answer when somebody asks (dosa)",
+        "batch: answer everything at once, before anybody asks (idli)",
+        "overnight: a batch that runs at night, saved for the day",
+        "known before and yesterday is fine: overnight"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Live: answer when somebody asks. Batch: answer everything at once before anybody asks, usually overnight, and save it.",
+  "Two questions: are the inputs known before, and will yesterday's answer do? Yes and yes: overnight. Any no: live.",
+  "Real run: 20,000 flats one by one took 7.4 seconds, all together 0.001 seconds; the per-call extra work is paid once.",
+  "Side by side: live is fresh and works for a new flat but needs a server all day and users see its failures; overnight is hours old, cheap, and gives you time to fix.",
+  "Most sites use both: prices made at night for known flats, live only for new ones. Start with overnight when it is enough."
+ ],
+ "recap": [
+  "Idli is made before you come (overnight), dosa after you order (live).",
+  "Known before and yesterday is fine: overnight; any no: live.",
+  "One call for 20,000 flats (0.001 s) beats 20,000 calls (7.4 s): batch pays the extra work once."
+ ]
+}

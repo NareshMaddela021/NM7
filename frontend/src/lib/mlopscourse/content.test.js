@@ -77,15 +77,15 @@ describe('the course shape', () => {
     expect(COURSE.title).toBe('MLOps, step by step');
   });
 
-  it('every file belongs to a lesson in order.json; Chapters 1 to 3 and the sample 7.3 are finished with their three files', () => {
+  it('every file belongs to a lesson in order.json; Chapters 1 to 6 and the sample 7.3 are finished with their three files', () => {
     for (const id of [...Object.keys(COURSE_FILES), ...Object.keys(STEPS), ...Object.keys(EXTRAS)]) expect(lessonEntry(id), id).not.toBeNull();
-    const done = [...CHAPTERS.filter((c) => c.n <= 3).flatMap((c) => c.lessons.map((l) => l.id)), 'mlops-7-3'];
+    const done = [...CHAPTERS.filter((c) => c.n <= 6).flatMap((c) => c.lessons.map((l) => l.id)), 'mlops-7-3'];
     expect([...FINISHED].sort()).toEqual([...done].sort());
     for (const id of FINISHED) expect([!!STEPS[id], !!EXTRAS[id]], id).toEqual([true, true]);
   });
 
-  it('a chapter lists its quiz only once its file is written (Chapters 1 to 3)', () => {
-    expect(COURSE.chapters.filter((c) => c.quiz).map((c) => [c.id, c.quiz])).toEqual([1, 2, 3].map((n) => [`mlops-ch${n}`, `mlops-q${n}`]));
+  it('a chapter lists its quiz only once its file is written (Chapters 1 to 6)', () => {
+    expect(COURSE.chapters.filter((c) => c.quiz).map((c) => [c.id, c.quiz])).toEqual([1, 2, 3, 4, 5, 6].map((n) => [`mlops-ch${n}`, `mlops-q${n}`]));
   });
 
   it('Start here has its three pages, with the same titles as order.json, Telugu first', () => {
@@ -284,6 +284,50 @@ describe('Chapters 1 to 3 use the videos\' numbers (real runs), with their graph
     expect(STEPS['mlops-1-1'].steps[2].text).toContain('Video లో real run');
     expect(STEPS['mlops-1-1'].steps[2].text).toContain('-4.8 lakh');
     expect(read('../../content/mlopscourse/data/flats.csv').length).toBe(21849);
+  });
+});
+
+describe('Chapters 4 to 6 use the videos\' numbers, with their graphs beside the code', () => {
+  const answers = (id) => STEPS[id].steps.map((x) => x.answer.join('\n')).join('\n');
+  const charts = (id) => STEPS[id].steps.map((x) => x.chart).filter(Boolean).map((c) => [c.kind, c.title, c.labels, c.series.map((x) => x.values), c.line?.value ?? null]);
+  it.each([
+    ['mlops-4-1', ['one by one: 7.4 seconds', 'together:   0.001 seconds', 'together is 7400 times faster', '50000 messages: overnight']],
+    ['mlops-4-2', ['load every time: 60 ms', 'load once:       12 ms', '/predict 200 {"price_lakh": 69.5, "version": "1"}', '/health {"ok": false}', '/predict 500 Internal Server Error']],
+    ['mlops-4-3', ['size 120000: 7531.0 lakh', 'size      0: -5.8 lakh', 'size    112: 1.2 lakh', "size '1200 sqft': Input should be a valid number, unable to parse string as a number", 'training sizes: 450 to 1666']],
+    ['mlops-4-4', ['rejected ids: [11, 78, 501, 9001]', 'the real run: 20000 read, 19995 priced, 5 rejected', '2000 flats came with size 0: too many bad rows, stop', '1, 924.0, 4.3, 4, 49.4, 1, 2027-01-01']],
+    ['mlops-5-1', ['memory while running: 121 MB', 'image on disk: 720 MB', 'libraries: 390 MB = 54 percent of the image']],
+    ['mlops-5-2', ['build times (real): first 27.9 s, again 0.4 s, code changed 0.5 s', "good: from line 5: ['COPY']  0.5 s (real)", "bad: from line 3: ['COPY', 'RUN pip']  41.5 s (real)"]],
+    ['mlops-5-3', ['no -p           curl: (7) failed to connect', 'host 127.0.0.1  Connection reset by peer', 'problem 3 (real): docker ps -a > flat Exited (3)', 'docker logs > FileNotFoundError: models/model.joblib', '{"price_lakh":69.5,"version":"1"}']],
+    ['mlops-5-4', ['http://api:8000        1200 sq ft flat: 69.5 lakh', 'http://localhost:8000  price not available now (Connection refused)', 'API_URL: http://prices:8000']],
+    ['mlops-6-1', ['5 spaces | - run: pip install', '6 spaces | - run: pytest -q', 'cron 30 20 * * * runs at 2:00 am in India']],
+    ['mlops-6-2', ['average error 2.69 lakh', 'worst answer  10.1 lakh', 'group small 2.65', 'group big 2.91', 'group far 2.46', 'tree, depth 5     4.05  above the limit', 'line: live + 0.1 = 2.79', 'FAIL group far (>8km): 6.38', 'FAIL worst answer 20.7', 'FAIL small: 5.8']],
+    ['mlops-6-3', ['ghcr.io      which shop', 'v1.4         which version', 'a cloud registry  inside your own cloud']],
+    ['mlops-6-4', ['all at once: wrong answers 2060', 'v2 served 50 then stopped', 'canary: wrong answers 11']],
+  ])('%s', (id, want) => {
+    const a = answers(id);
+    for (const w of want) expect(a, w).toContain(w);
+  });
+  it('the graphs are the videos\' GRAPH lines', () => {
+    expect(['mlops-4-1', 'mlops-4-2', 'mlops-4-3', 'mlops-5-1', 'mlops-5-2', 'mlops-6-2', 'mlops-6-4'].flatMap(charts)).toEqual([
+      ['bars', '20,000 prices (seconds)', ['one by one', 'together'], [[7.4, 0.001]], null],
+      ['bars', 'One answer, forest model (ms)', ['load every time', 'load once'], [[60, 12]], null],
+      ['bars', 'Price the model gave (lakh)', ['1200', '120000'], [[69.5, 7531.0]], null],
+      ['bars', 'Our real box (MB)', ['memory', 'libraries', 'whole image'], [[121, 390, 720]], null],
+      ['bars', 'Build time (seconds)', ['first', 'again', 'code changed'], [[27.9, 0.4, 0.5]], null],
+      ['bars', 'After one code change (seconds)', ['good order', 'bad order'], [[0.5, 41.5]], null],
+      ['bars', 'Error of each new model (lakh)', ['same', 'no age', 'tree 5', 'forest'], [[2.69, 3.4, 4.05, 3.0]], 2.79],
+      ['bars', 'Error by group (lakh)', ['average', 'small', 'big', 'far'], [[3.36, 3.93, 3.4, 6.38]], 5],
+      ['bars', 'People who got a bad price', ['all at once', 'canary'], [[2060, 11]], null],
+    ]);
+    for (const id of ['mlops-4-4', 'mlops-5-3', 'mlops-5-4', 'mlops-6-1', 'mlops-6-3']) expect(charts(id), id).toEqual([]);
+  });
+  it('the labels: 6.1\'s two pushes are an example, 6.4\'s two stories simulated, 6.2\'s groups the course\'s rule; 6.3 names no cloud brand', () => {
+    expect(STEPS['mlops-6-1'].steps[2].text).toContain('example');
+    expect(STEPS['mlops-6-4'].steps[2].title).toContain('(simulated)');
+    expect(STEPS['mlops-6-2'].steps[3].text).toContain('small అంటే size 900 లోపు, big అంటే 1250 లేదా ఎక్కువ, far అంటే metro కి 8 km పైన');
+    expect(JSON.stringify(DATASETS)).toContain('{\\"small\\": 2.65, \\"big\\": 2.91, \\"far\\": 2.46}');
+    expect(STEPS['mlops-5-4'].steps[1].prompt.join('\n')).toContain('API_URL: http://api:8000');
+    expect(answers('mlops-6-3')).toContain('a cloud registry');
   });
 });
 

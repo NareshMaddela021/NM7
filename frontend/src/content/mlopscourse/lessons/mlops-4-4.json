@@ -1,0 +1,886 @@
+{
+ "lesson": "mlops-4-4",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Newspapers are sorted into bundles at 4 am and are at your door by 6: the work is done before you wake up. A batch job works the same way."
+  },
+  "example": "At 2 a.m. batch.py read 20000 flats, rejected 5 (size 0, age -3, size 120000, size missing) and priced 19995 in about a second; the first row came out 1, 924.0, 4.3, 4, 49.4, 1, 2027-01-01 (real).",
+  "name": "Overnight batch predictions",
+  "definition": "A batch job is a script that runs by itself at a fixed time, does one big job (read, check, predict, save) and stops. Nobody watches it, so it must check itself.",
+  "usedIn": "Fair prices on listed flats, the morning list of flats you may like, crop price forecasts for tomorrow, and monthly lists of customers who may leave."
+ },
+ "questions": [
+  {
+   "id": "mlops-4-4-q1",
+   "display": "4.4.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Good rows and rejected rows",
+   "prompt": "The first line is n. Then n flats: size metro_km age, where NA means the value is missing.\nA row is good when size is 300 to 5000, metro_km 0 to 50 and age 0 to 100 (ends included, nothing missing). Print good <count> rejected <count>, then rejected rows <the row numbers, starting at 1, separated by spaces> or rejected rows none.",
+   "tests": [
+    {
+     "in": "5\n924 4.3 4\n0 2 5\n1200 2 -3\n120000 2 5\nNA 2 5\n",
+     "out": "good 1 rejected 4\nrejected rows 2 3 4 5"
+    },
+    {
+     "in": "3\n1100 0.9 2\n1300 3.3 11\n700 8 15\n",
+     "out": "good 3 rejected 0\nrejected rows none"
+    },
+    {
+     "in": "4\n300 0 0\n5000 50 100\n299 1 1\n1000 NA 3\n",
+     "out": "good 2 rejected 2\nrejected rows 3 4"
+    },
+    {
+     "in": "1\n112 2 5\n",
+     "out": "good 0 rejected 1\nrejected rows 1"
+    },
+    {
+     "in": "6\n1500 1 2\n1500 51 2\n1500 1 101\nNA NA NA\n850 6.1 1\n1020 7.7 18\n",
+     "out": "good 3 rejected 3\nrejected rows 2 3 4"
+    },
+    {
+     "in": "2\n1666 5.4 1\n450 0.1 19\n",
+     "out": "good 2 rejected 0\nrejected rows none"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The video's four bad flats: size 0, age -3, size 120000 and a missing size. Only the first row is good."
+    },
+    {
+     "test": 1,
+     "why": "A clean night: nothing rejected, so rejected rows none."
+    },
+    {
+     "test": 2,
+     "why": "The ends are good (300 and 5000, 0 and 100); 299 and a missing metro_km are rejected."
+    }
+   ],
+   "hints": {
+    "idea": "These are the guard rules of 4.3, used on a whole file instead of one request.",
+    "approach": "Keep a list of bad row numbers; a row with NA is bad before any number check.",
+    "outline": "for k, line in enumerate(rows, 1): NA or outside the limits: bad.append(k); print the counts and the list or none."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n.",
+     "For each row, NA means rejected.",
+     "Else check the three limits.",
+     "Keep the rejected row numbers.",
+     "Print the counts and the list (or none)."
+    ],
+    "why": "In a batch, a bad row is not an error for a user: it goes to a list for a person to read in the morning. O(n)."
+   },
+   "solution": {
+    "python": "n = int(input())\nbad = []\nfor k in range(1, n + 1):\n    parts = input().split()\n    if \"NA\" in parts:\n        bad.append(k)\n        continue\n    size, km, age = map(float, parts)\n    if not (300 <= size <= 5000 and 0 <= km <= 50 and 0 <= age <= 100):\n        bad.append(k)\nprint(\"good\", n - len(bad), \"rejected\", len(bad))\nprint(\"rejected rows\", \" \".join(map(str, bad)) if bad else \"none\")\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nfor k in range(1, n + 1):\n    parts = input().split()\n    # NA, or outside the limits?\nprint(\"good\", n, \"rejected\", 0)\n"
+   }
+  },
+  {
+   "id": "mlops-4-4-q2",
+   "display": "4.4.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Stop or go",
+   "prompt": "The first line is n. Then n nights: rows read and rows rejected, like 20000 5.\nThe job stops when the good rows are fewer than 95 percent of the rows read. Print go <good> of <read> (<percent good, 2 decimals> percent) or stop too many bad rows (<percent good, 2 decimals> percent) for each night.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "2\n20000 5\n20000 2005\n",
+     "out": "go 19995 of 20000 (99.97 percent)\nstop too many bad rows (89.97 percent)"
+    },
+    {
+     "in": "2\n1000 50\n1000 51\n",
+     "out": "go 950 of 1000 (95.00 percent)\nstop too many bad rows (94.90 percent)"
+    },
+    {
+     "in": "3\n300 0\n300 16\n300 15\n",
+     "out": "go 300 of 300 (100.00 percent)\nstop too many bad rows (94.67 percent)\ngo 285 of 300 (95.00 percent)"
+    },
+    {
+     "in": "1\n20000 2000\n",
+     "out": "stop too many bad rows (90.00 percent)"
+    },
+    {
+     "in": "2\n80 4\n80 5\n",
+     "out": "go 76 of 80 (95.00 percent)\nstop too many bad rows (93.75 percent)"
+    },
+    {
+     "in": "3\n1200 60\n1200 61\n1200 1\n",
+     "out": "go 1140 of 1200 (95.00 percent)\nstop too many bad rows (94.92 percent)\ngo 1199 of 1200 (99.92 percent)"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The video: 5 rejected of 20000 is 99.97 percent good, go. The day 2000 flats came with size 0 (2005 bad in all) only 89.97 percent are good: stop, and yesterday's prices stay on the site."
+    },
+    {
+     "test": 1,
+     "why": "Exactly 95 percent good (950 of 1000) still goes; 949 is below, so stop."
+    },
+    {
+     "test": 2,
+     "why": "300 rows: 15 bad is exactly 95 percent, go; 16 bad is not."
+    }
+   ],
+   "hints": {
+    "idea": "Many bad rows at once means a problem on the sender's side, not ours. Stopping keeps yesterday's good prices on the site.",
+    "approach": "good = read - bad; stop when good < 0.95 x read; the percent is 100 x good / read.",
+    "outline": "if good < 0.95 * read: print the stop line; else the go line; both with the percent and 2 decimals."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n.",
+     "For each night work out good = read - bad.",
+     "If good < 0.95 x read, stop; else go.",
+     "Print the line with the percent good."
+    ],
+    "why": "This is len(ok) < 0.95 * len(df) of batch.py. Yesterday's prices are much better than a file full of wrong ones. O(n)."
+   },
+   "solution": {
+    "python": "n = int(input())\nfor _ in range(n):\n    read, bad = map(int, input().split())\n    good = read - bad\n    pct = 100 * good / read\n    if good < 0.95 * read:\n        print(f\"stop too many bad rows ({pct:.2f} percent)\")\n    else:\n        print(f\"go {good} of {read} ({pct:.2f} percent)\")\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nfor _ in range(n):\n    read, bad = map(int, input().split())\n    # 95 percent rule\n    print(\"go\", read - bad, \"of\", read)\n"
+   }
+  },
+  {
+   "id": "mlops-4-4-q3",
+   "display": "4.4.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "The morning message",
+   "prompt": "The first line is n. Then n nights: rows read, rows rejected and the seconds the job took.\nPrint the morning message for each, like Flat prices done. 19,995 priced, 5 rejected, 1 second: priced = read - rejected, numbers with a comma every three digits, and second or seconds as the number needs.",
+   "tests": [
+    {
+     "in": "1\n20000 5 1\n",
+     "out": "Flat prices done. 19,995 priced, 5 rejected, 1 second"
+    },
+    {
+     "in": "2\n1200 0 2\n1500 12 3\n",
+     "out": "Flat prices done. 1,200 priced, 0 rejected, 2 seconds\nFlat prices done. 1,488 priced, 12 rejected, 3 seconds"
+    },
+    {
+     "in": "2\n250000 1250 14\n999 9 1\n",
+     "out": "Flat prices done. 248,750 priced, 1,250 rejected, 14 seconds\nFlat prices done. 990 priced, 9 rejected, 1 second"
+    },
+    {
+     "in": "1\n30 1 0\n",
+     "out": "Flat prices done. 29 priced, 1 rejected, 0 seconds"
+    },
+    {
+     "in": "3\n5000 250 2\n20001 1 1\n7 0 1\n",
+     "out": "Flat prices done. 4,750 priced, 250 rejected, 2 seconds\nFlat prices done. 20,000 priced, 1 rejected, 1 second\nFlat prices done. 7 priced, 0 rejected, 1 second"
+    },
+    {
+     "in": "1\n1000000 1000 60\n",
+     "out": "Flat prices done. 999,000 priced, 1,000 rejected, 60 seconds"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The video's message: 20000 read, 5 rejected, 1 second."
+    },
+    {
+     "test": 1,
+     "why": "Two nights: Flat prices done. 1,488 priced, 12 rejected, 3 seconds. If no message comes at all, something is wrong."
+    },
+    {
+     "test": 2,
+     "why": "A big night: Flat prices done. 248,750 priced, 1,250 rejected, 14 seconds."
+    }
+   ],
+   "hints": {
+    "idea": "Every morning one message to a human: how many priced, how many rejected, how long. No message means something is wrong.",
+    "approach": "f\"{x:,}\" puts the commas in; choose second or seconds with an if.",
+    "outline": "unit = \"second\" if secs == 1 else \"seconds\"; print(f\"Flat prices done. {read - bad:,} priced, {bad:,} rejected, {secs} {unit}\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n.",
+     "For each night read the three numbers.",
+     "priced = read - rejected.",
+     "Print the message with commas and the right unit."
+    ],
+    "why": "A short, fixed message is easy to read in ten seconds, and its absence is a warning by itself. O(n)."
+   },
+   "solution": {
+    "python": "n = int(input())\nfor _ in range(n):\n    read, bad, secs = map(int, input().split())\n    unit = \"second\" if secs == 1 else \"seconds\"\n    print(f\"Flat prices done. {read - bad:,} priced, {bad:,} rejected, {secs} {unit}\")\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nfor _ in range(n):\n    read, bad, secs = map(int, input().split())\n    # priced, rejected and the time\n    print(\"Flat prices done.\")\n"
+   }
+  },
+  {
+   "id": "mlops-4-4-q4",
+   "display": "4.4.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Read a cron line",
+   "prompt": "The first line is n. Then n cron times: minute hour day month weekday, like 0 2 * * *. Minute and hour are numbers; month is always *; day is * or a number; weekday is * or 0 to 6 (0 is Sunday).\nPrint runs at <HH:MM>, then every day if day and weekday are both *, every <weekday name> if only weekday is a number, or on day <day> of every month if only day is a number.",
+   "tests": [
+    {
+     "in": "1\n0 2 * * *\n",
+     "out": "runs at 02:00 every day"
+    },
+    {
+     "in": "2\n30 3 * * 1\n15 23 * * *\n",
+     "out": "runs at 03:30 every Monday\nruns at 23:15 every day"
+    },
+    {
+     "in": "2\n0 4 1 * *\n5 0 * * 0\n",
+     "out": "runs at 04:00 on day 1 of every month\nruns at 00:05 every Sunday"
+    },
+    {
+     "in": "1\n45 1 15 * *\n",
+     "out": "runs at 01:45 on day 15 of every month"
+    },
+    {
+     "in": "3\n0 6 * * 6\n10 2 * * *\n0 12 28 * *\n",
+     "out": "runs at 06:00 every Saturday\nruns at 02:10 every day\nruns at 12:00 on day 28 of every month"
+    },
+    {
+     "in": "1\n59 23 * * 5\n",
+     "out": "runs at 23:59 every Friday"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The video's line: minute 0, hour 2, every day: the batch job wakes at 2 a.m. every night."
+    },
+    {
+     "test": 1,
+     "why": "Weekday 1 is Monday: a weekly job at 03:30. 23:15 every day."
+    },
+    {
+     "test": 2,
+     "why": "Day 1: once a month, on the first. Weekday 0 is Sunday, at 00:05."
+    }
+   ],
+   "hints": {
+    "idea": "A cron line is five fields: minute hour day month weekday. A * means every.",
+    "approach": "Split into five parts; format the time with :02d; look weekday up in a list of names.",
+    "outline": "when = f\"{int(hour):02d}:{int(minute):02d}\"; if day and weekday are *: every day; elif day is *: every DAYS[weekday]; else: on day D."
+   },
+   "tutorial": {
+    "steps": [
+     "Split the line into the five fields.",
+     "Make HH:MM with two digits each.",
+     "Both * : every day.",
+     "A weekday: every that day. A day: on day D of every month."
+    ],
+    "why": "On Linux, crontab -e holds lines like 0 2 * * * cd /flat && python src/batch.py; on Windows, Task Scheduler does the same with the mouse. O(n)."
+   },
+   "solution": {
+    "python": "DAYS = [\"Sunday\", \"Monday\", \"Tuesday\", \"Wednesday\", \"Thursday\", \"Friday\", \"Saturday\"]\nn = int(input())\nfor _ in range(n):\n    minute, hour, day, month, weekday = input().split()\n    when = f\"{int(hour):02d}:{int(minute):02d}\"\n    if day == \"*\" and weekday == \"*\":\n        how = \"every day\"\n    elif day == \"*\":\n        how = \"every \" + DAYS[int(weekday)]\n    else:\n        how = f\"on day {day} of every month\"\n    print(\"runs at\", when, how)\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nfor _ in range(n):\n    minute, hour, day, month, weekday = input().split()\n    # the time, then how often\n    print(\"runs at\", hour, \"every day\")\n"
+   }
+  },
+  {
+   "id": "mlops-4-4-q5",
+   "display": "4.4.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "The rejected list, with the reason",
+   "prompt": "flats.csv (size, metro_km, age) is tonight's file of flats to price; some cells may be empty. There is no input.\nThe id of a flat is its row number, starting at 1. Check size (300 to 5000), metro_km (0 to 50) and age (0 to 100) in that order. For every rejected flat print id <id> <the first failing column> <its value, as :g prints it, or missing>. Then print <read> read, <good> good, <rejected> rejected.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "flats.csv": "size,metro_km,age\n619.0,3.3,2\n806.0,5.2,19\n1277.0,0.5,12\n1164.0,3.0,1\n1043.0,2.0,15\n998.0,4.1,18\n1088.0,2.7,10\n1170.0,2.9,12\n968.0,4.4,13\n976.0,0.6,11\n935.0,2.0,12\n1093.0,17.2,12\n1040.0,1.3,14\n755.0,4.9,9\n1034.0,3.0,1\n1006.0,2.5,15\n1295.0,3.2,2\n1041.0,4.4,19\n0.0,2.0,5\n1350.0,1.9,0\n933.0,8.9,11\n1094.0,1.9,14\n1540.0,1.2,11\n1445.0,2.1,2\n1166.0,2.0,2\n1112.0,1.2,1\n873.0,3.7,7\n1012.0,9.4,6\n1342.0,2.1,10\n1486.0,0.9,12\n1035.0,5.7,17\n1195.0,8.7,11\n1333.0,2.7,11\n1013.0,6.7,4\n1071.0,3.3,13\n1077.0,3.6,18\n1056.0,2.3,7\n1536.0,4.4,18\n1093.0,3.2,15\n1067.0,4.8,3\n1345.0,4.0,5\n800.0,2.7,9\n604.0,8.3,3\n1133.0,12.1,12\n703.0,6.5,19\n632.0,8.9,7\n1003.0,2.8,14\n1060.0,2.5,0\n1298.0,5.5,15\n925.0,6.0,4\n870.0,0.9,15\n1657.0,5.2,9\n660.0,5.7,0\n1052.0,2.6,11\n910.0,3.7,10\n928.0,2.1,5\n1063.0,1.6,2\n849.0,5.1,5\n1257.0,1.9,10\n919.0,1.3,18\n1087.0,5.7,15\n1164.0,8.8,5\n790.0,1.8,2\n882.0,4.1,9\n996.0,1.6,0\n1184.0,3.2,6\n1185.0,3.1,10\n1328.0,3.6,11\n922.0,3.2,2\n999.0,7.4,1\n1545.0,1.3,16\n1110.0,1.5,5\n825.0,4.7,5\n667.0,1.7,13\n1341.0,2.8,4\n770.0,1.3,14\n1303.0,2.6,13\n1134.0,6.9,10\n1157.0,1.9,5\n762.0,1.8,12\n1035.0,3.6,5\n981.0,5.5,9\n769.0,11.2,6\n1059.0,0.2,6\n899.0,9.7,2\n1221.0,6.7,17\n934.0,4.7,19\n450.0,4.6,9\n1038.0,0.6,8\n1112.0,1.3,10\n1028.0,8.8,10\n672.0,1.9,4\n1274.0,2.4,5\n847.0,8.6,8\n1075.0,6.2,5\n955.0,0.8,17\n1065.0,2.2,12\n1089.0,0.8,14\n951.0,2.9,13\n1208.0,0.8,4\n1362.0,1.9,4\n1292.0,2.0,0\n898.0,7.9,6\n1312.0,6.4,5\n1045.0,4.4,7\n1293.0,1.7,2\n900.0,4.5,3\n1190.0,1.7,8\n1123.0,3.2,0\n1018.0,5.5,5\n1441.0,2.9,18\n1111.0,4.7,6\n1076.0,9.1,18\n1081.0,2.7,15\n1390.0,5.1,4\n814.0,3.1,10\n603.0,8.0,11\n1011.0,1.6,16\n856.0,3.1,9\n882.0,2.9,5\n1124.0,2.7,11\n847.0,2.2,6\n1054.0,0.6,7\n1139.0,2.1,11\n1666.0,5.4,1\n958.0,1.2,9\n525.0,0.8,7\n1041.0,1.8,9\n612.0,4.7,7\n1430.0,0.3,10\n1118.0,1.5,18\n998.0,1.0,2\n1014.0,4.7,4\n1057.0,4.1,16\n847.0,5.5,3\n962.0,2.9,9\n643.0,1.3,11\n1012.0,0.3,19\n1543.0,2.2,1\n1200.0,2.6,5\n764.0,6.8,8\n1232.0,3.3,6\n716.0,3.8,4\n1143.0,2.4,14\n1513.0,2.2,14\n1182.0,1.0,2\n120000.0,2.0,5\n1331.0,3.7,7\n1349.0,9.9,10\n1253.0,3.0,9\n1286.0,9.3,5\n1069.0,5.6,6\n1243.0,1.9,19\n1125.0,11.8,13\n1025.0,1.9,4\n887.0,2.0,12\n1529.0,0.9,11\n887.0,8.6,13\n1026.0,4.0,17\n651.0,3.1,5\n1110.0,5.5,17\n1000.0,2.6,14\n1428.0,2.2,16\n1382.0,1.4,6\n893.0,2.7,14\n834.0,2.4,1\n1283.0,3.5,3\n1343.0,4.3,12\n940.0,7.3,9\n1349.0,3.1,12\n,3.1,7\n1055.0,5.7,5\n1003.0,1.5,3\n1079.0,6.6,2\n1531.0,2.0,2\n1084.0,3.5,0\n1082.0,2.2,14\n1553.0,6.6,11\n1256.0,0.9,15\n1239.0,1.9,3\n959.0,4.6,0\n955.0,6.1,1\n658.0,1.5,9\n918.0,2.6,2\n968.0,2.8,2\n1218.0,2.3,11\n1391.0,1.7,0\n999.0,0.6,1\n1108.0,4.0,17\n772.0,2.4,3\n1097.0,6.0,12\n682.0,5.3,12\n1305.0,4.7,16\n1047.0,11.1,5\n1160.0,3.9,18\n1225.0,6.8,5\n1133.0,3.8,17\n1326.0,4.7,3\n592.0,5.3,16\n1334.0,5.2,5\n1250.0,4.2,19\n928.0,2.7,1\n1200.0,2.0,-3\n1073.0,6.9,2\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "id 19 size 0\nid 147 size 120000\nid 171 size missing\nid 203 age -3\n204 read, 200 good, 4 rejected",
+     "files": {
+      "flats.csv": "size,metro_km,age\n619.0,3.3,2\n806.0,5.2,19\n1277.0,0.5,12\n1164.0,3.0,1\n1043.0,2.0,15\n998.0,4.1,18\n1088.0,2.7,10\n1170.0,2.9,12\n968.0,4.4,13\n976.0,0.6,11\n935.0,2.0,12\n1093.0,17.2,12\n1040.0,1.3,14\n755.0,4.9,9\n1034.0,3.0,1\n1006.0,2.5,15\n1295.0,3.2,2\n1041.0,4.4,19\n0.0,2.0,5\n1350.0,1.9,0\n933.0,8.9,11\n1094.0,1.9,14\n1540.0,1.2,11\n1445.0,2.1,2\n1166.0,2.0,2\n1112.0,1.2,1\n873.0,3.7,7\n1012.0,9.4,6\n1342.0,2.1,10\n1486.0,0.9,12\n1035.0,5.7,17\n1195.0,8.7,11\n1333.0,2.7,11\n1013.0,6.7,4\n1071.0,3.3,13\n1077.0,3.6,18\n1056.0,2.3,7\n1536.0,4.4,18\n1093.0,3.2,15\n1067.0,4.8,3\n1345.0,4.0,5\n800.0,2.7,9\n604.0,8.3,3\n1133.0,12.1,12\n703.0,6.5,19\n632.0,8.9,7\n1003.0,2.8,14\n1060.0,2.5,0\n1298.0,5.5,15\n925.0,6.0,4\n870.0,0.9,15\n1657.0,5.2,9\n660.0,5.7,0\n1052.0,2.6,11\n910.0,3.7,10\n928.0,2.1,5\n1063.0,1.6,2\n849.0,5.1,5\n1257.0,1.9,10\n919.0,1.3,18\n1087.0,5.7,15\n1164.0,8.8,5\n790.0,1.8,2\n882.0,4.1,9\n996.0,1.6,0\n1184.0,3.2,6\n1185.0,3.1,10\n1328.0,3.6,11\n922.0,3.2,2\n999.0,7.4,1\n1545.0,1.3,16\n1110.0,1.5,5\n825.0,4.7,5\n667.0,1.7,13\n1341.0,2.8,4\n770.0,1.3,14\n1303.0,2.6,13\n1134.0,6.9,10\n1157.0,1.9,5\n762.0,1.8,12\n1035.0,3.6,5\n981.0,5.5,9\n769.0,11.2,6\n1059.0,0.2,6\n899.0,9.7,2\n1221.0,6.7,17\n934.0,4.7,19\n450.0,4.6,9\n1038.0,0.6,8\n1112.0,1.3,10\n1028.0,8.8,10\n672.0,1.9,4\n1274.0,2.4,5\n847.0,8.6,8\n1075.0,6.2,5\n955.0,0.8,17\n1065.0,2.2,12\n1089.0,0.8,14\n951.0,2.9,13\n1208.0,0.8,4\n1362.0,1.9,4\n1292.0,2.0,0\n898.0,7.9,6\n1312.0,6.4,5\n1045.0,4.4,7\n1293.0,1.7,2\n900.0,4.5,3\n1190.0,1.7,8\n1123.0,3.2,0\n1018.0,5.5,5\n1441.0,2.9,18\n1111.0,4.7,6\n1076.0,9.1,18\n1081.0,2.7,15\n1390.0,5.1,4\n814.0,3.1,10\n603.0,8.0,11\n1011.0,1.6,16\n856.0,3.1,9\n882.0,2.9,5\n1124.0,2.7,11\n847.0,2.2,6\n1054.0,0.6,7\n1139.0,2.1,11\n1666.0,5.4,1\n958.0,1.2,9\n525.0,0.8,7\n1041.0,1.8,9\n612.0,4.7,7\n1430.0,0.3,10\n1118.0,1.5,18\n998.0,1.0,2\n1014.0,4.7,4\n1057.0,4.1,16\n847.0,5.5,3\n962.0,2.9,9\n643.0,1.3,11\n1012.0,0.3,19\n1543.0,2.2,1\n1200.0,2.6,5\n764.0,6.8,8\n1232.0,3.3,6\n716.0,3.8,4\n1143.0,2.4,14\n1513.0,2.2,14\n1182.0,1.0,2\n120000.0,2.0,5\n1331.0,3.7,7\n1349.0,9.9,10\n1253.0,3.0,9\n1286.0,9.3,5\n1069.0,5.6,6\n1243.0,1.9,19\n1125.0,11.8,13\n1025.0,1.9,4\n887.0,2.0,12\n1529.0,0.9,11\n887.0,8.6,13\n1026.0,4.0,17\n651.0,3.1,5\n1110.0,5.5,17\n1000.0,2.6,14\n1428.0,2.2,16\n1382.0,1.4,6\n893.0,2.7,14\n834.0,2.4,1\n1283.0,3.5,3\n1343.0,4.3,12\n940.0,7.3,9\n1349.0,3.1,12\n,3.1,7\n1055.0,5.7,5\n1003.0,1.5,3\n1079.0,6.6,2\n1531.0,2.0,2\n1084.0,3.5,0\n1082.0,2.2,14\n1553.0,6.6,11\n1256.0,0.9,15\n1239.0,1.9,3\n959.0,4.6,0\n955.0,6.1,1\n658.0,1.5,9\n918.0,2.6,2\n968.0,2.8,2\n1218.0,2.3,11\n1391.0,1.7,0\n999.0,0.6,1\n1108.0,4.0,17\n772.0,2.4,3\n1097.0,6.0,12\n682.0,5.3,12\n1305.0,4.7,16\n1047.0,11.1,5\n1160.0,3.9,18\n1225.0,6.8,5\n1133.0,3.8,17\n1326.0,4.7,3\n592.0,5.3,16\n1334.0,5.2,5\n1250.0,4.2,19\n928.0,2.7,1\n1200.0,2.0,-3\n1073.0,6.9,2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "id 68 size 112\nid 106 metro_km 55\n152 read, 150 good, 2 rejected",
+     "files": {
+      "flats.csv": "size,metro_km,age\n912.0,0.9,11\n1179.0,8.0,10\n931.0,1.8,18\n1380.0,3.9,8\n1545.0,1.3,16\n1093.0,9.3,13\n1288.0,9.0,13\n1126.0,1.6,6\n1250.0,5.3,3\n671.0,1.9,5\n1007.0,1.6,14\n887.0,8.6,13\n900.0,4.5,3\n805.0,3.7,11\n1165.0,2.1,17\n1202.0,4.3,12\n1110.0,6.8,10\n1242.0,6.2,11\n1121.0,4.3,4\n1350.0,1.9,0\n1019.0,0.8,1\n654.0,4.0,7\n834.0,1.1,2\n1093.0,8.6,2\n1108.0,5.5,7\n762.0,1.8,12\n1054.0,0.6,7\n732.0,2.1,17\n1483.0,3.6,15\n1338.0,1.8,17\n1166.0,2.0,2\n1350.0,1.8,3\n993.0,2.3,19\n1345.0,4.0,5\n1126.0,6.3,6\n1274.0,2.4,5\n1355.0,1.2,14\n1025.0,0.8,1\n1012.0,4.5,12\n1089.0,1.9,14\n1037.0,2.8,1\n885.0,3.0,14\n1341.0,0.2,18\n1366.0,1.1,11\n1244.0,5.7,18\n1071.0,3.3,13\n724.0,1.9,4\n943.0,2.3,0\n1026.0,4.0,17\n794.0,2.1,5\n1050.0,2.2,5\n716.0,3.8,4\n1003.0,2.2,17\n961.0,5.3,2\n631.0,3.5,9\n956.0,4.0,6\n727.0,4.9,9\n1512.0,2.6,12\n1390.0,5.1,4\n1025.0,1.9,4\n1295.0,8.3,2\n1332.0,2.5,2\n1108.0,5.3,7\n619.0,3.3,2\n1513.0,2.2,14\n1050.0,5.1,17\n1384.0,1.1,1\n112,2.0,5\n729.0,9.4,15\n1228.0,5.2,13\n1193.0,1.8,14\n1083.0,4.3,9\n934.0,3.2,4\n1182.0,0.8,16\n1076.0,2.7,13\n1103.0,0.8,8\n1511.0,1.7,18\n1273.0,5.5,4\n1086.0,4.9,9\n770.0,1.3,14\n889.0,1.7,13\n1417.0,4.1,19\n1351.0,1.0,12\n1303.0,0.4,11\n1243.0,1.9,19\n1025.0,7.6,9\n1072.0,8.0,16\n1262.0,5.0,12\n1187.0,2.8,10\n992.0,6.2,16\n1135.0,3.8,8\n1035.0,0.9,17\n1283.0,3.5,3\n1361.0,6.7,8\n658.0,1.5,9\n1262.0,3.0,3\n1135.0,2.7,10\n863.0,1.2,6\n863.0,4.8,16\n911.0,2.0,18\n1186.0,4.8,8\n1506.0,2.8,0\n1209.0,2.8,4\n768.0,3.7,17\n1113.0,7.3,1\n900,55.0,3\n1053.0,1.9,1\n936.0,3.9,8\n925.0,6.0,4\n1011.0,1.6,16\n1345.0,1.1,3\n1209.0,1.6,17\n763.0,1.1,18\n1026.0,3.7,3\n1112.0,1.2,1\n1277.0,4.1,6\n1084.0,0.9,0\n638.0,9.2,5\n1182.0,4.1,2\n1354.0,2.4,14\n1046.0,4.1,3\n1043.0,1.7,7\n1243.0,0.6,13\n1178.0,1.8,11\n682.0,4.2,10\n1330.0,3.6,7\n1186.0,6.2,1\n1219.0,3.5,0\n1024.0,13.1,17\n1594.0,3.1,9\n672.0,1.9,4\n1097.0,11.4,18\n981.0,3.9,12\n1088.0,8.5,11\n1406.0,2.5,5\n1134.0,2.5,18\n816.0,3.0,19\n1126.0,3.4,2\n1297.0,3.8,4\n908.0,3.2,19\n784.0,2.3,15\n1278.0,14.7,18\n918.0,2.6,2\n1017.0,5.3,11\n1108.0,4.0,17\n1149.0,2.3,18\n1004.0,1.1,6\n1155.0,1.4,18\n1201.0,7.4,18\n868.0,8.5,14\n1110.0,1.5,5\n1319.0,2.4,19\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "120 read, 120 good, 0 rejected",
+     "files": {
+      "flats.csv": "size,metro_km,age\n1326.0,4.7,3\n1637.0,3.3,5\n951.0,3.1,17\n858.0,6.9,14\n1121.0,4.3,4\n1063.0,1.6,2\n1377.0,1.0,9\n1274.0,2.4,5\n1319.0,2.4,19\n985.0,11.8,6\n798.0,5.2,4\n847.0,5.5,3\n960.0,5.2,6\n881.0,4.5,5\n1115.0,3.5,1\n1059.0,1.5,5\n1009.0,9.2,15\n1243.0,0.6,13\n1513.0,2.2,14\n832.0,1.9,8\n889.0,1.7,13\n1122.0,1.1,6\n1066.0,5.6,8\n1357.0,0.3,18\n1178.0,5.5,17\n867.0,5.8,12\n1156.0,0.8,13\n1042.0,3.1,0\n918.0,8.0,2\n1179.0,3.7,16\n1275.0,16.3,13\n814.0,3.1,10\n963.0,7.5,3\n1014.0,4.5,7\n1088.0,1.6,19\n757.0,0.8,2\n868.0,5.9,15\n1126.0,3.4,2\n1079.0,1.7,7\n1075.0,6.2,5\n1615.0,6.9,16\n815.0,2.9,9\n1108.0,1.6,7\n1101.0,10.0,5\n892.0,1.1,19\n945.0,3.8,9\n1061.0,1.0,5\n922.0,2.7,7\n695.0,2.4,13\n988.0,3.4,2\n1091.0,1.8,19\n682.0,5.3,12\n667.0,1.7,13\n1017.0,9.9,17\n1035.0,5.7,17\n1268.0,2.8,10\n1046.0,8.7,18\n1195.0,4.8,17\n976.0,3.4,11\n1089.0,0.8,14\n1174.0,1.4,9\n1033.0,3.4,0\n1297.0,5.8,9\n1227.0,0.6,13\n992.0,3.7,18\n1435.0,4.2,10\n1129.0,3.5,7\n959.0,5.1,5\n999.0,7.4,1\n1233.0,2.5,11\n956.0,4.0,6\n1240.0,2.7,9\n738.0,2.1,9\n1099.0,5.2,12\n1276.0,2.5,15\n1124.0,0.9,4\n1209.0,3.6,3\n1134.0,2.5,18\n947.0,10.4,19\n970.0,4.6,19\n1086.0,4.9,9\n982.0,3.3,16\n885.0,4.5,3\n1545.0,8.4,6\n1056.0,2.3,7\n1030.0,5.4,8\n1184.0,3.2,6\n1201.0,7.4,18\n1474.0,1.7,13\n1098.0,1.8,19\n1352.0,2.9,11\n1264.0,0.7,2\n767.0,13.8,18\n949.0,0.5,15\n983.0,7.7,9\n1262.0,5.0,12\n875.0,5.9,8\n901.0,2.1,8\n769.0,11.2,6\n1161.0,7.1,9\n814.0,2.2,6\n717.0,3.2,7\n1075.0,3.0,17\n1081.0,2.7,15\n1178.0,4.5,11\n1425.0,3.3,10\n1294.0,2.8,0\n1309.0,4.4,8\n1032.0,1.7,4\n1088.0,8.5,11\n954.0,2.8,7\n1071.0,3.3,13\n1214.0,1.2,11\n1298.0,1.3,13\n863.0,15.3,10\n1055.0,3.1,3\n1229.0,4.9,5\n1087.0,4.0,12\n849.0,5.1,5\n1178.0,4.3,16\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "id 28 size 6000\nid 29 metro_km missing\nid 52 age missing\n103 read, 100 good, 3 rejected",
+     "files": {
+      "flats.csv": "size,metro_km,age\n1093.0,3.2,15\n1041.0,1.8,9\n1113.0,2.6,2\n1031.0,6.7,7\n1086.0,4.5,16\n1034.0,5.7,18\n1600.0,2.6,15\n717.0,3.2,7\n1066.0,5.6,8\n1254.0,1.6,18\n1342.0,2.1,10\n1332.0,2.5,2\n1087.0,3.5,5\n1329.0,3.3,7\n998.0,7.1,17\n899.0,2.5,11\n1270.0,7.3,11\n1018.0,8.1,2\n961.0,5.3,2\n1134.0,6.9,10\n1396.0,3.2,7\n1211.0,2.9,9\n805.0,3.7,11\n1145.0,3.9,18\n1148.0,4.7,4\n732.0,2.1,17\n1313.0,2.8,0\n6000,60.0,200.0\n1000,,5.0\n982.0,1.1,1\n934.0,6.6,1\n1309.0,4.4,8\n1021.0,2.9,19\n1239.0,1.9,3\n1290.0,1.1,15\n1157.0,4.9,4\n1183.0,2.9,17\n960.0,5.2,6\n1031.0,1.4,2\n1442.0,2.2,2\n1201.0,5.1,14\n968.0,7.2,13\n1202.0,4.3,12\n1273.0,5.5,4\n1164.0,3.0,1\n1123.0,0.7,0\n1190.0,1.7,8\n1290.0,3.1,13\n1375.0,0.4,14\n942.0,5.7,5\n1061.0,1.1,17\n1000,2.0,\n918.0,8.0,2\n1086.0,3.8,7\n979.0,9.6,4\n1064.0,5.5,2\n1208.0,1.0,4\n1033.0,3.4,0\n1018.0,8.6,4\n1046.0,8.7,18\n1250.0,4.2,19\n911.0,2.0,18\n1061.0,1.0,5\n1035.0,0.9,17\n1152.0,3.4,11\n904.0,2.6,11\n992.0,6.2,16\n963.0,0.8,16\n1162.0,3.5,11\n643.0,7.9,2\n936.0,3.9,8\n835.0,3.9,4\n1124.0,2.7,0\n1004.0,1.1,6\n1485.0,9.5,10\n1112.0,1.3,10\n1354.0,2.4,14\n1097.0,11.4,18\n1399.0,9.0,14\n1169.0,2.7,19\n450.0,4.6,9\n764.0,6.8,8\n949.0,0.5,15\n1445.0,2.1,2\n958.0,3.6,9\n988.0,3.4,2\n1004.0,1.1,10\n1266.0,3.6,5\n1174.0,1.4,9\n1019.0,0.8,1\n1406.0,2.5,5\n1043.0,3.1,0\n1151.0,2.8,3\n1255.0,4.0,14\n1052.0,6.2,9\n1020.0,6.6,13\n1261.0,0.6,3\n1322.0,4.5,11\n1154.0,4.8,12\n1491.0,3.3,10\n1561.0,1.0,17\n1508.0,2.7,16\n1157.0,4.1,4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "id 233 size 299\n251 read, 250 good, 1 rejected",
+     "files": {
+      "flats.csv": "size,metro_km,age\n1052.0,6.2,9\n1380.0,3.9,8\n1227.0,6.8,13\n1417.0,4.1,19\n1078.0,1.7,5\n948.0,4.9,10\n982.0,3.3,16\n1273.0,9.8,14\n935.0,2.0,12\n843.0,1.8,19\n1047.0,11.1,5\n1291.0,4.5,11\n1262.0,5.0,12\n1115.0,3.3,3\n1062.0,2.0,7\n1362.0,1.9,4\n912.0,1.5,4\n1239.0,2.0,13\n1529.0,0.9,11\n927.0,1.5,10\n952.0,3.0,11\n959.0,5.1,5\n968.0,2.8,2\n1047.0,5.5,13\n947.0,6.1,1\n1123.0,0.7,0\n806.0,2.4,10\n1239.0,1.9,3\n695.0,2.4,13\n893.0,7.6,6\n1103.0,0.8,8\n998.0,1.0,2\n670.0,4.3,4\n801.0,0.4,1\n886.0,12.7,3\n922.0,4.3,8\n643.0,1.3,11\n1051.0,4.4,19\n721.0,3.7,0\n1039.0,0.8,11\n619.0,3.3,2\n1147.0,4.6,19\n952.0,3.7,16\n1553.0,6.6,11\n1195.0,4.8,17\n1289.0,0.8,6\n875.0,5.9,8\n871.0,0.2,11\n1433.0,0.6,8\n881.0,4.5,5\n1145.0,4.9,4\n847.0,7.2,0\n992.0,0.9,15\n1045.0,3.0,6\n847.0,1.1,5\n1121.0,4.3,4\n889.0,1.7,13\n1038.0,0.6,8\n1086.0,4.5,16\n790.0,1.8,2\n1025.0,8.3,1\n1283.0,4.8,13\n991.0,0.8,13\n1077.0,3.6,18\n1050.0,2.2,5\n1594.0,3.1,9\n1254.0,1.6,18\n1059.0,0.2,6\n1023.0,2.3,4\n652.0,3.3,14\n1022.0,8.4,14\n1169.0,3.5,9\n1609.0,2.2,7\n934.0,2.3,16\n651.0,3.1,5\n1088.0,5.8,9\n998.0,7.1,17\n1065.0,10.7,0\n1131.0,4.1,7\n893.0,2.7,14\n1358.0,4.1,8\n1041.0,1.8,9\n1218.0,5.0,1\n1135.0,2.7,10\n1032.0,2.3,4\n1065.0,2.2,12\n1054.0,0.6,7\n1034.0,3.0,1\n1240.0,12.3,0\n1068.0,7.3,4\n1083.0,4.6,12\n1031.0,1.4,2\n852.0,5.5,14\n660.0,5.7,0\n1026.0,3.7,3\n727.0,4.9,9\n1071.0,3.3,13\n1092.0,1.9,17\n1128.0,0.9,7\n1261.0,0.6,3\n1160.0,4.7,1\n1219.0,2.5,3\n1255.0,3.0,17\n1354.0,2.4,14\n1272.0,4.5,4\n1250.0,4.2,19\n1511.0,1.7,18\n1228.0,5.2,13\n995.0,0.6,17\n1194.0,2.6,3\n1265.0,8.3,12\n890.0,3.6,9\n988.0,3.4,2\n942.0,5.7,5\n981.0,3.9,12\n1359.0,2.2,3\n1037.0,2.8,1\n1111.0,1.5,3\n1384.0,1.1,1\n1095.0,0.9,13\n865.0,4.0,10\n1147.0,1.0,2\n1089.0,1.9,14\n904.0,2.6,11\n781.0,5.8,9\n1257.0,1.9,10\n1144.0,5.1,9\n1333.0,5.7,18\n1086.0,6.9,19\n1285.0,3.7,7\n1146.0,4.0,4\n1111.0,4.7,6\n1036.0,2.0,14\n857.0,2.8,3\n1406.0,0.8,1\n1067.0,11.5,15\n1326.0,5.0,4\n1410.0,2.5,6\n809.0,1.3,15\n985.0,11.8,6\n1436.0,3.6,14\n1018.0,1.7,10\n1066.0,3.5,17\n1126.0,6.3,6\n1303.0,0.4,11\n1228.0,0.1,13\n738.0,3.7,6\n1545.0,1.3,16\n911.0,2.0,18\n1225.0,6.8,5\n1349.0,9.9,10\n1118.0,5.8,19\n631.0,3.5,9\n1320.0,1.6,16\n1079.0,1.8,16\n1017.0,0.8,16\n728.0,0.2,15\n1159.0,8.2,16\n1073.0,7.0,11\n1202.0,6.5,19\n794.0,2.1,5\n754.0,1.9,12\n1080.0,1.3,3\n1081.0,2.7,15\n1050.0,5.0,12\n867.0,11.3,3\n1014.0,4.5,7\n940.0,7.3,9\n767.0,13.8,18\n1209.0,2.8,4\n1075.0,3.7,12\n1028.0,8.8,10\n1222.0,3.0,18\n1164.0,3.0,1\n1256.0,0.9,15\n1046.0,4.1,3\n925.0,2.8,18\n1014.0,3.4,0\n1483.0,3.6,15\n993.0,2.3,19\n1061.0,1.1,17\n909.0,0.4,13\n1055.0,3.1,3\n963.0,7.5,3\n962.0,2.9,9\n966.0,8.7,11\n1043.0,2.0,15\n1441.0,2.9,18\n1157.0,1.9,5\n879.0,5.1,7\n1079.0,1.7,7\n1640.0,1.5,4\n848.0,4.0,9\n1433.0,3.1,11\n1113.0,2.6,2\n609.0,4.4,17\n999.0,7.4,1\n1069.0,7.2,9\n1405.0,2.0,4\n949.0,0.5,15\n1233.0,2.8,6\n1399.0,9.0,14\n1060.0,2.5,0\n1307.0,0.8,5\n1143.0,2.0,7\n763.0,6.1,1\n988.0,7.8,19\n1057.0,5.1,2\n1425.0,3.3,10\n1196.0,1.1,15\n1243.0,1.9,19\n1129.0,0.4,4\n1097.0,0.5,12\n1178.0,4.5,11\n1097.0,6.0,12\n1295.0,2.7,4\n855.0,5.2,15\n931.0,1.8,18\n1108.0,5.5,7\n1395.0,2.6,8\n1179.0,3.7,16\n1295.0,4.4,2\n1108.0,1.6,7\n1375.0,0.4,14\n1253.0,3.0,9\n1012.0,4.5,12\n1035.0,1.4,16\n1222.0,10.7,19\n1116.0,8.9,19\n1341.0,2.8,4\n1011.0,1.6,16\n762.0,1.8,12\n299,0.0,0\n1149.0,0.6,7\n1018.0,8.6,4\n1357.0,0.3,18\n1336.0,3.3,1\n1046.0,8.7,18\n1087.0,3.5,5\n897.0,5.5,15\n1045.0,4.4,7\n887.0,2.0,12\n885.0,3.0,14\n780.0,1.1,17\n945.0,3.8,9\n757.0,2.7,0\n1069.0,5.6,6\n1009.0,9.2,15\n856.0,3.9,3\n1031.0,6.7,7\n1264.0,0.7,2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "id 8 size 0\nid 49 metro_km -1\nid 73 size -5\n93 read, 90 good, 3 rejected",
+     "files": {
+      "flats.csv": "size,metro_km,age\n1043.0,3.1,0\n1177.0,5.4,0\n1246.0,4.2,1\n1265.0,1.5,2\n1095.0,1.1,14\n865.0,4.0,10\n1111.0,1.7,0\n0,0.0,0\n1151.0,3.6,14\n1395.0,2.6,8\n1303.0,0.4,11\n664.0,2.4,18\n1486.0,0.9,12\n1288.0,9.0,13\n1146.0,2.5,2\n1332.0,2.4,0\n1333.0,6.3,5\n1025.0,5.5,11\n1351.0,1.0,12\n1033.0,3.4,0\n914.0,1.9,0\n1131.0,4.1,7\n1035.0,5.7,17\n816.0,10.9,0\n1355.0,6.4,9\n1246.0,2.7,7\n960.0,5.2,6\n1035.0,0.9,17\n1261.0,0.6,3\n835.0,3.9,4\n943.0,2.3,0\n781.0,5.8,9\n1014.0,4.7,4\n1543.0,2.2,1\n1433.0,3.1,11\n1155.0,1.4,18\n1186.0,0.9,9\n989.0,3.2,17\n834.0,2.4,1\n1187.0,2.8,10\n1004.0,1.1,10\n1187.0,2.3,16\n1295.0,3.2,2\n1211.0,2.6,16\n1277.0,4.1,6\n856.0,3.1,9\n978.0,2.8,10\n992.0,1.8,8\n1300,-1.0,5\n902.0,0.6,8\n1600.0,2.6,15\n1399.0,9.0,14\n1127.0,7.5,6\n1536.0,4.4,18\n732.0,2.1,17\n1262.0,3.0,3\n729.0,9.4,15\n1039.0,0.8,11\n1108.0,1.6,7\n899.0,2.5,11\n882.0,2.9,5\n728.0,0.2,15\n892.0,1.1,19\n1115.0,3.3,3\n1358.0,4.1,8\n965.0,0.7,8\n1315.0,7.6,9\n1134.0,2.5,18\n1120.0,1.2,5\n1362.0,11.2,3\n998.0,7.1,17\n1088.0,8.5,11\n-5,2.0,5\n1330.0,7.2,19\n852.0,1.9,19\n1077.0,3.6,18\n1232.0,3.3,6\n1019.0,0.8,1\n1150.0,2.1,4\n992.0,3.7,18\n1000.0,2.6,14\n1221.0,6.7,17\n1228.0,0.1,13\n1257.0,3.7,14\n1066.0,3.5,17\n1141.0,1.1,13\n543.0,6.2,4\n1093.0,9.3,13\n1033.0,2.9,13\n1082.0,1.5,0\n951.0,2.9,13\n1157.0,3.3,12\n951.0,6.4,19\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The video's four: size 0, age -3, size 120000 and size missing, each with its id so a person can look at it in the morning. Last line: 204 read, 200 good, 4 rejected."
+    },
+    {
+     "test": 1,
+     "why": "metro_km 55 and size 112 (likely square metres): 152 read, 150 good, 2 rejected."
+    },
+    {
+     "test": 2,
+     "why": "A clean file: no id lines, 0 rejected."
+    }
+   ],
+   "hints": {
+    "idea": "Rejected rows are not thrown away: each one goes to a list with its reason, for a person to read.",
+    "approach": "iterrows gives the row index and the row; pd.isna finds an empty cell. Stop at the first failing column with break.",
+    "outline": "for i, row in df.iterrows(): for col, lo, hi in LIMITS: missing or outside: print, count, break; then print the summary."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv.",
+     "For each row check the columns in order.",
+     "An empty cell prints missing; a value outside prints it with :g.",
+     "Stop at the first failing column and count the row.",
+     "Print read, good and rejected."
+    ],
+    "why": "batch.py writes these rows to rejected.csv in the same way; the id and the reason make the morning check fast. O(rows)."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\ndf = pd.read_csv(\"flats.csv\")\nLIMITS = [(\"size\", 300, 5000), (\"metro_km\", 0, 50), (\"age\", 0, 100)]\nbad = 0\nfor i, row in df.iterrows():\n    for col, lo, hi in LIMITS:\n        v = row[col]\n        if pd.isna(v):\n            print(\"id\", i + 1, col, \"missing\")\n        elif not lo <= v <= hi:\n            print(\"id\", i + 1, col, f\"{v:g}\")\n        else:\n            continue\n        bad += 1\n        break\nprint(len(df), \"read,\", len(df) - bad, \"good,\", bad, \"rejected\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\ndf = pd.read_csv(\"flats.csv\")\n# check each row; print the rejected ones\nprint(len(df), \"read,\", len(df), \"good,\", 0, \"rejected\")\n"
+   }
+  },
+  {
+   "id": "mlops-4-4-q6",
+   "display": "4.4.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Predict and sign",
+   "prompt": "flats.csv (size, metro_km, age) holds tonight's good flats. The first input line is the model: -0.6608 0.0628 -1.4261 -0.4641 (price = intercept + b1 x size + b2 x metro_km + b3 x age). The second line is the model version and the date, like 1 2027-01-01.\nPrice every row at once (a pandas column, rounded to 1 decimal) and sign it with two columns, model and made_on. Print the header id,size,metro_km,age,price_lakh,model,made_on, the first 3 rows (id = row number from 1, size with 1 decimal, metro_km as :g, age whole, price 1 decimal), then rows <count> average <average price, 2 decimals>.",
+   "packages": [
+    "pandas"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "size,metro_km,age\n924.0,4.3,4\n1211.0,1.4,17\n1068.0,7.3,4\n1184.0,3.2,6\n1424.0,2.8,10\n772.0,2.4,3\n1602.0,4.4,2\n1399.0,9.0,14\n1178.0,4.5,11\n1121.0,4.3,4\n1339.0,2.5,17\n1419.0,2.1,1\n721.0,3.7,0\n1148.0,3.6,0\n1233.0,2.8,6\n1160.0,4.7,1\n1089.0,1.9,14\n863.0,15.3,10\n1014.0,4.7,4\n1137.0,3.7,9\n1157.0,4.9,4\n1246.0,3.3,5\n710.0,1.2,4\n1240.0,2.7,15\n1312.0,6.4,5\n992.0,3.7,18\n795.0,2.0,5\n809.0,8.1,3\n1352.0,2.9,11\n1148.0,4.7,4\n1022.0,4.4,9\n1145.0,2.5,8\n1291.0,4.5,11\n868.0,8.5,14\n1076.0,1.9,13\n1065.0,2.2,14\n1330.0,3.6,7\n1270.0,10.6,7\n930.0,3.5,9\n1367.0,6.0,7\n1004.0,1.1,10\n1479.0,10.1,12\n1145.0,3.9,18\n1357.0,0.9,7\n1110.0,5.5,17\n981.0,1.5,16\n1299.0,6.4,3\n1257.0,1.9,10\n1272.0,4.5,4\n1307.0,0.8,5\n798.0,5.2,4\n1156.0,0.8,13\n730.0,5.4,3\n1091.0,0.7,11\n1147.0,1.7,16\n1222.0,3.1,4\n1362.0,11.2,3\n1267.0,3.1,0\n1250.0,5.3,3\n1155.0,1.4,18\n1090.0,1.2,0\n895.0,7.8,11\n1131.0,4.1,7\n1133.0,12.1,12\n1086.0,4.9,9\n999.0,0.6,1\n872.0,1.2,11\n1048.0,3.1,0\n1080.0,2.6,10\n1359.0,2.2,3\n1292.0,8.1,9\n1036.0,2.0,14\n1219.0,2.5,3\n1114.0,2.1,3\n1178.0,1.8,11\n1075.0,3.7,12\n1048.0,2.5,6\n1122.0,1.1,6\n925.0,2.8,18\n763.0,1.1,18\n957.0,6.9,16\n986.0,12.2,13\n1184.0,1.9,7\n905.0,0.3,11\n868.0,0.8,1\n819.0,1.5,12\n546.0,2.3,3\n1201.0,7.4,18\n1026.0,3.7,3\n1406.0,0.8,1\n784.0,2.3,15\n1181.0,3.1,15\n1491.0,3.3,10\n1319.0,2.4,19\n1093.0,3.0,1\n1316.0,5.9,1\n1026.0,1.7,11\n924.0,3.2,10\n1433.0,3.1,11\n1227.0,0.6,13\n1149.0,0.6,7\n899.0,4.9,16\n1372.0,2.3,8\n1288.0,9.0,13\n1395.0,2.6,8\n1125.0,11.8,13\n1243.0,7.3,17\n1277.0,4.1,6\n834.0,2.4,1\n1012.0,0.3,19\n1139.0,2.1,11\n1126.0,3.4,2\n1190.0,1.7,8\n1273.0,6.2,4\n493.0,6.7,6\n1290.0,1.1,15\n968.0,7.2,13\n1009.0,9.2,15\n1111.0,1.5,3\n1255.0,3.5,11\n903.0,0.7,5\n1179.0,4.3,7\n834.0,1.1,2\n998.0,1.0,2\n748.0,2.4,18\n1511.0,3.6,16\n979.0,19.9,10\n1511.0,1.7,18\n934.0,2.3,16\n1081.0,2.7,15\n1320.0,1.6,16\n1028.0,8.8,10\n832.0,1.9,8\n1658.0,5.9,13\n1345.0,1.9,0\n1666.0,5.4,1\n1437.0,0.9,17\n1350.0,2.6,1\n885.0,4.5,3\n922.0,2.7,7\n1087.0,3.5,12\n957.0,4.7,2\n958.0,3.6,9\n1053.0,1.9,1\n1286.0,9.3,5\n1108.0,5.5,7\n1064.0,5.5,2\n886.0,5.0,3\n847.0,7.2,0\n893.0,2.7,14\n1377.0,3.1,11\n728.0,10.5,14\n1193.0,1.8,14\n919.0,1.3,18\n1236.0,1.4,14\n1074.0,1.6,13\n1456.0,5.6,6\n1124.0,4.4,10\n1052.0,2.6,11\n1294.0,2.5,11\n1133.0,2.8,2\n1349.0,9.9,10\n1040.0,0.6,4\n1094.0,1.9,14\n757.0,2.7,0\n1256.0,0.9,15\n1449.0,1.8,8\n1182.0,1.0,2\n1309.0,4.4,8\n1087.0,3.5,5\n1108.0,1.6,12\n976.0,3.4,11\n900.0,4.5,3\n1069.0,12.8,1\n1087.0,5.7,15\n1110.0,1.5,5\n1136.0,1.4,19\n981.0,3.9,12\n1103.0,9.6,6\n922.0,1.5,1\n1266.0,3.6,5\n1597.0,5.1,14\n1113.0,2.6,2\n918.0,6.2,13\n1297.0,5.8,9\n1208.0,1.0,4\n1248.0,1.2,15\n1035.0,0.9,17\n1292.0,2.0,0\n1003.0,2.4,11\n902.0,5.2,16\n1166.0,9.2,7\n1464.0,2.0,5\n716.0,3.8,4\n956.0,4.0,6\n1059.0,1.5,5\n1325.0,3.3,13\n1164.0,8.8,5\n1208.0,12.2,15\n1201.0,4.0,18\n1375.0,0.4,14\n"
+   },
+   "tests": [
+    {
+     "in": "-0.6608 0.0628 -1.4261 -0.4641\n1 2027-01-01\n",
+     "out": "id,size,metro_km,age,price_lakh,model,made_on\n1,924.0,4.3,4,49.4,1,2027-01-01\n2,1211.0,1.4,17,65.5,1,2027-01-01\n3,1068.0,7.3,4,54.1,1,2027-01-01\nrows 201 average 60.09",
+     "files": {
+      "flats.csv": "size,metro_km,age\n924.0,4.3,4\n1211.0,1.4,17\n1068.0,7.3,4\n1184.0,3.2,6\n1424.0,2.8,10\n772.0,2.4,3\n1602.0,4.4,2\n1399.0,9.0,14\n1178.0,4.5,11\n1121.0,4.3,4\n1339.0,2.5,17\n1419.0,2.1,1\n721.0,3.7,0\n1148.0,3.6,0\n1233.0,2.8,6\n1160.0,4.7,1\n1089.0,1.9,14\n863.0,15.3,10\n1014.0,4.7,4\n1137.0,3.7,9\n1157.0,4.9,4\n1246.0,3.3,5\n710.0,1.2,4\n1240.0,2.7,15\n1312.0,6.4,5\n992.0,3.7,18\n795.0,2.0,5\n809.0,8.1,3\n1352.0,2.9,11\n1148.0,4.7,4\n1022.0,4.4,9\n1145.0,2.5,8\n1291.0,4.5,11\n868.0,8.5,14\n1076.0,1.9,13\n1065.0,2.2,14\n1330.0,3.6,7\n1270.0,10.6,7\n930.0,3.5,9\n1367.0,6.0,7\n1004.0,1.1,10\n1479.0,10.1,12\n1145.0,3.9,18\n1357.0,0.9,7\n1110.0,5.5,17\n981.0,1.5,16\n1299.0,6.4,3\n1257.0,1.9,10\n1272.0,4.5,4\n1307.0,0.8,5\n798.0,5.2,4\n1156.0,0.8,13\n730.0,5.4,3\n1091.0,0.7,11\n1147.0,1.7,16\n1222.0,3.1,4\n1362.0,11.2,3\n1267.0,3.1,0\n1250.0,5.3,3\n1155.0,1.4,18\n1090.0,1.2,0\n895.0,7.8,11\n1131.0,4.1,7\n1133.0,12.1,12\n1086.0,4.9,9\n999.0,0.6,1\n872.0,1.2,11\n1048.0,3.1,0\n1080.0,2.6,10\n1359.0,2.2,3\n1292.0,8.1,9\n1036.0,2.0,14\n1219.0,2.5,3\n1114.0,2.1,3\n1178.0,1.8,11\n1075.0,3.7,12\n1048.0,2.5,6\n1122.0,1.1,6\n925.0,2.8,18\n763.0,1.1,18\n957.0,6.9,16\n986.0,12.2,13\n1184.0,1.9,7\n905.0,0.3,11\n868.0,0.8,1\n819.0,1.5,12\n546.0,2.3,3\n1201.0,7.4,18\n1026.0,3.7,3\n1406.0,0.8,1\n784.0,2.3,15\n1181.0,3.1,15\n1491.0,3.3,10\n1319.0,2.4,19\n1093.0,3.0,1\n1316.0,5.9,1\n1026.0,1.7,11\n924.0,3.2,10\n1433.0,3.1,11\n1227.0,0.6,13\n1149.0,0.6,7\n899.0,4.9,16\n1372.0,2.3,8\n1288.0,9.0,13\n1395.0,2.6,8\n1125.0,11.8,13\n1243.0,7.3,17\n1277.0,4.1,6\n834.0,2.4,1\n1012.0,0.3,19\n1139.0,2.1,11\n1126.0,3.4,2\n1190.0,1.7,8\n1273.0,6.2,4\n493.0,6.7,6\n1290.0,1.1,15\n968.0,7.2,13\n1009.0,9.2,15\n1111.0,1.5,3\n1255.0,3.5,11\n903.0,0.7,5\n1179.0,4.3,7\n834.0,1.1,2\n998.0,1.0,2\n748.0,2.4,18\n1511.0,3.6,16\n979.0,19.9,10\n1511.0,1.7,18\n934.0,2.3,16\n1081.0,2.7,15\n1320.0,1.6,16\n1028.0,8.8,10\n832.0,1.9,8\n1658.0,5.9,13\n1345.0,1.9,0\n1666.0,5.4,1\n1437.0,0.9,17\n1350.0,2.6,1\n885.0,4.5,3\n922.0,2.7,7\n1087.0,3.5,12\n957.0,4.7,2\n958.0,3.6,9\n1053.0,1.9,1\n1286.0,9.3,5\n1108.0,5.5,7\n1064.0,5.5,2\n886.0,5.0,3\n847.0,7.2,0\n893.0,2.7,14\n1377.0,3.1,11\n728.0,10.5,14\n1193.0,1.8,14\n919.0,1.3,18\n1236.0,1.4,14\n1074.0,1.6,13\n1456.0,5.6,6\n1124.0,4.4,10\n1052.0,2.6,11\n1294.0,2.5,11\n1133.0,2.8,2\n1349.0,9.9,10\n1040.0,0.6,4\n1094.0,1.9,14\n757.0,2.7,0\n1256.0,0.9,15\n1449.0,1.8,8\n1182.0,1.0,2\n1309.0,4.4,8\n1087.0,3.5,5\n1108.0,1.6,12\n976.0,3.4,11\n900.0,4.5,3\n1069.0,12.8,1\n1087.0,5.7,15\n1110.0,1.5,5\n1136.0,1.4,19\n981.0,3.9,12\n1103.0,9.6,6\n922.0,1.5,1\n1266.0,3.6,5\n1597.0,5.1,14\n1113.0,2.6,2\n918.0,6.2,13\n1297.0,5.8,9\n1208.0,1.0,4\n1248.0,1.2,15\n1035.0,0.9,17\n1292.0,2.0,0\n1003.0,2.4,11\n902.0,5.2,16\n1166.0,9.2,7\n1464.0,2.0,5\n716.0,3.8,4\n956.0,4.0,6\n1059.0,1.5,5\n1325.0,3.3,13\n1164.0,8.8,5\n1208.0,12.2,15\n1201.0,4.0,18\n1375.0,0.4,14\n"
+     }
+    },
+    {
+     "in": "-0.6608 0.0628 -1.4261 -0.4641\n1 2027-01-02\n",
+     "out": "id,size,metro_km,age,price_lakh,model,made_on\n1,951.0,4.3,17,45.0,1,2027-01-02\n2,1088.0,5.4,16,52.5,1,2027-01-02\n3,887.0,3.4,1,49.7,1,2027-01-02\nrows 150 average 56.20",
+     "files": {
+      "flats.csv": "size,metro_km,age\n951.0,4.3,17\n1088.0,5.4,16\n887.0,3.4,1\n629.0,3.5,8\n1115.0,5.5,6\n875.0,5.9,8\n1257.0,3.7,14\n719.0,4.3,12\n1041.0,1.4,0\n925.0,2.8,18\n1361.0,6.7,8\n1086.0,3.8,7\n1146.0,2.5,2\n1050.0,2.2,5\n1118.0,3.9,10\n826.0,2.6,10\n1540.0,1.2,11\n1355.0,1.2,14\n868.0,0.8,1\n990.0,7.4,1\n1211.0,2.6,16\n1018.0,8.1,2\n1421.0,0.6,16\n1264.0,9.0,4\n654.0,4.0,7\n1066.0,5.6,8\n1210.0,8.0,16\n959.0,5.1,5\n1214.0,1.2,11\n1433.0,3.1,11\n1068.0,3.7,10\n995.0,7.9,0\n1012.0,4.5,12\n1274.0,2.4,5\n1647.0,1.9,15\n1003.0,1.5,3\n878.0,1.4,10\n1115.0,4.2,10\n493.0,6.7,6\n1328.0,5.3,17\n1105.0,10.9,0\n1045.0,4.4,7\n1543.0,2.2,1\n968.0,3.3,10\n1266.0,3.6,5\n754.0,1.9,12\n651.0,3.1,5\n885.0,4.5,3\n1118.0,5.8,19\n1441.0,2.9,18\n738.0,1.8,17\n1272.0,4.5,4\n1350.0,2.8,7\n1236.0,1.4,14\n1122.0,1.1,6\n738.0,2.1,9\n973.0,2.8,11\n1250.0,5.3,3\n917.0,7.9,7\n1290.0,3.1,13\n1120.0,2.4,7\n571.0,4.6,17\n1277.0,4.1,6\n819.0,1.5,12\n1123.0,3.2,0\n912.0,0.9,11\n809.0,1.3,15\n1028.0,4.5,0\n1147.0,1.7,16\n934.0,6.6,1\n998.0,1.0,2\n928.0,2.7,1\n1201.0,5.1,14\n1050.0,5.0,12\n1089.0,2.2,19\n934.0,3.2,4\n954.0,7.8,9\n1160.0,2.3,14\n847.0,8.6,8\n703.0,14.8,15\n919.0,1.3,18\n1512.0,2.6,12\n1028.0,8.8,10\n700.0,4.7,12\n1280.0,1.3,13\n1207.0,2.1,17\n1377.0,3.1,11\n932.0,4.2,0\n857.0,2.8,3\n1286.0,9.3,5\n721.0,3.7,0\n1357.0,0.3,18\n1195.0,8.7,11\n757.0,0.8,2\n804.0,7.4,8\n1293.0,1.7,2\n1126.0,2.3,18\n1040.0,0.6,4\n834.0,2.4,1\n1254.0,12.6,7\n790.0,1.8,2\n1089.0,2.5,1\n976.0,3.4,11\n871.0,0.2,11\n1295.0,8.3,2\n951.0,0.1,8\n1068.0,7.3,4\n849.0,5.1,5\n1126.0,6.3,6\n1124.0,0.9,4\n1166.0,2.0,2\n1200.0,2.6,5\n1157.0,4.1,4\n1364.0,5.6,15\n1136.0,1.4,19\n1048.0,2.9,11\n1178.0,4.5,11\n612.0,4.7,7\n1332.0,2.4,0\n984.0,3.1,2\n993.0,2.3,19\n881.0,4.5,5\n1195.0,1.6,5\n834.0,1.1,2\n759.0,3.1,12\n1513.0,2.2,14\n1014.0,4.5,7\n1359.0,2.2,3\n982.0,1.1,1\n1160.0,3.3,4\n877.0,3.7,19\n1406.0,2.5,5\n1147.0,4.6,19\n480.0,6.1,17\n1046.0,4.1,3\n609.0,4.4,17\n945.0,13.8,16\n1170.0,1.0,5\n1417.0,8.1,8\n1252.0,0.6,13\n988.0,7.8,19\n882.0,4.1,9\n1227.0,0.6,13\n1375.0,0.4,14\n989.0,3.2,17\n1057.0,1.5,9\n1035.0,5.7,17\n887.0,6.7,13\n1148.0,4.7,4\n1047.0,5.0,6\n"
+     }
+    },
+    {
+     "in": "-0.6608 0.0628 -1.4261 -0.4641\n2 2027-02-10\n",
+     "out": "id,size,metro_km,age,price_lakh,model,made_on\n1,1211.0,2.6,16,64.3,2,2027-02-10\n2,1396.0,0.7,1,85.5,2,2027-02-10\n3,1166.0,9.2,7,56.2,2,2027-02-10\nrows 150 average 56.84",
+     "files": {
+      "flats.csv": "size,metro_km,age\n1211.0,2.6,16\n1396.0,0.7,1\n1166.0,9.2,7\n947.0,10.4,19\n1254.0,1.6,18\n1345.0,1.1,3\n885.0,2.1,1\n1086.0,4.5,16\n1108.0,1.6,12\n972.0,3.0,0\n1240.0,2.7,9\n1266.0,3.6,5\n1435.0,2.6,14\n1115.0,5.5,6\n764.0,6.8,8\n1095.0,0.3,13\n1333.0,5.7,18\n1170.0,2.9,12\n919.0,4.0,7\n1241.0,4.4,19\n1089.0,1.9,14\n890.0,3.6,9\n895.0,7.1,13\n1075.0,3.7,12\n1359.0,2.2,3\n898.0,7.9,6\n1059.0,5.9,11\n1264.0,9.0,4\n856.0,3.9,3\n1228.0,3.0,3\n1160.0,2.3,14\n802.0,5.9,9\n1079.0,6.6,2\n814.0,2.2,6\n1035.0,3.6,5\n1059.0,6.4,4\n1174.0,1.2,13\n886.0,4.1,7\n949.0,0.5,15\n1147.0,4.4,0\n904.0,2.6,11\n1022.0,4.4,9\n981.0,3.9,12\n1127.0,7.5,6\n1065.0,2.2,14\n1006.0,1.8,7\n1091.0,1.8,19\n1561.0,1.0,17\n998.0,4.1,18\n1105.0,10.9,0\n917.0,7.9,7\n852.0,5.5,14\n1306.0,2.8,5\n1186.0,6.2,1\n1147.0,1.7,16\n1047.0,5.0,6\n1202.0,4.3,12\n814.0,3.1,10\n849.0,5.1,5\n1391.0,1.7,0\n1090.0,0.9,12\n1166.0,6.1,8\n1148.0,1.2,15\n833.0,1.2,16\n1331.0,3.7,7\n1435.0,2.6,7\n1000.0,6.6,15\n1377.0,3.1,11\n863.0,1.2,6\n1037.0,1.5,6\n748.0,2.4,18\n1288.0,4.9,14\n886.0,12.7,3\n724.0,3.0,1\n870.0,1.3,14\n1491.0,3.3,10\n922.0,3.2,2\n1545.0,8.4,6\n1493.0,0.2,19\n1100.0,0.9,2\n1136.0,1.7,16\n770.0,1.3,14\n1013.0,6.7,4\n957.0,6.9,16\n1060.0,1.4,5\n592.0,5.3,16\n1666.0,5.4,1\n870.0,11.8,1\n1395.0,2.6,8\n1239.0,2.0,13\n543.0,6.2,4\n1059.0,0.2,6\n702.0,0.5,0\n1183.0,1.6,6\n1309.0,4.4,8\n1179.0,8.0,10\n1085.0,3.6,7\n1531.0,2.0,2\n1085.0,1.4,4\n981.0,4.1,3\n1047.0,5.5,13\n1142.0,0.8,3\n1043.0,2.0,15\n1169.0,2.7,19\n603.0,8.0,11\n940.0,7.3,9\n1093.0,8.6,2\n934.0,3.2,4\n1116.0,3.2,13\n965.0,6.8,10\n780.0,5.0,17\n1093.0,13.4,18\n632.0,8.9,7\n948.0,4.9,10\n867.0,5.8,12\n1283.0,4.8,13\n1038.0,0.6,8\n1511.0,3.6,16\n918.0,6.2,13\n696.0,2.7,17\n1057.0,1.5,9\n956.0,4.0,6\n1183.0,1.8,6\n1274.0,2.4,5\n665.0,0.8,5\n703.0,6.5,19\n767.0,3.9,7\n1229.0,4.9,5\n1410.0,3.0,6\n1312.0,6.4,5\n1609.0,2.2,7\n937.0,3.5,5\n1298.0,5.5,15\n918.0,0.6,10\n1136.0,1.4,19\n905.0,0.3,11\n1040.0,1.3,14\n1080.0,1.3,3\n1043.0,1.7,7\n896.0,3.8,13\n1135.0,3.8,8\n1442.0,2.2,2\n990.0,4.9,18\n836.0,3.8,9\n915.0,10.3,5\n904.0,3.3,6\n1118.0,5.9,6\n1364.0,5.6,15\n1156.0,4.8,17\n1061.0,2.2,4\n"
+     }
+    },
+    {
+     "in": "-0.6608 0.0628 -1.4261 -0.4641\n2 2027-02-11\n",
+     "out": "id,size,metro_km,age,price_lakh,model,made_on\n1,1293.0,1.7,2,77.2,2,2027-02-11\n2,1047.0,3.5,14,53.6,2,2027-02-11\n3,847.0,2.2,6,46.6,2,2027-02-11\nrows 150 average 57.03",
+     "files": {
+      "flats.csv": "size,metro_km,age\n1293.0,1.7,2\n1047.0,3.5,14\n847.0,2.2,6\n1075.0,3.0,17\n1124.0,0.9,4\n902.0,5.2,16\n1134.0,2.5,18\n934.0,3.2,4\n1350.0,2.8,7\n952.0,3.7,16\n925.0,2.8,18\n1085.0,0.5,16\n1067.0,4.8,3\n1385.0,2.3,11\n1116.0,0.5,8\n1022.0,4.4,9\n1328.0,5.3,17\n905.0,3.2,10\n1040.0,1.3,14\n1007.0,1.6,14\n960.0,5.2,6\n958.0,1.2,9\n995.0,7.9,0\n1531.0,2.0,2\n895.0,7.8,11\n942.0,5.7,5\n1025.0,8.3,1\n755.0,4.9,9\n1068.0,3.7,10\n1003.0,2.4,11\n833.0,0.4,1\n958.0,5.4,4\n1054.0,0.6,7\n959.0,3.4,2\n1093.0,13.4,18\n1172.0,0.4,10\n671.0,1.9,5\n1358.0,0.8,3\n918.0,6.2,13\n1148.0,4.7,4\n1230.0,6.3,13\n1209.0,1.6,17\n1060.0,2.5,0\n1093.0,17.2,12\n843.0,1.8,19\n1018.0,2.0,4\n1115.0,3.3,3\n1331.0,4.0,0\n930.0,6.3,13\n922.0,1.5,1\n1330.0,3.6,7\n930.0,3.5,9\n902.0,0.6,8\n1175.0,5.6,1\n1151.0,3.6,14\n1074.0,1.6,13\n926.0,3.3,1\n934.0,4.7,19\n832.0,3.3,13\n873.0,8.7,19\n1207.0,2.1,17\n847.0,7.2,0\n1147.0,4.6,19\n941.0,1.0,13\n836.0,3.8,9\n1146.0,2.5,2\n1453.0,7.2,1\n1295.0,8.3,2\n1146.0,4.0,4\n862.0,0.8,8\n990.0,4.9,18\n1120.0,1.4,11\n1120.0,2.4,7\n1520.0,2.1,15\n1297.0,3.8,4\n1148.0,3.6,0\n683.0,13.4,18\n1076.0,2.7,13\n1311.0,3.8,14\n1166.0,9.2,7\n1246.0,4.2,1\n1176.0,1.5,5\n1183.0,2.9,17\n1435.0,2.6,7\n1395.0,2.6,8\n1355.0,1.2,14\n1127.0,11.7,1\n856.0,1.6,18\n943.0,2.3,0\n1255.0,3.5,11\n1160.0,3.3,4\n1362.0,11.2,3\n976.0,0.6,11\n978.0,2.8,10\n1449.0,1.8,8\n1018.0,8.6,4\n769.0,11.2,6\n1068.0,2.9,12\n1509.0,1.4,19\n1058.0,0.3,1\n1546.0,3.7,8\n1085.0,7.5,18\n1282.0,6.3,16\n954.0,2.8,7\n1508.0,2.7,16\n1277.0,0.5,12\n995.0,0.6,17\n1209.0,3.6,3\n780.0,5.0,17\n1147.0,1.7,16\n1025.0,5.5,11\n1075.0,3.7,12\n1154.0,4.8,12\n1236.0,4.1,0\n947.0,6.1,1\n969.0,3.9,7\n856.0,3.3,17\n912.0,1.5,4\n976.0,3.4,11\n658.0,1.5,9\n1041.0,1.4,0\n1025.0,1.9,4\n1330.0,7.2,19\n1067.0,11.5,15\n984.0,3.1,2\n1479.0,10.1,12\n1262.0,3.0,3\n1271.0,3.9,9\n1073.0,6.9,2\n1094.0,0.9,16\n1070.0,13.1,6\n1148.0,4.7,17\n749.0,2.4,10\n945.0,3.8,9\n667.0,1.7,13\n1615.0,6.9,16\n1103.0,0.8,8\n764.0,6.8,8\n940.0,7.3,9\n1064.0,2.8,10\n826.0,3.2,10\n935.0,2.0,12\n913.0,1.4,5\n1178.0,4.3,16\n1023.0,2.3,4\n1182.0,2.8,0\n1233.0,2.5,11\n700.0,0.9,3\n939.0,2.0,8\n717.0,3.2,7\n"
+     }
+    },
+    {
+     "in": "-0.6608 0.0628 -1.4261 -0.4641\n3 2027-03-01\n",
+     "out": "id,size,metro_km,age,price_lakh,model,made_on\n1,1295.0,3.2,2,75.2,3,2027-03-01\n2,992.0,6.2,16,45.4,3,2027-03-01\n3,988.0,3.4,2,55.6,3,2027-03-01\nrows 150 average 59.88",
+     "files": {
+      "flats.csv": "size,metro_km,age\n1295.0,3.2,2\n992.0,6.2,16\n988.0,3.4,2\n1142.0,0.8,3\n710.0,1.2,4\n784.0,2.3,15\n1027.0,8.8,18\n912.0,3.6,13\n1002.0,4.5,1\n918.0,8.0,2\n1357.0,0.3,18\n1423.0,1.7,17\n1269.0,4.2,13\n1433.0,0.6,8\n1101.0,1.5,2\n1208.0,0.8,4\n1112.0,1.3,10\n877.0,3.7,19\n1511.0,3.6,16\n778.0,4.4,17\n1349.0,3.1,12\n1186.0,6.2,1\n1342.0,2.1,10\n1095.0,1.1,14\n1134.0,6.9,10\n1026.0,4.0,17\n1305.0,4.7,16\n1511.0,1.7,18\n1336.0,1.1,10\n724.0,3.0,1\n1233.0,1.5,11\n1262.0,3.0,3\n1097.0,6.0,12\n1310.0,1.1,7\n1076.0,1.9,13\n1065.0,2.2,12\n877.0,3.8,4\n1536.0,12.8,11\n1216.0,1.2,9\n806.0,5.2,19\n1048.0,2.9,11\n1110.0,6.8,10\n1273.0,6.2,4\n1201.0,7.4,18\n1145.0,2.5,8\n879.0,5.1,7\n1239.0,3.3,6\n998.0,7.1,17\n1321.0,3.9,1\n1453.0,7.2,1\n955.0,0.8,17\n729.0,0.9,7\n998.0,4.1,10\n1110.0,5.5,17\n1097.0,4.2,9\n1366.0,1.1,11\n1460.0,5.6,5\n1523.0,4.5,3\n1037.0,1.5,6\n940.0,11.4,2\n1009.0,9.2,15\n525.0,0.8,7\n728.0,10.5,14\n1255.0,4.0,14\n1200.0,2.6,5\n1041.0,1.4,0\n1236.0,1.4,14\n1051.0,4.4,19\n1152.0,3.4,11\n1123.0,3.2,0\n1405.0,2.0,4\n903.0,1.5,8\n867.0,5.8,12\n1222.0,4.9,8\n1146.0,2.5,2\n868.0,8.5,14\n1085.0,7.5,18\n1082.0,2.2,14\n863.0,15.3,10\n1127.0,7.5,6\n958.0,5.4,4\n1162.0,3.5,11\n1089.0,9.2,10\n898.0,7.9,6\n757.0,2.7,0\n1126.0,3.4,2\n1396.0,2.0,17\n1025.0,5.5,11\n1099.0,5.2,12\n968.0,7.2,13\n885.0,5.8,2\n1436.0,3.6,14\n734.0,2.0,18\n1103.0,0.8,8\n1052.0,2.6,11\n643.0,7.9,2\n835.0,3.9,4\n1054.0,0.2,7\n1183.0,2.9,17\n1030.0,5.4,8\n1026.0,3.7,3\n1028.0,4.5,0\n910.0,3.7,10\n1154.0,4.8,12\n760.0,0.8,9\n1050.0,5.3,18\n1155.0,1.9,7\n1057.0,4.1,16\n1085.0,5.8,10\n1377.0,1.0,9\n1036.0,0.8,17\n1393.0,1.7,14\n1050.0,5.0,12\n1602.0,4.4,2\n1266.0,3.6,5\n1108.0,5.3,7\n1233.0,2.5,11\n1464.0,2.0,5\n1307.0,0.8,5\n1104.0,5.3,10\n1333.0,2.7,11\n1442.0,2.2,2\n854.0,12.8,11\n1186.0,0.9,9\n899.0,4.9,16\n1050.0,1.8,13\n1293.0,1.7,2\n988.0,1.2,18\n1331.0,4.0,0\n1035.0,0.9,17\n1396.0,0.7,1\n1134.0,2.5,18\n1128.0,0.9,7\n912.0,0.9,11\n982.0,3.3,16\n1362.0,11.2,3\n1520.0,2.1,15\n1170.0,2.6,7\n1561.0,1.0,17\n1437.0,0.9,17\n1043.0,3.1,0\n885.0,4.4,12\n1345.0,1.9,0\n1054.0,0.6,7\n996.0,1.6,0\n1311.0,3.8,14\n1331.0,3.7,7\n834.0,2.4,1\n1248.0,1.2,15\n1135.0,2.7,10\n"
+     }
+    },
+    {
+     "in": "-0.6608 0.0628 -1.4261 -0.4641\n1 2026-12-31\n",
+     "out": "id,size,metro_km,age,price_lakh,model,made_on\n1,925.0,6,4,47.0,1,2026-12-31\n2,1060.0,1.4,5,61.6,1,2026-12-31\n3,1091.0,4.6,3,59.9,1,2026-12-31\nrows 150 average 57.52",
+     "files": {
+      "flats.csv": "size,metro_km,age\n925.0,6.0,4\n1060.0,1.4,5\n1091.0,4.6,3\n861.0,4.5,5\n1055.0,5.7,5\n1085.0,0.5,16\n1329.0,3.3,7\n912.0,1.5,4\n814.0,2.2,6\n1183.0,2.9,17\n809.0,8.1,3\n930.0,6.3,13\n794.0,2.0,12\n1099.0,1.3,12\n1006.0,2.5,15\n936.0,4.1,3\n990.0,7.4,1\n929.0,7.6,5\n1127.0,7.5,6\n1169.0,2.7,19\n1320.0,1.6,16\n1090.0,1.2,0\n849.0,5.1,5\n1236.0,1.4,14\n1121.0,4.3,4\n1117.0,4.5,6\n1164.0,3.0,1\n480.0,6.1,17\n1064.0,2.8,10\n1277.0,0.5,12\n1536.0,12.8,11\n1187.0,2.8,10\n1018.0,2.0,4\n826.0,3.2,10\n1276.0,2.5,15\n852.0,1.9,19\n911.0,2.0,18\n1483.0,3.6,15\n1095.0,0.9,13\n981.0,5.5,9\n1333.0,2.7,11\n911.0,7.2,14\n1240.0,2.7,15\n1059.0,5.9,11\n887.0,2.0,12\n1342.0,2.1,10\n861.0,6.5,7\n1281.0,6.2,15\n1050.0,5.0,12\n983.0,7.7,9\n1313.0,5.4,17\n815.0,2.9,9\n1249.0,2.9,12\n796.0,2.5,4\n1286.0,9.3,5\n848.0,4.0,9\n1253.0,4.1,2\n1187.0,2.3,16\n1608.0,4.3,15\n1023.0,2.3,4\n1073.0,1.7,2\n1126.0,2.3,18\n1647.0,1.9,15\n886.0,12.7,3\n1089.0,2.5,1\n1095.0,1.2,14\n889.0,1.8,2\n806.0,5.2,19\n1350.0,1.8,3\n847.0,1.1,5\n1182.0,4.1,2\n1523.0,4.5,3\n934.0,2.3,16\n973.0,8.5,2\n1264.0,2.4,3\n571.0,4.6,17\n877.0,3.8,4\n1184.0,1.9,7\n660.0,1.9,13\n1294.0,2.5,11\n947.0,10.4,19\n885.0,3.0,14\n1028.0,4.5,0\n1115.0,5.5,6\n1314.0,0.6,0\n1295.0,8.3,2\n1294.0,2.8,0\n1037.0,2.8,1\n990.0,5.0,9\n1449.0,1.8,8\n1211.0,2.6,17\n861.0,9.3,6\n1295.0,2.7,4\n1436.0,3.6,14\n1219.0,3.5,0\n1180.0,1.7,17\n942.0,5.7,5\n1372.0,2.3,8\n1425.0,3.3,10\n1303.0,2.6,13\n887.0,3.4,1\n1326.0,3.5,4\n950.0,6.4,18\n749.0,2.4,10\n1007.0,1.6,14\n1103.0,9.6,6\n631.0,3.5,9\n1168.0,5.1,16\n1222.0,0.9,3\n1196.0,1.1,15\n865.0,4.0,10\n1246.0,3.3,5\n1019.0,4.5,12\n912.0,3.6,13\n1137.0,3.7,9\n901.0,5.4,3\n1164.0,8.8,5\n750.0,1.1,16\n1227.0,6.8,13\n1232.0,3.3,6\n1182.0,0.8,16\n1064.0,5.5,2\n1057.0,1.5,9\n1146.0,4.0,4\n1435.0,2.6,14\n1375.0,0.4,14\n1274.0,0.5,7\n1283.0,4.8,13\n767.0,13.8,18\n1087.0,3.5,5\n973.0,2.8,11\n882.0,4.1,9\n1189.0,3.9,2\n1394.0,2.3,11\n1178.0,5.5,17\n1012.0,4.5,12\n1031.0,1.4,2\n1053.0,1.9,1\n806.0,2.4,10\n1174.0,1.2,13\n1148.0,1.2,15\n1107.0,1.4,4\n919.0,4.0,7\n1004.0,1.1,6\n954.0,2.8,7\n1094.0,1.9,14\n821.0,8.6,13\n1073.0,7.0,11\n940.0,7.3,9\n1055.0,9.6,17\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The first row is the video's output row: 1,924.0,4.3,4,49.4,1,2027-01-01. If anybody asks \"where did this price come from?\", the answer is on the row: model 1, made on 2027-01-01. rows 201 average 60.09."
+    },
+    {
+     "test": 1,
+     "why": "Another night, another part of the file: 1,951.0,4.3,17,45.0,1,2027-01-02."
+    },
+    {
+     "test": 2,
+     "why": "Model 2 signs its rows: 1,1211.0,2.6,16,64.3,2,2027-02-10."
+    }
+   ],
+   "hints": {
+    "idea": "Predict and sign: the price plus which model and which day, on every row.",
+    "approach": "A formula on whole pandas columns prices all rows at once; assign the two signature columns with one value each.",
+    "outline": "ok[\"price_lakh\"] = (b0 + b1 * ok[\"size\"] + ...).round(1); ok[\"model\"] = model; ok[\"made_on\"] = made_on; print the header, head(3) and the summary."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the model numbers, the version and the date.",
+     "Read flats.csv and work out price_lakh for all rows at once, rounded.",
+     "Add the model and made_on columns.",
+     "Print the header and the first 3 rows.",
+     "Print the row count and the average price."
+    ],
+    "why": "The signature costs two columns and answers every later question about a price. The column formula is one pass: O(rows)."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nb0, b1, b2, b3 = map(float, input().split())\nmodel, made_on = input().split()\nok = pd.read_csv(\"flats.csv\")\nok[\"price_lakh\"] = (b0 + b1 * ok[\"size\"] + b2 * ok[\"metro_km\"] + b3 * ok[\"age\"]).round(1)\nok[\"model\"] = model\nok[\"made_on\"] = made_on\nprint(\"id,size,metro_km,age,price_lakh,model,made_on\")\nfor i, r in ok.head(3).iterrows():\n    print(f\"{i + 1},{r['size']:.1f},{r['metro_km']:g},{int(r['age'])},{r['price_lakh']:.1f},{r['model']},{r['made_on']}\")\nprint(\"rows\", len(ok), f\"average {ok['price_lakh'].mean():.2f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nb = list(map(float, input().split()))\nmodel, made_on = input().split()\nok = pd.read_csv(\"flats.csv\")\n# the price column, then the two signature columns\nprint(\"id,size,metro_km,age,price_lakh,model,made_on\")\n"
+   }
+  },
+  {
+   "id": "mlops-4-4-q7",
+   "display": "4.4.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Write then rename",
+   "prompt": "The first line is n. Then n nights: how the job saves (direct: it writes prices.csv itself; tmp: it writes prices.csv.tmp and then os.replace renames it), yesterday's rows, today's rows, and the rows written when the job died (or none if it finished), like tmp 20000 19995 7000.\nPrint what the site shows: site shows <rows> rows: yesterday's full file, today's full file, or a half file.",
+   "tests": [
+    {
+     "in": "3\ntmp 20000 19995 7000\ndirect 20000 19995 7000\ntmp 20000 19995 none\n",
+     "out": "site shows 20000 rows: yesterday's full file\nsite shows 7000 rows: a half file\nsite shows 19995 rows: today's full file"
+    },
+    {
+     "in": "2\ndirect 1200 1180 none\ndirect 1200 1180 600\n",
+     "out": "site shows 1180 rows: today's full file\nsite shows 600 rows: a half file"
+    },
+    {
+     "in": "1\ntmp 500 520 519\n",
+     "out": "site shows 500 rows: yesterday's full file"
+    },
+    {
+     "in": "2\ntmp 30000 30010 1\ndirect 30000 30010 29999\n",
+     "out": "site shows 30000 rows: yesterday's full file\nsite shows 29999 rows: a half file"
+    },
+    {
+     "in": "1\ndirect 800 805 none\n",
+     "out": "site shows 805 rows: today's full file"
+    },
+    {
+     "in": "3\ntmp 100 90 none\ntmp 100 90 0\ndirect 100 90 0\n",
+     "out": "site shows 90 rows: today's full file\nsite shows 100 rows: yesterday's full file\nsite shows 0 rows: a half file"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The check question: the job died in the middle of saving. With .tmp and os.replace the site still shows yesterday's full file; writing prices.csv directly leaves a half file of 7000 rows."
+    },
+    {
+     "test": 1,
+     "why": "A finished night shows today's file either way; the difference only shows on the bad night."
+    },
+    {
+     "test": 2,
+     "why": "Even one row short of the end, the .tmp way never shows a half file."
+    }
+   ],
+   "hints": {
+    "idea": "Write the new file next to the old one, and switch names only when it is complete. The rename is one instant step.",
+    "approach": "Three cases: finished (today's rows), died with tmp (yesterday's rows), died writing directly (the rows written so far).",
+    "outline": "if died == \"none\": today; elif how == \"tmp\": yesterday; else: a half file with died rows."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n.",
+     "For each night split the four fields.",
+     "Finished: today's full file.",
+     "Died: tmp keeps yesterday's file; direct leaves a half file.",
+     "Print what the site shows."
+    ],
+    "why": "os.replace swaps the file in one step, so readers see either the old file or the new one, never a half. O(n)."
+   },
+   "solution": {
+    "python": "n = int(input())\nfor _ in range(n):\n    how, old, new, died = input().split()\n    if died == \"none\":\n        rows, what = new, \"today's full file\"\n    elif how == \"tmp\":\n        rows, what = old, \"yesterday's full file\"\n    else:\n        rows, what = died, \"a half file\"\n    print(\"site shows\", rows, \"rows:\", what)\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nfor _ in range(n):\n    how, old, new, died = input().split()\n    # finished, tmp, or direct\n    print(\"site shows\", new, \"rows: today's full file\")\n"
+   },
+   "mistake": {
+    "text": "Writing ok.to_csv(\"prices.csv\") directly.",
+    "why": "If the power goes in the middle, the site reads a half file. Write prices.csv.tmp, then os.replace."
+   }
+  },
+  {
+   "id": "mlops-4-4-q8",
+   "display": "4.4.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Is the input fresh?",
+   "prompt": "The first line is n. Then n nights: the date, the time the job starts and the time the new data file arrives, like 2027-01-05 02:00 02:30 (24-hour clock, same night).\nIf the data arrives after the job starts, the job reads the old file: print <date>: stale input, the data comes at <arrival>, the job ran at <start>. Else print <date>: fresh. Then print stale <count> of <n>, and last safe start <the latest arrival of all nights plus 30 minutes, HH:MM>.",
+   "tests": [
+    {
+     "in": "3\n2027-01-05 02:00 02:30\n2027-01-06 02:00 01:50\n2027-01-07 02:00 02:00\n",
+     "out": "2027-01-05: stale input, the data comes at 02:30, the job ran at 02:00\n2027-01-06: fresh\n2027-01-07: fresh\nstale 1 of 3\nsafe start 03:00"
+    },
+    {
+     "in": "2\n2027-02-01 03:00 02:10\n2027-02-02 03:00 02:40\n",
+     "out": "2027-02-01: fresh\n2027-02-02: fresh\nstale 0 of 2\nsafe start 03:10"
+    },
+    {
+     "in": "1\n2027-03-01 01:00 01:45\n",
+     "out": "2027-03-01: stale input, the data comes at 01:45, the job ran at 01:00\nstale 1 of 1\nsafe start 02:15"
+    },
+    {
+     "in": "4\n2027-01-01 02:00 00:30\n2027-01-02 02:00 02:05\n2027-01-03 02:00 02:50\n2027-01-04 02:00 01:00\n",
+     "out": "2027-01-01: fresh\n2027-01-02: stale input, the data comes at 02:05, the job ran at 02:00\n2027-01-03: stale input, the data comes at 02:50, the job ran at 02:00\n2027-01-04: fresh\nstale 2 of 4\nsafe start 03:20"
+    },
+    {
+     "in": "2\n2027-05-10 04:00 03:59\n2027-05-11 04:00 04:01\n",
+     "out": "2027-05-10: fresh\n2027-05-11: stale input, the data comes at 04:01, the job ran at 04:00\nstale 1 of 2\nsafe start 04:31"
+    },
+    {
+     "in": "1\n2027-06-01 02:00 01:30\n",
+     "out": "2027-06-01: fresh\nstale 0 of 1\nsafe start 02:00"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The common mistake: the job starts at 2:00 and the data comes at 2:30. It runs without any error, on yesterday's flats. Starting at 03:00 is safe for all three nights."
+    },
+    {
+     "test": 1,
+     "why": "Both nights fresh with a 3:00 start; the safe start is 03:10, so 3:00 is cutting it close on the second night."
+    },
+    {
+     "test": 2,
+     "why": "1:45 data and a 1:00 job: stale, and nobody would see an error."
+    }
+   ],
+   "hints": {
+    "idea": "A job that reads old data runs fine and prices yesterday's flats; check the input's time before you trust it.",
+    "approach": "Turn HH:MM into minutes; stale when arrival > start; keep the latest arrival for the safe start.",
+    "outline": "if minutes(arrive) > minutes(start): stale line; else fresh; latest = max(...); safe = latest + 30; print with :02d."
+   },
+   "tutorial": {
+    "steps": [
+     "Write minutes(t).",
+     "For each night compare the arrival with the start.",
+     "Print stale or fresh and count.",
+     "Keep the latest arrival.",
+     "Print the stale count and the safe start, 30 minutes after the latest arrival."
+    ],
+    "why": "In batch.py the same idea is a check of the input file's date before reading it: no error does not mean fresh. O(n)."
+   },
+   "solution": {
+    "python": "def minutes(t):\n    h, m = t.split(\":\")\n    return int(h) * 60 + int(m)\n\nn = int(input())\nstale = 0\nlatest = 0\nfor _ in range(n):\n    day, start, arrive = input().split()\n    latest = max(latest, minutes(arrive))\n    if minutes(arrive) > minutes(start):\n        stale += 1\n        print(f\"{day}: stale input, the data comes at {arrive}, the job ran at {start}\")\n    else:\n        print(f\"{day}: fresh\")\nsafe = latest + 30\nprint(\"stale\", stale, \"of\", n)\nprint(f\"safe start {safe // 60:02d}:{safe % 60:02d}\")\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nfor _ in range(n):\n    day, start, arrive = input().split()\n    # compare the two times\n    print(f\"{day}: fresh\")\n"
+   }
+  },
+  {
+   "id": "mlops-4-4-q9",
+   "display": "4.4.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "batch.py by hand",
+   "prompt": "flats.csv (size, metro_km, age) is tonight's file; some cells may be empty. The first input line is the model (-0.6608 0.0628 -1.4261 -0.4641 style), the second the model version and the date.\nGive every row an id (its row number from 1). Check: size 300 to 5000, metro_km 0 to 50, age 0 to 100 (empty fails). Print rejected ids <ids> or rejected ids none. If the good rows are fewer than 95 percent of the rows, print too many bad rows, stop and yesterday's prices stay on the site. Else price the good rows at once (1 decimal), sign them (model, made_on), print the first 2 good rows as id,size,metro_km,age,price_lakh,model,made_on (numbers as :g, price 1 decimal) and last <read> read, <priced> priced, <rejected> rejected.",
+   "packages": [
+    "pandas"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "size,metro_km,age\n924.0,4.3,4\n1262.0,5.0,12\n861.0,1.0,8\n1294.0,2.8,0\n1058.0,1.5,7\n728.0,0.2,15\n872.0,1.2,11\n750.0,1.1,16\n632.0,8.9,7\n968.0,7.2,13\n856.0,3.9,3\n948.0,4.9,10\n1178.0,4.3,16\n904.0,2.6,11\n968.0,4.4,13\n1333.0,2.7,11\n1144.0,5.1,9\n996.0,1.6,0\n1657.0,5.2,9\n1185.0,2.5,8\n1176.0,1.5,5\n976.0,3.4,11\n1126.0,2.3,18\n1025.0,8.3,1\n738.0,3.7,6\n1263.0,3.4,17\n1020.0,6.6,13\n713.0,6.7,7\n1332.0,2.4,0\n941.0,1.0,13\n1094.0,1.9,14\n903.0,1.5,8\n1080.0,1.3,3\n1026.0,4.0,17\n1174.0,6.4,7\n804.0,7.4,8\n1028.0,8.8,10\n1396.0,2.0,17\n1147.0,1.0,2\n1433.0,0.6,8\n782.0,4.0,3\n1246.0,4.2,1\n1141.0,1.1,13\n1030.0,2.4,12\n1221.0,6.7,17\n847.0,1.1,5\n1050.0,5.0,12\n1017.0,5.3,11\n947.0,10.4,19\n,3.1,7\n1417.0,4.1,19\n1086.0,6.9,19\n1021.0,2.9,19\n1230.0,2.8,4\n1088.0,5.8,9\n856.0,3.1,9\n1274.0,0.5,7\n847.0,5.5,3\n1147.0,1.7,16\n1116.0,3.2,13\n717.0,3.2,7\n951.0,3.1,17\n1090.0,0.9,12\n790.0,1.8,2\n861.0,9.3,6\n1070.0,12.2,11\n671.0,1.9,5\n1301.0,4.3,17\n1146.0,4.0,4\n1511.0,1.7,18\n934.0,4.7,19\n1450.0,1.8,11\n781.0,5.8,9\n1124.0,2.7,11\n1059.0,1.5,5\n1267.0,3.1,0\n660.0,5.7,0\n885.0,3.0,14\n1033.0,3.4,0\n1123.0,3.2,0\n886.0,12.7,3\n1451.0,5.7,11\n1124.0,2.7,0\n1189.0,5.6,11\n631.0,3.5,9\n918.0,6.2,13\n1095.0,1.1,14\n729.0,9.4,15\n763.0,6.1,1\n1615.0,6.9,16\n930.0,6.3,13\n943.0,0.8,1\n861.0,4.5,5\n1079.0,1.8,3\n1101.0,1.5,2\n896.0,4.1,9\n904.0,3.3,6\n1244.0,1.4,8\n724.0,1.9,4\n1491.0,3.3,10\n1075.0,3.0,17\n949.0,0.5,15\n875.0,5.9,8\n1123.0,3.9,14\n1252.0,0.6,13\n863.0,1.2,6\n1193.0,1.8,14\n1395.0,4.8,7\n1195.0,8.7,11\n986.0,12.2,13\n1233.0,1.5,11\n946.0,1.3,2\n926.0,3.3,1\n981.0,1.5,16\n616.0,3.3,8\n1049.0,4.4,0\n1027.0,8.8,18\n1280.0,0.6,15\n1209.0,3.6,3\n981.0,1.1,19\n1339.0,2.5,17\n1118.0,0.3,3\n1037.0,2.8,1\n945.0,3.8,9\n924.0,3.2,10\n739.0,2.3,8\n962.0,2.9,9\n1283.0,3.5,3\n1181.0,7.6,9\n903.0,0.7,5\n801.0,0.4,1\n1361.0,6.7,8\n1407.0,3.4,14\n1068.0,7.3,4\n1129.0,0.4,4\n1211.0,1.4,17\n1243.0,7.3,17\n794.0,2.1,5\n1069.0,9.5,5\n893.0,2.7,14\n1159.0,8.2,16\n958.0,1.2,9\n1170.0,2.6,7\n889.0,1.8,2\n768.0,1.9,6\n1195.0,4.8,17\n1069.0,12.8,1\n710.0,1.2,4\n1201.0,5.1,14\n1108.0,1.6,12\n1322.0,4.5,11\n1366.0,1.1,11\n989.0,3.2,17\n1111.0,4.7,6\n0.0,2.0,5\n991.0,0.8,13\n887.0,2.0,12\n1155.0,1.4,18\n1013.0,6.7,4\n1410.0,2.5,6\n1506.0,2.8,0\n1047.0,11.1,5\n1093.0,17.2,12\n120000.0,2.0,5\n885.0,5.8,2\n871.0,2.9,17\n889.0,1.7,13\n1097.0,11.4,18\n912.0,1.5,4\n660.0,1.9,13\n1276.0,2.5,15\n1328.0,3.6,11\n1553.0,6.6,11\n1053.0,1.9,1\n767.0,3.9,7\n1357.0,0.3,18\n1349.0,3.1,12\n1209.0,1.6,17\n918.0,2.6,2\n1264.0,0.7,2\n979.0,9.6,4\n1114.0,2.1,3\n695.0,2.4,13\n1200.0,2.0,-3\n1336.0,1.1,10\n1048.0,2.5,6\n654.0,4.0,7\n814.0,2.2,6\n1025.0,1.9,4\n1394.0,2.3,11\n887.0,3.4,1\n1134.0,2.5,18\n1095.0,1.2,14\n1127.0,11.7,1\n727.0,4.9,9\n1206.0,1.1,8\n948.0,5.0,3\n772.0,2.4,3\n1016.0,1.1,3\n755.0,4.9,9\n1328.0,5.3,17\n1355.0,1.2,14\n995.0,7.9,0\n1055.0,11.6,11\n1285.0,3.7,7\n"
+   },
+   "tests": [
+    {
+     "in": "-0.6608 0.0628 -1.4261 -0.4641\n1 2027-01-01\n",
+     "out": "rejected ids 50 155 164 184\n1,924,4.3,4,49.4,1,2027-01-01\n2,1262,5,12,65.9,1,2027-01-01\n205 read, 201 priced, 4 rejected",
+     "files": {
+      "flats.csv": "size,metro_km,age\n924.0,4.3,4\n1262.0,5.0,12\n861.0,1.0,8\n1294.0,2.8,0\n1058.0,1.5,7\n728.0,0.2,15\n872.0,1.2,11\n750.0,1.1,16\n632.0,8.9,7\n968.0,7.2,13\n856.0,3.9,3\n948.0,4.9,10\n1178.0,4.3,16\n904.0,2.6,11\n968.0,4.4,13\n1333.0,2.7,11\n1144.0,5.1,9\n996.0,1.6,0\n1657.0,5.2,9\n1185.0,2.5,8\n1176.0,1.5,5\n976.0,3.4,11\n1126.0,2.3,18\n1025.0,8.3,1\n738.0,3.7,6\n1263.0,3.4,17\n1020.0,6.6,13\n713.0,6.7,7\n1332.0,2.4,0\n941.0,1.0,13\n1094.0,1.9,14\n903.0,1.5,8\n1080.0,1.3,3\n1026.0,4.0,17\n1174.0,6.4,7\n804.0,7.4,8\n1028.0,8.8,10\n1396.0,2.0,17\n1147.0,1.0,2\n1433.0,0.6,8\n782.0,4.0,3\n1246.0,4.2,1\n1141.0,1.1,13\n1030.0,2.4,12\n1221.0,6.7,17\n847.0,1.1,5\n1050.0,5.0,12\n1017.0,5.3,11\n947.0,10.4,19\n,3.1,7\n1417.0,4.1,19\n1086.0,6.9,19\n1021.0,2.9,19\n1230.0,2.8,4\n1088.0,5.8,9\n856.0,3.1,9\n1274.0,0.5,7\n847.0,5.5,3\n1147.0,1.7,16\n1116.0,3.2,13\n717.0,3.2,7\n951.0,3.1,17\n1090.0,0.9,12\n790.0,1.8,2\n861.0,9.3,6\n1070.0,12.2,11\n671.0,1.9,5\n1301.0,4.3,17\n1146.0,4.0,4\n1511.0,1.7,18\n934.0,4.7,19\n1450.0,1.8,11\n781.0,5.8,9\n1124.0,2.7,11\n1059.0,1.5,5\n1267.0,3.1,0\n660.0,5.7,0\n885.0,3.0,14\n1033.0,3.4,0\n1123.0,3.2,0\n886.0,12.7,3\n1451.0,5.7,11\n1124.0,2.7,0\n1189.0,5.6,11\n631.0,3.5,9\n918.0,6.2,13\n1095.0,1.1,14\n729.0,9.4,15\n763.0,6.1,1\n1615.0,6.9,16\n930.0,6.3,13\n943.0,0.8,1\n861.0,4.5,5\n1079.0,1.8,3\n1101.0,1.5,2\n896.0,4.1,9\n904.0,3.3,6\n1244.0,1.4,8\n724.0,1.9,4\n1491.0,3.3,10\n1075.0,3.0,17\n949.0,0.5,15\n875.0,5.9,8\n1123.0,3.9,14\n1252.0,0.6,13\n863.0,1.2,6\n1193.0,1.8,14\n1395.0,4.8,7\n1195.0,8.7,11\n986.0,12.2,13\n1233.0,1.5,11\n946.0,1.3,2\n926.0,3.3,1\n981.0,1.5,16\n616.0,3.3,8\n1049.0,4.4,0\n1027.0,8.8,18\n1280.0,0.6,15\n1209.0,3.6,3\n981.0,1.1,19\n1339.0,2.5,17\n1118.0,0.3,3\n1037.0,2.8,1\n945.0,3.8,9\n924.0,3.2,10\n739.0,2.3,8\n962.0,2.9,9\n1283.0,3.5,3\n1181.0,7.6,9\n903.0,0.7,5\n801.0,0.4,1\n1361.0,6.7,8\n1407.0,3.4,14\n1068.0,7.3,4\n1129.0,0.4,4\n1211.0,1.4,17\n1243.0,7.3,17\n794.0,2.1,5\n1069.0,9.5,5\n893.0,2.7,14\n1159.0,8.2,16\n958.0,1.2,9\n1170.0,2.6,7\n889.0,1.8,2\n768.0,1.9,6\n1195.0,4.8,17\n1069.0,12.8,1\n710.0,1.2,4\n1201.0,5.1,14\n1108.0,1.6,12\n1322.0,4.5,11\n1366.0,1.1,11\n989.0,3.2,17\n1111.0,4.7,6\n0.0,2.0,5\n991.0,0.8,13\n887.0,2.0,12\n1155.0,1.4,18\n1013.0,6.7,4\n1410.0,2.5,6\n1506.0,2.8,0\n1047.0,11.1,5\n1093.0,17.2,12\n120000.0,2.0,5\n885.0,5.8,2\n871.0,2.9,17\n889.0,1.7,13\n1097.0,11.4,18\n912.0,1.5,4\n660.0,1.9,13\n1276.0,2.5,15\n1328.0,3.6,11\n1553.0,6.6,11\n1053.0,1.9,1\n767.0,3.9,7\n1357.0,0.3,18\n1349.0,3.1,12\n1209.0,1.6,17\n918.0,2.6,2\n1264.0,0.7,2\n979.0,9.6,4\n1114.0,2.1,3\n695.0,2.4,13\n1200.0,2.0,-3\n1336.0,1.1,10\n1048.0,2.5,6\n654.0,4.0,7\n814.0,2.2,6\n1025.0,1.9,4\n1394.0,2.3,11\n887.0,3.4,1\n1134.0,2.5,18\n1095.0,1.2,14\n1127.0,11.7,1\n727.0,4.9,9\n1206.0,1.1,8\n948.0,5.0,3\n772.0,2.4,3\n1016.0,1.1,3\n755.0,4.9,9\n1328.0,5.3,17\n1355.0,1.2,14\n995.0,7.9,0\n1055.0,11.6,11\n1285.0,3.7,7\n"
+     }
+    },
+    {
+     "in": "-0.6608 0.0628 -1.4261 -0.4641\n1 2027-01-02\n",
+     "out": "rejected ids 4 13 18 30 47 53 69 99\ntoo many bad rows, stop\nyesterday's prices stay on the site",
+     "files": {
+      "flats.csv": "size,metro_km,age\n764.0,6.8,8\n946.0,1.3,2\n952.0,3.0,11\n0,2.0,5\n1017.0,0.8,16\n1202.0,4.3,12\n643.0,1.3,11\n1046.0,4.1,3\n1288.0,9.0,13\n1091.0,0.7,11\n1087.0,3.5,5\n1076.0,2.7,13\n0,2.0,5\n1255.0,3.5,11\n961.0,18.5,14\n1208.0,1.0,4\n1326.0,3.2,11\n0,2.0,5\n962.0,2.9,9\n893.0,2.7,14\n922.0,4.3,8\n1036.0,2.0,14\n1042.0,3.1,0\n1022.0,4.4,9\n592.0,5.3,16\n1339.0,2.5,17\n1056.0,2.3,7\n1355.0,1.2,14\n1268.0,2.8,10\n0,2.0,5\n1002.0,4.5,1\n951.0,3.1,17\n1085.0,7.5,18\n1162.0,3.5,11\n604.0,8.3,3\n885.0,4.5,3\n1536.0,12.8,11\n1063.0,1.6,2\n1036.0,0.8,17\n899.0,9.7,2\n963.0,7.5,3\n882.0,2.9,5\n911.0,7.2,14\n1178.0,4.2,5\n847.0,5.5,3\n821.0,8.6,13\n0,2.0,5\n810.0,3.8,8\n1124.0,2.7,11\n1099.0,5.2,12\n1200.0,2.3,4\n660.0,5.7,0\n0,2.0,5\n1209.0,3.6,3\n1046.0,3.5,1\n1437.0,0.9,17\n1018.0,2.0,4\n1026.0,4.0,17\n1214.0,1.2,11\n1142.0,7.5,13\n1023.0,2.5,19\n977.0,5.5,10\n1127.0,11.7,1\n1021.0,2.9,19\n826.0,2.6,10\n1309.0,4.4,8\n1196.0,3.3,10\n1144.0,5.1,9\n0,2.0,5\n652.0,3.3,14\n1068.0,3.7,10\n1273.0,5.5,4\n762.0,1.8,12\n1279.0,7.1,14\n1358.0,4.1,8\n1168.0,5.1,16\n1349.0,9.9,10\n1097.0,11.4,18\n1099.0,1.7,18\n797.0,1.9,0\n910.0,3.7,10\n728.0,10.5,14\n1146.0,2.5,2\n919.0,1.3,18\n1302.0,0.3,12\n1184.0,3.2,6\n1396.0,0.7,1\n1225.0,4.1,14\n1298.0,5.5,15\n899.0,3.9,16\n1297.0,3.8,4\n1018.0,5.5,5\n780.0,5.0,17\n1100.0,0.4,14\n1331.0,3.7,7\n851.0,6.1,17\n1545.0,8.4,6\n1493.0,0.2,19\n0,2.0,5\n835.0,3.9,4\n719.0,4.3,12\n877.0,1.5,9\n1071.0,0.6,5\n757.0,0.8,2\n1464.0,2.0,5\n1013.0,6.7,4\n1043.0,2.0,15\n1086.0,4.9,9\n"
+     }
+    },
+    {
+     "in": "-0.6608 0.0628 -1.4261 -0.4641\n2 2027-01-03\n",
+     "out": "rejected ids none\n1,1208,0.8,4,72.2,2,2027-01-03\n2,1294,2.8,0,76.6,2,2027-01-03\n150 read, 150 priced, 0 rejected",
+     "files": {
+      "flats.csv": "size,metro_km,age\n1208.0,0.8,4\n1294.0,2.8,0\n1051.0,4.4,19\n1069.0,12.8,1\n904.0,2.6,11\n999.0,1.9,18\n1017.0,9.9,17\n1014.0,4.7,4\n928.0,2.1,5\n1111.0,1.1,15\n1092.0,1.9,17\n918.0,8.0,2\n1095.0,1.1,14\n1149.0,0.6,7\n1256.0,0.9,15\n1282.0,6.3,16\n1160.0,4.7,1\n1091.0,4.6,3\n1090.0,0.9,12\n770.0,1.3,14\n1202.0,4.3,12\n967.0,4.0,10\n1218.0,5.0,1\n1597.0,5.1,14\n856.0,3.1,9\n1112.0,1.2,1\n1341.0,2.8,4\n1019.0,5.5,19\n764.0,6.8,8\n695.0,2.4,13\n900.0,4.5,3\n1190.0,1.7,8\n1295.0,2.7,4\n1070.0,12.2,11\n979.0,19.9,10\n1043.0,3.1,0\n1264.0,2.4,3\n992.0,1.8,8\n672.0,1.9,4\n848.0,4.0,9\n662.0,4.4,8\n1180.0,8.7,12\n1169.0,3.5,9\n1126.0,2.3,18\n1108.0,5.3,7\n947.0,10.4,19\n834.0,1.1,2\n1136.0,1.7,16\n1120.0,10.0,11\n660.0,5.7,0\n1003.0,2.4,11\n1652.0,8.7,1\n1268.0,2.8,10\n1057.0,4.1,16\n1442.0,2.2,2\n856.0,1.6,18\n1134.0,2.5,18\n1166.0,2.1,5\n1228.0,0.1,13\n1201.0,4.0,18\n1174.0,7.4,6\n1170.0,2.6,7\n525.0,0.8,7\n895.0,7.8,11\n954.0,7.8,9\n1523.0,4.5,3\n1031.0,1.4,2\n955.0,0.8,17\n1328.0,3.6,11\n1184.0,1.9,7\n909.0,0.4,13\n957.0,6.9,16\n1085.0,5.8,10\n1055.0,11.6,11\n981.0,3.5,10\n1230.0,2.8,4\n1508.0,2.7,16\n1233.0,2.8,6\n1435.0,2.6,7\n1236.0,1.4,14\n1082.0,1.5,0\n1145.0,4.9,4\n814.0,3.1,10\n800.0,2.7,9\n1178.0,1.8,11\n1087.0,3.5,12\n1540.0,6.7,6\n1309.0,4.4,8\n1136.0,1.4,19\n1453.0,7.2,1\n1449.0,3.7,17\n1172.0,0.4,10\n1600.0,2.6,15\n1246.0,2.7,7\n1195.0,8.7,11\n1265.0,8.3,12\n798.0,5.2,4\n902.0,5.2,16\n1139.0,2.1,11\n861.0,4.5,5\n660.0,1.9,13\n1330.0,7.2,19\n1099.0,2.8,14\n1250.0,6.0,0\n1345.0,1.9,0\n1227.0,6.8,13\n1079.0,1.8,16\n919.0,4.0,7\n767.0,3.9,7\n1125.0,11.8,13\n881.0,4.5,5\n762.0,1.8,12\n1156.0,0.8,13\n1091.0,1.8,19\n1157.0,4.1,4\n990.0,5.0,9\n796.0,5.9,11\n991.0,0.8,13\n1147.0,1.2,2\n643.0,7.9,2\n1195.0,4.8,17\n687.0,3.3,0\n968.0,7.2,13\n1142.0,7.5,13\n604.0,8.3,3\n1219.0,2.5,3\n1145.0,7.4,16\n1536.0,4.4,18\n1013.0,6.7,4\n1081.0,2.7,15\n1291.0,4.5,11\n1135.0,2.7,10\n851.0,6.1,17\n1352.0,2.9,11\n973.0,1.8,10\n1540.0,1.2,11\n934.0,2.3,16\n1098.0,1.8,19\n1450.0,1.8,11\n1137.0,3.7,9\n1047.0,5.0,6\n1176.0,1.5,5\n1295.0,9.9,7\n1262.0,5.0,12\n847.0,7.2,0\n1115.0,5.5,6\n1474.0,1.4,4\n941.0,1.0,13\n1491.0,3.3,10\n1095.0,1.2,14\n"
+     }
+    },
+    {
+     "in": "-0.6608 0.0628 -1.4261 -0.4641\n2 2027-01-04\n",
+     "out": "rejected ids 104 179\n1,1126,1.6,6,65.0,2,2027-01-04\n2,950,6.4,18,41.5,2,2027-01-04\n192 read, 190 priced, 2 rejected",
+     "files": {
+      "flats.csv": "size,metro_km,age\n1126.0,1.6,6\n950.0,6.4,18\n1026.0,3.7,3\n1018.0,3.5,0\n1050.0,5.3,18\n984.0,3.1,2\n912.0,0.9,11\n658.0,1.5,9\n1540.0,1.2,11\n1069.0,5.6,6\n1065.0,2.2,12\n1069.0,1.0,13\n890.0,3.6,9\n1417.0,8.1,8\n1097.0,6.0,12\n1134.0,2.5,18\n995.0,3.7,15\n1080.0,1.3,3\n1091.0,0.7,11\n919.0,1.3,18\n1396.0,0.7,1\n739.0,0.3,1\n739.0,2.3,8\n1136.0,1.7,16\n1609.0,2.2,7\n1111.0,1.7,0\n1113.0,2.6,2\n1060.0,2.5,0\n934.0,4.7,19\n901.0,5.4,3\n1073.0,7.0,11\n856.0,3.9,3\n1178.0,4.2,5\n1251.0,1.1,16\n1293.0,1.7,2\n1045.0,6.3,13\n1161.0,7.1,9\n902.0,5.2,16\n543.0,6.2,4\n918.0,8.0,2\n1512.0,2.6,12\n1185.0,2.5,8\n1143.0,2.4,14\n1178.0,1.8,11\n1536.0,4.4,18\n1178.0,5.5,17\n616.0,3.3,8\n1147.0,1.7,16\n1311.0,4.1,19\n891.0,7.4,18\n769.0,11.2,6\n1366.0,1.1,11\n1437.0,0.9,17\n1028.0,8.8,10\n1222.0,3.0,18\n1073.0,1.4,9\n1166.0,6.1,8\n1189.0,5.6,11\n1211.0,2.5,10\n1087.0,5.7,15\n1380.0,3.9,8\n1099.0,5.2,12\n1111.0,4.7,6\n1236.0,4.1,0\n1333.0,6.3,5\n1047.0,11.1,5\n782.0,4.0,3\n1364.0,5.6,15\n1022.0,8.4,14\n1270.0,10.6,7\n1513.0,2.2,14\n716.0,3.8,4\n1180.0,8.7,12\n1141.0,1.1,13\n1014.0,4.5,7\n1145.0,3.3,16\n1157.0,1.9,5\n928.0,3.0,0\n1333.0,2.7,11\n1377.0,2.4,4\n1332.0,2.5,2\n1355.0,6.4,9\n1061.0,2.2,11\n952.0,3.0,11\n900.0,4.5,3\n683.0,13.4,18\n1095.0,1.1,14\n990.0,7.4,1\n1253.0,3.0,9\n738.0,1.8,17\n1202.0,4.3,12\n1006.0,2.5,15\n1195.0,4.8,17\n1336.0,3.3,1\n1113.0,7.3,1\n1062.0,2.0,7\n790.0,1.8,2\n1222.0,0.9,3\n1006.0,1.8,7\n1546.0,3.7,8\n1311.0,3.8,14\n865.0,4.0,10\n1453.0,7.2,1\n112,2.0,5\n1273.0,5.5,4\n1194.0,2.6,3\n1209.0,2.8,4\n1124.0,0.9,4\n1087.0,3.5,12\n765.0,7.7,2\n959.0,4.6,0\n1070.0,12.2,11\n1039.0,0.8,11\n1382.0,1.4,6\n1375.0,0.4,14\n1264.0,2.6,5\n1121.0,4.3,4\n1115.0,3.3,3\n982.0,1.1,1\n1297.0,3.8,4\n1087.0,8.0,3\n1328.0,5.3,17\n1174.0,1.4,9\n1276.0,2.5,15\n1332.0,2.4,0\n912.0,1.5,4\n719.0,4.3,12\n836.0,3.2,9\n865.0,3.5,13\n885.0,4.4,12\n1054.0,0.6,7\n881.0,4.5,5\n782.0,1.8,6\n1139.0,2.1,11\n1239.0,2.0,13\n1142.0,0.8,3\n1254.0,1.6,18\n1087.0,4.0,12\n1050.0,5.1,17\n571.0,4.6,17\n872.0,1.2,11\n1063.0,1.6,2\n1075.0,3.0,17\n1597.0,5.1,14\n1092.0,1.9,17\n1252.0,0.6,13\n1243.0,7.3,17\n1315.0,7.6,9\n832.0,3.3,13\n1410.0,2.5,6\n1059.0,6.4,4\n992.0,10.2,2\n1006.0,11.1,13\n858.0,3.4,6\n1135.0,2.7,10\n1110.0,5.5,17\n1041.0,4.4,19\n958.0,3.6,9\n880.0,3.2,8\n842.0,6.9,1\n1594.0,3.1,9\n1045.0,3.0,6\n990.0,5.0,9\n931.0,1.8,18\n1079.0,1.8,3\n899.0,4.9,16\n913.0,1.4,5\n1423.0,1.7,17\n1127.0,3.4,4\n1120.0,2.4,7\n1056.0,2.3,7\n934.0,3.2,4\n853.0,0.4,0\n999.0,0.6,1\n1107.0,2.3,0\n1003.0,1.5,3\n1602.0,4.4,2\n833.0,1.2,16\n1000,55.0,3\n1019.0,4.5,12\n754.0,1.9,12\n1247.0,1.2,9\n1201.0,7.4,18\n814.0,3.1,10\n1093.0,8.6,2\n1295.0,9.9,7\n1149.0,0.6,7\n1255.0,3.5,11\n1657.0,5.2,9\n695.0,2.4,13\n1108.0,1.6,7\n609.0,4.4,17\n"
+     }
+    },
+    {
+     "in": "-0.6608 0.0628 -1.4261 -0.4641\n1 2027-01-05\n",
+     "out": "rejected ids 10 23 30 42\ntoo many bad rows, stop\nyesterday's prices stay on the site",
+     "files": {
+      "flats.csv": "size,metro_km,age\n1055.0,5.7,5\n1082.0,1.5,0\n1079.0,1.8,16\n1035.0,3.6,5\n816.0,10.9,0\n724.0,3.0,1\n1062.0,2.0,7\n1099.0,5.2,12\n849.0,5.1,5\n0,2.0,5\n1195.0,1.6,5\n1395.0,4.8,7\n1085.0,3.6,7\n629.0,3.5,8\n1155.0,1.9,7\n925.0,6.0,4\n1023.0,2.3,4\n1046.0,8.7,18\n922.0,1.5,18\n1322.0,4.5,11\n1093.0,3.0,1\n1306.0,2.8,5\n0,2.0,5\n1303.0,2.6,13\n1493.0,0.2,19\n999.0,1.9,18\n865.0,4.0,10\n1330.0,7.2,19\n856.0,3.1,9\n0,1.0,1\n1115.0,4.2,10\n858.0,6.9,14\n874.0,1.3,16\n1321.0,3.9,1\n1615.0,6.9,16\n1069.0,7.2,9\n879.0,5.1,7\n806.0,5.2,19\n1416.0,5.2,18\n954.0,2.8,7\n750.0,1.1,16\n0,2.0,5\n895.0,7.1,13\n1032.0,1.7,4\n1330.0,3.6,7\n1166.0,9.2,7\n1229.0,4.9,5\n1076.0,1.9,13\n1178.0,1.8,11\n1043.0,2.0,15\n702.0,0.5,0\n1133.0,12.1,12\n834.0,2.4,1\n1609.0,2.2,7\n1187.0,2.8,10\n493.0,6.7,6\n1424.0,2.8,10\n1206.0,1.1,8\n1019.0,0.8,1\n877.0,1.5,9\n1166.0,2.0,2\n1240.0,2.7,15\n1211.0,1.4,17\n1285.0,3.7,7\n"
+     }
+    },
+    {
+     "in": "-0.6608 0.0628 -1.4261 -0.4641\n3 2027-01-06\n",
+     "out": "rejected ids 35 107\n1,1061,2.2,4,61.0,3,2027-01-06\n2,1126,3.4,2,64.3,3,2027-01-06\n122 read, 120 priced, 2 rejected",
+     "files": {
+      "flats.csv": "size,metro_km,age\n1061.0,2.2,4\n1126.0,3.4,2\n856.0,1.6,18\n1295.0,9.9,7\n1493.0,0.2,19\n852.0,1.9,19\n965.0,6.8,10\n891.0,7.4,18\n1328.0,5.3,17\n992.0,3.7,18\n1032.0,2.3,4\n665.0,0.8,5\n1110.0,1.5,5\n1028.0,4.5,0\n631.0,3.5,9\n1004.0,1.1,6\n1302.0,2.6,13\n717.0,3.2,7\n1108.0,5.3,7\n925.0,2.8,18\n978.0,5.5,18\n1100.0,0.9,2\n1225.0,6.8,5\n946.0,1.3,2\n1118.0,3.9,10\n973.0,2.8,11\n1274.0,2.4,5\n1160.0,3.9,18\n1393.0,1.7,14\n1176.0,1.5,5\n1185.0,3.1,10\n1041.0,1.8,9\n839.0,10.5,0\n616.0,3.3,8\n6000,1.0,2\n1065.0,1.7,18\n1297.0,5.8,9\n1063.0,1.6,2\n1030.0,5.4,8\n1047.0,5.5,13\n1112.0,1.2,1\n832.0,1.9,8\n1085.0,3.6,7\n719.0,4.3,12\n934.0,2.3,16\n918.0,8.0,2\n1145.0,3.3,16\n1451.0,5.7,11\n632.0,8.9,7\n1011.0,1.6,16\n1030.0,2.4,12\n1332.0,2.4,0\n672.0,1.9,4\n1025.0,1.9,4\n1395.0,2.6,8\n662.0,4.4,8\n1301.0,4.3,17\n947.0,10.4,19\n1033.0,2.9,13\n801.0,0.4,1\n1136.0,1.4,19\n1396.0,0.7,1\n609.0,4.4,17\n969.0,3.9,7\n1132.0,0.4,15\n900.0,4.5,3\n943.0,0.8,1\n1239.0,16.1,0\n1115.0,4.2,10\n1021.0,2.9,19\n1165.0,12.8,0\n1064.0,5.5,2\n1536.0,12.8,11\n999.0,1.9,18\n922.0,3.2,2\n1129.0,0.4,4\n571.0,4.6,17\n1244.0,1.4,8\n728.0,0.2,15\n1097.0,0.5,12\n912.0,1.5,4\n863.0,1.2,6\n1126.0,2.3,18\n1464.0,2.0,5\n1196.0,3.3,10\n727.0,4.9,9\n967.0,4.0,10\n1055.0,5.7,5\n1018.0,1.7,10\n603.0,8.0,11\n1200.0,2.3,4\n768.0,1.9,6\n1156.0,4.8,17\n1545.0,8.4,6\n1449.0,3.7,17\n1091.0,4.6,3\n912.0,3.6,13\n1059.0,0.2,6\n945.0,13.8,16\n1073.0,6.9,2\n1113.0,4.5,16\n1040.0,0.6,4\n1035.0,3.6,5\n973.0,1.8,10\n1277.0,0.5,12\n1143.0,2.4,14\n1500,,2\n1182.0,1.0,2\n814.0,3.1,10\n940.0,11.4,2\n1048.0,2.5,6\n1265.0,8.3,12\n1020.0,2.6,4\n1020.0,6.6,13\n1012.0,4.5,12\n1368.0,4.4,2\n1088.0,2.7,10\n1107.0,2.3,0\n1449.0,1.8,8\n937.0,0.9,6\n947.0,6.1,1\n1024.0,13.1,17\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The video's night on a smaller file: the four bad flats are rejected, the rest priced; the first row is 1,924,4.3,4,49.4,1,2027-01-01. 205 read, 201 priced, 4 rejected."
+    },
+    {
+     "test": 1,
+     "why": "8 flats of 108 came with size 0: only 92.6 percent good, below 95, so the job stops and yesterday's prices stay."
+    },
+    {
+     "test": 2,
+     "why": "A clean night: nothing rejected, everything priced."
+    }
+   ],
+   "hints": {
+    "idea": "The whole batch.py: read, check, stop if too many are bad, predict, sign. The stop comes before any price is written.",
+    "approach": "between() for each column (NaN fails), ~good for the rejected rows, the 95 percent rule, then a formula on whole columns.",
+    "outline": "df.insert(0, \"id\", range(1, n + 1)); good = three between checks; print rejected ids; if len(ok) < 0.95 * len(df): stop lines; else price, sign, print head(2) and the summary."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the model, the version, the date and flats.csv; add the id column.",
+     "good = the three between checks together.",
+     "Print the rejected ids.",
+     "Fewer than 95 percent good: print the two stop lines.",
+     "Else price, sign, print the first 2 good rows and the summary line."
+    ],
+    "why": "Nobody watches at 2 a.m., so the job checks itself: bad rows go to a list, and a bad night stops before it can spoil the site. O(rows)."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nb0, b1, b2, b3 = map(float, input().split())\nmodel, made_on = input().split()\ndf = pd.read_csv(\"flats.csv\")\ndf.insert(0, \"id\", range(1, len(df) + 1))\ngood = df[\"size\"].between(300, 5000) & df[\"metro_km\"].between(0, 50) & df[\"age\"].between(0, 100)\nrejected, ok = df[~good], df[good].copy()\nprint(\"rejected ids\", \" \".join(map(str, rejected[\"id\"])) if len(rejected) else \"none\")\nif len(ok) < 0.95 * len(df):\n    print(\"too many bad rows, stop\")\n    print(\"yesterday's prices stay on the site\")\nelse:\n    ok[\"price_lakh\"] = (b0 + b1 * ok[\"size\"] + b2 * ok[\"metro_km\"] + b3 * ok[\"age\"]).round(1)\n    ok[\"model\"] = model\n    ok[\"made_on\"] = made_on\n    for _, r in ok.head(2).iterrows():\n        print(f\"{r['id']},{r['size']:g},{r['metro_km']:g},{r['age']:g},{r['price_lakh']:.1f},{r['model']},{r['made_on']}\")\n    print(len(df), \"read,\", len(ok), \"priced,\", len(rejected), \"rejected\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nb = list(map(float, input().split()))\nmodel, made_on = input().split()\ndf = pd.read_csv(\"flats.csv\")\n# read, check, stop?, predict, sign\nprint(len(df), \"read,\", len(df), \"priced,\", 0, \"rejected\")\n"
+   }
+  },
+  {
+   "id": "mlops-4-4-q10",
+   "display": "4.4.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Run it twice by mistake",
+   "prompt": "The first line is how the job writes prices.csv: replace (it writes the whole file again) or append (it adds its rows to the end). Then n, then n runs: the date and how many flats it priced, like 2027-01-01 3. A date may come twice: the job ran twice by mistake.\nA run writes one row (flat id, date) for each flat 1 to rows. After each run print run <k> <date>: <rows in the file> rows, <rows that are exact copies of another> doubles. Last print idempotent yes if every repeated date left the same file as its first run, else idempotent no.",
+   "tests": [
+    {
+     "in": "replace\n3\n2027-01-01 3\n2027-01-01 3\n2027-01-02 4\n",
+     "out": "run 1 2027-01-01: 3 rows, 0 doubles\nrun 2 2027-01-01: 3 rows, 0 doubles\nrun 3 2027-01-02: 4 rows, 0 doubles\nidempotent yes"
+    },
+    {
+     "in": "append\n3\n2027-01-01 3\n2027-01-01 3\n2027-01-02 4\n",
+     "out": "run 1 2027-01-01: 3 rows, 0 doubles\nrun 2 2027-01-01: 6 rows, 3 doubles\nrun 3 2027-01-02: 10 rows, 3 doubles\nidempotent no"
+    },
+    {
+     "in": "append\n2\n2027-01-01 5\n2027-01-02 5\n",
+     "out": "run 1 2027-01-01: 5 rows, 0 doubles\nrun 2 2027-01-02: 10 rows, 0 doubles\nidempotent yes"
+    },
+    {
+     "in": "replace\n1\n2027-02-01 10\n",
+     "out": "run 1 2027-02-01: 10 rows, 0 doubles\nidempotent yes"
+    },
+    {
+     "in": "append\n4\n2027-03-01 2\n2027-03-02 2\n2027-03-02 2\n2027-03-02 2\n",
+     "out": "run 1 2027-03-01: 2 rows, 0 doubles\nrun 2 2027-03-02: 4 rows, 0 doubles\nrun 3 2027-03-02: 6 rows, 2 doubles\nrun 4 2027-03-02: 8 rows, 4 doubles\nidempotent no"
+    },
+    {
+     "in": "replace\n4\n2027-04-01 6\n2027-04-02 7\n2027-04-02 7\n2027-04-03 5\n",
+     "out": "run 1 2027-04-01: 6 rows, 0 doubles\nrun 2 2027-04-02: 7 rows, 0 doubles\nrun 3 2027-04-02: 7 rows, 0 doubles\nrun 4 2027-04-03: 5 rows, 0 doubles\nidempotent yes"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The good habit of the lesson: run it twice by mistake and replace writes the same file again. No double rows, no harm: idempotent yes. Like a lift button pressed ten times, the lift comes once."
+    },
+    {
+     "test": 1,
+     "why": "The same nights with append: the second run of 2027-01-01 adds 3 copies, and they stay in the file. idempotent no."
+    },
+    {
+     "test": 2,
+     "why": "Append on different days makes no copies, but the file keeps growing with old prices: a different kind of trouble."
+    }
+   ],
+   "hints": {
+    "idea": "Idempotent: running it again gives the same result. A job that writes its whole output again is idempotent; one that appends is not.",
+    "approach": "Keep the file as a list of (id, date) rows; replace sets it, append adds to it. Copies = len(file) - len(set(file)). Remember the file after the first run of each date.",
+    "outline": "for each run: new = [(i, day) for i in 1..rows]; file = file + new or new; doubles; if day seen and the file differs from the first time: same = False."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the mode and n.",
+     "For each run build its rows (id, date).",
+     "replace: the file is the new rows; append: add them to the end.",
+     "Print the row count and the copies.",
+     "Compare a repeated date's file with the first time, and print idempotent yes or no."
+    ],
+    "why": "Jobs get run twice: a retry, a person pressing the button again. Writing the whole file makes that harmless. O(rows) per run."
+   },
+   "solution": {
+    "python": "mode = input().strip()\nn = int(input())\nfile = []                                  # the rows of prices.csv: (flat id, made_on)\nseen = {}\nsame = True\nfor k in range(1, n + 1):\n    day, rows = input().split()\n    new = [(i, day) for i in range(1, int(rows) + 1)]\n    file = file + new if mode == \"append\" else new\n    doubles = len(file) - len(set(file))\n    print(f\"run {k} {day}: {len(file)} rows, {doubles} doubles\")\n    if day in seen and seen[day] != sorted(file):\n        same = False\n    seen.setdefault(day, sorted(file))\nprint(\"idempotent\", \"yes\" if same else \"no\")\n"
+   },
+   "starter": {
+    "python": "mode = input().strip()\nn = int(input())\nfor k in range(1, n + 1):\n    day, rows = input().split()\n    # what is in the file after this run?\n    print(f\"run {k} {day}: {rows} rows, 0 doubles\")\n"
+   }
+  },
+  {
+   "id": "mlops-4-4-q11",
+   "display": "Assignment 4.4",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "A night of the batch job",
+   "prompt": "flats.csv (size, metro_km, age) is the input file; some cells may be empty. Input: the model (-0.6608 0.0628 -1.4261 -0.4641 style), then the model version and today's date, then the input file's date, the job's start time and the time the file arrived.\nFirst the input: if the file's date is not today, or it arrived after the start, print Flat prices STOPPED: the input is not tonight's file and nothing else. Else check every row (ids from 1; size 300 to 5000, metro_km 0 to 50, age 0 to 100, in that order) and print id <id> <first failing column> <value :g or missing> for each rejected one. If fewer than 95 percent are good print Flat prices STOPPED: too many bad rows (<rejected> of <read>). Else price and sign the good rows and print average price <2 decimals> lakh, model <version>, made_on <date>, then Flat prices done. <priced> priced, <rejected> rejected (numbers with commas).",
+   "packages": [
+    "pandas"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "size,metro_km,age\n1025.0,1.9,4\n120000.0,2.0,5\n1120.0,10.0,11\n1018.0,3.7,2\n1075.0,6.2,5\n847.0,2.2,6\n1069.0,5.6,6\n885.0,5.7,19\n1118.0,0.3,3\n1108.0,1.6,12\n1034.0,3.0,1\n1357.0,0.9,7\n796.0,2.5,4\n856.0,3.9,3\n1004.0,1.1,6\n806.0,5.2,19\n1160.0,4.7,1\n926.0,3.3,1\n1165.0,12.8,0\n1068.0,3.7,10\n1082.0,2.5,8\n1089.0,2.5,1\n934.0,4.7,19\n910.0,3.7,10\n1244.0,5.7,18\n1165.0,2.1,17\n1012.0,0.3,19\n1148.0,4.7,17\n1248.0,1.2,15\n1123.0,0.7,0\n1123.0,3.9,14\n1520.0,2.1,15\n1423.0,1.7,17\n739.0,0.3,1\n1540.0,6.7,6\n1377.0,2.4,4\n973.0,1.8,10\n1067.0,11.5,15\n958.0,5.4,4\n1493.0,0.2,19\n1087.0,4.0,12\n1382.0,1.4,6\n1202.0,6.5,19\n1080.0,2.6,10\n1666.0,5.4,1\n1018.0,8.1,2\n958.0,3.6,9\n970.0,4.6,19\n1546.0,3.7,8\n964.0,1.9,5\n1145.0,2.5,8\n1033.0,2.9,13\n715.0,1.5,18\n847.0,1.1,5\n1030.0,2.4,12\n1479.0,10.1,12\n1211.0,2.5,10\n1309.0,4.4,8\n809.0,1.3,15\n1120.0,2.5,16\n880.0,3.2,8\n672.0,1.9,4\n1200.0,2.6,5\n1060.0,2.5,0\n877.0,1.5,9\n1116.0,3.2,13\n1391.0,1.7,0\n1265.0,8.3,12\n768.0,3.7,17\n1065.0,6.4,8\n1339.0,2.5,17\n816.0,3.0,19\n1002.0,4.5,1\n1055.0,5.7,5\n977.0,5.5,10\n1326.0,3.5,4\n922.0,2.7,7\n1145.0,3.9,18\n1047.0,3.5,14\n937.0,2.5,1\n1145.0,4.9,4\n911.0,2.0,18\n724.0,3.0,1\n968.0,4.4,13\n1069.0,9.5,5\n1058.0,1.5,7\n1105.0,10.9,0\n1196.0,6.0,7\n1175.0,1.5,6\n1054.0,0.6,7\n1297.0,5.8,9\n1366.0,1.1,11\n1326.0,3.2,11\n959.0,3.6,8\n942.0,4.2,0\n1483.0,3.6,15\n922.0,3.2,2\n1273.0,6.2,4\n1131.0,4.1,7\n873.0,8.7,19\n935.0,2.0,12\n1264.0,2.4,3\n1111.0,1.1,15\n1233.0,2.8,6\n1652.0,8.7,1\n1657.0,5.2,9\n981.0,3.5,10\n1183.0,1.8,6\n833.0,0.4,1\n945.0,13.8,16\n832.0,3.3,13\n1018.0,2.0,4\n1127.0,7.5,6\n1093.0,17.2,12\n1073.0,1.4,9\n986.0,12.2,13\n1089.0,2.3,11\n1061.0,1.1,17\n898.0,3.2,0\n696.0,2.7,17\n995.0,7.9,0\n1108.0,5.3,7\n863.0,1.2,6\n1201.0,4.0,18\n1035.0,0.9,17\n1399.0,9.0,14\n1246.0,3.3,5\n1321.0,3.9,1\n968.0,2.8,2\n,3.1,7\n1160.0,2.3,14\n629.0,3.5,8\n1143.0,2.4,14\n1419.0,2.1,1\n1069.0,7.2,9\n480.0,6.1,17\n1342.0,2.1,10\n1142.0,7.5,13\n1359.0,2.2,3\n632.0,8.9,7\n889.0,1.7,13\n1222.0,3.0,18\n1270.0,10.6,7\n1003.0,2.8,14\n1038.0,4.3,18\n941.0,1.0,13\n899.0,2.5,11\n1451.0,5.7,11\n918.0,0.6,10\n1396.0,2.0,17\n1129.0,3.5,7\n833.0,1.2,16\n867.0,11.3,3\n887.0,8.6,13\n1007.0,3.8,16\n1362.0,1.9,4\n1085.0,7.5,18\n1124.0,2.7,11\n738.0,3.7,6\n1013.0,6.7,4\n925.0,6.0,4\n854.0,12.8,11\n1141.0,1.1,13\n1045.0,6.3,13\n1240.0,2.7,9\n1211.0,2.6,17\n1083.0,4.6,12\n1159.0,8.2,16\n855.0,2.5,0\n1100.0,0.9,2\n985.0,11.8,6\n1017.0,9.9,17\n1202.0,4.3,12\n0.0,2.0,5\n881.0,4.5,5\n1239.0,2.0,13\n800.0,2.7,9\n821.0,8.6,13\n1395.0,4.8,7\n1592.0,4.8,4\n1104.0,5.3,10\n1085.0,5.8,10\n1075.0,3.0,17\n951.0,6.4,19\n1145.0,7.4,16\n1303.0,2.6,13\n861.0,1.0,8\n1074.0,1.6,13\n882.0,2.9,5\n887.0,2.0,12\n891.0,7.4,18\n1410.0,2.5,6\n1030.0,3.0,4\n1147.0,4.6,19\n1118.0,5.8,19\n899.0,9.7,2\n1057.0,6.2,1\n1025.0,5.5,11\n804.0,7.4,8\n951.0,3.1,17\n780.0,1.1,17\n1512.0,2.6,12\n1190.0,1.7,8\n1140.0,0.9,12\n834.0,2.4,1\n1020.0,2.6,4\n1264.0,9.0,4\n961.0,0.9,5\n924.0,3.2,10\n1368.0,4.4,2\n1263.0,3.4,17\n1076.0,9.1,18\n1100.0,5.5,14\n651.0,3.1,5\n1428.0,2.2,16\n1240.0,12.3,0\n1052.0,2.6,11\n1012.0,9.4,6\n1026.0,3.7,3\n952.0,3.0,11\n1227.0,0.6,13\n951.0,0.1,8\n893.0,7.6,6\n1091.0,4.6,11\n999.0,4.6,5\n1216.0,1.2,9\n1233.0,2.5,11\n1035.0,1.4,16\n1147.0,1.7,16\n1018.0,3.5,0\n1121.0,4.3,4\n945.0,3.8,9\n1288.0,4.9,14\n871.0,2.9,17\n1120.0,2.4,7\n1334.0,5.2,5\n1136.0,1.7,16\n885.0,4.4,12\n1099.0,5.2,12\n1226.0,15.7,8\n790.0,1.8,2\n903.0,1.5,8\n796.0,5.9,11\n856.0,3.3,17\n1160.0,3.9,18\n1135.0,3.8,8\n1476.0,3.2,0\n1201.0,5.1,14\n730.0,5.4,3\n969.0,3.9,7\n1200.0,2.0,-3\n973.0,2.8,11\n1144.0,5.1,9\n1048.0,2.9,11\n"
+   },
+   "tests": [
+    {
+     "in": "-0.6608 0.0628 -1.4261 -0.4641\n1 2027-01-01\n2027-01-01 02:00 01:40\n",
+     "out": "id 2 size 120000\nid 130 size missing\nid 174 size 0\nid 251 age -3\naverage price 56.65 lakh, model 1, made_on 2027-01-01\nFlat prices done. 250 priced, 4 rejected",
+     "files": {
+      "flats.csv": "size,metro_km,age\n1025.0,1.9,4\n120000.0,2.0,5\n1120.0,10.0,11\n1018.0,3.7,2\n1075.0,6.2,5\n847.0,2.2,6\n1069.0,5.6,6\n885.0,5.7,19\n1118.0,0.3,3\n1108.0,1.6,12\n1034.0,3.0,1\n1357.0,0.9,7\n796.0,2.5,4\n856.0,3.9,3\n1004.0,1.1,6\n806.0,5.2,19\n1160.0,4.7,1\n926.0,3.3,1\n1165.0,12.8,0\n1068.0,3.7,10\n1082.0,2.5,8\n1089.0,2.5,1\n934.0,4.7,19\n910.0,3.7,10\n1244.0,5.7,18\n1165.0,2.1,17\n1012.0,0.3,19\n1148.0,4.7,17\n1248.0,1.2,15\n1123.0,0.7,0\n1123.0,3.9,14\n1520.0,2.1,15\n1423.0,1.7,17\n739.0,0.3,1\n1540.0,6.7,6\n1377.0,2.4,4\n973.0,1.8,10\n1067.0,11.5,15\n958.0,5.4,4\n1493.0,0.2,19\n1087.0,4.0,12\n1382.0,1.4,6\n1202.0,6.5,19\n1080.0,2.6,10\n1666.0,5.4,1\n1018.0,8.1,2\n958.0,3.6,9\n970.0,4.6,19\n1546.0,3.7,8\n964.0,1.9,5\n1145.0,2.5,8\n1033.0,2.9,13\n715.0,1.5,18\n847.0,1.1,5\n1030.0,2.4,12\n1479.0,10.1,12\n1211.0,2.5,10\n1309.0,4.4,8\n809.0,1.3,15\n1120.0,2.5,16\n880.0,3.2,8\n672.0,1.9,4\n1200.0,2.6,5\n1060.0,2.5,0\n877.0,1.5,9\n1116.0,3.2,13\n1391.0,1.7,0\n1265.0,8.3,12\n768.0,3.7,17\n1065.0,6.4,8\n1339.0,2.5,17\n816.0,3.0,19\n1002.0,4.5,1\n1055.0,5.7,5\n977.0,5.5,10\n1326.0,3.5,4\n922.0,2.7,7\n1145.0,3.9,18\n1047.0,3.5,14\n937.0,2.5,1\n1145.0,4.9,4\n911.0,2.0,18\n724.0,3.0,1\n968.0,4.4,13\n1069.0,9.5,5\n1058.0,1.5,7\n1105.0,10.9,0\n1196.0,6.0,7\n1175.0,1.5,6\n1054.0,0.6,7\n1297.0,5.8,9\n1366.0,1.1,11\n1326.0,3.2,11\n959.0,3.6,8\n942.0,4.2,0\n1483.0,3.6,15\n922.0,3.2,2\n1273.0,6.2,4\n1131.0,4.1,7\n873.0,8.7,19\n935.0,2.0,12\n1264.0,2.4,3\n1111.0,1.1,15\n1233.0,2.8,6\n1652.0,8.7,1\n1657.0,5.2,9\n981.0,3.5,10\n1183.0,1.8,6\n833.0,0.4,1\n945.0,13.8,16\n832.0,3.3,13\n1018.0,2.0,4\n1127.0,7.5,6\n1093.0,17.2,12\n1073.0,1.4,9\n986.0,12.2,13\n1089.0,2.3,11\n1061.0,1.1,17\n898.0,3.2,0\n696.0,2.7,17\n995.0,7.9,0\n1108.0,5.3,7\n863.0,1.2,6\n1201.0,4.0,18\n1035.0,0.9,17\n1399.0,9.0,14\n1246.0,3.3,5\n1321.0,3.9,1\n968.0,2.8,2\n,3.1,7\n1160.0,2.3,14\n629.0,3.5,8\n1143.0,2.4,14\n1419.0,2.1,1\n1069.0,7.2,9\n480.0,6.1,17\n1342.0,2.1,10\n1142.0,7.5,13\n1359.0,2.2,3\n632.0,8.9,7\n889.0,1.7,13\n1222.0,3.0,18\n1270.0,10.6,7\n1003.0,2.8,14\n1038.0,4.3,18\n941.0,1.0,13\n899.0,2.5,11\n1451.0,5.7,11\n918.0,0.6,10\n1396.0,2.0,17\n1129.0,3.5,7\n833.0,1.2,16\n867.0,11.3,3\n887.0,8.6,13\n1007.0,3.8,16\n1362.0,1.9,4\n1085.0,7.5,18\n1124.0,2.7,11\n738.0,3.7,6\n1013.0,6.7,4\n925.0,6.0,4\n854.0,12.8,11\n1141.0,1.1,13\n1045.0,6.3,13\n1240.0,2.7,9\n1211.0,2.6,17\n1083.0,4.6,12\n1159.0,8.2,16\n855.0,2.5,0\n1100.0,0.9,2\n985.0,11.8,6\n1017.0,9.9,17\n1202.0,4.3,12\n0.0,2.0,5\n881.0,4.5,5\n1239.0,2.0,13\n800.0,2.7,9\n821.0,8.6,13\n1395.0,4.8,7\n1592.0,4.8,4\n1104.0,5.3,10\n1085.0,5.8,10\n1075.0,3.0,17\n951.0,6.4,19\n1145.0,7.4,16\n1303.0,2.6,13\n861.0,1.0,8\n1074.0,1.6,13\n882.0,2.9,5\n887.0,2.0,12\n891.0,7.4,18\n1410.0,2.5,6\n1030.0,3.0,4\n1147.0,4.6,19\n1118.0,5.8,19\n899.0,9.7,2\n1057.0,6.2,1\n1025.0,5.5,11\n804.0,7.4,8\n951.0,3.1,17\n780.0,1.1,17\n1512.0,2.6,12\n1190.0,1.7,8\n1140.0,0.9,12\n834.0,2.4,1\n1020.0,2.6,4\n1264.0,9.0,4\n961.0,0.9,5\n924.0,3.2,10\n1368.0,4.4,2\n1263.0,3.4,17\n1076.0,9.1,18\n1100.0,5.5,14\n651.0,3.1,5\n1428.0,2.2,16\n1240.0,12.3,0\n1052.0,2.6,11\n1012.0,9.4,6\n1026.0,3.7,3\n952.0,3.0,11\n1227.0,0.6,13\n951.0,0.1,8\n893.0,7.6,6\n1091.0,4.6,11\n999.0,4.6,5\n1216.0,1.2,9\n1233.0,2.5,11\n1035.0,1.4,16\n1147.0,1.7,16\n1018.0,3.5,0\n1121.0,4.3,4\n945.0,3.8,9\n1288.0,4.9,14\n871.0,2.9,17\n1120.0,2.4,7\n1334.0,5.2,5\n1136.0,1.7,16\n885.0,4.4,12\n1099.0,5.2,12\n1226.0,15.7,8\n790.0,1.8,2\n903.0,1.5,8\n796.0,5.9,11\n856.0,3.3,17\n1160.0,3.9,18\n1135.0,3.8,8\n1476.0,3.2,0\n1201.0,5.1,14\n730.0,5.4,3\n969.0,3.9,7\n1200.0,2.0,-3\n973.0,2.8,11\n1144.0,5.1,9\n1048.0,2.9,11\n"
+     }
+    },
+    {
+     "in": "-0.6608 0.0628 -1.4261 -0.4641\n1 2027-01-02\n2027-01-02 02:00 02:30\n",
+     "out": "Flat prices STOPPED: the input is not tonight's file",
+     "files": {
+      "flats.csv": "size,metro_km,age\n842.0,1.7,13\n450.0,4.6,9\n1151.0,3.6,14\n893.0,2.7,14\n943.0,0.8,1\n1094.0,0.9,16\n1058.0,1.5,7\n1043.0,1.7,7\n1086.0,6.9,19\n1135.0,0.5,9\n1050.0,2.2,5\n1097.0,6.0,12\n1393.0,1.7,14\n1101.0,1.5,2\n1124.0,4.3,16\n842.0,6.9,1\n922.0,3.2,2\n1222.0,4.9,8\n1211.0,2.6,16\n1311.0,3.8,14\n1140.0,0.9,12\n480.0,6.1,17\n1652.0,8.7,1\n1085.0,7.5,18\n1035.0,5.7,17\n1025.0,7.6,9\n1115.0,3.5,1\n1456.0,5.6,6\n768.0,1.9,6\n1330.0,7.2,19\n1057.0,5.1,2\n1156.0,0.8,13\n765.0,7.7,2\n1057.0,6.2,1\n1354.0,2.4,14\n912.0,0.9,11\n1103.0,9.6,6\n999.0,0.6,1\n1228.0,3.0,3\n922.0,1.5,18\n1545.0,8.4,6\n830.0,5.1,16\n1226.0,15.7,8\n992.0,3.7,18\n1139.0,2.1,11\n1202.0,4.3,12\n889.0,1.7,13\n1083.0,4.3,9\n909.0,0.4,13\n1087.0,4.0,12\n964.0,1.9,5\n790.0,1.8,2\n1540.0,6.7,6\n1031.0,1.4,2\n943.0,2.3,0\n922.0,2.7,7\n1305.0,4.7,16\n816.0,3.0,19\n643.0,1.3,11\n1180.0,1.7,17\n710.0,1.2,4\n989.0,3.2,17\n1233.0,1.5,11\n1211.0,2.9,9\n912.0,0.3,1\n1362.0,1.9,4\n1195.0,1.6,5\n899.0,9.7,2\n898.0,7.9,6\n995.0,0.6,17\n1023.0,2.3,4\n1077.0,3.8,17\n1003.0,2.2,17\n1025.0,0.8,1\n1145.0,7.4,16\n795.0,2.0,5\n796.0,5.9,11\n546.0,2.3,3\n1329.0,6.4,14\n700.0,0.9,3\n750.0,1.1,16\n1225.0,4.1,14\n959.0,3.4,2\n1200.0,2.6,5\n1087.0,6.7,7\n1262.0,3.0,3\n1065.0,10.7,0\n1228.0,5.2,13\n1016.0,1.1,3\n1417.0,4.1,19\n1341.0,2.8,4\n1326.0,5.0,4\n1211.0,1.4,17\n1178.0,4.2,5\n998.0,4.1,10\n1143.0,2.4,14\n660.0,1.9,13\n1279.0,7.1,14\n1097.0,4.2,9\n875.0,5.9,8\n1178.0,4.3,16\n1073.0,6.9,2\n1222.0,3.0,18\n616.0,3.3,8\n1417.0,8.1,8\n1097.0,0.5,12\n1113.0,2.6,2\n963.0,7.5,3\n1170.0,2.9,12\n738.0,1.8,17\n1333.0,6.3,5\n1366.0,1.1,11\n979.0,1.2,14\n1038.0,0.6,8\n1272.0,1.5,0\n1295.0,9.9,7\n1147.0,1.0,2\n1124.0,0.9,4\n1110.0,5.5,17\n1142.0,0.8,3\n1343.0,4.3,12\n1094.0,6.4,2\n1031.0,6.7,7\n958.0,3.6,9\n1083.0,4.7,8\n855.0,2.5,0\n1264.0,2.6,5\n1000.0,2.6,14\n1214.0,1.2,11\n1135.0,3.8,8\n1368.0,4.4,2\n961.0,5.3,2\n1208.0,1.0,4\n986.0,1.3,4\n600.0,4.5,17\n1145.0,2.5,8\n1144.0,5.1,9\n1007.0,1.6,14\n1512.0,2.6,12\n895.0,7.8,11\n1657.0,5.2,9\n1183.0,1.8,6\n1301.0,4.3,17\n1047.0,5.5,13\n937.0,3.5,5\n1105.0,10.9,0\n998.0,1.0,2\n889.0,1.8,2\n1113.0,7.3,1\n1350.0,2.6,1\n1509.0,1.4,19\n652.0,3.3,14\n1311.0,4.1,19\n1339.0,2.5,17\n935.0,2.0,12\n1070.0,13.1,6\n1385.0,2.3,11\n1018.0,1.7,10\n727.0,4.9,9\n1090.0,1.2,0\n951.0,0.1,8\n1030.0,2.4,12\n1047.0,3.5,14\n1273.0,5.5,4\n1268.0,2.8,10\n1111.0,1.1,15\n0,2.0,5\n1328.0,5.3,17\n1113.0,4.5,16\n1055.0,5.7,5\n1058.0,0.3,1\n1250.0,6.0,0\n973.0,8.5,2\n881.0,4.5,5\n1033.0,3.4,0\n981.0,4.1,3\n954.0,7.8,9\n1034.0,3.0,1\n1065.0,6.4,8\n1067.0,4.8,3\n1289.0,0.8,6\n1285.0,3.7,7\n1055.0,9.6,17\n1333.0,2.7,11\n794.0,2.1,5\n1321.0,3.9,1\n1088.0,1.6,19\n1157.0,3.3,12\n863.0,15.3,10\n1041.0,4.4,19\n1054.0,2.1,12\n912.0,1.5,4\n1063.0,1.6,2\n1003.0,2.8,14\n1254.0,1.6,18\n1195.0,8.7,11\n1079.0,1.8,3\n1086.0,4.9,9\n965.0,0.7,8\n1244.0,5.7,18\n896.0,4.1,9\n934.0,3.2,4\n1142.0,7.5,13\n1295.0,3.2,2\n981.0,1.1,19\n1020.0,2.6,4\n868.0,5.9,15\n904.0,2.6,11\n908.0,3.2,19\n1040.0,0.6,4\n1085.0,1.4,4\n687.0,3.3,0\n903.0,1.5,8\n1185.0,3.1,10\n1016.0,8.0,10\n1098.0,1.8,19\n1236.0,4.1,0\n1183.0,2.9,17\n810.0,3.8,8\n1199.0,2.0,19\n1254.0,12.6,7\n755.0,4.9,9\n1491.0,3.4,3\n1216.0,1.2,9\n1089.0,1.9,14\n1104.0,5.3,10\n877.0,3.7,19\n1166.0,2.1,5\n1435.0,2.6,7\n1107.0,2.3,0\n1275.0,16.3,13\n1483.0,3.6,15\n1531.0,2.0,2\n1028.0,8.8,10\n1174.0,1.4,9\n1059.0,6.4,4\n1088.0,2.7,10\n1060.0,1.4,5\n1045.0,4.4,7\n1529.0,0.9,11\n1174.0,7.4,6\n1251.0,1.1,16\n962.0,2.9,9\n1037.0,2.8,1\n1111.0,1.7,0\n1282.0,6.3,16\n604.0,8.3,3\n1169.0,3.5,9\n1136.0,1.7,16\n643.0,7.9,2\n1152.0,3.4,11\n"
+     }
+    },
+    {
+     "in": "-0.6608 0.0628 -1.4261 -0.4641\n2 2027-01-03\n2027-01-03 03:00 02:10\n",
+     "out": "id 2 size 0\nid 7 size 0\nid 8 size 0\nid 9 size 0\nid 23 size 0\nid 29 size 0\nid 53 size 0\nid 81 size 0\nid 82 size 0\nid 96 size 0\nFlat prices STOPPED: too many bad rows (10 of 110)",
+     "files": {
+      "flats.csv": "size,metro_km,age\n1099.0,1.7,18\n0,2.0,5\n908.0,3.2,19\n821.0,8.6,13\n1594.0,3.1,9\n1142.0,7.5,13\n0,2.0,5\n0,2.0,5\n0,2.0,5\n1273.0,5.5,4\n1293.0,1.7,2\n757.0,2.7,0\n1553.0,6.6,11\n1288.0,4.9,14\n1166.0,2.0,2\n868.0,0.8,1\n1201.0,7.4,18\n966.0,8.7,11\n1180.0,1.7,17\n1262.0,3.0,3\n1244.0,1.4,8\n945.0,13.8,16\n0,2.0,5\n1111.0,1.5,3\n973.0,2.8,11\n1040.0,0.6,4\n1147.0,4.6,19\n1088.0,5.4,16\n0,2.0,5\n1169.0,2.7,19\n1358.0,4.1,8\n992.0,10.2,2\n1366.0,1.1,11\n1091.0,0.7,11\n1014.0,4.7,4\n936.0,4.1,3\n1351.0,1.0,12\n1086.0,4.5,16\n979.0,1.2,14\n1243.0,1.9,19\n899.0,9.7,2\n885.0,4.4,12\n1299.0,6.4,3\n1647.0,1.9,15\n863.0,4.8,16\n1160.0,4.7,1\n1110.0,5.5,17\n1295.0,9.9,7\n1114.0,2.1,3\n750.0,1.1,16\n1228.0,0.1,13\n1405.0,2.0,4\n0,2.0,5\n1023.0,2.5,19\n660.0,5.7,0\n1493.0,0.2,19\n1172.0,0.4,10\n1239.0,16.1,0\n857.0,2.8,3\n1377.0,2.4,4\n870.0,11.8,1\n1111.0,1.7,0\n1055.0,9.6,17\n1132.0,0.4,15\n1012.0,4.5,12\n1061.0,2.2,4\n770.0,1.3,14\n1085.0,5.8,10\n1382.0,1.4,6\n1082.0,2.0,6\n1149.0,0.6,7\n965.0,0.7,8\n1153.0,6.5,14\n1100.0,0.9,2\n1298.0,5.5,15\n1107.0,8.1,1\n998.0,1.0,2\n1137.0,3.7,9\n1082.0,3.8,8\n1209.0,3.6,3\n0,2.0,5\n0,2.0,5\n937.0,3.5,5\n1113.0,2.6,2\n1079.0,1.8,16\n1367.0,6.0,7\n929.0,7.6,5\n1182.0,4.1,2\n1345.0,4.0,5\n1179.0,4.3,7\n1321.0,3.9,1\n1116.0,8.9,19\n1041.0,4.4,19\n1256.0,0.9,15\n1255.0,3.0,17\n0,2.0,5\n604.0,8.3,3\n902.0,5.2,16\n1406.0,0.8,1\n809.0,1.3,15\n729.0,0.9,7\n1384.0,1.1,1\n1037.0,2.8,1\n826.0,3.2,10\n1089.0,6.8,10\n992.0,6.2,16\n924.0,3.2,10\n886.0,12.7,3\n928.0,3.0,0\n1217.0,1.3,8\n"
+     }
+    },
+    {
+     "in": "-0.6608 0.0628 -1.4261 -0.4641\n2 2027-01-04\n2027-01-03 03:00 02:10\n",
+     "out": "Flat prices STOPPED: the input is not tonight's file",
+     "files": {
+      "flats.csv": "size,metro_km,age\n1115.0,5.5,6\n1182.0,0.8,16\n1091.0,1.8,19\n710.0,1.2,4\n1043.0,2.0,15\n926.0,3.3,1\n1032.0,2.3,4\n835.0,3.9,4\n957.0,4.7,2\n863.0,15.3,10\n1054.0,0.2,7\n961.0,5.3,2\n806.0,5.2,19\n1615.0,6.9,16\n1540.0,1.2,11\n1264.0,2.4,3\n1299.0,6.4,3\n1183.0,1.8,6\n1161.0,7.1,9\n990.0,5.0,9\n1071.0,0.6,5\n1140.0,0.9,12\n1166.0,9.2,7\n1091.0,4.6,11\n981.0,1.1,19\n809.0,1.3,15\n1102.0,1.1,13\n1105.0,10.9,0\n1243.0,7.3,17\n1396.0,3.2,7\n1089.0,2.3,11\n1103.0,0.8,8\n865.0,3.5,13\n739.0,0.3,1\n1326.0,3.2,11\n1097.0,11.4,18\n1118.0,5.8,19\n963.0,7.5,3\n1054.0,2.1,12\n1319.0,2.4,19\n1048.0,2.9,11\n1069.0,12.8,1\n970.0,8.5,19\n1097.0,4.2,9\n1246.0,4.2,1\n1091.0,0.7,11\n989.0,3.2,17\n1088.0,5.4,16\n1273.0,9.8,14\n1052.0,6.2,9\n1194.0,2.6,3\n1302.0,0.3,12\n1085.0,7.5,18\n1352.0,4.9,1\n959.0,4.6,0\n950.0,6.4,18\n1185.0,2.5,8\n1050.0,5.3,18\n1291.0,4.5,11\n988.0,1.2,18\n1266.0,3.6,5\n947.0,10.4,19\n1116.0,0.5,8\n1156.0,0.8,13\n1311.0,4.1,19\n1450.0,1.8,11\n976.0,0.6,11\n1276.0,2.5,15\n600.0,4.5,17\n1358.0,0.8,3\n908.0,3.2,19\n703.0,14.8,15\n885.0,4.4,12\n1050.0,2.2,5\n1087.0,3.5,5\n1135.0,3.8,8\n765.0,7.9,7\n1339.0,2.5,17\n1602.0,4.4,2\n1385.0,2.3,11\n1129.0,0.4,4\n1043.0,3.1,0\n1264.0,2.6,5\n1126.0,6.3,6\n1178.0,5.5,17\n1048.0,2.5,6\n909.0,0.4,13\n1127.0,5.6,5\n1108.0,1.6,7\n795.0,2.0,5\n870.0,1.3,14\n1336.0,3.3,1\n1209.0,1.0,15\n1252.0,0.6,13\n654.0,4.0,7\n730.0,5.4,3\n1342.0,2.1,10\n1281.0,6.2,15\n1190.0,1.7,8\n1433.0,0.6,8\n769.0,11.2,6\n1123.0,3.9,14\n1088.0,1.6,19\n1474.0,1.7,13\n796.0,2.5,4\n1479.0,10.1,12\n1491.0,3.4,3\n643.0,7.9,2\n716.0,3.8,4\n1270.0,10.6,7\n1133.0,3.8,17\n951.0,0.1,8\n834.0,1.1,2\n1225.0,6.8,5\n1180.0,1.7,17\n1176.0,1.5,5\n1050.0,1.8,13\n998.0,7.1,17\n990.0,4.9,18\n728.0,0.2,15\n1285.0,3.7,7\n760.0,0.8,9\n815.0,2.9,9\n732.0,2.1,17\n1148.0,4.7,4\n1064.0,5.5,2\n1058.0,1.5,7\n1254.0,1.6,18\n964.0,1.9,5\n1196.0,6.0,7\n896.0,3.8,13\n1357.0,0.3,18\n1165.0,12.8,0\n1361.0,6.7,8\n750.0,1.1,16\n1074.0,1.6,13\n778.0,4.4,17\n825.0,4.7,5\n1358.0,4.1,8\n1047.0,3.5,14\n1065.0,1.7,18\n955.0,6.1,1\n958.0,1.2,9\n913.0,1.4,5\n1145.0,4.9,4\n1321.0,3.9,1\n1292.0,2.0,0\n1042.0,3.1,0\n1073.0,6.9,2\n1099.0,1.3,12\n1180.0,8.7,12\n724.0,1.9,4\n1506.0,2.8,0\n794.0,2.1,5\n1277.0,4.1,6\n662.0,4.4,8\n877.0,3.7,19\n1164.0,3.0,1\n1012.0,0.3,19\n1122.0,1.1,6\n875.0,5.9,8\n832.0,1.9,8\n861.0,6.5,7\n1108.0,5.5,7\n1013.0,6.7,4\n757.0,2.7,0\n919.0,4.0,7\n918.0,8.0,2\n1423.0,1.7,17\n853.0,0.4,0\n858.0,6.9,14\n1036.0,2.0,14\n1002.0,4.5,1\n1095.0,0.3,13\n1540.0,6.7,6\n1159.0,8.2,16\n1657.0,5.2,9\n867.0,11.3,3\n1200.0,2.3,4\n1332.0,2.4,0\n1303.0,0.4,11\n821.0,8.6,13\n1437.0,0.9,17\n1303.0,2.6,13\n952.0,3.0,11\n1003.0,1.5,3\n1022.0,8.4,14\n1007.0,3.8,16\n1091.0,4.2,9\n1144.0,5.1,9\n970.0,4.6,19\n1073.0,7.0,11\n687.0,3.3,0\n1227.0,0.6,13\n1441.0,2.9,18\n804.0,7.4,8\n1087.0,3.5,12\n1068.0,7.3,4\n1111.0,1.5,3\n1055.0,11.6,11\n768.0,1.9,6\n112,2.0,5\n1331.0,4.0,0\n940.0,11.4,2\n1055.0,3.1,3\n870.0,0.9,15\n959.0,3.4,2\n861.0,4.5,5\n1186.0,4.8,8\n1041.0,1.8,9\n865.0,4.0,10\n1026.0,1.7,11\n1314.0,0.6,0\n855.0,2.5,0\n1023.0,2.3,4\n1277.0,0.5,12\n903.0,0.7,5\n1059.0,0.2,6\n695.0,2.4,13\n1028.0,4.5,0\n1393.0,1.7,14\n934.0,2.3,16\n1257.0,1.9,10\n1093.0,13.4,18\n1100.0,0.4,14\n885.0,4.5,3\n1103.0,9.6,6\n1087.0,8.0,3\n603.0,8.0,11\n1073.0,1.7,2\n1038.0,4.3,18\n979.0,1.2,14\n1083.0,4.3,9\n1079.0,1.7,7\n1405.0,2.0,4\n1026.0,3.7,3\n880.0,3.2,8\n1053.0,1.5,4\n984.0,3.1,2\n1275.0,16.3,13\n1037.0,2.8,1\n1428.0,2.2,16\n1280.0,1.3,13\n1038.0,0.6,8\n1183.0,2.9,17\n899.0,3.9,16\n717.0,3.2,7\n1202.0,6.5,19\n1149.0,0.6,7\n1041.0,4.4,19\n1395.0,2.6,8\n"
+     }
+    },
+    {
+     "in": "-0.6608 0.0628 -1.4261 -0.4641\n3 2027-01-05\n2027-01-05 03:00 03:00\n",
+     "out": "id 194 age missing\nid 215 metro_km 55\naverage price 57.33 lakh, model 3, made_on 2027-01-05\nFlat prices done. 250 priced, 2 rejected",
+     "files": {
+      "flats.csv": "size,metro_km,age\n1209.0,3.6,3\n1097.0,11.4,18\n1178.0,4.5,11\n941.0,1.0,13\n643.0,7.9,2\n904.0,3.3,6\n1049.0,4.4,0\n1338.0,1.8,17\n1087.0,3.5,12\n1396.0,0.7,1\n930.0,3.5,9\n1321.0,3.9,1\n769.0,11.2,6\n1546.0,3.7,8\n1299.0,6.4,3\n1087.0,3.5,5\n797.0,1.9,0\n1048.0,2.5,6\n839.0,10.5,0\n1254.0,12.6,7\n952.0,3.0,11\n1222.0,4.9,8\n1082.0,3.8,8\n995.0,3.7,15\n833.0,0.4,1\n702.0,0.5,0\n902.0,5.2,16\n1341.0,0.2,18\n863.0,15.3,10\n682.0,4.2,10\n950.0,6.4,18\n1243.0,1.9,19\n1148.0,4.7,17\n1004.0,1.1,6\n700.0,0.9,3\n1108.0,1.6,7\n1120.0,2.5,16\n885.0,4.5,3\n1311.0,4.1,19\n1410.0,3.0,6\n1244.0,5.7,18\n1372.0,2.3,8\n973.0,2.8,11\n930.0,6.3,13\n1395.0,4.8,7\n1637.0,3.3,5\n1350.0,2.6,1\n1279.0,7.1,14\n948.0,4.9,10\n1350.0,1.8,3\n1017.0,9.9,17\n957.0,6.9,16\n1615.0,6.9,16\n958.0,5.4,4\n1330.0,7.2,19\n959.0,5.1,5\n732.0,2.1,17\n999.0,4.6,5\n800.0,2.7,9\n1302.0,2.6,13\n939.0,2.0,8\n1240.0,12.3,0\n450.0,4.6,9\n882.0,4.1,9\n1118.0,1.5,18\n1464.0,2.0,5\n1087.0,8.0,3\n1208.0,1.0,4\n762.0,1.8,12\n1195.0,8.7,11\n619.0,3.3,2\n1316.0,5.9,1\n643.0,1.3,11\n1121.0,4.3,4\n1330.0,3.6,7\n836.0,3.2,9\n772.0,2.4,3\n1166.0,2.0,2\n870.0,0.9,15\n893.0,2.7,14\n1295.0,3.2,2\n1273.0,5.5,4\n961.0,18.5,14\n1211.0,2.6,17\n821.0,8.6,13\n1046.0,8.7,18\n1147.0,1.7,16\n1385.0,2.3,11\n834.0,1.1,2\n1168.0,3.0,2\n1240.0,2.7,15\n1012.0,0.3,19\n1220.0,4.0,6\n990.0,7.4,1\n1196.0,6.0,7\n1006.0,2.5,15\n1336.0,3.3,1\n767.0,3.9,7\n1021.0,2.9,19\n872.0,1.2,11\n665.0,0.8,5\n904.0,2.6,11\n1366.0,1.1,11\n1030.0,2.4,12\n1531.0,2.0,2\n1254.0,1.6,18\n1227.0,0.6,13\n1394.0,2.3,11\n931.0,1.8,18\n1218.0,5.0,1\n973.0,8.5,2\n1085.0,5.8,10\n616.0,3.3,8\n1111.0,4.7,6\n757.0,2.7,0\n870.0,1.3,14\n1174.0,6.4,7\n1222.0,3.1,4\n1359.0,2.2,3\n1357.0,0.3,18\n670.0,4.3,4\n1350.0,2.8,7\n1101.0,1.5,2\n1078.0,1.7,5\n875.0,5.9,8\n1087.0,4.0,12\n1076.0,1.9,13\n979.0,19.9,10\n1086.0,4.5,16\n1170.0,2.9,12\n963.0,7.5,3\n1416.0,5.2,18\n896.0,4.1,9\n1091.0,4.6,3\n855.0,2.5,0\n1030.0,5.4,8\n911.0,2.0,18\n631.0,3.5,9\n1073.0,6.9,2\n1136.0,1.7,16\n1174.0,1.2,13\n1311.0,4.7,4\n1114.0,2.1,3\n1131.0,4.1,7\n1377.0,1.0,9\n1315.0,7.6,9\n1185.0,3.1,10\n480.0,6.1,17\n1135.0,3.8,8\n1186.0,4.8,8\n1609.0,2.2,7\n1196.0,1.1,15\n1147.0,4.6,19\n985.0,11.8,6\n854.0,12.8,11\n1079.0,1.8,3\n1089.0,0.8,14\n867.0,5.8,12\n1512.0,2.6,12\n1028.0,4.5,0\n1336.0,1.1,10\n1303.0,2.6,13\n1174.0,7.4,6\n1154.0,4.8,12\n940.0,11.4,2\n932.0,4.2,0\n1178.0,4.2,5\n1135.0,0.5,9\n658.0,1.5,9\n1053.0,1.5,4\n1202.0,4.3,12\n934.0,3.2,4\n1180.0,1.7,17\n1390.0,5.1,4\n1236.0,4.1,0\n1283.0,3.5,3\n868.0,8.5,14\n717.0,3.2,7\n1341.0,2.8,4\n1168.0,5.1,16\n1190.0,1.7,8\n1080.0,2.6,10\n1082.0,1.5,0\n1435.0,2.6,14\n1149.0,2.3,18\n1301.0,4.3,17\n1199.0,2.0,19\n1037.0,2.8,1\n1019.0,0.8,1\n951.0,4.3,17\n1326.0,3.5,4\n924.0,3.2,10\n1112.0,4.7,13\n900,2.0,\n1110.0,5.5,17\n968.0,4.4,13\n703.0,14.8,15\n958.0,1.2,9\n1055.0,5.7,5\n951.0,2.9,13\n1124.0,4.4,10\n1157.0,4.9,4\n1506.0,2.8,0\n998.0,4.1,10\n1406.0,0.8,1\n915.0,10.3,5\n1186.0,6.2,1\n918.0,0.6,10\n1080.0,1.3,3\n1545.0,1.3,16\n1239.0,1.9,3\n890.0,3.6,9\n763.0,1.1,18\n1311.0,3.7,10\n1000,55.0,3.0\n1018.0,8.1,2\n1294.0,2.8,0\n1062.0,2.0,7\n1211.0,1.4,17\n734.0,2.0,18\n973.0,1.8,10\n1088.0,8.5,11\n1182.0,1.0,2\n887.0,2.0,12\n922.0,2.7,7\n1040.0,0.6,4\n1071.0,0.6,5\n1219.0,2.5,3\n918.0,6.2,13\n1221.0,6.7,17\n1160.0,3.3,4\n832.0,3.3,13\n976.0,3.4,11\n1089.0,9.2,10\n1068.0,7.3,4\n1189.0,5.6,11\n1355.0,1.2,14\n847.0,2.2,6\n1320.0,1.6,16\n1352.0,4.9,1\n937.0,3.5,5\n992.0,6.2,16\n1145.0,3.3,16\n632.0,8.9,7\n739.0,2.3,8\n1129.0,3.5,7\n979.0,1.2,14\n1082.0,2.2,14\n886.0,5.0,3\n995.0,0.6,17\n1039.0,0.8,11\n1345.0,1.1,3\n"
+     }
+    },
+    {
+     "in": "-0.6608 0.0628 -1.4261 -0.4641\n1 2027-01-06\n2027-01-06 02:00 01:00\n",
+     "out": "average price 57.40 lakh, model 1, made_on 2027-01-06\nFlat prices done. 300 priced, 0 rejected",
+     "files": {
+      "flats.csv": "size,metro_km,age\n861.0,4.5,5\n1093.0,13.4,18\n1262.0,3.0,3\n1088.0,2.7,10\n1110.0,6.8,10\n1059.0,6.4,4\n1065.0,10.7,0\n1536.0,4.4,18\n999.0,0.6,1\n1077.0,3.8,17\n913.0,1.4,5\n1086.0,4.5,16\n847.0,5.5,3\n904.0,2.6,11\n1050.0,1.8,13\n739.0,0.3,1\n665.0,0.8,5\n1464.0,2.0,5\n945.0,3.8,9\n968.0,7.2,13\n1099.0,1.7,18\n892.0,1.1,19\n1018.0,1.7,10\n1113.0,4.5,16\n981.0,3.9,12\n800.0,2.7,9\n1047.0,11.1,5\n965.0,0.7,8\n1288.0,9.0,13\n729.0,9.4,15\n1270.0,7.3,11\n1045.0,3.0,6\n955.0,0.8,17\n886.0,5.0,3\n1255.0,3.5,11\n1244.0,1.4,8\n1040.0,0.6,4\n1031.0,1.4,2\n826.0,2.6,10\n890.0,3.6,9\n619.0,3.3,2\n870.0,0.9,15\n1227.0,6.8,13\n1243.0,1.9,19\n1407.0,3.4,14\n928.0,3.0,0\n1026.0,1.7,11\n1133.0,3.8,17\n947.0,10.4,19\n1145.0,4.9,4\n1247.0,1.8,4\n961.0,18.5,14\n1147.0,1.0,2\n1536.0,12.8,11\n790.0,1.8,2\n1031.0,6.7,7\n1336.0,3.3,1\n1032.0,1.7,4\n943.0,2.3,0\n1380.0,3.9,8\n1249.0,2.9,12\n629.0,3.5,8\n1025.0,8.3,1\n1076.0,2.7,13\n1206.0,1.1,8\n1311.0,4.1,19\n1225.0,4.1,14\n696.0,2.7,17\n794.0,2.0,12\n1019.0,5.5,19\n1247.0,1.2,9\n988.0,1.2,18\n891.0,7.4,18\n480.0,6.1,17\n1025.0,7.6,9\n978.0,2.8,10\n1160.0,3.9,18\n899.0,9.7,2\n1255.0,4.0,14\n893.0,7.6,6\n972.0,3.0,0\n1157.0,1.9,5\n1433.0,0.6,8\n924.0,3.2,10\n1220.0,4.0,6\n721.0,3.7,0\n1393.0,1.7,14\n1100.0,0.4,14\n983.0,7.7,9\n882.0,2.9,5\n1006.0,11.1,13\n896.0,4.1,9\n1166.0,2.0,2\n664.0,2.4,18\n1332.0,2.5,2\n1333.0,6.3,5\n780.0,5.0,17\n1278.0,14.7,18\n1160.0,3.3,4\n832.0,1.9,8\n670.0,4.3,4\n988.0,3.4,2\n1087.0,3.5,5\n922.0,1.5,1\n1174.0,6.4,7\n1142.0,0.8,3\n1019.0,4.5,12\n832.0,3.3,13\n855.0,5.2,15\n1349.0,9.9,10\n990.0,5.0,9\n1153.0,6.5,14\n1141.0,1.1,13\n1214.0,1.2,11\n1126.0,1.6,6\n1543.0,2.2,1\n794.0,2.1,5\n1396.0,0.7,1\n1149.0,0.6,7\n1111.0,1.1,15\n1493.0,0.2,19\n1129.0,0.4,4\n1113.0,7.3,1\n842.0,6.9,1\n1181.0,7.6,9\n781.0,5.8,9\n833.0,0.4,1\n885.0,11.6,11\n1279.0,7.1,14\n1350.0,2.6,1\n1295.0,8.3,2\n1410.0,3.0,6\n856.0,3.3,17\n1416.0,5.2,18\n1070.0,13.1,6\n948.0,5.0,3\n1047.0,5.5,13\n1148.0,3.0,18\n1134.0,6.9,10\n1048.0,3.1,0\n922.0,3.2,2\n757.0,0.8,2\n1037.0,2.8,1\n973.0,2.8,11\n1450.0,1.8,11\n960.0,6.7,8\n977.0,5.5,10\n965.0,6.8,10\n992.0,0.9,15\n1174.0,1.2,13\n1118.0,0.3,3\n1076.0,9.1,18\n1277.0,4.1,6\n1126.0,2.3,18\n450.0,4.6,9\n643.0,1.3,11\n986.0,1.3,4\n952.0,3.0,11\n796.0,5.9,11\n1023.0,2.3,4\n990.0,7.4,1\n1036.0,0.8,17\n1065.0,1.7,18\n732.0,2.1,17\n1449.0,1.8,8\n1112.0,1.3,10\n872.0,1.2,11\n900.0,4.5,3\n1061.0,1.1,17\n1157.0,4.1,4\n1540.0,6.7,6\n1553.0,6.6,11\n904.0,3.3,6\n1342.0,2.1,10\n1146.0,2.5,2\n1228.0,0.1,13\n1034.0,3.1,17\n1089.0,1.9,14\n1111.0,1.7,0\n1165.0,12.8,0\n1406.0,0.8,1\n1036.0,2.0,14\n782.0,1.8,6\n1043.0,1.7,7\n986.0,12.2,13\n1331.0,4.0,0\n1103.0,0.8,8\n1183.0,1.6,6\n1018.0,8.6,4\n592.0,5.3,16\n1615.0,6.9,16\n695.0,2.4,13\n1069.0,5.6,6\n937.0,2.5,1\n750.0,1.1,16\n978.0,5.5,18\n1170.0,2.6,7\n960.0,5.2,6\n1145.0,7.4,16\n1012.0,0.3,19\n930.0,6.3,13\n1135.0,2.7,10\n1051.0,2.3,19\n1305.0,4.7,16\n1283.0,3.5,3\n1226.0,15.7,8\n934.0,4.7,19\n1384.0,1.1,1\n1179.0,3.7,16\n1059.0,1.5,5\n1549.0,3.4,9\n1311.0,3.7,10\n1390.0,5.1,4\n1209.0,1.6,17\n1079.0,1.7,7\n1099.0,2.8,14\n1261.0,0.6,3\n1049.0,4.4,0\n1561.0,1.0,17\n806.0,2.4,10\n984.0,3.1,2\n1250.0,15.6,4\n863.0,4.8,16\n1127.0,3.4,4\n1018.0,3.7,2\n1290.0,1.1,15\n1025.0,1.9,4\n925.0,6.0,4\n1151.0,3.6,14\n1453.0,7.2,1\n936.0,3.9,8\n1201.0,4.0,18\n933.0,8.9,11\n902.0,0.6,8\n755.0,4.9,9\n867.0,5.8,12\n728.0,0.2,15\n1456.0,5.6,6\n1170.0,1.0,5\n1395.0,4.8,7\n942.0,5.7,5\n1095.0,0.3,13\n1145.0,3.9,18\n991.0,0.8,13\n1652.0,8.7,1\n959.0,5.1,5\n1065.0,2.2,12\n1146.0,4.0,4\n1222.0,3.0,18\n716.0,3.8,4\n734.0,2.0,18\n1246.0,1.9,13\n930.0,3.5,9\n1437.0,0.9,17\n1368.0,4.4,2\n1233.0,2.8,6\n1120.0,1.4,11\n1123.0,3.9,14\n934.0,6.6,1\n1087.0,3.5,12\n1088.0,8.5,11\n1116.0,0.5,8\n1512.0,2.6,12\n1090.0,0.9,12\n1362.0,1.9,4\n1043.0,3.1,0\n1396.0,3.2,7\n1196.0,1.1,15\n1131.0,4.1,7\n870.0,1.3,14\n1523.0,4.5,3\n1419.0,2.1,1\n1366.0,7.2,17\n1597.0,5.1,14\n853.0,0.4,0\n1382.0,1.4,6\n1377.0,2.4,4\n1277.0,0.5,12\n1137.0,3.7,9\n1213.0,5.3,3\n1097.0,6.0,12\n1019.0,0.8,1\n1041.0,4.4,19\n1193.0,1.8,14\n1150.0,2.1,4\n1082.0,3.8,8\n1161.0,7.1,9\n1202.0,6.5,19\n885.0,4.5,3\n724.0,1.9,4\n1108.0,4.0,17\n1124.0,4.4,10\n784.0,2.3,15\n603.0,8.0,11\n1199.0,2.0,19\n1030.0,2.4,12\n1030.0,3.0,4\n1602.0,4.4,2\n861.0,6.5,7\n1047.0,5.0,6\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "A normal night: the file came at 01:40 for a 02:00 start. The video's four bad flats are listed by id with their reason, the rest are priced and signed, and the morning message goes out."
+    },
+    {
+     "test": 1,
+     "why": "The data came at 02:30 but the job started at 02:00: it would have priced yesterday's flats with no error. The job stops instead, and the message says why."
+    },
+    {
+     "test": 2,
+     "why": "10 flats of 110 with size 0: fewer than 95 percent good, so the job stops after listing them, and yesterday's prices stay."
+    }
+   ],
+   "hints": {
+    "idea": "Everything a 2 a.m. job needs, because nobody is watching: check the input is fresh, list the bad rows, stop on too many, then predict, sign and tell a human.",
+    "approach": "Reuse minutes() of 4.4.8, the reasons of 4.4.5 and the 95 percent rule and signature of 4.4.9. Print the message with f\"{x:,}\".",
+    "outline": "if the file is stale: STOPPED; else reasons for each bad row; if len(ok) < 0.95 * len(df): STOPPED with the counts; else price, sign, average line, done message."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the three input lines.",
+     "Stale file (other date, or arrived after the start): print the stop message and end.",
+     "Check every row and print the rejected ones with their reason.",
+     "Too many bad rows: print the stop message with the counts.",
+     "Else price and sign the good rows, print the average line and the done message."
+    ],
+    "why": "It joins the chapter: the overnight way of 4.1, the guard rules of 4.3 on a whole file, the signature of the 4.2 answer, and a job that checks itself and always tells a human. O(rows)."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nb0, b1, b2, b3 = map(float, input().split())\nmodel, today = input().split()\nfile_date, start, arrive = input().split()\nLIMITS = [(\"size\", 300, 5000), (\"metro_km\", 0, 50), (\"age\", 0, 100)]\n\ndef minutes(t):\n    h, m = t.split(\":\")\n    return int(h) * 60 + int(m)\n\nif file_date != today or minutes(arrive) > minutes(start):\n    print(\"Flat prices STOPPED: the input is not tonight's file\")\nelse:\n    df = pd.read_csv(\"flats.csv\")\n    reasons = []\n    for i, row in df.iterrows():\n        for col, lo, hi in LIMITS:\n            v = row[col]\n            if pd.isna(v) or not lo <= v <= hi:\n                reasons.append(f\"id {i + 1} {col} \" + (\"missing\" if pd.isna(v) else f\"{v:g}\"))\n                break\n    for r in reasons:\n        print(r)\n    good = df[\"size\"].between(300, 5000) & df[\"metro_km\"].between(0, 50) & df[\"age\"].between(0, 100)\n    ok = df[good].copy()\n    if len(ok) < 0.95 * len(df):\n        print(f\"Flat prices STOPPED: too many bad rows ({len(reasons):,} of {len(df):,})\")\n    else:\n        ok[\"price_lakh\"] = (b0 + b1 * ok[\"size\"] + b2 * ok[\"metro_km\"] + b3 * ok[\"age\"]).round(1)\n        ok[\"model\"], ok[\"made_on\"] = model, today\n        print(f\"average price {ok['price_lakh'].mean():.2f} lakh, model {model}, made_on {today}\")\n        print(f\"Flat prices done. {len(ok):,} priced, {len(reasons):,} rejected\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nb = list(map(float, input().split()))\nmodel, today = input().split()\nfile_date, start, arrive = input().split()\n# is the input fresh? then check, stop?, predict, sign, message\nprint(\"Flat prices done.\")\n"
+   }
+  }
+ ]
+}

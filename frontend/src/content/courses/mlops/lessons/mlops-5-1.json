@@ -1,0 +1,527 @@
+{
+ "id": "mlops-5-1",
+ "course": "mlops",
+ "chapter": 5,
+ "n": 1,
+ "title": "What a container is",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student explains a container as a closed box that runs the same everywhere, tells an image from a container, knows that boxes forget, and installs Docker on their own computer.",
+ "words": [
+  {
+   "te": "నడుస్తున్న box",
+   "en": "container",
+   "meaning": "A closed box with your code, its libraries, Python and the small part of Linux it needs, open and running."
+  },
+  {
+   "te": "pack చేసిన box",
+   "en": "image",
+   "meaning": "The packed box on disk. Many containers can run from one image, like idlis from one mould."
+  },
+  {
+   "te": "box తయారీ విధానం",
+   "en": "Dockerfile",
+   "meaning": "The recipe that Docker reads to pack an image."
+  },
+  {
+   "te": "boxes దొరికే shop",
+   "en": "registry",
+   "meaning": "A place that keeps images so any computer can download them, like Docker Hub."
+  },
+  {
+   "te": "బయట ఉంచిన folder",
+   "en": "volume",
+   "meaning": "A folder kept outside the box, so its files stay when the box is removed."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "The whole laptop in a closed box",
+   "text": "మనం venv తో libraries same చేశాం, అయినా server లో error: అక్కడ Python version వేరు, Linux వేరు. పరిష్కారం ఏంటి? మన setup మొత్తాన్ని ఒక box లో పెట్టి పంపడం. దాన్నే container అంటారు: ఒక మూసిన box, అందులో మన code, libraries, Python, అవసరమైన Linux files. Port లో containers లాగే: లోపల rice ఉన్నా phones ఉన్నా ship కి అనవసరం, box size ఒకటే. ఎందుకు? \"నా laptop లో పనిచేస్తోంది\" గొడవ అయిపోతుంది. ఎక్కడ? దాదాపు ప్రతి cloud server లో, GitHub checks లో, ML training jobs లో. ఈ boxes తయారు చేసే common tool: Docker. Example 1: box లో ఎంత పెడతాం? Code చూడండి: container మధ్యలో ఉంటుంది, అందుకే చిన్నది, fast.",
+   "program": true,
+   "prompt": [
+    "packs = {",
+    "    \"venv\": [\"Python libraries\"],",
+    "    \"container\": [\"Python libraries\", \"Python\", \"Linux files\"],",
+    "    \"virtual machine\": [\"Python libraries\", \"Python\", \"Linux files\", \"a whole computer\"],",
+    "}",
+    "for tool, inside in packs.items():          # example 1: how much goes in the box",
+    "    print(f\"{tool:16} packs {len(inside)}: {', '.join(inside)}\")",
+    "print(\"a container sits in the middle: small and fast\")"
+   ],
+   "newLine": 5,
+   "answer": [
+    "venv             packs 1: Python libraries",
+    "container        packs 3: Python libraries, Python, Linux files",
+    "virtual machine  packs 4: Python libraries, Python, Linux files, a whole computer",
+    "a container sits in the middle: small and fast"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "packs = {",
+        "    \"venv\": [\"Python libraries\"],",
+        "    \"container\": [\"Python libraries\", \"Python\", \"Linux files\"],",
+        "    \"virtual machine\": [\"Python libraries\", \"Python\", \"Linux files\", \"a whole computer\"],",
+        "}",
+        "for tool, inside in packs.items():          # example 1: how much goes in the box",
+        "    print(f\"{tool:16} packs {len(inside)}: {', '.join(inside)}\")",
+        "print(\"a container sits in the middle: small and fast\")"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "venv             packs 1: Python libraries",
+        "container        packs 3: Python libraries, Python, Linux files",
+        "virtual machine  packs 4: Python libraries, Python, Linux files, a whole computer",
+        "a container sits in the middle: small and fast"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Four words, and one mould for many idlis",
+   "text": "నాలుగు మాటలు నేర్చుకుందాం. Dockerfile: recipe. Image: pack చేసిన box. Container: open చేసి run అవుతున్న box. Registry: boxes దొరికే shop (Docker Hub అలాంటిది). Image కి container కి difference? Idli mould ఒకటే, దాని నుంచి ఎన్ని idlis అయినా: image mould, containers idlis. Code లో line by line: image ఒక్కటి; for loop పది containers open చేస్తుంది; ప్రతి container కి సొంత పేరు, కానీ అందరి image ఒకటే. చివరి line image ఎన్ని చోట్ల వాడుతున్నామో count చేస్తుంది. Example 2 (real): box లో python --version అడిగితే Python 3.13.18; laptop లో 3.11 ఉన్నా సరే, box కి సొంత Python ఉంది.",
+   "program": true,
+   "prompt": [
+    "# Docker, to read (run it on your own computer):",
+    "#   docker run python:3.13-slim python --version",
+    "#   > Python 3.13.18          (example 2, real run; your laptop may have 3.11)",
+    "words = {\"Dockerfile\": \"the recipe\", \"image\": \"the packed box\",",
+    "         \"container\": \"a box that is open and running\", \"registry\": \"the shop for boxes\"}",
+    "for w, meaning in words.items():",
+    "    print(f\"{w}: {meaning}\")",
+    "image = \"flat-price:1\"                      # one mould",
+    "containers = [f\"box{k}\" for k in range(1, 11)]   # ten idlis from it",
+    "print(len(containers), \"containers from\", image)"
+   ],
+   "newLine": 4,
+   "answer": [
+    "Dockerfile: the recipe",
+    "image: the packed box",
+    "container: a box that is open and running",
+    "registry: the shop for boxes",
+    "10 containers from flat-price:1"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# Docker, to read (run it on your own computer):",
+        "#   docker run python:3.13-slim python --version",
+        "#   > Python 3.13.18          (example 2, real run; your laptop may have 3.11)",
+        "words = {\"Dockerfile\": \"the recipe\", \"image\": \"the packed box\",",
+        "         \"container\": \"a box that is open and running\", \"registry\": \"the shop for boxes\"}",
+        "for w, meaning in words.items():",
+        "    print(f\"{w}: {meaning}\")",
+        "image = \"flat-price:1\"                      # one mould",
+        "containers = [f\"box{k}\" for k in range(1, 11)]   # ten idlis from it",
+        "print(len(containers), \"containers from\", image)"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Dockerfile: the recipe",
+        "image: the packed box",
+        "container: a box that is open and running",
+        "registry: the shop for boxes",
+        "10 containers from flat-price:1"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Boxes forget: keep what matters outside",
+   "text": "మూడో example, ఒక ముఖ్యమైన విషయం (real run). Box లోపల /app/note.txt అనే file రాశాం. Box తీసేసి, అదే image తో new box open చేశాం: ఆ file లేదు! Containers మర్చిపోతాయి. Code లో: box ఒక set; write దానికి file కలుపుతుంది; new_box() image నుంచి మొదలవుతుంది, అంటే empty set. కానీ /data లాంటి బయటి folder (volume) లో పెట్టిన file అలాగే ఉంటుంది. మర్చిపోవడం మంచిదా? మంచిదే: ప్రతి box clean గా మొదలవుతుంది, ఏదైనా పాడైతే new box open చేస్తే చాలు. జాగ్రత్త: logs, uploads, database ఇవి box బయటే ఉండాలి.",
+   "program": true,
+   "prompt": [
+    "# Docker, to read (run it on your own computer):",
+    "#   docker run -it --name t python:3.13-slim sh     then: echo hi > /app/note.txt",
+    "#   docker rm -f t ; docker run ... ls /app          > no note.txt   (example 3, real)",
+    "outside = {\"/data/log.txt\"}          # a folder kept outside the box (a volume)",
+    "box = set()",
+    "box.add(\"/app/note.txt\")             # written inside the box",
+    "print(\"old box:\", sorted(box | outside))",
+    "box = set()                          # remove the box, open a new one from the image",
+    "print(\"new box:\", sorted(box | outside))",
+    "print(\"note.txt is gone; log.txt lived outside, so it stayed\")"
+   ],
+   "newLine": 6,
+   "answer": [
+    "old box: ['/app/note.txt', '/data/log.txt']",
+    "new box: ['/data/log.txt']",
+    "note.txt is gone; log.txt lived outside, so it stayed"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# Docker, to read (run it on your own computer):",
+        "#   docker run -it --name t python:3.13-slim sh     then: echo hi > /app/note.txt",
+        "#   docker rm -f t ; docker run ... ls /app          > no note.txt   (example 3, real)",
+        "outside = {\"/data/log.txt\"}          # a folder kept outside the box (a volume)",
+        "box = set()",
+        "box.add(\"/app/note.txt\")             # written inside the box",
+        "print(\"old box:\", sorted(box | outside))",
+        "box = set()                          # remove the box, open a new one from the image",
+        "print(\"new box:\", sorted(box | outside))",
+        "print(\"note.txt is gone; log.txt lived outside, so it stayed\")"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "old box: ['/app/note.txt', '/data/log.txt']",
+        "new box: ['/data/log.txt']",
+        "note.txt is gone; log.txt lived outside, so it stayed"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "How big is our box? (real)",
+   "text": "నాలుగో example: మన flat price API ని box లో పెట్టి docker stats చూశాం (real run). Run అవుతున్నప్పుడు memory 121 MB. Disk మీద image 720 MB, అందులో Python libraries ఒక్కటే 390 MB. ఒక phone game కంటే చిన్నది. Code line by line: మూడు numbers video నుంచి; libraries / image x 100 అంటే image లో libraries ఎన్ని percent; image - libraries అంటే మిగతా part (Python, Linux files, మన code, model). Graph లో మూడు bars: memory, libraries, whole image. Box చిన్నది చేయాలంటే ముందు libraries చూడాలి. Memory, image రెండూ వేరు: ఒకటి run అయ్యేటప్పుడు, ఇంకోటి disk మీద.",
+   "program": true,
+   "prompt": [
+    "# Docker, to read (run it on your own computer):  docker stats flat",
+    "memory, libraries, image = 121, 390, 720      # MB, example 4 (real run)",
+    "print(\"memory while running:\", memory, \"MB\")",
+    "print(\"image on disk:\", image, \"MB\")",
+    "print(f\"libraries: {libraries} MB = {libraries / image * 100:.0f} percent of the image\")",
+    "print(\"the rest (Python, Linux files, code, model):\", image - libraries, \"MB\")"
+   ],
+   "newLine": 3,
+   "answer": [
+    "memory while running: 121 MB",
+    "image on disk: 720 MB",
+    "libraries: 390 MB = 54 percent of the image",
+    "the rest (Python, Linux files, code, model): 330 MB"
+   ],
+   "chart": {
+    "kind": "bars",
+    "title": "Our real box (MB)",
+    "labels": [
+     "memory",
+     "libraries",
+     "whole image"
+    ],
+    "series": [
+     {
+      "name": "mb",
+      "values": [
+       121,
+       390,
+       720
+      ]
+     }
+    ]
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# Docker, to read (run it on your own computer):  docker stats flat",
+        "memory, libraries, image = 121, 390, 720      # MB, example 4 (real run)",
+        "print(\"memory while running:\", memory, \"MB\")",
+        "print(\"image on disk:\", image, \"MB\")",
+        "print(f\"libraries: {libraries} MB = {libraries / image * 100:.0f} percent of the image\")",
+        "print(\"the rest (Python, Linux files, code, model):\", image - libraries, \"MB\")"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "chart",
+       "chart": "bars",
+       "name": "Our real box (MB)",
+       "labels": [
+        "memory",
+        "libraries",
+        "whole image"
+       ],
+       "series": [
+        {
+         "name": "mb",
+         "values": [
+          121,
+          390,
+          720
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "memory while running: 121 MB",
+        "image on disk: 720 MB",
+        "libraries: 390 MB = 54 percent of the image",
+        "the rest (Python, Linux files, code, model): 330 MB"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "10 containers, delete one: what happens to the image?",
+   "text": "ఒక చిన్న check. ఒక image నుంచి పది containers run చేశారు. ఒక container delete చేశారు. Image కి ఏమవుతుంది? Code ఆ పని చేస్తుంది: పది containers, ఒకటి remove. Answer చూసే ముందు guess చేయండి.",
+   "program": true,
+   "prompt": [
+    "image = \"flat-price:1\"",
+    "containers = [f\"box{k}\" for k in range(1, 11)]",
+    "containers.remove(\"box3\")                 # docker rm box3 (on your own computer)",
+    "print(\"containers left:\", len(containers))",
+    "print(\"image still there:\", image)"
+   ],
+   "newLine": 2,
+   "answer": [
+    "containers left: 9",
+    "image still there: flat-price:1"
+   ],
+   "guess": {
+    "question": "10 containers run from one image. You delete one container. What happens to the image?",
+    "options": [
+     "It is deleted too",
+     "All 10 containers stop",
+     "Nothing: the image stays"
+    ],
+    "answer": 2,
+    "explain": "Nothing. Eat one idli, the mould is still there: 9 containers keep running and the image stays."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "image = \"flat-price:1\"",
+        "containers = [f\"box{k}\" for k in range(1, 11)]",
+        "containers.remove(\"box3\")                 # docker rm box3 (on your own computer)",
+        "print(\"containers left:\", len(containers))",
+        "print(\"image still there:\", image)"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "image = \"flat-price:1\"",
+        "containers = [f\"box{k}\" for k in range(1, 11)]",
+        "containers.remove(\"box3\")                 # docker rm box3 (on your own computer)",
+        "print(\"containers left:\", len(containers))",
+        "print(\"image still there:\", image)"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "containers left: 9",
+        "image still there: flat-price:1"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: \"Docker makes my model better\"",
+   "text": "ఒక common mistake: Docker వాడితే model బాగుంటుంది అనుకోవడం. కాదు. Docker pack చేస్తుంది, అంతే. Wrong model ని box లో పెడితే, అన్ని చోట్లా wrong గానే ఉంటుంది. Code లో: ఒకే model, laptop లో, box లో; predict ఒకే formula; error రెండు చోట్లా same. మన project error 2.69 lakh (1.2 లో real run): box లో కూడా 2.69. Model బాగు చేయాలంటే data, features, training మార్చాలి (Chapters 1, 2); Docker పని ఆ model ని ఒకేలా అన్ని చోట్లకీ తీసుకెళ్ళడం మాత్రమే.",
+   "program": true,
+   "prompt": [
+    "def predict(size):                  # the same model file, wherever it runs",
+    "    return round(0.055 * size, 1)   # a made-up one-feature model, only to show it",
+    "",
+    "laptop = predict(1200)",
+    "box = predict(1200)                 # the same model, packed in a box",
+    "print(\"laptop:\", laptop, \"box:\", box, \"same:\", laptop == box)",
+    "print(\"error 2.69 lakh on the laptop is 2.69 lakh in the box\")",
+    "print(\"a box packs the model; it never makes it better\")"
+   ],
+   "newLine": 5,
+   "answer": [
+    "laptop: 66.0 box: 66.0 same: True",
+    "error 2.69 lakh on the laptop is 2.69 lakh in the box",
+    "a box packs the model; it never makes it better"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "def predict(size):                  # the same model file, wherever it runs",
+        "    return round(0.055 * size, 1)   # a made-up one-feature model, only to show it",
+        "",
+        "laptop = predict(1200)",
+        "box = predict(1200)                 # the same model, packed in a box",
+        "print(\"laptop:\", laptop, \"box:\", box, \"same:\", laptop == box)",
+        "print(\"error 2.69 lakh on the laptop is 2.69 lakh in the box\")",
+        "print(\"a box packs the model; it never makes it better\")"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "laptop: 66.0 box: 66.0 same: True",
+        "error 2.69 lakh on the laptop is 2.69 lakh in the box",
+        "a box packs the model; it never makes it better"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Image, container, registry",
+   "text": "ఈ lesson లో పేర్లు: image (mould), container (run అవుతున్న box), registry (shop). మీ computer లో install చేయండి: Windows, Mac లో Docker Desktop; Linux లో docker engine (the Docker website లో steps ఉన్నాయి). తర్వాత docker --version, docker run hello-world type చేయండి; Hello from Docker అని వస్తే ready. Linux లో permission denied ... docker daemon socket అని వస్తే, మీ user ని docker group లో కలపండి లేదా sudo తో run చేయండి. గుర్తుంచుకోండి: mould ఒకటి, idlis ఎన్నైనా; box మర్చిపోతుంది, ముఖ్యమైనవి బయట ఉంచండి.",
+   "program": true,
+   "prompt": [
+    "# Docker, to read (run it on your own computer):",
+    "#   Windows, Mac: Docker Desktop      Linux: docker engine",
+    "#   docker --version",
+    "#   docker run hello-world            > Hello from Docker!",
+    "steps = [\"install Docker\", \"docker --version\", \"docker run hello-world\"]",
+    "for k, s in enumerate(steps, 1):",
+    "    print(k, s)",
+    "print(\"one mould, many idlis\")"
+   ],
+   "newLine": 4,
+   "answer": [
+    "1 install Docker",
+    "2 docker --version",
+    "3 docker run hello-world",
+    "one mould, many idlis"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# Docker, to read (run it on your own computer):",
+        "#   Windows, Mac: Docker Desktop      Linux: docker engine",
+        "#   docker --version",
+        "#   docker run hello-world            > Hello from Docker!",
+        "steps = [\"install Docker\", \"docker --version\", \"docker run hello-world\"]",
+        "for k, s in enumerate(steps, 1):",
+        "    print(k, s)",
+        "print(\"one mould, many idlis\")"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "1 install Docker",
+        "2 docker --version",
+        "3 docker run hello-world",
+        "one mould, many idlis"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A container is a closed box with your code, libraries, Python and the Linux files it needs; it runs the same on every computer, so \"works on my laptop\" ends.",
+  "Four words: Dockerfile (the recipe), image (the packed box), container (an open, running box), registry (the shop for boxes, like Docker Hub).",
+  "One image, many containers: one mould, many idlis. Removing a container never touches the image.",
+  "A venv packs libraries; a container adds Python and Linux files; a virtual machine packs a whole computer. The box had its own Python 3.13.18 (real run).",
+  "Boxes forget: a new box starts clean from the image. Keep logs, uploads and databases outside (a volume).",
+  "Our real box: 121 MB of memory running, a 720 MB image, 390 MB of it Python libraries. On your own computer: install Docker, then docker run hello-world."
+ ],
+ "recap": [
+  "A container carries the whole setup with the code, so it runs the same everywhere.",
+  "An image is the mould, containers are the idlis; a container forgets, so what matters lives outside.",
+  "Docker packs a model; it never makes a wrong model right."
+ ]
+}

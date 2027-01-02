@@ -1,0 +1,531 @@
+{
+ "id": "mlops-6-1",
+ "course": "mlops",
+ "chapter": 6,
+ "n": 1,
+ "title": "GitHub Actions",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student writes check.yml so GitHub runs pytest on every push and pull request, reads exit codes, schedules a job in UTC, keeps secrets out of files and fixes the YAML space error.",
+ "words": [
+  {
+   "te": "ఆటోమేటిక్ చెక్",
+   "en": "continuous integration (CI)",
+   "meaning": "Every small change is checked at once by a machine, so nobody has to remember to run the tests."
+  },
+  {
+   "te": "పని ఫైలు",
+   "en": "workflow",
+   "meaning": "A file in .github/workflows/ that says when GitHub starts a computer and what it does there."
+  },
+  {
+   "te": "పని",
+   "en": "job",
+   "meaning": "One computer and its list of steps, run top to bottom."
+  },
+  {
+   "te": "ముగింపు నంబర్",
+   "en": "exit code",
+   "meaning": "The number every command ends with: 0 means fine (green), any other number means failed (red)."
+  },
+  {
+   "te": "రహస్యం",
+   "en": "secret",
+   "meaning": "A password kept in the repo Settings > Secrets; the file only names it, like ${{ secrets.KEY }}."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Every bag goes through the scanner",
+   "text": "ఒక Friday సాయంత్రం తొందరలో tests run చేయకుండా push చేశారు; Monday పొద్దున app పడిపోయింది. Tests ని మనుషులు గుర్తుంచుకోవాలా? వద్దు, GitHub కే చెప్దాం. GitHub Actions అంటే ఏదైనా జరిగినప్పుడు (example కి push) GitHub మీ కోసం start చేసే ఒక computer: మీరు push చేస్తారు, అది మీ tests run చేస్తుంది. Metro station లో bag scanner లాగా: ఎంత తొందరలో ఉన్నా ప్రతి bag దాటాల్సిందే, ఎవరూ గుర్తుచేయక్కర్లేదు. ఎందుకు? తొందరలో మనుషులు మర్చిపోతారు, machine మర్చిపోదు. దీన్ని CI (continuous integration) అంటారు: ప్రతి చిన్న మార్పుని వెంటనే check చేయడం. Payment apps, food delivery apps, college team projects అన్నిట్లో ఇదే అలవాటు. Code లో ఐదు మాటల table: ఇవి తెలిస్తే ఏ workflow file అయినా చదవొచ్చు.",
+   "program": true,
+   "prompt": [
+    "words = {\"on\": \"when to start\",",
+    "         \"job\": \"one computer, one task list\",",
+    "         \"step\": \"one line of work\",",
+    "         \"run\": \"a command you type\",",
+    "         \"uses\": \"a ready-made step\"}",
+    "print(\"GitHub Actions: five words\")",
+    "for word, meaning in words.items():",
+    "    print(f\"{word:5} {meaning}\")"
+   ],
+   "newLine": 0,
+   "answer": [
+    "GitHub Actions: five words",
+    "on    when to start",
+    "job   one computer, one task list",
+    "step  one line of work",
+    "run   a command you type",
+    "uses  a ready-made step"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "words = {\"on\": \"when to start\",",
+        "         \"job\": \"one computer, one task list\",",
+        "         \"step\": \"one line of work\",",
+        "         \"run\": \"a command you type\",",
+        "         \"uses\": \"a ready-made step\"}",
+        "print(\"GitHub Actions: five words\")",
+        "for word, meaning in words.items():",
+        "    print(f\"{word:5} {meaning}\")"
+       ],
+       "cur": 0
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "GitHub Actions: five words",
+        "on    when to start",
+        "job   one computer, one task list",
+        "step  one line of work",
+        "run   a command you type",
+        "uses  a ready-made step"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Example 1 to 3: the file check.yml",
+   "text": "ఇప్పుడు file రాద్దాం. Example 1: file ని .github/workflows/ folder లోనే పెట్టాలి; వేరే చోట పెడితే GitHub చూడదు. on: part ఎప్పుడు start అవ్వాలో చెప్తుంది: main కి push అయినప్పుడు, లేదా pull request open అయినప్పుడు. Example 2: job పేరు test, runs-on: ubuntu-latest. ఆ computer empty గా ఉంటుంది, అందుకే మొదటి step checkout (మన code తీసుకురా), రెండో step setup-python. Example 3: pip install, తర్వాత pytest -q: మీ laptop లో type చేసే commands ఇవే, new గా నేర్చుకోవాల్సింది ఏమీ లేదు. మీ own computer లో: file ని commit చేసి git push చేయండి; repo లో Actions tab తెరిస్తే run కనిపిస్తుంది. Commit, push ఎలా చేయాలో Git and GitHub course లోని 6.2 git push lesson (/me/courses/git/git-6-2) లో ఉంది.",
+   "program": true,
+   "prompt": [
+    "# GitHub Actions, to read (run it on your own computer: save as .github/workflows/check.yml, then git push)",
+    "# name: check",
+    "# on:",
+    "#   push:",
+    "#     branches: [main]",
+    "#   pull_request:",
+    "# jobs:",
+    "#   test:",
+    "#     runs-on: ubuntu-latest",
+    "#     steps:",
+    "#       - uses: actions/checkout@v7",
+    "#       - uses: actions/setup-python@v7",
+    "#         with: {python-version: \"3.13\"}",
+    "#       - run: pip install -r requirements.txt pytest pyyaml",
+    "#       - run: pytest -q",
+    "",
+    "steps = [\"uses actions/checkout@v7\", \"uses actions/setup-python@v7\",",
+    "         \"run pip install -r requirements.txt pytest pyyaml\", \"run pytest -q\"]",
+    "print(\"job test on ubuntu-latest, an empty computer\")",
+    "for k, s in enumerate(steps, 1):",
+    "    print(\"step\", k, s)"
+   ],
+   "newLine": 17,
+   "answer": [
+    "job test on ubuntu-latest, an empty computer",
+    "step 1 uses actions/checkout@v7",
+    "step 2 uses actions/setup-python@v7",
+    "step 3 run pip install -r requirements.txt pytest pyyaml",
+    "step 4 run pytest -q"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# GitHub Actions, to read (run it on your own computer: save as .github/workflows/check.yml, then git push)",
+        "# name: check",
+        "# on:",
+        "#   push:",
+        "#     branches: [main]",
+        "#   pull_request:",
+        "# jobs:",
+        "#   test:",
+        "#     runs-on: ubuntu-latest",
+        "#     steps:",
+        "#       - uses: actions/checkout@v7",
+        "#       - uses: actions/setup-python@v7",
+        "#         with: {python-version: \"3.13\"}",
+        "#       - run: pip install -r requirements.txt pytest pyyaml",
+        "#       - run: pytest -q",
+        "",
+        "steps = [\"uses actions/checkout@v7\", \"uses actions/setup-python@v7\",",
+        "         \"run pip install -r requirements.txt pytest pyyaml\", \"run pytest -q\"]",
+        "print(\"job test on ubuntu-latest, an empty computer\")",
+        "for k, s in enumerate(steps, 1):",
+        "    print(\"step\", k, s)"
+       ],
+       "cur": 17
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "job test on ubuntu-latest, an empty computer",
+        "step 1 uses actions/checkout@v7",
+        "step 2 uses actions/setup-python@v7",
+        "step 3 run pip install -r requirements.txt pytest pyyaml",
+        "step 4 run pytest -q"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Example 4: two pushes, and the number at the end",
+   "text": "నాలుగో example (video లోని example, real run కాదు): push 1 లో 5 passed, green tick. Push 2 లో ఎవరో ధరని rupees లో పెట్టారు: Chapter 1 లో రాసిన test test_price_is_in_lakh FAILED, 2 failed, 3 passed, red cross, email కూడా వస్తుంది. Fail అయిందని GitHub కి ఎలా తెలుస్తుంది? ప్రతి command చివర ఒక number (exit code) ఇస్తుంది: 0 అంటే బాగుంది (green), 0 కాకపోతే fail (red). మీ సొంత script లో sys.exit(1) రాసినా red అవుతుంది; తర్వాతి lesson gate లో ఇదే వాడతాం. Code లో test ఒక price list మీద rule check చేసి exit number ఇస్తుంది. చివరగా gate మూసేయండి: repo Settings > Rules లో \"Require the test check before merging to main\" పెడితే red pull request merge కాదు.",
+   "program": true,
+   "prompt": [
+    "def test_price_is_in_lakh(prices):",
+    "    return all(5 <= p <= 500 for p in prices)",
+    "",
+    "pushes = {\"push 1\": [65.4, 69.3, 63.7],",
+    "          \"push 2\": [65.4, 6930000, 63.7]}     # push 2: one price typed in rupees",
+    "for name, prices in pushes.items():",
+    "    ok = test_price_is_in_lakh(prices)",
+    "    code = 0 if ok else 1                       # what pytest ends with (on your own computer and on GitHub)",
+    "    mark = \"green tick\" if code == 0 else \"red cross\"",
+    "    print(name, \"| test_price_is_in_lakh\", \"passed\" if ok else \"FAILED\", \"| exit\", code, \"|\", mark)",
+    "print(\"the video's example: push 1 5 passed, push 2 2 failed, 3 passed\")"
+   ],
+   "newLine": 6,
+   "answer": [
+    "push 1 | test_price_is_in_lakh passed | exit 0 | green tick",
+    "push 2 | test_price_is_in_lakh FAILED | exit 1 | red cross",
+    "the video's example: push 1 5 passed, push 2 2 failed, 3 passed"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "def test_price_is_in_lakh(prices):",
+        "    return all(5 <= p <= 500 for p in prices)",
+        "",
+        "pushes = {\"push 1\": [65.4, 69.3, 63.7],",
+        "          \"push 2\": [65.4, 6930000, 63.7]}     # push 2: one price typed in rupees",
+        "for name, prices in pushes.items():",
+        "    ok = test_price_is_in_lakh(prices)",
+        "    code = 0 if ok else 1                       # what pytest ends with (on your own computer and on GitHub)",
+        "    mark = \"green tick\" if code == 0 else \"red cross\"",
+        "    print(name, \"| test_price_is_in_lakh\", \"passed\" if ok else \"FAILED\", \"| exit\", code, \"|\", mark)",
+        "print(\"the video's example: push 1 5 passed, push 2 2 failed, 3 passed\")"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "push 1 | test_price_is_in_lakh passed | exit 0 | green tick",
+        "push 2 | test_price_is_in_lakh FAILED | exit 1 | red cross",
+        "the video's example: push 1 5 passed, push 2 2 failed, 3 passed"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Example 5: a clock, and where passwords go",
+   "text": "ఐదో example: push ఒక్కటే కాదు, time తో కూడా start చేయొచ్చు: on: schedule: - cron. Chapter 4 లో overnight batch కి cron చూశాం. జాగ్రత్త: GitHub clock UTC లో ఉంటుంది. India UTC కంటే 5 గంటల 30 నిమిషాలు ముందు, అంటే India లో రాత్రి 2:00 అక్కడ 20:30; అందుకే \"30 20 * * *\". Code ఆ లెక్క చేస్తుంది: 330 నిమిషాలు కలిపి, % 1440 తో రోజు లోపలికి తెస్తుంది. Password కావాలంటే file లో రాయకండి: Settings > Secrets లో పెట్టండి; file లో దాని పేరు మాత్రమే, ${{ secrets.KEY }}. Python script లో os.environ[\"KEY\"] తో చదువుతారు. Logs లో కూడా అది stars గా కనిపిస్తుంది. ఇవన్నీ మీ own computer నుంచి push చేసిన file తో GitHub లో జరుగుతాయి.",
+   "program": true,
+   "prompt": [
+    "# GitHub Actions, to read (run it on your own computer):",
+    "# on:",
+    "#   schedule:",
+    "#     - cron: \"30 20 * * *\"",
+    "# ...",
+    "#       - run: python src/push.py",
+    "#         env:",
+    "#           KEY: ${{ secrets.KEY }}      # the value is kept in Settings > Secrets",
+    "# in src/push.py: key = os.environ[\"KEY\"]",
+    "",
+    "minute, hour = 30, 20                           # cron \"30 20 * * *\" is UTC",
+    "india = (hour * 60 + minute + 330) % (24 * 60)  # India = UTC + 5:30",
+    "print(f\"cron {minute} {hour} * * * runs at {india // 60}:{india % 60:02d} am in India\")",
+    "print(\"KEY in the log: ***\")"
+   ],
+   "newLine": 11,
+   "answer": [
+    "cron 30 20 * * * runs at 2:00 am in India",
+    "KEY in the log: ***"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# GitHub Actions, to read (run it on your own computer):",
+        "# on:",
+        "#   schedule:",
+        "#     - cron: \"30 20 * * *\"",
+        "# ...",
+        "#       - run: python src/push.py",
+        "#         env:",
+        "#           KEY: ${{ secrets.KEY }}      # the value is kept in Settings > Secrets",
+        "# in src/push.py: key = os.environ[\"KEY\"]",
+        "",
+        "minute, hour = 30, 20                           # cron \"30 20 * * *\" is UTC",
+        "india = (hour * 60 + minute + 330) % (24 * 60)  # India = UTC + 5:30",
+        "print(f\"cron {minute} {hour} * * * runs at {india // 60}:{india % 60:02d} am in India\")",
+        "print(\"KEY in the log: ***\")"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "cron 30 20 * * * runs at 2:00 am in India",
+        "KEY in the log: ***"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Green on your laptop, red on GitHub",
+   "text": "ఒక చిన్న check. మీ laptop లో tests అన్నీ pass. GitHub లో మాత్రం \"No module named yaml\" అని red వస్తోంది. ఎందుకు? Code requirements.txt ని tests import చేసే modules తో compare చేస్తుంది. Answer చూసే ముందు guess చేయండి.",
+   "program": true,
+   "prompt": [
+    "requirements = [\"fastapi\", \"uvicorn\", \"scikit-learn\", \"pandas\", \"joblib\"]   # requirements.txt of the project",
+    "imports = {\"pandas\": \"pandas\", \"yaml\": \"pyyaml\", \"sys\": None}               # tests/test_flat.py imports; None: comes with Python",
+    "for module, package in imports.items():",
+    "    if package and package not in requirements:",
+    "        print(f\"import {module}: {package} is not in requirements.txt\")",
+    "print(\"your laptop: it was installed long ago\")",
+    "print(\"GitHub: a new empty computer every time\")",
+    "# the fix, on your own computer: add pyyaml to requirements.txt and push again"
+   ],
+   "newLine": 3,
+   "answer": [
+    "import yaml: pyyaml is not in requirements.txt",
+    "your laptop: it was installed long ago",
+    "GitHub: a new empty computer every time"
+   ],
+   "guess": {
+    "question": "Tests pass on your laptop. On GitHub: No module named yaml. Why?",
+    "options": [
+     "GitHub's Python is broken",
+     "pyyaml is not in requirements.txt; your laptop had it from before",
+     "The tests themselves are wrong"
+    ],
+    "answer": 1,
+    "explain": "pyyaml is not in requirements.txt. Your laptop had it from before; the GitHub computer starts empty every time, so it tells the truth."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "requirements = [\"fastapi\", \"uvicorn\", \"scikit-learn\", \"pandas\", \"joblib\"]   # requirements.txt of the project",
+        "imports = {\"pandas\": \"pandas\", \"yaml\": \"pyyaml\", \"sys\": None}               # tests/test_flat.py imports; None: comes with Python",
+        "for module, package in imports.items():",
+        "    if package and package not in requirements:",
+        "        print(f\"import {module}: {package} is not in requirements.txt\")",
+        "print(\"your laptop: it was installed long ago\")",
+        "print(\"GitHub: a new empty computer every time\")",
+        "# the fix, on your own computer: add pyyaml to requirements.txt and push again"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "requirements = [\"fastapi\", \"uvicorn\", \"scikit-learn\", \"pandas\", \"joblib\"]   # requirements.txt of the project",
+        "imports = {\"pandas\": \"pandas\", \"yaml\": \"pyyaml\", \"sys\": None}               # tests/test_flat.py imports; None: comes with Python",
+        "for module, package in imports.items():",
+        "    if package and package not in requirements:",
+        "        print(f\"import {module}: {package} is not in requirements.txt\")",
+        "print(\"your laptop: it was installed long ago\")",
+        "print(\"GitHub: a new empty computer every time\")",
+        "# the fix, on your own computer: add pyyaml to requirements.txt and push again"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "import yaml: pyyaml is not in requirements.txt",
+        "your laptop: it was installed long ago",
+        "GitHub: a new empty computer every time"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: \"just this once, skip the check\"",
+   "text": "ఒక common mistake: \"ఈ ఒక్కసారికి check వదిలేద్దాం\" అనడం (test ని delete చేయడం, లేదా ఆ step ని comment చేయడం). ఒకసారి వదిలితే ఎప్పుడూ వదిలేస్తారు. Test బాగోకపోతే test ని fix చేయండి, check ని తీసేయకండి. అందరికీ వచ్చే ఇంకో error (real): \"could not parse as YAML: did not find expected key\". YAML లో spaces కి అర్థం ఉంటుంది; ఒక్క space ఎక్కువైనా file చదవదు. Error అర్థం కాకపోతే ముందు spaces count చేయండి: code ప్రతి step line ముందు ఎన్ని spaces ఉన్నాయో count చేస్తుంది. Video లో ఒక line కి 5, pytest line కి 6.",
+   "program": true,
+   "prompt": [
+    "# the most common error (real), seen on GitHub after a push from your own computer:",
+    "# > could not parse as YAML:",
+    "# > did not find expected key",
+    "lines = [\"     - run: pip install -r requirements.txt pytest pyyaml\",",
+    "         \"      - run: pytest -q\"]",
+    "for line in lines:",
+    "    print(len(line) - len(line.lstrip(\" \")), \"spaces |\", line.strip())",
+    "print(\"fix the spaces (and a failing test), never skip the check\")"
+   ],
+   "newLine": 5,
+   "answer": [
+    "5 spaces | - run: pip install -r requirements.txt pytest pyyaml",
+    "6 spaces | - run: pytest -q",
+    "fix the spaces (and a failing test), never skip the check"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# the most common error (real), seen on GitHub after a push from your own computer:",
+        "# > could not parse as YAML:",
+        "# > did not find expected key",
+        "lines = [\"     - run: pip install -r requirements.txt pytest pyyaml\",",
+        "         \"      - run: pytest -q\"]",
+        "for line in lines:",
+        "    print(len(line) - len(line.lstrip(\" \")), \"spaces |\", line.strip())",
+        "print(\"fix the spaces (and a failing test), never skip the check\")"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "5 spaces | - run: pip install -r requirements.txt pytest pyyaml",
+        "6 spaces | - run: pytest -q",
+        "fix the spaces (and a failing test), never skip the check"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Workflow, job, step and CI",
+   "text": "ఈ lesson లో పేర్లు: workflow (.github/workflows/ లోని file), job (ఒక computer, దాని పనుల list), step (ఒక్క పని), CI (ప్రతి మార్పుని machine వెంటనే check చేయడం). Repo rule తో gate నిజంగా మూసి ఉంటుంది: test check pass అవ్వకుండా main లోకి merge కుదరదు. Code ఆ rule ని రెండు pull requests మీద చూపిస్తుంది. గుర్తుంచుకోండి: ప్రతి bag scanner దాటాల్సిందే, ప్రతి push tests దాటాల్సిందే. తర్వాతి lesson లో ఇదే computer మీద model numbers check చేసే quality gate పెడతాం.",
+   "program": true,
+   "prompt": [
+    "prs = {\"pr12\": \"passed\", \"pr13\": \"failed\"}      # the test check of two pull requests",
+    "for pr, test in prs.items():",
+    "    if test == \"passed\":",
+    "        print(pr, \"| test passed | can merge into main\")",
+    "    else:",
+    "        print(pr, \"| test failed | blocked by the rule: Require the test check before merging to main\")"
+   ],
+   "newLine": 2,
+   "answer": [
+    "pr12 | test passed | can merge into main",
+    "pr13 | test failed | blocked by the rule: Require the test check before merging to main"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "prs = {\"pr12\": \"passed\", \"pr13\": \"failed\"}      # the test check of two pull requests",
+        "for pr, test in prs.items():",
+        "    if test == \"passed\":",
+        "        print(pr, \"| test passed | can merge into main\")",
+        "    else:",
+        "        print(pr, \"| test failed | blocked by the rule: Require the test check before merging to main\")"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "pr12 | test passed | can merge into main",
+        "pr13 | test failed | blocked by the rule: Require the test check before merging to main"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "GitHub Actions is a computer GitHub starts when something happens, like a push; CI means every change is checked at once by a machine.",
+  "check.yml lives in .github/workflows/: on push to main or a pull request, job test on ubuntu-latest, steps checkout, setup-python, pip install, pytest -q.",
+  "GitHub reads only the exit code: 0 is a green tick, anything else a red cross (the video's example push 2: 2 failed, 3 passed). sys.exit(1) in your own script does the same.",
+  "Close the gate with the repo rule \"Require the test check before merging to main\".",
+  "A schedule is in UTC: 2:00 am in India is cron \"30 20 * * *\". Passwords go in Settings > Secrets, never in the file.",
+  "On your own computer: commit the file and git push, then open the Actions tab. \"could not parse as YAML\"? Count the spaces. \"No module named yaml\"? Add pyyaml to requirements.txt."
+ ],
+ "recap": [
+  "Every push goes through the scanner: a workflow runs the tests on an empty computer, and the exit code decides green or red.",
+  "A red check blocks the merge; fix the test or the spaces, never skip the check.",
+  "Next lesson: the same computer checks the model's numbers with a quality gate."
+ ]
+}

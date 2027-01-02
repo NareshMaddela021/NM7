@@ -1,0 +1,99 @@
+{
+ "lesson": "mlops-6-4",
+ "cheatSheet": {
+  "keyPoints": [
+   "Canary: random() < 0.05 sends 5 percent to v2; log who answered every request.",
+   "Stop rule before the release: what to watch, after how many answers (50, then 500), the stop line (15 percent badly wrong).",
+   "Climb 5, 25, 100 percent; bad at any step means back to 0.",
+   "True prices come months later: today compare v2 with v1 on the same flat and ask a human when they are far apart.",
+   "Rollback: move the model alias, or run the previous image tag. Roll back first, fix calmly."
+  ],
+  "syntax": [
+   {
+    "code": "import random\n\nrandom.seed(0)\nprint([(\"v2\" if random.random() < 0.3 else \"v1\") for _ in range(8)])\n",
+    "note": "A seeded coin per visitor: the same visitors go to v2 every time you run it."
+   },
+   {
+    "code": "served, wrong = 50, 11\nprint(round(100 * wrong / served, 1), \"percent badly wrong\")\nprint(\"STOP\" if wrong * 100 > 15 * served else \"go on\")\n",
+    "note": "The stop rule in whole numbers: wrong x 100 against 15 x served, no rounding edge."
+   },
+   {
+    "code": "# MLflow and Docker, to read (run them on your own computer or the server):\n# from mlflow import MlflowClient\n# MlflowClient().set_registered_model_alias(\"flat-price\", \"live\", 1)   # model bad\n# docker run -p 8000:8000 ghcr.io/naresh/flat-price:v1.3               # code bad\n",
+    "note": "The two ways back. Both take seconds; practise them before the bad day."
+   },
+   {
+    "code": "import datetime\n\nprint(datetime.date(2027, 1, 8).weekday())   # 4 = Friday\n",
+    "note": "weekday() gives 0 for Monday to 6 for Sunday: a script can refuse a Friday evening release."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Giving a new version to everyone at once.",
+    "fix": "Start with a canary: in the simulation 2060 people got a bad price all at once, 11 with the canary."
+   },
+   {
+    "mistake": "Debugging for 20 minutes while users see wrong prices.",
+    "fix": "Roll back first, then fix calmly."
+   },
+   {
+    "mistake": "Releasing on Friday at 6 pm.",
+    "fix": "Release on Monday or Tuesday morning, when the whole team is there to watch."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "What is a canary release?",
+   "options": [
+    "Giving the new version to everyone at night",
+    "Giving the new version to a small share first, like 5 percent, and watching",
+    "Running two copies of the old version",
+    "Deleting the old version first"
+   ],
+   "answer": 1,
+   "explain": "A few people get the new version first; if it is bad, only a few are hit and it is stopped."
+  },
+  {
+   "q": "v2 forgot the age column: its error went from 2.79 to 5.10 lakh. Why is this bug dangerous?",
+   "options": [
+    "It crashes the server",
+    "It makes the API slow",
+    "It does not crash: every answer is 200 OK",
+    "It deletes the logs"
+   ],
+   "answer": 2,
+   "explain": "Nothing fails and no health check sees it; only the numbers show it, so a canary and a stop rule are needed."
+  },
+  {
+   "q": "When should the stop rule (after 50 answers, stop above 15 percent badly wrong) be decided?",
+   "options": [
+    "Before the release, and a script follows it",
+    "At 11 pm, in a meeting, when it looks bad",
+    "After the release is at 100 percent"
+   ],
+   "answer": 0,
+   "explain": "Decide it before; then the script stops the release, not a debate."
+  },
+  {
+   "q": "In the canary log, v2 served 50 answers and 11 were badly wrong. What does the stop rule do?",
+   "options": [
+    "Goes on: 11 is a small number",
+    "Climbs to 25 percent",
+    "Waits for 500 answers",
+    "Stops v2: 22 percent is above 15"
+   ],
+   "answer": 3,
+   "explain": "11 of 50 is 22 percent, above the 15 percent line, so the script stops v2."
+  },
+  {
+   "q": "v2 is bad and a teammate wants 20 minutes to fix it. What first?",
+   "options": [
+    "Let them fix it live",
+    "Roll back to the last good version first, then fix calmly",
+    "Release v3 at once"
+   ],
+   "answer": 1,
+   "explain": "Every minute of wrong prices hurts users; rolling back takes seconds, the fix can take its time."
+  }
+ ]
+}

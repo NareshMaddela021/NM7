@@ -1,0 +1,522 @@
+{
+ "id": "mlops-6-3",
+ "course": "mlops",
+ "chapter": 6,
+ "n": 3,
+ "title": "Building and publishing the image",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student reads an image label, writes release.yml that starts on a v tag, logs in with the GITHUB_TOKEN, builds and publishes the image, pins servers to a version and never reuses a tag.",
+ "words": [
+  {
+   "te": "రిజిస్ట్రీ",
+   "en": "registry",
+   "meaning": "An online shop for Docker images, like ghcr.io: you push an image there and any server can pull it."
+  },
+  {
+   "te": "లేబుల్",
+   "en": "tag",
+   "meaning": "The label of an image, like v1.4 in ghcr.io/naresh/flat-price:v1.4; it says which version the box is."
+  },
+  {
+   "te": "ప్రచురించడం",
+   "en": "publish",
+   "meaning": "Putting the image in a registry with a clear label, so any server can pull it."
+  },
+  {
+   "te": "కదిలే లేబుల్",
+   "en": "latest",
+   "meaning": "A label that moves to every new release; a live server should use a fixed version instead."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A parcel without a label reaches nobody",
+   "text": "మన box (Docker image) మీ laptop లో ఉంది; server ఇంకో ఊళ్ళో ఉంది. Pen drive లో పంపుతారా? వద్దు. Box ని ఒక online shop లో పెడదాం; server అక్కడి నుంచి తెచ్చుకుంటుంది. Publish అంటే image ని registry (images కి online shop) లో clear label తో పెట్టడం: ఏ server అయినా అక్కడి నుంచి pull చేసుకోవచ్చు. Courier godown లో వేల parcels, ప్రతి దాని మీద label; label లేని parcel ఎవరికీ చేరదు. ఏ image ఏదో label చెప్తుంది; Docker లో దాన్ని tag అంటారు. Example 1: ఈ label ని address లాగే left నుంచి right కి చదువుదాం: ఏ shop (ghcr.io), ఎవరిది (naresh), ఏంటి (flat-price), ఏ version (v1.4). Code label ని \"/\" దగ్గర, తర్వాత \":\" దగ్గర విడగొడుతుంది.",
+   "program": true,
+   "prompt": [
+    "image = \"ghcr.io/naresh/flat-price:v1.4\"       # example 1: read the label",
+    "shop, whose, rest = image.split(\"/\")",
+    "what, version = rest.split(\":\")",
+    "for part, meaning in [(shop, \"which shop\"), (whose, \"whose\"), (what, \"what\"), (version, \"which version\")]:",
+    "    print(f\"{part:12} {meaning}\")"
+   ],
+   "newLine": 1,
+   "answer": [
+    "ghcr.io      which shop",
+    "naresh       whose",
+    "flat-price   what",
+    "v1.4         which version"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "image = \"ghcr.io/naresh/flat-price:v1.4\"       # example 1: read the label",
+        "shop, whose, rest = image.split(\"/\")",
+        "what, version = rest.split(\":\")",
+        "for part, meaning in [(shop, \"which shop\"), (whose, \"whose\"), (what, \"what\"), (version, \"which version\")]:",
+        "    print(f\"{part:12} {meaning}\")"
+       ],
+       "cur": 1
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "ghcr.io      which shop",
+        "naresh       whose",
+        "flat-price   what",
+        "v1.4         which version"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Why a machine builds it, and three shops",
+   "text": "మన laptop లోనే build చేసి పంపొచ్చు కదా? వద్దు. మీ laptop లో commit చేయని మార్పు ఉండొచ్చు; GitHub మాత్రం Git లో ఉన్నదాన్నే build చేస్తుంది. అదే నమ్మకం: ఆ box ని ఎవరైనా మళ్ళీ అలాగే build చేయగలరు. Code లో ఒక file commit కాలేదు: laptop box లో ఉంటుంది, GitHub box లో ఉండదు. తర్వాత మూడు shops table: Docker Hub అన్నిటికంటే పెద్దది, public. ghcr.io GitHub వాళ్ళది, మీ code పక్కనే ఉంటుంది. పెద్ద cloud companies కి కూడా సొంత registries ఉన్నాయి, మీ cloud లోపలే. మనం ghcr.io వాడదాం: మీ own computer లో ఉన్న GitHub account చాలు, new account అక్కర్లేదు.",
+   "program": true,
+   "prompt": [
+    "files = {\"src/app.py\": \"changed, not committed\", \"src/train.py\": \"committed\"}",
+    "for path, state in files.items():",
+    "    where = \"laptop box only\" if state != \"committed\" else \"both boxes\"",
+    "    print(f\"{path:13} {state:23} {where}\")",
+    "print()",
+    "shops = [(\"Docker Hub\", \"the biggest, public\"), (\"ghcr.io\", \"lives next to your GitHub code\"),",
+    "         (\"a cloud registry\", \"inside your own cloud\")]",
+    "for registry, good_for in shops:",
+    "    print(f\"{registry:17} {good_for}\")"
+   ],
+   "newLine": 5,
+   "answer": [
+    "src/app.py    changed, not committed  laptop box only",
+    "src/train.py  committed               both boxes",
+    "",
+    "Docker Hub        the biggest, public",
+    "ghcr.io           lives next to your GitHub code",
+    "a cloud registry  inside your own cloud"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "files = {\"src/app.py\": \"changed, not committed\", \"src/train.py\": \"committed\"}",
+        "for path, state in files.items():",
+        "    where = \"laptop box only\" if state != \"committed\" else \"both boxes\"",
+        "    print(f\"{path:13} {state:23} {where}\")",
+        "print()",
+        "shops = [(\"Docker Hub\", \"the biggest, public\"), (\"ghcr.io\", \"lives next to your GitHub code\"),",
+        "         (\"a cloud registry\", \"inside your own cloud\")]",
+        "for registry, good_for in shops:",
+        "    print(f\"{registry:17} {good_for}\")"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "src/app.py    changed, not committed  laptop box only",
+        "src/train.py  committed               both boxes",
+        "",
+        "Docker Hub        the biggest, public",
+        "ghcr.io           lives next to your GitHub code",
+        "a cloud registry  inside your own cloud"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Example 2 and 3: start on a tag, show the id card",
+   "text": "రెండో example, release workflow (release.yml). ఈసారి ప్రతి push కి కాదు: v తో మొదలయ్యే tag push చేసినప్పుడు మాత్రమే (tags: [\"v*\"]). permissions లో packages: write అంటే shop లో పెట్టడానికి అనుమతి; contents: read అంటే code చదవడానికి మాత్రమే. Example 3, login (id card చూపించడం): password ఎక్కడిది? ${{ secrets.GITHUB_TOKEN }}. దీన్ని మీరు తయారు చేయక్కర్లేదు: ప్రతి run కి GitHub తనే ఇస్తుంది, run అయిపోగానే పనిచేయదు. Safe. File లో ఏ password రాయం. Code ఏ tags release start చేస్తాయో చూపిస్తుంది. ఇది మీ own computer నుంచి push చేసే file; browser లో run అవ్వదు.",
+   "program": true,
+   "prompt": [
+    "# GitHub Actions, to read (run it on your own computer: .github/workflows/release.yml)",
+    "# name: release",
+    "# on:",
+    "#   push:",
+    "#     tags: [\"v*\"]",
+    "# permissions:",
+    "#   contents: read",
+    "#   packages: write",
+    "# ...",
+    "#       - uses: docker/login-action@v4",
+    "#         with:",
+    "#           registry: ghcr.io",
+    "#           username: ${{ github.actor }}",
+    "#           password: ${{ secrets.GITHUB_TOKEN }}    # made by GitHub for this run only",
+    "",
+    "for tag in [\"v1.4\", \"test-build\", \"v1.5\"]:",
+    "    starts = tag.startswith(\"v\") and \"/\" not in tag",
+    "    print(tag, \"starts a release\" if starts else \"no release\")"
+   ],
+   "newLine": 15,
+   "answer": [
+    "v1.4 starts a release",
+    "test-build no release",
+    "v1.5 starts a release"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# GitHub Actions, to read (run it on your own computer: .github/workflows/release.yml)",
+        "# name: release",
+        "# on:",
+        "#   push:",
+        "#     tags: [\"v*\"]",
+        "# permissions:",
+        "#   contents: read",
+        "#   packages: write",
+        "# ...",
+        "#       - uses: docker/login-action@v4",
+        "#         with:",
+        "#           registry: ghcr.io",
+        "#           username: ${{ github.actor }}",
+        "#           password: ${{ secrets.GITHUB_TOKEN }}    # made by GitHub for this run only",
+        "",
+        "for tag in [\"v1.4\", \"test-build\", \"v1.5\"]:",
+        "    starts = tag.startswith(\"v\") and \"/\" not in tag",
+        "    print(tag, \"starts a release\" if starts else \"no release\")"
+       ],
+       "cur": 15
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "v1.4 starts a release",
+        "test-build no release",
+        "v1.5 starts a release"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Example 4 and 5: pack, shelve, pull",
+   "text": "నాలుగో example: build, push రెండూ ఒకే step (build-push-action). Tag చివర ${{ github.ref_name }}: మీరు Git లో పెట్టిన tag పేరే image version అవుతుంది, రెండూ ఎప్పుడూ match. Example 5: release కి రెండు commands: git tag v1.4, git push origin v1.4 (push: Git and GitHub course, 6.2 git push). మిగతాదంతా GitHub చేస్తుంది. Server లో docker pull: ఆ రోజు pack చేసిన box అలాగే దిగుతుంది. రెండు రకాల labels: v1.4 ఎప్పటికీ మారదు; latest ప్రతి release కి మారుతుంది. Live server లో version number వాడండి. మీ own computer లో: push తర్వాత Actions tab లో release run, repo Packages లో flat-price:v1.4. Error \"repository name must be lowercase\" వస్తే owner, repo పేర్లు small letters లో రాయండి.",
+   "program": true,
+   "prompt": [
+    "# GitHub Actions, to read (run it on your own computer):",
+    "#       - uses: docker/build-push-action@v7",
+    "#         with:",
+    "#           push: true",
+    "#           tags: ghcr.io/naresh/flat-price:${{ github.ref_name }}",
+    "# own computer: git tag v1.4  then  git push origin v1.4",
+    "# on the server: docker pull ghcr.io/naresh/flat-price:v1.4",
+    "shelf = {}",
+    "for ref_name, box in [(\"v1.3\", \"box A\"), (\"v1.4\", \"box B\")]:   # two releases",
+    "    shelf[ref_name] = box",
+    "    shelf[\"latest\"] = box                  # latest moves every release",
+    "for tag, box in shelf.items():",
+    "    print(f\"ghcr.io/naresh/flat-price:{tag:7} {box}\")",
+    "print(\"a live server uses v1.4: it never changes again\")"
+   ],
+   "newLine": 10,
+   "answer": [
+    "ghcr.io/naresh/flat-price:v1.3    box A",
+    "ghcr.io/naresh/flat-price:latest  box B",
+    "ghcr.io/naresh/flat-price:v1.4    box B",
+    "a live server uses v1.4: it never changes again"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# GitHub Actions, to read (run it on your own computer):",
+        "#       - uses: docker/build-push-action@v7",
+        "#         with:",
+        "#           push: true",
+        "#           tags: ghcr.io/naresh/flat-price:${{ github.ref_name }}",
+        "# own computer: git tag v1.4  then  git push origin v1.4",
+        "# on the server: docker pull ghcr.io/naresh/flat-price:v1.4",
+        "shelf = {}",
+        "for ref_name, box in [(\"v1.3\", \"box A\"), (\"v1.4\", \"box B\")]:   # two releases",
+        "    shelf[ref_name] = box",
+        "    shelf[\"latest\"] = box                  # latest moves every release",
+        "for tag, box in shelf.items():",
+        "    print(f\"ghcr.io/naresh/flat-price:{tag:7} {box}\")",
+        "print(\"a live server uses v1.4: it never changes again\")"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "ghcr.io/naresh/flat-price:v1.3    box A",
+        "ghcr.io/naresh/flat-price:latest  box B",
+        "ghcr.io/naresh/flat-price:v1.4    box B",
+        "a live server uses v1.4: it never changes again"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "v1.4 has a small bug: v1.4 again, or v1.5?",
+   "text": "ఒక చిన్న check. v1.4 లో చిన్న bug; మీరు fix చేశారు. మళ్ళీ v1.4 పేరుతోనే push చేయాలా, v1.5 చేయాలా? Code రెండు servers ని చూపిస్తుంది: ఒకటి గత వారం v1.4 pull చేసింది, ఇంకోటి ఈ రోజు. Answer చూసే ముందు guess చేయండి.",
+   "program": true,
+   "prompt": [
+    "shelf = {\"v1.4\": \"box B\"}",
+    "servers = {\"hyd-1\": shelf[\"v1.4\"]}     # pulled v1.4 last week",
+    "shelf[\"v1.4\"] = \"box C\"                # the fixed box pushed again with the same label",
+    "servers[\"vzg-1\"] = shelf[\"v1.4\"]       # pulls v1.4 today",
+    "for name, box in servers.items():",
+    "    print(name, \"runs v1.4 =\", box)",
+    "print(\"one label, two boxes\")"
+   ],
+   "newLine": 3,
+   "answer": [
+    "hyd-1 runs v1.4 = box B",
+    "vzg-1 runs v1.4 = box C",
+    "one label, two boxes"
+   ],
+   "guess": {
+    "question": "v1.4 has a small bug. You fix it. Push the fixed image again as v1.4, or make v1.5?",
+    "options": [
+     "Push it again as v1.4",
+     "Make v1.5"
+    ],
+    "answer": 1,
+    "explain": "v1.5. Two different boxes with one label means nobody knows which is where: hyd-1 and vzg-1 both say v1.4 and run different code."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "shelf = {\"v1.4\": \"box B\"}",
+        "servers = {\"hyd-1\": shelf[\"v1.4\"]}     # pulled v1.4 last week",
+        "shelf[\"v1.4\"] = \"box C\"                # the fixed box pushed again with the same label",
+        "servers[\"vzg-1\"] = shelf[\"v1.4\"]       # pulls v1.4 today",
+        "for name, box in servers.items():",
+        "    print(name, \"runs v1.4 =\", box)",
+        "print(\"one label, two boxes\")"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "shelf = {\"v1.4\": \"box B\"}",
+        "servers = {\"hyd-1\": shelf[\"v1.4\"]}     # pulled v1.4 last week",
+        "shelf[\"v1.4\"] = \"box C\"                # the fixed box pushed again with the same label",
+        "servers[\"vzg-1\"] = shelf[\"v1.4\"]       # pulls v1.4 today",
+        "for name, box in servers.items():",
+        "    print(name, \"runs v1.4 =\", box)",
+        "print(\"one label, two boxes\")"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "hyd-1 runs v1.4 = box B",
+        "vzg-1 runs v1.4 = box C",
+        "one label, two boxes"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: a private model in a public image",
+   "text": "ఒక common mistake: secret model ని public image లో పెట్టడం. Dockerfile models/ folder ని image లోకి copy చేస్తుంది; image public అయితే ఎవరైనా pull చేసి లోపలి model తీసుకోవచ్చు. Registry లో private ఆ, public ఆ, publish కి ముందే చూడండి: మీ own computer లో GitHub లో package settings లో visibility ఉంటుంది. Code image లో ఏముందో, visibility ఏంటో చూసి warning ఇస్తుంది.",
+   "program": true,
+   "prompt": [
+    "image = {\"name\": \"ghcr.io/naresh/flat-price:v1.4\", \"visibility\": \"public\",",
+    "         \"has\": [\"requirements.txt\", \"src/app.py\", \"models/model.joblib\"]}",
+    "models = [p for p in image[\"has\"] if p.startswith(\"models/\")]",
+    "if image[\"visibility\"] == \"public\" and models:",
+    "    print(\"WARNING: a private model in a PUBLIC image\")",
+    "    print(\"anyone can pull it and take\", models[0], \"out\")",
+    "print(\"fix: make the package private, or keep the model out of a public image\")"
+   ],
+   "newLine": 3,
+   "answer": [
+    "WARNING: a private model in a PUBLIC image",
+    "anyone can pull it and take models/model.joblib out",
+    "fix: make the package private, or keep the model out of a public image"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "image = {\"name\": \"ghcr.io/naresh/flat-price:v1.4\", \"visibility\": \"public\",",
+        "         \"has\": [\"requirements.txt\", \"src/app.py\", \"models/model.joblib\"]}",
+        "models = [p for p in image[\"has\"] if p.startswith(\"models/\")]",
+        "if image[\"visibility\"] == \"public\" and models:",
+        "    print(\"WARNING: a private model in a PUBLIC image\")",
+        "    print(\"anyone can pull it and take\", models[0], \"out\")",
+        "print(\"fix: make the package private, or keep the model out of a public image\")"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "WARNING: a private model in a PUBLIC image",
+        "anyone can pull it and take models/model.joblib out",
+        "fix: make the package private, or keep the model out of a public image"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Registry, tag and publish",
+   "text": "ఈ lesson లో పేర్లు: registry (images కి shop), tag (label), publish (label తో shop లో పెట్టడం). మొత్తం line చూద్దాం: test, తర్వాత gate, తర్వాత build, తర్వాత publish. build job లో needs: [test, gate] అని రాస్తే test, gate green అయ్యాకే build మొదలవుతుంది. Code ఆ line ని run చేస్తుంది: ఇక్కడ gate red, అందుకే build, publish skipped. Green లేదు, box లేదు. గుర్తుంచుకోండి: label లేని parcel ఎవరికీ చేరదు; one label, one box, forever. ఇది మీ own computer నుంచి push చేసే workflow లో ఉంటుంది.",
+   "program": true,
+   "prompt": [
+    "# GitHub Actions, to read (run it on your own computer):",
+    "#   build:",
+    "#     needs: [test, gate]",
+    "jobs = [(\"test\", []), (\"gate\", [\"test\"]), (\"build\", [\"test\", \"gate\"]), (\"publish\", [\"build\"])]",
+    "result = {\"test\": \"passed\", \"gate\": \"failed\", \"build\": \"passed\", \"publish\": \"passed\"}",
+    "done = {}",
+    "for job, needs in jobs:",
+    "    ready = all(done.get(n) == \"passed\" for n in needs)",
+    "    done[job] = result[job] if ready else \"skipped\"",
+    "    print(job, done[job])",
+    "print(\"no green, no box\")"
+   ],
+   "newLine": 6,
+   "answer": [
+    "test passed",
+    "gate failed",
+    "build skipped",
+    "publish skipped",
+    "no green, no box"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# GitHub Actions, to read (run it on your own computer):",
+        "#   build:",
+        "#     needs: [test, gate]",
+        "jobs = [(\"test\", []), (\"gate\", [\"test\"]), (\"build\", [\"test\", \"gate\"]), (\"publish\", [\"build\"])]",
+        "result = {\"test\": \"passed\", \"gate\": \"failed\", \"build\": \"passed\", \"publish\": \"passed\"}",
+        "done = {}",
+        "for job, needs in jobs:",
+        "    ready = all(done.get(n) == \"passed\" for n in needs)",
+        "    done[job] = result[job] if ready else \"skipped\"",
+        "    print(job, done[job])",
+        "print(\"no green, no box\")"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "test passed",
+        "gate failed",
+        "build skipped",
+        "publish skipped",
+        "no green, no box"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Publish = put the image in a registry with a clear label (tag), so any server can pull it. Read a label like an address: ghcr.io / naresh / flat-price : v1.4.",
+  "Let GitHub build it: your laptop may have uncommitted changes, GitHub builds only what is in Git.",
+  "release.yml starts on tags: [\"v*\"], asks for packages: write, logs in with ${{ secrets.GITHUB_TOKEN }} (made for each run) and tags the image with ${{ github.ref_name }}.",
+  "A release is two commands on your own computer: git tag v1.4, git push origin v1.4. On the server: docker pull ghcr.io/naresh/flat-price:v1.4.",
+  "v1.4 never changes; latest moves every release. Live servers use the version; a fixed bug gets a new tag (v1.5), never the old one.",
+  "needs: [test, gate] makes build wait for green: no green, no box. Check the visibility: a private model never goes in a public image."
+ ],
+ "recap": [
+  "A parcel without a label reaches nobody: the tag says which box, the registry is where every server finds it.",
+  "A v tag starts the release; GitHub builds from Git, logs in with its own token and publishes.",
+  "One label, one box, forever: pin servers to a version and make a new tag for every new box."
+ ]
+}
