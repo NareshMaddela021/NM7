@@ -50,7 +50,8 @@ some with simulated data, and a few with examples. **Every number a lesson repor
 video's label, exactly**:
 
 - **real**: the video ran it. Say so: "వీడియోలో నిజంగా run చేస్తే ..." (the real run).
-- **simulated**: made by a small simulation in the video. Say "simulated" in the text and in any graph title.
+- **simulated**: made by a small simulation in the video. Say "simulated" in the text and in the title of any step
+  with a graph (the graph's own title stays exactly the video's GRAPH line).
 - **example**: an illustration, never a real run or a real price. Say "example" with the everyday English word
   inside the Telugu sentence ("ఇది ఒక example"), never the textbook Telugu word. **Kubernetes in 9.1
   is an example, not a real run; the LLM prices in 9.3 are examples, not real prices.**

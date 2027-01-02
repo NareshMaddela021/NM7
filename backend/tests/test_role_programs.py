@@ -99,14 +99,27 @@ def test_statuses_in_order_and_coming_soon_never_blocks():
         p, prog(py="finished", sql="finished", st="finished", da="finished", ml="finished", dl="finished", git=(0, 32))
     )
     assert statuses(path)[4:] == [("ml", "done"), ("dl", "done"), ("git", "now"), ("capstone", "soon")]
-    # Coming soon never blocks: in Data Engineer, Git (built) is the current one past three Coming soon courses
+    # Coming soon never blocks: in Data Engineer, MLOps (built) is the current one past two Coming soon courses
     path = R.path(
-        R.program("data-engineer"), prog(py="finished", sql="finished", dsa="finished", da="finished", git=(0, 32))
+        R.program("data-engineer"),
+        prog(py="finished", sql="finished", dsa="finished", da="finished", mlops=(0, 37), git=(0, 32)),
     )
     assert statuses(path)[4:] == [
         ("de", "soon"),
         ("cloud", "soon"),
-        ("mlops", "soon"),
+        ("mlops", "now"),
+        ("git", "next"),
+        ("capstone", "soon"),
+    ]
+    # MLOps finished: Git is the current one
+    path = R.path(
+        R.program("data-engineer"),
+        prog(py="finished", sql="finished", dsa="finished", da="finished", mlops="finished", git=(0, 32)),
+    )
+    assert statuses(path)[4:] == [
+        ("de", "soon"),
+        ("cloud", "soon"),
+        ("mlops", "done"),
         ("git", "now"),
         ("capstone", "soon"),
     ]

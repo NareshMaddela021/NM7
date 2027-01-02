@@ -1,0 +1,99 @@
+{
+ "lesson": "mlops-8-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "Retraining = the same model, newer data. Ways: calendar (every month), trigger (error > 4 lakh), event (new law, new metro line).",
+   "Too often costs checks, risk and money; too rarely lets the error grow (never: 5.43 over the simulated year).",
+   "The window (how many recent months) matters more than how often: the last 3 months beat all the data so far.",
+   "A trigger at 4 gave 3.54 with 3 retrains against 3.23 with 12 every month. Many teams use a calendar and a trigger together.",
+   "Square metres in the input? Fix the input. Retraining on it teaches the model the mistake."
+  ],
+  "syntax": [
+   {
+    "code": "recent = [110, 95, 120, 80, 75, 105][-3:]   # the last 3 months of a list\nprint(recent, sum(recent))\n",
+    "note": "A window is the newest part of the data: a slice from the end."
+   },
+   {
+    "code": "error_this_month, limit = 4.6, 4\nif error_this_month > limit:\n    print(\"retrain on the last 3 months\")\n",
+    "note": "The trigger rule: above the line, not equal to it."
+   },
+   {
+    "code": "import pandas as pd\n\nd = pd.DataFrame({\"month\": [\"2027-02\", \"2027-01\", \"2027-03\"], \"price\": [61.0, 60.2, 64.9]})\nnames = sorted(d[\"month\"].unique())\nprint(names[-1], names[:-1])   # the newest month, and the ones before it\n",
+    "note": "Sort the month names (YYYY-MM sorts in time order) to find the newest month to test on."
+   },
+   {
+    "code": "# a retrain job on a calendar, to read (GitHub Actions; run it on your own computer):\n# on:\n#   schedule:\n#     - cron: \"30 20 1 * *\"\n",
+    "note": "A calendar in a workflow: this cron line runs on the 1st of every month at 20:30 UTC. Lesson 8.2 builds the whole job."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Retraining every month on all the data so far.",
+    "fix": "Old prices pull the new ones down (7.8 lakh in the simulation); use a recent window like the last 3 months."
+   },
+   {
+    "mistake": "Retraining when PSI jumps because size came in square metres.",
+    "fix": "Fix the input first. Retraining would teach the model the mistake."
+   },
+   {
+    "mistake": "\"We retrain every night, so we do not need monitoring.\"",
+    "fix": "You can retrain on bad data every night too: check the data before training and keep watching the live model."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "In the simulated year, the model was never retrained. What was its average error over the year?",
+   "options": [
+    "2.8 lakh",
+    "5.43 lakh",
+    "10.3 lakh",
+    "3.23 lakh"
+   ],
+   "answer": 1,
+   "explain": "Never: 5.43 over the year; 10.3 was only December, and 3.23 was retraining every month."
+  },
+  {
+   "q": "Retraining every month on ALL the data so far still let the error pass 7. Why?",
+   "options": [
+    "Old prices pull the new ones down",
+    "It retrained too rarely",
+    "LinearRegression cannot learn prices"
+   ],
+   "answer": 0,
+   "explain": "The new prices were a small part of all the data. The last 3 months never passed 4: which data matters more than how often."
+  },
+  {
+   "q": "A trigger at 4 gave 3.54 with 3 retrains; every month gave 3.23 with 12. What is the fair reading?",
+   "options": [
+    "The trigger is useless",
+    "Every month is always better",
+    "A small difference for a quarter of the work",
+    "Both are the same as never"
+   ],
+   "answer": 2,
+   "explain": "3.54 against 3.23 is close, with 3 retrains instead of 12. Many teams use a calendar and a trigger together."
+  },
+  {
+   "q": "A new metro line opens next month near many flats. Which way of retraining fits?",
+   "options": [
+    "Calendar",
+    "An event: a person says retrain",
+    "Never"
+   ],
+   "answer": 1,
+   "explain": "Events like a new metro line or a new law are known to people before the error shows; a person starts the retrain."
+  },
+  {
+   "q": "PSI jumped today because size is coming in square metres. What do you do?",
+   "options": [
+    "Retrain on today's data",
+    "Retrain on the last 12 months",
+    "Lower the trigger",
+    "Fix the input"
+   ],
+   "answer": 3,
+   "explain": "Retraining on a broken input teaches the model the mistake. Fix the input first."
+  }
+ ]
+}

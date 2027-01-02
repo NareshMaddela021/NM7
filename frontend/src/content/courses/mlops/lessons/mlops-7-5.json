@@ -1,0 +1,563 @@
+{
+ "id": "mlops-7-5",
+ "course": "mlops",
+ "chapter": 7,
+ "n": 5,
+ "title": "Alerts that help",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student writes alert rules by how much and how long, counts their false and real alarms on a month of data, gives each the right volume, alerts on silence, and writes messages and runbooks a sleepy person can act on.",
+ "words": [
+  {
+   "te": "మనిషిని లేపే message",
+   "en": "alert",
+   "meaning": "A message that says a human must do something now. If there is nothing to do, it is a report."
+  },
+  {
+   "te": "అనవసరంగా మోగిన alarm",
+   "en": "false alarm",
+   "meaning": "An alert with no real trouble behind it, like an odd single hour above 2 percent."
+  },
+  {
+   "te": "alarms విని విని అలసిపోవడం",
+   "en": "alert fatigue",
+   "meaning": "Too many false alarms, so people stop listening, and miss the real one."
+  },
+  {
+   "te": "ఏం చేయాలో కాగితం",
+   "en": "runbook",
+   "meaning": "A half-page guide for one alert: what it means, two things to check, how to roll back, whom to call."
+  },
+  {
+   "te": "రాని message మీద alert",
+   "en": "missing-message alert",
+   "meaning": "An alert when an expected message (like the night job's \"done\") does not come."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "It barks at everything, so nobody wakes up",
+   "text": "రాత్రి మూడు. Phone మోగింది: alert! లేచి చూస్తే ఏమీ లేదు. నాలుగింటికి మళ్ళీ, ఐదింటికి మళ్ళీ. ఆరో రోజు phone silent లో పెట్టేశారు; ఆ రాత్రే app నిజంగా పడిపోయింది. Alert అంటే \"ఒక మనిషి ఇప్పుడే ఏదో చేయాలి\" అని చెప్పే message. చేయడానికి ఏమీ లేకపోతే అది alert కాదు, report. ఈ వీధి కుక్క ఆకు కదిలినా మొరుగుతుంది, అందుకే దొంగ వచ్చినా ఎవరూ లేవరు. False alarms ఎక్కువైతే alarm లేనట్టే: మనుషులు వినడం మానేస్తారు. దీని పేరు alert fatigue. Code: ప్రతి message కి \"ఇప్పుడే చేయాల్సింది ఉందా?\" అని అడిగి alert లేదా report అని పెడుతుంది.",
+   "program": true,
+   "prompt": [
+    "messages = [(\"app is down\", \"restart it now\"),",
+    "            (\"CPU at 70 percent\", None),",
+    "            (\"error rate 8 percent for 2 hours\", \"roll back now\"),",
+    "            (\"disk 40 percent full\", None)]",
+    "",
+    "for text, action in messages:",
+    "    kind = \"ALERT\" if action else \"report\"",
+    "    print(f\"{kind:6} | {text}\" + (f\" | do: {action}\" if action else \"\"))",
+    "print(\"alerts\", sum(1 for _, a in messages if a), \"of\", len(messages), \"messages\")"
+   ],
+   "newLine": 5,
+   "answer": [
+    "ALERT  | app is down | do: restart it now",
+    "report | CPU at 70 percent",
+    "ALERT  | error rate 8 percent for 2 hours | do: roll back now",
+    "report | disk 40 percent full",
+    "alerts 2 of 4 messages"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "messages = [(\"app is down\", \"restart it now\"),",
+        "            (\"CPU at 70 percent\", None),",
+        "            (\"error rate 8 percent for 2 hours\", \"roll back now\"),",
+        "            (\"disk 40 percent full\", None)]",
+        "",
+        "for text, action in messages:",
+        "    kind = \"ALERT\" if action else \"report\"",
+        "    print(f\"{kind:6} | {text}\" + (f\" | do: {action}\" if action else \"\"))",
+        "print(\"alerts\", sum(1 for _, a in messages if a), \"of\", len(messages), \"messages\")"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "ALERT  | app is down | do: restart it now",
+        "report | CPU at 70 percent",
+        "ALERT  | error rate 8 percent for 2 hours | do: roll back now",
+        "report | disk 40 percent full",
+        "alerts 2 of 4 messages"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Example 2: two rules on the same month (simulated)",
+   "text": "మొదటి example (simulated): 30 days, ప్రతి గంటకి error rate తయారు చేశాం. మామూలుగా 1 percent; ఒక్క రాత్రి 8 percent, పన్నెండు గంటలు. ఆ రాత్రిని పట్టుకోవాలి, మిగతా రాత్రులు నిద్రపోనివ్వాలి. రెండో example: rule A, ఏ గంటలో అయినా 2 percent దాటితే alert. Rule B, 3 hours in a row దాటితేనే. Code లో alerts(need): run ఎన్ని గంటలు వరుసగా 2 పైన ఉందో count చేస్తుంది; run == need అయినప్పుడు ఒకసారి మోగుతుంది. Night లో మోగితే real, లేకపోతే false. Rule A: 30 alerts, 29 false! Rule B: ఒక్కటే, అది నిజమైనది, మూడు గంటల్లో దొరికింది. 29 రాత్రులు నిద్ర మిగిలింది.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "rng = np.random.default_rng(10)",
+    "rate = np.round(rng.gamma(4, 0.25, 720), 2)   # 30 days x 24 hours, about 1 percent",
+    "rate[500:512] = 8.0                           # one night: 8 percent for 12 hours",
+    "night = range(500, 512)",
+    "",
+    "def alerts(need):                 # ring once per run, at its `need`-th hour above 2",
+    "    out, run = [], 0",
+    "    for h, r in enumerate(rate):",
+    "        run = run + 1 if r > 2 else 0",
+    "        if run == need:",
+    "            out.append(h)",
+    "    return out",
+    "",
+    "for name, need in [(\"rule A\", 1), (\"rule B\", 3)]:",
+    "    hits = alerts(need)",
+    "    real = [h for h in hits if h in night]",
+    "    print(name, \"| false\", len(hits) - len(real), \"| real\", len(real), \"| found in hour\", real[0] - 500 + 1)"
+   ],
+   "newLine": 8,
+   "answer": [
+    "rule A | false 29 | real 1 | found in hour 1",
+    "rule B | false 0 | real 1 | found in hour 3"
+   ],
+   "chart": {
+    "kind": "bars",
+    "title": "Alerts in 30 days",
+    "labels": [
+     "rule A",
+     "rule B"
+    ],
+    "series": [
+     {
+      "name": "false",
+      "values": [
+       29,
+       0
+      ]
+     },
+     {
+      "name": "real",
+      "values": [
+       1,
+       1
+      ]
+     }
+    ]
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "rng = np.random.default_rng(10)",
+        "rate = np.round(rng.gamma(4, 0.25, 720), 2)   # 30 days x 24 hours, about 1 percent",
+        "rate[500:512] = 8.0                           # one night: 8 percent for 12 hours",
+        "night = range(500, 512)",
+        "",
+        "def alerts(need):                 # ring once per run, at its `need`-th hour above 2",
+        "    out, run = [], 0",
+        "    for h, r in enumerate(rate):",
+        "        run = run + 1 if r > 2 else 0",
+        "        if run == need:",
+        "            out.append(h)",
+        "    return out",
+        "",
+        "for name, need in [(\"rule A\", 1), (\"rule B\", 3)]:",
+        "    hits = alerts(need)",
+        "    real = [h for h in hits if h in night]",
+        "    print(name, \"| false\", len(hits) - len(real), \"| real\", len(real), \"| found in hour\", real[0] - 500 + 1)"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "chart",
+       "chart": "bars",
+       "name": "Alerts in 30 days",
+       "labels": [
+        "rule A",
+        "rule B"
+       ],
+       "series": [
+        {
+         "name": "false",
+         "values": [
+          29,
+          0
+         ]
+        },
+        {
+         "name": "real",
+         "values": [
+          1,
+          1
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "rule A | false 29 | real 1 | found in hour 1",
+        "rule B | false 0 | real 1 | found in hour 3"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Example 3: big trouble should not wait",
+   "text": "మూడో example: కానీ పెద్ద problem కి కూడా మూడు గంటలు ఆగాలా? వద్దు. Rule C: 5 percent దాటితే, ఒక్కసారైనా alert. Code అదే simulated month మీద rate > 5 ఉన్న గంటలు వెతుకుతుంది: night బయట ఒక్కటీ లేదు, అంటే 0 false; మొదటిది hour 500, night మొదటి గంటలోనే దొరికింది. చిన్న problem కి B (ఆగి చూస్తుంది, false alarms రావు), పెద్ద problem కి C (వెంటనే). రెండూ కలిపి వాడండి. గమనించండి: rule C ఒక్కటే ఉంటే 3 percent దగ్గర చాలా గంటలు ఉండే చిన్న problem ఎప్పుడూ దొరకదు; అందుకే B కూడా కావాలి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "rng = np.random.default_rng(10)",
+    "rate = np.round(rng.gamma(4, 0.25, 720), 2)   # 30 days x 24 hours, about 1 percent",
+    "rate[500:512] = 8.0                           # one night: 8 percent for 12 hours",
+    "night = range(500, 512)",
+    "",
+    "above5 = [h for h, r in enumerate(rate) if r > 5]",
+    "false = [h for h in above5 if h not in night]",
+    "print(\"rule C | false\", len(false), \"| first ring at hour\", above5[0])",
+    "print(\"found in hour\", above5[0] - 500 + 1, \"of the bad night\")",
+    "print(\"highest normal hour:\", float(max(r for h, r in enumerate(rate) if h not in night)), \"percent\")"
+   ],
+   "newLine": 6,
+   "answer": [
+    "rule C | false 0 | first ring at hour 500",
+    "found in hour 1 of the bad night",
+    "highest normal hour: 2.9 percent"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "rng = np.random.default_rng(10)",
+        "rate = np.round(rng.gamma(4, 0.25, 720), 2)   # 30 days x 24 hours, about 1 percent",
+        "rate[500:512] = 8.0                           # one night: 8 percent for 12 hours",
+        "night = range(500, 512)",
+        "",
+        "above5 = [h for h, r in enumerate(rate) if r > 5]",
+        "false = [h for h in above5 if h not in night]",
+        "print(\"rule C | false\", len(false), \"| first ring at hour\", above5[0])",
+        "print(\"found in hour\", above5[0] - 500 + 1, \"of the bad night\")",
+        "print(\"highest normal hour:\", float(max(r for h, r in enumerate(rate) if h not in night)), \"percent\")"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "rule C | false 0 | first ring at hour 500",
+        "found in hour 1 of the bad night",
+        "highest normal hour: 2.9 percent"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Examples 4 and 5: how loud, and for whom",
+   "text": "నాలుగో example: అన్నిటికీ phone మోగక్కర్లేదు. App ఆగిపోయింది, డబ్బు పోతోంది: phone call, ఇప్పుడే. p95 slow, PSI 0.2 పైన: team chat లో message, ఈ రోజు. చిన్న చిన్న మార్పులు: week కి ఒక report. Volume problem size కి తగ్గట్టు. మన flat app కి ఐదు rules చాలు: /health 3 minutes fail అయితే call; errors 5 percent దాటితే call; PSI రెండు రోజులు వరుసగా 0.2 పైన ఉంటే chat; average miss 4 lakhs దాటితే chat; మిగతావి report. Code ఈ ఐదు rules ని ఒక status dict మీద check చేస్తుంది: ప్రతి rule కి ఒక if, fire అయిన వాటిని list లో వేస్తుంది.",
+   "program": true,
+   "prompt": [
+    "status = {\"health_fail_minutes\": 0, \"errors_percent\": 0.8,",
+    "          \"psi_days_above\": 2, \"avg_miss\": 4.6}",
+    "",
+    "fired = []",
+    "if status[\"health_fail_minutes\"] >= 3: fired.append(\"call: /health fails for 3 minutes\")",
+    "if status[\"errors_percent\"] > 5:       fired.append(\"call: errors > 5 percent\")",
+    "if status[\"psi_days_above\"] >= 2:      fired.append(\"chat: PSI > 0.2 two days in a row\")",
+    "if status[\"avg_miss\"] > 4:             fired.append(\"chat: average miss > 4 lakh\")",
+    "for f in fired or [\"report: everything else\"]:",
+    "    print(f)"
+   ],
+   "newLine": 4,
+   "answer": [
+    "chat: PSI > 0.2 two days in a row",
+    "chat: average miss > 4 lakh"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "status = {\"health_fail_minutes\": 0, \"errors_percent\": 0.8,",
+        "          \"psi_days_above\": 2, \"avg_miss\": 4.6}",
+        "",
+        "fired = []",
+        "if status[\"health_fail_minutes\"] >= 3: fired.append(\"call: /health fails for 3 minutes\")",
+        "if status[\"errors_percent\"] > 5:       fired.append(\"call: errors > 5 percent\")",
+        "if status[\"psi_days_above\"] >= 2:      fired.append(\"chat: PSI > 0.2 two days in a row\")",
+        "if status[\"avg_miss\"] > 4:             fired.append(\"chat: average miss > 4 lakh\")",
+        "for f in fired or [\"report: everything else\"]:",
+        "    print(f)"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "chat: PSI > 0.2 two days in a row",
+        "chat: average miss > 4 lakh"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "CPU is at 70 percent: should it wake you?",
+   "text": "ఒక చిన్న check. CPU 70 percent లో ఉంది. App fast గా ఉంది, errors లేవు. ఇది మిమ్మల్ని రాత్రి మూడింటికి లేపాలా? Code ఈ రాత్రి numbers చూపిస్తుంది: CPU, p95, error rate. Answer చూసే ముందు guess చేయండి.",
+   "program": true,
+   "prompt": [
+    "night = {\"cpu_percent\": 70, \"p95_ms\": 78, \"error_rate_percent\": 0.2}",
+    "for name, value in night.items():",
+    "    print(name, value)",
+    "print(\"users who complained tonight:\", 0)"
+   ],
+   "newLine": 0,
+   "answer": [
+    "cpu_percent 70",
+    "p95_ms 78",
+    "error_rate_percent 0.2",
+    "users who complained tonight: 0"
+   ],
+   "guess": {
+    "question": "CPU is at 70 percent. The app is fast and there are no errors. Should it wake you at 3 a.m.?",
+    "options": [
+     "Yes, 70 percent is high",
+     "No, users feel nothing"
+    ],
+    "answer": 1,
+    "explain": "No. Users feel nothing. Alert on what users feel: slow, failing, wrong. CPU belongs in the report."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "night = {\"cpu_percent\": 70, \"p95_ms\": 78, \"error_rate_percent\": 0.2}",
+        "for name, value in night.items():",
+        "    print(name, value)",
+        "print(\"users who complained tonight:\", 0)"
+       ],
+       "cur": 0
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "night = {\"cpu_percent\": 70, \"p95_ms\": 78, \"error_rate_percent\": 0.2}",
+        "for name, value in night.items():",
+        "    print(name, value)",
+        "print(\"users who complained tonight:\", 0)"
+       ],
+       "cur": 0
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "cpu_percent 70",
+        "p95_ms 78",
+        "error_rate_percent 0.2",
+        "users who complained tonight: 0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: no alert for \"nothing happened\"",
+   "text": "ఒక common mistake: ఏమీ జరగకపోతే alert లేకపోవడం. రాత్రి job అసలు run అవ్వలేదు: error లేదు, message లేదు, silence. Errors మీద మాత్రమే alert ఉంటే ఎవరికీ తెలియదు. రావాల్సిన message రాకపోతే కూడా alert రావాలి. Code: ఏడు రాత్రులు; job ప్రతి రాత్రి \"done\" పంపాలి. got లో వచ్చిన రాత్రులు ఉన్నాయి. మొదటి watcher errors మాత్రమే చూస్తుంది: ఏమీ లేదు, quiet. రెండో watcher 1 నుంచి 7 వరకు ప్రతి రాత్రి message వచ్చిందా అని చూస్తుంది: night 4 silent, ALERT.",
+   "program": true,
+   "prompt": [
+    "errors_seen = []                 # the night job never ran, so it never failed either",
+    "got = {1, 2, 3, 5, 6, 7}         # nights that sent \"done\"",
+    "",
+    "print(\"error watcher:\", \"ALERT\" if errors_seen else \"quiet\")",
+    "missing = [n for n in range(1, 8) if n not in got]",
+    "print(\"missing-message watcher:\", f\"ALERT, silent nights {missing}\" if missing else \"quiet\")"
+   ],
+   "newLine": 5,
+   "answer": [
+    "error watcher: quiet",
+    "missing-message watcher: ALERT, silent nights [4]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "errors_seen = []                 # the night job never ran, so it never failed either",
+        "got = {1, 2, 3, 5, 6, 7}         # nights that sent \"done\"",
+        "",
+        "print(\"error watcher:\", \"ALERT\" if errors_seen else \"quiet\")",
+        "missing = [n for n in range(1, 8) if n not in got]",
+        "print(\"missing-message watcher:\", f\"ALERT, silent nights {missing}\" if missing else \"quiet\")"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "error watcher: quiet",
+        "missing-message watcher: ALERT, silent nights [4]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Alert fatigue, runbook, false alarm",
+   "text": "ఈ lesson లో పేర్లు: alert fatigue, runbook, false alarm. ఐదో example: message ఎలా రాయాలి? నిద్ర కళ్ళతో చదివే మనిషి కోసం: ఏం జరిగింది, ఎప్పటి నుంచి, ఎక్కడ, మొదటి step ఏంటి, graph, guide. \"value 0.31 > 0.2\" మాత్రమే పంపితే ఏం చేయాలి? ఆ guide పేరు runbook: ఒక్కో alert కి అర page: దీని అర్థం, ముందు చూడాల్సిన రెండు, rollback ఎలా, ఎవరికి phone. రాత్రి మూడింటికి తెలివి పనిచేయదు, కాగితం పనిచేస్తుంది. నెలకి ఒకసారి అడగండి: ఏ alerts వల్ల నిజంగా ఏదైనా చేశాం? మిగతావి rule మార్చండి, లేదా తీసేయండి. గుర్తుంచుకోండి: ప్రతి ఆకుకీ మొరిగే కుక్కని ఎవరూ నమ్మరు.",
+   "program": true,
+   "prompt": [
+    "alert = {\"what\": \"Flat size drift, PSI 0.31\", \"since\": \"Tuesday\",",
+    "         \"where\": \"Hyderabad only\", \"first_step\": \"check if the form sends square metres\"}",
+    "print(\"BAD:  ALERT! value 0.31 > 0.2\")",
+    "print(\"GOOD:\", alert[\"what\"], \"| since\", alert[\"since\"], \"|\", alert[\"where\"])",
+    "print(\"      First step:\", alert[\"first_step\"], \"| Graph and Guide: in the alert\")",
+    "",
+    "runbook = [\"what it means\", \"check these two things\", \"how to roll back\", \"whom to call\"]",
+    "for k, part in enumerate(runbook, 1):",
+    "    print(f\"runbook {k}. {part}\")"
+   ],
+   "newLine": 6,
+   "answer": [
+    "BAD:  ALERT! value 0.31 > 0.2",
+    "GOOD: Flat size drift, PSI 0.31 | since Tuesday | Hyderabad only",
+    "      First step: check if the form sends square metres | Graph and Guide: in the alert",
+    "runbook 1. what it means",
+    "runbook 2. check these two things",
+    "runbook 3. how to roll back",
+    "runbook 4. whom to call"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "alert = {\"what\": \"Flat size drift, PSI 0.31\", \"since\": \"Tuesday\",",
+        "         \"where\": \"Hyderabad only\", \"first_step\": \"check if the form sends square metres\"}",
+        "print(\"BAD:  ALERT! value 0.31 > 0.2\")",
+        "print(\"GOOD:\", alert[\"what\"], \"| since\", alert[\"since\"], \"|\", alert[\"where\"])",
+        "print(\"      First step:\", alert[\"first_step\"], \"| Graph and Guide: in the alert\")",
+        "",
+        "runbook = [\"what it means\", \"check these two things\", \"how to roll back\", \"whom to call\"]",
+        "for k, part in enumerate(runbook, 1):",
+        "    print(f\"runbook {k}. {part}\")"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "BAD:  ALERT! value 0.31 > 0.2",
+        "GOOD: Flat size drift, PSI 0.31 | since Tuesday | Hyderabad only",
+        "      First step: check if the form sends square metres | Graph and Guide: in the alert",
+        "runbook 1. what it means",
+        "runbook 2. check these two things",
+        "runbook 3. how to roll back",
+        "runbook 4. whom to call"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "An alert says a human must act now; if there is nothing to do, it is a report. Too many false alarms cause alert fatigue.",
+  "Simulated month (normal 1 percent, one night 8 percent for 12 hours): rule A (any hour above 2 percent) 29 false and 1 real; rule B (3 hours in a row) 0 false and 1 real.",
+  "Rule C (above 5 percent, even once) had 0 false alarms and found the night in the first hour. Use B for small trouble and C for big trouble.",
+  "Three volumes: a phone call now (app down, money lost), a chat message today (p95 slow, PSI above 0.2), a weekly report (small trends).",
+  "The flat app's five rules: call if /health fails for 3 minutes or errors pass 5 percent; chat if PSI is above 0.2 two days in a row or the average miss passes 4 lakh; report the rest.",
+  "Write for a sleepy person, keep a runbook per alert, alert on what users feel, alert when a message is missing, and clean the rules every month."
+ ],
+ "recap": [
+  "Wake a human only when a human must act.",
+  "Pick rules by how much and how long, and count their false and real alarms on a month of data.",
+  "Alert on silence too, and give every alert a runbook and a first step."
+ ]
+}

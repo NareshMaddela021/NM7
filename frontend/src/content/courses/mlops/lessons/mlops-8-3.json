@@ -1,0 +1,576 @@
+{
+ "id": "mlops-8-3",
+ "course": "mlops",
+ "chapter": 8,
+ "n": 3,
+ "title": "Old model vs new model",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student compares the live model (champion) with a new one (challenger) fairly: the same newest month, the wins, a bootstrap for luck, every group, cost, then shadow and canary, and writes the result down.",
+ "words": [
+  {
+   "te": "ప్రస్తుత విజేత",
+   "en": "champion",
+   "meaning": "The model that is live now."
+  },
+  {
+   "te": "సవాలు చేసేది",
+   "en": "challenger",
+   "meaning": "The new model that wants to replace the champion; it must win fairly."
+  },
+  {
+   "te": "మళ్ళీ మళ్ళీ ఎంపిక",
+   "en": "bootstrap",
+   "meaning": "Picking the same flats again and again at random, with repeats, to see whether a win is luck."
+  },
+  {
+   "te": "గెలుపుల share",
+   "en": "win rate",
+   "meaning": "The share of flats where the new model was closer: 0.95 is strong, 0.51 is a coin toss."
+  },
+  {
+   "te": "నీడలా నడపడం",
+   "en": "shadow test",
+   "meaning": "The new model answers quietly next to the live one for a week; users see only the live answers."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Same track, same day",
+   "text": "ఒక ప్రశ్న: new model, old model కంటే బాగుందా? ఒక report అవును అంటోంది, ఇంకో report కాదు అంటోంది; రెండూ నిజమే! ఎలా? Live లో ఉన్న model ని champion అంటారు, new దాన్ని challenger. Challenger న్యాయంగా గెలవాలి. పరుగు పందెం చూడండి: ఇద్దరూ అదే track, అదే రోజు, అదే గీత దగ్గర నుంచి; అప్పుడే గెలుపుకి అర్థం. ఒకరు ఎండలో, ఒకరు నీడలో పరిగెడితే ఏం తెలుస్తుంది? ఎందుకు జాగ్రత్త? Wrong winner live లోకి వెళ్తే నెలల తరబడి అక్కడే ఉంటుంది. Hyderabad flat app, loan model, crop yield model: new version వచ్చిన ప్రతిసారీ ఇదే test. Code ఒక fair race కి కావాల్సినవి list చేస్తుంది.",
+   "program": true,
+   "prompt": [
+    "roles = {\"champion\": \"the model that is live\", \"challenger\": \"the new one\"}",
+    "for role, meaning in roles.items():",
+    "    print(f\"{role:10} = {meaning}\")",
+    "",
+    "fair = [\"the same flats (the newest month)\", \"the same error formula\", \"a tie keeps the champion\"]",
+    "print(\"a fair race needs:\")",
+    "for rule in fair:",
+    "    print(\" -\", rule)"
+   ],
+   "newLine": 4,
+   "answer": [
+    "champion   = the model that is live",
+    "challenger = the new one",
+    "a fair race needs:",
+    " - the same flats (the newest month)",
+    " - the same error formula",
+    " - a tie keeps the champion"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "roles = {\"champion\": \"the model that is live\", \"challenger\": \"the new one\"}",
+        "for role, meaning in roles.items():",
+        "    print(f\"{role:10} = {meaning}\")",
+        "",
+        "fair = [\"the same flats (the newest month)\", \"the same error formula\", \"a tie keeps the champion\"]",
+        "print(\"a fair race needs:\")",
+        "for rule in fair:",
+        "    print(\" -\", rule)"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "champion   = the model that is live",
+        "challenger = the new one",
+        "a fair race needs:",
+        " - the same flats (the newest month)",
+        " - the same error formula",
+        " - a tie keeps the champion"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Example 1: two reports, two winners (simulated)",
+   "text": "మొదటి example (simulated): పోయిన ఏడాది flats మీద test చేస్తే old model గెలిచింది: 2.77 against 4.69. ఈ నెల flats మీద చేస్తే new ది గెలిచింది: 3.86 against 7.76. Code లో reports అనే dict లో రెండు tests ఉన్నాయి; loop ప్రతి report కి winner ని print చేస్తుంది: new error old కంటే తక్కువైతే new wins, లేదంటే old wins. Customers ఏ flats గురించి అడుగుతారు? ఈ నెలవి. కాబట్టి అన్నిటికంటే new data మీద test; old flats మీద గెలుపు ఈ రోజు పనికిరాదు. Graph లో రెండు bars జతలు: last year లో old తక్కువ, this month లో new తక్కువ.",
+   "program": true,
+   "prompt": [
+    "reports = {\"last year's flats\": (2.77, 4.69), \"this month's flats\": (7.76, 3.86)}",
+    "",
+    "for test_on, (old, new) in reports.items():",
+    "    winner = \"new wins\" if new < old else \"old wins\"",
+    "    print(f\"test on {test_on:19} old {old}  new {new}  {winner}\")",
+    "print(\"customers ask about this month's flats\")"
+   ],
+   "newLine": 3,
+   "answer": [
+    "test on last year's flats   old 2.77  new 4.69  old wins",
+    "test on this month's flats  old 7.76  new 3.86  new wins",
+    "customers ask about this month's flats"
+   ],
+   "chart": {
+    "kind": "bars",
+    "title": "Error (lakh)",
+    "labels": [
+     "last year",
+     "this month"
+    ],
+    "series": [
+     {
+      "name": "old model",
+      "values": [
+       2.77,
+       7.76
+      ]
+     },
+     {
+      "name": "new model",
+      "values": [
+       4.69,
+       3.86
+      ]
+     }
+    ]
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "reports = {\"last year's flats\": (2.77, 4.69), \"this month's flats\": (7.76, 3.86)}",
+        "",
+        "for test_on, (old, new) in reports.items():",
+        "    winner = \"new wins\" if new < old else \"old wins\"",
+        "    print(f\"test on {test_on:19} old {old}  new {new}  {winner}\")",
+        "print(\"customers ask about this month's flats\")"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "chart",
+       "chart": "bars",
+       "name": "Error (lakh)",
+       "labels": [
+        "last year",
+        "this month"
+       ],
+       "series": [
+        {
+         "name": "old model",
+         "values": [
+          2.77,
+          7.76
+         ]
+        },
+        {
+         "name": "new model",
+         "values": [
+          4.69,
+          3.86
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "test on last year's flats   old 2.77  new 4.69  old wins",
+        "test on this month's flats  old 7.76  new 3.86  new wins",
+        "customers ask about this month's flats"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Examples 2 and 3: count the wins, and is it luck? (simulated)",
+   "text": "రెండో example: average మాత్రమే కాదు, ఒక్కో flat కి ఎవరు దగ్గరగా చెప్పారో count చేయండి: wins = (err_new < err_old).mean(). Video లో 95 percent flats లో new గెలిచింది: గట్టి గెలుపు; 51 percent అయితే coin వేసినట్టే. మూడో example: ఇద్దరు challengers, A (3 నెలల మీద train) 3.86, B (2 నెలల మీద) 3.31. నిజమైన గెలుపా, luck ఆ? Trick: అవే flats నుంచి మళ్ళీ మళ్ళీ random గా (repeats తో) 300 తీయండి, 2000 సార్లు; దీన్ని bootstrap అంటారు. Code 300 flats ని simulate చేస్తుంది (averages 3.86, 3.31), random.seed(0) తో 2000 rounds; ప్రతిసారీ B గెలిచింది: luck కాదు.",
+   "program": true,
+   "prompt": [
+    "import random",
+    "",
+    "a = [2.86, 3.86, 4.86] * 100          # challenger A on 300 flats (simulated), average 3.86",
+    "b = [3.11, 2.81, 4.01] * 100          # challenger B on the same flats, average 3.31",
+    "print(f\"A {sum(a) / 300:.2f}  B {sum(b) / 300:.2f}\")",
+    "",
+    "random.seed(0)",
+    "b_won = 0",
+    "for _ in range(2000):                 # pick 300 flats again and again, with repeats",
+    "    idx = random.choices(range(300), k=300)",
+    "    b_won += sum(b[i] for i in idx) < sum(a[i] for i in idx)",
+    "print(\"B won\", b_won, \"of 2000\")"
+   ],
+   "newLine": 9,
+   "answer": [
+    "A 3.86  B 3.31",
+    "B won 2000 of 2000"
+   ],
+   "chart": {
+    "kind": "bars",
+    "title": "Error on this month (lakh)",
+    "labels": [
+     "A",
+     "B"
+    ],
+    "series": [
+     {
+      "name": "err",
+      "values": [
+       3.86,
+       3.31
+      ]
+     }
+    ]
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import random",
+        "",
+        "a = [2.86, 3.86, 4.86] * 100          # challenger A on 300 flats (simulated), average 3.86",
+        "b = [3.11, 2.81, 4.01] * 100          # challenger B on the same flats, average 3.31",
+        "print(f\"A {sum(a) / 300:.2f}  B {sum(b) / 300:.2f}\")",
+        "",
+        "random.seed(0)",
+        "b_won = 0",
+        "for _ in range(2000):                 # pick 300 flats again and again, with repeats",
+        "    idx = random.choices(range(300), k=300)",
+        "    b_won += sum(b[i] for i in idx) < sum(a[i] for i in idx)",
+        "print(\"B won\", b_won, \"of 2000\")"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "chart",
+       "chart": "bars",
+       "name": "Error on this month (lakh)",
+       "labels": [
+        "A",
+        "B"
+       ],
+       "series": [
+        {
+         "name": "err",
+         "values": [
+          3.86,
+          3.31
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "A 3.86  B 3.31",
+        "B won 2000 of 2000"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Examples 4 and 5: every group, then real life",
+   "text": "నాలుగో example: groups చూడండి; ఇవి example numbers. Small, middle, big అన్నీ బాగుపడ్డాయి; కానీ metro కి దూరంగా ఉన్న far flats దాదాపు మారలేదు (7.5 నుంచి 6.9). Publish ముందు ఈ group గురించి అడగండి: data తక్కువగా ఉందేమో? Error ఒక్కటే కాదు: speed (0.5 ms against 26 ms?), size (1 KB against 35 MB?), explain చేయగలమా? కొంచెం లాభం కోసం 50 రెట్లు ఖర్చు అయితే అది గెలుపు కాదు. ఐదో example: paper మీద గెలిచాక చివరి exam నిజ జీవితం: shadow (ఒక week users కి చూపించకుండా), తర్వాత canary (5 percent), తర్వాత అందరికీ (chapter 6). చివరికి result రాసి పెట్టండి: తేదీ, రెండు errors, test month, winner, ఎవరు approve చేశారు, ఎందుకు.",
+   "program": true,
+   "prompt": [
+    "groups = [\"small\", \"middle\", \"big\", \"far\"]",
+    "old = [8.1, 7.8, 7.4, 7.5]            # example numbers",
+    "new = [3.9, 3.7, 4.1, 6.9]",
+    "for g, o, n in zip(groups, old, new):",
+    "    gain = 100 * (o - n) / o",
+    "    print(f\"{g:7} old {o}  new {n}  better by {gain:.0f} percent\" + (\" (look at it)\" if gain < 20 else \"\"))",
+    "",
+    "print(\" then \".join([\"paper win\", \"shadow (a week)\", \"canary (5 percent)\", \"all\"]))"
+   ],
+   "newLine": 5,
+   "answer": [
+    "small   old 8.1  new 3.9  better by 52 percent",
+    "middle  old 7.8  new 3.7  better by 53 percent",
+    "big     old 7.4  new 4.1  better by 45 percent",
+    "far     old 7.5  new 6.9  better by 8 percent (look at it)",
+    "paper win then shadow (a week) then canary (5 percent) then all"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "groups = [\"small\", \"middle\", \"big\", \"far\"]",
+        "old = [8.1, 7.8, 7.4, 7.5]            # example numbers",
+        "new = [3.9, 3.7, 4.1, 6.9]",
+        "for g, o, n in zip(groups, old, new):",
+        "    gain = 100 * (o - n) / o",
+        "    print(f\"{g:7} old {o}  new {n}  better by {gain:.0f} percent\" + (\" (look at it)\" if gain < 20 else \"\"))",
+        "",
+        "print(\" then \".join([\"paper win\", \"shadow (a week)\", \"canary (5 percent)\", \"all\"]))"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "small   old 8.1  new 3.9  better by 52 percent",
+        "middle  old 7.8  new 3.7  better by 53 percent",
+        "big     old 7.4  new 4.1  better by 45 percent",
+        "far     old 7.5  new 6.9  better by 8 percent (look at it)",
+        "paper win then shadow (a week) then canary (5 percent) then all"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "New wins on 52 percent of 50 flats",
+   "text": "ఒక చిన్న check. New model 50 flats లో 52 percent గెలిచింది. ఈ రోజు publish చేస్తారా? Code wins, losses ని count చేస్తుంది, ఆ share 0.5 కి ఎంత దగ్గరో చూపిస్తుంది. Answer చూసే ముందు guess చేయండి. గుర్తుంచుకోండి: tie అయితే champion గెలిచినట్టే.",
+   "program": true,
+   "prompt": [
+    "flats = 50",
+    "wins = round(0.52 * flats)",
+    "print(\"wins\", wins, \"against\", flats - wins)",
+    "print(\"a coin would give about\", flats // 2, \"against\", flats // 2)",
+    "print(\"difference from a coin:\", wins - flats // 2, \"flat\")"
+   ],
+   "newLine": 1,
+   "answer": [
+    "wins 26 against 24",
+    "a coin would give about 25 against 25",
+    "difference from a coin: 1 flat"
+   ],
+   "guess": {
+    "question": "The new model wins on 52 percent of 50 flats. Publish today?",
+    "options": [
+     "Yes, 52 percent is more than half",
+     "No: test on more flats, or keep the champion"
+    ],
+    "answer": 1,
+    "explain": "26 against 24 is a coin toss. Test on more flats, or keep the champion: a tie goes to the champion."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "flats = 50",
+        "wins = round(0.52 * flats)",
+        "print(\"wins\", wins, \"against\", flats - wins)",
+        "print(\"a coin would give about\", flats // 2, \"against\", flats // 2)",
+        "print(\"difference from a coin:\", wins - flats // 2, \"flat\")"
+       ],
+       "cur": 1
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "flats = 50",
+        "wins = round(0.52 * flats)",
+        "print(\"wins\", wins, \"against\", flats - wins)",
+        "print(\"a coin would give about\", flats // 2, \"against\", flats // 2)",
+        "print(\"difference from a coin:\", wins - flats // 2, \"flat\")"
+       ],
+       "cur": 1
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "wins 26 against 24",
+        "a coin would give about 25 against 25",
+        "difference from a coin: 1 flat"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: testing on the training data",
+   "text": "ఒక common mistake: new model ని అది train అయిన data మీదే test చేయడం. గెలవక ఏం చేస్తుంది? Answers ముందే చూసింది కదా. Code లో ఒక \"model\" ఉంది, అది training flats ని గుర్తుపెట్టుకుని, దగ్గరి size ధర చెబుతుంది (example numbers). Training flats మీద error 0.0, perfect అనిపిస్తుంది! New flats మీద మాత్రం error వస్తుంది. Fix: test నెల ఎప్పుడూ train లో ఉండకూడదు; 8.2 లో లాగా మూడు నెలల మీద train, నాలుగో (newest) నెల మీద test.",
+   "program": true,
+   "prompt": [
+    "train = {900: 48.0, 1000: 55.0, 1100: 61.0, 1200: 67.0}   # size: price (example numbers)",
+    "def model(size):                        # remembers the nearest flat it saw",
+    "    nearest = min(train, key=lambda s: abs(s - size))",
+    "    return train[nearest]",
+    "",
+    "seen = sum(abs(model(s) - p) for s, p in train.items()) / len(train)",
+    "new_flats = {950: 52.5, 1150: 64.5, 1050: 57.5}",
+    "unseen = sum(abs(model(s) - p) for s, p in new_flats.items()) / len(new_flats)",
+    "print(f\"error on its own training flats: {seen:.1f}\")",
+    "print(f\"error on new flats:              {unseen:.1f}\")"
+   ],
+   "newLine": 5,
+   "answer": [
+    "error on its own training flats: 0.0",
+    "error on new flats:              3.5"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "train = {900: 48.0, 1000: 55.0, 1100: 61.0, 1200: 67.0}   # size: price (example numbers)",
+        "def model(size):                        # remembers the nearest flat it saw",
+        "    nearest = min(train, key=lambda s: abs(s - size))",
+        "    return train[nearest]",
+        "",
+        "seen = sum(abs(model(s) - p) for s, p in train.items()) / len(train)",
+        "new_flats = {950: 52.5, 1150: 64.5, 1050: 57.5}",
+        "unseen = sum(abs(model(s) - p) for s, p in new_flats.items()) / len(new_flats)",
+        "print(f\"error on its own training flats: {seen:.1f}\")",
+        "print(f\"error on new flats:              {unseen:.1f}\")"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "error on its own training flats: 0.0",
+        "error on new flats:              3.5"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Champion, challenger and bootstrap",
+   "text": "ఈ lesson లో పేర్లు: champion (live model), challenger (new model), bootstrap (అవే flats నుంచి repeats తో మళ్ళీ మళ్ళీ తీసి, గెలుపు luck కాదని చూడడం). Code అన్ని checks ని ఒక function లో కలుపుతుంది: అదే newest month, wins share, far flats group; ఒక్కటి fail అయినా champion నే ఉంచుతుంది. గుర్తుంచుకోండి: అదే track, అదే రోజు; అప్పుడే గెలుపు. Registry లో ప్రతి మార్పుకి ఒక line రాయండి: ఏడాది తర్వాత అదే మీ history.",
+   "program": true,
+   "prompt": [
+    "def decide(old, new, wins, far_old, far_new):",
+    "    if new >= old - 0.05:",
+    "        return \"keep the champion: not clearly better\"",
+    "    if wins < 0.6:",
+    "        return \"keep the champion: a coin toss\"",
+    "    if far_new > far_old:",
+    "        return \"keep the champion: far flats got worse\"",
+    "    return \"challenger wins on paper: shadow, then canary\"",
+    "",
+    "print(decide(7.76, 3.86, 0.95, 7.5, 6.9))   # the video's numbers (simulated, example groups)",
+    "print(decide(3.00, 2.98, 0.52, 3.1, 3.0))"
+   ],
+   "newLine": 0,
+   "answer": [
+    "challenger wins on paper: shadow, then canary",
+    "keep the champion: not clearly better"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "def decide(old, new, wins, far_old, far_new):",
+        "    if new >= old - 0.05:",
+        "        return \"keep the champion: not clearly better\"",
+        "    if wins < 0.6:",
+        "        return \"keep the champion: a coin toss\"",
+        "    if far_new > far_old:",
+        "        return \"keep the champion: far flats got worse\"",
+        "    return \"challenger wins on paper: shadow, then canary\"",
+        "",
+        "print(decide(7.76, 3.86, 0.95, 7.5, 6.9))   # the video's numbers (simulated, example groups)",
+        "print(decide(3.00, 2.98, 0.52, 3.1, 3.0))"
+       ],
+       "cur": 0
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "challenger wins on paper: shadow, then canary",
+        "keep the champion: not clearly better"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Champion = the live model, challenger = the new one. Test both on the same newest month: last year said old 2.77 against 4.69, this month said new 3.86 against 7.76 (simulated).",
+  "Count the wins per flat: 0.95 (simulated) is strong, 0.51 is a coin toss; 52 percent of 50 flats (26 against 24) means test more or keep the champion.",
+  "Bootstrap: pick the flats again and again with repeats; B (3.31) beat A (3.86) in all 2000 rounds (simulated), so it was not luck.",
+  "Check every group (the far flats hardly improved, example numbers) and the cost: a tiny gain with 50 times the time or size is not a win.",
+  "A paper win earns shadow, then canary 5 percent, then all. Write one registry line: date, both errors, test month, winner, who approved, why.",
+  "Never test on the training data: the model has seen the answers and always wins."
+ ],
+ "recap": [
+  "Same track, same day: the same newest flats for both, and a tie keeps the champion.",
+  "Wins, bootstrap, groups and cost before publish; shadow and canary after it; one line in the registry for every change."
+ ]
+}

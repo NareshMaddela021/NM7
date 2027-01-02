@@ -1,0 +1,578 @@
+{
+ "id": "mlops-9-1",
+ "course": "mlops",
+ "chapter": 9,
+ "n": 1,
+ "title": "Kubernetes, the idea",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student explains pods, deployments, services, nodes and autoscaling, writes the want-against-have loop, and knows when a project does not need Kubernetes (all Kubernetes here is an example, never a real run).",
+ "words": [
+  {
+   "te": "బాక్సుల మేనేజర్",
+   "en": "Kubernetes (K8s)",
+   "meaning": "A manager for many boxes on many servers: you say what you want, it keeps it that way."
+  },
+  {
+   "te": "నడుస్తున్న బాక్స్",
+   "en": "pod",
+   "meaning": "One running box (container) of the app."
+  },
+  {
+   "te": "ఎన్ని కాపీలు",
+   "en": "replicas",
+   "meaning": "How many copies of the box you want running, like 3."
+  },
+  {
+   "te": "సర్వర్",
+   "en": "node",
+   "meaning": "One server (machine) that runs pods."
+  },
+  {
+   "te": "తనంతట తానే పెంచడం",
+   "en": "autoscaling",
+   "meaning": "More boxes when they are busy, fewer when they are idle, between a min and a max."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A bus depot manager for boxes",
+   "text": "మన flat app ఒక box (container) తో మొదలైంది. ఇప్పుడు పండగ sale, పది రెట్లు users; ఒక server సరిపోదు, boxes ఇరవై కావాలి, రాత్రి మళ్ళీ రెండు చాలు. ఇదంతా ఎవరు చూసుకుంటారు? Kubernetes అంటే చాలా servers మీద చాలా boxes ని చూసుకునే manager (చిన్నగా K8s). మీకు ఏం కావాలో చెప్తారు, అది అలాగే ఉండేలా చూస్తుంది. Bus depot manager లాగా: పండగ రోజు extra buses వేస్తాడు, ఒక bus పాడైతే ఇంకోటి పంపుతాడు; passenger కి bus వచ్చిందా లేదా, అంతే. ఎందుకు? రాత్రి మూడింటికి పడిపోయిన box ని ఒక మనిషి రోజూ లేపలేడు, ఒక్క minute లో 18 boxes పెంచలేడు. Code నాలుగు మాటల table: pod, deployment, service, node. ఈ lesson లో Kubernetes అంతా example మాత్రమే, నిజమైన run కాదు.",
+   "program": true,
+   "prompt": [
+    "words = {\"Pod\": \"one running box\",",
+    "         \"Deployment\": \"keep 3 of these, always\",",
+    "         \"Service\": \"one address for all of them\",",
+    "         \"Node\": \"one server\"}",
+    "for word, meaning in words.items():",
+    "    print(f\"{word:10} | {meaning}\")"
+   ],
+   "newLine": 0,
+   "answer": [
+    "Pod        | one running box",
+    "Deployment | keep 3 of these, always",
+    "Service    | one address for all of them",
+    "Node       | one server"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "words = {\"Pod\": \"one running box\",",
+        "         \"Deployment\": \"keep 3 of these, always\",",
+        "         \"Service\": \"one address for all of them\",",
+        "         \"Node\": \"one server\"}",
+        "for word, meaning in words.items():",
+        "    print(f\"{word:10} | {meaning}\")"
+       ],
+       "cur": 0
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Pod        | one running box",
+        "Deployment | keep 3 of these, always",
+        "Service    | one address for all of them",
+        "Node       | one server"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Examples 1 and 2: what I want, and the loop that never sleeps",
+   "text": "మొదటి example: deployment file లో ముఖ్యమైన lines మాత్రమే (example, మీ own computer లో చదవడానికి). kind: Deployment; replicas: 3; image: chapter 6 లో shop (registry) లో పెట్టిన మన box. ఎలా చేయాలో రాయలేదు, ఏం కావాలో మాత్రమే రాశాం. రెండో example: Kubernetes రోజంతా ఒక్క పని చేస్తుంది: ఎన్ని కావాలి? ఎన్ని ఉన్నాయి? Code లో reconcile అనే function అదే: want, have compare చేసి start / stop / do nothing చెబుతుంది. మూడు కావాలి, మూడు ఉన్నాయి: ఏమీ లేదు. ఒక box చనిపోయింది: మూడు కావాలి, రెండు ఉన్నాయి, ఒకటి start. మీరు replicas: 5 అన్నారు: ఐదు కావాలి, మూడు ఉన్నాయి, రెండు start. ఈ loop అర్థమైతే Kubernetes అర్థమైనట్టే.",
+   "program": true,
+   "prompt": [
+    "# Kubernetes, to read (example; run it on your own computer):",
+    "# kind: Deployment",
+    "# spec:",
+    "#   replicas: 3",
+    "#   template:",
+    "#     spec:",
+    "#       containers:",
+    "#       - name: api",
+    "#         image: ghcr.io/naresh/flat-price:v1.4",
+    "",
+    "def reconcile(want, have):",
+    "    if have < want:",
+    "        return f\"start {want - have}\"",
+    "    if have > want:",
+    "        return f\"stop {have - want}\"",
+    "    return \"do nothing\"",
+    "",
+    "for event, want, have in [(\"all fine\", 3, 3), (\"one box dies\", 3, 2), (\"you say replicas: 5\", 5, 3)]:",
+    "    print(f\"{event:20} want {want}  have {have}  {reconcile(want, have)}\")"
+   ],
+   "newLine": 10,
+   "answer": [
+    "all fine             want 3  have 3  do nothing",
+    "one box dies         want 3  have 2  start 1",
+    "you say replicas: 5  want 5  have 3  start 2"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# Kubernetes, to read (example; run it on your own computer):",
+        "# kind: Deployment",
+        "# spec:",
+        "#   replicas: 3",
+        "#   template:",
+        "#     spec:",
+        "#       containers:",
+        "#       - name: api",
+        "#         image: ghcr.io/naresh/flat-price:v1.4",
+        "",
+        "def reconcile(want, have):",
+        "    if have < want:",
+        "        return f\"start {want - have}\"",
+        "    if have > want:",
+        "        return f\"stop {have - want}\"",
+        "    return \"do nothing\"",
+        "",
+        "for event, want, have in [(\"all fine\", 3, 3), (\"one box dies\", 3, 2), (\"you say replicas: 5\", 5, 3)]:",
+        "    print(f\"{event:20} want {want}  have {have}  {reconcile(want, have)}\")"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "all fine             want 3  have 3  do nothing",
+        "one box dies         want 3  have 2  start 1",
+        "you say replicas: 5  want 5  have 3  start 2"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Example 3: more when busy, fewer at night (example)",
+   "text": "మూడో example, autoscaling: ఒక example రోజు చూద్దాం. Rule: ప్రతి box సుమారు 60 percent busy గా ఉండాలి; minReplicas 2, maxReplicas 20. Code లో ఒక box 500 users కి సరిపోతుంది అనుకున్నాం; users / 500 ని round up (math.ceil) చేసి, 2 కంటే తక్కువ, 20 కంటే ఎక్కువ కాకుండా చూస్తుంది. పొద్దున 2 boxes, మధ్యాహ్నం 6, సాయంత్రం 14, రాత్రి తొమ్మిదికి 20 (పండగ రాత్రి), ఒంటి గంటకి మళ్ళీ 2. Users ఎక్కువైతే పెరుగుతాయి, తగ్గితే తగ్గుతాయి; cost కూడా అలాగే. Max ఎందుకు? Bill కి ఒక limit. Min ఎందుకు? రాత్రి కూడా app ఆగకూడదు.",
+   "program": true,
+   "prompt": [
+    "import math",
+    "",
+    "# Kubernetes, to read (example; run it on your own computer):",
+    "# minReplicas: 2",
+    "# maxReplicas: 20          # keep each box about 60 percent busy",
+    "users = {\"6 am\": 900, \"12 pm\": 2900, \"6 pm\": 6800, \"9 pm\": 12000, \"1 am\": 300}",
+    "per_box = 500                              # example: one box serves about 500 users",
+    "",
+    "for time, u in users.items():",
+    "    boxes = min(max(math.ceil(u / per_box), 2), 20)",
+    "    print(f\"{time:5}  {u:5} users  {boxes:2} boxes\")"
+   ],
+   "newLine": 9,
+   "answer": [
+    "6 am     900 users   2 boxes",
+    "12 pm   2900 users   6 boxes",
+    "6 pm    6800 users  14 boxes",
+    "9 pm   12000 users  20 boxes",
+    "1 am     300 users   2 boxes"
+   ],
+   "chart": {
+    "kind": "bars",
+    "title": "Boxes running (example day)",
+    "labels": [
+     "6 am",
+     "12 pm",
+     "6 pm",
+     "9 pm",
+     "1 am"
+    ],
+    "series": [
+     {
+      "name": "pods",
+      "values": [
+       2,
+       6,
+       14,
+       20,
+       2
+      ]
+     }
+    ]
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import math",
+        "",
+        "# Kubernetes, to read (example; run it on your own computer):",
+        "# minReplicas: 2",
+        "# maxReplicas: 20          # keep each box about 60 percent busy",
+        "users = {\"6 am\": 900, \"12 pm\": 2900, \"6 pm\": 6800, \"9 pm\": 12000, \"1 am\": 300}",
+        "per_box = 500                              # example: one box serves about 500 users",
+        "",
+        "for time, u in users.items():",
+        "    boxes = min(max(math.ceil(u / per_box), 2), 20)",
+        "    print(f\"{time:5}  {u:5} users  {boxes:2} boxes\")"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "chart",
+       "chart": "bars",
+       "name": "Boxes running (example day)",
+       "labels": [
+        "6 am",
+        "12 pm",
+        "6 pm",
+        "9 pm",
+        "1 am"
+       ],
+       "series": [
+        {
+         "name": "pods",
+         "values": [
+          2,
+          6,
+          14,
+          20,
+          2
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "6 am     900 users   2 boxes",
+        "12 pm   2900 users   6 boxes",
+        "6 pm    6800 users  14 boxes",
+        "9 pm   12000 users  20 boxes",
+        "1 am     300 users   2 boxes"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Examples 4 and 5: /health, and a new version without stopping",
+   "text": "నాలుగో example: health door గుర్తుందా (4.2)? Kubernetes దాన్ని రెండు రకాలుగా అడుగుతుంది: livenessProbe (బతికే ఉన్నావా? answer లేకపోతే restart), readinessProbe (ready ఆ? కాకపోతే users ని ఇంకా పంపదు). మీరు చిన్నగా రాసిన ఆ door పెద్ద system లో ఇంత పని చేస్తోంది. ఐదో example, new version: అన్నీ ఒకేసారి మార్చదు; ఒక box మారుస్తుంది, బాగుంటే ఇంకోటి; users కి app ఆగదు. Problem వస్తే kubectl rollout undo deployment/api: వెనక్కి. Code boxes list లో ఒక్కో index ని v1.5 కి మారుస్తూ ప్రతి row print చేస్తుంది, video లోని నాలుగు rows లాగే.",
+   "program": true,
+   "prompt": [
+    "# Kubernetes, to read (example; run it on your own computer):",
+    "# livenessProbe:  httpGet: {path: /health}   no answer? restart this box",
+    "# readinessProbe: httpGet: {path: /ready}    not ready? send no users yet",
+    "# kubectl rollout undo deployment/api        go back",
+    "",
+    "boxes = [\"v1.4\", \"v1.4\", \"v1.4\"]",
+    "print(\"  \".join(boxes))",
+    "for k in range(len(boxes)):          # one box at a time; the others keep answering",
+    "    boxes[k] = \"v1.5\"",
+    "    print(\"  \".join(boxes))"
+   ],
+   "newLine": 8,
+   "answer": [
+    "v1.4  v1.4  v1.4",
+    "v1.5  v1.4  v1.4",
+    "v1.5  v1.5  v1.4",
+    "v1.5  v1.5  v1.5"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# Kubernetes, to read (example; run it on your own computer):",
+        "# livenessProbe:  httpGet: {path: /health}   no answer? restart this box",
+        "# readinessProbe: httpGet: {path: /ready}    not ready? send no users yet",
+        "# kubectl rollout undo deployment/api        go back",
+        "",
+        "boxes = [\"v1.4\", \"v1.4\", \"v1.4\"]",
+        "print(\"  \".join(boxes))",
+        "for k in range(len(boxes)):          # one box at a time; the others keep answering",
+        "    boxes[k] = \"v1.5\"",
+        "    print(\"  \".join(boxes))"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "v1.4  v1.4  v1.4",
+        "v1.5  v1.4  v1.4",
+        "v1.5  v1.5  v1.4",
+        "v1.5  v1.5  v1.5"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "You delete one box by hand",
+   "text": "ఒక చిన్న check. Replicas 3 అని ఉంది. మీరు ఒక box ని చేత్తో delete చేశారు. తర్వాత ఏమవుతుంది? Code loop ని ఒకసారి run చేస్తుంది: boxes list లోంచి api-2 తీసేశాం; loop want, have చూసి ఏం చేస్తుందో print చేస్తుంది. Answer చూసే ముందు guess చేయండి.",
+   "program": true,
+   "prompt": [
+    "replicas = 3",
+    "boxes = [\"api-1\", \"api-2\", \"api-3\"]",
+    "boxes.remove(\"api-2\")                    # you delete one box by hand",
+    "print(\"want\", replicas, \"have\", len(boxes))",
+    "while len(boxes) < replicas:             # the loop, a few seconds later",
+    "    boxes.append(\"api-4\")",
+    "    print(\"start\", boxes[-1])",
+    "print(\"running:\", \" \".join(boxes))"
+   ],
+   "newLine": 2,
+   "answer": [
+    "want 3 have 2",
+    "start api-4",
+    "running: api-1 api-3 api-4"
+   ],
+   "guess": {
+    "question": "replicas: 3. You delete one box by hand. What happens next?",
+    "options": [
+     "It stays at 2 boxes",
+     "A new box starts in seconds",
+     "All boxes restart",
+     "Kubernetes stops"
+    ],
+    "answer": 1,
+    "explain": "want 3, have 2, start 1. To really remove a box, change the number (replicas: 2)."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "replicas = 3",
+        "boxes = [\"api-1\", \"api-2\", \"api-3\"]",
+        "boxes.remove(\"api-2\")                    # you delete one box by hand",
+        "print(\"want\", replicas, \"have\", len(boxes))",
+        "while len(boxes) < replicas:             # the loop, a few seconds later",
+        "    boxes.append(\"api-4\")",
+        "    print(\"start\", boxes[-1])",
+        "print(\"running:\", \" \".join(boxes))"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "replicas = 3",
+        "boxes = [\"api-1\", \"api-2\", \"api-3\"]",
+        "boxes.remove(\"api-2\")                    # you delete one box by hand",
+        "print(\"want\", replicas, \"have\", len(boxes))",
+        "while len(boxes) < replicas:             # the loop, a few seconds later",
+        "    boxes.append(\"api-4\")",
+        "    print(\"start\", boxes[-1])",
+        "print(\"running:\", \" \".join(boxes))"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "want 3 have 2",
+        "start api-4",
+        "running: api-1 api-3 api-4"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: Kubernetes for 10 users",
+   "text": "ఒక common mistake: పది మంది users ఉన్న college project కి Kubernetes పెట్టడం. మూడు weeks manager తోనే అయిపోతాయి, model కి ఒక్క రోజు. మీకు Kubernetes కావాలా? Code లో video table: ఒక app, కొంతమంది users: ఒక server, Compose (5.4) చాలు. Traffic పెరుగుతూ తగ్గుతూ ఉంటే: cloud వాళ్ళ ready services. ఇరవై apps, దాన్ని చూసుకునే platform team ఉంటే: అప్పుడు Kubernetes. Code మీ project కి ఏది సరిపోతుందో rule తో చెబుతుంది. Interview కోసం idea తెలుసుకోండి; అవసరం వచ్చినప్పుడు లోతుగా నేర్చుకోండి.",
+   "program": true,
+   "prompt": [
+    "def pick(apps, team, traffic_changes):",
+    "    if apps >= 20 and team:",
+    "        return \"Kubernetes\"",
+    "    if traffic_changes:",
+    "        return \"a ready cloud service\"",
+    "    return \"one server + Compose\"",
+    "",
+    "print(\"college project, 10 users:\", pick(1, False, False))",
+    "print(\"app with festival peaks:  \", pick(1, False, True))",
+    "print(\"20 apps, a platform team: \", pick(20, True, True))"
+   ],
+   "newLine": 7,
+   "answer": [
+    "college project, 10 users: one server + Compose",
+    "app with festival peaks:   a ready cloud service",
+    "20 apps, a platform team:  Kubernetes"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "def pick(apps, team, traffic_changes):",
+        "    if apps >= 20 and team:",
+        "        return \"Kubernetes\"",
+        "    if traffic_changes:",
+        "        return \"a ready cloud service\"",
+        "    return \"one server + Compose\"",
+        "",
+        "print(\"college project, 10 users:\", pick(1, False, False))",
+        "print(\"app with festival peaks:  \", pick(1, False, True))",
+        "print(\"20 apps, a platform team: \", pick(20, True, True))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "college project, 10 users: one server + Compose",
+        "app with festival peaks:   a ready cloud service",
+        "20 apps, a platform team:  Kubernetes"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Pod, deployment and autoscaling",
+   "text": "ఈ lesson లో పేర్లు: pod (run అవుతున్న ఒక box), deployment (ఇన్ని ఉండాలి అనే order), service (అన్నిటికీ ఒక address), autoscaling (busy గా ఉంటే ఎక్కువ, రాత్రి తక్కువ). మీరు ఏం కావాలో చెప్తారు, ఎలా అనేది అది చూసుకుంటుంది. మీ own computer లో try చేయాలంటే: చిన్న Kubernetes ని ఒక్క machine మీద నడిపే free tools ఉన్నాయి (example: kind, minikube); kubectl get pods తో boxes list వస్తుంది. Code ఒక రోజంతా loop ని నడుపుతుంది. గుర్తుంచుకోండి: ఎన్ని కావాలి, ఎన్ని ఉన్నాయి; depot manager పని అదే.",
+   "program": true,
+   "prompt": [
+    "# Kubernetes, to read (example; run it on your own computer):",
+    "# kubectl get pods",
+    "# kubectl scale deployment/api --replicas=5",
+    "",
+    "have = 3",
+    "for want, event in [(3, \"a quiet hour\"), (3, \"a box dies\"), (5, \"you scale to 5\"), (2, \"night\")]:",
+    "    if event == \"a box dies\":",
+    "        have -= 1",
+    "    print(f\"{event:15} want {want} have {have}\", \"start\" if have < want else \"stop\" if have > want else \"ok\", abs(want - have))",
+    "    have = want"
+   ],
+   "newLine": 5,
+   "answer": [
+    "a quiet hour    want 3 have 3 ok 0",
+    "a box dies      want 3 have 2 start 1",
+    "you scale to 5  want 5 have 3 start 2",
+    "night           want 2 have 5 stop 3"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# Kubernetes, to read (example; run it on your own computer):",
+        "# kubectl get pods",
+        "# kubectl scale deployment/api --replicas=5",
+        "",
+        "have = 3",
+        "for want, event in [(3, \"a quiet hour\"), (3, \"a box dies\"), (5, \"you scale to 5\"), (2, \"night\")]:",
+        "    if event == \"a box dies\":",
+        "        have -= 1",
+        "    print(f\"{event:15} want {want} have {have}\", \"start\" if have < want else \"stop\" if have > want else \"ok\", abs(want - have))",
+        "    have = want"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "a quiet hour    want 3 have 3 ok 0",
+        "a box dies      want 3 have 2 start 1",
+        "you scale to 5  want 5 have 3 start 2",
+        "night           want 2 have 5 stop 3"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Kubernetes: a manager for many boxes on many servers. Pod = one running box, Deployment = keep 3 of these, Service = one address, Node = one server.",
+  "You write what you want (replicas: 3, image: the app from chapter 6); a loop compares want and have all day and starts or stops boxes.",
+  "Autoscaling keeps each box about 60 percent busy between minReplicas 2 and maxReplicas 20: the example day ran 2, 6, 14, 20 and 2 boxes (example, not a real run).",
+  "Your /health door becomes the liveness check (restart) and the readiness check (no users yet); new versions roll out one box at a time, with kubectl rollout undo to go back.",
+  "Delete a box by hand and a new one starts in seconds; change the number to really remove it.",
+  "One app with few users needs one server and Compose, not Kubernetes; it pays off with about 20 apps and a platform team."
+ ],
+ "recap": [
+  "You say what, it does the how: want against have, all day.",
+  "Pods, deployments, services and autoscaling are interview ideas; learn them deeply when a project really needs them."
+ ]
+}

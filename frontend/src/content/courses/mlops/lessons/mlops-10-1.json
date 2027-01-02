@@ -1,0 +1,608 @@
+{
+ "id": "mlops-10-1",
+ "course": "mlops",
+ "chapter": 10,
+ "n": 1,
+ "title": "Project - flat price service",
+ "minutes": 15,
+ "video": null,
+ "goal": "The student puts the whole flat price service together (data token, train, API tests, box, GitHub line, README), then breaks it on purpose and reads which step catches each break.",
+ "words": [
+  {
+   "te": "మొదటి నుంచి చివరి వరకు",
+   "en": "end to end",
+   "meaning": "The whole path in one repository: data, training, tests, the API, the box and the release."
+  },
+  {
+   "te": "కావాలనే పాడు చేయడం",
+   "en": "breaking it on purpose",
+   "meaning": "Making one mistake at a time (a wrong unit, a missing column, a wrong path) to see which check catches it."
+  },
+  {
+   "te": "ఆరోగ్య check",
+   "en": "health check",
+   "meaning": "GET /health answers {\"ok\": true} when the model is loaded. It says the box is up, not that the answers are right."
+  },
+  {
+   "te": "ఒక పేజీ పరిచయం",
+   "en": "README",
+   "meaning": "One page: what it does, a picture, three commands to run it, the numbers and what you would do next."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "The day you hand over the keys",
+   "text": "ఇప్పటిదాకా ముక్కలు ముక్కలుగా నేర్చుకున్నారు; ఈ రోజు అన్నీ కలిపి ఒక పూర్తి service కడదాం. ఏం కడుతున్నాం? Flat ధర చెప్పే ఒక API: tests ఉంటాయి, versions ఉంటాయి, box లో ఉంటుంది, GitHub తనే release చేస్తుంది. ఇల్లు కట్టడం అయిపోయాక తాళాలు ఇచ్చే రోజు: water వస్తోందా, light వెలుగుతోందా, అన్నీ చూసి అప్పుడు ఇస్తారు. ఈ project కూడా అలా ఇవ్వగలిగేలా చేద్దాం. ఎందుకు ఒక్క project? Interviewer run అయ్యేదాన్నే నమ్ముతారు: పది సగం notebooks కంటే ఒక పూర్తి project మేలు. Step 1, folder: code లోని dict ప్రతి file ని, అది ఏ lesson లో నేర్చుకున్నారో చూపిస్తుంది. ప్రతి file మీకు తెలిసిందే.",
+   "program": true,
+   "prompt": [
+    "# the project folder (you build it on your own computer)",
+    "project = {\"data/flats.csv.dvc\": \"3.2: the data token\",",
+    "           \"src/train.py\": \"1.2: train from the command line\",",
+    "           \"src/app.py\": \"4.2, 4.3: the API and its input checks\",",
+    "           \"src/gate.py\": \"6.2: the quality gate\",",
+    "           \"tests/test_flat.py\": \"1.4: data and model tests\",",
+    "           \"tests/test_api.py\": \"here: the API test\",",
+    "           \"config.yaml\": \"1.2: the settings\",",
+    "           \"requirements.txt\": \"1.3: pinned versions\",",
+    "           \"Dockerfile\": \"5.2: the box\",",
+    "           \"compose.yaml\": \"5.4: two services\",",
+    "           \".github/workflows/\": \"6.1, 6.3: check and release\",",
+    "           \"README.md\": \"step 7: one page\"}",
+    "for path, lesson in project.items():",
+    "    print(f\"flat/{path:20} {lesson}\")"
+   ],
+   "newLine": 14,
+   "answer": [
+    "flat/data/flats.csv.dvc   3.2: the data token",
+    "flat/src/train.py         1.2: train from the command line",
+    "flat/src/app.py           4.2, 4.3: the API and its input checks",
+    "flat/src/gate.py          6.2: the quality gate",
+    "flat/tests/test_flat.py   1.4: data and model tests",
+    "flat/tests/test_api.py    here: the API test",
+    "flat/config.yaml          1.2: the settings",
+    "flat/requirements.txt     1.3: pinned versions",
+    "flat/Dockerfile           5.2: the box",
+    "flat/compose.yaml         5.4: two services",
+    "flat/.github/workflows/   6.1, 6.3: check and release",
+    "flat/README.md            step 7: one page"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# the project folder (you build it on your own computer)",
+        "project = {\"data/flats.csv.dvc\": \"3.2: the data token\",",
+        "           \"src/train.py\": \"1.2: train from the command line\",",
+        "           \"src/app.py\": \"4.2, 4.3: the API and its input checks\",",
+        "           \"src/gate.py\": \"6.2: the quality gate\",",
+        "           \"tests/test_flat.py\": \"1.4: data and model tests\",",
+        "           \"tests/test_api.py\": \"here: the API test\",",
+        "           \"config.yaml\": \"1.2: the settings\",",
+        "           \"requirements.txt\": \"1.3: pinned versions\",",
+        "           \"Dockerfile\": \"5.2: the box\",",
+        "           \"compose.yaml\": \"5.4: two services\",",
+        "           \".github/workflows/\": \"6.1, 6.3: check and release\",",
+        "           \"README.md\": \"step 7: one page\"}",
+        "for path, lesson in project.items():",
+        "    print(f\"flat/{path:20} {lesson}\")"
+       ],
+       "cur": 14
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "flat/data/flats.csv.dvc   3.2: the data token",
+        "flat/src/train.py         1.2: train from the command line",
+        "flat/src/app.py           4.2, 4.3: the API and its input checks",
+        "flat/src/gate.py          6.2: the quality gate",
+        "flat/tests/test_flat.py   1.4: data and model tests",
+        "flat/tests/test_api.py    here: the API test",
+        "flat/config.yaml          1.2: the settings",
+        "flat/requirements.txt     1.3: pinned versions",
+        "flat/Dockerfile           5.2: the box",
+        "flat/compose.yaml         5.4: two services",
+        "flat/.github/workflows/   6.1, 6.3: check and release",
+        "flat/README.md            step 7: one page"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Steps 2 and 3: data, model and the API test",
+   "text": "రెండో step: data కి version (dvc add), train, tag. వీడియోలో నిజంగా run చేస్తే error 2.69 lakh; మీకు కూడా ఇదే number రావాలి. రాకపోతే chapter 3 లోని ఐదు keys చూడండి: code, data, settings, seed, versions. మూడో step: API కి కూడా test. FastAPI లో TestClient ఉంది: server start చేయకుండానే /predict కి request పంపొచ్చు. మామూలు flat (size 1200, metro_km 2, age 5) పంపితే 200, ధర 60 నుంచి 80 మధ్య (real run లో 69.5); size లో \"big\" అనే మాట పంపితే 422. ఈ commands మీ own computer లో project folder లో run చేయండి. Model save చేయడం, మొదటి API Machine learning course 19.1 Saving a model, 19.2 A prediction API లో ఉన్నాయి. Code లో చివరి lines ఆ రెండు asserts నే plain Python లో చేస్తాయి.",
+   "program": true,
+   "prompt": [
+    "# DVC, Git and pytest, to read (run them on your own computer, in the project folder):",
+    "#   dvc add data/flats.csv",
+    "#   python src/train.py          prints: error 2.69 lakh (the real run)",
+    "#   git tag data-v1",
+    "#",
+    "# tests/test_api.py, to read (TestClient: no server needed):",
+    "#   with TestClient(app) as c:",
+    "#       r = c.post(\"/predict\", json=OK)      # OK = size 1200, metro_km 2, age 5",
+    "#       assert r.status_code == 200",
+    "#       assert 60 < r.json()[\"price_lakh\"] < 80",
+    "#       r = c.post(\"/predict\", json=BAD)     # BAD = size \"big\"",
+    "#       assert r.status_code == 422",
+    "",
+    "answers = {\"OK\": (200, 69.5), \"BAD\": (422, None)}   # what the API answered in the real run",
+    "for name, (code, price) in answers.items():",
+    "    ok = (code == 200 and 60 < price < 80) if name == \"OK\" else code == 422",
+    "    print(name, \"code\", code, \"price\", price, \"pass\" if ok else \"FAIL\")"
+   ],
+   "newLine": 14,
+   "answer": [
+    "OK code 200 price 69.5 pass",
+    "BAD code 422 price None pass"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# DVC, Git and pytest, to read (run them on your own computer, in the project folder):",
+        "#   dvc add data/flats.csv",
+        "#   python src/train.py          prints: error 2.69 lakh (the real run)",
+        "#   git tag data-v1",
+        "#",
+        "# tests/test_api.py, to read (TestClient: no server needed):",
+        "#   with TestClient(app) as c:",
+        "#       r = c.post(\"/predict\", json=OK)      # OK = size 1200, metro_km 2, age 5",
+        "#       assert r.status_code == 200",
+        "#       assert 60 < r.json()[\"price_lakh\"] < 80",
+        "#       r = c.post(\"/predict\", json=BAD)     # BAD = size \"big\"",
+        "#       assert r.status_code == 422",
+        "",
+        "answers = {\"OK\": (200, 69.5), \"BAD\": (422, None)}   # what the API answered in the real run",
+        "for name, (code, price) in answers.items():",
+        "    ok = (code == 200 and 60 < price < 80) if name == \"OK\" else code == 422",
+        "    print(name, \"code\", code, \"price\", price, \"pass\" if ok else \"FAIL\")"
+       ],
+       "cur": 14
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "OK code 200 price 69.5 pass",
+        "BAD code 422 price None pass"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Steps 4 and 5: the box and the line on GitHub",
+   "text": "నాలుగో step, box: docker build, docker run, తర్వాత curl localhost:8000/health; {\"ok\":true} వస్తే మీ laptop లో వచ్చింది ఏ laptop లో అయినా వస్తుంది. ఐదో step, GitHub: push, tests, gate, image. Tag (v1 లాంటిది) పెడితే image shop లోకి వెళ్తుంది. Gate లో rules: error 4 లోపు, live కంటే 0.1 కంటే ఎక్కువ bad కాకూడదు, ఏ group లోనూ 5 దాటకూడదు. Code లో metrics.json example numbers (6.2 video లోని example): error 2.69, worst 10.1, groups 2.65, 2.91, 2.46. fails list empty గా ఉంటే gate open, తర్వాత image. ఒక్క rule fail అయినా ఆ తర్వాత steps run అవ్వవు: live model కి ఏమీ కాదు.",
+   "program": true,
+   "prompt": [
+    "# Docker, to read (run it on your own computer):",
+    "#   docker build -t flat-price:1 .",
+    "#   docker run -d -p 8000:8000 flat-price:1",
+    "#   curl localhost:8000/health          prints {\"ok\":true}",
+    "",
+    "new = {\"error\": 2.69, \"worst\": 10.1, \"by_group\": {\"small\": 2.65, \"big\": 2.91, \"far\": 2.46}}  # example metrics.json",
+    "live_error = 2.69",
+    "fails = []",
+    "if new[\"error\"] > 4 or new[\"error\"] > live_error + 0.1: fails.append(\"error\")",
+    "if new[\"worst\"] > 15: fails.append(\"worst\")",
+    "fails += [g for g, e in new[\"by_group\"].items() if e > 5]",
+    "",
+    "for step in [\"push\", \"tests\", \"gate\", \"image\"]:",
+    "    print(step, \"stopped\" if fails and step == \"image\" else \"green\")",
+    "print(\"gate\", \"closed:\" if fails else \"open\", *fails)"
+   ],
+   "newLine": 10,
+   "answer": [
+    "push green",
+    "tests green",
+    "gate green",
+    "image green",
+    "gate open"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# Docker, to read (run it on your own computer):",
+        "#   docker build -t flat-price:1 .",
+        "#   docker run -d -p 8000:8000 flat-price:1",
+        "#   curl localhost:8000/health          prints {\"ok\":true}",
+        "",
+        "new = {\"error\": 2.69, \"worst\": 10.1, \"by_group\": {\"small\": 2.65, \"big\": 2.91, \"far\": 2.46}}  # example metrics.json",
+        "live_error = 2.69",
+        "fails = []",
+        "if new[\"error\"] > 4 or new[\"error\"] > live_error + 0.1: fails.append(\"error\")",
+        "if new[\"worst\"] > 15: fails.append(\"worst\")",
+        "fails += [g for g, e in new[\"by_group\"].items() if e > 5]",
+        "",
+        "for step in [\"push\", \"tests\", \"gate\", \"image\"]:",
+        "    print(step, \"stopped\" if fails and step == \"image\" else \"green\")",
+        "print(\"gate\", \"closed:\" if fails else \"open\", *fails)"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "push green",
+        "tests green",
+        "gate green",
+        "image green",
+        "gate open"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Step 6: break it four times",
+   "text": "ఆరో step, ముఖ్యమైనది. కావాలనే నాలుగు సార్లు పాడు చేయండి: ఒక మంచి change push చేయండి; ఒక row లో price ని rupees లో రాయండి; age column తీసేయండి; app.py లో model path wrong గా రాయండి. ప్రతిసారీ ఏ step పట్టుకుందో చూడండి, screenshot తీసుకోండి: interview లో ఇదే మీ కథ. Code లో ప్రతి break కి project నిజంగా run చేసినప్పుడు కనిపించిన facts ఉన్నాయి (మారిన price, columns, pytest లో train అయిన model error, 1200 sq ft ధర, model file దొరికిందా), ఇంకా project లోని checks యొక్క rules: test_flat.py, test_api.py, gate.py, health. Output చూసే ముందు guess చేయండి.",
+   "program": true,
+   "prompt": [
+    "# what our real run of the project saw after each break (pytest -q, python src/gate.py, docker run + /health)",
+    "# (you do the breaks on your own computer)",
+    "breaks = {\"1 a good change\":       {\"price\": 65.4,    \"cols\": 4, \"error\": 2.69,     \"p1200\": 69.5,    \"file\": True},",
+    "          \"2 rupees in one row\":   {\"price\": 6540000, \"cols\": 4, \"error\": 11600.29, \"p1200\": 19228.7, \"file\": True},",
+    "          \"3 no age column\":       {\"price\": 65.4,    \"cols\": 3, \"error\": None,     \"p1200\": None,    \"file\": True},",
+    "          \"4 model path misspelt\": {\"price\": 65.4,    \"cols\": 4, \"error\": 2.69,     \"p1200\": None,    \"file\": False}}",
+    "",
+    "for name, b in breaks.items():",
+    "    red = []",
+    "    if b[\"cols\"] < 4:",
+    "        red.append(\"pytest stops: KeyError while training\")",
+    "    else:",
+    "        if not 5 <= b[\"price\"] <= 500: red.append(\"data test\")",
+    "        if b[\"error\"] >= 4: red.append(\"model test\")",
+    "        if not b[\"file\"] or not 60 < b[\"p1200\"] < 80: red.append(\"API test\")",
+    "        if b[\"error\"] > 2.69 + 0.1: red.append(\"gate\")",
+    "    if not b[\"file\"]: red.append(\"health check\")",
+    "    print(f\"{name}: \" + (\", \".join(red) if red else \"green\"))"
+   ],
+   "newLine": 11,
+   "answer": [
+    "1 a good change: green",
+    "2 rupees in one row: data test, model test, API test, gate",
+    "3 no age column: pytest stops: KeyError while training",
+    "4 model path misspelt: API test, health check"
+   ],
+   "guess": {
+    "question": "Which break gets past the data tests, the model tests and the gate, and is caught only by the API test and the health check?",
+    "options": [
+     "Rupees in one row",
+     "The age column removed",
+     "The model path misspelt in app.py",
+     "None: every break is caught by the data tests"
+    ],
+    "answer": 2,
+    "explain": "Real run: the misspelt path gave 5 passed, 1 failed (test_api: FileNotFoundError), gate open, and the box exited: Application startup failed. Rupees: data, model and API tests red, gate closed. No age: pytest stopped with KeyError."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# what our real run of the project saw after each break (pytest -q, python src/gate.py, docker run + /health)",
+        "# (you do the breaks on your own computer)",
+        "breaks = {\"1 a good change\":       {\"price\": 65.4,    \"cols\": 4, \"error\": 2.69,     \"p1200\": 69.5,    \"file\": True},",
+        "          \"2 rupees in one row\":   {\"price\": 6540000, \"cols\": 4, \"error\": 11600.29, \"p1200\": 19228.7, \"file\": True},",
+        "          \"3 no age column\":       {\"price\": 65.4,    \"cols\": 3, \"error\": None,     \"p1200\": None,    \"file\": True},",
+        "          \"4 model path misspelt\": {\"price\": 65.4,    \"cols\": 4, \"error\": 2.69,     \"p1200\": None,    \"file\": False}}",
+        "",
+        "for name, b in breaks.items():",
+        "    red = []",
+        "    if b[\"cols\"] < 4:",
+        "        red.append(\"pytest stops: KeyError while training\")",
+        "    else:",
+        "        if not 5 <= b[\"price\"] <= 500: red.append(\"data test\")",
+        "        if b[\"error\"] >= 4: red.append(\"model test\")",
+        "        if not b[\"file\"] or not 60 < b[\"p1200\"] < 80: red.append(\"API test\")",
+        "        if b[\"error\"] > 2.69 + 0.1: red.append(\"gate\")",
+        "    if not b[\"file\"]: red.append(\"health check\")",
+        "    print(f\"{name}: \" + (\", \".join(red) if red else \"green\"))"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# what our real run of the project saw after each break (pytest -q, python src/gate.py, docker run + /health)",
+        "# (you do the breaks on your own computer)",
+        "breaks = {\"1 a good change\":       {\"price\": 65.4,    \"cols\": 4, \"error\": 2.69,     \"p1200\": 69.5,    \"file\": True},",
+        "          \"2 rupees in one row\":   {\"price\": 6540000, \"cols\": 4, \"error\": 11600.29, \"p1200\": 19228.7, \"file\": True},",
+        "          \"3 no age column\":       {\"price\": 65.4,    \"cols\": 3, \"error\": None,     \"p1200\": None,    \"file\": True},",
+        "          \"4 model path misspelt\": {\"price\": 65.4,    \"cols\": 4, \"error\": 2.69,     \"p1200\": None,    \"file\": False}}",
+        "",
+        "for name, b in breaks.items():",
+        "    red = []",
+        "    if b[\"cols\"] < 4:",
+        "        red.append(\"pytest stops: KeyError while training\")",
+        "    else:",
+        "        if not 5 <= b[\"price\"] <= 500: red.append(\"data test\")",
+        "        if b[\"error\"] >= 4: red.append(\"model test\")",
+        "        if not b[\"file\"] or not 60 < b[\"p1200\"] < 80: red.append(\"API test\")",
+        "        if b[\"error\"] > 2.69 + 0.1: red.append(\"gate\")",
+        "    if not b[\"file\"]: red.append(\"health check\")",
+        "    print(f\"{name}: \" + (\", \".join(red) if red else \"green\"))"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "1 a good change: green",
+        "2 rupees in one row: data test, model test, API test, gate",
+        "3 no age column: pytest stops: KeyError while training",
+        "4 model path misspelt: API test, health check"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Steps 7 and 8: README and resume",
+   "text": "ఏడో step, README: ఒక్క page. ఏం చేస్తుంది (ఒక line), ఒక బొమ్మ (ఐదు boxes), run చేయడానికి మూడు commands, numbers, ఇంకా ఏం చేయాలనుకుంటున్నారు. చివరి line ముఖ్యం: మీకు దాని limits తెలుసు అని చెప్తుంది. ఎనిమిదో step, resume: tools పేర్లు ఒక line, తర్వాత ఏం చేశారో, bad model ని ఆపే gate, ఒక్క command తో rollback, చివర మీ GitHub link. మీరు నిజంగా చేసినవి మాత్రమే రాయండి. ఒక చిన్న check: friend మీ project clone చేశాడు, step 1 లోనే fail. ముందు ఎక్కడ చూస్తారు? README లో: మీరు చేత్తో ఏదో చేసి రాయడం మర్చిపోయారు. అందుకే ఎవరికైనా పంపే ముందు empty folder లో మీ README నే follow అవ్వండి.",
+   "program": true,
+   "prompt": [
+    "# README.md and the resume lines (the commands run on your own computer)",
+    "readme = [\"# Flat price service\",",
+    "          \"One line: an API that gives the price of a Hyderabad flat\",",
+    "          \"One picture: data, train, gate, box, watch\",",
+    "          \"Run it: dvc pull / docker build -t flat-price:1 . / docker run -p 8000:8000 flat-price:1\",",
+    "          \"Numbers: error 2.69, p95 79 ms\",            # the real run",
+    "          \"What I would do next: retrain on new sales every month\"]",
+    "resume = [\"MLOps project: flat price service\",",
+    "          \"FastAPI, Docker, GitHub Actions, DVC\",",
+    "          \"- automatic tests and a quality gate that stop a bad model\",",
+    "          \"- rollback in one command\",",
+    "          \"(your GitHub link)\"]",
+    "print(\"\\n\".join(readme))",
+    "print()",
+    "print(\"\\n\".join(resume))"
+   ],
+   "newLine": 5,
+   "answer": [
+    "# Flat price service",
+    "One line: an API that gives the price of a Hyderabad flat",
+    "One picture: data, train, gate, box, watch",
+    "Run it: dvc pull / docker build -t flat-price:1 . / docker run -p 8000:8000 flat-price:1",
+    "Numbers: error 2.69, p95 79 ms",
+    "What I would do next: retrain on new sales every month",
+    "",
+    "MLOps project: flat price service",
+    "FastAPI, Docker, GitHub Actions, DVC",
+    "- automatic tests and a quality gate that stop a bad model",
+    "- rollback in one command",
+    "(your GitHub link)"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# README.md and the resume lines (the commands run on your own computer)",
+        "readme = [\"# Flat price service\",",
+        "          \"One line: an API that gives the price of a Hyderabad flat\",",
+        "          \"One picture: data, train, gate, box, watch\",",
+        "          \"Run it: dvc pull / docker build -t flat-price:1 . / docker run -p 8000:8000 flat-price:1\",",
+        "          \"Numbers: error 2.69, p95 79 ms\",            # the real run",
+        "          \"What I would do next: retrain on new sales every month\"]",
+        "resume = [\"MLOps project: flat price service\",",
+        "          \"FastAPI, Docker, GitHub Actions, DVC\",",
+        "          \"- automatic tests and a quality gate that stop a bad model\",",
+        "          \"- rollback in one command\",",
+        "          \"(your GitHub link)\"]",
+        "print(\"\\n\".join(readme))",
+        "print()",
+        "print(\"\\n\".join(resume))"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "# Flat price service",
+        "One line: an API that gives the price of a Hyderabad flat",
+        "One picture: data, train, gate, box, watch",
+        "Run it: dvc pull / docker build -t flat-price:1 . / docker run -p 8000:8000 flat-price:1",
+        "Numbers: error 2.69, p95 79 ms",
+        "What I would do next: retrain on new sales every month",
+        "",
+        "MLOps project: flat price service",
+        "FastAPI, Docker, GitHub Actions, DVC",
+        "- automatic tests and a quality gate that stop a bad model",
+        "- rollback in one command",
+        "(your GitHub link)"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: adding everything",
+   "text": "ఒక common mistake: గొప్పగా కనిపించాలని Kubernetes, Kafka, chatbot, అన్నీ కలపడం. సగంలో ఆగిపోతుంది. Code లో రెండు plans: పెద్ద plan లో ఏడు parts, నాలుగు మాత్రమే పూర్తి: ఒక half project. చిన్న plan లో నాలుగు parts, నాలుగూ పూర్తి: ఒక finished project. Interviewer ఏది నమ్ముతారు? Run అయ్యేదాన్నే. చిన్నది పూర్తి చేయండి; పెద్దవి README లోని \"What I would do next\" లో రాయండి: మీకు దారి తెలుసు అని చెప్తుంది.",
+   "program": true,
+   "prompt": [
+    "big_plan = {\"tests\": True, \"gate\": True, \"box\": True, \"release\": True,",
+    "            \"Kubernetes\": False, \"Kafka\": False, \"chatbot\": False}",
+    "small_plan = {\"tests\": True, \"gate\": True, \"box\": True, \"release\": True}",
+    "",
+    "for name, plan in [(\"big plan\", big_plan), (\"small plan\", small_plan)]:",
+    "    done = sum(plan.values())",
+    "    print(f\"{name}: {done} of {len(plan)} done:\", \"finished\" if done == len(plan) else \"a half project\")"
+   ],
+   "newLine": 5,
+   "answer": [
+    "big plan: 4 of 7 done: a half project",
+    "small plan: 4 of 4 done: finished"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "big_plan = {\"tests\": True, \"gate\": True, \"box\": True, \"release\": True,",
+        "            \"Kubernetes\": False, \"Kafka\": False, \"chatbot\": False}",
+        "small_plan = {\"tests\": True, \"gate\": True, \"box\": True, \"release\": True}",
+        "",
+        "for name, plan in [(\"big plan\", big_plan), (\"small plan\", small_plan)]:",
+        "    done = sum(plan.values())",
+        "    print(f\"{name}: {done} of {len(plan)} done:\", \"finished\" if done == len(plan) else \"a half project\")"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "big plan: 4 of 7 done: a half project",
+        "small plan: 4 of 4 done: finished"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "The finished project, and what our run found",
+   "text": "ఈ project లో వాడినవి: DVC, pytest, FastAPI, Docker, GitHub Actions. ఒక నిజమైన finding కూడా: ఇదే project ని మేము run చేసినప్పుడు, model path ని app.py లో కాకుండా config.yaml లో wrong గా రాస్తే ఏ step పట్టుకోలేదు: 6 passed, gate open, health ok true. ఎందుకు? train.py config లోని path కి save చేస్తుంది, app.py మాత్రం path ని చేత్తో రెండోసారి రాసుకుంది, old model నే load చేస్తుంది. New model ఎప్పటికీ live కి రాదు, ఎవరికీ తెలియదు. Fix: path ఒక్కచోటే (config.yaml), app కూడా అక్కడి నుంచే చదవాలి. గుర్తుంచుకోండి: తాళాలు ఇచ్చే ముందు ప్రతి light వేసి చూడండి.",
+   "program": true,
+   "prompt": [
+    "# found in our run of the project (try it on your own computer)",
+    "config_path = \"models/modle.joblib\"     # misspelt in config.yaml: train.py saves the new model here",
+    "app_path = \"models/model.joblib\"        # app.py writes the path by hand a second time: the old model",
+    "",
+    "print(\"train.py saves to:\", config_path)",
+    "print(\"app.py loads:     \", app_path)",
+    "print(\"same file?\", config_path == app_path)",
+    "print(\"our real run: 6 passed, gate open, health ok true: caught by nothing\")"
+   ],
+   "newLine": 2,
+   "answer": [
+    "train.py saves to: models/modle.joblib",
+    "app.py loads:      models/model.joblib",
+    "same file? False",
+    "our real run: 6 passed, gate open, health ok true: caught by nothing"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# found in our run of the project (try it on your own computer)",
+        "config_path = \"models/modle.joblib\"     # misspelt in config.yaml: train.py saves the new model here",
+        "app_path = \"models/model.joblib\"        # app.py writes the path by hand a second time: the old model",
+        "",
+        "print(\"train.py saves to:\", config_path)",
+        "print(\"app.py loads:     \", app_path)",
+        "print(\"same file?\", config_path == app_path)",
+        "print(\"our real run: 6 passed, gate open, health ok true: caught by nothing\")"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "train.py saves to: models/modle.joblib",
+        "app.py loads:      models/model.joblib",
+        "same file? False",
+        "our real run: 6 passed, gate open, health ok true: caught by nothing"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "The project: data/flats.csv.dvc, src/train.py, app.py, gate.py, tests/test_flat.py and test_api.py, config.yaml, requirements.txt, Dockerfile, compose.yaml, workflows, README.",
+  "Numbers to get yourself (the real run): error 2.69 lakh from python src/train.py; 69.5 lakh for 1200 sq ft; {\"ok\":true} from /health; p95 79 ms.",
+  "Our real run of step 6: a good change, all green; rupees in one row, data test, model test (error 11600.29) and API test (19228.7 lakh) red and the gate closed; no age column, pytest stopped with KeyError: ['age'] not in index; the path misspelt in app.py, only test_api (FileNotFoundError) and the health check (Application startup failed) caught it.",
+  "Health is not quality: with the rupee model in the box, /health still said {\"ok\":true} and 1200 sq ft cost 19228.7 lakh.",
+  "Caught by nothing: the same misspelling in config.yaml (6 passed, gate open, health ok), because app.py writes the path a second time. Keep the path in one place."
+ ],
+ "recap": [
+  "One finished project beats ten half ones: tests, gate, release.",
+  "Break it on purpose, and write down which step caught each break: that is your interview story.",
+  "Before you send it, follow your own README on a clean laptop."
+ ]
+}

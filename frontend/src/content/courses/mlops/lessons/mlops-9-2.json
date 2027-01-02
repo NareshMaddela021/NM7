@@ -1,0 +1,576 @@
+{
+ "id": "mlops-9-2",
+ "course": "mlops",
+ "chapter": 9,
+ "n": 2,
+ "title": "Feature stores, the idea",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student makes a feature once for training and live, keeps the future out with point-in-time windows, checks units, and knows when one shared function is enough and when a feature store pays.",
+ "words": [
+  {
+   "te": "ఫీచర్ స్టోర్",
+   "en": "feature store",
+   "meaning": "One place that makes each feature once and gives the same value to training and to the live app."
+  },
+  {
+   "te": "ఆ రోజుకి తెలిసినది",
+   "en": "point in time",
+   "meaning": "The value as it was known on that day: only data from before it, never data added later."
+  },
+  {
+   "te": "భవిష్యత్తు లోపలికి రావడం",
+   "en": "leak (data leakage)",
+   "meaning": "Training data that uses something not known yet at that moment, like tomorrow's prices. The notebook looks better than live."
+  },
+  {
+   "te": "రెండు చోట్ల రెండు లెక్కలు",
+   "en": "training-serving skew",
+   "meaning": "The same feature computed one way in training and another way live, so the model gets numbers it never learned."
+  },
+  {
+   "te": "ఆఫ్‌లైన్, ఆన్‌లైన్ వైపులు",
+   "en": "offline and online store",
+   "meaning": "Offline keeps years of history for training; online keeps only the latest value, in milliseconds, for live answers."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "One kitchen for every branch (simulated)",
+   "text": "పెద్ద hotel కి పది branches ఉన్నాయి. ఒక్కో branch ఒక్కో రకంగా కూరగాయలు కోస్తే రుచి మారిపోతుంది; అందుకే central kitchen లో ఒకేలా కోసి అన్ని branches కి పంపుతారు. మన model కోసం తయారు చేసిన number ని feature అంటారు: \"ఈ area లో చివరి 30 days average rate\" లాంటిది. ఆ number ని ఒకేచోట తయారు చేసి training కీ, live కీ అదే ఇచ్చే చోటు feature store: అదే ఆ central kitchen. ఎందుకు కావాలి? అదే number ని ఇద్దరు రెండు రకాలుగా రాస్తారు: training కి data scientist Python లో, live కి developer SQL లేదా Java లో. చిన్న difference, పెద్ద problem. Example 1 (simulated, 40 areas ఉన్న ఒక ఊరు): size మాత్రమే ఇస్తే error 13.20 lakh, area rate కలిపితే 2.93. Code లో dict లో రెండు runs, loop ఒక్కో run ని print చేస్తుంది.",
+   "program": true,
+   "prompt": [
+    "# example 1 (simulated): a town of 40 areas, the same model, two feature lists",
+    "runs = {\"size only\": 13.20, \"size + area rate (last 30 days)\": 2.93}",
+    "",
+    "for features, error in runs.items():",
+    "    print(f\"{features}: average error {error:.2f} lakh\")",
+    "print(\"one good feature did more work than the model\")"
+   ],
+   "newLine": 3,
+   "answer": [
+    "size only: average error 13.20 lakh",
+    "size + area rate (last 30 days): average error 2.93 lakh",
+    "one good feature did more work than the model"
+   ],
+   "chart": {
+    "kind": "bars",
+    "title": "Average error (lakh)",
+    "labels": [
+     "size only",
+     "+ area rate"
+    ],
+    "series": [
+     {
+      "name": "err",
+      "values": [
+       13.2,
+       2.93
+      ]
+     }
+    ]
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# example 1 (simulated): a town of 40 areas, the same model, two feature lists",
+        "runs = {\"size only\": 13.20, \"size + area rate (last 30 days)\": 2.93}",
+        "",
+        "for features, error in runs.items():",
+        "    print(f\"{features}: average error {error:.2f} lakh\")",
+        "print(\"one good feature did more work than the model\")"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "chart",
+       "chart": "bars",
+       "name": "Average error (lakh)",
+       "labels": [
+        "size only",
+        "+ area rate"
+       ],
+       "series": [
+        {
+         "name": "err",
+         "values": [
+          13.2,
+          2.93
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "size only: average error 13.20 lakh",
+        "size + area rate (last 30 days): average error 2.93 lakh",
+        "one good feature did more work than the model"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "The cheapest feature store: one function",
+   "text": "ఖరీదైన tool కొనకముందే ఇది చేయండి (example 4): ఒక్క function. sales అనే table లో area, day, rate_sqft. area_rate(sales, area, day) లో మూడు conditions: sales.area == area (ఈ area మాత్రమే), sales.day < day (ఆ రోజు కంటే ముందువి మాత్రమే: ఆ రోజు sale ఇంకా తెలియదు), sales.day >= day - 30 (చివరి 30 days). చివర .mean() average ఇస్తుంది. Unit పేరులోనే ఉంది: rate_sqft, అంటే rupees per square foot. ఇప్పుడు train.py, app.py రెండూ ఈ function నే import చేసుకోవాలి. Output చూడండి: day 40 న day 40 sale (7000) లెక్కలోకి రాలేదు; day 41 న వచ్చింది. చిన్న team కి ఇదే feature store.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "sales = pd.DataFrame({\"area\": [\"Uppal\", \"Uppal\", \"Uppal\", \"Miyapur\", \"Uppal\"],",
+    "                      \"day\": [10, 25, 38, 30, 40],",
+    "                      \"rate_sqft\": [6000, 6200, 6500, 5600, 7000]})",
+    "",
+    "def area_rate(sales, area, day):",
+    "    past = sales[(sales.area == area)",
+    "               & (sales.day < day)",
+    "               & (sales.day >= day - 30)]",
+    "    return past.rate_sqft.mean()",
+    "",
+    "# ONE function: train.py and app.py both import it",
+    "print(\"Uppal on day 40:\", round(area_rate(sales, \"Uppal\", 40), 2))",
+    "print(\"Uppal on day 41:\", round(area_rate(sales, \"Uppal\", 41), 2))"
+   ],
+   "newLine": 6,
+   "answer": [
+    "Uppal on day 40: 6233.33",
+    "Uppal on day 41: 6566.67"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "sales = pd.DataFrame({\"area\": [\"Uppal\", \"Uppal\", \"Uppal\", \"Miyapur\", \"Uppal\"],",
+        "                      \"day\": [10, 25, 38, 30, 40],",
+        "                      \"rate_sqft\": [6000, 6200, 6500, 5600, 7000]})",
+        "",
+        "def area_rate(sales, area, day):",
+        "    past = sales[(sales.area == area)",
+        "               & (sales.day < day)",
+        "               & (sales.day >= day - 30)]",
+        "    return past.rate_sqft.mean()",
+        "",
+        "# ONE function: train.py and app.py both import it",
+        "print(\"Uppal on day 40:\", round(area_rate(sales, \"Uppal\", 40), 2))",
+        "print(\"Uppal on day 41:\", round(area_rate(sales, \"Uppal\", 41), 2))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Uppal on day 40: 6233.33",
+        "Uppal on day 41: 6566.67"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "The future leaked in: center=True (simulated)",
+   "text": "రెండో example (simulated). Notebook లో rate.rolling(30, center=True).mean() అని రాశారు. center=True అంటే ఆ రోజుకి ముందు 15 days తో పాటు తర్వాత 15 days కూడా. Notebook లో error 2.52, అందరూ happy. Live లో? రేపటి ధరలు ఈ రోజు ఎవరి దగ్గరా ఉండవు: error 2.93. భవిష్యత్తు data notebook లోకి దొంగతనంగా వచ్చింది; దీన్నే leak అంటారు. Code లో 7 days, window 3 తో చూద్దాం: notebook line day 4 కి day 5 లోని 9000 ని కూడా తీసుకుంది (7166.67). live line లో rolling(3).mean().shift(1): shift(1) ఒక రోజు వెనక్కి జరుపుతుంది, కాబట్టి day 4 కి days 1 నుంచి 3 మాత్రమే (6100.0).",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "rate = pd.Series([6000, 6100, 6200, 6300, 9000, 6400, 6500])   # one area, day 1 to day 7",
+    "",
+    "notebook = rate.rolling(3, center=True).mean()   # the day before, the day AND the day after",
+    "live = rate.rolling(3).mean().shift(1)           # only the 3 days before",
+    "",
+    "print(\"day 4, notebook:\", round(notebook[3], 2))",
+    "print(\"day 4, live:\", round(live[3], 2))",
+    "print(\"the video (simulated): notebook said 2.52, live gave 2.93\")"
+   ],
+   "newLine": 4,
+   "answer": [
+    "day 4, notebook: 7166.67",
+    "day 4, live: 6100.0",
+    "the video (simulated): notebook said 2.52, live gave 2.93"
+   ],
+   "chart": {
+    "kind": "bars",
+    "title": "Average error (lakh)",
+    "labels": [
+     "in notebook",
+     "live"
+    ],
+    "series": [
+     {
+      "name": "err",
+      "values": [
+       2.52,
+       2.93
+      ]
+     }
+    ]
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "rate = pd.Series([6000, 6100, 6200, 6300, 9000, 6400, 6500])   # one area, day 1 to day 7",
+        "",
+        "notebook = rate.rolling(3, center=True).mean()   # the day before, the day AND the day after",
+        "live = rate.rolling(3).mean().shift(1)           # only the 3 days before",
+        "",
+        "print(\"day 4, notebook:\", round(notebook[3], 2))",
+        "print(\"day 4, live:\", round(live[3], 2))",
+        "print(\"the video (simulated): notebook said 2.52, live gave 2.93\")"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "chart",
+       "chart": "bars",
+       "name": "Average error (lakh)",
+       "labels": [
+        "in notebook",
+        "live"
+       ],
+       "series": [
+        {
+         "name": "err",
+         "values": [
+          2.52,
+          2.93
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "day 4, notebook: 7166.67",
+        "day 4, live: 6100.0",
+        "the video (simulated): notebook said 2.52, live gave 2.93"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "One name, two units",
+   "text": "మూడో example (simulated). Training లో area rate rupees per square foot: 6,200. Live team మాత్రం square metre కి పంపింది: 66,700. పేరు మాత్రం ఒకటే, area rate. Model కి ఇది తెలియదు: average error 745 lakh! ఏ code crash అవ్వలేదు, ఏ error రాలేదు. Code లో ratio = live / training = 10.76; ఒక square metre = 10.764 square feet కాబట్టి ఇది ఆ factor. 66700 / 10.764 = 6197, అంటే అదే ధర, వేరే unit. Fix: unit ని పేరులోనే పెట్టండి (rate_sqft), convert చేసే పని ఆ ఒక్క shared function లోనే చేయండి, live rows ని training rows తో అప్పుడప్పుడు పక్కపక్కన పెట్టి చూడండి.",
+   "program": true,
+   "prompt": [
+    "train_rate = 6200     # rupees per square foot: what the model learned",
+    "live_rate = 66700     # rupees per square METRE: what the live team sent, same name",
+    "",
+    "ratio = live_rate / train_rate",
+    "print(\"live / training =\", round(ratio, 2), \"| 1 square metre = 10.764 square feet\")",
+    "print(\"live rate per square foot:\", round(live_rate / 10.764))",
+    "print(\"the video (simulated): average error 745 lakh, and no code crashed\")"
+   ],
+   "newLine": 3,
+   "answer": [
+    "live / training = 10.76 | 1 square metre = 10.764 square feet",
+    "live rate per square foot: 6197",
+    "the video (simulated): average error 745 lakh, and no code crashed"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "train_rate = 6200     # rupees per square foot: what the model learned",
+        "live_rate = 66700     # rupees per square METRE: what the live team sent, same name",
+        "",
+        "ratio = live_rate / train_rate",
+        "print(\"live / training =\", round(ratio, 2), \"| 1 square metre = 10.764 square feet\")",
+        "print(\"live rate per square foot:\", round(live_rate / 10.764))",
+        "print(\"the video (simulated): average error 745 lakh, and no code crashed\")"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "live / training = 10.76 | 1 square metre = 10.764 square feet",
+        "live rate per square foot: 6197",
+        "the video (simulated): average error 745 lakh, and no code crashed"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Total orders of the customer",
+   "text": "ఒక చిన్న check. ఒక food app model కి feature: \"customer మొత్తం orders count\". మీరు January orders మీద train చేస్తున్నారు, కానీ ఆ count లో ఈ రోజు దాకా ఉన్న orders అన్నీ కలిపారు. ఏంటి problem? Code లో Ravi అనే customer కి నాలుగు orders; ఒక January row కోసం రెండు counts తీస్తున్నాం: every (ఈ రోజు దాకా అన్నీ), past (ఆ రోజు కంటే ముందువి మాత్రమే, d < day). Answer చూసే ముందు guess చేయండి.",
+   "program": true,
+   "prompt": [
+    "orders = [(\"Ravi\", \"2027-01-05\"), (\"Ravi\", \"2027-01-20\"), (\"Ravi\", \"2027-03-02\"), (\"Ravi\", \"2027-06-11\")]",
+    "day = \"2027-01-20\"                       # a January training row",
+    "",
+    "every = sum(1 for c, d in orders if c == \"Ravi\")",
+    "past = sum(1 for c, d in orders if c == \"Ravi\" and d < day)",
+    "print(\"counted till today:\", every)",
+    "print(\"known on\", day + \":\", past)",
+    "print(\"leak\" if every != past else \"ok\")"
+   ],
+   "newLine": 4,
+   "answer": [
+    "counted till today: 4",
+    "known on 2027-01-20: 1",
+    "leak"
+   ],
+   "guess": {
+    "question": "You train on January orders, but \"total orders of the customer\" counts all orders till today. What is wrong?",
+    "options": [
+     "Nothing: more orders give the model more data",
+     "The future leaked in: count only the orders before that January day",
+     "The model is too small for this feature"
+    ],
+    "answer": 1,
+    "explain": "On 20 January Ravi had 1 past order (5 January), but the count says 4: the other 3 are from that day, March and June. The model learns from the future, looks great in the notebook and worse live. Count only the orders before that day."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "orders = [(\"Ravi\", \"2027-01-05\"), (\"Ravi\", \"2027-01-20\"), (\"Ravi\", \"2027-03-02\"), (\"Ravi\", \"2027-06-11\")]",
+        "day = \"2027-01-20\"                       # a January training row",
+        "",
+        "every = sum(1 for c, d in orders if c == \"Ravi\")",
+        "past = sum(1 for c, d in orders if c == \"Ravi\" and d < day)",
+        "print(\"counted till today:\", every)",
+        "print(\"known on\", day + \":\", past)",
+        "print(\"leak\" if every != past else \"ok\")"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "orders = [(\"Ravi\", \"2027-01-05\"), (\"Ravi\", \"2027-01-20\"), (\"Ravi\", \"2027-03-02\"), (\"Ravi\", \"2027-06-11\")]",
+        "day = \"2027-01-20\"                       # a January training row",
+        "",
+        "every = sum(1 for c, d in orders if c == \"Ravi\")",
+        "past = sum(1 for c, d in orders if c == \"Ravi\" and d < day)",
+        "print(\"counted till today:\", every)",
+        "print(\"known on\", day + \":\", past)",
+        "print(\"leak\" if every != past else \"ok\")"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "counted till today: 4",
+        "known on 2027-01-20: 1",
+        "leak"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: copy, then change only one",
+   "text": "ఒక common mistake: notebook code ని app లోకి copy చేసి, తర్వాత ఒక్కదాన్నే మార్చడం. ఇక్కడ notebook function చివరి 30 days తీసుకుంటుంది; app లోకి copy చేసిన తర్వాత ఎవరో దాన్ని 60 days కి మార్చారు. పేరు అదే area rate, కానీ అదే data మీద రెండు వేర్వేరు numbers: 6490.0, 6190.0. మూడు నెలల తర్వాత ఆ రెండిటికీ పోలికే ఉండదు, model మాత్రం నిశ్శబ్దంగా wrong answers ఇస్తుంది. Fix: copy వద్దు, import చేయండి. ఒక్క function, ఒక్క file (features.py), training కీ live కీ అదే.",
+   "program": true,
+   "prompt": [
+    "def area_rate_notebook(rates):        # in the notebook: the last 30 days",
+    "    return sum(rates[-30:]) / len(rates[-30:])",
+    "",
+    "def area_rate_app(rates):             # copied into the app, later changed to 60 days",
+    "    return sum(rates[-60:]) / len(rates[-60:])",
+    "",
+    "rates = [5000 + 20 * d for d in range(90)]    # one area, 90 days, rates going up",
+    "print(\"notebook:\", area_rate_notebook(rates))",
+    "print(\"app:\", area_rate_app(rates))",
+    "print(\"same name, two numbers: import ONE function, never copy it\")"
+   ],
+   "newLine": 4,
+   "answer": [
+    "notebook: 6490.0",
+    "app: 6190.0",
+    "same name, two numbers: import ONE function, never copy it"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "def area_rate_notebook(rates):        # in the notebook: the last 30 days",
+        "    return sum(rates[-30:]) / len(rates[-30:])",
+        "",
+        "def area_rate_app(rates):             # copied into the app, later changed to 60 days",
+        "    return sum(rates[-60:]) / len(rates[-60:])",
+        "",
+        "rates = [5000 + 20 * d for d in range(90)]    # one area, 90 days, rates going up",
+        "print(\"notebook:\", area_rate_notebook(rates))",
+        "print(\"app:\", area_rate_app(rates))",
+        "print(\"same name, two numbers: import ONE function, never copy it\")"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "notebook: 6490.0",
+        "app: 6190.0",
+        "same name, two numbers: import ONE function, never copy it"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Feature store, offline, online, point in time",
+   "text": "ఈ lesson లో పేర్లు: feature, feature store, offline, online, point in time. నిజమైన feature store కి రెండు వైపులు: offline లో ఏళ్ళ history, training కోసం; online లో తాజా value మాత్రమే, కానీ milliseconds లో, live కోసం. రెండిటినీ నింపేది ఒకటే code. ముఖ్యమైన పని point in time: \"March 5 న మనకి తెలిసిన area rate ఎంత?\" తర్వాత వచ్చిన sales కలపకూడదు. Feast అనే free tool ఉంది (code చదవడానికి మాత్రమే, మీ own computer లో run చేయండి); cloud వాళ్ళవి కూడా ఉన్నాయి. మీకు కావాలా? అదే feature ని ఐదు models వాడుతుంటే అవును; ఒక్కటే model అయితే shared file లో ఒక function చాలు.",
+   "program": true,
+   "prompt": [
+    "# Feast, to read (run it on your own computer: pip install feast):",
+    "# from feast import FeatureStore",
+    "# store = FeatureStore(repo_path=\".\")",
+    "# train = store.get_historical_features(entity_df=rows, features=[\"area:rate_sqft_30d\"]).to_df()",
+    "# live = store.get_online_features(features=[\"area:rate_sqft_30d\"], entity_rows=[{\"area\": \"Uppal\"}]).to_dict()",
+    "",
+    "sides = {\"offline\": (\"years of history\", \"training\"), \"online\": (\"the latest value, in ms\", \"live answers\")}",
+    "for side, (keeps, use) in sides.items():",
+    "    print(f\"{side}: keeps {keeps}, for {use}\")",
+    "",
+    "models_using_it = 1",
+    "print(\"need a feature store?\", \"yes\" if models_using_it >= 5 else \"no: one function in a shared file is enough\")"
+   ],
+   "newLine": 6,
+   "answer": [
+    "offline: keeps years of history, for training",
+    "online: keeps the latest value, in ms, for live answers",
+    "need a feature store? no: one function in a shared file is enough"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# Feast, to read (run it on your own computer: pip install feast):",
+        "# from feast import FeatureStore",
+        "# store = FeatureStore(repo_path=\".\")",
+        "# train = store.get_historical_features(entity_df=rows, features=[\"area:rate_sqft_30d\"]).to_df()",
+        "# live = store.get_online_features(features=[\"area:rate_sqft_30d\"], entity_rows=[{\"area\": \"Uppal\"}]).to_dict()",
+        "",
+        "sides = {\"offline\": (\"years of history\", \"training\"), \"online\": (\"the latest value, in ms\", \"live answers\")}",
+        "for side, (keeps, use) in sides.items():",
+        "    print(f\"{side}: keeps {keeps}, for {use}\")",
+        "",
+        "models_using_it = 1",
+        "print(\"need a feature store?\", \"yes\" if models_using_it >= 5 else \"no: one function in a shared file is enough\")"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "offline: keeps years of history, for training",
+        "online: keeps the latest value, in ms, for live answers",
+        "need a feature store? no: one function in a shared file is enough"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A feature is a number made for the model. A feature store makes it once and gives the same value to training and to the live app.",
+  "Example 1 (simulated): size only gave an average error of 13.20 lakh; adding the area rate of the last 30 days gave 2.93.",
+  "Example 2 (simulated): rolling(30, center=True) used 15 days after the day too. The notebook said 2.52, live gave 2.93. Use only the days before.",
+  "Example 3 (simulated): the same name, other unit: 6,200 per square foot against 66,700 per square metre gave an average error of 745 lakh, with no crash. Keep the unit in the name (rate_sqft).",
+  "Before buying a tool, write one shared function that train.py and app.py both import (example 4). When five models share a feature, a feature store (offline for training, online for live; Feast is a free one) pays."
+ ],
+ "recap": [
+  "Make it once, use it everywhere: import one function, never copy and change.",
+  "Point in time: the value as known on that day, never with sales added later.",
+  "Check the units, and now and then put live rows next to training rows for the same flats."
+ ]
+}

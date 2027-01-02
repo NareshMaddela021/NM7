@@ -1,0 +1,99 @@
+{
+ "lesson": "mlops-10-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "watch.py: ref = data/flats.csv, today = the file given on the command line; PSI for size, metro_km, age.",
+   "Marks: above 0.2 ALERT, above 0.1 watch, else ok. exit 1 if any column is ALERT, else 0.",
+   "The hint: size ALERT and median size below 300 means square metres, not a change in people.",
+   "GitHub schedules are in UTC: \"30 0 * * *\" runs at 6 am in India. if: failure() sends the message only on red.",
+   "The book: one row a day (date, the three PSIs, rows). Slow climb = the world; sudden huge jump = a broken input."
+  ],
+  "syntax": [
+   {
+    "code": "import sys\n\nproblems = [\"disk full\"]\nprint(\"problems:\", len(problems))\nsys.exit(1 if problems else 0)   # 1 turns a GitHub run red\n",
+    "note": "sys.exit(1) ends the script with exit code 1; GitHub Actions marks the step failed and if: failure() steps run."
+   },
+   {
+    "code": "import statistics\n\nheights = [150, 162, 158, 171, 149]\nprint(statistics.median(heights))\n",
+    "note": "The median is the middle value: one odd row cannot move it, so it is a good first look at a unit problem."
+   },
+   {
+    "code": "# .github/workflows/watch.yml, to read (it runs on GitHub; try watch.py on your own computer):\n# on:\n#   schedule:\n#     - cron: \"30 0 * * *\"      # minute 30, hour 0 UTC\n# steps:\n#   - run: python src/watch.py today.csv\n#   - if: failure()\n#     run: python src/tell_team.py\n",
+    "note": "The schedule starts the watcher by itself; the second step runs only when the first one exits 1."
+   },
+   {
+    "code": "import csv, io\n\nout = io.StringIO()\nw = csv.writer(out)\nw.writerow([\"date\", \"temp\", \"rain\"])\nw.writerow([\"2027-07-01\", 31.5, 12])\nprint(out.getvalue().strip())\n",
+    "note": "csv.writer writes one row at a time: open the book file with \"a\" in the project and add one row a night."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Checking PSI on 12 rows of a holiday.",
+    "fix": "Few rows give false alarms: skip the night or join a few days until there are enough rows."
+   },
+   {
+    "mistake": "Writing cron \"0 6 * * *\" for 6 am in India.",
+    "fix": "GitHub reads cron in UTC: 6 am India is 00:30 UTC, \"30 0 * * *\"."
+   },
+   {
+    "mistake": "Retraining the moment size PSI shows 7.37.",
+    "fix": "A sudden huge jump is usually a broken input (square metres); fix the form first, retraining on it makes things worse."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "On day 2 (real run) metro_km had PSI 0.43 and the other two were below 0.1. What does watch.py print at the end?",
+   "options": [
+    "exit 0",
+    "exit 1",
+    "exit 2"
+   ],
+   "answer": 1,
+   "explain": "Any column above 0.2 is ALERT and makes the exit code 1, which turns the GitHub run red and sends the message."
+  },
+  {
+   "q": "Day 3 shows size PSI 7.37 and a median size of about 100. What is the first thing to check?",
+   "options": [
+    "Whether people now ask for tiny flats",
+    "Whether size is coming in square metres",
+    "Whether the model needs more layers",
+    "Whether PSI is broken"
+   ],
+   "answer": 1,
+   "explain": "No flat is 100 square feet. A huge sudden jump with that median points at the form: size sent in square metres."
+  },
+  {
+   "q": "Which schedule runs the watcher at 6 am India time on GitHub?",
+   "options": [
+    "\"0 6 * * *\"",
+    "\"30 0 * * *\"",
+    "\"30 6 * * *\"",
+    "\"0 0 * * *\""
+   ],
+   "answer": 1,
+   "explain": "GitHub uses UTC. 6:00 in India is 00:30 UTC (India is UTC + 5:30)."
+  },
+  {
+   "q": "A column's PSI climbs slowly for 8 weeks: 0.02, 0.05, 0.09, 0.13 ... What is it most likely?",
+   "options": [
+    "A broken input",
+    "A bug in watch.py",
+    "People are changing: plan a retraining"
+   ],
+   "answer": 2,
+   "explain": "Slow changes are the world. Sudden, huge jumps are something broken."
+  },
+  {
+   "q": "On a holiday only 12 requests came in and PSI rang for age. What do you do?",
+   "options": [
+    "Skip that night or join it with the next few days",
+    "Retrain on those 12 rows",
+    "Lower the alert line",
+    "Switch off the watcher"
+   ],
+   "answer": 0,
+   "explain": "Few rows give false alarms (7.3: 20 flats gave 54 percent false alarms with no drift). Judge only with enough rows."
+  }
+ ]
+}

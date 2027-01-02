@@ -1,0 +1,95 @@
+{
+ "lesson": "mlops-7-5",
+ "cheatSheet": {
+  "keyPoints": [
+   "Alert = a human must act now. Everything else is a report.",
+   "How much and how long: \"above 2 percent for 3 hours in a row\" (rule B) and \"above 5 percent even once\" (rule C) together.",
+   "Count each rule's false and real alarms on a month of data before you trust it.",
+   "Volumes: phone call now, chat message today, weekly report. Alert on what users feel: slow, failing, wrong.",
+   "Alert when an expected message is missing. Each alert has a runbook; clean the rules every month."
+  ],
+  "syntax": [
+   {
+    "code": "temps = [36.8, 38.9, 39.2, 39.4, 37.0]\nstreak = 0\nfor t in temps:\n    streak = streak + 1 if t > 38 else 0\n    print(t, streak)\n",
+    "note": "A counter of values in a row above a line: add 1, or go back to 0. A rule rings when it reaches its number."
+   },
+   {
+    "code": "expected = set(range(1, 6))\narrived = {1, 2, 4, 5}\nprint(sorted(expected - arrived))   # [3]\n",
+    "note": "Set difference finds the messages that never came: silence is also a signal."
+   },
+   {
+    "code": "sounds = {\"fire\": \"siren\", \"dust\": \"note\"}\nprint(sounds.get(\"fire\"), sounds.get(\"rain\", \"note\"))\n",
+    "note": "A dict maps each kind of event to its volume; .get gives a default for the rest."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "An alert for any hour above the line (rule A): 29 false alarms in a simulated month.",
+    "fix": "Add how long (3 hours in a row) for small trouble and a high line (5 percent) for big trouble."
+   },
+   {
+    "mistake": "Alerting on CPU at 70 percent while the app is fast.",
+    "fix": "Users feel nothing: put it in the report. Alert on slow, failing, wrong."
+   },
+   {
+    "mistake": "No alert when nothing happens.",
+    "fix": "A night job that never ran sends no error. Alert when its message is missing."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "In the simulated month, rule A (any hour above 2 percent) rang 30 times. How many were false?",
+   "options": [
+    "0",
+    "1",
+    "29",
+    "30"
+   ],
+   "answer": 2,
+   "explain": "29 false and 1 real: the odd single hours above 2 percent rang too. That is how alert fatigue starts."
+  },
+  {
+   "q": "Rule B waits for 3 hours in a row above 2 percent. What does it cost?",
+   "options": [
+    "Nothing",
+    "The real trouble is found after 3 hours, not 1",
+    "It rings more often",
+    "It needs more servers"
+   ],
+   "answer": 1,
+   "explain": "B had 0 false alarms but found the bad night in its third hour. Rule C (above 5 percent) covers big trouble at once."
+  },
+  {
+   "q": "p95 is slow today and PSI has been above 0.2. How loud should it be?",
+   "options": [
+    "A chat message today",
+    "A phone call now",
+    "Nothing at all"
+   ],
+   "answer": 0,
+   "explain": "Worth a look today, not a call at 3 a.m. Phone calls are for the app being down or money being lost."
+  },
+  {
+   "q": "Which message helps a person woken at 3 a.m.?",
+   "options": [
+    "ALERT! value 0.31 > 0.2",
+    "Something is wrong",
+    "Check the server",
+    "Flat size drift, PSI 0.31, since Tuesday, Hyderabad only. First step: check if the form sends square metres"
+   ],
+   "answer": 3,
+   "explain": "Say what happened, since when, where, and the first step; link the graph and the runbook."
+  },
+  {
+   "q": "The night batch job did not run at all. No error came. What should have caught it?",
+   "options": [
+    "The error rate alert",
+    "An alert when its \"done\" message is missing",
+    "The CPU graph"
+   ],
+   "answer": 1,
+   "explain": "A job that never runs never fails. Alert when an expected message is MISSING."
+  }
+ ]
+}

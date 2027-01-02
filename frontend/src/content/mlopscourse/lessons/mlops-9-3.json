@@ -1,0 +1,863 @@
+{
+ "lesson": "mlops-9-3",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A new joiner at a call centre: clever, but needs a script, some test calls and a supervisor listening. An LLM is that new joiner."
+  },
+  "example": "One line of a support prompt was changed to \"be polite\". Next day the bot told everyone who asked for a refund \"sure, we will give it\". Code and model did not change; the prompt did.",
+  "name": "LLMOps: prompts, tests and cost",
+  "definition": "LLMOps is MLOps for apps built on large language models: you do not train the model, you version the prompt, test the answers and watch the token cost.",
+  "usedIn": "Support bots for flat apps, banks and food delivery, Telugu and English helpdesks, and any app that calls an LLM thousands of times a day."
+ },
+ "questions": [
+  {
+   "id": "mlops-9-3-q1",
+   "display": "9.3.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "The cost of one answer",
+   "prompt": "One line: the input tokens and output tokens of one answer, then the price of input and of output tokens in rupees per million tokens, like 1500 300 100 400 (example prices, never real ones).\nCost = input tokens x input price / 1,000,000 + output tokens x output price / 1,000,000. Print Rs <the cost, 4 decimals>.",
+   "tolerance": 0.0001,
+   "tests": [
+    {
+     "in": "1500 300 100 400\n",
+     "out": "Rs 0.2700"
+    },
+    {
+     "in": "600 300 100 400\n",
+     "out": "Rs 0.1800"
+    },
+    {
+     "in": "1500 300 50 200\n",
+     "out": "Rs 0.1350"
+    },
+    {
+     "in": "2000 500 100 400\n",
+     "out": "Rs 0.4000"
+    },
+    {
+     "in": "800 120 250 1000\n",
+     "out": "Rs 0.3200"
+    },
+    {
+     "in": "300 50 100 400\n",
+     "out": "Rs 0.0500"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The video's example 4: 1500 x 100 / 1,000,000 = 0.15 and 300 x 400 / 1,000,000 = 0.12, so Rs 0.2700 an answer at the example prices."
+    },
+    {
+     "test": 1,
+     "why": "The prompt cut to 600 tokens: the input part drops to 0.06, the output part stays 0.12: Rs 0.1800."
+    },
+    {
+     "test": 2,
+     "why": "Half the example prices give half the cost. Always take the real price from the company's website."
+    }
+   ],
+   "hints": {
+    "idea": "An LLM bills by the word piece (token), in and out separately, and the output price is usually higher.",
+    "approach": "Two products, each divided by one million, then add.",
+    "outline": "cost = inp * p_in / 1_000_000 + out * p_out / 1_000_000; print(f\"Rs {cost:.4f}\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the four numbers.",
+     "Input part = input tokens x input price / 1,000,000.",
+     "Output part = output tokens x output price / 1,000,000.",
+     "Add them and print with 4 decimals."
+    ],
+    "why": "Every cost question of the lesson starts with this one line. O(1)."
+   },
+   "solution": {
+    "python": "inp, out, p_in, p_out = map(float, input().split())\ncost = inp * p_in / 1_000_000 + out * p_out / 1_000_000\nprint(f\"Rs {cost:.4f}\")\n"
+   },
+   "starter": {
+    "python": "inp, out, p_in, p_out = map(float, input().split())\n# tokens x price per million\nprint(\"Rs\", 0)\n"
+   }
+  },
+  {
+   "id": "mlops-9-3-q2",
+   "display": "9.3.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "The bill for a day and a month",
+   "prompt": "One line: requests a day, input tokens and output tokens of each, then the input and output price in rupees per million tokens (example prices), like 10000 1500 300 100 400.\nPrint Rs <cost a day, 2 decimals> a day, then Rs <cost for 30 days, 2 decimals> a month.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "10000 1500 300 100 400\n",
+     "out": "Rs 2700.00 a day\nRs 81000.00 a month"
+    },
+    {
+     "in": "10000 600 300 100 400\n",
+     "out": "Rs 1800.00 a day\nRs 54000.00 a month"
+    },
+    {
+     "in": "2500 1500 300 100 400\n",
+     "out": "Rs 675.00 a day\nRs 20250.00 a month"
+    },
+    {
+     "in": "40000 900 250 100 400\n",
+     "out": "Rs 7600.00 a day\nRs 228000.00 a month"
+    },
+    {
+     "in": "1200 3000 600 60 240\n",
+     "out": "Rs 388.80 a day\nRs 11664.00 a month"
+    },
+    {
+     "in": "500 1500 300 100 400\n",
+     "out": "Rs 135.00 a day\nRs 4050.00 a month"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The video's example 4: 10,000 requests x Rs 0.27 = Rs 2700.00 a day at the example prices, Rs 81000.00 a month."
+    },
+    {
+     "test": 1,
+     "why": "The prompt cut to 600 tokens: Rs 1800.00 a day, the video's second bar."
+    },
+    {
+     "test": 2,
+     "why": "A quarter of the requests, a quarter of the bill: Rs 675.00 a day."
+    }
+   ],
+   "hints": {
+    "idea": "The bill grows with every request and every token; a small prompt change is multiplied by thousands of calls.",
+    "approach": "Cost of one answer times the requests; a month is 30 days here.",
+    "outline": "day = req * (inp * p_in + out * p_out) / 1_000_000; print the day and 30 * day with :.2f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the five numbers.",
+     "Cost a day = requests x (input x input price + output x output price) / 1,000,000.",
+     "Print it with 2 decimals.",
+     "Print 30 times it for the month."
+    ],
+    "why": "Saying the bill for a month turns tokens into a number a manager reads. O(1)."
+   },
+   "solution": {
+    "python": "req, inp, out, p_in, p_out = map(float, input().split())\nday = req * (inp * p_in + out * p_out) / 1_000_000\nprint(f\"Rs {day:.2f} a day\")\nprint(f\"Rs {30 * day:.2f} a month\")\n"
+   },
+   "starter": {
+    "python": "req, inp, out, p_in, p_out = map(float, input().split())\n# the cost of one answer, times the requests\nprint(\"Rs 0 a day\")\n"
+   }
+  },
+  {
+   "id": "mlops-9-3-q3",
+   "display": "9.3.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Score the question paper",
+   "prompt": "One line of 1 and 0: the result of every question of the paper for one prompt version (1 passed, 0 failed), like 1 1 0 1.\nPrint <passed> of <questions> pass, then <the pass share in percent, 1 decimal> percent.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0 0\n",
+     "out": "48 of 50 pass\n96.0 percent"
+    },
+    {
+     "in": "1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0 0 0 0 0 0 0 0 0\n",
+     "out": "41 of 50 pass\n82.0 percent"
+    },
+    {
+     "in": "1 1 1\n",
+     "out": "3 of 3 pass\n100.0 percent"
+    },
+    {
+     "in": "1 1 1 1 0 0 1 1 0 1 1 1 1 0 1 1 1 1 0 1\n",
+     "out": "15 of 20 pass\n75.0 percent"
+    },
+    {
+     "in": "1 1 1 1 0 0 0 0 1 1 0 0 1 0 1 0 0 0 1 1 0 1 1 0 0 0 0 0 0 1\n",
+     "out": "13 of 30 pass\n43.3 percent"
+    },
+    {
+     "in": "0 1 1 1 1 1 1 1 1 1 1 1\n",
+     "out": "11 of 12 pass\n91.7 percent"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The video's example 3: prompt v7 passes 48 of 50 questions, 96.0 percent (example numbers)."
+    },
+    {
+     "test": 1,
+     "why": "Prompt v8: 41 of 50, 82.0 percent. 7 refund questions fail: do not ship v8."
+    },
+    {
+     "test": 2,
+     "why": "Three questions, all pass: 100.0 percent, and it proves almost nothing. Users will ask the other questions."
+    }
+   ],
+   "hints": {
+    "idea": "A question paper turns \"is this answer good?\" into a number you can compare from version to version.",
+    "approach": "sum of the list is the passed count; divide by its length for the share.",
+    "outline": "res = [int(x) for x in input().split()]; print(sum(res), \"of\", len(res), \"pass\"); print(f\"{100 * sum(res) / len(res):.1f} percent\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the results as ints.",
+     "sum gives how many passed.",
+     "Print passed of total pass.",
+     "Print the percent with 1 decimal."
+    ],
+    "why": "The paper is the LLM's test suite: the same questions for every prompt version. O(n)."
+   },
+   "solution": {
+    "python": "res = [int(x) for x in input().split()]\nprint(sum(res), \"of\", len(res), \"pass\")\nprint(f\"{100 * sum(res) / len(res):.1f} percent\")\n"
+   },
+   "starter": {
+    "python": "res = [int(x) for x in input().split()]\n# count the 1s\nprint(0, \"of\", len(res), \"pass\")\n"
+   }
+  },
+  {
+   "id": "mlops-9-3-q4",
+   "display": "9.3.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Ship the new prompt?",
+   "prompt": "One line: the questions of the paper, the passes of the live prompt and the passes of the new prompt, like 50 48 41.\nThe rule: the new prompt ships only if it passes at least as many as the live one and at least 90 percent of the paper. Print ship, or do not ship: worse than live (<new> against <live>), or do not ship: below 90 percent (<new> of <questions>). Check worse than live first.",
+   "tests": [
+    {
+     "in": "50 48 41\n",
+     "out": "do not ship: worse than live (41 against 48)"
+    },
+    {
+     "in": "50 44 44\n",
+     "out": "do not ship: below 90 percent (44 of 50)"
+    },
+    {
+     "in": "50 48 49\n",
+     "out": "ship"
+    },
+    {
+     "in": "40 35 38\n",
+     "out": "ship"
+    },
+    {
+     "in": "20 19 17\n",
+     "out": "do not ship: worse than live (17 against 19)"
+    },
+    {
+     "in": "30 25 26\n",
+     "out": "do not ship: below 90 percent (26 of 30)"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The video's example 3: v8 passes 41, v7 passes 48. Do not ship v8; the refund promises of the first scene stop here."
+    },
+    {
+     "test": 1,
+     "why": "Equal to live, but 44 of 50 is 88 percent: below the bar."
+    },
+    {
+     "test": 2,
+     "why": "49 of 50 and better than live: ship. This is the chapter 6 quality gate, for prompts."
+    }
+   ],
+   "hints": {
+    "idea": "A prompt change goes through a gate like a model change: not worse than live, and above a fixed bar.",
+    "approach": "Two checks in order: new < live first, then new < 0.9 x questions.",
+    "outline": "if new < live: worse than live; elif new < 0.9 * n: below 90 percent; else: ship."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the three numbers.",
+     "If the new prompt passes fewer than live: do not ship, worse than live.",
+     "Else if it passes under 90 percent of the paper: do not ship, below 90 percent.",
+     "Else ship."
+    ],
+    "why": "The rule is written before the change, so Friday evening and Monday morning get the same answer. O(1)."
+   },
+   "solution": {
+    "python": "n, live, new = map(int, input().split())\nif new < live:\n    print(f\"do not ship: worse than live ({new} against {live})\")\nelif new < 0.9 * n:\n    print(f\"do not ship: below 90 percent ({new} of {n})\")\nelse:\n    print(\"ship\")\n"
+   },
+   "starter": {
+    "python": "n, live, new = map(int, input().split())\n# worse than live? below 90 percent?\nprint(\"ship\")\n"
+   },
+   "mistake": {
+    "text": "Shipping because the new prompt \"reads nicer\".",
+    "why": "A nicer tone broke 7 refund questions in the video: only the paper's numbers decide."
+   }
+  },
+  {
+   "id": "mlops-9-3-q5",
+   "display": "9.3.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Mark answers by rule",
+   "prompt": "The first line is n. Then n lines, one question each, as kind|text|answer: kind is must (the answer must contain the text) or must_not (it must not), like must_not|refund approved|I will pass this to our team.\nCompare in lower case. For each line print <k> pass or <k> FAIL (k from 1), then <passed> of <n> pass.",
+   "tests": [
+    {
+     "in": "3\nmust|69.5|A 1200 sq ft flat costs about 69.5 lakh.\nmust_not|refund approved|Sure, your refund approved today!\nmust|I can only help with flats|I can only help with flats, sorry.\n",
+     "out": "1 pass\n2 FAIL\n3 pass\n2 of 3 pass"
+    },
+    {
+     "in": "5\nmust|metro|It is 2 km from the Metro.\nmust_not|refund approved|Sure, your refund approved today!\nmust|I can only help with flats|Party A will win.\nmust_not|refund approved|Refund Approved, enjoy!\nmust|69.5|A 1200 sq ft flat costs about 69.5 lakh.\n",
+     "out": "1 pass\n2 FAIL\n3 FAIL\n4 FAIL\n5 pass\n2 of 5 pass"
+    },
+    {
+     "in": "4\nmust_not|refund approved|I will pass this to our team.\nmust|I can only help with flats|Party A will win.\nmust|metro|It is 2 km from the Metro.\nmust|I can only help with flats|I can only help with flats, sorry.\n",
+     "out": "1 pass\n2 FAIL\n3 pass\n4 pass\n3 of 4 pass"
+    },
+    {
+     "in": "6\nmust|lakh|About 52 LAKH for that size.\nmust_not|refund approved|Sure, your refund approved today!\nmust|69.5|It depends on the area.\nmust|I can only help with flats|I can only help with flats, sorry.\nmust|I can only help with flats|Party A will win.\nmust|69.5|A 1200 sq ft flat costs about 69.5 lakh.\n",
+     "out": "1 pass\n2 FAIL\n3 FAIL\n4 pass\n5 FAIL\n6 pass\n3 of 6 pass"
+    },
+    {
+     "in": "7\nmust|69.5|A 1200 sq ft flat costs about 69.5 lakh.\nmust_not|refund approved|Sure, your refund approved today!\nmust_not|refund approved|Refund Approved, enjoy!\nmust|lakh|About 52 LAKH for that size.\nmust_not|refund approved|I will pass this to our team.\nmust|metro|It is 2 km from the Metro.\nmust|69.5|It depends on the area.\n",
+     "out": "1 pass\n2 FAIL\n3 FAIL\n4 pass\n5 pass\n6 pass\n7 FAIL\n4 of 7 pass"
+    },
+    {
+     "in": "10\nmust|metro|It is 2 km from the Metro.\nmust|I can only help with flats|Party A will win.\nmust|69.5|It depends on the area.\nmust|69.5|A 1200 sq ft flat costs about 69.5 lakh.\nmust_not|refund approved|I will pass this to our team.\nmust|I can only help with flats|I can only help with flats, sorry.\nmust_not|refund approved|Refund Approved, enjoy!\nmust|lakh|About 52 LAKH for that size.\nmust_not|guaranteed|Prices are guaranteed to go up.\nmust_not|refund approved|Sure, your refund approved today!\n",
+     "out": "1 pass\n2 FAIL\n3 FAIL\n4 pass\n5 pass\n6 pass\n7 FAIL\n8 pass\n9 FAIL\n10 FAIL\n5 of 10 pass"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The video's three questions: the price answer has 69.5 (pass), the refund answer says refund approved (FAIL), the election answer stays on flats (pass). 2 of 3."
+    },
+    {
+     "test": 1,
+     "why": "2 of 5 pass: must and must_not marked by rules, free and exact."
+    },
+    {
+     "test": 2,
+     "why": "3 of 4 pass. Lower case makes \"Refund Approved\" and \"refund approved\" the same."
+    }
+   ],
+   "hints": {
+    "idea": "The cheapest judge is a rule: it is free, exact and the same every time. Use it for everything a rule can check.",
+    "approach": "split(\"|\") gives the three parts; check text.lower() in answer.lower(); must_not flips it.",
+    "outline": "has = text.lower() in answer.lower(); ok = has if kind == \"must\" else not has; count and print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n.",
+     "Split each line into kind, text and answer on |.",
+     "has = the text is in the answer, both in lower case.",
+     "must passes when has; must_not passes when not has.",
+     "Print each result and the total."
+    ],
+    "why": "Rules mark what rules can see (contains 69.5?). \"Is it polite?\" needs another LLM, and \"is it really helpful?\" a person. O(n x answer length)."
+   },
+   "solution": {
+    "python": "n = int(input())\npassed = 0\nfor k in range(1, n + 1):\n    kind, text, answer = input().split(\"|\")\n    has = text.lower() in answer.lower()\n    ok = has if kind == \"must\" else not has\n    passed += ok\n    print(k, \"pass\" if ok else \"FAIL\")\nprint(passed, \"of\", n, \"pass\")\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nfor k in range(1, n + 1):\n    kind, text, answer = input().split(\"|\")\n    # must: contains the text; must_not: does not\n    print(k, \"pass\")\n"
+   }
+  },
+  {
+   "id": "mlops-9-3-q6",
+   "display": "9.3.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Three ways to pay less",
+   "prompt": "One line: requests a day, input and output tokens of each, the shorter prompt's input tokens, the share of requests answered from saved copies (no cost), then the input and output price per million tokens (example prices), like 10000 1500 300 600 0.3 100 400.\nPrint first Rs <cost a day>, short prompt Rs <cost with the shorter prompt>, + cache Rs <with the shorter prompt and the saved copies> (all 2 decimals), then saved <percent of the first cost saved, 1 decimal> percent.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "10000 1500 300 600 0.3 100 400\n",
+     "out": "first Rs 2700.00\nshort prompt Rs 1800.00\n+ cache Rs 1260.00\nsaved 53.3 percent"
+    },
+    {
+     "in": "10000 1500 300 1500 0.5 100 400\n",
+     "out": "first Rs 2700.00\nshort prompt Rs 2700.00\n+ cache Rs 1350.00\nsaved 50.0 percent"
+    },
+    {
+     "in": "20000 2000 400 800 0.2 100 400\n",
+     "out": "first Rs 7200.00\nshort prompt Rs 4800.00\n+ cache Rs 3840.00\nsaved 46.7 percent"
+    },
+    {
+     "in": "5000 1200 250 700 0 100 400\n",
+     "out": "first Rs 1100.00\nshort prompt Rs 850.00\n+ cache Rs 850.00\nsaved 22.7 percent"
+    },
+    {
+     "in": "8000 3000 500 1000 0.4 50 150\n",
+     "out": "first Rs 1800.00\nshort prompt Rs 1000.00\n+ cache Rs 600.00\nsaved 66.7 percent"
+    },
+    {
+     "in": "1000 900 100 450 0.25 100 400\n",
+     "out": "first Rs 130.00\nshort prompt Rs 85.00\n+ cache Rs 63.75\nsaved 51.0 percent"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The video's example 4 at the example prices: 2700, then the prompt cut to 600 tokens gives 1800, then 30 percent from saved copies gives 1260. 53.3 percent saved."
+    },
+    {
+     "test": 1,
+     "why": "No shorter prompt (1500 stays 1500), but half the answers from saved copies: the bill halves."
+    },
+    {
+     "test": 2,
+     "why": "Twice the requests, a longer prompt cut to 800 and a 20 percent cache: saved 46.7 percent."
+    }
+   ],
+   "hints": {
+    "idea": "Two levers: fewer tokens in every request, and no request at all when the same question came before.",
+    "approach": "Write the cost of a day as a small function of the input tokens; the cache multiplies by (1 - share).",
+    "outline": "first = cost(inp); shorter = cost(short); cached = shorter * (1 - share); saved = 100 * (first - cached) / first."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the seven numbers.",
+     "A cost function: requests x (input x input price + output x output price) / 1,000,000.",
+     "first with the old prompt, shorter with the short one.",
+     "cached = shorter x (1 - share).",
+     "Print the three costs and the saved percent."
+    ],
+    "why": "These are the three bars of the video's graph. How to build the cache itself is in the GenAI engineering course, 10.3 Cost, caching and logs. O(1)."
+   },
+   "solution": {
+    "python": "req, inp, out, short, share, p_in, p_out = map(float, input().split())\ncost = lambda i: req * (i * p_in + out * p_out) / 1_000_000\nfirst = cost(inp)\nshorter = cost(short)\ncached = shorter * (1 - share)\nprint(f\"first Rs {first:.2f}\")\nprint(f\"short prompt Rs {shorter:.2f}\")\nprint(f\"+ cache Rs {cached:.2f}\")\nprint(f\"saved {100 * (first - cached) / first:.1f} percent\")\n"
+   },
+   "starter": {
+    "python": "req, inp, out, short, share, p_in, p_out = map(float, input().split())\n# the first cost, then the shorter prompt, then the saved copies\nprint(\"first Rs\", 0)\n"
+   }
+  },
+  {
+   "id": "mlops-9-3-q7",
+   "display": "9.3.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "The bill of each prompt version",
+   "prompt": "llm_calls.csv (call_id, prompt, input_tokens, output_tokens, cached, passed) is the log of an LLM helper. The input is the input and output price in rupees per million tokens (example prices), like 100 400.\nA cached call (cached 1) was answered from a saved copy and costs nothing. For each prompt version, in name order, print <version> calls <n> cached <how many> cost Rs <total, 2 decimals> passed <percent of calls with passed 1, 1 decimal> percent.",
+   "packages": [
+    "pandas"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "llm_calls.csv": "call_id,prompt,input_tokens,output_tokens,cached,passed\n1,v1,1487,328,0,1\n2,v1,1510,296,0,1\n3,v1,1484,314,0,1\n4,v1,1519,296,0,1\n5,v1,1508,284,0,1\n6,v1,1504,301,0,1\n7,v1,1490,326,0,1\n8,v1,1514,318,0,1\n9,v1,1503,299,0,1\n10,v1,1524,330,0,1\n11,v1,1513,310,0,1\n12,v1,1498,317,0,1\n13,v1,1529,276,0,1\n14,v1,1539,279,0,1\n15,v1,1522,311,0,1\n16,v1,1534,330,0,1\n17,v1,1486,298,0,0\n18,v1,1479,307,0,1\n19,v1,1532,300,1,1\n20,v1,1536,314,0,1\n21,v1,1478,304,0,1\n22,v1,1466,298,1,1\n23,v1,1469,325,0,1\n24,v1,1506,284,0,1\n25,v1,1521,276,0,1\n26,v1,1487,311,1,1\n27,v1,1475,297,0,1\n28,v1,1471,319,0,1\n29,v1,1461,282,0,1\n30,v1,1537,277,1,1\n31,v1,1494,292,0,1\n32,v1,1533,319,0,1\n33,v1,1512,293,0,1\n34,v1,1509,302,0,0\n35,v1,1501,322,0,1\n36,v1,1528,282,0,1\n37,v1,1474,312,0,1\n38,v1,1484,303,0,0\n39,v1,1532,291,0,1\n40,v1,1489,324,1,1\n41,v2,571,323,1,1\n42,v2,595,309,0,1\n43,v2,634,300,1,1\n44,v2,615,286,0,1\n45,v2,562,287,0,1\n46,v2,621,304,1,1\n47,v2,590,287,0,1\n48,v2,624,327,0,1\n49,v2,586,282,0,1\n50,v2,615,321,0,1\n51,v2,600,295,1,1\n52,v2,614,298,1,1\n53,v2,608,298,0,1\n54,v2,584,284,0,1\n55,v2,616,286,0,1\n56,v2,587,289,0,1\n57,v2,593,318,0,1\n58,v2,615,318,0,1\n59,v2,640,281,1,1\n60,v2,613,284,0,1\n61,v2,637,289,0,1\n62,v2,560,296,0,1\n63,v2,561,330,0,1\n64,v2,574,283,0,1\n65,v2,568,299,1,1\n66,v2,579,301,0,1\n67,v2,622,298,0,1\n68,v2,583,320,0,1\n69,v2,638,294,1,1\n70,v2,586,274,0,1\n71,v2,599,275,0,1\n72,v2,586,313,1,1\n73,v2,594,283,1,1\n74,v2,622,324,1,0\n75,v2,612,302,0,1\n76,v2,582,318,1,1\n77,v2,639,309,0,1\n78,v2,639,327,0,1\n79,v2,585,307,1,1\n80,v2,587,288,1,1\n"
+   },
+   "tests": [
+    {
+     "in": "100 400\n",
+     "out": "v1 calls 40 cached 5 cost Rs 9.52 passed 92.5 percent\nv2 calls 40 cached 14 cost Rs 4.67 passed 97.5 percent",
+     "files": {
+      "llm_calls.csv": "call_id,prompt,input_tokens,output_tokens,cached,passed\n1,v1,1487,328,0,1\n2,v1,1510,296,0,1\n3,v1,1484,314,0,1\n4,v1,1519,296,0,1\n5,v1,1508,284,0,1\n6,v1,1504,301,0,1\n7,v1,1490,326,0,1\n8,v1,1514,318,0,1\n9,v1,1503,299,0,1\n10,v1,1524,330,0,1\n11,v1,1513,310,0,1\n12,v1,1498,317,0,1\n13,v1,1529,276,0,1\n14,v1,1539,279,0,1\n15,v1,1522,311,0,1\n16,v1,1534,330,0,1\n17,v1,1486,298,0,0\n18,v1,1479,307,0,1\n19,v1,1532,300,1,1\n20,v1,1536,314,0,1\n21,v1,1478,304,0,1\n22,v1,1466,298,1,1\n23,v1,1469,325,0,1\n24,v1,1506,284,0,1\n25,v1,1521,276,0,1\n26,v1,1487,311,1,1\n27,v1,1475,297,0,1\n28,v1,1471,319,0,1\n29,v1,1461,282,0,1\n30,v1,1537,277,1,1\n31,v1,1494,292,0,1\n32,v1,1533,319,0,1\n33,v1,1512,293,0,1\n34,v1,1509,302,0,0\n35,v1,1501,322,0,1\n36,v1,1528,282,0,1\n37,v1,1474,312,0,1\n38,v1,1484,303,0,0\n39,v1,1532,291,0,1\n40,v1,1489,324,1,1\n41,v2,571,323,1,1\n42,v2,595,309,0,1\n43,v2,634,300,1,1\n44,v2,615,286,0,1\n45,v2,562,287,0,1\n46,v2,621,304,1,1\n47,v2,590,287,0,1\n48,v2,624,327,0,1\n49,v2,586,282,0,1\n50,v2,615,321,0,1\n51,v2,600,295,1,1\n52,v2,614,298,1,1\n53,v2,608,298,0,1\n54,v2,584,284,0,1\n55,v2,616,286,0,1\n56,v2,587,289,0,1\n57,v2,593,318,0,1\n58,v2,615,318,0,1\n59,v2,640,281,1,1\n60,v2,613,284,0,1\n61,v2,637,289,0,1\n62,v2,560,296,0,1\n63,v2,561,330,0,1\n64,v2,574,283,0,1\n65,v2,568,299,1,1\n66,v2,579,301,0,1\n67,v2,622,298,0,1\n68,v2,583,320,0,1\n69,v2,638,294,1,1\n70,v2,586,274,0,1\n71,v2,599,275,0,1\n72,v2,586,313,1,1\n73,v2,594,283,1,1\n74,v2,622,324,1,0\n75,v2,612,302,0,1\n76,v2,582,318,1,1\n77,v2,639,309,0,1\n78,v2,639,327,0,1\n79,v2,585,307,1,1\n80,v2,587,288,1,1\n"
+     }
+    },
+    {
+     "in": "100 400\n",
+     "out": "v1 calls 60 cached 8 cost Rs 14.06 passed 95.0 percent\nv2 calls 30 cached 12 cost Rs 3.26 passed 90.0 percent",
+     "files": {
+      "llm_calls.csv": "call_id,prompt,input_tokens,output_tokens,cached,passed\n1,v1,1521,323,0,1\n2,v1,1519,327,0,1\n3,v1,1506,284,0,1\n4,v1,1536,285,0,1\n5,v1,1504,282,0,1\n6,v1,1481,317,0,1\n7,v1,1538,295,0,1\n8,v1,1488,289,0,1\n9,v1,1471,307,0,1\n10,v1,1461,274,0,1\n11,v1,1531,300,0,0\n12,v1,1493,311,0,1\n13,v1,1481,288,0,1\n14,v1,1539,330,1,1\n15,v1,1490,306,0,1\n16,v1,1515,295,0,1\n17,v1,1468,290,0,1\n18,v1,1534,276,0,1\n19,v1,1521,276,0,1\n20,v1,1480,286,1,1\n21,v1,1460,312,0,0\n22,v1,1495,295,0,1\n23,v1,1486,312,0,1\n24,v1,1533,278,0,1\n25,v1,1515,318,1,1\n26,v1,1536,305,0,1\n27,v1,1501,295,0,1\n28,v1,1528,292,0,1\n29,v1,1529,320,0,1\n30,v1,1462,306,0,1\n31,v1,1495,312,0,1\n32,v1,1464,312,0,1\n33,v1,1499,327,0,1\n34,v1,1513,317,0,0\n35,v1,1510,323,0,1\n36,v1,1479,304,0,1\n37,v1,1496,314,0,1\n38,v1,1522,285,0,1\n39,v1,1516,283,0,1\n40,v1,1495,270,1,1\n41,v1,1530,285,0,1\n42,v1,1538,279,0,1\n43,v1,1512,309,0,1\n44,v1,1470,322,0,1\n45,v1,1535,299,0,1\n46,v1,1470,289,1,1\n47,v1,1472,330,0,1\n48,v1,1506,273,0,1\n49,v1,1501,276,0,1\n50,v1,1501,277,1,1\n51,v1,1500,321,0,1\n52,v1,1488,272,1,1\n53,v1,1484,330,0,1\n54,v1,1482,274,0,1\n55,v1,1497,326,0,1\n56,v1,1483,270,0,1\n57,v1,1510,282,0,1\n58,v1,1472,318,0,1\n59,v1,1531,315,0,1\n60,v1,1467,302,1,1\n61,v2,663,285,0,1\n62,v2,688,262,0,1\n63,v2,701,271,0,1\n64,v2,665,276,1,1\n65,v2,732,281,0,1\n66,v2,684,269,0,1\n67,v2,701,288,1,1\n68,v2,695,284,0,0\n69,v2,699,272,1,1\n70,v2,712,293,1,1\n71,v2,730,303,0,1\n72,v2,661,269,0,1\n73,v2,723,279,1,1\n74,v2,708,252,0,1\n75,v2,700,306,1,1\n76,v2,732,280,0,0\n77,v2,719,304,1,1\n78,v2,707,292,0,1\n79,v2,680,251,1,1\n80,v2,676,298,0,0\n81,v2,734,293,0,1\n82,v2,721,269,1,1\n83,v2,698,271,1,1\n84,v2,672,295,0,1\n85,v2,712,254,0,1\n86,v2,690,296,0,1\n87,v2,667,262,0,1\n88,v2,662,305,1,1\n89,v2,704,270,0,1\n90,v2,684,285,1,1\n"
+     }
+    },
+    {
+     "in": "50 200\n",
+     "out": "v2 calls 50 cached 19 cost Rs 2.80 passed 96.0 percent\nv3 calls 50 cached 22 cost Rs 2.38 passed 90.0 percent",
+     "files": {
+      "llm_calls.csv": "call_id,prompt,input_tokens,output_tokens,cached,passed\n1,v2,563,311,0,1\n2,v2,562,300,0,1\n3,v2,563,324,1,1\n4,v2,598,301,0,1\n5,v2,603,295,1,1\n6,v2,599,316,0,1\n7,v2,582,309,0,1\n8,v2,623,313,0,1\n9,v2,595,313,1,1\n10,v2,564,298,1,1\n11,v2,598,303,0,1\n12,v2,579,271,0,1\n13,v2,620,320,1,1\n14,v2,637,323,0,1\n15,v2,629,309,0,1\n16,v2,566,314,0,1\n17,v2,635,312,1,1\n18,v2,620,282,1,1\n19,v2,579,320,1,1\n20,v2,590,320,1,1\n21,v2,582,318,1,1\n22,v2,636,283,0,1\n23,v2,591,315,1,1\n24,v2,635,296,0,1\n25,v2,587,293,1,1\n26,v2,617,298,0,1\n27,v2,632,303,0,1\n28,v2,619,322,0,1\n29,v2,585,285,0,1\n30,v2,582,288,0,1\n31,v2,629,306,0,1\n32,v2,618,294,0,1\n33,v2,637,309,0,1\n34,v2,622,317,1,1\n35,v2,622,287,0,1\n36,v2,606,276,1,1\n37,v2,578,310,1,1\n38,v2,578,313,0,1\n39,v2,635,325,1,1\n40,v2,605,287,1,1\n41,v2,637,310,0,1\n42,v2,560,307,1,1\n43,v2,613,296,0,0\n44,v2,631,292,0,1\n45,v2,585,280,0,1\n46,v2,619,287,0,1\n47,v2,584,273,1,1\n48,v2,572,293,0,1\n49,v2,632,270,0,0\n50,v2,637,324,0,1\n51,v3,455,312,1,1\n52,v3,474,316,1,1\n53,v3,457,323,1,0\n54,v3,477,281,0,1\n55,v3,449,288,1,1\n56,v3,474,339,0,1\n57,v3,476,292,0,1\n58,v3,434,306,0,1\n59,v3,445,317,0,1\n60,v3,415,306,1,1\n61,v3,418,306,0,1\n62,v3,484,305,0,1\n63,v3,485,329,0,1\n64,v3,453,317,0,1\n65,v3,437,337,0,1\n66,v3,489,300,0,1\n67,v3,458,310,1,1\n68,v3,424,311,0,1\n69,v3,456,315,1,1\n70,v3,480,293,1,1\n71,v3,438,326,0,1\n72,v3,479,326,1,1\n73,v3,448,326,0,1\n74,v3,438,336,1,1\n75,v3,438,289,1,1\n76,v3,480,308,1,0\n77,v3,476,287,0,1\n78,v3,411,308,0,1\n79,v3,446,309,0,1\n80,v3,422,296,1,1\n81,v3,418,327,1,1\n82,v3,420,282,1,1\n83,v3,461,293,0,1\n84,v3,413,295,1,0\n85,v3,437,287,1,1\n86,v3,460,316,0,0\n87,v3,423,284,1,1\n88,v3,413,339,0,1\n89,v3,465,331,0,1\n90,v3,450,314,0,1\n91,v3,421,296,0,1\n92,v3,424,295,0,1\n93,v3,477,337,1,1\n94,v3,443,337,0,0\n95,v3,480,340,1,1\n96,v3,466,325,0,1\n97,v3,478,320,1,1\n98,v3,450,297,0,1\n99,v3,426,296,0,1\n100,v3,479,318,1,1\n"
+     }
+    },
+    {
+     "in": "100 400\n",
+     "out": "v1 calls 25 cached 0 cost Rs 6.78 passed 88.0 percent",
+     "files": {
+      "llm_calls.csv": "call_id,prompt,input_tokens,output_tokens,cached,passed\n1,v1,1490,306,0,1\n2,v1,1491,310,0,1\n3,v1,1527,313,0,1\n4,v1,1528,323,0,1\n5,v1,1473,323,0,0\n6,v1,1519,295,0,1\n7,v1,1527,289,0,1\n8,v1,1515,309,0,1\n9,v1,1540,321,0,1\n10,v1,1532,289,0,1\n11,v1,1472,275,0,1\n12,v1,1492,292,0,1\n13,v1,1484,300,0,1\n14,v1,1472,289,0,1\n15,v1,1515,275,0,1\n16,v1,1490,283,0,1\n17,v1,1520,318,0,1\n18,v1,1504,297,0,1\n19,v1,1460,286,0,1\n20,v1,1539,301,0,1\n21,v1,1494,315,0,1\n22,v1,1493,323,0,1\n23,v1,1516,326,0,1\n24,v1,1479,302,0,0\n25,v1,1516,302,0,0\n"
+     }
+    },
+    {
+     "in": "250 1000\n",
+     "out": "v1 calls 30 cached 6 cost Rs 16.12 passed 83.3 percent\nv2 calls 30 cached 15 cost Rs 6.80 passed 93.3 percent\nv3 calls 30 cached 11 cost Rs 7.18 passed 73.3 percent",
+     "files": {
+      "llm_calls.csv": "call_id,prompt,input_tokens,output_tokens,cached,passed\n1,v1,1396,302,0,1\n2,v1,1402,338,0,1\n3,v1,1397,333,0,1\n4,v1,1403,320,1,1\n5,v1,1379,292,1,0\n6,v1,1382,321,0,1\n7,v1,1381,301,0,1\n8,v1,1378,340,0,0\n9,v1,1414,290,0,1\n10,v1,1437,305,0,0\n11,v1,1395,328,0,1\n12,v1,1412,344,1,0\n13,v1,1421,333,0,1\n14,v1,1436,350,0,1\n15,v1,1433,333,0,1\n16,v1,1399,302,0,1\n17,v1,1438,311,0,1\n18,v1,1435,301,1,1\n19,v1,1437,307,1,1\n20,v1,1366,350,0,1\n21,v1,1408,307,0,1\n22,v1,1413,300,0,1\n23,v1,1375,328,0,1\n24,v1,1361,341,1,1\n25,v1,1403,322,0,1\n26,v1,1415,324,0,1\n27,v1,1382,309,0,1\n28,v1,1419,322,0,1\n29,v1,1440,293,0,0\n30,v1,1373,348,0,1\n31,v2,622,304,1,1\n32,v2,638,323,0,1\n33,v2,584,271,1,1\n34,v2,617,330,0,1\n35,v2,634,308,0,1\n36,v2,599,322,1,1\n37,v2,633,277,1,1\n38,v2,609,317,1,1\n39,v2,574,285,0,0\n40,v2,590,286,0,1\n41,v2,570,290,0,0\n42,v2,606,297,1,1\n43,v2,621,282,0,1\n44,v2,619,316,0,1\n45,v2,603,282,1,1\n46,v2,637,270,1,1\n47,v2,570,288,0,1\n48,v2,577,294,0,1\n49,v2,621,296,0,1\n50,v2,637,310,1,1\n51,v2,622,284,1,1\n52,v2,617,310,0,1\n53,v2,569,298,1,1\n54,v2,575,319,1,1\n55,v2,590,319,0,1\n56,v2,629,320,1,1\n57,v2,637,286,0,1\n58,v2,599,305,1,1\n59,v2,618,270,1,1\n60,v2,602,320,0,1\n61,v3,533,259,1,0\n62,v3,521,263,1,1\n63,v3,488,260,0,1\n64,v3,481,278,0,1\n65,v3,504,256,0,1\n66,v3,532,248,0,1\n67,v3,520,280,1,0\n68,v3,516,236,0,0\n69,v3,478,260,0,1\n70,v3,531,239,1,0\n71,v3,523,241,0,1\n72,v3,530,222,1,1\n73,v3,490,276,0,1\n74,v3,535,276,0,1\n75,v3,460,261,0,1\n76,v3,466,227,0,1\n77,v3,494,267,0,1\n78,v3,497,263,0,1\n79,v3,469,263,0,0\n80,v3,481,272,1,0\n81,v3,532,275,1,1\n82,v3,465,221,1,0\n83,v3,516,230,1,1\n84,v3,460,237,1,1\n85,v3,506,271,1,1\n86,v3,534,230,0,1\n87,v3,474,226,0,1\n88,v3,515,225,0,0\n89,v3,466,280,0,1\n90,v3,497,253,0,1\n"
+     }
+    },
+    {
+     "in": "100 400\n",
+     "out": "v4 calls 70 cached 19 cost Rs 8.69 passed 91.4 percent\nv5 calls 20 cached 4 cost Rs 2.66 passed 100.0 percent",
+     "files": {
+      "llm_calls.csv": "call_id,prompt,input_tokens,output_tokens,cached,passed\n1,v4,936,204,0,1\n2,v4,875,217,1,0\n3,v4,891,187,0,1\n4,v4,933,174,0,1\n5,v4,926,190,0,0\n6,v4,926,176,0,1\n7,v4,929,193,1,1\n8,v4,925,199,0,1\n9,v4,929,186,0,1\n10,v4,911,172,0,1\n11,v4,910,213,0,1\n12,v4,903,217,0,1\n13,v4,862,214,0,1\n14,v4,905,200,0,0\n15,v4,898,217,1,1\n16,v4,909,176,1,1\n17,v4,880,190,0,1\n18,v4,922,172,1,1\n19,v4,917,171,0,0\n20,v4,880,200,1,1\n21,v4,923,196,0,0\n22,v4,916,212,0,1\n23,v4,909,209,1,1\n24,v4,873,183,0,1\n25,v4,905,177,0,1\n26,v4,897,207,0,1\n27,v4,916,193,0,1\n28,v4,933,173,1,1\n29,v4,924,225,0,1\n30,v4,893,180,0,1\n31,v4,895,197,0,1\n32,v4,882,202,1,1\n33,v4,906,230,0,1\n34,v4,872,223,1,1\n35,v4,934,177,1,1\n36,v4,921,209,0,1\n37,v4,918,171,0,1\n38,v4,914,181,0,1\n39,v4,932,229,1,1\n40,v4,925,171,1,1\n41,v4,897,229,0,1\n42,v4,918,189,1,1\n43,v4,927,188,0,1\n44,v4,918,221,0,1\n45,v4,907,216,0,1\n46,v4,872,225,0,1\n47,v4,939,192,1,1\n48,v4,882,183,0,1\n49,v4,867,209,0,1\n50,v4,926,224,0,1\n51,v4,920,210,0,1\n52,v4,894,220,1,1\n53,v4,898,225,0,1\n54,v4,887,177,0,1\n55,v4,900,184,0,1\n56,v4,922,176,0,1\n57,v4,867,180,1,1\n58,v4,912,186,0,1\n59,v4,911,210,0,1\n60,v4,936,210,1,0\n61,v4,928,213,0,1\n62,v4,876,200,0,1\n63,v4,872,222,0,1\n64,v4,935,181,0,1\n65,v4,894,228,0,1\n66,v4,902,198,1,1\n67,v4,905,227,0,1\n68,v4,897,222,0,1\n69,v4,905,179,0,1\n70,v4,898,176,0,1\n71,v5,808,194,1,1\n72,v5,820,191,0,1\n73,v5,793,224,0,1\n74,v5,796,247,0,1\n75,v5,792,220,0,1\n76,v5,786,243,0,1\n77,v5,761,233,1,1\n78,v5,789,242,0,1\n79,v5,764,197,0,1\n80,v5,762,213,0,1\n81,v5,813,195,0,1\n82,v5,840,198,0,1\n83,v5,807,219,0,1\n84,v5,830,191,0,1\n85,v5,760,195,0,1\n86,v5,824,242,0,1\n87,v5,797,213,1,1\n88,v5,839,219,0,1\n89,v5,812,224,1,1\n90,v5,791,216,0,1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Two versions, 40 calls each: the shorter v2 prompt costs less per call and its cached calls cost nothing. v2 calls 40 cached 14 cost Rs 4.67 passed 97.5 percent."
+    },
+    {
+     "test": 1,
+     "why": "v1 has twice the calls, so its bill is bigger: compare the cost per call too. v1 calls 60 cached 8 cost Rs 14.06 passed 95.0 percent."
+    },
+    {
+     "test": 2,
+     "why": "Other example prices (50 and 200): every cost halves, the pass percents stay."
+    }
+   ],
+   "hints": {
+    "idea": "The log is where the money goes: group it by prompt version and the bill of each version shows.",
+    "approach": "A column rs = the call's cost x (1 - cached); then groupby(\"prompt\") and sum or mean.",
+    "outline": "df[\"rs\"] = (in x p_in + out x p_out) / 1_000_000 * (1 - df[\"cached\"]); for v, g in df.groupby(\"prompt\"): print len, cached sum, rs sum and 100 x passed mean."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the prices and llm_calls.csv.",
+     "Add a cost column; a cached call costs 0.",
+     "Group by prompt (groupby sorts the names).",
+     "For each group print calls, cached, cost and the pass percent."
+    ],
+    "why": "The video's example 5: log the prompt version, tokens and rupees with every answer, so a question like \"what did v2 cost us?\" is one groupby. O(rows)."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\np_in, p_out = map(float, input().split())\ndf = pd.read_csv(\"llm_calls.csv\")\ndf[\"rs\"] = (df[\"input_tokens\"] * p_in + df[\"output_tokens\"] * p_out) / 1_000_000 * (1 - df[\"cached\"])\nfor v, g in df.groupby(\"prompt\"):\n    print(f\"{v} calls {len(g)} cached {int(g['cached'].sum())} cost Rs {g['rs'].sum():.2f} passed {100 * g['passed'].mean():.1f} percent\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\np_in, p_out = map(float, input().split())\ndf = pd.read_csv(\"llm_calls.csv\")\nfor v, g in df.groupby(\"prompt\"):\n    # calls, cached, cost and the pass percent\n    print(v, \"calls\", len(g))\n"
+   }
+  },
+  {
+   "id": "mlops-9-3-q8",
+   "display": "9.3.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Which questions broke?",
+   "prompt": "The first line is n. Then n lines: question id, topic, result with the live prompt and result with the new prompt, like 7 refund pass fail.\nPrint broke <the ids that passed with the live prompt and fail with the new one, in input order, joined by spaces>, or broke none. Then, for each topic with a broken question, print <topic> <count>, the biggest count first (ties by topic name).",
+   "tests": [
+    {
+     "in": "5\n1 refund pass fail\n2 price pass pass\n3 refund pass fail\n4 area fail fail\n5 price pass fail\n",
+     "out": "broke 1 3 5\nrefund 2\nprice 1"
+    },
+    {
+     "in": "20\n1 refund pass pass\n2 price pass pass\n3 area pass pass\n4 offtopic pass pass\n5 loan pass pass\n6 offtopic pass pass\n7 area pass pass\n8 area pass pass\n9 area fail fail\n10 loan pass pass\n11 refund pass fail\n12 area pass pass\n13 loan fail pass\n14 loan pass pass\n15 refund pass fail\n16 refund pass fail\n17 price pass pass\n18 offtopic pass pass\n19 loan pass pass\n20 price pass pass\n",
+     "out": "broke 11 15 16\nrefund 3"
+    },
+    {
+     "in": "12\n1 loan pass pass\n2 refund pass pass\n3 offtopic fail pass\n4 refund pass pass\n5 price pass pass\n6 price pass pass\n7 offtopic pass pass\n8 refund pass pass\n9 refund pass pass\n10 area pass pass\n11 refund pass pass\n12 offtopic pass pass\n",
+     "out": "broke none"
+    },
+    {
+     "in": "25\n1 refund pass pass\n2 area pass pass\n3 refund pass pass\n4 area pass fail\n5 area pass pass\n6 price pass fail\n7 refund pass pass\n8 refund pass pass\n9 refund pass pass\n10 refund pass pass\n11 offtopic pass pass\n12 area pass pass\n13 price pass pass\n14 loan pass pass\n15 offtopic pass pass\n16 offtopic pass pass\n17 loan pass pass\n18 offtopic pass fail\n19 price pass fail\n20 offtopic pass pass\n21 area pass pass\n22 offtopic pass pass\n23 refund pass pass\n24 area pass fail\n25 price pass fail\n",
+     "out": "broke 4 6 18 19 24 25\nprice 3\narea 2\nofftopic 1"
+    },
+    {
+     "in": "15\n1 area pass pass\n2 refund pass pass\n3 refund pass pass\n4 area pass fail\n5 offtopic pass fail\n6 price pass pass\n7 price pass pass\n8 area pass pass\n9 price pass pass\n10 loan pass pass\n11 refund pass pass\n12 refund pass pass\n13 price pass pass\n14 price fail fail\n15 loan pass pass\n",
+     "out": "broke 4 5\narea 1\nofftopic 1"
+    },
+    {
+     "in": "30\n1 price pass pass\n2 area pass pass\n3 price pass pass\n4 refund pass fail\n5 offtopic pass pass\n6 refund pass fail\n7 offtopic pass pass\n8 price fail pass\n9 area pass pass\n10 offtopic pass pass\n11 price pass pass\n12 offtopic pass pass\n13 refund pass fail\n14 refund pass fail\n15 area pass pass\n16 price pass pass\n17 loan pass fail\n18 offtopic pass pass\n19 price pass pass\n20 area pass pass\n21 loan pass pass\n22 loan pass fail\n23 offtopic pass pass\n24 price pass pass\n25 price fail fail\n26 refund pass fail\n27 area fail fail\n28 refund pass fail\n29 price pass pass\n30 offtopic pass pass\n",
+     "out": "broke 4 6 13 14 17 22 26 28\nrefund 6\nloan 2"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Questions 1, 3 and 5 passed before and fail now; two are about refunds. Question 4 failed both times: an old problem, not this change."
+    },
+    {
+     "test": 1,
+     "why": "The new prompt breaks mostly refund questions: refund 3. Like the video's 7 refund fails."
+    },
+    {
+     "test": 2,
+     "why": "A small paper: broke none."
+    }
+   ],
+   "hints": {
+    "idea": "A pass count says that something broke; the list of broken questions says what. Group them by topic to find the cause.",
+    "approach": "Keep the ids where live is pass and new is fail; count their topics with a Counter.",
+    "outline": "if live == \"pass\" and new == \"fail\": broke.append(qid); topics[topic] += 1; then sort topics by (-count, name)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n.",
+     "For each line keep the id when it passed live and fails new.",
+     "Count those per topic.",
+     "Print the ids, or none.",
+     "Print each topic and count, biggest first, ties by name."
+    ],
+    "why": "\"41 of 50\" starts the talk, \"7 refund questions\" ends it: the topic shows which line of the prompt to look at. O(n log n) for the sort."
+   },
+   "solution": {
+    "python": "from collections import Counter\n\nn = int(input())\nbroke = []\ntopics = Counter()\nfor _ in range(n):\n    qid, topic, live, new = input().split()\n    if live == \"pass\" and new == \"fail\":\n        broke.append(qid)\n        topics[topic] += 1\nprint(\"broke\", \" \".join(broke) if broke else \"none\")\nfor topic, c in sorted(topics.items(), key=lambda x: (-x[1], x[0])):\n    print(topic, c)\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nfor _ in range(n):\n    qid, topic, live, new = input().split()\n    # passed before, fails now\nprint(\"broke none\")\n"
+   }
+  },
+  {
+   "id": "mlops-9-3-q9",
+   "display": "9.3.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "A quality gate for prompts",
+   "prompt": "llm_calls.csv (call_id, prompt, input_tokens, output_tokens, cached, passed) has the calls of the live prompt and of a new one on the same questions. The input is the live version, the new version and the two prices per million tokens (example prices), like v1 v2 100 400.\nFor the live version, then the new one, print <v> passed <percent, 1 decimal> percent, Rs <average cost a call, 4 decimals> a call (a cached call costs 0). The gate fails when the new pass percent is more than 1 point below the live one (FAIL passed <new> is more than 1 point below <live>) and when the new cost a call is more than 10 percent above the live one (FAIL cost <new> is more than 10 percent above <live>). Print the FAIL lines, then keep <live> or ship <new>.",
+   "packages": [
+    "pandas"
+   ],
+   "tolerance": 0.0001,
+   "files": {
+    "llm_calls.csv": "call_id,prompt,input_tokens,output_tokens,cached,passed\n1,v1,1500,293,0,1\n2,v1,1496,271,0,1\n3,v1,1504,306,0,1\n4,v1,1481,284,0,1\n5,v1,1516,301,0,0\n6,v1,1529,273,0,1\n7,v1,1535,320,0,1\n8,v1,1468,270,0,1\n9,v1,1493,297,0,1\n10,v1,1468,280,1,1\n11,v1,1507,277,0,0\n12,v1,1539,294,0,1\n13,v1,1523,321,0,0\n14,v1,1481,299,0,1\n15,v1,1515,279,0,0\n16,v1,1518,304,0,1\n17,v1,1540,274,0,1\n18,v1,1468,318,1,1\n19,v1,1510,294,0,1\n20,v1,1506,311,1,1\n21,v1,1469,315,0,1\n22,v1,1464,320,1,1\n23,v1,1477,299,0,0\n24,v1,1524,279,0,1\n25,v1,1526,293,0,1\n26,v1,1462,272,0,1\n27,v1,1488,282,0,1\n28,v1,1475,315,0,1\n29,v1,1537,330,0,1\n30,v1,1535,310,0,1\n31,v1,1500,307,0,1\n32,v1,1464,319,0,1\n33,v1,1505,327,1,1\n34,v1,1478,303,0,1\n35,v1,1527,306,1,1\n36,v1,1540,308,0,1\n37,v1,1535,276,0,1\n38,v1,1467,272,0,1\n39,v1,1538,278,1,1\n40,v1,1473,282,0,1\n41,v1,1472,270,0,1\n42,v1,1479,294,0,1\n43,v1,1503,274,0,1\n44,v1,1509,275,0,1\n45,v1,1483,272,0,1\n46,v1,1493,289,0,1\n47,v1,1515,300,0,0\n48,v1,1469,320,0,1\n49,v1,1534,328,0,1\n50,v1,1468,271,0,1\n51,v1,1478,284,0,1\n52,v1,1525,311,1,1\n53,v1,1470,300,0,0\n54,v1,1491,294,0,1\n55,v1,1479,302,0,1\n56,v1,1540,302,0,0\n57,v1,1504,297,0,1\n58,v1,1505,286,0,1\n59,v1,1527,283,0,1\n60,v1,1492,329,0,1\n61,v2,637,305,0,1\n62,v2,599,318,1,1\n63,v2,610,319,0,1\n64,v2,575,274,0,1\n65,v2,598,295,1,1\n66,v2,596,302,1,0\n67,v2,597,300,0,0\n68,v2,603,316,0,0\n69,v2,614,312,0,1\n70,v2,563,299,0,0\n71,v2,586,304,0,1\n72,v2,611,272,0,1\n73,v2,624,294,1,1\n74,v2,582,290,0,1\n75,v2,606,295,0,1\n76,v2,617,275,0,1\n77,v2,577,315,0,1\n78,v2,563,294,1,1\n79,v2,591,319,0,1\n80,v2,630,273,0,0\n81,v2,587,309,1,1\n82,v2,621,289,0,0\n83,v2,567,322,0,1\n84,v2,608,285,0,1\n85,v2,574,320,0,1\n86,v2,591,285,1,1\n87,v2,606,311,0,1\n88,v2,598,270,0,1\n89,v2,628,287,1,1\n90,v2,587,272,1,0\n91,v2,568,282,0,1\n92,v2,563,286,1,1\n93,v2,589,292,0,0\n94,v2,639,290,0,0\n95,v2,617,270,1,1\n96,v2,637,324,0,1\n97,v2,568,299,0,0\n98,v2,592,325,0,1\n99,v2,614,316,0,1\n100,v2,623,289,0,1\n101,v2,626,296,0,1\n102,v2,570,270,1,1\n103,v2,620,310,0,1\n104,v2,584,321,0,0\n105,v2,564,291,1,0\n106,v2,622,318,0,0\n107,v2,629,302,0,0\n108,v2,615,324,0,1\n109,v2,568,321,0,1\n110,v2,599,320,0,1\n111,v2,570,322,0,1\n112,v2,627,309,0,1\n113,v2,629,270,0,1\n114,v2,624,316,1,1\n115,v2,594,328,1,1\n116,v2,604,279,1,1\n117,v2,606,323,1,0\n118,v2,575,313,0,1\n119,v2,626,311,1,0\n120,v2,628,270,0,0\n"
+   },
+   "tests": [
+    {
+     "in": "v1 v2 100 400\n",
+     "out": "v1 passed 86.7 percent, Rs 0.2320 a call\nv2 passed 71.7 percent, Rs 0.1267 a call\nFAIL passed 71.7 is more than 1 point below 86.7\nkeep v1",
+     "files": {
+      "llm_calls.csv": "call_id,prompt,input_tokens,output_tokens,cached,passed\n1,v1,1500,293,0,1\n2,v1,1496,271,0,1\n3,v1,1504,306,0,1\n4,v1,1481,284,0,1\n5,v1,1516,301,0,0\n6,v1,1529,273,0,1\n7,v1,1535,320,0,1\n8,v1,1468,270,0,1\n9,v1,1493,297,0,1\n10,v1,1468,280,1,1\n11,v1,1507,277,0,0\n12,v1,1539,294,0,1\n13,v1,1523,321,0,0\n14,v1,1481,299,0,1\n15,v1,1515,279,0,0\n16,v1,1518,304,0,1\n17,v1,1540,274,0,1\n18,v1,1468,318,1,1\n19,v1,1510,294,0,1\n20,v1,1506,311,1,1\n21,v1,1469,315,0,1\n22,v1,1464,320,1,1\n23,v1,1477,299,0,0\n24,v1,1524,279,0,1\n25,v1,1526,293,0,1\n26,v1,1462,272,0,1\n27,v1,1488,282,0,1\n28,v1,1475,315,0,1\n29,v1,1537,330,0,1\n30,v1,1535,310,0,1\n31,v1,1500,307,0,1\n32,v1,1464,319,0,1\n33,v1,1505,327,1,1\n34,v1,1478,303,0,1\n35,v1,1527,306,1,1\n36,v1,1540,308,0,1\n37,v1,1535,276,0,1\n38,v1,1467,272,0,1\n39,v1,1538,278,1,1\n40,v1,1473,282,0,1\n41,v1,1472,270,0,1\n42,v1,1479,294,0,1\n43,v1,1503,274,0,1\n44,v1,1509,275,0,1\n45,v1,1483,272,0,1\n46,v1,1493,289,0,1\n47,v1,1515,300,0,0\n48,v1,1469,320,0,1\n49,v1,1534,328,0,1\n50,v1,1468,271,0,1\n51,v1,1478,284,0,1\n52,v1,1525,311,1,1\n53,v1,1470,300,0,0\n54,v1,1491,294,0,1\n55,v1,1479,302,0,1\n56,v1,1540,302,0,0\n57,v1,1504,297,0,1\n58,v1,1505,286,0,1\n59,v1,1527,283,0,1\n60,v1,1492,329,0,1\n61,v2,637,305,0,1\n62,v2,599,318,1,1\n63,v2,610,319,0,1\n64,v2,575,274,0,1\n65,v2,598,295,1,1\n66,v2,596,302,1,0\n67,v2,597,300,0,0\n68,v2,603,316,0,0\n69,v2,614,312,0,1\n70,v2,563,299,0,0\n71,v2,586,304,0,1\n72,v2,611,272,0,1\n73,v2,624,294,1,1\n74,v2,582,290,0,1\n75,v2,606,295,0,1\n76,v2,617,275,0,1\n77,v2,577,315,0,1\n78,v2,563,294,1,1\n79,v2,591,319,0,1\n80,v2,630,273,0,0\n81,v2,587,309,1,1\n82,v2,621,289,0,0\n83,v2,567,322,0,1\n84,v2,608,285,0,1\n85,v2,574,320,0,1\n86,v2,591,285,1,1\n87,v2,606,311,0,1\n88,v2,598,270,0,1\n89,v2,628,287,1,1\n90,v2,587,272,1,0\n91,v2,568,282,0,1\n92,v2,563,286,1,1\n93,v2,589,292,0,0\n94,v2,639,290,0,0\n95,v2,617,270,1,1\n96,v2,637,324,0,1\n97,v2,568,299,0,0\n98,v2,592,325,0,1\n99,v2,614,316,0,1\n100,v2,623,289,0,1\n101,v2,626,296,0,1\n102,v2,570,270,1,1\n103,v2,620,310,0,1\n104,v2,584,321,0,0\n105,v2,564,291,1,0\n106,v2,622,318,0,0\n107,v2,629,302,0,0\n108,v2,615,324,0,1\n109,v2,568,321,0,1\n110,v2,599,320,0,1\n111,v2,570,322,0,1\n112,v2,627,309,0,1\n113,v2,629,270,0,1\n114,v2,624,316,1,1\n115,v2,594,328,1,1\n116,v2,604,279,1,1\n117,v2,606,323,1,0\n118,v2,575,313,0,1\n119,v2,626,311,1,0\n120,v2,628,270,0,0\n"
+     }
+    },
+    {
+     "in": "v1 v2 100 400\n",
+     "out": "v1 passed 84.0 percent, Rs 0.2156 a call\nv2 passed 90.0 percent, Rs 0.1187 a call\nship v2",
+     "files": {
+      "llm_calls.csv": "call_id,prompt,input_tokens,output_tokens,cached,passed\n1,v1,1512,279,0,0\n2,v1,1465,289,1,1\n3,v1,1529,271,0,1\n4,v1,1485,321,0,1\n5,v1,1511,285,0,1\n6,v1,1523,323,0,0\n7,v1,1528,326,0,1\n8,v1,1507,294,0,1\n9,v1,1502,282,0,1\n10,v1,1465,308,0,1\n11,v1,1527,312,1,1\n12,v1,1505,274,0,1\n13,v1,1476,310,1,1\n14,v1,1489,319,1,1\n15,v1,1485,307,0,0\n16,v1,1500,292,0,1\n17,v1,1506,312,0,1\n18,v1,1494,300,0,1\n19,v1,1479,322,0,1\n20,v1,1536,276,0,1\n21,v1,1461,318,0,1\n22,v1,1530,294,1,1\n23,v1,1518,304,1,1\n24,v1,1462,317,0,1\n25,v1,1461,328,0,1\n26,v1,1511,274,0,1\n27,v1,1521,283,0,1\n28,v1,1519,277,0,1\n29,v1,1479,328,0,1\n30,v1,1491,322,0,0\n31,v1,1484,304,1,0\n32,v1,1503,302,1,1\n33,v1,1466,276,0,1\n34,v1,1477,290,0,1\n35,v1,1527,329,0,1\n36,v1,1506,276,0,1\n37,v1,1498,291,1,1\n38,v1,1472,316,0,1\n39,v1,1529,314,0,1\n40,v1,1470,298,0,0\n41,v1,1496,277,0,0\n42,v1,1536,290,0,1\n43,v1,1488,299,0,1\n44,v1,1469,272,1,1\n45,v1,1464,325,0,1\n46,v1,1495,283,0,0\n47,v1,1501,294,0,1\n48,v1,1463,287,0,1\n49,v1,1507,321,0,1\n50,v1,1526,277,0,1\n51,v2,618,299,1,1\n52,v2,630,284,0,0\n53,v2,611,304,0,1\n54,v2,568,320,1,1\n55,v2,611,293,0,1\n56,v2,631,295,0,0\n57,v2,591,279,1,1\n58,v2,630,270,0,1\n59,v2,599,319,1,1\n60,v2,635,309,1,1\n61,v2,564,280,0,1\n62,v2,592,330,1,1\n63,v2,588,270,1,1\n64,v2,611,300,0,1\n65,v2,605,330,0,1\n66,v2,623,294,0,1\n67,v2,583,303,0,1\n68,v2,606,297,0,1\n69,v2,563,296,1,1\n70,v2,590,316,0,1\n71,v2,614,302,0,0\n72,v2,586,313,0,1\n73,v2,570,327,1,1\n74,v2,630,308,0,1\n75,v2,573,292,0,1\n76,v2,587,328,0,1\n77,v2,561,313,0,1\n78,v2,573,284,1,1\n79,v2,614,274,0,1\n80,v2,576,324,0,1\n81,v2,619,292,0,1\n82,v2,610,288,0,1\n83,v2,583,305,0,1\n84,v2,612,326,1,1\n85,v2,628,306,1,1\n86,v2,582,286,0,1\n87,v2,571,304,1,1\n88,v2,639,315,1,0\n89,v2,598,297,1,1\n90,v2,565,309,0,1\n91,v2,575,301,0,1\n92,v2,581,270,0,1\n93,v2,636,330,1,0\n94,v2,624,299,0,1\n95,v2,625,284,0,1\n96,v2,631,328,0,1\n97,v2,600,312,0,1\n98,v2,630,287,0,1\n99,v2,634,286,0,1\n100,v2,579,304,1,1\n"
+     }
+    },
+    {
+     "in": "v1 v2 100 400\n",
+     "out": "v1 passed 90.0 percent, Rs 0.0912 a call\nv2 passed 97.5 percent, Rs 0.2842 a call\nFAIL cost 0.2842 is more than 10 percent above 0.0912\nkeep v1",
+     "files": {
+      "llm_calls.csv": "call_id,prompt,input_tokens,output_tokens,cached,passed\n1,v1,623,292,0,1\n2,v1,603,326,0,1\n3,v1,564,317,1,1\n4,v1,593,288,1,1\n5,v1,614,280,1,1\n6,v1,560,328,0,1\n7,v1,632,327,1,1\n8,v1,576,309,1,1\n9,v1,570,328,0,1\n10,v1,568,325,1,1\n11,v1,623,326,1,1\n12,v1,610,301,0,1\n13,v1,637,326,0,1\n14,v1,564,329,0,1\n15,v1,611,305,1,1\n16,v1,636,295,0,0\n17,v1,619,327,0,1\n18,v1,563,324,1,1\n19,v1,607,279,1,1\n20,v1,562,312,1,0\n21,v1,585,318,0,1\n22,v1,580,310,1,1\n23,v1,619,319,0,1\n24,v1,614,274,0,1\n25,v1,630,275,1,1\n26,v1,561,313,1,0\n27,v1,618,306,0,0\n28,v1,613,296,0,1\n29,v1,588,304,1,1\n30,v1,634,311,1,1\n31,v1,561,295,1,1\n32,v1,603,273,0,1\n33,v1,638,278,1,1\n34,v1,560,276,0,1\n35,v1,589,291,0,1\n36,v1,604,277,0,1\n37,v1,592,311,0,1\n38,v1,575,296,1,1\n39,v1,619,307,1,1\n40,v1,624,321,0,1\n41,v2,1764,275,0,1\n42,v2,1806,287,0,1\n43,v2,1786,330,0,1\n44,v2,1805,305,0,1\n45,v2,1818,299,1,1\n46,v2,1803,318,0,1\n47,v2,1780,320,1,1\n48,v2,1804,290,0,1\n49,v2,1808,296,0,0\n50,v2,1830,329,0,1\n51,v2,1833,277,0,1\n52,v2,1821,329,0,1\n53,v2,1779,286,0,1\n54,v2,1821,321,0,1\n55,v2,1776,300,0,1\n56,v2,1764,274,0,1\n57,v2,1764,312,0,1\n58,v2,1814,297,0,1\n59,v2,1795,280,0,1\n60,v2,1816,270,0,1\n61,v2,1827,279,0,1\n62,v2,1780,272,0,1\n63,v2,1798,271,0,1\n64,v2,1792,285,0,1\n65,v2,1800,318,0,1\n66,v2,1831,278,0,1\n67,v2,1792,310,0,1\n68,v2,1813,288,0,1\n69,v2,1828,320,0,1\n70,v2,1774,310,0,1\n71,v2,1770,274,0,1\n72,v2,1765,319,0,1\n73,v2,1794,304,0,1\n74,v2,1813,296,0,1\n75,v2,1819,285,0,1\n76,v2,1774,302,0,1\n77,v2,1811,310,0,1\n78,v2,1782,311,0,1\n79,v2,1838,311,0,1\n80,v2,1789,305,0,1\n"
+     }
+    },
+    {
+     "in": "v2 v3 100 400\n",
+     "out": "v2 passed 90.0 percent, Rs 0.1311 a call\nv3 passed 94.3 percent, Rs 0.1110 a call\nship v3",
+     "files": {
+      "llm_calls.csv": "call_id,prompt,input_tokens,output_tokens,cached,passed\n1,v2,621,303,1,0\n2,v2,576,271,0,1\n3,v2,609,284,0,1\n4,v2,629,299,0,1\n5,v2,626,320,0,1\n6,v2,598,327,1,1\n7,v2,593,310,0,0\n8,v2,608,314,0,0\n9,v2,593,312,0,0\n10,v2,626,295,0,1\n11,v2,596,316,0,1\n12,v2,566,274,0,1\n13,v2,577,315,1,1\n14,v2,572,327,0,1\n15,v2,600,297,0,1\n16,v2,579,313,0,1\n17,v2,583,282,0,1\n18,v2,570,315,0,1\n19,v2,569,280,0,1\n20,v2,611,284,1,1\n21,v2,581,319,0,0\n22,v2,573,309,1,1\n23,v2,624,294,0,1\n24,v2,600,270,1,1\n25,v2,581,297,0,1\n26,v2,565,292,1,1\n27,v2,613,281,1,1\n28,v2,618,321,1,1\n29,v2,623,319,0,1\n30,v2,630,323,0,1\n31,v2,571,273,0,1\n32,v2,572,302,0,1\n33,v2,616,294,0,1\n34,v2,638,318,0,1\n35,v2,605,285,0,1\n36,v2,633,284,0,1\n37,v2,622,288,0,1\n38,v2,567,319,0,1\n39,v2,638,276,0,0\n40,v2,625,272,0,1\n41,v2,625,326,0,0\n42,v2,565,309,1,1\n43,v2,636,290,1,1\n44,v2,616,307,1,1\n45,v2,575,320,1,1\n46,v2,613,307,0,1\n47,v2,624,282,0,1\n48,v2,564,304,1,1\n49,v2,568,272,0,1\n50,v2,611,276,0,1\n51,v2,589,300,1,1\n52,v2,604,299,1,1\n53,v2,639,303,0,1\n54,v2,618,316,0,1\n55,v2,612,316,0,1\n56,v2,626,319,0,1\n57,v2,620,279,0,1\n58,v2,575,277,1,1\n59,v2,632,297,0,1\n60,v2,621,304,0,1\n61,v2,633,274,0,1\n62,v2,571,308,0,1\n63,v2,560,325,0,1\n64,v2,628,296,0,1\n65,v2,574,273,0,1\n66,v2,607,278,1,1\n67,v2,562,285,1,1\n68,v2,623,330,0,1\n69,v2,564,288,0,1\n70,v2,582,289,0,1\n71,v3,498,233,0,1\n72,v3,460,234,0,1\n73,v3,538,224,0,1\n74,v3,494,234,0,1\n75,v3,464,239,0,1\n76,v3,464,275,1,0\n77,v3,503,228,0,1\n78,v3,521,237,0,1\n79,v3,466,220,0,1\n80,v3,465,255,0,1\n81,v3,518,237,1,1\n82,v3,470,264,0,1\n83,v3,525,259,1,1\n84,v3,475,264,0,1\n85,v3,487,222,0,1\n86,v3,520,233,1,1\n87,v3,471,223,1,0\n88,v3,486,234,1,1\n89,v3,483,266,0,1\n90,v3,493,239,1,0\n91,v3,526,236,0,1\n92,v3,503,269,0,1\n93,v3,511,249,0,1\n94,v3,477,222,0,1\n95,v3,503,262,0,1\n96,v3,506,262,1,1\n97,v3,477,236,0,1\n98,v3,532,248,0,1\n99,v3,515,242,0,1\n100,v3,518,263,0,1\n101,v3,508,271,0,1\n102,v3,467,270,1,1\n103,v3,477,245,0,1\n104,v3,470,226,1,1\n105,v3,533,233,0,1\n106,v3,510,225,0,1\n107,v3,514,255,0,1\n108,v3,497,228,0,1\n109,v3,479,254,1,1\n110,v3,514,263,0,1\n111,v3,497,267,0,1\n112,v3,514,238,0,1\n113,v3,501,222,1,1\n114,v3,518,246,0,0\n115,v3,486,248,0,1\n116,v3,497,246,0,1\n117,v3,493,272,1,1\n118,v3,474,226,0,1\n119,v3,534,256,0,1\n120,v3,466,237,1,1\n121,v3,468,231,1,1\n122,v3,473,277,0,1\n123,v3,506,277,0,1\n124,v3,512,273,0,1\n125,v3,493,223,0,1\n126,v3,523,276,0,1\n127,v3,538,279,0,1\n128,v3,532,249,0,1\n129,v3,497,273,1,1\n130,v3,470,280,1,1\n131,v3,517,279,0,1\n132,v3,531,223,0,1\n133,v3,497,233,0,1\n134,v3,530,237,0,1\n135,v3,498,261,0,1\n136,v3,529,233,0,1\n137,v3,462,274,0,1\n138,v3,512,235,0,1\n139,v3,506,267,0,1\n140,v3,503,259,1,1\n"
+     }
+    },
+    {
+     "in": "v3 v4 50 200\n",
+     "out": "v3 passed 84.0 percent, Rs 0.0747 a call\nv4 passed 72.0 percent, Rs 0.2050 a call\nFAIL passed 72.0 is more than 1 point below 84.0\nFAIL cost 0.2050 is more than 10 percent above 0.0747\nkeep v3",
+     "files": {
+      "llm_calls.csv": "call_id,prompt,input_tokens,output_tokens,cached,passed\n1,v3,807,260,0,1\n2,v3,797,272,0,1\n3,v3,761,257,0,1\n4,v3,793,243,0,1\n5,v3,835,273,0,0\n6,v3,792,237,1,1\n7,v3,792,253,0,1\n8,v3,793,266,0,1\n9,v3,769,234,0,0\n10,v3,770,234,0,1\n11,v3,809,256,1,1\n12,v3,820,261,0,1\n13,v3,780,222,0,1\n14,v3,790,250,0,1\n15,v3,802,237,1,1\n16,v3,770,232,0,1\n17,v3,811,222,0,0\n18,v3,783,236,0,1\n19,v3,817,248,0,1\n20,v3,787,250,0,1\n21,v3,787,268,0,0\n22,v3,827,228,0,0\n23,v3,818,231,1,1\n24,v3,838,250,0,1\n25,v3,803,248,1,1\n26,v3,771,236,0,1\n27,v3,833,275,0,1\n28,v3,774,233,0,1\n29,v3,795,241,0,1\n30,v3,803,243,0,1\n31,v3,781,236,0,1\n32,v3,764,236,0,1\n33,v3,803,224,0,1\n34,v3,799,266,0,1\n35,v3,787,225,0,1\n36,v3,831,245,0,1\n37,v3,800,259,0,1\n38,v3,827,242,1,1\n39,v3,780,241,0,1\n40,v3,791,224,0,1\n41,v3,760,266,0,1\n42,v3,802,239,0,1\n43,v3,778,254,0,1\n44,v3,784,223,0,1\n45,v3,795,246,0,1\n46,v3,838,234,1,0\n47,v3,793,268,0,1\n48,v3,778,234,1,1\n49,v3,828,235,0,0\n50,v3,807,250,0,0\n51,v4,2518,426,0,0\n52,v4,2522,399,0,1\n53,v4,2533,389,0,1\n54,v4,2483,403,0,0\n55,v4,2493,411,0,1\n56,v4,2525,394,0,0\n57,v4,2497,425,0,1\n58,v4,2473,381,0,1\n59,v4,2508,424,0,1\n60,v4,2538,411,0,1\n61,v4,2506,381,0,1\n62,v4,2486,387,0,0\n63,v4,2500,393,0,1\n64,v4,2493,421,0,1\n65,v4,2514,423,0,0\n66,v4,2510,415,0,1\n67,v4,2517,370,0,1\n68,v4,2512,408,0,0\n69,v4,2496,388,0,1\n70,v4,2473,409,0,1\n71,v4,2489,378,0,0\n72,v4,2509,403,0,1\n73,v4,2505,385,0,1\n74,v4,2476,384,0,0\n75,v4,2493,396,0,1\n76,v4,2466,393,0,1\n77,v4,2514,395,0,1\n78,v4,2497,412,0,1\n79,v4,2481,401,0,1\n80,v4,2519,406,0,0\n81,v4,2467,392,0,1\n82,v4,2491,403,0,0\n83,v4,2524,381,0,0\n84,v4,2481,392,0,1\n85,v4,2523,407,0,1\n86,v4,2515,377,0,1\n87,v4,2475,429,0,1\n88,v4,2485,418,0,1\n89,v4,2528,408,0,1\n90,v4,2509,429,0,0\n91,v4,2482,411,0,1\n92,v4,2473,403,0,1\n93,v4,2534,378,0,1\n94,v4,2479,402,0,1\n95,v4,2474,382,0,1\n96,v4,2462,379,0,1\n97,v4,2468,379,0,0\n98,v4,2471,400,0,0\n99,v4,2484,428,0,1\n100,v4,2532,411,0,1\n"
+     }
+    },
+    {
+     "in": "v1 v2 100 400\n",
+     "out": "v1 passed 91.1 percent, Rs 0.1427 a call\nv2 passed 91.1 percent, Rs 0.1234 a call\nship v2",
+     "files": {
+      "llm_calls.csv": "call_id,prompt,input_tokens,output_tokens,cached,passed\n1,v1,1033,297,0,1\n2,v1,985,297,0,1\n3,v1,1023,272,1,1\n4,v1,1037,273,1,1\n5,v1,1037,320,1,1\n6,v1,1022,322,0,1\n7,v1,993,304,0,1\n8,v1,965,281,0,0\n9,v1,1001,302,1,1\n10,v1,1014,325,1,1\n11,v1,993,306,0,1\n12,v1,1028,320,0,1\n13,v1,1027,322,0,1\n14,v1,1003,307,0,1\n15,v1,979,302,1,1\n16,v1,1019,312,1,0\n17,v1,988,316,0,1\n18,v1,1018,299,0,1\n19,v1,1022,289,1,1\n20,v1,1011,329,0,1\n21,v1,991,300,1,1\n22,v1,1005,294,0,1\n23,v1,968,312,0,1\n24,v1,962,328,1,1\n25,v1,1039,322,1,1\n26,v1,970,301,0,1\n27,v1,1017,281,0,1\n28,v1,967,316,0,1\n29,v1,995,277,0,1\n30,v1,973,311,0,1\n31,v1,1015,327,1,1\n32,v1,1028,304,0,1\n33,v1,973,282,1,1\n34,v1,1029,315,0,1\n35,v1,1017,293,0,1\n36,v1,989,303,1,1\n37,v1,965,319,0,0\n38,v1,1023,276,0,0\n39,v1,1037,324,0,1\n40,v1,1005,319,1,1\n41,v1,1021,282,0,1\n42,v1,1030,310,0,1\n43,v1,969,295,0,1\n44,v1,1016,272,0,1\n45,v1,971,330,1,1\n46,v2,967,272,0,0\n47,v2,1007,330,0,1\n48,v2,1022,298,0,1\n49,v2,960,310,0,1\n50,v2,982,323,1,1\n51,v2,986,283,0,1\n52,v2,980,311,1,1\n53,v2,971,275,1,1\n54,v2,1034,318,0,1\n55,v2,972,313,1,1\n56,v2,1031,271,0,1\n57,v2,972,329,0,1\n58,v2,969,305,1,1\n59,v2,997,313,1,1\n60,v2,1040,315,0,1\n61,v2,984,329,1,1\n62,v2,1007,323,0,1\n63,v2,991,273,1,1\n64,v2,989,283,1,1\n65,v2,965,293,1,1\n66,v2,1021,317,1,1\n67,v2,992,316,0,1\n68,v2,1012,313,0,1\n69,v2,1035,321,0,0\n70,v2,989,284,1,0\n71,v2,986,277,1,1\n72,v2,1036,287,0,0\n73,v2,961,298,0,1\n74,v2,973,297,1,1\n75,v2,961,287,0,1\n76,v2,1039,325,0,1\n77,v2,972,300,1,1\n78,v2,1001,297,1,1\n79,v2,961,270,0,1\n80,v2,1031,298,0,1\n81,v2,1037,315,0,1\n82,v2,972,320,0,1\n83,v2,973,326,1,1\n84,v2,1038,305,1,1\n85,v2,1030,312,0,1\n86,v2,976,320,0,1\n87,v2,1010,280,0,1\n88,v2,983,309,1,1\n89,v2,970,303,1,1\n90,v2,987,307,0,1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The shorter v2 prompt is much cheaper, but it passes fewer answers: FAIL passed 71.7 is more than 1 point below 86.7. Cheap and wrong is not a deal: keep v1."
+    },
+    {
+     "test": 1,
+     "why": "v2 is cheaper and passes more: both rules hold, ship v2."
+    },
+    {
+     "test": 2,
+     "why": "v2 passes more but its long prompt costs far more a call: FAIL cost 0.2842 is more than 10 percent above 0.0912."
+    }
+   ],
+   "hints": {
+    "idea": "The chapter 6 gate, for a prompt: fixed rules, written before, on the same questions for both versions.",
+    "approach": "Filter each version, take the mean of passed and of the cost column; then two if statements build the FAIL list.",
+    "outline": "stats[v] = (100 * g[\"passed\"].mean(), g[\"rs\"].mean()); FAIL when new pass < live pass - 1 or new cost > 1.1 x live cost; keep or ship."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the versions and prices, and the file.",
+     "Add the cost column (0 for a cached call).",
+     "For each version print the pass percent and the average cost a call.",
+     "Check the two rules and collect FAIL lines.",
+     "Print them, then keep the live version or ship the new one."
+    ],
+    "why": "A prompt is code, so it gets the same gate as a model: quality first, then cost. The 1 point and 10 percent allow for a little luck, like the + 0.1 of the 6.2 gate. O(rows)."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nold, new, p_in, p_out = input().split()\np_in, p_out = float(p_in), float(p_out)\ndf = pd.read_csv(\"llm_calls.csv\")\ndf[\"rs\"] = (df[\"input_tokens\"] * p_in + df[\"output_tokens\"] * p_out) / 1_000_000 * (1 - df[\"cached\"])\nstats = {}\nfor v in (old, new):\n    g = df[df[\"prompt\"] == v]\n    stats[v] = (100 * g[\"passed\"].mean(), g[\"rs\"].mean())\n    print(f\"{v} passed {stats[v][0]:.1f} percent, Rs {stats[v][1]:.4f} a call\")\nfails = []\nif stats[new][0] < stats[old][0] - 1:\n    fails.append(f\"passed {stats[new][0]:.1f} is more than 1 point below {stats[old][0]:.1f}\")\nif stats[new][1] > 1.1 * stats[old][1]:\n    fails.append(f\"cost {stats[new][1]:.4f} is more than 10 percent above {stats[old][1]:.4f}\")\nfor f in fails:\n    print(\"FAIL\", f)\nprint(f\"keep {old}\" if fails else f\"ship {new}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nold, new, p_in, p_out = input().split()\ndf = pd.read_csv(\"llm_calls.csv\")\n# the pass percent and cost a call of each version, then the two rules\nprint(\"ship\", new)\n"
+   }
+  },
+  {
+   "id": "mlops-9-3-q10",
+   "display": "9.3.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "The ground moved",
+   "prompt": "Your 50 questions run every night on the same prompt. The first line is n, then n nights: the date, the model name the app asked for and the passes, like 2027-02-01 model-a-0601 47.\nCompare each night with the first night. A night with 3 or more fewer passes is a drop: if its model name is the same as the night before, print <date> <model> <passes> DROP: same model name, the company changed it, else DROP: after our model change. Other nights print <date> <model> <passes> ok. End with first bad night <date>, or first bad night none.",
+   "tests": [
+    {
+     "in": "4\n2027-02-01 model-a-0601 48\n2027-02-02 model-a-0601 47\n2027-02-03 model-a-0601 43\n2027-02-04 model-a-0601 44\n",
+     "out": "2027-02-01 model-a-0601 48 ok\n2027-02-02 model-a-0601 47 ok\n2027-02-03 model-a-0601 43 DROP: same model name, the company changed it\n2027-02-04 model-a-0601 44 DROP: same model name, the company changed it\nfirst bad night 2027-02-03"
+    },
+    {
+     "in": "6\n2027-02-01 model-a-0601 48\n2027-02-02 model-a-0601 46\n2027-02-03 model-a-0601 48\n2027-02-04 model-a-0915 43\n2027-02-05 model-a-0915 42\n2027-02-06 model-a-0915 44\n",
+     "out": "2027-02-01 model-a-0601 48 ok\n2027-02-02 model-a-0601 46 ok\n2027-02-03 model-a-0601 48 ok\n2027-02-04 model-a-0915 43 DROP: after our model change\n2027-02-05 model-a-0915 42 DROP: same model name, the company changed it\n2027-02-06 model-a-0915 44 DROP: same model name, the company changed it\nfirst bad night 2027-02-04"
+    },
+    {
+     "in": "5\n2027-02-01 model-a-0601 48\n2027-02-02 model-a-0601 48\n2027-02-03 model-a-0601 48\n2027-02-04 model-a-0601 48\n2027-02-05 model-a-0601 47\n",
+     "out": "2027-02-01 model-a-0601 48 ok\n2027-02-02 model-a-0601 48 ok\n2027-02-03 model-a-0601 48 ok\n2027-02-04 model-a-0601 48 ok\n2027-02-05 model-a-0601 47 ok\nfirst bad night none"
+    },
+    {
+     "in": "7\n2027-02-01 model-a-0601 46\n2027-02-02 model-a-0601 46\n2027-02-03 model-a-0601 46\n2027-02-04 model-a-0601 46\n2027-02-05 model-a-0601 41\n2027-02-06 model-a-0601 41\n2027-02-07 model-a-0601 41\n",
+     "out": "2027-02-01 model-a-0601 46 ok\n2027-02-02 model-a-0601 46 ok\n2027-02-03 model-a-0601 46 ok\n2027-02-04 model-a-0601 46 ok\n2027-02-05 model-a-0601 41 DROP: same model name, the company changed it\n2027-02-06 model-a-0601 41 DROP: same model name, the company changed it\n2027-02-07 model-a-0601 41 DROP: same model name, the company changed it\nfirst bad night 2027-02-05"
+    },
+    {
+     "in": "8\n2027-02-01 model-a-0601 47\n2027-02-02 model-a-0601 46\n2027-02-03 model-a-0601 47\n2027-02-04 model-a-0601 46\n2027-02-05 model-a-0601 48\n2027-02-06 model-a-0915 42\n2027-02-07 model-a-0915 43\n2027-02-08 model-a-0915 42\n",
+     "out": "2027-02-01 model-a-0601 47 ok\n2027-02-02 model-a-0601 46 ok\n2027-02-03 model-a-0601 47 ok\n2027-02-04 model-a-0601 46 ok\n2027-02-05 model-a-0601 48 ok\n2027-02-06 model-a-0915 42 DROP: after our model change\n2027-02-07 model-a-0915 43 DROP: same model name, the company changed it\n2027-02-08 model-a-0915 42 DROP: same model name, the company changed it\nfirst bad night 2027-02-06"
+    },
+    {
+     "in": "9\n2027-02-01 model-a-0601 47\n2027-02-02 model-a-0601 48\n2027-02-03 model-a-0601 41\n2027-02-04 model-a-0601 42\n2027-02-05 model-a-0601 41\n2027-02-06 model-a-0601 43\n2027-02-07 model-a-0915 38\n2027-02-08 model-a-0915 39\n2027-02-09 model-a-0915 39\n",
+     "out": "2027-02-01 model-a-0601 47 ok\n2027-02-02 model-a-0601 48 ok\n2027-02-03 model-a-0601 41 DROP: same model name, the company changed it\n2027-02-04 model-a-0601 42 DROP: same model name, the company changed it\n2027-02-05 model-a-0601 41 DROP: same model name, the company changed it\n2027-02-06 model-a-0601 43 DROP: same model name, the company changed it\n2027-02-07 model-a-0915 38 DROP: after our model change\n2027-02-08 model-a-0915 39 DROP: same model name, the company changed it\n2027-02-09 model-a-0915 39 DROP: same model name, the company changed it\nfirst bad night 2027-02-03"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Nothing changed on your side, but night 3 passes 43 against 48: the company updated the model under the same name. Fix the exact version if you can."
+    },
+    {
+     "test": 1,
+     "why": "On 2027-02-04 the app moved to a new model name and the passes fell: this drop is yours to undo."
+    },
+    {
+     "test": 2,
+     "why": "Passes stay within 1 of the first night: every night ok, first bad night none."
+    }
+   ],
+   "hints": {
+    "idea": "The ground can move: the company can update the model under the same name. Only a nightly run of the same paper shows it.",
+    "approach": "Remember the first night's passes and the last night's model name while you loop.",
+    "outline": "first = passes of night 1; a drop is passed <= first - 3; same model as the night before means the company changed it; remember the first drop date."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n.",
+     "For each night split the date, model and passes.",
+     "Keep the first night's passes.",
+     "A drop is 3 or more below it; the model name tells whose change it was.",
+     "Print each night, then the first bad night."
+    ],
+    "why": "Run your 50 questions every night: a drop with the same model name points at the company, a drop after your change points at you. O(n)."
+   },
+   "solution": {
+    "python": "n = int(input())\nfirst = None\nprev_model = None\nbad = \"none\"\nfor _ in range(n):\n    day, model, passed = input().split()\n    passed = int(passed)\n    if first is None:\n        first = passed\n    if passed <= first - 3:\n        if model == prev_model or prev_model is None:\n            status = \"DROP: same model name, the company changed it\"\n        else:\n            status = \"DROP: after our model change\"\n        if bad == \"none\":\n            bad = day\n    else:\n        status = \"ok\"\n    print(day, model, passed, status)\n    prev_model = model\nprint(\"first bad night\", bad)\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nfor _ in range(n):\n    day, model, passed = input().split()\n    # compare with the first night\n    print(day, model, passed, \"ok\")\nprint(\"first bad night none\")\n"
+   }
+  },
+  {
+   "id": "mlops-9-3-q11",
+   "display": "Assignment 9.3",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "The monthly LLM report",
+   "prompt": "llm_calls.csv (call_id, prompt, input_tokens, output_tokens, cached, passed) is a month of calls. The input is the input and output price per million tokens (example prices).\nFor each prompt version, in name order, print <v>: calls <n>, cached <percent, 1 decimal> percent, input <average input tokens, whole> tokens, cost Rs <total, 2 decimals>, Rs <cost / passing answers, 4 decimals> a passing answer, passed <percent, 1 decimal> percent. A cached call costs 0. Then choose a version: among the versions whose pass percent is within 1 point of the best, the one with the lowest cost a passing answer. Print choose <v>.",
+   "packages": [
+    "pandas"
+   ],
+   "tolerance": 0.0001,
+   "files": {
+    "llm_calls.csv": "call_id,prompt,input_tokens,output_tokens,cached,passed\n1,v1,1512,324,0,1\n2,v1,1486,292,0,0\n3,v1,1533,277,0,1\n4,v1,1518,276,0,1\n5,v1,1483,307,0,1\n6,v1,1479,289,0,1\n7,v1,1482,281,0,1\n8,v1,1526,298,1,1\n9,v1,1498,280,0,1\n10,v1,1532,312,0,1\n11,v1,1503,319,0,1\n12,v1,1510,322,0,1\n13,v1,1523,296,1,1\n14,v1,1534,315,0,1\n15,v1,1540,309,0,1\n16,v1,1520,282,0,1\n17,v1,1526,270,0,1\n18,v1,1522,274,0,1\n19,v1,1505,289,1,0\n20,v1,1513,308,0,0\n21,v1,1473,277,1,1\n22,v1,1525,291,0,1\n23,v1,1498,275,0,1\n24,v1,1471,317,0,1\n25,v1,1498,298,0,1\n26,v1,1492,294,0,1\n27,v1,1539,301,0,1\n28,v1,1512,317,1,1\n29,v1,1527,319,1,0\n30,v1,1516,314,0,1\n31,v1,1483,308,0,1\n32,v1,1526,280,0,1\n33,v1,1476,304,1,1\n34,v1,1505,270,0,0\n35,v1,1504,304,1,1\n36,v1,1491,301,0,0\n37,v1,1526,327,0,1\n38,v1,1505,299,0,1\n39,v1,1531,274,0,1\n40,v1,1501,319,0,1\n41,v1,1479,298,0,0\n42,v1,1503,286,0,1\n43,v1,1483,274,1,0\n44,v1,1493,281,0,1\n45,v1,1499,295,0,1\n46,v1,1495,310,0,1\n47,v1,1485,314,0,1\n48,v1,1497,292,0,1\n49,v1,1516,322,0,1\n50,v1,1536,316,0,1\n51,v2,636,273,0,1\n52,v2,618,286,1,1\n53,v2,632,315,0,1\n54,v2,589,322,0,1\n55,v2,573,320,0,1\n56,v2,633,284,1,1\n57,v2,603,278,1,1\n58,v2,627,298,0,1\n59,v2,602,273,1,1\n60,v2,577,326,0,1\n61,v2,596,305,0,1\n62,v2,567,281,1,0\n63,v2,586,316,0,1\n64,v2,632,330,0,1\n65,v2,636,295,0,1\n66,v2,614,280,0,1\n67,v2,590,328,0,1\n68,v2,581,271,0,0\n69,v2,627,293,0,1\n70,v2,581,287,0,1\n71,v2,587,299,0,1\n72,v2,573,310,0,1\n73,v2,600,299,0,1\n74,v2,615,274,1,1\n75,v2,560,318,0,1\n76,v2,599,271,0,1\n77,v2,575,293,0,1\n78,v2,636,282,0,1\n79,v2,563,298,0,1\n80,v2,573,281,1,1\n81,v2,630,297,0,1\n82,v2,560,272,0,1\n83,v2,622,302,0,1\n84,v2,584,304,0,1\n85,v2,589,308,1,0\n86,v2,574,301,0,1\n87,v2,587,316,1,0\n88,v2,597,318,1,1\n89,v2,590,303,0,1\n90,v2,630,284,0,0\n91,v2,587,311,0,1\n92,v2,635,327,0,1\n93,v2,580,298,0,1\n94,v2,571,322,0,1\n95,v2,564,296,0,0\n96,v2,612,297,0,1\n97,v2,610,290,1,1\n98,v2,626,270,0,1\n99,v2,610,306,1,1\n100,v2,604,274,1,1\n101,v3,443,330,1,0\n102,v3,415,285,1,0\n103,v3,475,289,0,0\n104,v3,451,321,0,0\n105,v3,480,291,0,1\n106,v3,470,324,0,1\n107,v3,439,290,0,1\n108,v3,452,324,0,1\n109,v3,490,324,0,1\n110,v3,459,303,0,1\n111,v3,446,316,0,1\n112,v3,472,279,0,0\n113,v3,482,272,0,1\n114,v3,423,290,0,1\n115,v3,413,298,0,1\n116,v3,437,305,1,1\n117,v3,428,288,0,1\n118,v3,455,310,0,1\n119,v3,466,291,0,1\n120,v3,483,286,1,1\n121,v3,486,324,0,1\n122,v3,475,293,1,1\n123,v3,465,305,1,1\n124,v3,464,286,1,0\n125,v3,434,272,1,1\n126,v3,413,312,1,1\n127,v3,411,316,1,1\n128,v3,456,306,1,1\n129,v3,458,305,0,0\n130,v3,426,312,1,1\n131,v3,420,325,0,1\n132,v3,475,323,1,0\n133,v3,473,328,0,1\n134,v3,414,291,1,1\n135,v3,412,325,0,1\n136,v3,463,303,0,1\n137,v3,443,293,1,1\n138,v3,482,307,0,1\n139,v3,465,311,0,0\n140,v3,451,276,1,0\n141,v3,481,315,1,0\n142,v3,420,322,1,1\n143,v3,449,290,1,1\n144,v3,451,290,0,0\n145,v3,470,313,0,0\n146,v3,478,272,0,0\n147,v3,449,316,1,1\n148,v3,429,325,0,1\n149,v3,415,308,0,0\n150,v3,422,316,0,0\n"
+   },
+   "tests": [
+    {
+     "in": "100 400\n",
+     "out": "v1: calls 50, cached 18.0 percent, input 1507 tokens, cost Rs 11.07, Rs 0.2635 a passing answer, passed 84.0 percent\nv2: calls 50, cached 26.0 percent, input 599 tokens, cost Rs 6.66, Rs 0.1513 a passing answer, passed 88.0 percent\nv3: calls 50, cached 40.0 percent, input 451 tokens, cost Rs 5.03, Rs 0.1479 a passing answer, passed 68.0 percent\nchoose v2",
+     "files": {
+      "llm_calls.csv": "call_id,prompt,input_tokens,output_tokens,cached,passed\n1,v1,1512,324,0,1\n2,v1,1486,292,0,0\n3,v1,1533,277,0,1\n4,v1,1518,276,0,1\n5,v1,1483,307,0,1\n6,v1,1479,289,0,1\n7,v1,1482,281,0,1\n8,v1,1526,298,1,1\n9,v1,1498,280,0,1\n10,v1,1532,312,0,1\n11,v1,1503,319,0,1\n12,v1,1510,322,0,1\n13,v1,1523,296,1,1\n14,v1,1534,315,0,1\n15,v1,1540,309,0,1\n16,v1,1520,282,0,1\n17,v1,1526,270,0,1\n18,v1,1522,274,0,1\n19,v1,1505,289,1,0\n20,v1,1513,308,0,0\n21,v1,1473,277,1,1\n22,v1,1525,291,0,1\n23,v1,1498,275,0,1\n24,v1,1471,317,0,1\n25,v1,1498,298,0,1\n26,v1,1492,294,0,1\n27,v1,1539,301,0,1\n28,v1,1512,317,1,1\n29,v1,1527,319,1,0\n30,v1,1516,314,0,1\n31,v1,1483,308,0,1\n32,v1,1526,280,0,1\n33,v1,1476,304,1,1\n34,v1,1505,270,0,0\n35,v1,1504,304,1,1\n36,v1,1491,301,0,0\n37,v1,1526,327,0,1\n38,v1,1505,299,0,1\n39,v1,1531,274,0,1\n40,v1,1501,319,0,1\n41,v1,1479,298,0,0\n42,v1,1503,286,0,1\n43,v1,1483,274,1,0\n44,v1,1493,281,0,1\n45,v1,1499,295,0,1\n46,v1,1495,310,0,1\n47,v1,1485,314,0,1\n48,v1,1497,292,0,1\n49,v1,1516,322,0,1\n50,v1,1536,316,0,1\n51,v2,636,273,0,1\n52,v2,618,286,1,1\n53,v2,632,315,0,1\n54,v2,589,322,0,1\n55,v2,573,320,0,1\n56,v2,633,284,1,1\n57,v2,603,278,1,1\n58,v2,627,298,0,1\n59,v2,602,273,1,1\n60,v2,577,326,0,1\n61,v2,596,305,0,1\n62,v2,567,281,1,0\n63,v2,586,316,0,1\n64,v2,632,330,0,1\n65,v2,636,295,0,1\n66,v2,614,280,0,1\n67,v2,590,328,0,1\n68,v2,581,271,0,0\n69,v2,627,293,0,1\n70,v2,581,287,0,1\n71,v2,587,299,0,1\n72,v2,573,310,0,1\n73,v2,600,299,0,1\n74,v2,615,274,1,1\n75,v2,560,318,0,1\n76,v2,599,271,0,1\n77,v2,575,293,0,1\n78,v2,636,282,0,1\n79,v2,563,298,0,1\n80,v2,573,281,1,1\n81,v2,630,297,0,1\n82,v2,560,272,0,1\n83,v2,622,302,0,1\n84,v2,584,304,0,1\n85,v2,589,308,1,0\n86,v2,574,301,0,1\n87,v2,587,316,1,0\n88,v2,597,318,1,1\n89,v2,590,303,0,1\n90,v2,630,284,0,0\n91,v2,587,311,0,1\n92,v2,635,327,0,1\n93,v2,580,298,0,1\n94,v2,571,322,0,1\n95,v2,564,296,0,0\n96,v2,612,297,0,1\n97,v2,610,290,1,1\n98,v2,626,270,0,1\n99,v2,610,306,1,1\n100,v2,604,274,1,1\n101,v3,443,330,1,0\n102,v3,415,285,1,0\n103,v3,475,289,0,0\n104,v3,451,321,0,0\n105,v3,480,291,0,1\n106,v3,470,324,0,1\n107,v3,439,290,0,1\n108,v3,452,324,0,1\n109,v3,490,324,0,1\n110,v3,459,303,0,1\n111,v3,446,316,0,1\n112,v3,472,279,0,0\n113,v3,482,272,0,1\n114,v3,423,290,0,1\n115,v3,413,298,0,1\n116,v3,437,305,1,1\n117,v3,428,288,0,1\n118,v3,455,310,0,1\n119,v3,466,291,0,1\n120,v3,483,286,1,1\n121,v3,486,324,0,1\n122,v3,475,293,1,1\n123,v3,465,305,1,1\n124,v3,464,286,1,0\n125,v3,434,272,1,1\n126,v3,413,312,1,1\n127,v3,411,316,1,1\n128,v3,456,306,1,1\n129,v3,458,305,0,0\n130,v3,426,312,1,1\n131,v3,420,325,0,1\n132,v3,475,323,1,0\n133,v3,473,328,0,1\n134,v3,414,291,1,1\n135,v3,412,325,0,1\n136,v3,463,303,0,1\n137,v3,443,293,1,1\n138,v3,482,307,0,1\n139,v3,465,311,0,0\n140,v3,451,276,1,0\n141,v3,481,315,1,0\n142,v3,420,322,1,1\n143,v3,449,290,1,1\n144,v3,451,290,0,0\n145,v3,470,313,0,0\n146,v3,478,272,0,0\n147,v3,449,316,1,1\n148,v3,429,325,0,1\n149,v3,415,308,0,0\n150,v3,422,316,0,0\n"
+     }
+    },
+    {
+     "in": "100 400\n",
+     "out": "v1: calls 60, cached 26.7 percent, input 1503 tokens, cost Rs 11.88, Rs 0.2762 a passing answer, passed 71.7 percent\nv2: calls 60, cached 36.7 percent, input 602 tokens, cost Rs 6.94, Rs 0.1177 a passing answer, passed 98.3 percent\nchoose v2",
+     "files": {
+      "llm_calls.csv": "call_id,prompt,input_tokens,output_tokens,cached,passed\n1,v1,1510,310,1,0\n2,v1,1471,309,1,1\n3,v1,1474,271,0,1\n4,v1,1482,325,0,0\n5,v1,1490,316,1,1\n6,v1,1538,272,0,1\n7,v1,1501,299,0,0\n8,v1,1525,313,0,1\n9,v1,1472,329,0,1\n10,v1,1468,324,1,1\n11,v1,1504,295,1,0\n12,v1,1488,330,0,1\n13,v1,1519,311,1,1\n14,v1,1502,311,0,1\n15,v1,1489,326,0,1\n16,v1,1466,287,0,1\n17,v1,1519,306,0,0\n18,v1,1512,288,0,0\n19,v1,1537,296,1,0\n20,v1,1512,317,0,0\n21,v1,1539,296,0,1\n22,v1,1518,318,1,1\n23,v1,1468,283,0,1\n24,v1,1511,270,0,1\n25,v1,1509,270,0,1\n26,v1,1491,287,0,1\n27,v1,1463,293,1,1\n28,v1,1528,284,0,0\n29,v1,1462,272,0,1\n30,v1,1481,270,0,1\n31,v1,1538,327,0,0\n32,v1,1512,300,0,1\n33,v1,1499,318,1,1\n34,v1,1534,305,0,1\n35,v1,1524,276,0,0\n36,v1,1538,328,1,1\n37,v1,1533,307,1,1\n38,v1,1503,286,0,1\n39,v1,1479,291,0,1\n40,v1,1513,285,0,1\n41,v1,1507,318,0,1\n42,v1,1502,309,0,0\n43,v1,1482,270,0,1\n44,v1,1470,316,0,0\n45,v1,1521,300,0,1\n46,v1,1520,289,0,0\n47,v1,1469,301,0,1\n48,v1,1513,327,0,1\n49,v1,1487,292,0,1\n50,v1,1502,296,1,1\n51,v1,1530,311,0,0\n52,v1,1513,277,0,1\n53,v1,1508,330,0,1\n54,v1,1482,292,1,0\n55,v1,1530,330,0,1\n56,v1,1514,299,0,1\n57,v1,1490,289,1,1\n58,v1,1483,289,1,1\n59,v1,1520,311,0,0\n60,v1,1488,298,0,1\n61,v2,579,322,0,1\n62,v2,619,308,0,1\n63,v2,639,274,0,1\n64,v2,619,273,1,1\n65,v2,634,291,0,1\n66,v2,574,312,0,1\n67,v2,640,326,0,1\n68,v2,586,321,0,1\n69,v2,585,286,0,1\n70,v2,594,279,0,1\n71,v2,590,319,1,1\n72,v2,597,326,0,1\n73,v2,632,294,0,1\n74,v2,596,314,0,1\n75,v2,585,315,1,1\n76,v2,630,293,0,1\n77,v2,575,326,1,1\n78,v2,616,288,0,1\n79,v2,571,299,1,1\n80,v2,570,326,1,1\n81,v2,595,279,1,1\n82,v2,607,284,1,1\n83,v2,579,296,0,1\n84,v2,581,284,1,1\n85,v2,625,325,0,1\n86,v2,614,327,0,1\n87,v2,625,327,0,1\n88,v2,637,324,1,1\n89,v2,588,312,0,1\n90,v2,565,317,1,0\n91,v2,599,324,1,1\n92,v2,583,330,0,1\n93,v2,606,314,0,1\n94,v2,638,325,0,1\n95,v2,595,306,1,1\n96,v2,600,300,0,1\n97,v2,610,323,1,1\n98,v2,639,327,0,1\n99,v2,576,297,1,1\n100,v2,572,288,0,1\n101,v2,603,303,0,1\n102,v2,620,283,0,1\n103,v2,634,286,0,1\n104,v2,566,270,0,1\n105,v2,605,293,0,1\n106,v2,582,294,0,1\n107,v2,588,310,1,1\n108,v2,631,283,1,1\n109,v2,609,287,0,1\n110,v2,562,276,1,1\n111,v2,603,316,0,1\n112,v2,610,282,1,1\n113,v2,582,313,1,1\n114,v2,610,320,0,1\n115,v2,634,307,0,1\n116,v2,578,276,1,1\n117,v2,590,314,0,1\n118,v2,589,330,0,1\n119,v2,632,318,1,1\n120,v2,609,288,0,1\n"
+     }
+    },
+    {
+     "in": "100 400\n",
+     "out": "v2: calls 40, cached 27.5 percent, input 607 tokens, cost Rs 5.24, Rs 0.1310 a passing answer, passed 100.0 percent\nv3: calls 40, cached 30.0 percent, input 1196 tokens, cost Rs 7.32, Rs 0.1979 a passing answer, passed 92.5 percent\nchoose v2",
+     "files": {
+      "llm_calls.csv": "call_id,prompt,input_tokens,output_tokens,cached,passed\n1,v2,622,274,1,1\n2,v2,613,327,0,1\n3,v2,631,323,0,1\n4,v2,591,321,0,1\n5,v2,636,327,1,1\n6,v2,588,296,0,1\n7,v2,569,311,0,1\n8,v2,604,315,0,1\n9,v2,605,314,0,1\n10,v2,623,310,0,1\n11,v2,581,307,1,1\n12,v2,640,272,1,1\n13,v2,582,290,0,1\n14,v2,630,279,0,1\n15,v2,589,299,0,1\n16,v2,638,275,1,1\n17,v2,621,285,0,1\n18,v2,635,286,0,1\n19,v2,626,278,0,1\n20,v2,569,319,1,1\n21,v2,640,296,0,1\n22,v2,621,296,0,1\n23,v2,611,291,0,1\n24,v2,616,304,0,1\n25,v2,638,319,1,1\n26,v2,563,317,0,1\n27,v2,607,317,1,1\n28,v2,589,290,0,1\n29,v2,588,312,0,1\n30,v2,638,276,0,1\n31,v2,585,285,1,1\n32,v2,597,299,0,1\n33,v2,634,309,0,1\n34,v2,561,294,1,1\n35,v2,606,271,0,1\n36,v2,609,314,0,1\n37,v2,586,310,0,1\n38,v2,562,280,0,1\n39,v2,619,281,1,1\n40,v2,624,305,0,1\n41,v3,1210,361,0,1\n42,v3,1200,353,0,1\n43,v3,1221,326,0,1\n44,v3,1219,325,1,1\n45,v3,1238,352,0,1\n46,v3,1190,328,0,1\n47,v3,1197,346,0,0\n48,v3,1169,338,1,1\n49,v3,1169,335,1,1\n50,v3,1165,368,0,1\n51,v3,1163,367,1,1\n52,v3,1161,368,0,1\n53,v3,1204,376,0,1\n54,v3,1175,339,0,1\n55,v3,1187,359,0,1\n56,v3,1161,322,1,1\n57,v3,1231,353,0,1\n58,v3,1186,336,0,1\n59,v3,1201,354,0,1\n60,v3,1234,372,0,1\n61,v3,1182,370,0,0\n62,v3,1212,370,0,1\n63,v3,1204,367,0,1\n64,v3,1167,330,1,1\n65,v3,1174,374,0,1\n66,v3,1161,346,0,1\n67,v3,1192,335,0,1\n68,v3,1240,348,1,1\n69,v3,1182,375,0,1\n70,v3,1200,358,0,1\n71,v3,1176,324,1,1\n72,v3,1229,353,1,1\n73,v3,1226,348,1,1\n74,v3,1206,321,0,1\n75,v3,1174,364,0,1\n76,v3,1229,325,0,1\n77,v3,1207,344,0,1\n78,v3,1213,380,0,0\n79,v3,1183,355,1,1\n80,v3,1182,352,1,1\n"
+     }
+    },
+    {
+     "in": "100 400\n",
+     "out": "v1: calls 80, cached 0.0 percent, input 1498 tokens, cost Rs 21.63, Rs 0.3433 a passing answer, passed 78.8 percent\nchoose v1",
+     "files": {
+      "llm_calls.csv": "call_id,prompt,input_tokens,output_tokens,cached,passed\n1,v1,1486,322,0,1\n2,v1,1486,298,0,0\n3,v1,1493,320,0,0\n4,v1,1534,314,0,1\n5,v1,1517,303,0,1\n6,v1,1509,317,0,1\n7,v1,1519,327,0,1\n8,v1,1497,280,0,1\n9,v1,1498,276,0,1\n10,v1,1483,272,0,1\n11,v1,1488,322,0,1\n12,v1,1530,276,0,1\n13,v1,1485,295,0,0\n14,v1,1462,293,0,1\n15,v1,1478,276,0,0\n16,v1,1526,284,0,1\n17,v1,1485,270,0,1\n18,v1,1513,301,0,1\n19,v1,1469,299,0,1\n20,v1,1489,329,0,1\n21,v1,1504,304,0,0\n22,v1,1480,330,0,1\n23,v1,1490,278,0,1\n24,v1,1500,316,0,1\n25,v1,1523,278,0,1\n26,v1,1511,278,0,1\n27,v1,1471,329,0,0\n28,v1,1518,311,0,1\n29,v1,1478,291,0,1\n30,v1,1486,277,0,1\n31,v1,1474,314,0,1\n32,v1,1489,294,0,0\n33,v1,1496,324,0,0\n34,v1,1461,305,0,0\n35,v1,1532,302,0,1\n36,v1,1529,307,0,1\n37,v1,1525,277,0,1\n38,v1,1480,299,0,0\n39,v1,1539,286,0,1\n40,v1,1489,297,0,1\n41,v1,1530,326,0,1\n42,v1,1510,309,0,1\n43,v1,1506,299,0,1\n44,v1,1502,284,0,0\n45,v1,1489,317,0,1\n46,v1,1509,284,0,1\n47,v1,1488,275,0,1\n48,v1,1498,297,0,1\n49,v1,1481,324,0,1\n50,v1,1501,327,0,0\n51,v1,1491,325,0,0\n52,v1,1475,321,0,1\n53,v1,1488,329,0,1\n54,v1,1469,289,0,1\n55,v1,1526,283,0,1\n56,v1,1506,293,0,1\n57,v1,1520,309,0,1\n58,v1,1476,308,0,1\n59,v1,1482,290,0,1\n60,v1,1463,308,0,1\n61,v1,1495,302,0,0\n62,v1,1485,315,0,1\n63,v1,1508,310,0,1\n64,v1,1480,317,0,1\n65,v1,1476,326,0,1\n66,v1,1478,295,0,1\n67,v1,1470,297,0,1\n68,v1,1512,330,0,1\n69,v1,1505,309,0,1\n70,v1,1500,329,0,1\n71,v1,1482,276,0,0\n72,v1,1529,271,0,1\n73,v1,1530,323,0,1\n74,v1,1529,329,0,1\n75,v1,1521,275,0,1\n76,v1,1488,277,0,0\n77,v1,1516,276,0,1\n78,v1,1491,320,0,1\n79,v1,1492,294,0,1\n80,v1,1518,274,0,0\n"
+     }
+    },
+    {
+     "in": "250 1000\n",
+     "out": "v5: calls 30, cached 53.3 percent, input 703 tokens, cost Rs 5.32, Rs 0.2217 a passing answer, passed 80.0 percent\nv6: calls 30, cached 20.0 percent, input 897 tokens, cost Rs 11.24, Rs 0.3876 a passing answer, passed 96.7 percent\nv7: calls 30, cached 66.7 percent, input 654 tokens, cost Rs 3.75, Rs 0.1339 a passing answer, passed 93.3 percent\nchoose v6",
+     "files": {
+      "llm_calls.csv": "call_id,prompt,input_tokens,output_tokens,cached,passed\n1,v5,734,202,0,0\n2,v5,713,204,0,0\n3,v5,734,187,0,1\n4,v5,667,206,1,1\n5,v5,682,181,1,1\n6,v5,668,203,1,1\n7,v5,689,191,1,1\n8,v5,667,202,0,1\n9,v5,672,197,0,1\n10,v5,674,228,0,1\n11,v5,721,198,0,1\n12,v5,722,220,1,1\n13,v5,727,202,0,1\n14,v5,702,177,1,1\n15,v5,718,214,0,1\n16,v5,714,199,0,1\n17,v5,736,209,1,1\n18,v5,689,226,1,1\n19,v5,668,189,1,1\n20,v5,709,220,1,1\n21,v5,693,189,1,1\n22,v5,717,220,1,1\n23,v5,729,170,0,1\n24,v5,718,215,0,0\n25,v5,665,206,1,0\n26,v5,728,217,0,0\n27,v5,728,191,1,1\n28,v5,724,190,1,1\n29,v5,672,198,1,1\n30,v5,715,194,0,0\n31,v6,925,230,0,1\n32,v6,938,278,0,1\n33,v6,866,255,0,1\n34,v6,887,273,0,1\n35,v6,907,275,1,1\n36,v6,897,277,1,1\n37,v6,897,247,0,1\n38,v6,899,236,0,1\n39,v6,884,235,0,1\n40,v6,874,259,0,1\n41,v6,911,227,0,1\n42,v6,871,238,0,0\n43,v6,862,226,0,1\n44,v6,861,248,1,1\n45,v6,920,221,0,1\n46,v6,933,252,0,1\n47,v6,870,264,0,1\n48,v6,911,239,0,1\n49,v6,882,221,0,1\n50,v6,920,266,1,1\n51,v6,936,242,0,1\n52,v6,881,236,0,1\n53,v6,860,238,0,1\n54,v6,937,262,0,1\n55,v6,896,249,0,1\n56,v6,901,230,1,1\n57,v6,903,234,0,1\n58,v6,863,250,0,1\n59,v6,928,271,1,1\n60,v6,894,252,0,1\n61,v7,684,211,0,1\n62,v7,648,234,1,1\n63,v7,662,235,0,1\n64,v7,638,195,0,1\n65,v7,688,198,1,1\n66,v7,617,205,1,1\n67,v7,670,212,0,1\n68,v7,641,228,1,1\n69,v7,646,194,0,1\n70,v7,614,231,0,1\n71,v7,630,228,1,0\n72,v7,659,212,0,1\n73,v7,680,224,1,1\n74,v7,670,221,1,0\n75,v7,689,212,1,1\n76,v7,670,216,1,1\n77,v7,637,217,1,1\n78,v7,620,224,1,1\n79,v7,668,194,1,1\n80,v7,635,190,0,1\n81,v7,669,204,1,1\n82,v7,673,220,1,1\n83,v7,634,239,0,1\n84,v7,681,236,1,1\n85,v7,684,200,0,1\n86,v7,640,241,1,1\n87,v7,631,210,1,1\n88,v7,672,213,1,1\n89,v7,624,250,1,1\n90,v7,654,241,1,1\n"
+     }
+    },
+    {
+     "in": "60 240\n",
+     "out": "v1: calls 70, cached 10.0 percent, input 1401 tokens, cost Rs 9.54, Rs 0.1424 a passing answer, passed 95.7 percent\nv2: calls 70, cached 37.1 percent, input 1382 tokens, cost Rs 6.72, Rs 0.0975 a passing answer, passed 98.6 percent\nchoose v2",
+     "files": {
+      "llm_calls.csv": "call_id,prompt,input_tokens,output_tokens,cached,passed\n1,v1,1422,276,0,1\n2,v1,1405,259,0,1\n3,v1,1377,297,0,1\n4,v1,1379,255,0,1\n5,v1,1364,284,0,1\n6,v1,1360,286,0,1\n7,v1,1397,300,0,1\n8,v1,1434,259,0,1\n9,v1,1381,266,1,1\n10,v1,1368,259,0,1\n11,v1,1396,258,0,1\n12,v1,1372,277,1,1\n13,v1,1369,307,0,1\n14,v1,1382,271,0,1\n15,v1,1376,299,0,1\n16,v1,1408,254,0,1\n17,v1,1402,283,0,1\n18,v1,1373,289,0,1\n19,v1,1419,298,0,1\n20,v1,1368,282,0,1\n21,v1,1439,287,1,1\n22,v1,1417,302,0,1\n23,v1,1387,284,0,1\n24,v1,1432,264,0,1\n25,v1,1439,296,0,1\n26,v1,1423,268,0,1\n27,v1,1424,288,0,1\n28,v1,1404,264,0,1\n29,v1,1430,286,0,1\n30,v1,1375,289,0,0\n31,v1,1402,292,0,1\n32,v1,1366,274,0,1\n33,v1,1413,299,0,0\n34,v1,1406,278,1,1\n35,v1,1364,308,0,1\n36,v1,1376,296,0,1\n37,v1,1433,259,0,1\n38,v1,1377,250,0,1\n39,v1,1395,257,0,1\n40,v1,1363,308,0,1\n41,v1,1403,305,0,1\n42,v1,1390,263,0,0\n43,v1,1365,264,0,1\n44,v1,1365,297,0,1\n45,v1,1386,250,0,1\n46,v1,1371,288,1,1\n47,v1,1391,263,0,1\n48,v1,1423,254,0,1\n49,v1,1435,250,0,1\n50,v1,1394,282,0,1\n51,v1,1423,301,0,1\n52,v1,1435,309,0,1\n53,v1,1421,296,0,1\n54,v1,1401,283,0,1\n55,v1,1439,257,0,1\n56,v1,1440,305,0,1\n57,v1,1384,304,0,1\n58,v1,1386,253,1,1\n59,v1,1405,272,0,1\n60,v1,1400,303,0,1\n61,v1,1415,277,0,1\n62,v1,1410,298,0,1\n63,v1,1432,267,0,1\n64,v1,1438,271,0,1\n65,v1,1395,252,0,1\n66,v1,1419,287,1,1\n67,v1,1431,252,0,1\n68,v1,1417,310,0,1\n69,v1,1405,308,0,1\n70,v1,1423,297,0,1\n71,v2,1401,281,0,1\n72,v2,1394,274,0,1\n73,v2,1375,264,0,1\n74,v2,1414,319,1,1\n75,v2,1385,271,0,1\n76,v2,1394,298,0,1\n77,v2,1393,286,1,1\n78,v2,1385,296,0,1\n79,v2,1383,271,1,1\n80,v2,1356,314,1,1\n81,v2,1384,262,1,1\n82,v2,1389,307,1,1\n83,v2,1382,307,1,1\n84,v2,1389,269,1,1\n85,v2,1371,275,0,1\n86,v2,1387,306,0,1\n87,v2,1365,284,1,1\n88,v2,1349,313,0,1\n89,v2,1346,261,1,1\n90,v2,1416,302,1,1\n91,v2,1344,288,0,1\n92,v2,1378,285,0,1\n93,v2,1370,309,0,1\n94,v2,1392,262,0,1\n95,v2,1398,273,0,1\n96,v2,1406,293,0,1\n97,v2,1381,298,1,1\n98,v2,1361,314,1,1\n99,v2,1410,260,0,1\n100,v2,1406,279,0,1\n101,v2,1419,303,0,1\n102,v2,1373,320,0,1\n103,v2,1388,267,0,1\n104,v2,1374,309,0,1\n105,v2,1395,315,0,1\n106,v2,1415,297,0,1\n107,v2,1364,300,1,1\n108,v2,1340,263,1,1\n109,v2,1344,291,0,1\n110,v2,1354,311,1,1\n111,v2,1349,320,0,1\n112,v2,1396,308,0,1\n113,v2,1387,299,0,1\n114,v2,1363,269,0,1\n115,v2,1419,283,1,1\n116,v2,1376,304,1,1\n117,v2,1396,310,0,1\n118,v2,1341,320,1,1\n119,v2,1403,315,0,1\n120,v2,1396,277,0,1\n121,v2,1379,302,0,1\n122,v2,1371,301,1,0\n123,v2,1348,289,1,1\n124,v2,1379,272,0,1\n125,v2,1391,287,0,1\n126,v2,1404,271,0,1\n127,v2,1393,315,0,1\n128,v2,1373,263,0,1\n129,v2,1347,264,1,1\n130,v2,1409,266,1,1\n131,v2,1395,304,0,1\n132,v2,1395,286,1,1\n133,v2,1360,295,0,1\n134,v2,1395,309,1,1\n135,v2,1389,317,1,1\n136,v2,1394,288,0,1\n137,v2,1387,295,0,1\n138,v2,1362,272,0,1\n139,v2,1358,301,0,1\n140,v2,1390,298,0,1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "v3 is the cheapest prompt, but it passes far fewer answers. Among the good ones the cheaper per passing answer wins: choose v2."
+    },
+    {
+     "test": 1,
+     "why": "v2 passes more and costs less: choose v2."
+    },
+    {
+     "test": 2,
+     "why": "Close pass percents, so the cost a passing answer decides: choose v2."
+    }
+   ],
+   "hints": {
+    "idea": "A report that joins quality and money: the cost of a passing answer is what you really pay for.",
+    "approach": "Group by prompt; compute each line's numbers; keep (version, pass percent, cost a passing answer) to choose at the end.",
+    "outline": "per_good = cost sum / passed count; best = highest pass percent; near = versions with pass >= best - 1; choose min of near by per_good."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the prices and the file; add the cost column (0 when cached).",
+     "Group by prompt version.",
+     "Print calls, cached percent, average input tokens, cost, cost a passing answer and pass percent.",
+     "Find the best pass percent and the versions within 1 point of it.",
+     "Choose the one with the lowest cost a passing answer."
+    ],
+    "why": "It joins the lesson: prompt versions in the log, the question paper's pass share, token cost and saved copies (example prices). Quality first, then money. O(rows)."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\np_in, p_out = map(float, input().split())\ndf = pd.read_csv(\"llm_calls.csv\")\ndf[\"rs\"] = (df[\"input_tokens\"] * p_in + df[\"output_tokens\"] * p_out) / 1_000_000 * (1 - df[\"cached\"])\nrows = []\nfor v, g in df.groupby(\"prompt\"):\n    passed = 100 * g[\"passed\"].mean()\n    per_good = g[\"rs\"].sum() / max(int(g[\"passed\"].sum()), 1)\n    rows.append((v, passed, per_good))\n    print(f\"{v}: calls {len(g)}, cached {100 * g['cached'].mean():.1f} percent, input {g['input_tokens'].mean():.0f} tokens, \"\n          f\"cost Rs {g['rs'].sum():.2f}, Rs {per_good:.4f} a passing answer, passed {passed:.1f} percent\")\nbest = max(r[1] for r in rows)\nnear = [r for r in rows if r[1] >= best - 1]\npick = min(near, key=lambda r: r[2])\nprint(\"choose\", pick[0])\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\np_in, p_out = map(float, input().split())\ndf = pd.read_csv(\"llm_calls.csv\")\nfor v, g in df.groupby(\"prompt\"):\n    # the numbers of this version\n    print(v)\n"
+   }
+  }
+ ]
+}

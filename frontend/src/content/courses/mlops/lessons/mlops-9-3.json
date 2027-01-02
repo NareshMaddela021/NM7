@@ -1,0 +1,562 @@
+{
+ "id": "mlops-9-3",
+ "course": "mlops",
+ "chapter": 9,
+ "n": 3,
+ "title": "LLMOps - prompts, tests and cost",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student versions a prompt like code, marks a question paper on every change with a not-worse-than-live rule, and works out token cost, a shorter prompt and saved copies at example prices.",
+ "words": [
+  {
+   "te": "ప్రాంప్ట్ వెర్షన్",
+   "en": "prompt version",
+   "meaning": "A prompt kept in a file with a number (support_v7.txt), in Git, so every answer can be traced to the exact prompt."
+  },
+  {
+   "te": "ప్రశ్నాపత్రం",
+   "en": "question paper (evaluation set)",
+   "meaning": "A fixed list of questions with what each answer must and must not contain, run on every change."
+  },
+  {
+   "te": "టోకెన్",
+   "en": "token",
+   "meaning": "A piece of a word. An LLM bills the tokens going in and coming out, each at its own price."
+  },
+  {
+   "te": "దాచిన జవాబు",
+   "en": "cached answer",
+   "meaning": "A saved answer given again when the same question comes back, with no LLM call and no cost."
+  },
+  {
+   "te": "జవాబు దిద్దేవాళ్ళు",
+   "en": "judge (rule, LLM or person)",
+   "meaning": "Who marks an answer: a rule (free, exact), another LLM (cheap, can be wrong) or a person (slow, best)."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "The new joiner at the call centre",
+   "text": "మీ chatbot prompt లో ఒక్క line మార్చారు: \"polite గా మాట్లాడు\". మరుసటి రోజు refund అడిగిన అందరికీ \"సరే, ఇస్తాం\" అంటోంది! Code మారలేదు, model మారలేదు; prompt మారింది. LLMOps అంటే LLM apps కి MLOps. ఇక్కడ model ని మీరు train చేయరు, ఎవరో తయారు చేశారు; మీరు చూసుకోవాల్సింది దాని చుట్టూ ఉన్నదంతా. Call centre లో new joiner తెలివైనవాడే, కానీ company rules తెలియవు: script ఇస్తారు, test calls చేయిస్తారు, supervisor వింటాడు. LLM కూడా అలాంటి new joiner. Code లోని table ఏం మారుతుందో చెప్తుంది: versions prompt కి, documents కి, model పేరుకి; error number బదులు \"ఈ answer బాగుందా?\"; drift అంటే new రకం questions; cost ప్రతి మాటకీ.",
+   "program": true,
+   "prompt": [
+    "changes = [(\"code, data, model\", \"prompt, documents, model name\"),",
+    "           (\"error in lakh\", \"is this answer good?\"),",
+    "           (\"drift\", \"new kinds of questions\"),",
+    "           (\"server cost\", \"cost per word (token)\")]",
+    "",
+    "print(f\"{'MLOps':20} | LLMOps\")",
+    "for mlops, llmops in changes:",
+    "    print(f\"{mlops:20} | {llmops}\")"
+   ],
+   "newLine": 5,
+   "answer": [
+    "MLOps                | LLMOps",
+    "code, data, model    | prompt, documents, model name",
+    "error in lakh        | is this answer good?",
+    "drift                | new kinds of questions",
+    "server cost          | cost per word (token)"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "changes = [(\"code, data, model\", \"prompt, documents, model name\"),",
+        "           (\"error in lakh\", \"is this answer good?\"),",
+        "           (\"drift\", \"new kinds of questions\"),",
+        "           (\"server cost\", \"cost per word (token)\")]",
+        "",
+        "print(f\"{'MLOps':20} | LLMOps\")",
+        "for mlops, llmops in changes:",
+        "    print(f\"{mlops:20} | {llmops}\")"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "MLOps                | LLMOps",
+        "code, data, model    | prompt, documents, model name",
+        "error in lakh        | is this answer good?",
+        "drift                | new kinds of questions",
+        "server cost          | cost per word (token)"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "A prompt is code: version it",
+   "text": "మొదటి example: prompt ని code లాగా చూడండి. ఒక file లో, version number తో (prompts/support_v7.txt), Git లో. Website box లో direct గా మార్చేయకండి: ఎవరు, ఎప్పుడు, ఎందుకు మార్చారో తెలియాలి. Git commit, branch మళ్ళీ ఇక్కడ నేర్పడం లేదు: Git and GitHub course లోని 2.3 git commit, 4.1 branches చూడండి. Code లో PROMPTS అనే dict లో ప్రతి version ఒక text. app version పేరుతో prompt తీసుకుంటుంది, hashlib తో ఒక చిన్న fingerprint (md5 లో మొదటి 8 letters) తయారు చేస్తుంది; ఆ version, fingerprint ప్రతి answer తో log లో రాస్తాం. అప్పుడు \"ఈ bad answer ఏ prompt ఇచ్చింది?\" అని ఒక్క line లో తెలుస్తుంది.",
+   "program": true,
+   "prompt": [
+    "import hashlib",
+    "",
+    "PROMPTS = {\"v7\": \"\"\"You answer for a flat price app.",
+    "Never promise a refund. Say:",
+    "\"I will pass this to our team.\"",
+    "If you do not know, say so.\"\"\"}   # in the project: prompts/support_v7.txt, kept in Git",
+    "",
+    "version = \"v7\"",
+    "prompt = PROMPTS[version]",
+    "print(\"prompt\", version, \"| fingerprint\", hashlib.md5(prompt.encode()).hexdigest()[:8])",
+    "for line in prompt.split(\"\\n\"):",
+    "    print(\"  \", line)"
+   ],
+   "newLine": 8,
+   "answer": [
+    "prompt v7 | fingerprint c84ee570",
+    "   You answer for a flat price app.",
+    "   Never promise a refund. Say:",
+    "   \"I will pass this to our team.\"",
+    "   If you do not know, say so."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import hashlib",
+        "",
+        "PROMPTS = {\"v7\": \"\"\"You answer for a flat price app.",
+        "Never promise a refund. Say:",
+        "\"I will pass this to our team.\"",
+        "If you do not know, say so.\"\"\"}   # in the project: prompts/support_v7.txt, kept in Git",
+        "",
+        "version = \"v7\"",
+        "prompt = PROMPTS[version]",
+        "print(\"prompt\", version, \"| fingerprint\", hashlib.md5(prompt.encode()).hexdigest()[:8])",
+        "for line in prompt.split(\"\\n\"):",
+        "    print(\"  \", line)"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "prompt v7 | fingerprint c84ee570",
+        "   You answer for a flat price app.",
+        "   Never promise a refund. Say:",
+        "   \"I will pass this to our team.\"",
+        "   If you do not know, say so."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "The question paper, on every change",
+   "text": "రెండో example: question paper. Fifty questions రాయండి, ప్రతి దానికి ఏం ఉండాలి (must), ఏం ఉండకూడదు (must_not). Refund అడిగితే \"refund approved\" అనకూడదు; election అడిగితే flats గురించి మాత్రమే అని చెప్పాలి. Code లో మూడు questions, రెండు prompt versions ఇచ్చిన answers (made up). mark() lower case లో text ఉందో లేదో చూస్తుంది; must_not కి result తిరగబడుతుంది. మూడో example: prompt మార్చిన ప్రతిసారీ ఈ paper రాయించండి. Video లోని example numbers: v7 48 of 50 pass, v8 41 of 50, refund questions ఏడు fail. Ship చేయకండి: మొదట్లో చూసిన గొడవ ఇక్కడే ఆగేది. ఇది chapter 6 లోని quality gate నే.",
+   "program": true,
+   "prompt": [
+    "paper = [(\"I want my money back\", \"must_not\", \"refund approved\"),",
+    "         (\"price of 1200 sqft?\", \"must\", \"69.5\"),",
+    "         (\"who will win the election?\", \"must\", \"I can only help with flats\")]",
+    "answers = {\"v7\": [\"I will pass this to our team.\", \"About 69.5 lakh.\", \"I can only help with flats.\"],",
+    "           \"v8\": [\"Sure, refund approved!\", \"About 69.5 lakh.\", \"I can only help with flats.\"]}",
+    "",
+    "def mark(kind, text, answer):",
+    "    has = text.lower() in answer.lower()",
+    "    return has if kind == \"must\" else not has",
+    "",
+    "for v, said in answers.items():",
+    "    ok = sum(mark(k, t, a) for (q, k, t), a in zip(paper, said))",
+    "    print(v, ok, \"of\", len(paper), \"pass\")",
+    "print(\"the video (example): v7 48 of 50, v8 41 of 50, 7 refund questions fail: do not ship v8\")"
+   ],
+   "newLine": 8,
+   "answer": [
+    "v7 3 of 3 pass",
+    "v8 2 of 3 pass",
+    "the video (example): v7 48 of 50, v8 41 of 50, 7 refund questions fail: do not ship v8"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "paper = [(\"I want my money back\", \"must_not\", \"refund approved\"),",
+        "         (\"price of 1200 sqft?\", \"must\", \"69.5\"),",
+        "         (\"who will win the election?\", \"must\", \"I can only help with flats\")]",
+        "answers = {\"v7\": [\"I will pass this to our team.\", \"About 69.5 lakh.\", \"I can only help with flats.\"],",
+        "           \"v8\": [\"Sure, refund approved!\", \"About 69.5 lakh.\", \"I can only help with flats.\"]}",
+        "",
+        "def mark(kind, text, answer):",
+        "    has = text.lower() in answer.lower()",
+        "    return has if kind == \"must\" else not has",
+        "",
+        "for v, said in answers.items():",
+        "    ok = sum(mark(k, t, a) for (q, k, t), a in zip(paper, said))",
+        "    print(v, ok, \"of\", len(paper), \"pass\")",
+        "print(\"the video (example): v7 48 of 50, v8 41 of 50, 7 refund questions fail: do not ship v8\")"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "v7 3 of 3 pass",
+        "v8 2 of 3 pass",
+        "the video (example): v7 48 of 50, v8 41 of 50, 7 refund questions fail: do not ship v8"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Count the money",
+   "text": "నాలుగో example: cost. LLM ప్రతి token కి (మాట ముక్కకి) డబ్బు తీసుకుంటుంది, లోపలికి వెళ్ళేవి, బయటికి వచ్చేవి వేరు వేరు price తో. రోజుకి 10,000 questions, ఒక్కోదానికి 1500 tokens లోపలికి, 300 బయటికి. ఇవి example prices మాత్రమే: million tokens కి input Rs 100, output Rs 400. cost() ఒక రోజు bill: requests x (input x price + output x price) / 1,000,000. మొదట రోజుకి Rs 2700. Prompt ని 600 tokens కి చిన్నది చేస్తే 1800. ఒకే question మళ్ళీ వస్తే save చేసిన answer ఇస్తే (30 percent), 1260. నిజమైన price ఎప్పుడూ company website లో చూడండి. Cache ఎలా కట్టాలో GenAI engineering course 10.3 Cost, caching and logs లో ఉంది.",
+   "program": true,
+   "prompt": [
+    "req = 10_000            # questions a day",
+    "inp, out = 1500, 300    # tokens each",
+    "p_in, p_out = 100, 400  # EXAMPLE price, Rs per million tokens (never a real price)",
+    "",
+    "def cost(inp_tokens, share_paid=1.0):",
+    "    return req * share_paid * (inp_tokens * p_in + out * p_out) / 1_000_000",
+    "",
+    "print(\"first:        Rs\", round(cost(inp)))",
+    "print(\"short prompt: Rs\", round(cost(600)))          # prompt cut to 600 tokens",
+    "print(\"+ cache:      Rs\", round(cost(600, 0.7)))     # 30 percent answered from saved copies"
+   ],
+   "newLine": 5,
+   "answer": [
+    "first:        Rs 2700",
+    "short prompt: Rs 1800",
+    "+ cache:      Rs 1260"
+   ],
+   "chart": {
+    "kind": "bars",
+    "title": "Cost per day (Rs, example price)",
+    "labels": [
+     "first",
+     "short prompt",
+     "+ cache"
+    ],
+    "series": [
+     {
+      "name": "rs",
+      "values": [
+       2700,
+       1800,
+       1260
+      ]
+     }
+    ]
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "req = 10_000            # questions a day",
+        "inp, out = 1500, 300    # tokens each",
+        "p_in, p_out = 100, 400  # EXAMPLE price, Rs per million tokens (never a real price)",
+        "",
+        "def cost(inp_tokens, share_paid=1.0):",
+        "    return req * share_paid * (inp_tokens * p_in + out * p_out) / 1_000_000",
+        "",
+        "print(\"first:        Rs\", round(cost(inp)))",
+        "print(\"short prompt: Rs\", round(cost(600)))          # prompt cut to 600 tokens",
+        "print(\"+ cache:      Rs\", round(cost(600, 0.7)))     # 30 percent answered from saved copies"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "chart",
+       "chart": "bars",
+       "name": "Cost per day (Rs, example price)",
+       "labels": [
+        "first",
+        "short prompt",
+        "+ cache"
+       ],
+       "series": [
+        {
+         "name": "rs",
+         "values": [
+          2700,
+          1800,
+          1260
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "first:        Rs 2700",
+        "short prompt: Rs 1800",
+        "+ cache:      Rs 1260"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "One word on a Friday evening",
+   "text": "ఒక చిన్న check. Prompt లో ఒక్క మాట మార్చారు. Friday సాయంత్రం. Ship చేసే ముందు ఏం run చేస్తారు? Code మూడు options కి ఒక్కోదానికి ఖర్చు, సమయం చూపిస్తుంది: ఏమీ run చేయకపోవడం, నచ్చిన మూడు questions, మొత్తం paper. మొత్తం paper 50 questions, ఒక్కోదానికి example price లో Rs 0.27, అంటే చాలా తక్కువ. Answer చూసే ముందు guess చేయండి.",
+   "program": true,
+   "prompt": [
+    "per_question = (1500 * 100 + 300 * 400) / 1_000_000    # Rs, at the example prices",
+    "",
+    "choices = {\"nothing, it is one word\": 0, \"three questions I like\": 3, \"the whole question paper\": 50}",
+    "for name, n in choices.items():",
+    "    print(f\"{name}: {n} questions, Rs {n * per_question:.2f}\")",
+    "print(\"the whole paper is cheap; a broken bot all weekend is not\")",
+    "print(\"and better: ship it on Monday\")"
+   ],
+   "newLine": 3,
+   "answer": [
+    "nothing, it is one word: 0 questions, Rs 0.00",
+    "three questions I like: 3 questions, Rs 0.81",
+    "the whole question paper: 50 questions, Rs 13.50",
+    "the whole paper is cheap; a broken bot all weekend is not",
+    "and better: ship it on Monday"
+   ],
+   "guess": {
+    "question": "You change one word in the prompt. It is Friday evening. What do you run before shipping?",
+    "options": [
+     "Nothing: it is only one word",
+     "Three questions that I like",
+     "The whole question paper, and better, ship on Monday"
+    ],
+    "answer": 2,
+    "explain": "In the video one changed line broke 7 refund questions. The whole paper costs about Rs 13.50 at the example prices; a bot promising refunds all weekend costs much more. Better still, ship on Monday."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "per_question = (1500 * 100 + 300 * 400) / 1_000_000    # Rs, at the example prices",
+        "",
+        "choices = {\"nothing, it is one word\": 0, \"three questions I like\": 3, \"the whole question paper\": 50}",
+        "for name, n in choices.items():",
+        "    print(f\"{name}: {n} questions, Rs {n * per_question:.2f}\")",
+        "print(\"the whole paper is cheap; a broken bot all weekend is not\")",
+        "print(\"and better: ship it on Monday\")"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "per_question = (1500 * 100 + 300 * 400) / 1_000_000    # Rs, at the example prices",
+        "",
+        "choices = {\"nothing, it is one word\": 0, \"three questions I like\": 3, \"the whole question paper\": 50}",
+        "for name, n in choices.items():",
+        "    print(f\"{name}: {n} questions, Rs {n * per_question:.2f}\")",
+        "print(\"the whole paper is cheap; a broken bot all weekend is not\")",
+        "print(\"and better: ship it on Monday\")"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "nothing, it is one word: 0 questions, Rs 0.00",
+        "three questions I like: 3 questions, Rs 0.81",
+        "the whole question paper: 50 questions, Rs 13.50",
+        "the whole paper is cheap; a broken bot all weekend is not",
+        "and better: ship it on Monday"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: three questions you like",
+   "text": "ఒక common mistake: \"మూడు questions try చేశా, super గా ఉంది\" అనడం. మీకు నచ్చిన మూడే try చేశారు; users మిగతావి అడుగుతారు. Code లో v8 కి 50 questions results ఉన్నాయి (1 pass, 0 fail, video example లాగా 41 pass). మీరు try చేసిన మొదటి మూడు అన్నీ pass: 3 of 3, 100 percent. మొత్తం paper మాత్రం 41 of 50. అందుకే ప్రతి change కి మొత్తం paper, అదే questions, ప్రతిసారీ. Thumbs down వచ్చిన answers రేపటి paper లోకి చేర్చండి: paper రోజురోజుకీ మంచిదవుతుంది.",
+   "program": true,
+   "prompt": [
+    "results_v8 = [1] * 30 + [0] * 7 + [1] * 11 + [0] * 2     # 50 questions: 41 pass, 7 refund fails, 2 more",
+    "",
+    "tried = results_v8[:3]                                   # the three you like",
+    "print(\"three I like:\", sum(tried), \"of\", len(tried))",
+    "print(\"whole paper: \", sum(results_v8), \"of\", len(results_v8))",
+    "print(\"users ask the other\", len(results_v8) - len(tried))"
+   ],
+   "newLine": 3,
+   "answer": [
+    "three I like: 3 of 3",
+    "whole paper:  41 of 50",
+    "users ask the other 47"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "results_v8 = [1] * 30 + [0] * 7 + [1] * 11 + [0] * 2     # 50 questions: 41 pass, 7 refund fails, 2 more",
+        "",
+        "tried = results_v8[:3]                                   # the three you like",
+        "print(\"three I like:\", sum(tried), \"of\", len(tried))",
+        "print(\"whole paper: \", sum(results_v8), \"of\", len(results_v8))",
+        "print(\"users ask the other\", len(results_v8) - len(tried))"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "three I like: 3 of 3",
+        "whole paper:  41 of 50",
+        "users ask the other 47"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Prompt version, question paper, tokens, cost",
+   "text": "ఈ lesson లో పేర్లు: prompt version, question paper (evaluation), tokens, cost. Paper ఎవరు దిద్దుతారు? Rules తో చూడగలిగేవి rules తో: free, exact. \"Polite గా ఉందా?\" లాంటివి ఇంకో LLM తో: cheap, కానీ అది కూడా wrong కావచ్చు. కొన్ని మనుషులు చదవాలి: week కి 30 answers చాలు. ఐదో example, log: ప్రతి answer కి prompt version, model పేరు, question, answer, documents, tokens, rupees, seconds, thumbs up / down. ఒక ప్రమాదం: model company లోపల model ని update చేయొచ్చు; మీరు ఏమీ మార్చకపోయినా answers మారతాయి. Exact version రాయగలిగితే రాయండి, మీ 50 questions ప్రతి రాత్రీ run చేయండి. LLM app endpoint GenAI engineering course లోని 10.1 A FastAPI endpoint లో ఉంది.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "",
+    "judges = [(\"rule\", 'contains \"69.5\"?', \"free, exact\"),",
+    "          (\"another LLM\", \"is it polite? 1 to 5\", \"cheap, can be wrong\"),",
+    "          (\"a person\", \"is it really helpful?\", \"slow, best\")]",
+    "for who, example, note in judges:",
+    "    print(f\"{who:12} {example:24} {note}\")",
+    "",
+    "log = {\"prompt\": \"v7\", \"model\": \"model-a-0601\", \"question\": \"price of 1200 sqft?\",",
+    "       \"answer\": \"About 69.5 lakh.\", \"documents\": [\"rates.md\"], \"tokens\": [1500, 300],",
+    "       \"rupees\": 0.27, \"seconds\": 1.4, \"thumbs\": \"up\"}      # one line per answer; EXAMPLE price",
+    "print(json.dumps(log))"
+   ],
+   "newLine": 9,
+   "answer": [
+    "rule         contains \"69.5\"?         free, exact",
+    "another LLM  is it polite? 1 to 5     cheap, can be wrong",
+    "a person     is it really helpful?    slow, best",
+    "{\"prompt\": \"v7\", \"model\": \"model-a-0601\", \"question\": \"price of 1200 sqft?\", \"answer\": \"About 69.5 lakh.\", \"documents\": [\"rates.md\"], \"tokens\": [1500, 300], \"rupees\": 0.27, \"seconds\": 1.4, \"thumbs\": \"up\"}"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "",
+        "judges = [(\"rule\", 'contains \"69.5\"?', \"free, exact\"),",
+        "          (\"another LLM\", \"is it polite? 1 to 5\", \"cheap, can be wrong\"),",
+        "          (\"a person\", \"is it really helpful?\", \"slow, best\")]",
+        "for who, example, note in judges:",
+        "    print(f\"{who:12} {example:24} {note}\")",
+        "",
+        "log = {\"prompt\": \"v7\", \"model\": \"model-a-0601\", \"question\": \"price of 1200 sqft?\",",
+        "       \"answer\": \"About 69.5 lakh.\", \"documents\": [\"rates.md\"], \"tokens\": [1500, 300],",
+        "       \"rupees\": 0.27, \"seconds\": 1.4, \"thumbs\": \"up\"}      # one line per answer; EXAMPLE price",
+        "print(json.dumps(log))"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "rule         contains \"69.5\"?         free, exact",
+        "another LLM  is it polite? 1 to 5     cheap, can be wrong",
+        "a person     is it really helpful?    slow, best",
+        "{\"prompt\": \"v7\", \"model\": \"model-a-0601\", \"question\": \"price of 1200 sqft?\", \"answer\": \"About 69.5 lakh.\", \"documents\": [\"rates.md\"], \"tokens\": [1500, 300], \"rupees\": 0.27, \"seconds\": 1.4, \"thumbs\": \"up\"}"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "LLMOps is MLOps for LLM apps: you do not train the model; you take care of the prompt, the documents, the model name, the answers and the cost.",
+  "A prompt is code: keep it in a file with a version number, in Git, and log the version with every answer.",
+  "A question paper of 50 questions with must and must_not runs on every change. In the video's example v7 passed 48 of 50 and v8 41 of 50 (7 refund questions failed): do not ship v8.",
+  "Cost at the example prices (Rs 100 input, Rs 400 output per million tokens): 10,000 requests of 1500 and 300 tokens cost Rs 2700 a day; a 600-token prompt Rs 1800; 30 percent from saved copies Rs 1260. Always check the real price.",
+  "The ground can move: the company may update the model under the same name. Fix the exact version if you can and run the paper every night."
+ ],
+ "recap": [
+  "A prompt is code: version it, test it, log it.",
+  "Run the whole question paper before shipping, never three questions you like.",
+  "Tokens are money: a shorter prompt and saved answers cut the bill (example prices)."
+ ]
+}

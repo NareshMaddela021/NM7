@@ -1,0 +1,712 @@
+{
+ "id": "mlops-8-1",
+ "course": "mlops",
+ "chapter": 8,
+ "n": 1,
+ "title": "When to retrain",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student chooses when to retrain (never, a calendar, a trigger or an event) and on which window of data, and knows when retraining is the wrong medicine.",
+ "words": [
+  {
+   "te": "మళ్ళీ నేర్పడం",
+   "en": "retraining",
+   "meaning": "Teaching the same model again with newer data. Not a new idea, a fresh lesson."
+  },
+  {
+   "te": "క్యాలెండర్ పద్ధతి",
+   "en": "calendar retraining",
+   "meaning": "Retraining on fixed days, like the 1st of every month, whatever the error is."
+  },
+  {
+   "te": "అవసరమైనప్పుడు మాత్రమే",
+   "en": "trigger",
+   "meaning": "Retraining only when a number crosses a line you chose, like an error above 4 lakh."
+  },
+  {
+   "te": "సంఘటన",
+   "en": "event",
+   "meaning": "A change in the world that people know about, like a new metro line or a new law: a person says retrain."
+  },
+  {
+   "te": "డేటా కిటికీ",
+   "en": "data window",
+   "meaning": "Which months of data the new model learns from, like the last 3 months."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A service for the model, like a scooter",
+   "text": "మన flat price model wrong అవుతోంది, retrain చేయాలి; కానీ ఎప్పుడు, ఏ data తో? Retraining అంటే అదే model కి fresh data తో మళ్ళీ నేర్పడం: new idea కాదు, new పాఠం. Scooter ని కొంతమంది ప్రతి 3,000 km కి service కి ఇస్తారు, కొంతమంది ఏదైనా sound వచ్చినప్పుడు; రెండూ సరైనవే. Model కి కూడా మూడు ways: calendar (ప్రతి నెలా 1వ తేదీ), trigger (error 4 lakh దాటితే), event (new metro line, GST లాంటి new law; ఇవి మనుషులే చెప్పాలి). ప్రతి గంటకీ ఎందుకు కాదు? ప్రతి new model కి checks కావాలి, ప్రతి మార్పు ఏదైనా పాడు చేయొచ్చు, ప్రతి run కి ఖర్చు. Hyderabad flat app, loan model, monsoon ముందు food delivery times: అన్నిటికీ ఇదే ప్రశ్న.",
+   "program": true,
+   "prompt": [
+    "ways = [(\"calendar\", \"every month, on the 1st\"),",
+    "        (\"trigger\", \"when error > 4 lakh\"),",
+    "        (\"event\", \"new law, new metro line\")]",
+    "for way, example in ways:",
+    "    print(f\"{way:9}| {example}\")",
+    "",
+    "print(\"Why not every hour?\")",
+    "for cost in [\"each new model needs checks\", \"each change can break something\", \"each run costs money\"]:",
+    "    print(\"-\", cost)"
+   ],
+   "newLine": 4,
+   "answer": [
+    "calendar | every month, on the 1st",
+    "trigger  | when error > 4 lakh",
+    "event    | new law, new metro line",
+    "Why not every hour?",
+    "- each new model needs checks",
+    "- each change can break something",
+    "- each run costs money"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "ways = [(\"calendar\", \"every month, on the 1st\"),",
+        "        (\"trigger\", \"when error > 4 lakh\"),",
+        "        (\"event\", \"new law, new metro line\")]",
+        "for way, example in ways:",
+        "    print(f\"{way:9}| {example}\")",
+        "",
+        "print(\"Why not every hour?\")",
+        "for cost in [\"each new model needs checks\", \"each change can break something\", \"each run costs money\"]:",
+        "    print(\"-\", cost)"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "calendar | every month, on the 1st",
+        "trigger  | when error > 4 lakh",
+        "event    | new law, new metro line",
+        "Why not every hour?",
+        "- each new model needs checks",
+        "- each change can break something",
+        "- each run costs money"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Example 1: never retrain (simulated)",
+   "text": "మొదటి example (simulated): ఏమీ చేయకుండా వదిలేశాం. 12 నెలల simulation లో May నుంచి ధరలు పెరిగాయి. Code లో never అనే list లో ప్రతి నెల error ఉంది. sum(never) / len(never) ఏడాది average ఇస్తుంది: 5.43 lakh. Loop ప్రతి మూడో నెల error print చేస్తుంది: March 2.6, June 3.4, September 7.8, December 10.3. Graph లో line ఎలా పైకి వెళ్తుందో చూడండి: model మారలేదు, ధరలు మారాయి. ఈ 5.43 ని గుర్తుంచుకోండి; ఇదే మిగతా ways ని కొలిచే yardstick.",
+   "program": true,
+   "prompt": [
+    "# 12 months (simulated). Rates climb from May",
+    "never = [2.8, 2.8, 2.6, 2.6, 2.9, 3.4, 4.9, 6.0, 7.8, 9.1, 10.0, 10.3]",
+    "months = \"J F M A M J J A S O N D\".split()",
+    "",
+    "for k in range(2, 12, 3):",
+    "    print(months[k], never[k], \"lakh\")",
+    "print(f\"never retrain: average error over the year {sum(never) / len(never):.2f}\")"
+   ],
+   "newLine": 6,
+   "answer": [
+    "M 2.6 lakh",
+    "J 3.4 lakh",
+    "S 7.8 lakh",
+    "D 10.3 lakh",
+    "never retrain: average error over the year 5.43"
+   ],
+   "chart": {
+    "kind": "line",
+    "title": "Error each month (lakh)",
+    "labels": [
+     "J",
+     "F",
+     "M",
+     "A",
+     "M",
+     "J",
+     "J",
+     "A",
+     "S",
+     "O",
+     "N",
+     "D"
+    ],
+    "series": [
+     {
+      "name": "never",
+      "values": [
+       2.8,
+       2.8,
+       2.6,
+       2.6,
+       2.9,
+       3.4,
+       4.9,
+       6,
+       7.8,
+       9.1,
+       10,
+       10.3
+      ]
+     }
+    ]
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# 12 months (simulated). Rates climb from May",
+        "never = [2.8, 2.8, 2.6, 2.6, 2.9, 3.4, 4.9, 6.0, 7.8, 9.1, 10.0, 10.3]",
+        "months = \"J F M A M J J A S O N D\".split()",
+        "",
+        "for k in range(2, 12, 3):",
+        "    print(months[k], never[k], \"lakh\")",
+        "print(f\"never retrain: average error over the year {sum(never) / len(never):.2f}\")"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "chart",
+       "chart": "line",
+       "name": "Error each month (lakh)",
+       "labels": [
+        "J",
+        "F",
+        "M",
+        "A",
+        "M",
+        "J",
+        "J",
+        "A",
+        "S",
+        "O",
+        "N",
+        "D"
+       ],
+       "series": [
+        {
+         "name": "never",
+         "values": [
+          2.8,
+          2.8,
+          2.6,
+          2.6,
+          2.9,
+          3.4,
+          4.9,
+          6,
+          7.8,
+          9.1,
+          10,
+          10.3
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "M 2.6 lakh",
+        "J 3.4 lakh",
+        "S 7.8 lakh",
+        "D 10.3 lakh",
+        "never retrain: average error over the year 5.43"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Example 2: which data? (simulated)",
+   "text": "రెండో example (simulated): ప్రతి నెలా retrain, same work, same cost. కానీ ఏ data తో? A: ఇప్పటిదాకా వచ్చిన అన్ని data. B: చివరి మూడు నెలలది మాత్రమే. Code ప్రతి list లో max (worst month) చూస్తుంది, 4 దాటిన నెలల count చేస్తుంది. A నెలకి ఒకసారి retrain చేసినా worst 7.8: old ధరలు new ధరల్ని కిందకి లాగుతున్నాయి. B worst 4.0, ఒక్క నెల కూడా 4 దాటలేదు. ఎంత తరచుగా అనే దానికంటే ఏ data అనేది ముఖ్యం. ఎన్ని నెలలు? Short window fresh కానీ rows తక్కువ; long window rows ఎక్కువ కానీ old. 1, 3, 6, 12 months తో try చేయండి: మీ data నే answer చెప్తుంది.",
+   "program": true,
+   "prompt": [
+    "# retrain every month, two choices (simulated)",
+    "A = [2.8, 2.8, 2.6, 2.6, 2.8, 3.3, 4.5, 5.3, 6.5, 7.4, 7.8, 7.6]   # ALL the data so far",
+    "B = [2.8, 2.8, 2.5, 2.6, 2.8, 3.1, 3.9, 4.0, 3.9, 3.9, 3.5, 2.9]   # the last 3 months",
+    "",
+    "for name, errors in [(\"A: all data\", A), (\"B: last 3 months\", B)]:",
+    "    above = sum(e > 4 for e in errors)",
+    "    print(f\"{name:17} worst {max(errors)}  months above 4: {above}\")"
+   ],
+   "newLine": 4,
+   "answer": [
+    "A: all data       worst 7.8  months above 4: 6",
+    "B: last 3 months  worst 4.0  months above 4: 0"
+   ],
+   "chart": {
+    "kind": "line",
+    "title": "Error each month (lakh)",
+    "labels": [
+     "J",
+     "F",
+     "M",
+     "A",
+     "M",
+     "J",
+     "J",
+     "A",
+     "S",
+     "O",
+     "N",
+     "D"
+    ],
+    "series": [
+     {
+      "name": "A: all data",
+      "values": [
+       2.8,
+       2.8,
+       2.6,
+       2.6,
+       2.8,
+       3.3,
+       4.5,
+       5.3,
+       6.5,
+       7.4,
+       7.8,
+       7.6
+      ]
+     },
+     {
+      "name": "B: last 3 months",
+      "values": [
+       2.8,
+       2.8,
+       2.5,
+       2.6,
+       2.8,
+       3.1,
+       3.9,
+       4,
+       3.9,
+       3.9,
+       3.5,
+       2.9
+      ]
+     }
+    ]
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# retrain every month, two choices (simulated)",
+        "A = [2.8, 2.8, 2.6, 2.6, 2.8, 3.3, 4.5, 5.3, 6.5, 7.4, 7.8, 7.6]   # ALL the data so far",
+        "B = [2.8, 2.8, 2.5, 2.6, 2.8, 3.1, 3.9, 4.0, 3.9, 3.9, 3.5, 2.9]   # the last 3 months",
+        "",
+        "for name, errors in [(\"A: all data\", A), (\"B: last 3 months\", B)]:",
+        "    above = sum(e > 4 for e in errors)",
+        "    print(f\"{name:17} worst {max(errors)}  months above 4: {above}\")"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "chart",
+       "chart": "line",
+       "name": "Error each month (lakh)",
+       "labels": [
+        "J",
+        "F",
+        "M",
+        "A",
+        "M",
+        "J",
+        "J",
+        "A",
+        "S",
+        "O",
+        "N",
+        "D"
+       ],
+       "series": [
+        {
+         "name": "A: all data",
+         "values": [
+          2.8,
+          2.8,
+          2.6,
+          2.6,
+          2.8,
+          3.3,
+          4.5,
+          5.3,
+          6.5,
+          7.4,
+          7.8,
+          7.6
+         ]
+        },
+        {
+         "name": "B: last 3 months",
+         "values": [
+          2.8,
+          2.8,
+          2.5,
+          2.6,
+          2.8,
+          3.1,
+          3.9,
+          4,
+          3.9,
+          3.9,
+          3.5,
+          2.9
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "A: all data       worst 7.8  months above 4: 6",
+        "B: last 3 months  worst 4.0  months above 4: 0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Example 3: only when it hurts (simulated)",
+   "text": "మూడో example, trigger (simulated): error 4 దాటినప్పుడు మాత్రమే, చివరి 3 నెలల data తో retrain. Code లో ఆ rule రెండు lines: if error_this_month > 4: retrain(last_3_months). Table లో మూడు ways: never 5.43, retrains 0; every month 3.23, retrains 12; trigger at 4 గా 3.54, retrains 3. Code ప్రతి way కి ఒక line print చేసి, trigger పని monthly లో ఎంత part అనేది ratio గా ఇస్తుంది: 3 / 12 = 0.25, అంటే నాలుగో వంతు. Difference చిన్నది (3.54 against 3.23), పని నాలుగో వంతు. చాలా teams calendar, trigger రెండూ కలిపి వాడతాయి: ప్రతి నెలా ఒకసారి check, మధ్యలో error దాటితే వెంటనే.",
+   "program": true,
+   "prompt": [
+    "# the rule:  if error_this_month > 4: retrain(last_3_months)",
+    "year = {\"never\": (5.43, 0), \"every month\": (3.23, 12), \"trigger at 4\": (3.54, 3)}",
+    "",
+    "for way, (avg, retrains) in year.items():",
+    "    print(f\"{way:13} average {avg}  retrains {retrains}\")",
+    "print(\"trigger work / monthly work =\", 3 / 12)"
+   ],
+   "newLine": 1,
+   "answer": [
+    "never         average 5.43  retrains 0",
+    "every month   average 3.23  retrains 12",
+    "trigger at 4  average 3.54  retrains 3",
+    "trigger work / monthly work = 0.25"
+   ],
+   "chart": {
+    "kind": "bars",
+    "title": "Average error over the year",
+    "labels": [
+     "never",
+     "monthly",
+     "trigger"
+    ],
+    "series": [
+     {
+      "name": "err",
+      "values": [
+       5.43,
+       3.23,
+       3.54
+      ]
+     }
+    ]
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# the rule:  if error_this_month > 4: retrain(last_3_months)",
+        "year = {\"never\": (5.43, 0), \"every month\": (3.23, 12), \"trigger at 4\": (3.54, 3)}",
+        "",
+        "for way, (avg, retrains) in year.items():",
+        "    print(f\"{way:13} average {avg}  retrains {retrains}\")",
+        "print(\"trigger work / monthly work =\", 3 / 12)"
+       ],
+       "cur": 1
+      },
+      {
+       "kind": "chart",
+       "chart": "bars",
+       "name": "Average error over the year",
+       "labels": [
+        "never",
+        "monthly",
+        "trigger"
+       ],
+       "series": [
+        {
+         "name": "err",
+         "values": [
+          5.43,
+          3.23,
+          3.54
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "never         average 5.43  retrains 0",
+        "every month   average 3.23  retrains 12",
+        "trigger at 4  average 3.54  retrains 3",
+        "trigger work / monthly work = 0.25"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "PSI jumped today: retrain now?",
+   "text": "ఒక చిన్న check. ఈ రోజు PSI పెరిగింది. చూస్తే size square metres లో వస్తోంది. వెంటనే retrain చేయాలా? Code ఈ రోజు వచ్చిన sizes median చూస్తుంది, training లో అతి చిన్న flat 450 sq ft అని గుర్తు చేస్తుంది. Answer చూసే ముందు guess చేయండి. గుర్తుంచుకోండి: retrain తో అన్నీ బాగుపడవు: broken input, లేని column, wrong question, వీటిని retrain fix చేయదు. ముందు కారణం వెతకండి, తర్వాత మందు. దసరా లాంటి festival నెల కూడా ఒక జాగ్రత్త: ఆ ఒక్క నెల data తో retrain చేస్తే model కి రోజూ పండగే అనిపిస్తుంది.",
+   "program": true,
+   "prompt": [
+    "sizes_today = [98, 104, 112, 95, 120, 101, 108]   # \"size\" sent to the app today",
+    "median = sorted(sizes_today)[len(sizes_today) // 2]",
+    "print(\"median size today\", median)",
+    "print(\"smallest flat in training: 450 sq ft\")",
+    "if median < 300:",
+    "    print(\"the input is broken: fix it, do not retrain on it\")"
+   ],
+   "newLine": 2,
+   "answer": [
+    "median size today 104",
+    "smallest flat in training: 450 sq ft",
+    "the input is broken: fix it, do not retrain on it"
+   ],
+   "guess": {
+    "question": "PSI jumped today and size is coming in square metres. Retrain now?",
+    "options": [
+     "Yes, retrain on today's data",
+     "No, fix the input first"
+    ],
+    "answer": 1,
+    "explain": "Fix the input. If you retrain, the model learns the mistake: square metres as if they were square feet."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "sizes_today = [98, 104, 112, 95, 120, 101, 108]   # \"size\" sent to the app today",
+        "median = sorted(sizes_today)[len(sizes_today) // 2]",
+        "print(\"median size today\", median)",
+        "print(\"smallest flat in training: 450 sq ft\")",
+        "if median < 300:",
+        "    print(\"the input is broken: fix it, do not retrain on it\")"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "sizes_today = [98, 104, 112, 95, 120, 101, 108]   # \"size\" sent to the app today",
+        "median = sorted(sizes_today)[len(sizes_today) // 2]",
+        "print(\"median size today\", median)",
+        "print(\"smallest flat in training: 450 sq ft\")",
+        "if median < 300:",
+        "    print(\"the input is broken: fix it, do not retrain on it\")"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "median size today 104",
+        "smallest flat in training: 450 sq ft",
+        "the input is broken: fix it, do not retrain on it"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: \"we retrain every night\"",
+   "text": "ఒక common mistake: \"రోజూ రాత్రి retrain చేస్తున్నాం, monitoring అక్కర్లేదు\" అనుకోవడం. Bad data తో కూడా రోజూ retrain అవ్వొచ్చు! Code లో ఈ రాత్రి వచ్చిన ధరల్లో ఒకటి rupees లో వచ్చింది (6540000, అంటే 65.4 lakh). Check లేకుండా average చూస్తే model కి ఒక flat ధర లక్షల lakh అనిపిస్తుంది. Code bad rows ని count చేస్తుంది (5 నుంచి 500 lakh మధ్య లేనివి), వాటిని తీసి average మళ్ళీ చూస్తుంది. Fix: retrain ముందు data check, తర్వాత monitoring (7.3, 7.4 lessons) రెండూ ఉండాలి. Retrain ఒక మందు; monitoring జ్వరం కొలిచే thermometer.",
+   "program": true,
+   "prompt": [
+    "prices = [62.1, 58.4, 6540000, 71.0, 66.3]   # tonight's sales, lakh; one came in rupees",
+    "print(\"average with no check:\", round(sum(prices) / len(prices), 1))",
+    "",
+    "bad = [p for p in prices if not 5 <= p <= 500]",
+    "good = [p for p in prices if 5 <= p <= 500]",
+    "print(\"bad rows:\", len(bad))",
+    "print(\"average of the good rows:\", round(sum(good) / len(good), 1))"
+   ],
+   "newLine": 3,
+   "answer": [
+    "average with no check: 1308051.6",
+    "bad rows: 1",
+    "average of the good rows: 64.5"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "prices = [62.1, 58.4, 6540000, 71.0, 66.3]   # tonight's sales, lakh; one came in rupees",
+        "print(\"average with no check:\", round(sum(prices) / len(prices), 1))",
+        "",
+        "bad = [p for p in prices if not 5 <= p <= 500]",
+        "good = [p for p in prices if 5 <= p <= 500]",
+        "print(\"bad rows:\", len(bad))",
+        "print(\"average of the good rows:\", round(sum(good) / len(good), 1))"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "average with no check: 1308051.6",
+        "bad rows: 1",
+        "average of the good rows: 64.5"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Calendar, trigger and window",
+   "text": "ఈ lesson లో పేర్లు: calendar (fixed రోజున retrain), trigger (error ఒక line దాటితే), window (ఎన్ని నెలల data). Code మూడింటినీ ఒక function లో కలుపుతుంది: ముందు input check (median size 300 లోపు అయితే fix the input), తర్వాత calendar రోజా అని, తర్వాత trigger. Event (new metro line) మాత్రం మనుషులే చెప్పాలి. గుర్తుంచుకోండి: ఎప్పుడు అనే దానికంటే ఏ data తో అనేది ముఖ్యం. తర్వాతి lesson 8.2 లో ఇదంతా ఒక్క command గా, bad data వస్తే తనే ఆగిపోయే pipeline గా కడతాం.",
+   "program": true,
+   "prompt": [
+    "def decide(day, median_size, error):",
+    "    if median_size < 300:",
+    "        return \"fix the input\"",
+    "    if day == 1:",
+    "        return \"retrain on the last 3 months (calendar)\"",
+    "    if error > 4:",
+    "        return \"retrain on the last 3 months (trigger)\"",
+    "    return \"keep the model\"",
+    "",
+    "for day, size, err in [(1, 1110, 2.7), (14, 1125, 4.6), (20, 104, 9.0), (25, 1130, 3.1)]:",
+    "    print(f\"day {day}: {decide(day, size, err)}\")"
+   ],
+   "newLine": 0,
+   "answer": [
+    "day 1: retrain on the last 3 months (calendar)",
+    "day 14: retrain on the last 3 months (trigger)",
+    "day 20: fix the input",
+    "day 25: keep the model"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "def decide(day, median_size, error):",
+        "    if median_size < 300:",
+        "        return \"fix the input\"",
+        "    if day == 1:",
+        "        return \"retrain on the last 3 months (calendar)\"",
+        "    if error > 4:",
+        "        return \"retrain on the last 3 months (trigger)\"",
+        "    return \"keep the model\"",
+        "",
+        "for day, size, err in [(1, 1110, 2.7), (14, 1125, 4.6), (20, 104, 9.0), (25, 1130, 3.1)]:",
+        "    print(f\"day {day}: {decide(day, size, err)}\")"
+       ],
+       "cur": 0
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "day 1: retrain on the last 3 months (calendar)",
+        "day 14: retrain on the last 3 months (trigger)",
+        "day 20: fix the input",
+        "day 25: keep the model"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Retraining teaches the same model again with newer data. Three ways: a calendar, a trigger, or an event a person reports.",
+  "Never retraining (simulated) gave a year average of 5.43 lakh, climbing to 10.3 by December.",
+  "Which data matters more than how often: every month on ALL the data still reached 7.8 lakh; the last 3 months never passed 4.",
+  "Every month: 3.23 with 12 retrains. A trigger at 4: 3.54 with 3. A small difference for a quarter of the work.",
+  "Try windows of 1, 3, 6 and 12 months on the newest month; keep a festival month out of a short window.",
+  "Retraining does not fix a broken input (square metres), a missing column or a wrong question: find the reason first."
+ ],
+ "recap": [
+  "Calendar, trigger, window: decide when, and above all on which data.",
+  "Retrain only what is worth learning: fix broken inputs first, and keep watching the model even if you retrain every night."
+ ]
+}

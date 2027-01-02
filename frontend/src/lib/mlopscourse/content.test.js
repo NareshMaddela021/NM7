@@ -10,6 +10,7 @@ import { describe, expect, it } from 'vitest';
 import COURSE from '../../content/courses/mlops/course.json';
 import ORDER from '../../content/mlopscourse/order.json';
 import DATASETS from '../../content/mlopscourse/datasets.json';
+import EXAM from '../../content/courses/mlops/exam.json';
 import { CODE_ADDRESSES, DATASET_COLUMNS, JSON_KEYS, NO_LINKS, courseFileProblems, extrasProblems, linksOut, mlopsProblems, stepCodeProblems, stepsProblems, wordsProblems } from './check';
 import { fillSteps } from '../../../scripts/mlops-steps.mjs';
 import { CHAPTERS, courseTotals, lessonEntry, lessonName, lessonsInOrder } from './order';
@@ -19,6 +20,7 @@ const byName = (glob) => Object.fromEntries(Object.entries(glob).map(([p, x]) =>
 const COURSE_FILES = byName(import.meta.glob('../../content/mlopscourse/lessons/*.json', { eager: true, import: 'default' }));
 const STEPS = byName(import.meta.glob('../../content/courses/mlops/lessons/*.json', { eager: true, import: 'default' }));
 const EXTRAS = byName(import.meta.glob('../../content/courses/mlops/extras/*.json', { eager: true, import: 'default' }));
+const QUIZZES = byName(import.meta.glob('../../content/courses/mlops/quizzes/*.json', { eager: true, import: 'default' }));
 const START = byName(import.meta.glob('../../content/mlopscourse/start/*.json', { eager: true, import: 'default' }));
 const FINISHED = Object.entries(COURSE_FILES).filter(([, f]) => f.finished === true).map(([id]) => id);
 const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
@@ -77,15 +79,26 @@ describe('the course shape', () => {
     expect(COURSE.title).toBe('MLOps, step by step');
   });
 
-  it('every file belongs to a lesson in order.json; Chapters 1 to 6 and the sample 7.3 are finished with their three files', () => {
+  it('every file belongs to a lesson in order.json, and all 37 lessons are finished, each with its three files', () => {
     for (const id of [...Object.keys(COURSE_FILES), ...Object.keys(STEPS), ...Object.keys(EXTRAS)]) expect(lessonEntry(id), id).not.toBeNull();
-    const done = [...CHAPTERS.filter((c) => c.n <= 6).flatMap((c) => c.lessons.map((l) => l.id)), 'mlops-7-3'];
-    expect([...FINISHED].sort()).toEqual([...done].sort());
-    for (const id of FINISHED) expect([!!STEPS[id], !!EXTRAS[id]], id).toEqual([true, true]);
+    const all = CHAPTERS.flatMap((c) => c.lessons.map((l) => l.id));
+    expect(all.length).toBe(37);
+    expect([...FINISHED].sort()).toEqual([...all].sort());
+    for (const id of all) expect([!!STEPS[id], !!EXTRAS[id]], id).toEqual([true, true]);
   });
 
-  it('a chapter lists its quiz only once its file is written (Chapters 1 to 6)', () => {
-    expect(COURSE.chapters.filter((c) => c.quiz).map((c) => [c.id, c.quiz])).toEqual([1, 2, 3, 4, 5, 6].map((n) => [`mlops-ch${n}`, `mlops-q${n}`]));
+  it('every chapter has its quiz, and the course exam has 50 questions, 5 per chapter, 30 a try (3 from every chapter)', () => {
+    expect(COURSE.chapters.map((c) => c.quiz)).toEqual(CHAPTERS.map((c, k) => `mlops-q${k + 1}`));
+    expect(EXAM.course).toBe('mlops');
+    expect(EXAM.questions.map((x) => x.id)).toEqual(CHAPTERS.flatMap((c) => [1, 2, 3, 4, 5].map((k) => `mlops-ch${c.n}-m${k}`)));
+    expect(EXAM.questions.every((x) => x.type === 'mcq' && x.chapter === x.id.replace(/-m\d$/, ''))).toBe(true);
+    expect([EXAM.settings.count, EXAM.settings.minutes]).toEqual([30, 70]);
+    expect(EXAM.settings.mix).toEqual(CHAPTERS.map((c) => ({ chapters: [c.id], mcq: 3, practical: 0 })));
+    expect(JSON.stringify(EXAM)).not.toMatch(/\p{Extended_Pictographic}|->|=>|\u2192/u);
+    // no exam question repeats a chapter quiz question or a lesson quiz question
+    const seen = new Set([...Object.values(QUIZZES).flatMap((x) => x.questions.map((y) => y.q)), ...Object.values(EXTRAS).flatMap((x) => x.quiz.map((y) => y.q))]);
+    for (const x of EXAM.questions) expect(seen.has(x.q), x.id).toBe(false);
+    expect(Object.keys(QUIZZES).sort()).toEqual(CHAPTERS.map((c) => `mlops-q${c.n}`).sort());
   });
 
   it('Start here has its three pages, with the same titles as order.json, Telugu first', () => {
@@ -363,5 +376,59 @@ describe('the sample lesson 7.3 uses the video\'s numbers', () => {
     expect(qs[2].tests[0].out).toBe('PSI 0.177');
     expect(qs[7].tests[0].out).toBe('Jan 0.03 ok\nMar 0.04 ok\nJun 0.56 ALARM\nSep 1.83 ALARM\nfirst alarm Jun');
     expect(qs[0].tests[1].out).toBe('total 300\n0.01 0.03 0.07 0.14 0.75');
+  });
+});
+
+describe('Chapters 7 to 10 use the videos\' numbers, with their graphs beside the code', () => {
+  const answers = (id) => STEPS[id].steps.map((x) => x.answer.join('\n')).join('\n');
+  const charts = (id) => STEPS[id].steps.map((x) => x.chart).filter(Boolean).map((c) => [c.kind, c.title, c.labels, c.series.map((x) => x.values), c.line?.value ?? null]);
+  it.each([
+    ['mlops-7-1', ['"time": "2027-01-01T15:24:38", "id": "03a118fa"', '"ms": 70.1', '/predict 200 70.1', '/predict 422 0.8', '/predict 200 3.0']],
+    ['mlops-7-2', ['average 113 ms', 'p50 41 ms', 'p95 79 ms', 'p99 2070 ms', 'slow rows 40 of 1000']],
+    ['mlops-7-4', ['Jan  error 2.8 lakh', 'Aug  error 9.6 lakh', 'PSI at most 0.02 every month: quiet', "video bias: {'Feb': 0.3, 'Mar': 0.9, 'May': 4.7, 'Jun': 6.1, 'Aug': 9.6}"]],
+    ['mlops-7-5', ['rule A | false 29 | real 1 | found in hour 1', 'rule B | false 0 | real 1 | found in hour 3']],
+    ['mlops-8-1', ['never retrain: average error over the year 5.43', 'every month   average 3.23  retrains 12', 'trigger at 4  average 3.54  retrains 3']],
+    ['mlops-8-2', ['run 1: new 2.87, live 2.89, gate STOP: new is not better', 'run 2: new 3.99, live 8.06, gate open', 'run 3: STOP at check (5 percent bad rows)']],
+    ['mlops-8-3', ['old 2.77  new 4.69', 'old 7.76  new 3.86', 'B won 2000 of 2000', 'wins 26 against 24', 'difference from a coin: 1 flat']],
+    ['mlops-9-1', ['9 pm   12000 users  20 boxes', '1 am     300 users   2 boxes', 'app with festival peaks:   a ready cloud service']],
+    ['mlops-9-2', ['size only: average error 13.20 lakh', 'average error 2.93 lakh', 'notebook said 2.52, live gave 2.93', 'average error 745 lakh']],
+    ['mlops-9-3', ['v7 48 of 50, v8 41 of 50, 7 refund questions fail', 'first:        Rs 2700', 'short prompt: Rs 1800', '+ cache:      Rs 1260']],
+    ['mlops-10-1', ['Numbers: error 2.69, p95 79 ms', 'our real run: 6 passed, gate open, health ok true: caught by nothing']],
+    ['mlops-10-2', ['metro_km  PSI 0.43  ALERT', '2027-01-03  7.37   0.01  0.02  300', 'rows 300 | missing 0']],
+    ['mlops-10-3', ['PSI 0.56 error 2.9: data drift', 'PSI 0.03 error 9.0: concept drift', '"Our average was 113 ms, but p99 was 2 seconds"']],
+  ])('%s', (id, want) => {
+    const a = answers(id);
+    for (const w of want) expect(a, w).toContain(w);
+  });
+  it('the graphs are the videos\' GRAPH lines (10.3 borrows 7.2\'s and says so)', () => {
+    expect(['mlops-7-2', 'mlops-7-4', 'mlops-7-5', 'mlops-8-1', 'mlops-8-2', 'mlops-8-3', 'mlops-9-1', 'mlops-9-2', 'mlops-9-3', 'mlops-10-2', 'mlops-10-3'].flatMap(charts)).toEqual([
+      ['bars', '1000 answers (milliseconds)', ['average', 'p50', 'p95', 'p99'], [[113, 41, 79, 2070]], null],
+      ['line', 'Average error (lakh)', ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'], [[2.8, 2.6, 2.9, 3.7, 5, 6.3, 7.8, 9.6]], null],
+      ['bars', 'Average miss, with its sign (lakh)', ['Feb', 'Mar', 'May', 'Jun', 'Aug'], [[0.3, 0.9, 4.7, 6.1, 9.6]], null],
+      ['bars', 'Error: all 300 vs only 20 (lakh)', ['Jan', 'Mar', 'May', 'Aug'], [[2.8, 2.9, 5, 9.6], [2.4, 2.6, 6, 10.6]], null],
+      ['bars', 'Alerts in 30 days', ['rule A', 'rule B'], [[29, 0], [1, 1]], null],
+      ['line', 'Error each month (lakh)', ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'], [[2.8, 2.8, 2.6, 2.6, 2.9, 3.4, 4.9, 6, 7.8, 9.1, 10, 10.3]], null],
+      ['line', 'Error each month (lakh)', ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'], [[2.8, 2.8, 2.6, 2.6, 2.8, 3.3, 4.5, 5.3, 6.5, 7.4, 7.8, 7.6], [2.8, 2.8, 2.5, 2.6, 2.8, 3.1, 3.9, 4, 3.9, 3.9, 3.5, 2.9]], null],
+      ['bars', 'Average error over the year', ['never', 'monthly', 'trigger'], [[5.43, 3.23, 3.54]], null],
+      ['bars', 'Error on the newest month (lakh)', ['live (v1)', 'new (v2)'], [[8.06, 3.99]], null],
+      ['bars', 'Error (lakh)', ['last year', 'this month'], [[2.77, 7.76], [4.69, 3.86]], null],
+      ['bars', 'Error on this month (lakh)', ['A', 'B'], [[3.86, 3.31]], null],
+      ['bars', 'Boxes running (example day)', ['6 am', '12 pm', '6 pm', '9 pm', '1 am'], [[2, 6, 14, 20, 2]], null],
+      ['bars', 'Average error (lakh)', ['size only', '+ area rate'], [[13.2, 2.93]], null],
+      ['bars', 'Average error (lakh)', ['in notebook', 'live'], [[2.52, 2.93]], null],
+      ['bars', 'Cost per day (Rs, example price)', ['first', 'short prompt', '+ cache'], [[2700, 1800, 1260]], null],
+      ['bars', 'PSI on day 2', ['size', 'metro_km', 'age'], [[0.05, 0.43, 0.01]], 0.2],
+      ['bars', 'From 7.2: 1000 answers (milliseconds)', ['average', 'p50', 'p95', 'p99'], [[113, 41, 79, 2070]], null],
+    ]);
+    for (const id of ['mlops-7-1', 'mlops-10-1']) expect(charts(id), id).toEqual([]);
+  });
+  it('the labels: Kubernetes in 9.1 and the LLM prices in 9.3 are examples; 10.1 step 6 keeps its answer behind the reveal, from the real run', () => {
+    expect(STEPS['mlops-9-1'].steps[2].title).toContain('(example)');
+    expect(STEPS['mlops-9-3'].steps[3].text).toContain('example');
+    expect(STEPS['mlops-10-1'].steps[3].guess.explain).toContain('Real run');
+    expect(STEPS['mlops-10-1'].steps[3].text).toContain('guess');
+    for (const id of ['mlops-7-2', 'mlops-7-4', 'mlops-7-5', 'mlops-8-1', 'mlops-8-3', 'mlops-9-2']) expect(JSON.stringify(STEPS[id].steps.filter((x) => x.chart).map((x) => x.title)), id).toMatch(/simulated/);
+    expect(STEPS['mlops-10-3'].steps[3].text).toContain('lesson 7.2 నుంచి');
+    expect(COURSE_FILES['mlops-9-1'].questions[7].prompt).toContain('simplified rule');
   });
 });

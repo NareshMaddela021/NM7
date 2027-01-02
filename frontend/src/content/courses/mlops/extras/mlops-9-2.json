@@ -1,0 +1,98 @@
+{
+ "lesson": "mlops-9-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "Feature = a number made for the model. Feature store = one place that makes it once, for training and for live.",
+   "Point in time: for a row of day d use only data from before d (d - 30 <= day < d). Never center=True for a live feature.",
+   "Keep the unit in the feature name (rate_sqft) and convert in one place; a wrong unit never crashes, it only gives wrong answers.",
+   "Training-serving skew: the same feature computed two ways. Fix: one shared function, only past data, compare live and training rows.",
+   "One model: a function in a shared file is enough. Many models sharing features: a feature store (offline history, online latest value)."
+  ],
+  "syntax": [
+   {
+    "code": "import pandas as pd\n\nvisits = pd.Series([3, 5, 4, 8, 6])\nprint(visits.rolling(2).mean().shift(1).tolist())   # each day: the 2 days before it\n",
+    "note": "rolling(w).mean().shift(1) averages the w days before each day; the first w values have no past and are empty."
+   },
+   {
+    "code": "import pandas as pd\n\nbills = pd.DataFrame({\"shop\": [\"A\", \"A\", \"B\"], \"day\": [3, 9, 5], \"amount\": [120, 80, 60]})\nday = 9\nknown = bills[(bills.shop == \"A\") & (bills.day < day)]\nprint(known.amount.sum())   # what was known about shop A before day 9\n",
+    "note": "A point-in-time filter: this key, and day < the row's day. The < keeps the row's own day and the future out."
+   },
+   {
+    "code": "SQFT_PER_SQM = 10.764\nhall_sqm = 20\nprint(round(hall_sqm * SQFT_PER_SQM), \"square feet\")\n",
+    "note": "Name the constant once. Square metres x 10.764 = square feet; a rate per square metre / 10.764 = a rate per square foot."
+   },
+   {
+    "code": "# Feast, to read (run it on your own computer: pip install feast):\n# from feast import FeatureStore\n# store = FeatureStore(repo_path=\".\")\n# rows = store.get_historical_features(entity_df=train_rows, features=[\"area:rate_sqft_30d\"]).to_df()\n# live = store.get_online_features(features=[\"area:rate_sqft_30d\"], entity_rows=[{\"area\": \"Uppal\"}]).to_dict()\n",
+    "note": "A free feature store: get_historical_features joins point in time for training (offline); get_online_features gives the latest value for the live app."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "rolling(30, center=True) for a feature the live app will use: the notebook sees the next 15 days (2.52 against 2.93 live, simulated).",
+    "fix": "Use only the days before: rolling(30).mean().shift(1), or day - 30 <= d < day."
+   },
+   {
+    "mistake": "Copying the notebook code into the app and then changing only one of them.",
+    "fix": "Put the feature in one file (features.py) and import it from train.py and app.py."
+   },
+   {
+    "mistake": "A feature that counts all orders till today for a January training row.",
+    "fix": "Count only what was known before that row's day (point in time)."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "In the video's example 1 (simulated), size only gave an average error of 13.20 lakh. What did adding the area rate of the last 30 days give?",
+   "options": [
+    "12.90",
+    "2.93",
+    "7.45",
+    "13.20, no change"
+   ],
+   "answer": 1,
+   "explain": "One good feature took the error from 13.20 to 2.93 lakh: it did more than any change of model."
+  },
+  {
+   "q": "The notebook used rolling(30, center=True) and reported an error of 2.52 lakh. Live gave 2.93. Why?",
+   "options": [
+    "center=True used the next 15 days, which the live app never has",
+    "The live server is slower",
+    "The live model has fewer rows"
+   ],
+   "answer": 0,
+   "explain": "center=True averages 15 days before and 15 days after; tomorrow's prices are not known live, so the notebook was too hopeful."
+  },
+  {
+   "q": "Training used 6,200 rupees per square foot; live sent 66,700 per square metre under the same name. What happened in the video (simulated)?",
+   "options": [
+    "The app crashed with a unit error",
+    "Nothing, the model noticed the unit",
+    "An average error of 745 lakh, with no crash"
+   ],
+   "answer": 2,
+   "explain": "No code checks units by itself: the model got numbers about 10.76 times too big and the error went to 745 lakh."
+  },
+  {
+   "q": "Your team has one model that uses the area rate. What do you need?",
+   "options": [
+    "A feature store with offline and online sides",
+    "A new model",
+    "A cloud feature store first",
+    "One function in a shared file that training and the app both import"
+   ],
+   "answer": 3,
+   "explain": "With one model, one shared function is the cheapest feature store. A real one pays when many models (five, in the video) share the feature."
+  },
+  {
+   "q": "What is the point-in-time question a feature store answers?",
+   "options": [
+    "What is the area rate today?",
+    "What was the area rate on 5 March, as we knew it on 5 March?",
+    "What will the area rate be next month?"
+   ],
+   "answer": 1,
+   "explain": "Each training row gets the value known at its own moment, never with sales added later, so no future leaks in."
+  }
+ ]
+}

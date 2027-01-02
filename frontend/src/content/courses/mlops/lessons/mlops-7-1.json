@@ -1,0 +1,549 @@
+{
+ "id": "mlops-7-1",
+ "course": "mlops",
+ "chapter": 7,
+ "n": 1,
+ "title": "Logs and health checks",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student writes one JSON log line per request with a request id, logs the prediction too, reads the log back by id, and tells the three health checks apart (alive is not correct).",
+ "words": [
+  {
+   "te": "జరిగినదాని రికార్డు",
+   "en": "log",
+   "meaning": "One line written for every request: time, id, path, code and how long it took, as JSON."
+  },
+  {
+   "te": "రసీదు నంబర్",
+   "en": "request id",
+   "meaning": "A short id given to each request, written in the log and sent back to the user like a receipt."
+  },
+  {
+   "te": "మధ్యలో గేటు",
+   "en": "middleware",
+   "meaning": "Code every request passes on the way in and out: the one place to time it and write its log line."
+  },
+  {
+   "te": "బతికే ఉన్నావా అనే check",
+   "en": "health check",
+   "meaning": "Someone asks the app all day \"are you alive?\" (/health), \"is the model loaded?\" (/ready), and from outside."
+  },
+  {
+   "te": "లాగ్ ఉంచే రోజులు",
+   "en": "log retention",
+   "meaning": "How long logs are kept, often 30 to 90 days, then deleted so the disk does not fill up."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "She checks, and she writes it down",
+   "text": "ఒక customer phone చేశాడు: \"మీ app నిన్న రాత్రి నాకు wrong ధర చెప్పింది.\" ఏ flat? ఎన్ని గంటలకి? ఏం చెప్పింది? Record లేకపోతే sorry తప్ప ఏమీ చెప్పలేం. Log అంటే జరిగిన ప్రతి దానికి ఒక line రాయడం; health check అంటే \"బతికే ఉన్నావా?\" అని రోజంతా ఎవరో అడుగుతూ ఉండడం. Hospital nurse BP చూస్తుంది, chart లో రాస్తుంది; doctor ఆ chart చూసి decide చేస్తారు. ఎందుకు? మీరు నిద్రపోతున్నా app పనిచేస్తుంది: log మీ కళ్ళు; drift, retraining కీ ఇదే data కావాలి. Code: example 1 లో print(\"done\") ఏ request, ఎప్పుడు అని చెప్పదు. Example 2 (real) మంచి line: json.dumps dict ని ఒక్క line చేస్తుంది, json.loads మళ్ళీ dict గా చదువుతుంది.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "",
+    "bad = [\"done\", \"error!!\"]                     # example 1: what not to write",
+    "for line in bad:",
+    "    print(\"bad line:\", line, \"| which request? when?\")",
+    "",
+    "good = {\"time\": \"2027-01-01T15:24:38\", \"id\": \"03a118fa\",   # example 2: one good line (real)",
+    "        \"path\": \"/predict\", \"code\": 200, \"ms\": 70.1}",
+    "line = json.dumps(good)                       # one line of JSON text",
+    "print(\"good line:\", line)",
+    "back = json.loads(line)                       # a computer reads it back",
+    "print(\"read back: id\", back[\"id\"], \"took\", back[\"ms\"], \"ms\")"
+   ],
+   "newLine": 5,
+   "answer": [
+    "bad line: done | which request? when?",
+    "bad line: error!! | which request? when?",
+    "good line: {\"time\": \"2027-01-01T15:24:38\", \"id\": \"03a118fa\", \"path\": \"/predict\", \"code\": 200, \"ms\": 70.1}",
+    "read back: id 03a118fa took 70.1 ms"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "",
+        "bad = [\"done\", \"error!!\"]                     # example 1: what not to write",
+        "for line in bad:",
+        "    print(\"bad line:\", line, \"| which request? when?\")",
+        "",
+        "good = {\"time\": \"2027-01-01T15:24:38\", \"id\": \"03a118fa\",   # example 2: one good line (real)",
+        "        \"path\": \"/predict\", \"code\": 200, \"ms\": 70.1}",
+        "line = json.dumps(good)                       # one line of JSON text",
+        "print(\"good line:\", line)",
+        "back = json.loads(line)                       # a computer reads it back",
+        "print(\"read back: id\", back[\"id\"], \"took\", back[\"ms\"], \"ms\")"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "bad line: done | which request? when?",
+        "bad line: error!! | which request? when?",
+        "good line: {\"time\": \"2027-01-01T15:24:38\", \"id\": \"03a118fa\", \"path\": \"/predict\", \"code\": 200, \"ms\": 70.1}",
+        "read back: id 03a118fa took 70.1 ms"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Write it once, for all doors: middleware",
+   "text": "మూడో example: ప్రతి function లో log రాయక్కర్లేదు. Middleware అంటే ప్రతి request వెళ్ళేటప్పుడు, వచ్చేటప్పుడు దాటే ఒక gate. పైన comments లో FastAPI code (project లోని src/app_log.py): time.perf_counter() తో time చూసి, call_next తో పని చేయించి, ms లెక్కించి, json.dumps line రాస్తుంది. కింద అదే gate plain Python లో: watch() handler ని పిలుస్తుంది, ఒక line log list లో వేస్తుంది. Video లో నిజంగా మూడు requests పంపితే (real): 70.1, 0.8, 3.0 ms; రెండోది 422, bad input. మొదటిది slow ఎందుకు? మొదటిసారి warm up. మీ computer లో: uvicorn app_log:app తో start చేసి మూడు requests పంపి predictions.jsonl చూడండి. File empty గా ఉంటే log.flush() మర్చిపోయారు.",
+   "program": true,
+   "prompt": [
+    "# FastAPI, to read (run it on your own computer: src/app_log.py of the project):",
+    "# @app.middleware(\"http\")",
+    "# async def watch(req, call_next):",
+    "#     t = time.perf_counter()",
+    "#     r = await call_next(req)",
+    "#     ms = (time.perf_counter() - t) * 1000",
+    "#     log.write(json.dumps({...}) + \"\\n\")",
+    "#     return r",
+    "import json",
+    "",
+    "log = []",
+    "def watch(path, handler, ms):          # the same gate in plain Python",
+    "    code = handler()                   # the door does its work",
+    "    log.append(json.dumps({\"path\": path, \"code\": code, \"ms\": ms}))",
+    "    return code",
+    "",
+    "def predict_ok(): return 200",
+    "def predict_bad(): return 422          # size sent as \"big\": bad input",
+    "",
+    "for handler, ms in [(predict_ok, 70.1), (predict_bad, 0.8), (predict_ok, 3.0)]:   # the video's real ms",
+    "    watch(\"/predict\", handler, ms)",
+    "for line in log:",
+    "    r = json.loads(line)",
+    "    print(r[\"path\"], r[\"code\"], r[\"ms\"])"
+   ],
+   "newLine": 10,
+   "answer": [
+    "/predict 200 70.1",
+    "/predict 422 0.8",
+    "/predict 200 3.0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# FastAPI, to read (run it on your own computer: src/app_log.py of the project):",
+        "# @app.middleware(\"http\")",
+        "# async def watch(req, call_next):",
+        "#     t = time.perf_counter()",
+        "#     r = await call_next(req)",
+        "#     ms = (time.perf_counter() - t) * 1000",
+        "#     log.write(json.dumps({...}) + \"\\n\")",
+        "#     return r",
+        "import json",
+        "",
+        "log = []",
+        "def watch(path, handler, ms):          # the same gate in plain Python",
+        "    code = handler()                   # the door does its work",
+        "    log.append(json.dumps({\"path\": path, \"code\": code, \"ms\": ms}))",
+        "    return code",
+        "",
+        "def predict_ok(): return 200",
+        "def predict_bad(): return 422          # size sent as \"big\": bad input",
+        "",
+        "for handler, ms in [(predict_ok, 70.1), (predict_bad, 0.8), (predict_ok, 3.0)]:   # the video's real ms",
+        "    watch(\"/predict\", handler, ms)",
+        "for line in log:",
+        "    r = json.loads(line)",
+        "    print(r[\"path\"], r[\"code\"], r[\"ms\"])"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "/predict 200 70.1",
+        "/predict 422 0.8",
+        "/predict 200 3.0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Log the prediction too, and give the id as a receipt",
+   "text": "నాలుగో example, ML కి ప్రత్యేకం: input ఏంటి, ఏ ధర చెప్పాం, ఏ model అని కూడా రాయాలి. ఇది లేకపోతే రేపు drift చూడలేం, నిజమైన ధర వచ్చినప్పుడు compare చేయలేం; మామూలు apps కి, MLOps కి ఇదే పెద్ద difference. Code: predict() ధర చెప్పి, pred_log లో id, input, price, model రాస్తుంది, id ని x-request-id header లో user కి కూడా పంపుతుంది, receipt number లాగా. User phone చేసి id చెప్తే, loop ఆ line ని seconds లో వెతుకుతుంది. ఏం రాయకూడదు: password, OTP, card number, Aadhaar, పూర్తి phone number. Logs ని చాలామంది చూస్తారు; 30 నుంచి 90 రోజుల తర్వాత delete చేయండి, లేకపోతే disk నిండిపోతుంది.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "",
+    "pred_log = []",
+    "def predict(rid, flat, model=\"1\"):",
+    "    price = 69.5                          # what the model said in the video (real)",
+    "    pred_log.append(json.dumps({\"id\": rid, \"input\": flat, \"price\": price, \"model\": model}))",
+    "    return {\"price_lakh\": price}, {\"x-request-id\": rid}",
+    "",
+    "body, headers = predict(\"03a118fa\", {\"size\": 1200, \"metro_km\": 2, \"age\": 5})",
+    "print(\"the user gets\", body, headers)",
+    "",
+    "ask = headers[\"x-request-id\"]             # he calls and reads the id to you",
+    "for line in pred_log:",
+    "    row = json.loads(line)",
+    "    if row[\"id\"] == ask:",
+    "        print(\"found:\", row[\"input\"], \"said\", row[\"price\"], \"model\", row[\"model\"])"
+   ],
+   "newLine": 4,
+   "answer": [
+    "the user gets {'price_lakh': 69.5} {'x-request-id': '03a118fa'}",
+    "found: {'size': 1200, 'metro_km': 2, 'age': 5} said 69.5 model 1"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "",
+        "pred_log = []",
+        "def predict(rid, flat, model=\"1\"):",
+        "    price = 69.5                          # what the model said in the video (real)",
+        "    pred_log.append(json.dumps({\"id\": rid, \"input\": flat, \"price\": price, \"model\": model}))",
+        "    return {\"price_lakh\": price}, {\"x-request-id\": rid}",
+        "",
+        "body, headers = predict(\"03a118fa\", {\"size\": 1200, \"metro_km\": 2, \"age\": 5})",
+        "print(\"the user gets\", body, headers)",
+        "",
+        "ask = headers[\"x-request-id\"]             # he calls and reads the id to you",
+        "for line in pred_log:",
+        "    row = json.loads(line)",
+        "    if row[\"id\"] == ask:",
+        "        print(\"found:\", row[\"input\"], \"said\", row[\"price\"], \"model\", row[\"model\"])"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "the user gets {'price_lakh': 69.5} {'x-request-id': '03a118fa'}",
+        "found: {'size': 1200, 'metro_km': 2, 'age': 5} said 69.5 model 1"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Three health checks: awake, ready, reachable",
+   "text": "ఐదో example, health checks. /health: app మేలుకుని ఉందా? /ready: model load అయిందా? మూడోది ముఖ్యం: బయట నుంచి, ఒక user లాగా, app open అవుతోందా? App బాగున్నా internet దారి పాడైతే లోపల నుంచి తెలియదు. Code: state dict లో app మేలుకుందా, model ఉందా, దారి బాగుందా ఉంటాయి; మూడు functions మూడు ప్రశ్నలు అడుగుతాయి. మూడు moments: start అవుతూ (model ఇంకా లేదు), అంతా బాగుంది, దారి పాడైంది. ప్రతి moment కి ఏ check fail అవుతుందో చూడండి. Project లోని app.py /health {\"ok\": \"model\" in box} ఇస్తుంది; ఆ API Machine learning course 19.2 A prediction API లో నేర్చుకున్నాం, ఇక్కడ మళ్ళీ నేర్పం.",
+   "program": true,
+   "prompt": [
+    "state = {\"awake\": True, \"model\": None, \"road_ok\": True}",
+    "",
+    "def health():  return state[\"awake\"]                        # /health: is the app awake?",
+    "def ready():   return state[\"model\"] is not None             # /ready: is the model loaded?",
+    "def outside(): return state[\"awake\"] and state[\"road_ok\"]    # from outside, like a user",
+    "",
+    "moments = [(\"starting\", None, True), (\"all fine\", \"model.joblib\", True), (\"road broken\", \"model.joblib\", False)]",
+    "for name, model, road in moments:",
+    "    state[\"model\"], state[\"road_ok\"] = model, road",
+    "    marks = [\"ok\" if check() else \"FAIL\" for check in (health, ready, outside)]",
+    "    print(f\"{name:12} health {marks[0]:4} ready {marks[1]:4} outside {marks[2]}\")"
+   ],
+   "newLine": 6,
+   "answer": [
+    "starting     health ok   ready FAIL outside ok",
+    "all fine     health ok   ready ok   outside ok",
+    "road broken  health ok   ready ok   outside FAIL"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "state = {\"awake\": True, \"model\": None, \"road_ok\": True}",
+        "",
+        "def health():  return state[\"awake\"]                        # /health: is the app awake?",
+        "def ready():   return state[\"model\"] is not None             # /ready: is the model loaded?",
+        "def outside(): return state[\"awake\"] and state[\"road_ok\"]    # from outside, like a user",
+        "",
+        "moments = [(\"starting\", None, True), (\"all fine\", \"model.joblib\", True), (\"road broken\", \"model.joblib\", False)]",
+        "for name, model, road in moments:",
+        "    state[\"model\"], state[\"road_ok\"] = model, road",
+        "    marks = [\"ok\" if check() else \"FAIL\" for check in (health, ready, outside)]",
+        "    print(f\"{name:12} health {marks[0]:4} ready {marks[1]:4} outside {marks[2]}\")"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "starting     health ok   ready FAIL outside ok",
+        "all fine     health ok   ready ok   outside ok",
+        "road broken  health ok   ready ok   outside FAIL"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "/health says ok, but every price is 0",
+   "text": "ఒక చిన్న check. /health \"ok\" అంటోంది. కానీ ఈ రోజు app చెప్పిన ప్రతి ధర 0. Health check తన పనిలో fail అయిందా? Code ఆ health answer ని, చివరి ఆరు prices ని చూపిస్తుంది. Answer చూసే ముందు మీరే guess చేయండి.",
+   "program": true,
+   "prompt": [
+    "def health():",
+    "    return {\"ok\": True}                  # the app is awake",
+    "",
+    "prices = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]  # the last six answers of /predict",
+    "print(\"/health says\", health())",
+    "print(\"prices today\", prices)",
+    "print(\"prices that are 0:\", prices.count(0.0), \"of\", len(prices))"
+   ],
+   "newLine": 4,
+   "answer": [
+    "/health says {'ok': True}",
+    "prices today [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]",
+    "prices that are 0: 6 of 6"
+   ],
+   "guess": {
+    "question": "/health says ok, but every price is 0. Did the health check fail in its job?",
+    "options": [
+     "Yes, it should have caught the wrong prices",
+     "No, it only says the app is alive"
+    ],
+    "answer": 1,
+    "explain": "No. A health check only says \"I am alive\", never \"I am correct\". To know the answers are right you must watch the predictions themselves: that is what the next lessons do."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "def health():",
+        "    return {\"ok\": True}                  # the app is awake",
+        "",
+        "prices = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]  # the last six answers of /predict",
+        "print(\"/health says\", health())",
+        "print(\"prices today\", prices)",
+        "print(\"prices that are 0:\", prices.count(0.0), \"of\", len(prices))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "def health():",
+        "    return {\"ok\": True}                  # the app is awake",
+        "",
+        "prices = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]  # the last six answers of /predict",
+        "print(\"/health says\", health())",
+        "print(\"prices today\", prices)",
+        "print(\"prices that are 0:\", prices.count(0.0), \"of\", len(prices))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "/health says {'ok': True}",
+        "prices today [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]",
+        "prices that are 0: 6 of 6"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: logging inside the container",
+   "text": "ఒక common mistake: logs ని container లోపల file లో రాయడం. Chapter 5 గుర్తుందా? Boxes మర్చిపోతాయి: box పోతే logs కూడా పోతాయి. Code: ఒకే line ని రెండు చోట్ల రాస్తాం: container లోపలి disk, బయట folder. Container ని new గా start చేయడం అంటే లోపలి disk మళ్ళీ empty. Result చూడండి: లోపల 0 lines, బయట 3 lines. Fix: screen కి print చేయండి (docker logs తో చూడొచ్చు), లేదా బయట folder లో రాయండి. మీ own computer లో: docker run -v ./logs:/app/logs ... అని folder ని box లోకి కలపండి; box పోయినా ./logs లో lines ఉంటాయి.",
+   "program": true,
+   "prompt": [
+    "inside = []            # a file inside the container",
+    "outside = []           # a folder outside (docker run -v ./logs:/app/logs)",
+    "",
+    "for n in range(3):",
+    "    line = f'{{\"id\": \"req{n}\", \"code\": 200}}'",
+    "    inside.append(line)",
+    "    outside.append(line)",
+    "print(\"before restart: inside\", len(inside), \"lines, outside\", len(outside), \"lines\")",
+    "",
+    "inside = []            # a new container starts: its disk is empty again",
+    "print(\"after restart:  inside\", len(inside), \"lines, outside\", len(outside), \"lines\")"
+   ],
+   "newLine": 9,
+   "answer": [
+    "before restart: inside 3 lines, outside 3 lines",
+    "after restart:  inside 0 lines, outside 3 lines"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "inside = []            # a file inside the container",
+        "outside = []           # a folder outside (docker run -v ./logs:/app/logs)",
+        "",
+        "for n in range(3):",
+        "    line = f'{{\"id\": \"req{n}\", \"code\": 200}}'",
+        "    inside.append(line)",
+        "    outside.append(line)",
+        "print(\"before restart: inside\", len(inside), \"lines, outside\", len(outside), \"lines\")",
+        "",
+        "inside = []            # a new container starts: its disk is empty again",
+        "print(\"after restart:  inside\", len(inside), \"lines, outside\", len(outside), \"lines\")"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "before restart: inside 3 lines, outside 3 lines",
+        "after restart:  inside 0 lines, outside 3 lines"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Log, request id, health check",
+   "text": "ఈ lesson లో పేర్లు: log (ప్రతి request కి ఒక JSON line), request id (receipt number లాంటి id, user కీ పంపుతాం), health check (బతికే ఉన్నావా అని అడగడం). Logs ఎప్పటికీ ఉంచకూడదు: ఈ code ప్రతి రోజు file వయసు లెక్కించి, 90 రోజులు దాటితే delete అంటుంది; date(2027, 4, 1) minus file date ఎన్ని రోజులో ఇస్తుంది. Customer మళ్ళీ phone చేస్తే? ఇప్పుడు మీ దగ్గర answer ఉంది. గుర్తుంచుకోండి: చూడడం ఒక్కటే చాలదు, chart లో రాయాలి.",
+   "program": true,
+   "prompt": [
+    "from datetime import date",
+    "",
+    "today = date(2027, 4, 1)",
+    "files = {\"2026-12-15.jsonl\": date(2026, 12, 15),",
+    "         \"2027-01-01.jsonl\": date(2027, 1, 1),",
+    "         \"2027-03-02.jsonl\": date(2027, 3, 2)}",
+    "for name, day in files.items():",
+    "    age = (today - day).days                  # how old the log file is",
+    "    print(name, age, \"days\", \"delete\" if age > 90 else \"keep\")"
+   ],
+   "newLine": 7,
+   "answer": [
+    "2026-12-15.jsonl 107 days delete",
+    "2027-01-01.jsonl 90 days keep",
+    "2027-03-02.jsonl 30 days keep"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from datetime import date",
+        "",
+        "today = date(2027, 4, 1)",
+        "files = {\"2026-12-15.jsonl\": date(2026, 12, 15),",
+        "         \"2027-01-01.jsonl\": date(2027, 1, 1),",
+        "         \"2027-03-02.jsonl\": date(2027, 3, 2)}",
+        "for name, day in files.items():",
+        "    age = (today - day).days                  # how old the log file is",
+        "    print(name, age, \"days\", \"delete\" if age > 90 else \"keep\")"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "2026-12-15.jsonl 107 days delete",
+        "2027-01-01.jsonl 90 days keep",
+        "2027-03-02.jsonl 30 days keep"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A log is one line for every request: time, request id, path, code and ms, as JSON, so pandas and people can read it.",
+  "The video's real line: 2027-01-01T15:24:38, id 03a118fa, /predict, 200, 70.1 ms. Three real requests took 70.1, 0.8 (a 422) and 3.0 ms.",
+  "Write the line once in middleware, for all doors. For a model also log the input, the price said and the model version.",
+  "Send the id back (x-request-id) like a receipt. Never log passwords, OTPs, card numbers, Aadhaar or full phone numbers; keep logs 30 to 90 days.",
+  "Three health checks: /health (awake?), /ready (model loaded?) and an outside check (can a user reach it?). Alive is not correct.",
+  "On your own computer: start the app with uvicorn app_log:app, send requests, read predictions.jsonl. An empty file means the line was never flushed."
+ ],
+ "recap": [
+  "Check it, and write it down: one JSON line per request, with an id the user also gets.",
+  "Log what went in, what came out and which model, so drift and true prices can be checked later.",
+  "A health check says \"I am alive\", never \"I am correct\"; write logs outside the container."
+ ]
+}

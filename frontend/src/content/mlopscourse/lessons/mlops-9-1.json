@@ -1,0 +1,799 @@
+{
+ "lesson": "mlops-9-1",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A bus depot manager on a festival day: more buses for the rush, a new bus when one breaks down. Passengers only see that a bus came."
+  },
+  "example": "On an example festival day the flat app needs 2 boxes at 6 am, 6 at noon, 14 at 6 pm, 20 at 9 pm and 2 at 1 am. Kubernetes adds and removes them by itself (an example, not a real run).",
+  "name": "Kubernetes: pods, replicas and autoscaling",
+  "definition": "Kubernetes is a manager for many boxes (containers) on many servers. You say what you want, like 3 copies of the app; it keeps it that way.",
+  "usedIn": "Big apps with many services: UPI payment apps, food delivery on festival nights, train ticket booking at opening time, and exam result websites."
+ },
+ "questions": [
+  {
+   "id": "mlops-9-1-q1",
+   "display": "9.1.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Want and have",
+   "prompt": "The first line is n. Then n lines: <boxes wanted> <boxes running>.\nLike the Kubernetes loop, print want <w> have <h>: and then start <w - h> when fewer run, stop <h - w> when more run, or do nothing.",
+   "tests": [
+    {
+     "in": "3\n3 3\n3 2\n5 3\n",
+     "out": "want 3 have 3: do nothing\nwant 3 have 2: start 1\nwant 5 have 3: start 2"
+    },
+    {
+     "in": "2\n2 20\n20 14\n",
+     "out": "want 2 have 20: stop 18\nwant 20 have 14: start 6"
+    },
+    {
+     "in": "1\n4 0\n",
+     "out": "want 4 have 0: start 4"
+    },
+    {
+     "in": "3\n1 1\n6 2\n2 6\n",
+     "out": "want 1 have 1: do nothing\nwant 6 have 2: start 4\nwant 2 have 6: stop 4"
+    },
+    {
+     "in": "2\n10 9\n3 4\n",
+     "out": "want 10 have 9: start 1\nwant 3 have 4: stop 1"
+    },
+    {
+     "in": "1\n0 3\n",
+     "out": "want 0 have 3: stop 3"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The video's loop: 3 and 3, nothing to do; one box dies, 3 and 2, start 1; you set replicas to 5, 5 and 3, start 2."
+    },
+    {
+     "test": 1,
+     "why": "Late night in the example day: 20 boxes run but 2 are wanted, stop 18. Evening: start 6."
+    },
+    {
+     "test": 2,
+     "why": "Nothing runs yet: start all 4."
+    }
+   ],
+   "hints": {
+    "idea": "Kubernetes does one job all day: compare what you want with what runs, and fix the difference.",
+    "approach": "Compare the two numbers: fewer running means start the difference; more means stop it.",
+    "outline": "if have < want: start want - have; elif have > want: stop have - want; else do nothing."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n and each pair.",
+     "Fewer running than wanted: start the difference.",
+     "More running: stop the difference.",
+     "Equal: do nothing; print the line."
+    ],
+    "why": "You write what you want (replicas: 3), never the steps; this loop turns it into actions. O(n)."
+   },
+   "solution": {
+    "python": "n = int(input())\nfor _ in range(n):\n    want, have = map(int, input().split())\n    if have < want:\n        action = f\"start {want - have}\"\n    elif have > want:\n        action = f\"stop {have - want}\"\n    else:\n        action = \"do nothing\"\n    print(f\"want {want} have {have}: {action}\")\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nfor _ in range(n):\n    want, have = map(int, input().split())\n    # start, stop or do nothing\n    print(f\"want {want} have {have}: do nothing\")\n"
+   },
+   "mistake": {
+    "text": "Printing the wanted number as the boxes to start.",
+    "why": "Start only the difference: 3 wanted and 2 running means start 1, not 3."
+   }
+  },
+  {
+   "id": "mlops-9-1-q2",
+   "display": "9.1.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Boxes for the users",
+   "prompt": "Line 1: <users one box can serve> <min boxes> <max boxes>. Line 2: the users at some times of the day.\nFor each time, boxes = users / users per box rounded UP, but never below min or above max. Print <users> users: <boxes> boxes, and add at max, users may wait when the rounded-up number was above max.",
+   "tests": [
+    {
+     "in": "500 2 20\n900 2900 6800 12000 300\n",
+     "out": "900 users: 2 boxes\n2900 users: 6 boxes\n6800 users: 14 boxes\n12000 users: 20 boxes, at max, users may wait\n300 users: 2 boxes"
+    },
+    {
+     "in": "400 1 10\n400 401 0\n",
+     "out": "400 users: 1 boxes\n401 users: 2 boxes\n0 users: 1 boxes"
+    },
+    {
+     "in": "1000 3 8\n2500 9000 7999\n",
+     "out": "2500 users: 3 boxes\n9000 users: 8 boxes, at max, users may wait\n7999 users: 8 boxes"
+    },
+    {
+     "in": "250 2 6\n100 750 1600\n",
+     "out": "100 users: 2 boxes\n750 users: 3 boxes\n1600 users: 6 boxes, at max, users may wait"
+    },
+    {
+     "in": "300 1 4\n1200 1201\n",
+     "out": "1200 users: 4 boxes\n1201 users: 4 boxes, at max, users may wait"
+    },
+    {
+     "in": "800 2 30\n24000 1\n",
+     "out": "24000 users: 30 boxes\n1 users: 2 boxes"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The example day: 2, 6, 14, 20 and 2 boxes. At 9 pm 12000 users need 24, but the limit is 20."
+    },
+    {
+     "test": 1,
+     "why": "401 users need 2 boxes: 1.0025 rounds up. 0 users still keep 1 box (the min)."
+    },
+    {
+     "test": 2,
+     "why": "2500 users need 3 boxes; 9000 need 9, above the max of 8."
+    }
+   ],
+   "hints": {
+    "idea": "Autoscaling: more boxes when busy, fewer at night, between a min (never empty) and a max (a cost limit).",
+    "approach": "math.ceil rounds up; min(max(need, low), high) keeps it inside the limits.",
+    "outline": "need = math.ceil(users / per_box); boxes = min(max(need, low), high); add the at max note when need > high."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the per box users, min and max.",
+     "For each time round users / per box up.",
+     "Keep it between min and max.",
+     "Print it, with the note when the max cut it."
+    ],
+    "why": "Rounding down would leave some users with no box. The min keeps the app up at 1 am; the max keeps the bill sane. O(times)."
+   },
+   "solution": {
+    "python": "import math\n\nper_box, low, high = map(int, input().split())\nfor users in map(int, input().split()):\n    need = math.ceil(users / per_box)\n    boxes = min(max(need, low), high)\n    print(f\"{users} users: {boxes} boxes\" + (\", at max, users may wait\" if need > high else \"\"))\n"
+   },
+   "starter": {
+    "python": "import math\n\nper_box, low, high = map(int, input().split())\nfor users in map(int, input().split()):\n    # round up, then keep between min and max\n    print(f\"{users} users: {math.ceil(users / per_box)} boxes\")\n"
+   },
+   "mistake": {
+    "text": "Rounding with round() or int(), so 401 users get 1 box of 400.",
+    "why": "Use math.ceil: any extra user needs one more box."
+   }
+  },
+  {
+   "id": "mlops-9-1-q3",
+   "display": "9.1.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "The busy rule",
+   "prompt": "The first line is n. Then n lines: <boxes running> <how busy they are, whole percent> <target, whole percent>.\nThe autoscaler wants boxes = running x busy / target, rounded UP (keep it in whole numbers: no floats). Print <running> boxes at <busy> percent: want <boxes>.",
+   "tests": [
+    {
+     "in": "3\n2 180 60\n6 140 60\n14 86 60\n",
+     "out": "2 boxes at 180 percent: want 6\n6 boxes at 140 percent: want 14\n14 boxes at 86 percent: want 21"
+    },
+    {
+     "in": "2\n20 6 60\n4 60 60\n",
+     "out": "20 boxes at 6 percent: want 2\n4 boxes at 60 percent: want 4"
+    },
+    {
+     "in": "1\n3 61 60\n",
+     "out": "3 boxes at 61 percent: want 4"
+    },
+    {
+     "in": "2\n10 75 50\n1 99 70\n",
+     "out": "10 boxes at 75 percent: want 15\n1 boxes at 99 percent: want 2"
+    },
+    {
+     "in": "3\n5 20 60\n8 90 80\n7 100 100\n",
+     "out": "5 boxes at 20 percent: want 2\n8 boxes at 90 percent: want 9\n7 boxes at 100 percent: want 7"
+    },
+    {
+     "in": "1\n12 121 60\n",
+     "out": "12 boxes at 121 percent: want 25"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Keep each box about 60 percent busy: 2 boxes at 180 percent need 6; 6 at 140 need 14 (84 / 6 rounds up); 14 at 86 need 21."
+    },
+    {
+     "test": 1,
+     "why": "Late night: 20 boxes at only 6 percent need 2. At exactly the target, nothing changes."
+    },
+    {
+     "test": 2,
+     "why": "3 boxes at 61 percent: 183 / 60 = 3.05, rounded up to 4."
+    }
+   ],
+   "hints": {
+    "idea": "The example in the video keeps each box about 60 percent busy: if the boxes are busier, add boxes; if they are idle, remove some.",
+    "approach": "Round up with whole numbers: -(-a // b) is the ceiling of a / b without any float.",
+    "outline": "want = -(-running * busy // target); print the line."
+   },
+   "tutorial": {
+    "steps": [
+     "Read each line as three ints.",
+     "Multiply running by busy.",
+     "Divide by the target, rounding up with -(-a // b).",
+     "Print the line."
+    ],
+    "why": "This is the rule a Kubernetes autoscaler uses: the same total work spread so each box is near the target. Whole numbers keep 3 x 60 / 60 exactly 3. O(n)."
+   },
+   "solution": {
+    "python": "n = int(input())\nfor _ in range(n):\n    running, busy, target = map(int, input().split())\n    want = -(-running * busy // target)      # round up with whole numbers\n    print(f\"{running} boxes at {busy} percent: want {want}\")\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nfor _ in range(n):\n    running, busy, target = map(int, input().split())\n    # running x busy / target, rounded up\n    print(f\"{running} boxes at {busy} percent: want {running}\")\n"
+   }
+  },
+  {
+   "id": "mlops-9-1-q4",
+   "display": "9.1.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Do you need it?",
+   "prompt": "The first line is n. Then n lines: <apps> <has a platform team, yes or no> <traffic, steady or changing>.\nRules: 20 or more apps and a platform team: Kubernetes; else traffic that goes up and down: a ready cloud service; else: one server and Compose. Print <apps> apps: <answer>.",
+   "tests": [
+    {
+     "in": "3\n1 no steady\n1 no changing\n20 yes changing\n",
+     "out": "1 apps: one server and Compose\n1 apps: a ready cloud service\n20 apps: Kubernetes"
+    },
+    {
+     "in": "2\n25 no steady\n19 yes steady\n",
+     "out": "25 apps: one server and Compose\n19 apps: one server and Compose"
+    },
+    {
+     "in": "1\n40 yes steady\n",
+     "out": "40 apps: Kubernetes"
+    },
+    {
+     "in": "2\n3 yes changing\n2 no steady\n",
+     "out": "3 apps: a ready cloud service\n2 apps: one server and Compose"
+    },
+    {
+     "in": "3\n20 no changing\n21 yes steady\n5 no changing\n",
+     "out": "20 apps: a ready cloud service\n21 apps: Kubernetes\n5 apps: a ready cloud service"
+    },
+    {
+     "in": "1\n19 yes changing\n",
+     "out": "19 apps: a ready cloud service"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The video's table: one app with few users, one server and Compose; traffic that goes up and down, a ready cloud service; 20 apps and a platform team, Kubernetes."
+    },
+    {
+     "test": 1,
+     "why": "25 apps but no team to look after the manager: one server and Compose (or split it up). 19 apps with a team: still not Kubernetes."
+    },
+    {
+     "test": 2,
+     "why": "40 apps and a platform team: Kubernetes."
+    }
+   ],
+   "hints": {
+    "idea": "Kubernetes is worth it only with many apps and people to run it; a college project with 10 users would spend weeks on the manager.",
+    "approach": "Check the Kubernetes rule first (both parts), then the traffic, then the rest.",
+    "outline": "if int(apps) >= 20 and team == \"yes\": Kubernetes; elif traffic == \"changing\": a ready cloud service; else: one server and Compose."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n and each line.",
+     "20 or more apps and a team: Kubernetes.",
+     "Else changing traffic: a ready cloud service.",
+     "Else one server and Compose."
+    ],
+    "why": "The big tool is for big teams; start small and move up when the need is real. O(n)."
+   },
+   "solution": {
+    "python": "n = int(input())\nfor _ in range(n):\n    apps, team, traffic = input().split()\n    if int(apps) >= 20 and team == \"yes\":\n        answer = \"Kubernetes\"\n    elif traffic == \"changing\":\n        answer = \"a ready cloud service\"\n    else:\n        answer = \"one server and Compose\"\n    print(f\"{apps} apps: {answer}\")\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nfor _ in range(n):\n    apps, team, traffic = input().split()\n    # the three rules, in order\n    print(f\"{apps} apps: Kubernetes\")\n"
+   }
+  },
+  {
+   "id": "mlops-9-1-q5",
+   "display": "9.1.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "The loop that never sleeps",
+   "prompt": "Line 1: <replicas wanted> <boxes running>. Line 2: n. Then n events: die <k> (k boxes crash) or set <k> (you change replicas to k).\nAfter each event print what happened, <k> box(es) die or you set replicas: <k>, then the loop's line want <w> have <h>: start <x> / stop <x> / do nothing, and let the loop fix it (running becomes the wanted number). At the end print running <boxes>.",
+   "tests": [
+    {
+     "in": "3 3\n2\ndie 1\nset 5\n",
+     "out": "1 box(es) die\nwant 3 have 2: start 1\nyou set replicas: 5\nwant 5 have 3: start 2\nrunning 5"
+    },
+    {
+     "in": "2 2\n3\nset 20\ndie 4\nset 2\n",
+     "out": "you set replicas: 20\nwant 20 have 2: start 18\n4 box(es) die\nwant 20 have 16: start 4\nyou set replicas: 2\nwant 2 have 20: stop 18\nrunning 2"
+    },
+    {
+     "in": "3 3\n1\nset 3\n",
+     "out": "you set replicas: 3\nwant 3 have 3: do nothing\nrunning 3"
+    },
+    {
+     "in": "4 4\n2\ndie 4\ndie 1\n",
+     "out": "4 box(es) die\nwant 4 have 0: start 4\n1 box(es) die\nwant 4 have 3: start 1\nrunning 4"
+    },
+    {
+     "in": "1 1\n3\nset 6\nset 6\ndie 2\n",
+     "out": "you set replicas: 6\nwant 6 have 1: start 5\nyou set replicas: 6\nwant 6 have 6: do nothing\n2 box(es) die\nwant 6 have 4: start 2\nrunning 6"
+    },
+    {
+     "in": "5 5\n2\nset 0\nset 1\n",
+     "out": "you set replicas: 0\nwant 0 have 5: stop 5\nyou set replicas: 1\nwant 1 have 0: start 1\nrunning 1"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The video's loop: one box dies (want 3 have 2: start 1), then you set replicas: 5 (want 5 have 3: start 2)."
+    },
+    {
+     "test": 1,
+     "why": "A festival evening: up to 20, 4 boxes crash and are replaced, then back to 2 at night: stop 18."
+    },
+    {
+     "test": 2,
+     "why": "Setting the same number changes nothing: do nothing."
+    }
+   ],
+   "hints": {
+    "idea": "You say what you want; Kubernetes keeps it that way, whatever happens.",
+    "approach": "Keep two numbers, want and have. A die event lowers have; a set event changes want. Then compare and make have equal to want.",
+    "outline": "for each event: if die: have -= k else want = k; print the event; print the loop line; have = want."
+   },
+   "tutorial": {
+    "steps": [
+     "Read want, have and n.",
+     "For each event change have (die) or want (set) and print it.",
+     "Compare want and have: start, stop or do nothing.",
+     "The loop fixes it: have = want.",
+     "Print the boxes running at the end."
+    ],
+    "why": "A person cannot restart boxes at 3 a.m. every night; this loop does it in seconds. To really remove a box, change the wanted number. O(events)."
+   },
+   "solution": {
+    "python": "want, have = map(int, input().split())\nn = int(input())\nfor _ in range(n):\n    what, k = input().split()\n    k = int(k)\n    if what == \"die\":\n        have -= k\n        print(f\"{k} box(es) die\")\n    else:\n        want = k\n        print(f\"you set replicas: {k}\")\n    if have < want:\n        print(f\"want {want} have {have}: start {want - have}\")\n    elif have > want:\n        print(f\"want {want} have {have}: stop {have - want}\")\n    else:\n        print(f\"want {want} have {have}: do nothing\")\n    have = want\nprint(\"running\", have)\n"
+   },
+   "starter": {
+    "python": "want, have = map(int, input().split())\nn = int(input())\nfor _ in range(n):\n    what, k = input().split()\n    # change want or have, then the loop fixes it\n    print(what, k)\nprint(\"running\", have)\n"
+   }
+  },
+  {
+   "id": "mlops-9-1-q6",
+   "display": "9.1.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "A rolling update",
+   "prompt": "Line 1: <boxes> <old version> <new version>. Line 2: the health check of each new box in the order they start, ok or fail.\nPrint the versions of all boxes, first all old. Then change one box at a time, from the first, and print the boxes after each change. If that new box's health is fail, print box <k> failed its health check: kubectl rollout undo, then all boxes back on the old version, and stop. If every box changed, print rollout done, users saw no stop.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "3 v1.4 v1.5\nok ok ok\n",
+     "out": "v1.4 v1.4 v1.4\nv1.5 v1.4 v1.4\nv1.5 v1.5 v1.4\nv1.5 v1.5 v1.5\nrollout done, users saw no stop"
+    },
+    {
+     "in": "3 v1.4 v1.5\nok fail ok\n",
+     "out": "v1.4 v1.4 v1.4\nv1.5 v1.4 v1.4\nv1.5 v1.5 v1.4\nbox 2 failed its health check: kubectl rollout undo\nv1.4 v1.4 v1.4"
+    },
+    {
+     "in": "1 v2 v3\nfail\n",
+     "out": "v2\nv3\nbox 1 failed its health check: kubectl rollout undo\nv2"
+    },
+    {
+     "in": "4 v1.5 v1.6\nok ok ok fail\n",
+     "out": "v1.5 v1.5 v1.5 v1.5\nv1.6 v1.5 v1.5 v1.5\nv1.6 v1.6 v1.5 v1.5\nv1.6 v1.6 v1.6 v1.5\nv1.6 v1.6 v1.6 v1.6\nbox 4 failed its health check: kubectl rollout undo\nv1.5 v1.5 v1.5 v1.5"
+    },
+    {
+     "in": "2 v7 v8\nok ok\n",
+     "out": "v7 v7\nv8 v7\nv8 v8\nrollout done, users saw no stop"
+    },
+    {
+     "in": "5 v1 v2\nok ok ok ok ok\n",
+     "out": "v1 v1 v1 v1 v1\nv2 v1 v1 v1 v1\nv2 v2 v1 v1 v1\nv2 v2 v2 v1 v1\nv2 v2 v2 v2 v1\nv2 v2 v2 v2 v2\nrollout done, users saw no stop"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The video's rollout: v1.4 to v1.5, one box at a time. The app never stops for users."
+    },
+    {
+     "test": 1,
+     "why": "The second new box fails its health check: undo, all boxes back on v1.4."
+    },
+    {
+     "test": 2,
+     "why": "One box that fails: straight back to v2."
+    }
+   ],
+   "hints": {
+    "idea": "Kubernetes never changes all boxes at once: one box, check it, then the next. A problem means rollout undo.",
+    "approach": "Keep a list of versions. Change index k, print, then look at health[k].",
+    "outline": "boxes = [old] * n; for k in range(n): boxes[k] = new; print; if health[k] != \"ok\": undo and break; the for ... else prints done."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the count, the versions and the health list.",
+     "Print all old boxes.",
+     "Change box k to the new version and print.",
+     "If its health failed, print the undo line, all old boxes, and stop.",
+     "If the loop ended without a failure, print rollout done."
+    ],
+    "why": "While the new boxes start, the old ones still answer, so users see no stop. The for ... else runs the else only when the loop did not break. O(boxes squared) for the printing."
+   },
+   "solution": {
+    "python": "n, old, new = input().split()\nn = int(n)\nhealth = input().split()\nboxes = [old] * n\nprint(\" \".join(boxes))\nfor k in range(n):\n    boxes[k] = new\n    print(\" \".join(boxes))\n    if health[k] != \"ok\":\n        print(f\"box {k + 1} failed its health check: kubectl rollout undo\")\n        boxes = [old] * n\n        print(\" \".join(boxes))\n        break\nelse:\n    print(\"rollout done, users saw no stop\")\n"
+   },
+   "starter": {
+    "python": "n, old, new = input().split()\nn = int(n)\nhealth = input().split()\nprint(\" \".join([old] * n))\n# one box at a time, undo on a failed check\n"
+   },
+   "mistake": {
+    "text": "Replacing all boxes at once.",
+    "why": "If the new version is broken, every user sees it; one box at a time limits the damage."
+   }
+  },
+  {
+   "id": "mlops-9-1-q7",
+   "display": "9.1.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Alive and ready",
+   "prompt": "Line 1: replicas wanted. Line 2: n boxes. Then n lines: <box> <alive: yes or no> <ready: yes or no>.\nFor each box: not alive prints <box> no answer on /health: restart this box; alive but not ready prints <box> alive, not ready: send no users yet; else <box> serving users. Then print serving <count> of <wanted> wanted.",
+   "tests": [
+    {
+     "in": "3\n3\napi-1 yes yes\napi-2 no no\napi-3 yes no\n",
+     "out": "api-1 serving users\napi-2 no answer on /health: restart this box\napi-3 alive, not ready: send no users yet\nserving 1 of 3 wanted"
+    },
+    {
+     "in": "2\n2\napi-1 yes yes\napi-2 yes yes\n",
+     "out": "api-1 serving users\napi-2 serving users\nserving 2 of 2 wanted"
+    },
+    {
+     "in": "4\n4\na yes no\nb yes no\nc yes yes\nd no yes\n",
+     "out": "a alive, not ready: send no users yet\nb alive, not ready: send no users yet\nc serving users\nd no answer on /health: restart this box\nserving 1 of 4 wanted"
+    },
+    {
+     "in": "1\n1\napi-9 no no\n",
+     "out": "api-9 no answer on /health: restart this box\nserving 0 of 1 wanted"
+    },
+    {
+     "in": "5\n3\nx yes yes\ny yes yes\nz yes yes\n",
+     "out": "x serving users\ny serving users\nz serving users\nserving 3 of 5 wanted"
+    },
+    {
+     "in": "2\n3\np no yes\nq yes no\nr yes yes\n",
+     "out": "p no answer on /health: restart this box\nq alive, not ready: send no users yet\nr serving users\nserving 1 of 2 wanted"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "api-2 gives no answer: restart it. api-3 is alive but still loading the model: no users yet. Only 1 of 3 is serving."
+    },
+    {
+     "test": 1,
+     "why": "Both boxes alive and ready: 2 of 2 serving."
+    },
+    {
+     "test": 2,
+     "why": "Two boxes are still starting, one is dead: only c serves users."
+    }
+   ],
+   "hints": {
+    "idea": "Your small /health door does big work here: liveness (alive? else restart) and readiness (ready? else no users yet).",
+    "approach": "Check alive first, then ready; count only the boxes that are both.",
+    "outline": "if live == \"no\": restart; elif ready == \"no\": no users yet; else: serving += 1."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the wanted number and the boxes.",
+     "Not alive: restart this box.",
+     "Alive but not ready: send no users yet.",
+     "Else serving; count it.",
+     "Print serving out of wanted."
+    ],
+    "why": "A box that is loading a big model is alive but not ready; sending users to it would give errors. O(boxes)."
+   },
+   "solution": {
+    "python": "want = int(input())\nn = int(input())\nserving = 0\nfor _ in range(n):\n    name, live, ready = input().split()\n    if live == \"no\":\n        print(name, \"no answer on /health: restart this box\")\n    elif ready == \"no\":\n        print(name, \"alive, not ready: send no users yet\")\n    else:\n        print(name, \"serving users\")\n        serving += 1\nprint(f\"serving {serving} of {want} wanted\")\n"
+   },
+   "starter": {
+    "python": "want = int(input())\nn = int(input())\nfor _ in range(n):\n    name, live, ready = input().split()\n    # restart, wait or serve\n    print(name, \"serving users\")\n"
+   }
+  },
+  {
+   "id": "mlops-9-1-q8",
+   "display": "9.1.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Boxes on servers",
+   "prompt": "Line 1: the free memory of each node (server), in MB. Line 2: <memory one pod needs> <pods to place>.\nPlace the pods one by one with a simplified rule (the real Kubernetes scheduler weighs more than memory). Each goes on the node with the most free memory (on a tie, the first such node), if that node has enough: print pod <k> on node <number>. Else print pod <k> pending: no node has room. At the end print free and each node's free memory.",
+   "tests": [
+    {
+     "in": "2000 2000 1500\n500 5\n",
+     "out": "pod 1 on node 1\npod 2 on node 2\npod 3 on node 1\npod 4 on node 2\npod 5 on node 3\nfree 1000 1000 1000"
+    },
+    {
+     "in": "1000 400\n390 4\n",
+     "out": "pod 1 on node 1\npod 2 on node 1\npod 3 on node 2\npod 4 pending: no node has room\nfree 220 10"
+    },
+    {
+     "in": "300\n400 1\n",
+     "out": "pod 1 pending: no node has room\nfree 300"
+    },
+    {
+     "in": "1200 1200 1200\n390 7\n",
+     "out": "pod 1 on node 1\npod 2 on node 2\npod 3 on node 3\npod 4 on node 1\npod 5 on node 2\npod 6 on node 3\npod 7 on node 1\nfree 30 420 420"
+    },
+    {
+     "in": "800 1600\n400 5\n",
+     "out": "pod 1 on node 2\npod 2 on node 2\npod 3 on node 1\npod 4 on node 2\npod 5 on node 1\nfree 0 400"
+    },
+    {
+     "in": "512 2048 1024\n512 6\n",
+     "out": "pod 1 on node 2\npod 2 on node 2\npod 3 on node 2\npod 4 on node 3\npod 5 on node 1\npod 6 on node 2\nfree 0 0 512"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Pods spread: node 1, node 2, then node 1 again (all three at 1500: the first wins), node 2, node 3. Kubernetes spreads boxes so one dead server does not take them all."
+    },
+    {
+     "test": 1,
+     "why": "Node 1 takes two pods and node 2 one; the fourth pod finds no node with 390 MB free: pending."
+    },
+    {
+     "test": 2,
+     "why": "A pod bigger than any node waits forever: pending."
+    }
+   ],
+   "hints": {
+    "idea": "A node is one server; Kubernetes picks a node for each pod and keeps some room on every node.",
+    "approach": "Find the index of the biggest free value with max over the indices (max keeps the first on a tie), then check the room.",
+    "outline": "best = max(range(len(free)), key=lambda k: free[k]); if free[best] >= need: place it; else pending."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the free memory list and the pod size and count.",
+     "For each pod find the node with the most free memory.",
+     "If it has room, place the pod and lower its free memory.",
+     "Else the pod is pending.",
+     "Print the free memory left."
+    ],
+    "why": "A simplified rule: the real scheduler also weighs CPU, spreading and more. Spreading pods over servers means one broken server takes down only some of the boxes. A pod that fits nowhere stays pending until a node is added. O(pods x nodes)."
+   },
+   "solution": {
+    "python": "free = [int(x) for x in input().split()]\nneed, pods = map(int, input().split())\nfor p in range(1, pods + 1):\n    best = max(range(len(free)), key=lambda k: free[k])\n    if free[best] >= need:\n        free[best] -= need\n        print(f\"pod {p} on node {best + 1}\")\n    else:\n        print(f\"pod {p} pending: no node has room\")\nprint(\"free\", *free)\n"
+   },
+   "starter": {
+    "python": "free = [int(x) for x in input().split()]\nneed, pods = map(int, input().split())\nfor p in range(1, pods + 1):\n    # the node with the most free memory\n    print(f\"pod {p} on node 1\")\n"
+   }
+  },
+  {
+   "id": "mlops-9-1-q9",
+   "display": "9.1.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "The loop with names",
+   "prompt": "Line 1: replicas wanted; the boxes api-1 to api-<replicas> run. Line 2: n. Then n events: kill <name> (you delete a box by hand) or set <k> (new replicas).\nFor each event print you delete <name> (or no box <name> when it is not running) or you set replicas: <k>. Then the loop: while fewer run than wanted, start a new box named api-<the next number never used> (print   start <name>); while more run, stop the newest box, the last in the list (print   stop <name>). Then print   running: <the names in order> or   running: none.",
+   "tests": [
+    {
+     "in": "3\n2\nkill api-2\nset 5\n",
+     "out": "you delete api-2\n  start api-4\n  running: api-1 api-3 api-4\nyou set replicas: 5\n  start api-5\n  start api-6\n  running: api-1 api-3 api-4 api-5 api-6"
+    },
+    {
+     "in": "2\n3\nset 4\nset 1\nkill api-1\n",
+     "out": "you set replicas: 4\n  start api-3\n  start api-4\n  running: api-1 api-2 api-3 api-4\nyou set replicas: 1\n  stop api-4\n  stop api-3\n  stop api-2\n  running: api-1\nyou delete api-1\n  start api-5\n  running: api-5"
+    },
+    {
+     "in": "3\n2\nkill api-9\nkill api-3\n",
+     "out": "no box api-9\n  running: api-1 api-2 api-3\nyou delete api-3\n  start api-4\n  running: api-1 api-2 api-4"
+    },
+    {
+     "in": "1\n2\nset 0\nset 2\n",
+     "out": "you set replicas: 0\n  stop api-1\n  running: none\nyou set replicas: 2\n  start api-2\n  start api-3\n  running: api-2 api-3"
+    },
+    {
+     "in": "4\n3\nkill api-1\nkill api-5\nset 3\n",
+     "out": "you delete api-1\n  start api-5\n  running: api-2 api-3 api-4 api-5\nyou delete api-5\n  start api-6\n  running: api-2 api-3 api-4 api-6\nyou set replicas: 3\n  stop api-6\n  running: api-2 api-3 api-4"
+    },
+    {
+     "in": "2\n1\nset 2\n",
+     "out": "you set replicas: 2\n  running: api-1 api-2"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The check question: replicas 3, you delete api-2 by hand, and api-4 starts in seconds. Then replicas 5 starts api-5 and api-6."
+    },
+    {
+     "test": 1,
+     "why": "Down to 1 stops the newest boxes first; deleting the last one by hand just brings a new one (api-5)."
+    },
+    {
+     "test": 2,
+     "why": "Deleting a box that does not exist changes nothing; deleting api-3 brings api-4."
+    }
+   ],
+   "hints": {
+    "idea": "The loop only counts boxes; it does not care which one died. To really remove a box, change the number.",
+    "approach": "Keep a list of names and a counter of the names already used, so a new box never reuses an old name.",
+    "outline": "on kill: remove it if present; on set: change want; then while len(boxes) < want: made += 1 and append; while len(boxes) > want: pop the last."
+   },
+   "tutorial": {
+    "steps": [
+     "Start with api-1 to api-<replicas> and made = replicas.",
+     "Read each event: kill removes a name (if running), set changes want.",
+     "Start new boxes with the next unused number while too few run.",
+     "Stop the newest while too many run.",
+     "Print the running list after each event."
+    ],
+    "why": "This is the answer to the check question in code: a box deleted by hand comes back because the wanted number did not change. O(events x boxes)."
+   },
+   "solution": {
+    "python": "want = int(input())\nboxes = [f\"api-{k}\" for k in range(1, want + 1)]\nmade = want\nn = int(input())\nfor _ in range(n):\n    what, arg = input().split()\n    if what == \"kill\":\n        if arg in boxes:\n            boxes.remove(arg)\n            print(\"you delete\", arg)\n        else:\n            print(\"no box\", arg)\n    else:\n        want = int(arg)\n        print(\"you set replicas:\", want)\n    while len(boxes) < want:\n        made += 1\n        boxes.append(f\"api-{made}\")\n        print(\"  start\", boxes[-1])\n    while len(boxes) > want:\n        print(\"  stop\", boxes.pop())\n    print(\"  running:\", \" \".join(boxes) if boxes else \"none\")\n"
+   },
+   "starter": {
+    "python": "want = int(input())\nboxes = [f\"api-{k}\" for k in range(1, want + 1)]\nn = int(input())\nfor _ in range(n):\n    what, arg = input().split()\n    # the event, then start or stop boxes until it matches\n    print(\"  running:\", \" \".join(boxes))\n"
+   },
+   "mistake": {
+    "text": "Reusing the deleted box's name for the new box.",
+    "why": "A new box is a new pod with a new name; keep a counter of the names used."
+   }
+  },
+  {
+   "id": "mlops-9-1-q10",
+   "display": "9.1.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "An autoscaler with a calm-down",
+   "prompt": "Line 1: <min boxes> <max boxes> <target busy percent>. Line 2: how busy the running boxes were, one whole percent per minute.\nStart with min boxes. Each minute: want = running x busy / target rounded UP (whole numbers), kept between min and max. Going up is at once: running = want. Going down waits: running = the largest want of the last 3 minutes (this one included), so one quiet minute does not remove boxes. Print minute <m>: busy <b> percent, want <w>, running <r>, then running at the end <r>.",
+   "tests": [
+    {
+     "in": "2 20 60\n180 140 86 60 20 20 20\n",
+     "out": "minute 1: busy 180 percent, want 6, running 6\nminute 2: busy 140 percent, want 14, running 14\nminute 3: busy 86 percent, want 20, running 20\nminute 4: busy 60 percent, want 20, running 20\nminute 5: busy 20 percent, want 7, running 20\nminute 6: busy 20 percent, want 7, running 20\nminute 7: busy 20 percent, want 7, running 7\nrunning at the end 7"
+    },
+    {
+     "in": "2 20 60\n60 60 60\n",
+     "out": "minute 1: busy 60 percent, want 2, running 2\nminute 2: busy 60 percent, want 2, running 2\nminute 3: busy 60 percent, want 2, running 2\nrunning at the end 2"
+    },
+    {
+     "in": "1 5 50\n200 200 10 90 10 10 10\n",
+     "out": "minute 1: busy 200 percent, want 4, running 4\nminute 2: busy 200 percent, want 5, running 5\nminute 3: busy 10 percent, want 1, running 5\nminute 4: busy 90 percent, want 5, running 5\nminute 5: busy 10 percent, want 1, running 5\nminute 6: busy 10 percent, want 1, running 5\nminute 7: busy 10 percent, want 1, running 1\nrunning at the end 1"
+    },
+    {
+     "in": "3 10 60\n30 30 30 30\n",
+     "out": "minute 1: busy 30 percent, want 3, running 3\nminute 2: busy 30 percent, want 3, running 3\nminute 3: busy 30 percent, want 3, running 3\nminute 4: busy 30 percent, want 3, running 3\nrunning at the end 3"
+    },
+    {
+     "in": "2 6 60\n300 100 100 20\n",
+     "out": "minute 1: busy 300 percent, want 6, running 6\nminute 2: busy 100 percent, want 6, running 6\nminute 3: busy 100 percent, want 6, running 6\nminute 4: busy 20 percent, want 2, running 6\nrunning at the end 6"
+    },
+    {
+     "in": "1 8 70\n140 35 140 35 35 35\n",
+     "out": "minute 1: busy 140 percent, want 2, running 2\nminute 2: busy 35 percent, want 1, running 2\nminute 3: busy 140 percent, want 4, running 4\nminute 4: busy 35 percent, want 2, running 4\nminute 5: busy 35 percent, want 2, running 4\nminute 6: busy 35 percent, want 2, running 2\nrunning at the end 2"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "A festival evening: from 2 boxes up to 6, 14 and 20 at once. When the users leave (20 percent busy), it waits 3 minutes before it drops to 7."
+    },
+    {
+     "test": 1,
+     "why": "Exactly at the target: nothing changes."
+    },
+    {
+     "test": 2,
+     "why": "A short quiet minute (10 percent) does not remove boxes; only three quiet minutes in a row do."
+    }
+   ],
+   "hints": {
+    "idea": "Scaling up late makes users wait; scaling down too fast means starting boxes again a minute later. So: up at once, down after a calm-down.",
+    "approach": "Keep the last 3 wants in a list. Up: running = want. Down: running = max of the last 3 wants.",
+    "outline": "want = min(max(-(-boxes * b // target), low), high); recent = (recent + [want])[-3:]; boxes = want if want >= boxes else max(recent)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read min, max, target and the busy list; start at min.",
+     "Each minute work out want with whole-number rounding up, kept in the limits.",
+     "Keep the last 3 wants.",
+     "If want is not below running, running = want; else running = the largest of the last 3 wants.",
+     "Print each minute and the end."
+    ],
+    "why": "Kubernetes autoscalers do the same with a stabilisation window of a few minutes, so boxes do not flap up and down. O(minutes)."
+   },
+   "solution": {
+    "python": "low, high, target = map(int, input().split())\nbusy = [int(x) for x in input().split()]\nboxes = low\nrecent = []\nfor minute, b in enumerate(busy, 1):\n    want = min(max(-(-boxes * b // target), low), high)\n    recent = (recent + [want])[-3:]\n    if want >= boxes:\n        boxes = want\n    else:\n        boxes = max(recent)\n    print(f\"minute {minute}: busy {b} percent, want {want}, running {boxes}\")\nprint(\"running at the end\", boxes)\n"
+   },
+   "starter": {
+    "python": "low, high, target = map(int, input().split())\nbusy = [int(x) for x in input().split()]\nboxes = low\nfor minute, b in enumerate(busy, 1):\n    # want, then up at once or down after 3 minutes\n    print(f\"minute {minute}: busy {b} percent, running {boxes}\")\n"
+   }
+  },
+  {
+   "id": "mlops-9-1-q11",
+   "display": "Assignment 9.1",
+   "kind": "assignment",
+   "level": "Medium",
+   "type": "program",
+   "title": "A festival day plan (example)",
+   "prompt": "Line 1: <users one box can serve> <min boxes> <max boxes> <example price in rupees for one box for one hour>. Line 2: hour names. Line 3: the users in each of those hours.\nFor each hour, boxes = users / users per box rounded UP, kept between min and max: print <hour>: <users> users, <boxes> boxes. Then box-hours <sum of boxes> cost Rs <box-hours x price>, then always <max> boxes: box-hours <max x hours> cost Rs <that x price>, then saved <how much smaller the autoscaled box-hours are, as a percent of always max, 1 decimal> percent, then users may wait at <the hours where the rounded-up need was above max> or users never wait.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "500 2 20 30\n6am 12pm 6pm 9pm 1am\n900 2900 6800 9800 300\n",
+     "out": "6am: 900 users, 2 boxes\n12pm: 2900 users, 6 boxes\n6pm: 6800 users, 14 boxes\n9pm: 9800 users, 20 boxes\n1am: 300 users, 2 boxes\nbox-hours 44 cost Rs 1320\nalways 20 boxes: box-hours 100 cost Rs 3000\nsaved 56.0 percent\nusers never wait"
+    },
+    {
+     "in": "500 2 20 30\n6am 12pm 6pm 9pm 1am\n900 2900 6800 12000 300\n",
+     "out": "6am: 900 users, 2 boxes\n12pm: 2900 users, 6 boxes\n6pm: 6800 users, 14 boxes\n9pm: 12000 users, 20 boxes\n1am: 300 users, 2 boxes\nbox-hours 44 cost Rs 1320\nalways 20 boxes: box-hours 100 cost Rs 3000\nsaved 56.0 percent\nusers may wait at 9pm"
+    },
+    {
+     "in": "1000 1 4 50\nmorning evening night\n500 3500 100\n",
+     "out": "morning: 500 users, 1 boxes\nevening: 3500 users, 4 boxes\nnight: 100 users, 1 boxes\nbox-hours 6 cost Rs 300\nalways 4 boxes: box-hours 12 cost Rs 600\nsaved 50.0 percent\nusers never wait"
+    },
+    {
+     "in": "200 3 10 20\nh1 h2 h3 h4\n600 2400 2000 100\n",
+     "out": "h1: 600 users, 3 boxes\nh2: 2400 users, 10 boxes\nh3: 2000 users, 10 boxes\nh4: 100 users, 3 boxes\nbox-hours 26 cost Rs 520\nalways 10 boxes: box-hours 40 cost Rs 800\nsaved 35.0 percent\nusers may wait at h2"
+    },
+    {
+     "in": "400 2 6 40\na b\n800 800\n",
+     "out": "a: 800 users, 2 boxes\nb: 800 users, 2 boxes\nbox-hours 4 cost Rs 160\nalways 6 boxes: box-hours 12 cost Rs 480\nsaved 66.7 percent\nusers never wait"
+    },
+    {
+     "in": "250 1 12 25\n8am 11am 2pm 5pm 8pm 11pm\n240 1800 2600 3100 2999 600\n",
+     "out": "8am: 240 users, 1 boxes\n11am: 1800 users, 8 boxes\n2pm: 2600 users, 11 boxes\n5pm: 3100 users, 12 boxes\n8pm: 2999 users, 12 boxes\n11pm: 600 users, 3 boxes\nbox-hours 47 cost Rs 1175\nalways 12 boxes: box-hours 72 cost Rs 1800\nsaved 34.7 percent\nusers may wait at 5pm"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Users that give the video's example day: 2, 6, 14, 20 and 2 boxes, 44 box-hours against 100 for keeping 20 all day: 56.0 percent less (Rs 30 is an example price)."
+    },
+    {
+     "test": 1,
+     "why": "The same day with 12000 users at 9 pm: they need 24 boxes, the max is 20, so users may wait at 9pm. Raise the max or accept it."
+    },
+    {
+     "test": 2,
+     "why": "A small app: 1, 4 and 1 boxes; the evening needs exactly 4, the max, so nobody waits."
+    }
+   ],
+   "hints": {
+    "idea": "Autoscaling saves money in the quiet hours and keeps a max as a cost limit; the plan shows both the saving and where users may wait.",
+    "approach": "Reuse the rule of 9.1.2 for each hour; add up the boxes; compare with max x hours.",
+    "outline": "for each hour: need = math.ceil(u / per_box); boxes = min(max(need, low), high); total += boxes; remember the hours where need > high. Then the costs and the saving."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the settings, the hour names and the users.",
+     "For each hour work out the boxes and print the line.",
+     "Add the box-hours and note the hours where the max cut the need.",
+     "Work out the cost and the cost of always max.",
+     "Print the saving and the waiting hours."
+    ],
+    "why": "The prices are examples, never real prices. The idea is real: pay for boxes only when users come, with a min for the night and a max for the bill. O(hours)."
+   },
+   "solution": {
+    "python": "import math\n\nper_box, low, high, price = map(int, input().split())\nhours = input().split()\nusers = [int(x) for x in input().split()]\ntotal, waits = 0, []\nfor h, u in zip(hours, users):\n    need = math.ceil(u / per_box)\n    boxes = min(max(need, low), high)\n    total += boxes\n    if need > high:\n        waits.append(h)\n    print(f\"{h}: {u} users, {boxes} boxes\")\nfixed = high * len(users)\nprint(\"box-hours\", total, \"cost Rs\", total * price)\nprint(\"always\", high, \"boxes: box-hours\", fixed, \"cost Rs\", fixed * price)\nprint(f\"saved {100 * (fixed - total) / fixed:.1f} percent\")\nprint(\"users may wait at\", *waits) if waits else print(\"users never wait\")\n"
+   },
+   "starter": {
+    "python": "import math\n\nper_box, low, high, price = map(int, input().split())\nhours = input().split()\nusers = [int(x) for x in input().split()]\n# boxes per hour, then the two costs\nprint(\"users never wait\")\n"
+   }
+  }
+ ]
+}

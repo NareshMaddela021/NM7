@@ -1,0 +1,95 @@
+{
+ "lesson": "mlops-10-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "Q1, the model got worse: input, group and since when, roll back, reason, retrain if needed, a test.",
+   "Q2: data drift is the inputs, concept drift is the rule. PSI sees only the inputs; the error sees the rule once the true prices arrive.",
+   "Q3: Git (code, config), DVC (data), registry (model), image tag (box), tied by the commit id.",
+   "Q4: batch when the inputs are known before and yesterday's answer is fine; live when it is typed just now.",
+   "Q5: tests, gate, image, shadow, canary 5 percent, all. Q6: average 113 ms but p99 2 seconds. Q7: one shared function."
+  ],
+  "syntax": [
+   {
+    "code": "steps = [\"look\", \"decide\", \"act\", \"check\"]\nfor i, s in enumerate(steps, 1):\n    print(i, s)\n",
+    "note": "enumerate(list, 1) numbers the lines from 1: a quick way to say an answer step by step."
+   },
+   {
+    "code": "import numpy as np\n\nwait = np.array([2, 3, 2, 4, 3, 2, 60])\nprint(wait.mean(), np.percentile(wait, 50))\n",
+    "note": "One slow value pulls the mean far more than the median: the reason p50 and p99 are watched."
+   },
+   {
+    "code": "stage = {\"gate\": \"pass\", \"canary\": \"fail\"}\nprint(\"roll back\" if \"fail\" in stage.values() else \"go on\")\n",
+    "note": "Write the stop rule as code before the release, so nobody argues at midnight."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Answering \"I would retrain\" when the live model gets worse.",
+    "fix": "Check the input first: retraining on a broken input (square metres) makes it worse."
+   },
+   {
+    "mistake": "Listing 15 tools you touched once.",
+    "fix": "Keep 5 you can explain deeply; the interviewer will pick one and go deep."
+   },
+   {
+    "mistake": "Giving the definition of p99.",
+    "fix": "Tell the story with numbers: our average was 113 ms, but p99 was 2 seconds, and what you did."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "The live model got worse. What is the first thing to check?",
+   "options": [
+    "Retrain with more data",
+    "The input: units, the form, missing values",
+    "Buy a bigger server",
+    "Switch to a deep learning model"
+   ],
+   "answer": 1,
+   "explain": "Input first. A broken input (like size in square metres) looks like a bad model, and retraining on it makes it worse."
+  },
+  {
+   "q": "The flats asked for are the same as before (PSI 0.03), but the average error is 9.0 lakh. What is it?",
+   "options": [
+    "Data drift",
+    "Concept drift: the rule changed, PSI cannot see it",
+    "A slow server"
+   ],
+   "answer": 1,
+   "explain": "Same flats, new prices: the rule from input to price changed. PSI only watches the inputs (7.3 example 3, real)."
+  },
+  {
+   "q": "Which is a good batch job?",
+   "options": [
+    "A UPI fraud check",
+    "A search box",
+    "Tomorrow's movies list for every user",
+    "A chat reply"
+   ],
+   "answer": 2,
+   "explain": "The users are known before and yesterday's list is fine: batch is cheap and simple. A payment typed just now needs live."
+  },
+  {
+   "q": "The canary (5 percent of users) breaks the stop rule. What is the rollback?",
+   "options": [
+    "Rebuild the old image from scratch",
+    "Retrain tonight",
+    "Ask users to refresh",
+    "Move the label back to the old version"
+   ],
+   "answer": 3,
+   "explain": "The old image is still in the registry; a rollback is one step: point the label back to it (6.4)."
+  },
+  {
+   "q": "\"Would you use Kubernetes for our one small API?\" Which answer is strongest?",
+   "options": [
+    "Not yet: one server or a managed service is enough; I would move when we have many apps",
+    "Yes, always",
+    "Kubernetes is old, no"
+   ],
+   "answer": 0,
+   "explain": "A \"no\" with a reason, and the point at which you would say yes, shows you know the cost and the benefit."
+  }
+ ]
+}
