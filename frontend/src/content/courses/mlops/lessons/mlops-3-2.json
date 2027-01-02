@@ -1,0 +1,548 @@
+{
+ "id": "mlops-3-2",
+ "course": "mlops",
+ "chapter": 3,
+ "n": 2,
+ "title": "DVC step by step",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student puts flats.csv under DVC, reads its token, tags data versions in Git, travels between them with git checkout and dvc checkout, and pushes and pulls every tagged version through storage.",
+ "words": [
+  {
+   "te": "డేటా వెర్షన్ కంట్రోల్",
+   "en": "DVC",
+   "meaning": "Data version control: Git for big files. Git keeps a small token, DVC keeps the big file."
+  },
+  {
+   "te": "టోకెన్",
+   "en": "token (.dvc file)",
+   "meaning": "The small file dvc add writes, like data/flats.csv.dvc: the md5, the size and the path, about 90 bytes."
+  },
+  {
+   "te": "బయటి నిల్వ",
+   "en": "remote storage",
+   "meaning": "A safe place outside your laptop for the big files: another drive, or cloud storage at work."
+  },
+  {
+   "te": "క్యాష్",
+   "en": "cache",
+   "meaning": "DVC's own folder on your laptop with every version it has seen, so a checkout needs no download."
+  },
+  {
+   "te": "ట్యాగ్",
+   "en": "tag",
+   "meaning": "A name for one Git commit, like v1 or v2, so you can go back to that version of the data."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "The cloakroom: a small token, a big bag",
+   "text": "రైల్వే station cloakroom గుర్తుందా? పెద్ద bag అక్కడ ఇస్తారు, చిన్న token మీ జేబులో. Token చూపిస్తే అదే bag వస్తుంది. DVC (data version control) అంటే పెద్ద files కి Git లాంటిది: Git ఒక చిన్న note (token) గుర్తుంచుకుంటుంది, పెద్ద file ని DVC చూసుకుంటుంది. ఎందుకు? మీ Git repo చిన్నగా ఉంటుంది, ఏ old version కావాలన్నా ఒక్క command. ఎక్కడ? రైతుల ఆకుల photos, నెలల UPI logs, మన flats.csv లాంటి data ఉన్న ప్రతి team. Git commit, tag మీకు new అయితే Git and GitHub course, \"Git and GitHub basics\" (chapters 1 to 4) చూడండి. DVC commands అన్నీ మీ own computer లో run చేయాలి.",
+   "program": true,
+   "prompt": [
+    "# the railway cloakroom: a small token in your pocket, the big bag on the shelf",
+    "shelf = {\"token 41\": \"a big bag\"}",
+    "print(\"you keep: token 41 | the shelf gives back:\", shelf[\"token 41\"])",
+    "",
+    "# DVC: Git keeps the token, the storage keeps the file",
+    "keeps = {\"Git\": \"data/flats.csv.dvc, the token, about 90 bytes\",",
+    "         \"DVC storage\": \"data/flats.csv, the bag, 21849 bytes here, 100 GB at work\"}",
+    "for who, what in keeps.items():",
+    "    print(who, \"keeps\", what)"
+   ],
+   "newLine": 5,
+   "answer": [
+    "you keep: token 41 | the shelf gives back: a big bag",
+    "Git keeps data/flats.csv.dvc, the token, about 90 bytes",
+    "DVC storage keeps data/flats.csv, the bag, 21849 bytes here, 100 GB at work"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# the railway cloakroom: a small token in your pocket, the big bag on the shelf",
+        "shelf = {\"token 41\": \"a big bag\"}",
+        "print(\"you keep: token 41 | the shelf gives back:\", shelf[\"token 41\"])",
+        "",
+        "# DVC: Git keeps the token, the storage keeps the file",
+        "keeps = {\"Git\": \"data/flats.csv.dvc, the token, about 90 bytes\",",
+        "         \"DVC storage\": \"data/flats.csv, the bag, 21849 bytes here, 100 GB at work\"}",
+        "for who, what in keeps.items():",
+        "    print(who, \"keeps\", what)"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "you keep: token 41 | the shelf gives back: a big bag",
+        "Git keeps data/flats.csv.dvc, the token, about 90 bytes",
+        "DVC storage keeps data/flats.csv, the bag, 21849 bytes here, 100 GB at work"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Steps 1 and 2: switch it on, give the bag",
+   "text": "ఇప్పుడు ఒక్కో step మీ own computer లో చేయండి. Step 1: pip install dvc, తర్వాత Git repo లోనే git init, dvc init, git commit; ఒక్కసారి చేస్తే చాలు. Step 2: dvc add data/flats.csv. రెండు చిన్న files వస్తాయి: data/flats.csv.dvc (అదే token) మరియు data/.gitignore (అసలు csv ని Git కి కనిపించకుండా చేస్తుంది). Token లోపల ఏముంది? Fingerprint (md5), size, file పేరు; అంతే, సుమారు 90 bytes. Video లో real token: md5 11a0cd5d..., size 21849. Code ఆ token text ని print చేసి, len(token.encode()) తో దాని bytes count చేస్తుంది. Data 100 GB అయినా token ఇంతే.",
+   "program": true,
+   "prompt": [
+    "# DVC, to read (run it on your own computer, inside the project folder):",
+    "# pip install dvc",
+    "# git init",
+    "# dvc init",
+    "# git commit -m \"start dvc\"",
+    "# dvc add data/flats.csv",
+    "#   > data/flats.csv.dvc    the token",
+    "#   > data/.gitignore       hides the csv from Git",
+    "token = \"\"\"outs:",
+    "- md5: 11a0cd5dc45e4b605e8e118de0eac48b",
+    "  size: 21849",
+    "  hash: md5",
+    "  path: flats.csv",
+    "\"\"\"",
+    "print(token.strip())",
+    "print(\"the token is\", len(token.encode()), \"bytes; the data is 21849 bytes (real)\")"
+   ],
+   "newLine": 14,
+   "answer": [
+    "outs:",
+    "- md5: 11a0cd5dc45e4b605e8e118de0eac48b",
+    "  size: 21849",
+    "  hash: md5",
+    "  path: flats.csv",
+    "the token is 90 bytes; the data is 21849 bytes (real)"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# DVC, to read (run it on your own computer, inside the project folder):",
+        "# pip install dvc",
+        "# git init",
+        "# dvc init",
+        "# git commit -m \"start dvc\"",
+        "# dvc add data/flats.csv",
+        "#   > data/flats.csv.dvc    the token",
+        "#   > data/.gitignore       hides the csv from Git",
+        "token = \"\"\"outs:",
+        "- md5: 11a0cd5dc45e4b605e8e118de0eac48b",
+        "  size: 21849",
+        "  hash: md5",
+        "  path: flats.csv",
+        "\"\"\"",
+        "print(token.strip())",
+        "print(\"the token is\", len(token.encode()), \"bytes; the data is 21849 bytes (real)\")"
+       ],
+       "cur": 14
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "outs:",
+        "- md5: 11a0cd5dc45e4b605e8e118de0eac48b",
+        "  size: 21849",
+        "  hash: md5",
+        "  path: flats.csv",
+        "the token is 90 bytes; the data is 21849 bytes (real)"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Step 3 and travel in time: v1, v2",
+   "text": "మూడో step: token ని Git లో commit చేయండి: git add data/flats.csv.dvc data/.gitignore, git commit -m \"data v1: 1200 flats\", git tag v1. Message లో ఏ data, ఎన్ని rows రాయండి; tag v1 ఈ version పేరు. Example 1: 600 new flats వచ్చాయి, dvc status \"modified\" అంది; మళ్ళీ అవే steps: dvc add, commit, git tag v2. Example 2, time travel (real): git checkout v1 token ని మార్చింది, dvc checkout data ని; 1200 rows, error 2.69. git checkout main, dvc checkout: 1800 rows, 3.18. Code లో tags dict ప్రతి tag కి rows, error ఉంచుతుంది; loop రెండు versions కి వెళ్తుంది. గుర్తుంచుకోండి: Git, తర్వాత DVC.",
+   "program": true,
+   "prompt": [
+    "# Git and DVC, to read (run it on your own computer):",
+    "# git add data/flats.csv.dvc data/.gitignore",
+    "# git commit -m \"data v1: 1200 flats\"",
+    "# git tag v1",
+    "# (600 new flats)  dvc status   > modified:  data/flats.csv",
+    "# dvc add data/flats.csv ; git commit -am \"data v2: +600 flats\" ; git tag v2",
+    "tags = {\"v1\": (1200, 2.69), \"main\": (1800, 3.18)}   # the real run of the video",
+    "for tag in (\"v1\", \"main\"):",
+    "    rows, err = tags[tag]",
+    "    print(f\"git checkout {tag}, dvc checkout, python src/train.py: {rows} rows, error {err}\")",
+    "print(\"always two commands: git, then dvc\")"
+   ],
+   "newLine": 7,
+   "answer": [
+    "git checkout v1, dvc checkout, python src/train.py: 1200 rows, error 2.69",
+    "git checkout main, dvc checkout, python src/train.py: 1800 rows, error 3.18",
+    "always two commands: git, then dvc"
+   ],
+   "chart": {
+    "kind": "bars",
+    "title": "Rows in flats.csv",
+    "labels": [
+     "v1",
+     "main (v2)"
+    ],
+    "series": [
+     {
+      "name": "rows",
+      "values": [
+       1200,
+       1800
+      ]
+     }
+    ]
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# Git and DVC, to read (run it on your own computer):",
+        "# git add data/flats.csv.dvc data/.gitignore",
+        "# git commit -m \"data v1: 1200 flats\"",
+        "# git tag v1",
+        "# (600 new flats)  dvc status   > modified:  data/flats.csv",
+        "# dvc add data/flats.csv ; git commit -am \"data v2: +600 flats\" ; git tag v2",
+        "tags = {\"v1\": (1200, 2.69), \"main\": (1800, 3.18)}   # the real run of the video",
+        "for tag in (\"v1\", \"main\"):",
+        "    rows, err = tags[tag]",
+        "    print(f\"git checkout {tag}, dvc checkout, python src/train.py: {rows} rows, error {err}\")",
+        "print(\"always two commands: git, then dvc\")"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "chart",
+       "chart": "bars",
+       "name": "Rows in flats.csv",
+       "labels": [
+        "v1",
+        "main (v2)"
+       ],
+       "series": [
+        {
+         "name": "rows",
+         "values": [
+          1200,
+          1800
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "git checkout v1, dvc checkout, python src/train.py: 1200 rows, error 2.69",
+        "git checkout main, dvc checkout, python src/train.py: 1800 rows, error 3.18",
+        "always two commands: git, then dvc"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Step 4: a safe place outside, push and pull",
+   "text": "ఇప్పటిదాకా bag మీ laptop లోనే ఉంది; laptop పోతే? Step 4: బయట ఒక storage పెట్టండి (ఇక్కడ ఇంకో drive లో folder, company లో cloud storage): dvc remote add -d store D:/dvc-store, తర్వాత dvc push, \"1 file pushed\". Example 3: teammate git clone చేస్తే code, token వస్తాయి, data రాదు; dvc pull: \"1 file fetched and 1 file added\". Example 4 (real, మాకూ జరిగింది): teammate కి v1 కావాలి, pull ERROR! ఎందుకంటే dvc push ఇప్పుడున్న version (v2) ని మాత్రమే పంపింది. Fix: dvc push --all-tags. Code లో store ఒక set; pull() tag bag store లో ఉందో చూస్తుంది; fix తర్వాత మళ్ళీ try చేస్తుంది.",
+   "program": true,
+   "prompt": [
+    "# DVC, to read (run it on your own computer):",
+    "# dvc remote add -d store D:/dvc-store",
+    "# dvc push                      > 1 file pushed",
+    "# teammate: git clone ... ; dvc pull   > 1 file fetched and 1 file added",
+    "tags = {\"v1\": \"bag of v1\", \"v2\": \"bag of v2\"}    # each tag's token names one bag",
+    "store = set()",
+    "store.add(tags[\"v2\"])              # dvc push on v2: only the version checked out now",
+    "",
+    "def pull(tag):",
+    "    return \"1 file fetched and 1 file added\" if tags[tag] in store else \"ERROR: failed to pull data\"",
+    "",
+    "print(\"teammate, v1:\", pull(\"v1\"))",
+    "store.update(tags.values())        # the fix: dvc push --all-tags",
+    "print(\"after --all-tags, v1:\", pull(\"v1\"))"
+   ],
+   "newLine": 10,
+   "answer": [
+    "teammate, v1: ERROR: failed to pull data",
+    "after --all-tags, v1: 1 file fetched and 1 file added"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# DVC, to read (run it on your own computer):",
+        "# dvc remote add -d store D:/dvc-store",
+        "# dvc push                      > 1 file pushed",
+        "# teammate: git clone ... ; dvc pull   > 1 file fetched and 1 file added",
+        "tags = {\"v1\": \"bag of v1\", \"v2\": \"bag of v2\"}    # each tag's token names one bag",
+        "store = set()",
+        "store.add(tags[\"v2\"])              # dvc push on v2: only the version checked out now",
+        "",
+        "def pull(tag):",
+        "    return \"1 file fetched and 1 file added\" if tags[tag] in store else \"ERROR: failed to pull data\"",
+        "",
+        "print(\"teammate, v1:\", pull(\"v1\"))",
+        "store.update(tags.values())        # the fix: dvc push --all-tags",
+        "print(\"after --all-tags, v1:\", pull(\"v1\"))"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "teammate, v1: ERROR: failed to pull data",
+        "after --all-tags, v1: 1 file fetched and 1 file added"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Train gave 3.18, not 2.69: which command was forgotten?",
+   "text": "ఒక చిన్న check. git checkout v1 చేశారు, train చేస్తే 3.18 వచ్చింది; 2.69 రావాలి కదా? Code రెండు states చూపిస్తుంది: Git లో token ఏది, disk మీద data ఏది. ఏ command మర్చిపోయారు? Answer చూసే ముందు guess చేయండి.",
+   "program": true,
+   "prompt": [
+    "token, data = \"v2\", \"v2\"           # on main: the token and the bag agree",
+    "token = \"v1\"                       # git checkout v1",
+    "errors = {\"v1\": 2.69, \"v2\": 3.18}  # what train.py gives on each data (real)",
+    "print(\"token\", token, \"| data on disk\", data)",
+    "print(\"python src/train.py > error\", errors[data], \"(we expected 2.69)\")"
+   ],
+   "newLine": 1,
+   "answer": [
+    "token v1 | data on disk v2",
+    "python src/train.py > error 3.18 (we expected 2.69)"
+   ],
+   "guess": {
+    "question": "You ran git checkout v1 and trained: error 3.18, not 2.69. Which command was forgotten?",
+    "options": [
+     "dvc push",
+     "dvc checkout",
+     "git commit",
+     "dvc add"
+    ],
+    "answer": 1,
+    "explain": "dvc checkout. Git changed the token, but the bag (the data on disk) was still the old one, v2."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "token, data = \"v2\", \"v2\"           # on main: the token and the bag agree",
+        "token = \"v1\"                       # git checkout v1",
+        "errors = {\"v1\": 2.69, \"v2\": 3.18}  # what train.py gives on each data (real)",
+        "print(\"token\", token, \"| data on disk\", data)",
+        "print(\"python src/train.py > error\", errors[data], \"(we expected 2.69)\")"
+       ],
+       "cur": 1
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "token, data = \"v2\", \"v2\"           # on main: the token and the bag agree",
+        "token = \"v1\"                       # git checkout v1",
+        "errors = {\"v1\": 2.69, \"v2\": 3.18}  # what train.py gives on each data (real)",
+        "print(\"token\", token, \"| data on disk\", data)",
+        "print(\"python src/train.py > error\", errors[data], \"(we expected 2.69)\")"
+       ],
+       "cur": 1
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "token v1 | data on disk v2",
+        "python src/train.py > error 3.18 (we expected 2.69)"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: dvc add, then no git commit",
+   "text": "ఒక common mistake: dvc add చేసి git commit మర్చిపోవడం. Token మీ laptop లోనే ఉండిపోతుంది. Teammate clone చేస్తే token లేదు; token లేకపోతే bag ఎవరికీ దొరకదు, dvc push చేసినా సరే. Code లో laptop list లో token ఉంది, team_git empty; commit (తర్వాత git push) చేశాక మాత్రమే team కి token కనిపిస్తుంది. Rule: dvc add తర్వాత వెంటనే git add, git commit, git tag (మీ own computer లో).",
+   "program": true,
+   "prompt": [
+    "laptop = [\"data/flats.csv.dvc\"]    # dvc add made the token here",
+    "team_git = []                      # git commit (and git push) were forgotten",
+    "print(\"the teammate clones and finds tokens:\", team_git)",
+    "print(\"no token, no bag: dvc pull has nothing to fetch\")",
+    "team_git += laptop                 # the fix: git add, git commit, git push",
+    "print(\"after the commit the teammate finds:\", team_git)"
+   ],
+   "newLine": 5,
+   "answer": [
+    "the teammate clones and finds tokens: []",
+    "no token, no bag: dvc pull has nothing to fetch",
+    "after the commit the teammate finds: ['data/flats.csv.dvc']"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "laptop = [\"data/flats.csv.dvc\"]    # dvc add made the token here",
+        "team_git = []                      # git commit (and git push) were forgotten",
+        "print(\"the teammate clones and finds tokens:\", team_git)",
+        "print(\"no token, no bag: dvc pull has nothing to fetch\")",
+        "team_git += laptop                 # the fix: git add, git commit, git push",
+        "print(\"after the commit the teammate finds:\", team_git)"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "the teammate clones and finds tokens: []",
+        "no token, no bag: dvc pull has nothing to fetch",
+        "after the commit the teammate finds: ['data/flats.csv.dvc']"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "dvc add, push, pull, checkout, status",
+   "text": "ఈ lesson లో పేర్లు: dvc add, dvc push, dvc pull, dvc checkout, dvc status. మొత్తం ఐదు commands: add new token చేస్తుంది, push laptop నుంచి storage కి, pull storage నుంచి laptop కి, checkout token కి తగ్గ data తెస్తుంది, status ఏదైనా మారిందా చెప్తుంది. గుర్తుంచుకోండి: token Git లో, bag storage లో. Code ఆ table ని dict గా print చేస్తుంది; commands మాత్రం మీ own computer లో run చేయండి.",
+   "program": true,
+   "prompt": [
+    "commands = {\"dvc add\": \"make a new token\", \"dvc push\": \"laptop to storage\",",
+    "            \"dvc pull\": \"storage to laptop\", \"dvc checkout\": \"match data to the token\",",
+    "            \"dvc status\": \"did anything change?\"}",
+    "for command, job in commands.items():",
+    "    print(f\"{command:13}| {job}\")",
+    "print(\"the token in Git, the bag in storage\")"
+   ],
+   "newLine": 0,
+   "answer": [
+    "dvc add      | make a new token",
+    "dvc push     | laptop to storage",
+    "dvc pull     | storage to laptop",
+    "dvc checkout | match data to the token",
+    "dvc status   | did anything change?",
+    "the token in Git, the bag in storage"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "commands = {\"dvc add\": \"make a new token\", \"dvc push\": \"laptop to storage\",",
+        "            \"dvc pull\": \"storage to laptop\", \"dvc checkout\": \"match data to the token\",",
+        "            \"dvc status\": \"did anything change?\"}",
+        "for command, job in commands.items():",
+        "    print(f\"{command:13}| {job}\")",
+        "print(\"the token in Git, the bag in storage\")"
+       ],
+       "cur": 0
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "dvc add      | make a new token",
+        "dvc push     | laptop to storage",
+        "dvc pull     | storage to laptop",
+        "dvc checkout | match data to the token",
+        "dvc status   | did anything change?",
+        "the token in Git, the bag in storage"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Once per project, on your own computer: pip install dvc, then git init, dvc init, git commit -m \"start dvc\".",
+  "dvc add data/flats.csv writes the token data/flats.csv.dvc (md5 11a0cd5dc45e4b605e8e118de0eac48b, size 21849, real) and data/.gitignore.",
+  "Keep the token in Git: git add, git commit -m \"data v1: 1200 flats\", git tag v1. A change shows in dvc status as modified; add, commit and tag v2 again.",
+  "Travel in time: git checkout v1, then dvc checkout (1200 rows, 2.69); git checkout main, then dvc checkout (1800 rows, 3.18). Git first, then DVC.",
+  "dvc push sends only the version checked out now. The real error: WARNING: Some of the cache files do not exist neither locally nor on remote, ERROR: failed to pull data. The fix: dvc push --all-tags.",
+  "Forgetting git commit after dvc add leaves the token on your laptop: no token, no bag."
+ ],
+ "recap": [
+  "The token in Git, the bag in storage: dvc add, push, pull, checkout, status.",
+  "Going back to a version is two commands, git checkout and then dvc checkout.",
+  "Push every tagged version with dvc push --all-tags, and commit every token."
+ ]
+}

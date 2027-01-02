@@ -1,0 +1,822 @@
+{
+ "lesson": "mlops-1-3",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Three children, three separate tiffin boxes: one spicy, one not. Mixed together, everyone is upset. Projects need separate rooms too."
+  },
+  "example": "The model was saved with scikit-learn 1.10.0 and loaded on a server with 1.7.2: a warning for the LinearRegression, and a RandomForest that did not load at all (TypeError). Same code, other libraries.",
+  "name": "Virtual environments and pinned versions",
+  "definition": "A virtual environment (venv) is a separate room of libraries for one project. requirements.txt lists what is in it, each with == its exact version.",
+  "usedIn": "Every Python project in every company: a bank's loan model, a food delivery time model, a college project shared with friends. Docker (Chapter 5) goes one step further."
+ },
+ "questions": [
+  {
+   "id": "mlops-1-3-q1",
+   "display": "1.3.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Exact, at least or any",
+   "prompt": "The first line is n, then n lines of a requirements file, like scikit-learn==1.10.0, pandas>=3.1 or just numpy.\nFor each line print <name> | exact for ==, <name> | at least for >=, or <name> | any when no version is given. Then print pinned <how many are exact> of <n>.",
+   "tests": [
+    {
+     "in": "5\njoblib==1.6.0\nnumpy==2.6.0\npandas==3.1.2\nscikit-learn==1.10.0\nscipy==1.18.1\n",
+     "out": "joblib | exact\nnumpy | exact\npandas | exact\nscikit-learn | exact\nscipy | exact\npinned 5 of 5"
+    },
+    {
+     "in": "3\nscikit-learn\nscikit-learn>=1.10\nscikit-learn==1.10.0\n",
+     "out": "scikit-learn | any\nscikit-learn | at least\nscikit-learn | exact\npinned 1 of 3"
+    },
+    {
+     "in": "4\npandas\nnumpy>=2.0\nfastapi==0.170.9\njoblib\n",
+     "out": "pandas | any\nnumpy | at least\nfastapi | exact\njoblib | any\npinned 1 of 4"
+    },
+    {
+     "in": "1\nmlflow==3.19.0\n",
+     "out": "mlflow | exact\npinned 1 of 1"
+    },
+    {
+     "in": "2\ndvc>=3.0\nevidently\n",
+     "out": "dvc | at least\nevidently | any\npinned 0 of 2"
+    },
+    {
+     "in": "3\nuvicorn==0.58.0\npytest==9.2.0\nrequests\n",
+     "out": "uvicorn | exact\npytest | exact\nrequests | any\npinned 2 of 3"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The video's requirements.txt: every line has ==, exactly this version. pinned 5 of 5, what a live app needs."
+    },
+    {
+     "test": 1,
+     "why": "The video's table: a bare name gives any version (a surprise later), >= gives 1.10 or newer, == gives exactly 1.10.0."
+    },
+    {
+     "test": 2,
+     "why": "Two lines with no version: the next install may bring something new."
+    }
+   ],
+   "hints": {
+    "idea": "== means exactly this version; >= means this or newer; no version means whatever is newest on install day.",
+    "approach": "Look for == first, then >=, else the whole line is the name.",
+    "outline": "if \"==\" in line: exact; elif \">=\" in line: at least; else any; count the exact ones."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n and each line.",
+     "With == it is exact: count it.",
+     "With >= it is at least.",
+     "Else it is any.",
+     "Print each name and kind, then pinned k of n."
+    ],
+    "why": "For a live app every line should be exact: the same install on every laptop and server. O(n)."
+   },
+   "solution": {
+    "python": "n = int(input())\npinned = 0\nfor _ in range(n):\n    line = input().strip()\n    if \"==\" in line:\n        name, kind = line.split(\"==\")[0], \"exact\"\n        pinned += 1\n    elif \">=\" in line:\n        name, kind = line.split(\">=\")[0], \"at least\"\n    else:\n        name, kind = line, \"any\"\n    print(name, \"|\", kind)\nprint(\"pinned\", pinned, \"of\", n)\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nfor _ in range(n):\n    line = input().strip()\n    # == is exact, >= is at least, nothing is any\n    print(line, \"| any\")\n"
+   },
+   "mistake": {
+    "text": "Reading numpy>=2.0 as exact.",
+    "why": ">= lets any newer version in, like numpy 3 one day; only == pins it."
+   }
+  },
+  {
+   "id": "mlops-1-3-q2",
+   "display": "1.3.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "The parts of a version",
+   "prompt": "The first line is n, then n lines like numpy==2.6.0 (a name, ==, then three numbers joined by dots).\nPrint <name>: major <first number>, minor <second>, patch <third>.",
+   "tests": [
+    {
+     "in": "5\njoblib==1.6.0\nnumpy==2.6.0\npandas==3.1.2\nscikit-learn==1.10.0\nscipy==1.18.1\n",
+     "out": "joblib: major 1, minor 6, patch 0\nnumpy: major 2, minor 6, patch 0\npandas: major 3, minor 1, patch 2\nscikit-learn: major 1, minor 10, patch 0\nscipy: major 1, minor 18, patch 1"
+    },
+    {
+     "in": "1\nscikit-learn==1.7.2\n",
+     "out": "scikit-learn: major 1, minor 7, patch 2"
+    },
+    {
+     "in": "2\nfastapi==0.170.9\nmlflow==3.19.0\n",
+     "out": "fastapi: major 0, minor 170, patch 9\nmlflow: major 3, minor 19, patch 0"
+    },
+    {
+     "in": "1\nnumpy==1.26.4\n",
+     "out": "numpy: major 1, minor 26, patch 4"
+    },
+    {
+     "in": "3\ndvc==3.68.0\nevidently==0.7.23\npytest==9.2.0\n",
+     "out": "dvc: major 3, minor 68, patch 0\nevidently: major 0, minor 7, patch 23\npytest: major 9, minor 2, patch 0"
+    },
+    {
+     "in": "2\nuvicorn==0.58.0\njoblib==1.6.0\n",
+     "out": "uvicorn: major 0, minor 58, patch 0\njoblib: major 1, minor 6, patch 0"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The video's pinned versions: numpy 2.6.0 is major 2, minor 6, patch 0."
+    },
+    {
+     "test": 1,
+     "why": "The server of the video had scikit-learn 1.7.2: major 1, minor 7, patch 2."
+    },
+    {
+     "test": 2,
+     "why": "The versions the course used (real): fastapi 0.170.9 and mlflow 3.19.0."
+    }
+   ],
+   "hints": {
+    "idea": "A version has three parts: major (big changes that can break code), minor (new things), patch (small fixes).",
+    "approach": "Split the line at == for the name and the version, then the version at the dots.",
+    "outline": "name, version = line.split(\"==\"); major, minor, patch = version.split(\".\"); print them."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n lines.",
+     "Split at == into name and version.",
+     "Split the version at the dots.",
+     "Print the three parts with their names."
+    ],
+    "why": "numpy 1 to numpy 2 is a major change: np.float_ was removed. Knowing the parts tells you how careful an update must be. O(n)."
+   },
+   "solution": {
+    "python": "n = int(input())\nfor _ in range(n):\n    name, version = input().strip().split(\"==\")\n    major, minor, patch = version.split(\".\")\n    print(f\"{name}: major {major}, minor {minor}, patch {patch}\")\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nfor _ in range(n):\n    line = input().strip()\n    # split the name and the three parts of the version\n    print(line)\n"
+   }
+  },
+  {
+   "id": "mlops-1-3-q3",
+   "display": "1.3.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Which version is newer?",
+   "prompt": "The first line is n, then n lines with two versions, like 1.10.0 1.7.2 (numbers joined by dots; the two may have a different count of parts).\nCompare them as numbers, part by part, not as text. Print newer <the newer version> or same <version> for each line.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "1\n1.10.0 1.7.2\n",
+     "out": "newer 1.10.0"
+    },
+    {
+     "in": "2\n2.6.0 1.26.4\n3.1.2 3.1.2\n",
+     "out": "newer 2.6.0\nsame 3.1.2"
+    },
+    {
+     "in": "3\n0.170.9 0.99.0\n1.6.0 1.6.1\n9.2.0 10.0\n",
+     "out": "newer 0.170.9\nnewer 1.6.1\nnewer 10.0"
+    },
+    {
+     "in": "1\n2.0 2.0.1\n",
+     "out": "newer 2.0.1"
+    },
+    {
+     "in": "2\n3.19.0 3.9.0\n1.18.1 1.2.9\n",
+     "out": "newer 3.19.0\nnewer 1.18.1"
+    },
+    {
+     "in": "1\n0.7.23 0.7.3\n",
+     "out": "newer 0.7.23"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The video's laptop had scikit-learn 1.10.0, the server 1.7.2. As numbers 10 is bigger than 7, so 1.10.0 is newer. As text \"1.7\" looks bigger, which is wrong."
+    },
+    {
+     "test": 1,
+     "why": "numpy 2.6.0 against 1.26.4: the major part decides. The same pandas on both: same."
+    },
+    {
+     "test": 2,
+     "why": "170 is bigger than 99; 1.6.1 is a patch newer; 10.0 is newer than 9.2.0 although it has fewer parts."
+    }
+   ],
+   "hints": {
+    "idea": "Versions are lists of numbers. Text comparison goes letter by letter, so \"1.10\" < \"1.7\" as text.",
+    "approach": "Turn each version into a tuple of ints and compare the tuples; Python compares tuples part by part.",
+    "outline": "ta = tuple(int(x) for x in a.split(\".\")); same when ta == tb; else the bigger tuple is newer."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the two versions.",
+     "Split each at the dots and turn the parts into ints.",
+     "Compare the tuples.",
+     "Print same or the newer one."
+    ],
+    "why": "pip compares versions this way too. This is how you tell which laptop is ahead before you pin. O(parts)."
+   },
+   "solution": {
+    "python": "n = int(input())\nfor _ in range(n):\n    a, b = input().split()\n    ta = tuple(int(x) for x in a.split(\".\"))\n    tb = tuple(int(x) for x in b.split(\".\"))\n    if ta == tb:\n        print(\"same\", a)\n    else:\n        print(\"newer\", a if ta > tb else b)\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nfor _ in range(n):\n    a, b = input().split()\n    # compare as numbers, not as text\n    print(\"newer\", max(a, b))\n"
+   },
+   "mistake": {
+    "text": "max(a, b) on the text: it picks 1.7.2 over 1.10.0.",
+    "why": "Text compares \"7\" and \"1\" first; compare numbers with tuples of int."
+   }
+  },
+  {
+   "id": "mlops-1-3-q4",
+   "display": "1.3.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Inside the room?",
+   "prompt": "The first line is n, then n terminal prompt lines, like (.venv) C:\\flat> or C:\\flat>.\nYou are inside the project's venv only when the line starts with (.venv). Print inside or outside: activate first for each line, then inside <count> of <n>.",
+   "tests": [
+    {
+     "in": "2\n(.venv) C:\\flat>\nC:\\flat>\n",
+     "out": "inside\noutside: activate first\ninside 1 of 2"
+    },
+    {
+     "in": "3\n(.venv) ravi@laptop:~/flat$\n(.venv) C:\\flat\\src>\n(.venv) D:\\work\\flat>\n",
+     "out": "inside\ninside\ninside\ninside 3 of 3"
+    },
+    {
+     "in": "2\n(base) C:\\flat>\nsita@laptop:~/flat$\n",
+     "out": "outside: activate first\noutside: activate first\ninside 0 of 2"
+    },
+    {
+     "in": "1\nC:\\flat> (.venv)\n",
+     "out": "outside: activate first\ninside 0 of 1"
+    },
+    {
+     "in": "2\n(.venv) PS C:\\flat>\n(venv) C:\\flat>\n",
+     "out": "inside\noutside: activate first\ninside 1 of 2"
+    },
+    {
+     "in": "1\n(.venv) $\n",
+     "out": "inside\ninside 1 of 1"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The video's two lines: (.venv) in front means you are in the room; without it, pip installs into another room."
+    },
+    {
+     "test": 1,
+     "why": "Every line starts with (.venv), on Windows or Mac and Linux: inside."
+    },
+    {
+     "test": 2,
+     "why": "(base) is another environment, not this project's .venv: outside. So is a plain prompt."
+    }
+   ],
+   "hints": {
+    "idea": "After activate, the prompt shows the venv name in brackets at the start. That is the fastest check before pip install or python.",
+    "approach": "Check the start of each line with startswith(\"(.venv)\").",
+    "outline": "if p.startswith(\"(.venv)\"): inside and count; else outside: activate first."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n lines.",
+     "A line starting with (.venv) is inside.",
+     "Anything else is outside.",
+     "Print the count of inside lines."
+    ],
+    "why": "The check question of the video: pandas was installed, yet python said No module named pandas, because it was installed in one room and run in another. O(n)."
+   },
+   "solution": {
+    "python": "n = int(input())\ninside = 0\nfor _ in range(n):\n    p = input().strip()\n    if p.startswith(\"(.venv)\"):\n        inside += 1\n        print(\"inside\")\n    else:\n        print(\"outside: activate first\")\nprint(\"inside\", inside, \"of\", n)\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nfor _ in range(n):\n    p = input().strip()\n    # look at the start of the line\n    print(\"inside\")\n"
+   },
+   "mistake": {
+    "text": "Counting (venv) or (base) as inside.",
+    "why": "The project's room is .venv; another name is another room with other libraries."
+   }
+  },
+  {
+   "id": "mlops-1-3-q5",
+   "display": "1.3.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "From pip list to requirements.txt",
+   "prompt": "The input is the output of pip list: a header line Package Version, a line of dashes, then one line per package (name, spaces, version) up to the end of the input.\nWrite requirements.txt like pip freeze: leave out pip, setuptools and wheel (pip freeze skips them), write name==version, sorted by name without caring about capitals. Print those lines, then pinned <count>.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "Package      Version\n------------ -------\nscipy        1.18.1\npip          25.3\nscikit-learn 1.10.0\nnumpy        2.6.0\njoblib       1.6.0\npandas       3.1.2\n",
+     "out": "joblib==1.6.0\nnumpy==2.6.0\npandas==3.1.2\nscikit-learn==1.10.0\nscipy==1.18.1\npinned 5"
+    },
+    {
+     "in": "Package Version\n------- -------\npandas  3.1.2\nsetuptools 80.1.0\n",
+     "out": "pandas==3.1.2\npinned 1"
+    },
+    {
+     "in": "Package   Version\n--------- -------\nPyYAML    6.0.3\nfastapi   0.170.9\nuvicorn   0.58.0\nwheel     0.46.1\n",
+     "out": "fastapi==0.170.9\nPyYAML==6.0.3\nuvicorn==0.58.0\npinned 3"
+    },
+    {
+     "in": "Package Version\n------- -------\nmlflow  3.19.0\ndvc     3.68.0\n",
+     "out": "dvc==3.68.0\nmlflow==3.19.0\npinned 2"
+    },
+    {
+     "in": "Package   Version\n--------- -------\nZebra     1.0.0\napple     2.0.0\nMango     0.1.0\n",
+     "out": "apple==2.0.0\nMango==0.1.0\nZebra==1.0.0\npinned 3"
+    },
+    {
+     "in": "Package   Version\n--------- -------\npytest    9.2.0\nevidently 0.7.23\npip       25.3\n",
+     "out": "evidently==0.7.23\npytest==9.2.0\npinned 2"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The video's venv: after pip install scikit-learn pandas, freeze gives these five lines, sorted; pip itself is left out."
+    },
+    {
+     "test": 1,
+     "why": "Only pandas is a library of the project; setuptools is a tool of pip."
+    },
+    {
+     "test": 2,
+     "why": "PyYAML sorts as pyyaml, after fastapi and before uvicorn: capitals do not count."
+    }
+   ],
+   "hints": {
+    "idea": "pip freeze writes every library in the venv with its exact version, so another laptop can install the same ones.",
+    "approach": "Skip the first two lines; split each row into name and version; drop the three tools; sort with key=str.lower.",
+    "outline": "rows = lines[2:]; out = [f\"{name}=={version}\" for each row if name.lower() not in tools]; out.sort(key=str.lower)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read all the lines and drop the header and the dashes.",
+     "Split each row into name and version.",
+     "Leave out pip, setuptools and wheel.",
+     "Make name==version lines and sort them without caring about capitals.",
+     "Print them and the count."
+    ],
+    "why": "On your own computer pip freeze > requirements.txt does this. The file goes into Git; the .venv folder does not. O(n log n) for the sort."
+   },
+   "solution": {
+    "python": "import sys\n\nrows = sys.stdin.read().strip().splitlines()[2:]\nout = []\nfor row in rows:\n    name, version = row.split()\n    if name.lower() not in (\"pip\", \"setuptools\", \"wheel\"):\n        out.append(f\"{name}=={version}\")\nout.sort(key=str.lower)\nprint(\"\\n\".join(out))\nprint(\"pinned\", len(out))\n"
+   },
+   "starter": {
+    "python": "import sys\n\nrows = sys.stdin.read().strip().splitlines()\n# skip the two header lines and the tools, then sort\nfor row in rows:\n    print(row)\n"
+   }
+  },
+  {
+   "id": "mlops-1-3-q6",
+   "display": "1.3.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Your laptop against the server",
+   "prompt": "The input is your pip freeze (lines name==version), a line ---, then the server's pip freeze, up to the end of the input.\nFor each package of yours, in order, print <name>: same, <name>: <yours> here, <server's> there, or <name>: missing on server. Then for each server package you do not have, in order: <name>: only on server (<version>). Last print setups match, or differences <count>.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "joblib==1.6.0\nnumpy==2.6.0\npandas==3.1.2\nscikit-learn==1.10.0\nscipy==1.18.1\n---\njoblib==1.6.0\nnumpy==2.6.0\npandas==3.1.2\nscikit-learn==1.7.2\nscipy==1.18.1\n",
+     "out": "joblib: same\nnumpy: same\npandas: same\nscikit-learn: 1.10.0 here, 1.7.2 there\nscipy: same\ndifferences 1"
+    },
+    {
+     "in": "joblib==1.6.0\nnumpy==2.6.0\npandas==3.1.2\nscikit-learn==1.10.0\nscipy==1.18.1\n---\njoblib==1.6.0\nnumpy==2.6.0\npandas==3.1.2\nscikit-learn==1.10.0\nscipy==1.18.1\n",
+     "out": "joblib: same\nnumpy: same\npandas: same\nscikit-learn: same\nscipy: same\nsetups match"
+    },
+    {
+     "in": "numpy==2.6.0\npandas==3.1.2\n---\nnumpy==1.26.4\n",
+     "out": "numpy: 2.6.0 here, 1.26.4 there\npandas: missing on server\ndifferences 2"
+    },
+    {
+     "in": "fastapi==0.170.9\n---\nfastapi==0.170.9\nuvicorn==0.58.0\n",
+     "out": "fastapi: same\nuvicorn: only on server (0.58.0)\ndifferences 1"
+    },
+    {
+     "in": "a==1.0.0\nb==2.0.0\nc==3.0.0\n---\nc==3.0.1\nb==2.0.0\nd==4.0.0\n",
+     "out": "a: missing on server\nb: same\nc: 3.0.0 here, 3.0.1 there\nd: only on server (4.0.0)\ndifferences 3"
+    },
+    {
+     "in": "scikit-learn==1.10.0\n---\nscikit-learn==1.10.0\n",
+     "out": "scikit-learn: same\nsetups match"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The video's case: the model was saved with scikit-learn 1.10.0 and loaded with 1.7.2. One line differs, and that was enough for the warning and the TypeError."
+    },
+    {
+     "test": 1,
+     "why": "The same freeze on both sides: the same room, so the same 2.69."
+    },
+    {
+     "test": 2,
+     "why": "The server has an old numpy 1 and no pandas at all: two differences."
+    }
+   ],
+   "hints": {
+    "idea": "It works on my laptop is a difference in libraries, not in code. Comparing the two freezes finds it in seconds.",
+    "approach": "Read both blocks into dicts of name to version. Walk yours for same, different and missing; then the server's for extra.",
+    "outline": "mine = dict(line.split(\"==\") for line in block.splitlines()); compare; count every line that is not same."
+   },
+   "tutorial": {
+    "steps": [
+     "Split the input at ---.",
+     "Make a dict of each side.",
+     "For each of yours: same, different or missing on server.",
+     "For each server name you lack: only on server.",
+     "Print setups match or the count."
+    ],
+    "why": "This is the first thing to check when the server gives an error your laptop does not. O(packages)."
+   },
+   "solution": {
+    "python": "import sys\n\ndef read(block):\n    return dict(line.split(\"==\") for line in block.strip().splitlines())\n\na, b = sys.stdin.read().split(\"---\")\nmine, server = read(a), read(b)\ndiff = 0\nfor name, v in mine.items():\n    if name not in server:\n        print(f\"{name}: missing on server\")\n        diff += 1\n    elif server[name] != v:\n        print(f\"{name}: {v} here, {server[name]} there\")\n        diff += 1\n    else:\n        print(f\"{name}: same\")\nfor name, v in server.items():\n    if name not in mine:\n        print(f\"{name}: only on server ({v})\")\n        diff += 1\nprint(\"setups match\" if diff == 0 else f\"differences {diff}\")\n"
+   },
+   "starter": {
+    "python": "import sys\n\nmine, server = sys.stdin.read().split(\"---\")\n# compare package by package\nprint(\"setups match\")\n"
+   },
+   "mistake": {
+    "text": "Printing only the differences and forgetting the server's extra packages.",
+    "why": "A package only on the server can change results too: list it."
+   }
+  },
+  {
+   "id": "mlops-1-3-q7",
+   "display": "1.3.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Does the installed version fit?",
+   "prompt": "The first line is n, then n lines: a requirement and the installed version, like scikit-learn==1.10.0 1.7.2 or pandas>=3.1 3.1.2 or numpy 2.6.0.\n== needs exactly that version, >= that version or newer (compare the numbers part by part as tuples of int, so 3.1.2 is at least 3.1), and a bare name accepts any. Print <name> <installed>: ok or wrong version. Then all fit, or do not fit <count>.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "3\nscikit-learn==1.10.0 1.7.2\npandas>=3.1 3.1.2\nnumpy 2.6.0\n",
+     "out": "scikit-learn 1.7.2: wrong version\npandas 3.1.2: ok\nnumpy 2.6.0: ok\ndo not fit 1"
+    },
+    {
+     "in": "2\njoblib==1.6.0 1.6.0\nscipy>=1.18 1.18.1\n",
+     "out": "joblib 1.6.0: ok\nscipy 1.18.1: ok\nall fit"
+    },
+    {
+     "in": "2\nnumpy>=2.0 1.26.4\nfastapi==0.170.9 0.170.10\n",
+     "out": "numpy 1.26.4: wrong version\nfastapi 0.170.10: wrong version\ndo not fit 2"
+    },
+    {
+     "in": "1\nmlflow>=3.9.0 3.19.0\n",
+     "out": "mlflow 3.19.0: ok\nall fit"
+    },
+    {
+     "in": "2\ndvc 3.68.0\npytest>=10.0.0 9.2.0\n",
+     "out": "dvc 3.68.0: ok\npytest 9.2.0: wrong version\ndo not fit 1"
+    },
+    {
+     "in": "1\nuvicorn==0.58.0 0.58.0\n",
+     "out": "uvicorn 0.58.0: ok\nall fit"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The server's scikit-learn 1.7.2 is not the pinned 1.10.0: wrong version. pandas 3.1.2 is at least 3.1, and numpy has no pin."
+    },
+    {
+     "test": 1,
+     "why": "Both fit: exactly 1.6.0, and 1.18.1 is at least 1.18."
+    },
+    {
+     "test": 2,
+     "why": "numpy 1.26.4 is older than 2.0; 0.170.10 is a patch newer, but == wants exactly 0.170.9."
+    }
+   ],
+   "hints": {
+    "idea": "A requirement is a rule about versions. Checking it needs number comparison, as in 1.3.3.",
+    "approach": "Split at == or >= to get the name and the needed version; compare tuples of ints with the installed one.",
+    "outline": "parts(v) = tuple of ints; == needs parts(have) == parts(v); >= needs parts(have) >= parts(v); a bare name is always ok."
+   },
+   "tutorial": {
+    "steps": [
+     "Read each requirement and installed version.",
+     "For == compare for equal tuples.",
+     "For >= compare the installed tuple with the needed one.",
+     "A bare name is ok.",
+     "Print each verdict and the summary."
+    ],
+    "why": "pip does this check when it installs; here you see it. A wrong version is not always a crash: sometimes it is a warning, sometimes a TypeError (the video). O(n)."
+   },
+   "solution": {
+    "python": "def parts(v):\n    return tuple(int(x) for x in v.split(\".\"))\n\nn = int(input())\nbad = 0\nfor _ in range(n):\n    need, have = input().split()\n    if \"==\" in need:\n        name, v = need.split(\"==\")\n        ok = parts(have) == parts(v)\n    elif \">=\" in need:\n        name, v = need.split(\">=\")\n        ok = parts(have) >= parts(v)\n    else:\n        name, ok = need, True\n    bad += not ok\n    print(f\"{name} {have}: {'ok' if ok else 'wrong version'}\")\nprint(\"all fit\" if bad == 0 else f\"do not fit {bad}\")\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nfor _ in range(n):\n    need, have = input().split()\n    # exact, at least or any\n    print(need, have)\n"
+   }
+  },
+  {
+   "id": "mlops-1-3-q8",
+   "display": "1.3.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "How risky is the difference?",
+   "prompt": "The first line is n, then n lines: a package, the version it was saved or tested with, and the version on the other machine, like numpy 1.26.4 2.6.0 (three parts each).\nA different major part is breaks: major, else a different minor part is warning: minor, else a different patch is fine: patch, else same. Print <name> <a> <b> <level> for each line, then worst: <the riskiest level seen>.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "2\nnumpy 1.26.4 2.6.0\nscikit-learn 1.10.0 1.7.2\n",
+     "out": "numpy 1.26.4 2.6.0 breaks: major\nscikit-learn 1.10.0 1.7.2 warning: minor\nworst: breaks: major"
+    },
+    {
+     "in": "2\npandas 3.1.2 3.1.5\njoblib 1.6.0 1.6.0\n",
+     "out": "pandas 3.1.2 3.1.5 fine: patch\njoblib 1.6.0 1.6.0 same\nworst: fine: patch"
+    },
+    {
+     "in": "1\nscikit-learn 1.10.0 1.7.2\n",
+     "out": "scikit-learn 1.10.0 1.7.2 warning: minor\nworst: warning: minor"
+    },
+    {
+     "in": "3\nfastapi 0.170.9 0.170.9\nuvicorn 0.58.0 0.58.1\nscipy 1.18.1 1.18.1\n",
+     "out": "fastapi 0.170.9 0.170.9 same\nuvicorn 0.58.0 0.58.1 fine: patch\nscipy 1.18.1 1.18.1 same\nworst: fine: patch"
+    },
+    {
+     "in": "1\nmlflow 3.19.0 2.22.1\n",
+     "out": "mlflow 3.19.0 2.22.1 breaks: major\nworst: breaks: major"
+    },
+    {
+     "in": "2\npytest 9.2.0 9.1.0\ndvc 3.68.0 3.68.0\n",
+     "out": "pytest 9.2.0 9.1.0 warning: minor\ndvc 3.68.0 3.68.0 same\nworst: warning: minor"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The video's two troubles: numpy 1 to 2 removed np.float_ (AttributeError); scikit-learn 1.10 to 1.7 gave a warning for a LinearRegression and a TypeError for a RandomForest."
+    },
+    {
+     "test": 1,
+     "why": "A patch is usually a small fix, and joblib is the same: the riskiest is fine: patch."
+    },
+    {
+     "test": 2,
+     "why": "A minor difference is a warning: it loaded the LinearRegression, but not the RandomForest."
+    }
+   ],
+   "hints": {
+    "idea": "Big changes usually come with a new major version, new things with a minor one, small fixes with a patch. The rule tells you where to look first.",
+    "approach": "Split both versions at the dots and compare the parts in order. Keep the riskiest level with a rank dict.",
+    "outline": "x, y = a.split(\".\"), b.split(\".\"); major if x[0] != y[0]; elif minor; elif patch; else same; track the worst with rank[level]."
+   },
+   "tutorial": {
+    "steps": [
+     "Read each line.",
+     "Compare the major parts, then minor, then patch.",
+     "Print the level.",
+     "Keep the riskiest level seen (same < patch < minor < major).",
+     "Print worst."
+    ],
+    "why": "A rule of thumb, not a promise: the video's minor difference still broke the RandomForest. That is why a live app pins with == and runs the tests after any update. O(n)."
+   },
+   "solution": {
+    "python": "n = int(input())\nrank = {\"same\": 0, \"fine: patch\": 1, \"warning: minor\": 2, \"breaks: major\": 3}\nworst = \"same\"\nfor _ in range(n):\n    name, a, b = input().split()\n    x, y = a.split(\".\"), b.split(\".\")\n    if x[0] != y[0]:\n        level = \"breaks: major\"\n    elif x[1] != y[1]:\n        level = \"warning: minor\"\n    elif x[2] != y[2]:\n        level = \"fine: patch\"\n    else:\n        level = \"same\"\n    print(name, a, b, level)\n    if rank[level] > rank[worst]:\n        worst = level\nprint(\"worst:\", worst)\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nfor _ in range(n):\n    name, a, b = input().split()\n    # compare major, then minor, then patch\n    print(name, a, b, \"same\")\n"
+   },
+   "mistake": {
+    "text": "Treating a minor difference as safe.",
+    "why": "scikit-learn 1.10.0 against 1.7.2 is only minor, yet the RandomForest did not load at all."
+   }
+  },
+  {
+   "id": "mlops-1-3-q9",
+   "display": "1.3.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "The numpy 2 cleanup",
+   "prompt": "NumPy 2.0 removed some names. Use this table: np.float_ to np.float64, np.complex_ to np.complex128, np.string_ to np.bytes_, np.unicode_ to np.str_.\nLine 1: the numpy version on the machine, like 2.6.0. Line 2: n. Then n lines of code. For each old name in a line (a whole name: np.float_64 is not np.float_), in order, print line <k>: <old> to <new>. Last print works on numpy <version> when nothing was found or the major part is below 2, else breaks on numpy <version>: fix <count>.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "2.6.0\n2\nx = np.float_(3)\ny = np.float64(3)\n",
+     "out": "line 1: np.float_ to np.float64\nbreaks on numpy 2.6.0: fix 1"
+    },
+    {
+     "in": "1.26.4\n2\nx = np.float_(3)\nz = np.complex_(1)\n",
+     "out": "line 1: np.float_ to np.float64\nline 2: np.complex_ to np.complex128\nworks on numpy 1.26.4"
+    },
+    {
+     "in": "2.0.0\n3\nbig = np.complex_(2)\nname = np.string_(\"a\")\nz = np.complex128(2)\n",
+     "out": "line 1: np.complex_ to np.complex128\nline 2: np.string_ to np.bytes_\nbreaks on numpy 2.0.0: fix 2"
+    },
+    {
+     "in": "2.6.0\n1\nprint(np.float64(2), np.str_(\"a\"))\n",
+     "out": "works on numpy 2.6.0"
+    },
+    {
+     "in": "3.0.1\n2\na = np.unicode_(\"x\") + np.unicode_(\"y\")\nb = np.float_(2) * 2\n",
+     "out": "line 1: np.unicode_ to np.str_\nline 1: np.unicode_ to np.str_\nline 2: np.float_ to np.float64\nbreaks on numpy 3.0.1: fix 3"
+    },
+    {
+     "in": "2.1.0\n2\nnp.float_64 = 1\nc = np.float_\n",
+     "out": "line 2: np.float_ to np.float64\nbreaks on numpy 2.1.0: fix 1"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Example 1 of the video: np.float_(3) works on numpy 1 and gives AttributeError on numpy 2. One line to fix; np.float64 is the new name."
+    },
+    {
+     "test": 1,
+     "why": "Old code on an old numpy 1.26.4 still works, but it breaks the day numpy 2 comes. Pin it, or fix it now."
+    },
+    {
+     "test": 2,
+     "why": "np.complex128 is already the new name; np.complex_ and np.string_ are two fixes."
+    }
+   ],
+   "hints": {
+    "idea": "A library can remove a name in a major version. The code did not change, the library did: the fix is to find the old names.",
+    "approach": "Use re.findall with \\b at the end so np.float_ does not match inside np.float_64. Count the findings and read the major part of the version.",
+    "outline": "for k, line: for old in re.findall(r\"np\\.(?:float_|complex_|string_|unicode_)\\b\", line): print and count; then major = int(version.split(\".\")[0])."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the version and the code lines.",
+     "Find every old name in each line with a regular expression ending in \\b.",
+     "Print the line number, the old name and the new one.",
+     "Read the major part of the version.",
+     "Print works or breaks with the count."
+    ],
+    "why": "This is why requirements.txt pins numpy==2.6.0: the same names work on every machine, and an update is a planned job with this kind of check. O(code)."
+   },
+   "solution": {
+    "python": "import re\n\nNEW = {\"np.float_\": \"np.float64\", \"np.complex_\": \"np.complex128\", \"np.string_\": \"np.bytes_\", \"np.unicode_\": \"np.str_\"}\nversion = input().strip()\nn = int(input())\nfound = 0\nfor k in range(1, n + 1):\n    line = input()\n    for old in re.findall(r\"np\\.(?:float_|complex_|string_|unicode_)\\b\", line):\n        print(f\"line {k}: {old} to {NEW[old]}\")\n        found += 1\nmajor = int(version.split(\".\")[0])\nif found == 0 or major < 2:\n    print(\"works on numpy\", version)\nelse:\n    print(f\"breaks on numpy {version}: fix {found}\")\n"
+   },
+   "starter": {
+    "python": "version = input().strip()\nn = int(input())\nfor k in range(1, n + 1):\n    line = input()\n    # look for the removed names\nprint(\"works on numpy\", version)\n"
+   },
+   "mistake": {
+    "text": "Matching np.float_ inside np.float_64.",
+    "why": "End the pattern with \\b so only the whole old name matches."
+   }
+  },
+  {
+   "id": "mlops-1-3-q10",
+   "display": "1.3.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Your friend's laptop",
+   "prompt": "Line 1: python <version in README> <version on your friend's laptop>, like python 3.13 3.12. Then your requirements.txt (name==version lines), a line ---, then your friend's pip freeze, up to the end of the input.\nPrint the fixes: first use Python <README version> (a venv cannot change Python) if the two Python versions differ; then, in requirements order, pip install <name>==<version> for each package that is missing or has another version on the friend's laptop. Last print ready: python src/train.py if there is nothing to fix, else fixes <count>.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "python 3.13 3.13\njoblib==1.6.0\nnumpy==2.6.0\npandas==3.1.2\nscikit-learn==1.10.0\nscipy==1.18.1\n---\njoblib==1.6.0\nnumpy==2.6.0\npandas==3.1.2\nscikit-learn==1.7.2\nscipy==1.18.1\n",
+     "out": "pip install scikit-learn==1.10.0\nfixes 1"
+    },
+    {
+     "in": "python 3.13 3.13\njoblib==1.6.0\nnumpy==2.6.0\npandas==3.1.2\nscikit-learn==1.10.0\nscipy==1.18.1\n---\njoblib==1.6.0\nnumpy==2.6.0\npandas==3.1.2\nscikit-learn==1.10.0\nscipy==1.18.1\n",
+     "out": "ready: python src/train.py"
+    },
+    {
+     "in": "python 3.13 3.12\npandas==3.1.2\nnumpy==2.6.0\n---\nnumpy==1.26.4\n",
+     "out": "use Python 3.13 (a venv cannot change Python)\npip install pandas==3.1.2\npip install numpy==2.6.0\nfixes 3"
+    },
+    {
+     "in": "python 3.12 3.12\nfastapi==0.170.9\n---\nfastapi==0.170.9\nextra==1.0.0\n",
+     "out": "ready: python src/train.py"
+    },
+    {
+     "in": "python 3.13 3.11\njoblib==1.6.0\n---\njoblib==1.6.0\n",
+     "out": "use Python 3.13 (a venv cannot change Python)\nfixes 1"
+    },
+    {
+     "in": "python 3.13 3.13\na==1.0.0\nb==2.0.0\n---\nb==2.0.1\na==1.0.0\n",
+     "out": "pip install b==2.0.0\nfixes 1"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "One package differs, scikit-learn: one pip install line pins it, and the friend's run gives the same 2.69 as yours."
+    },
+    {
+     "test": 1,
+     "why": "The video's step 3: clone, venv, pip install -r requirements.txt, and the same setup. Nothing to fix."
+    },
+    {
+     "test": 2,
+     "why": "Another Python and two packages off: a venv changes the libraries, never Python itself, so the README must say which Python."
+    }
+   ],
+   "hints": {
+    "idea": "The video's friend laptop steps: the same Python, then the same pinned libraries, then the same number.",
+    "approach": "Parse the first line; split the rest at ---; make two dicts; list the Python fix first, then a pip install line for each missing or different package.",
+    "outline": "need = dict(l.split(\"==\") ...); have = ...; if readme_py != friend_py: fix; for name, v in need.items(): if have.get(name) != v: pip install line."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the Python line and split the rest at ---.",
+     "Make dicts of the requirements and the friend's freeze.",
+     "Different Python: the use Python line first.",
+     "A pip install line for each package that is missing or different.",
+     "Print ready or the count."
+    ],
+    "why": "Extra packages on the friend's laptop do not stop the run, so they are not fixes. pip install -r requirements.txt does the package part in one command; Docker (Chapter 5) also fixes the Python part. O(packages)."
+   },
+   "solution": {
+    "python": "import sys\n\nlines = sys.stdin.read().strip().splitlines()\nreadme_py, friend_py = lines[0].split()[1:]\ncut = lines.index(\"---\")\nneed = dict(l.split(\"==\") for l in lines[1:cut])\nhave = dict(l.split(\"==\") for l in lines[cut + 1:])\nfixes = []\nif readme_py != friend_py:\n    fixes.append(f\"use Python {readme_py} (a venv cannot change Python)\")\nfor name, v in need.items():\n    if have.get(name) != v:\n        fixes.append(f\"pip install {name}=={v}\")\nfor f in fixes:\n    print(f)\nprint(\"ready: python src/train.py\" if not fixes else f\"fixes {len(fixes)}\")\n"
+   },
+   "starter": {
+    "python": "import sys\n\nlines = sys.stdin.read().strip().splitlines()\n# compare Python, then every package\nprint(\"ready: python src/train.py\")\n"
+   },
+   "mistake": {
+    "text": "Adding a pip install line for the friend's extra packages.",
+    "why": "Only what requirements.txt asks for must match; an extra library does not change train.py's run."
+   }
+  },
+  {
+   "id": "mlops-1-3-q11",
+   "display": "Assignment 1.3",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "requirements.txt from the code",
+   "prompt": "The input is the code of the project, a line ---, then pip freeze of the venv (name==version lines) up to the end.\nFind the modules the code imports (import a, b as c and from a.b import c give a, b and a), in order, once each, leaving out the standard library modules sys, os, json, math, csv, re, time, datetime, pathlib, logging and random. A module's package is its own name, except sklearn is scikit-learn and yaml is pyyaml. Look each package up in the freeze without caring about capitals. Print the found ones as <name as in the freeze>==<version>, sorted without caring about capitals, then not installed: <package> for each missing one in order, then pinned <count> | missing <count>.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "import sys, yaml, joblib, pandas as pd\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import train_test_split\n\ndef train(cfg):\n    df = pd.read_csv(cfg[\"data\"])\n---\nfastapi==0.170.9\njoblib==1.6.0\nnumpy==2.6.0\npandas==3.1.2\nPyYAML==6.0.3\nscikit-learn==1.10.0\nscipy==1.18.1\nuvicorn==0.58.0\n",
+     "out": "joblib==1.6.0\npandas==3.1.2\nPyYAML==6.0.3\nscikit-learn==1.10.0\npinned 4 | missing 0"
+    },
+    {
+     "in": "import pandas as pd\nimport numpy as np\nimport math\n---\nnumpy==2.6.0\npandas==3.1.2\n",
+     "out": "numpy==2.6.0\npandas==3.1.2\npinned 2 | missing 0"
+    },
+    {
+     "in": "from fastapi import FastAPI\nimport joblib, json\nimport pydantic\n---\nfastapi==0.170.9\njoblib==1.6.0\nnumpy==2.6.0\npandas==3.1.2\nPyYAML==6.0.3\nscikit-learn==1.10.0\nscipy==1.18.1\nuvicorn==0.58.0\n",
+     "out": "fastapi==0.170.9\njoblib==1.6.0\nnot installed: pydantic\npinned 2 | missing 1"
+    },
+    {
+     "in": "import os\nimport mlflow\nfrom sklearn.ensemble import RandomForestRegressor\n---\nscikit-learn==1.10.0\nmlflow==3.19.0\n",
+     "out": "mlflow==3.19.0\nscikit-learn==1.10.0\npinned 2 | missing 0"
+    },
+    {
+     "in": "import yaml\nimport yaml\nfrom yaml import safe_load\n---\npyyaml==6.0.3\n",
+     "out": "pyyaml==6.0.3\npinned 1 | missing 0"
+    },
+    {
+     "in": "import time, random\nimport evidently\n---\nnumpy==2.6.0\n",
+     "out": "not installed: evidently\npinned 0 | missing 1"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The video's train.py imports yaml, joblib, pandas and sklearn: four pinned lines, with PyYAML and scikit-learn spelled as pip spells them. numpy and scipy come in with them but the code never imports them."
+    },
+    {
+     "test": 1,
+     "why": "math is in the standard library, so only pandas and numpy are pinned."
+    },
+    {
+     "test": 2,
+     "why": "pydantic is imported but not in the freeze: this code would stop on a new laptop with No module named pydantic."
+    }
+   ],
+   "hints": {
+    "idea": "Pin what the code really imports, with the exact versions the venv has, and find anything the venv is missing before a teammate does.",
+    "approach": "Match each line with a regular expression for import and from lines; keep the first part of each module name; map sklearn and yaml; look up in a dict keyed by the lower-case name.",
+    "outline": "mods in order without repeats; pkg = NAME.get(x, x); have[pkg.lower()] gives (name, version); sort the found lines with key=str.lower; then the missing ones and the counts."
+   },
+   "tutorial": {
+    "steps": [
+     "Split the input at ---; make a dict of the freeze keyed by lower-case name.",
+     "Read the import lines and keep the top module names in order, once each, without the standard library.",
+     "Map sklearn to scikit-learn and yaml to pyyaml.",
+     "Look up each package: a pinned line, or not installed.",
+     "Print the sorted lines, the missing ones and the counts."
+    ],
+    "why": "This joins the project of 1.2 (train.py) with pinning: requirements.txt should hold what the code needs, pinned with ==. pip freeze lists everything in the room; this list is the part the code needs at the top, and pip brings the rest (numpy, scipy). O(lines)."
+   },
+   "solution": {
+    "python": "import re, sys\n\nSTDLIB = {\"sys\", \"os\", \"json\", \"math\", \"csv\", \"re\", \"time\", \"datetime\", \"pathlib\", \"logging\", \"random\"}\nNAME = {\"sklearn\": \"scikit-learn\", \"yaml\": \"pyyaml\"}\ntext = sys.stdin.read()\ncode, freeze = text.split(\"---\")\nhave = {}\nfor line in freeze.strip().splitlines():\n    name, v = line.split(\"==\")\n    have[name.lower()] = (name, v)\n\nmods = []\nfor line in code.splitlines():\n    m = re.match(r\"\\s*(?:from\\s+(\\w+)|import\\s+(.+))\", line)\n    if not m:\n        continue\n    names = [m.group(1)] if m.group(1) else [p.strip().split()[0].split(\".\")[0] for p in m.group(2).split(\",\")]\n    for x in names:\n        x = x.split(\".\")[0]\n        if x not in STDLIB and x not in mods:\n            mods.append(x)\n\nlines, missing = [], []\nfor x in mods:\n    pkg = NAME.get(x, x)\n    if pkg.lower() in have:\n        name, v = have[pkg.lower()]\n        lines.append(f\"{name}=={v}\")\n    else:\n        missing.append(pkg)\nfor l in sorted(lines, key=str.lower):\n    print(l)\nfor p in missing:\n    print(\"not installed:\", p)\nprint(\"pinned\", len(lines), \"| missing\", len(missing))\n"
+   },
+   "starter": {
+    "python": "import sys\n\ncode, freeze = sys.stdin.read().split(\"---\")\n# find the imports, map them to packages, look up the versions\nprint(\"pinned\", 0, \"| missing\", 0)\n"
+   },
+   "mistake": {
+    "text": "Writing sklearn==1.10.0 in requirements.txt.",
+    "why": "The import name and the package name differ: pip install scikit-learn, import sklearn."
+   }
+  }
+ ]
+}

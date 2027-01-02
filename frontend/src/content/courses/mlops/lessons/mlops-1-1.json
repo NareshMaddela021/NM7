@@ -1,0 +1,587 @@
+{
+ "id": "mlops-1-1",
+ "course": "mlops",
+ "chapter": 1,
+ "n": 1,
+ "title": "Why notebooks break",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student sees why a notebook gives other answers (click order, a cell run twice, no seed, one person's path) and uses Restart and Run All and a seed before moving steps into a script.",
+ "words": [
+  {
+   "te": "దాగిన memory",
+   "en": "hidden state",
+   "meaning": "What the notebook's memory holds from earlier clicks, which the screen does not show."
+  },
+  {
+   "te": "క్లిక్ చేసిన క్రమం",
+   "en": "cell order",
+   "meaning": "The order you ran the cells in; it can differ from the order you see on the screen."
+  },
+  {
+   "te": "విత్తనం number",
+   "en": "seed (random_state)",
+   "meaning": "A number that starts the random split the same way every time, so the result repeats."
+  },
+  {
+   "te": "మళ్ళీ మొదలుపెట్టి అన్నీ నడపడం",
+   "en": "restart and run all",
+   "meaning": "Empty the memory, then run every cell once from top to bottom: the honest test of a notebook."
+  },
+  {
+   "te": "స్క్రిప్ట్",
+   "en": "script",
+   "meaning": "A .py file that runs top to bottom, the same way every time (train.py)."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A recipe on loose pages",
+   "text": "నిన్న రాత్రి notebook పనిచేసింది; ఈ రోజు పొద్దున అదే notebook, వేరే answer. ఎవరూ code మార్చలేదు. ఎందుకు? Notebook మీరు run చేసిన ప్రతిదీ ఒకే memory లో గుర్తుంచుకుంటుంది: screen మీద మీరు చూసే order లో కాదు, click చేసిన order లో. అమ్మమ్మ recipe విడి pages లో ఉంటే అన్నీ ఉన్నాయి, కానీ వేరే order లో చేస్తే వేరే కూర. ఎందుకు ముఖ్యం? Live app (Hyderabad flat price app, UPI fraud check) ప్రతిసారీ same answer ఇవ్వాలి; cells click చేసే మనిషి ఆ guarantee ఇవ్వలేడు. ఎక్కడ? Notebook చెడ్డది కాదు: data చూడడానికి, try చేయడానికి, explain చేయడానికి super. రోజూ run అయ్యే పనికి మాత్రం script. ఈ code table ని print చేస్తుంది.",
+   "program": true,
+   "prompt": [
+    "jobs = {\"looking at the data\": \"notebook\",",
+    "        \"trying a new idea\": \"notebook\",",
+    "        \"explaining to the team\": \"notebook\",",
+    "        \"pricing flats every day\": \"script\",",
+    "        \"the same answer every time\": \"script\"}",
+    "for job, tool in jobs.items():",
+    "    print(f\"{job:28} {tool}\")"
+   ],
+   "newLine": 5,
+   "answer": [
+    "looking at the data          notebook",
+    "trying a new idea            notebook",
+    "explaining to the team       notebook",
+    "pricing flats every day      script",
+    "the same answer every time   script"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "jobs = {\"looking at the data\": \"notebook\",",
+        "        \"trying a new idea\": \"notebook\",",
+        "        \"explaining to the team\": \"notebook\",",
+        "        \"pricing flats every day\": \"script\",",
+        "        \"the same answer every time\": \"script\"}",
+        "for job, tool in jobs.items():",
+        "    print(f\"{job:28} {tool}\")"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "looking at the data          notebook",
+        "trying a new idea            notebook",
+        "explaining to the team       notebook",
+        "pricing flats every day      script",
+        "the same answer every time   script"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Example 1: the order you click",
+   "text": "మొదటి example. Cell 1 లో rate = 6000 (ఒక sq ft కి rupees), cell 2 లో size = 1200, cell 3 price ని lakh లో print చేస్తుంది: 1200 x 6000 / 100000 = 72.0. కింద cell 4 లో ఎవరో rate = 7000 అని రాశారు. ఇప్పుడు cell 3 ని మళ్ళీ run చేస్తే 84.0! Code ఒక్క అక్షరం మారలేదు; memory లో rate మారింది. ఇప్పుడు code line by line: ఈ program cells ని మీరు click చేసిన order లోనే నడుపుతుంది. 1e5 అంటే 100000, అందుకే answer lakh లో. చివరి line రెండోసారి cell 3 click చేసినట్టు. Screen మీద cell 3 ఒక్కటే, answers రెండు. దీన్నే hidden state అంటారు: screen చూపించని memory.",
+   "program": true,
+   "prompt": [
+    "# the cells as you clicked them: 1, 2, 3, 4, then 3 again",
+    "rate = 6000                  # [1] rupees per sq ft",
+    "size = 1200                  # [2] sq ft",
+    "print(size * rate / 1e5)     # [3] price in lakh",
+    "rate = 7000                  # [4] a cell further down",
+    "print(size * rate / 1e5)     # [3] run again: the same cell"
+   ],
+   "newLine": 4,
+   "answer": [
+    "72.0",
+    "84.0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# the cells as you clicked them: 1, 2, 3, 4, then 3 again",
+        "rate = 6000                  # [1] rupees per sq ft",
+        "size = 1200                  # [2] sq ft",
+        "print(size * rate / 1e5)     # [3] price in lakh",
+        "rate = 7000                  # [4] a cell further down",
+        "print(size * rate / 1e5)     # [3] run again: the same cell"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "72.0",
+        "84.0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Example 2: one cell, run twice",
+   "text": "రెండో example (the real run). Square feet ని square metres కి మార్చే cell: df[\"size\"] *= 0.0929. *= అంటే column లో ఉన్న value ని multiply చేసి అదే column లో మళ్ళీ పెట్టడం. ఒకసారి run చేస్తే average 100.7 sq metres, సరైనదే. పొరపాటున రెండోసారి run చేస్తే 9.35: bathroom అంత flat! ఏ error రాదు. Code లో flats.csv average 1083.95 ని ఒకసారి, తర్వాత మళ్ళీ 0.0929 తో multiply చేస్తున్నాం. అలాంటి size model కి వెళ్తే? Video లో real run: square feet మీద train అయిన model, 1200 sq ft flat కి 64.8 lakh; అదే flat metres లో పంపితే -4.8 lakh. ఇల్లు కొంటే మనకే డబ్బు ఇస్తారట!",
+   "program": true,
+   "prompt": [
+    "avg = 1083.95                  # flats.csv: the average size in sq feet",
+    "once = avg * 0.0929            # df[\"size\"] *= 0.0929, run once",
+    "twice = once * 0.0929          # run again by mistake: no error at all",
+    "print(\"sq feet\", round(avg))",
+    "print(\"once   \", round(once, 1), \"sq metres\")",
+    "print(\"twice  \", round(twice, 2), \"sq metres\")",
+    "",
+    "model = {\"1200 sq ft\": 64.8, \"same flat in m2\": -4.8}   # the video's real run, lakh",
+    "for sent, price in model.items():",
+    "    print(sent, \"gives\", price, \"lakh\")"
+   ],
+   "newLine": 2,
+   "answer": [
+    "sq feet 1084",
+    "once    100.7 sq metres",
+    "twice   9.35 sq metres",
+    "1200 sq ft gives 64.8 lakh",
+    "same flat in m2 gives -4.8 lakh"
+   ],
+   "chart": {
+    "kind": "bars",
+    "title": "Average flat size",
+    "labels": [
+     "sq feet",
+     "once",
+     "twice"
+    ],
+    "series": [
+     {
+      "name": "size",
+      "values": [
+       1084,
+       101,
+       9
+      ]
+     }
+    ]
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "avg = 1083.95                  # flats.csv: the average size in sq feet",
+        "once = avg * 0.0929            # df[\"size\"] *= 0.0929, run once",
+        "twice = once * 0.0929          # run again by mistake: no error at all",
+        "print(\"sq feet\", round(avg))",
+        "print(\"once   \", round(once, 1), \"sq metres\")",
+        "print(\"twice  \", round(twice, 2), \"sq metres\")",
+        "",
+        "model = {\"1200 sq ft\": 64.8, \"same flat in m2\": -4.8}   # the video's real run, lakh",
+        "for sent, price in model.items():",
+        "    print(sent, \"gives\", price, \"lakh\")"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "chart",
+       "chart": "bars",
+       "name": "Average flat size",
+       "labels": [
+        "sq feet",
+        "once",
+        "twice"
+       ],
+       "series": [
+        {
+         "name": "size",
+         "values": [
+          1084,
+          101,
+          9
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "sq feet 1084",
+        "once    100.7 sq metres",
+        "twice   9.35 sq metres",
+        "1200 sq ft gives 64.8 lakh",
+        "same flat in m2 gives -4.8 lakh"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Example 3: no seed, six answers",
+   "text": "మూడో example (the real run). Data ని random గా train, test గా split చేస్తున్నాం, కానీ seed ఇవ్వలేదు. అదే code ఆరు సార్లు run చేస్తే ఆరు errors: best 2.61, worst 3.34. Boss కి ఏది చెప్తారు? చాలామంది best చెప్తారు; అది cheating, అది luckiest split మాత్రమే. Fix సులభం: random_state=7. Seed అంటే random ని ప్రతిసారీ ఒకేలా మొదలుపెట్టే number. ఇప్పుడు ఎన్నిసార్లు run చేసినా 2.69. ఇప్పుడు code line by line: errors list లో video లోని ఆరు numbers; enumerate ప్రతి run కి number ఇస్తుంది; min, max best, worst ఇస్తాయి; seed తో run ప్రతిసారీ అదే 2.69.",
+   "program": true,
+   "prompt": [
+    "# for i in range(6): a, b, c, d = train_test_split(X, y, test_size=40)   (no random_state)",
+    "errors = [3.09, 3.07, 2.61, 2.86, 2.74, 3.34]   # the real run: lakh, same code",
+    "for i, e in enumerate(errors, 1):",
+    "    print(\"run\", i, \"error\", e)",
+    "print(\"best\", min(errors), \"worst\", max(errors))",
+    "",
+    "# the fix: train_test_split(X, y, test_size=0.25, random_state=7)",
+    "with_seed = [2.69, 2.69, 2.69]                  # the real run, every time",
+    "print(\"with a seed:\", *with_seed)"
+   ],
+   "newLine": 4,
+   "answer": [
+    "run 1 error 3.09",
+    "run 2 error 3.07",
+    "run 3 error 2.61",
+    "run 4 error 2.86",
+    "run 5 error 2.74",
+    "run 6 error 3.34",
+    "best 2.61 worst 3.34",
+    "with a seed: 2.69 2.69 2.69"
+   ],
+   "chart": {
+    "kind": "bars",
+    "title": "Error, same code, 6 runs (lakh)",
+    "labels": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6"
+    ],
+    "series": [
+     {
+      "name": "err",
+      "values": [
+       3.09,
+       3.07,
+       2.61,
+       2.86,
+       2.74,
+       3.34
+      ]
+     }
+    ]
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# for i in range(6): a, b, c, d = train_test_split(X, y, test_size=40)   (no random_state)",
+        "errors = [3.09, 3.07, 2.61, 2.86, 2.74, 3.34]   # the real run: lakh, same code",
+        "for i, e in enumerate(errors, 1):",
+        "    print(\"run\", i, \"error\", e)",
+        "print(\"best\", min(errors), \"worst\", max(errors))",
+        "",
+        "# the fix: train_test_split(X, y, test_size=0.25, random_state=7)",
+        "with_seed = [2.69, 2.69, 2.69]                  # the real run, every time",
+        "print(\"with a seed:\", *with_seed)"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "chart",
+       "chart": "bars",
+       "name": "Error, same code, 6 runs (lakh)",
+       "labels": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6"
+       ],
+       "series": [
+        {
+         "name": "err",
+         "values": [
+          3.09,
+          3.07,
+          2.61,
+          2.86,
+          2.74,
+          3.34
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "run 1 error 3.09",
+        "run 2 error 3.07",
+        "run 3 error 2.61",
+        "run 4 error 2.86",
+        "run 5 error 2.74",
+        "run 6 error 3.34",
+        "best 2.61 worst 3.34",
+        "with a seed: 2.69 2.69 2.69"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "You run 1, 2, 2, 3: what prints?",
+   "text": "ఒక చిన్న check. Cell 1 లో x = 10, cell 2 లో x = x + 5, cell 3 లో print(x). మీరు cells ని 1, 2, 2, 3 order లో run చేశారు: cell 2 ని రెండుసార్లు. Print ఏం వస్తుంది? Screen మీద cell 2 ఒక్కసారే కనిపిస్తుంది. ఈ code ఆ clicks ని అదే order లో నడుపుతుంది. Answer చూసే ముందు guess చేయండి.",
+   "program": true,
+   "prompt": [
+    "x = 10         # [1]",
+    "x = x + 5      # [2]",
+    "x = x + 5      # [2] again: the screen still shows it once",
+    "print(x)       # [3]"
+   ],
+   "newLine": 2,
+   "answer": [
+    "20"
+   ],
+   "guess": {
+    "question": "Cells: [1] x = 10, [2] x = x + 5, [3] print(x). You run 1, 2, 2, 3. What prints?",
+    "options": [
+     "15",
+     "20",
+     "25"
+    ],
+    "answer": 1,
+    "explain": "20: 10 + 5 + 5. The screen shows cell 2 only once, but the notebook's memory counted both clicks."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "x = 10         # [1]",
+        "x = x + 5      # [2]",
+        "x = x + 5      # [2] again: the screen still shows it once",
+        "print(x)       # [3]"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "x = 10         # [1]",
+        "x = x + 5      # [2]",
+        "x = x + 5      # [2] again: the screen still shows it once",
+        "print(x)       # [3]"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "20"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: final, final2, final2_REAL",
+   "text": "ఒక common mistake: notebook కి copies చేయడం. flats_final, flats_final2, flats_final2_REAL: ఏది live లో ఉందో ఎవరికీ తెలియదు. Fix: ఒకే file, మార్పులు Git versions గా. Git ని ఇక్కడ మళ్ళీ నేర్పము: Git and GitHub course లో 1.1 Why save versions (/me/courses/git/git-1-1) చూడండి. ఇంకో trouble, example 4: C:/Users/Ravi/Desktop/flats final 2.csv లాంటి path Ravi laptop లో మాత్రమే ఉంది; server లో Ravi లేడు, అందుకే ప్రతి other laptop లో FileNotFoundError. ఇక్కడ code: files list లో final అనే పేరుతో ఎన్ని copies ఉన్నాయో count చేస్తుంది, తర్వాత path ఎవరి laptop దో చూస్తుంది.",
+   "program": true,
+   "prompt": [
+    "files = [\"flats_final.ipynb\", \"flats_final2.ipynb\", \"flats_final2_REAL.ipynb\"]",
+    "copies = [f for f in files if \"final\" in f]",
+    "print(len(copies), \"copies of one notebook; which one is live? nobody knows\")",
+    "print(\"fix: one file, with Git versions\")",
+    "",
+    "path = \"C:/Users/Ravi/Desktop/flats final 2.csv\"     # example 4",
+    "print(\"only on Ravi's laptop:\", path.startswith(\"C:/Users/Ravi\"))",
+    "print(\"fix: data/flats.csv, a path inside the project\")"
+   ],
+   "newLine": 1,
+   "answer": [
+    "3 copies of one notebook; which one is live? nobody knows",
+    "fix: one file, with Git versions",
+    "only on Ravi's laptop: True",
+    "fix: data/flats.csv, a path inside the project"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "files = [\"flats_final.ipynb\", \"flats_final2.ipynb\", \"flats_final2_REAL.ipynb\"]",
+        "copies = [f for f in files if \"final\" in f]",
+        "print(len(copies), \"copies of one notebook; which one is live? nobody knows\")",
+        "print(\"fix: one file, with Git versions\")",
+        "",
+        "path = \"C:/Users/Ravi/Desktop/flats final 2.csv\"     # example 4",
+        "print(\"only on Ravi's laptop:\", path.startswith(\"C:/Users/Ravi\"))",
+        "print(\"fix: data/flats.csv, a path inside the project\")"
+       ],
+       "cur": 1
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "3 copies of one notebook; which one is live? nobody knows",
+        "fix: one file, with Git versions",
+        "only on Ravi's laptop: True",
+        "fix: data/flats.csv, a path inside the project"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Cell order, seed, restart and run all",
+   "text": "ఈ lesson లో పేర్లు: cell order (click చేసిన order), seed, restart and run all. మీ notebook ఎంత మంచిదో తెలియాలంటే ఒక test: Kernel > Restart and Run All. Memory empty చేసి అన్నీ పైనుంచి కిందకి run అయితే బాగుంది, ఇతరులూ run చేయగలరు; ఆగిపోతే ఇప్పటిదాకా luck తో నడిచింది. ఈ chapter లో ఒక్కో problem కి fix: cells order కి script, random కి seed, path కి config file, checks లేకపోతే tests. Notebook ని పారేయకండి, చూడడానికి ఉంచుకోండి; నమ్మకం వచ్చిన steps ని train.py లోకి మార్చండి (1.2). గుర్తుంచుకోండి: notebook చూడడానికి, script నడపడానికి.",
+   "program": true,
+   "prompt": [
+    "print(\"Kernel > Restart and Run All\")",
+    "print(\"  passes: others can run it too\")",
+    "print(\"  fails:  it only worked by luck\")",
+    "fixes = {\"order of cells\": \"a script, top to bottom (1.2)\",",
+    "         \"random split\": \"a seed (random_state=7)\",",
+    "         \"my own path\": \"a config file (1.2)\",",
+    "         \"no checks\": \"tests (1.4)\"}",
+    "for problem, fix in fixes.items():",
+    "    print(f\"{problem:15} | {fix}\")"
+   ],
+   "newLine": 3,
+   "answer": [
+    "Kernel > Restart and Run All",
+    "  passes: others can run it too",
+    "  fails:  it only worked by luck",
+    "order of cells  | a script, top to bottom (1.2)",
+    "random split    | a seed (random_state=7)",
+    "my own path     | a config file (1.2)",
+    "no checks       | tests (1.4)"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "print(\"Kernel > Restart and Run All\")",
+        "print(\"  passes: others can run it too\")",
+        "print(\"  fails:  it only worked by luck\")",
+        "fixes = {\"order of cells\": \"a script, top to bottom (1.2)\",",
+        "         \"random split\": \"a seed (random_state=7)\",",
+        "         \"my own path\": \"a config file (1.2)\",",
+        "         \"no checks\": \"tests (1.4)\"}",
+        "for problem, fix in fixes.items():",
+        "    print(f\"{problem:15} | {fix}\")"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Kernel > Restart and Run All",
+        "  passes: others can run it too",
+        "  fails:  it only worked by luck",
+        "order of cells  | a script, top to bottom (1.2)",
+        "random split    | a seed (random_state=7)",
+        "my own path     | a config file (1.2)",
+        "no checks       | tests (1.4)"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A notebook keeps one memory and remembers the order you clicked, not the order you see: the same cell gave 72.0 and then 84.0 lakh.",
+  "A cell that changes a value in place (df[\"size\"] *= 0.0929) must run once: the real run gave 100.7, then 9.35 sq metres, with no error.",
+  "Such a size sent to the model priced a 1200 sq ft flat at -4.8 lakh in place of 64.8 (the real run).",
+  "No seed, six answers from the same code: 3.09, 3.07, 2.61, 2.86, 2.74, 3.34. With random_state=7 it is 2.69 every time.",
+  "A path like C:/Users/Ravi/Desktop works only on Ravi's laptop; keep paths relative to the project.",
+  "The honest test is Kernel > Restart and Run All. Keep notebooks for looking; move the steps you trust into train.py."
+ ],
+ "recap": [
+  "Cell order, a cell run twice, no seed and my own path make a notebook give other answers.",
+  "Restart and Run All tells you whether it works or only worked by luck.",
+  "Notebook to look, script to run: the rest of Chapter 1 builds that script."
+ ]
+}

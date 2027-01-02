@@ -1,0 +1,548 @@
+{
+ "id": "mlops-1-2",
+ "course": "mlops",
+ "chapter": 1,
+ "n": 2,
+ "title": "Folders, scripts and settings",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student lays out the project folder, keeps the settings in config.yaml and the steps in train.py, runs it with one command, and keeps keys and big files out of Git.",
+ "words": [
+  {
+   "te": "ప్రాజెక్ట్ folder",
+   "en": "project folder",
+   "meaning": "One folder where every file has one clear place: data/, src/, tests/, models/, config.yaml, README.md."
+  },
+  {
+   "te": "అమరికల file",
+   "en": "config file",
+   "meaning": "A file of settings that change (data path, features, test_size, seed, model path), kept out of the code."
+  },
+  {
+   "te": "యామ్ఎల్",
+   "en": "YAML",
+   "meaning": "The simple format of config.yaml: a name, a colon, a value on each line."
+  },
+  {
+   "te": "ప్రారంభ బటన్",
+   "en": "if __name__ == \"__main__\"",
+   "meaning": "Lines that run only when the file is run directly, not when another file imports it."
+  },
+  {
+   "te": "Git వదిలేసే list",
+   "en": ".gitignore",
+   "meaning": "The list of files Git must skip: the venv, models, data, .env and __pycache__."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A masala box for code",
+   "text": "ఒక్క command కొట్టాలి: data చదవాలి, model train అవ్వాలి, error print అవ్వాలి, model file save అవ్వాలి. Project అంటే ప్రతి file కి ఒక clear చోటు ఉన్న folder; ఒక్క command తో మొత్తం run అవుతుంది. మసాలా డబ్బా లో జీలకర్ర ఎక్కడ, పసుపు ఎక్కడ, కళ్ళు మూసుకుని తీస్తారు; project folder కూడా అలా ఉండాలి. ఎందుకు? Team లోకి new మనిషి వస్తారు, లేదా ఒక server: మిమ్మల్ని అడగకుండా run చేయగలగాలి. ఆరు నెలల తర్వాత మీరు కూడా new మనిషే. Example 1, మన folder: data లో csv, src లో code, tests లో checks, models లో తయారైన model, config.yaml లో settings, README లో ఎలా run చేయాలో చెప్పే చిన్న letter. ఈ folder ని మీ own computer లో ఇలాగే కట్టండి.",
+   "program": true,
+   "prompt": [
+    "folder = {\"data/\": \"flats.csv\", \"src/\": \"train.py\", \"tests/\": \"test_flat.py\",",
+    "          \"models/\": \"model.joblib\", \"config.yaml\": \"\", \"README.md\": \"\"}",
+    "print(\"flat/\")",
+    "for place, inside in folder.items():",
+    "    print((\"  \" + place.ljust(12) + inside).rstrip())"
+   ],
+   "newLine": 1,
+   "answer": [
+    "flat/",
+    "  data/       flats.csv",
+    "  src/        train.py",
+    "  tests/      test_flat.py",
+    "  models/     model.joblib",
+    "  config.yaml",
+    "  README.md"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "folder = {\"data/\": \"flats.csv\", \"src/\": \"train.py\", \"tests/\": \"test_flat.py\",",
+        "          \"models/\": \"model.joblib\", \"config.yaml\": \"\", \"README.md\": \"\"}",
+        "print(\"flat/\")",
+        "for place, inside in folder.items():",
+        "    print((\"  \" + place.ljust(12) + inside).rstrip())"
+       ],
+       "cur": 1
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "flat/",
+        "  data/       flats.csv",
+        "  src/        train.py",
+        "  tests/      test_flat.py",
+        "  models/     model.joblib",
+        "  config.yaml",
+        "  README.md"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Example 2: config.yaml",
+   "text": "రెండో example, config file. దీన్ని YAML అంటారు: ప్రతి line లో పేరు, colon, value. అంతే. Data ఎక్కడ, ఏ columns (features), test_size, seed, model ఎక్కడ save అవ్వాలి: మార్చాల్సినవన్నీ ఒక్క చోట. మీ own computer లో yaml.safe_load(open(\"config.yaml\")) ఈ file ని ఒక dict గా మారుస్తుంది. ఇప్పుడు code line by line: text లో video లోని config; splitlines ప్రతి line ఇస్తుంది; split(\": \", 1) పేరు, value గా కోస్తుంది; dict లో పెడతాం. గమనించండి: ఇక్కడ seed ఇంకా text \"7\". YAML అయితే 7 ని number గా ఇస్తుంది; ఈ difference ని practice 1.2.5 లో మీరే రాస్తారు.",
+   "program": true,
+   "prompt": [
+    "text = \"\"\"data: data/flats.csv",
+    "features: [size, metro_km, age]",
+    "test_size: 0.25",
+    "seed: 7",
+    "model_path: models/model.joblib\"\"\"",
+    "",
+    "cfg = dict(line.split(\": \", 1) for line in text.splitlines())",
+    "for name, value in cfg.items():",
+    "    print(f\"{name:11} = {value}\")",
+    "print(\"seed here is text\", repr(cfg[\"seed\"]), \"| YAML gives the number\", int(cfg[\"seed\"]))"
+   ],
+   "newLine": 6,
+   "answer": [
+    "data        = data/flats.csv",
+    "features    = [size, metro_km, age]",
+    "test_size   = 0.25",
+    "seed        = 7",
+    "model_path  = models/model.joblib",
+    "seed here is text '7' | YAML gives the number 7"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "text = \"\"\"data: data/flats.csv",
+        "features: [size, metro_km, age]",
+        "test_size: 0.25",
+        "seed: 7",
+        "model_path: models/model.joblib\"\"\"",
+        "",
+        "cfg = dict(line.split(\": \", 1) for line in text.splitlines())",
+        "for name, value in cfg.items():",
+        "    print(f\"{name:11} = {value}\")",
+        "print(\"seed here is text\", repr(cfg[\"seed\"]), \"| YAML gives the number\", int(cfg[\"seed\"]))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "data        = data/flats.csv",
+        "features    = [size, metro_km, age]",
+        "test_size   = 0.25",
+        "seed        = 7",
+        "model_path  = models/model.joblib",
+        "seed here is text '7' | YAML gives the number 7"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Example 3: train.py",
+   "text": "మూడో example, src/train.py: ఒక function train(cfg), config ని dict గా తీసుకుంటుంది. Line by line: pd.read_csv(cfg[\"data\"]), path code లో లేదు, config లో ఉంది. X = df[cfg[\"features\"]], columns కూడా config నుంచే; y = df[\"price\"]. train_test_split కి test_size, seed రెండూ config నుంచి. LinearRegression().fit(a, c) train చేస్తుంది. err = abs(predict - d).mean() average error. joblib.dump అంటే model ని file గా save చేయడం (Machine learning course 19.1 Saving a model లో నేర్చుకున్నది). చివరికి model, error return. Video లో python src/train.py run చేస్తే (the real run) error 2.69 lakh; మళ్ళీ run చేస్తే అదే 2.69. నిన్నటి notebook గొడవ పోయింది.",
+   "program": true,
+   "prompt": [
+    "# src/train.py, to read (run it on your own computer: python src/train.py)",
+    "# def train(cfg):",
+    "#     df = pd.read_csv(cfg[\"data\"])",
+    "#     X = df[cfg[\"features\"]]",
+    "#     y = df[\"price\"]",
+    "#     a, b, c, d = train_test_split(X, y, test_size=cfg[\"test_size\"],",
+    "#                                   random_state=cfg[\"seed\"])",
+    "#     m = LinearRegression().fit(a, c)",
+    "#     err = abs(m.predict(b) - d).mean()",
+    "#     joblib.dump(m, cfg[\"model_path\"])",
+    "#     return m, err",
+    "",
+    "runs = [\"error 2.69 lakh\", \"error 2.69 lakh\"]      # the real run, twice",
+    "for k, out in enumerate(runs, 1):",
+    "    print(f\"run {k}: python src/train.py  > {out}\")",
+    "print(\"the same number both times\")"
+   ],
+   "newLine": 12,
+   "answer": [
+    "run 1: python src/train.py  > error 2.69 lakh",
+    "run 2: python src/train.py  > error 2.69 lakh",
+    "the same number both times"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# src/train.py, to read (run it on your own computer: python src/train.py)",
+        "# def train(cfg):",
+        "#     df = pd.read_csv(cfg[\"data\"])",
+        "#     X = df[cfg[\"features\"]]",
+        "#     y = df[\"price\"]",
+        "#     a, b, c, d = train_test_split(X, y, test_size=cfg[\"test_size\"],",
+        "#                                   random_state=cfg[\"seed\"])",
+        "#     m = LinearRegression().fit(a, c)",
+        "#     err = abs(m.predict(b) - d).mean()",
+        "#     joblib.dump(m, cfg[\"model_path\"])",
+        "#     return m, err",
+        "",
+        "runs = [\"error 2.69 lakh\", \"error 2.69 lakh\"]      # the real run, twice",
+        "for k, out in enumerate(runs, 1):",
+        "    print(f\"run {k}: python src/train.py  > {out}\")",
+        "print(\"the same number both times\")"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "run 1: python src/train.py  > error 2.69 lakh",
+        "run 2: python src/train.py  > error 2.69 lakh",
+        "the same number both times"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Three experiments, code not touched",
+   "text": "మరి config ఉంటే ఏం లాభం? Video లో real run: features లో size ఒక్కటే ఇస్తే error 4.27 lakh; metro దూరం (metro_km) కలిపితే 3.4; age కూడా కలిపితే 2.69. మూడు experiments, train.py లో ఒక్క అక్షరం మార్చలేదు: config.yaml లో features line మాత్రమే. ఇప్పుడు code line by line: experiments list లో ప్రతి item ఒక features list, దాని error (video numbers). Loop ప్రతి దాన్ని print చేస్తుంది. min(..., key=...) తక్కువ error ఉన్న experiment ని ఎంచుకుంటుంది. ఎక్కడ వాడతారు? Team లో ఒకరు new feature try చేయాలంటే config మార్చి run చేస్తారు; code మారదు కాబట్టి code పాడవదు.",
+   "program": true,
+   "prompt": [
+    "experiments = [([\"size\"], 4.27),",
+    "               ([\"size\", \"metro_km\"], 3.4),",
+    "               ([\"size\", \"metro_km\", \"age\"], 2.69)]      # the real run, lakh",
+    "for features, err in experiments:",
+    "    print(f\"features: [{', '.join(features)}]\".ljust(34), \"error\", err)",
+    "best = min(experiments, key=lambda e: e[1])",
+    "print(\"best:\", best[0], \"| train.py lines changed: 0\")"
+   ],
+   "newLine": 4,
+   "answer": [
+    "features: [size]                   error 4.27",
+    "features: [size, metro_km]         error 3.4",
+    "features: [size, metro_km, age]    error 2.69",
+    "best: ['size', 'metro_km', 'age'] | train.py lines changed: 0"
+   ],
+   "chart": {
+    "kind": "bars",
+    "title": "Average error (lakh)",
+    "labels": [
+     "size",
+     "+ metro",
+     "+ age"
+    ],
+    "series": [
+     {
+      "name": "err",
+      "values": [
+       4.27,
+       3.4,
+       2.69
+      ]
+     }
+    ]
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "experiments = [([\"size\"], 4.27),",
+        "               ([\"size\", \"metro_km\"], 3.4),",
+        "               ([\"size\", \"metro_km\", \"age\"], 2.69)]      # the real run, lakh",
+        "for features, err in experiments:",
+        "    print(f\"features: [{', '.join(features)}]\".ljust(34), \"error\", err)",
+        "best = min(experiments, key=lambda e: e[1])",
+        "print(\"best:\", best[0], \"| train.py lines changed: 0\")"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "chart",
+       "chart": "bars",
+       "name": "Average error (lakh)",
+       "labels": [
+        "size",
+        "+ metro",
+        "+ age"
+       ],
+       "series": [
+        {
+         "name": "err",
+         "values": [
+          4.27,
+          3.4,
+          2.69
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "features: [size]                   error 4.27",
+        "features: [size, metro_km]         error 3.4",
+        "features: [size, metro_km, age]    error 2.69",
+        "best: ['size', 'metro_km', 'age'] | train.py lines changed: 0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "test_size 0.3 today: which file?",
+   "text": "ఒక చిన్న check. ఈ రోజు test_size 0.3 కావాలి. ఏ file open చేస్తారు: A) train.py, B) config.yaml? ఈ code మీరు మార్చే ఆ ఒక్క line ని, train.py లో ఎన్ని lines మారాయో చూపిస్తుంది. మీ own computer లో ఆ file తెరిచి ఒక్క line మారుస్తారు. Answer చూసే ముందు guess చేయండి.",
+   "program": true,
+   "prompt": [
+    "cfg = {\"data\": \"data/flats.csv\", \"test_size\": 0.25, \"seed\": 7}",
+    "cfg[\"test_size\"] = 0.3           # the one line you change today",
+    "print(\"config.yaml now:\", cfg)",
+    "print(\"train.py lines changed:\", 0)"
+   ],
+   "newLine": 1,
+   "answer": [
+    "config.yaml now: {'data': 'data/flats.csv', 'test_size': 0.3, 'seed': 7}",
+    "train.py lines changed: 0"
+   ],
+   "guess": {
+    "question": "You want test_size = 0.3 today. Which file do you open?",
+    "options": [
+     "A) train.py",
+     "B) config.yaml"
+    ],
+    "answer": 1,
+    "explain": "config.yaml: test_size is a setting, not a step. If you never touch the code, the code cannot break."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "cfg = {\"data\": \"data/flats.csv\", \"test_size\": 0.25, \"seed\": 7}",
+        "cfg[\"test_size\"] = 0.3           # the one line you change today",
+        "print(\"config.yaml now:\", cfg)",
+        "print(\"train.py lines changed:\", 0)"
+       ],
+       "cur": 1
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "cfg = {\"data\": \"data/flats.csv\", \"test_size\": 0.25, \"seed\": 7}",
+        "cfg[\"test_size\"] = 0.3           # the one line you change today",
+        "print(\"config.yaml now:\", cfg)",
+        "print(\"train.py lines changed:\", 0)"
+       ],
+       "cur": 1
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "config.yaml now: {'data': 'data/flats.csv', 'test_size': 0.3, 'seed': 7}",
+        "train.py lines changed: 0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: everything in config",
+   "text": "ఒక common mistake: అన్నీ config లో పెట్టేయడం. 200 settings, ఎవరికీ అర్థం కావు. నిజంగా మార్చేవి మాత్రమే పెట్టండి. ఏది ఎక్కడ? మారే settings config.yaml లో; పని చేసే steps train.py లో; passwords, keys రెండిట్లోనూ వద్దు! అవి .env file లో ఉంటాయి, .env Git లోకి వెళ్ళదు, code వాటిని os.environ నుంచి చదువుతుంది. ఇప్పుడు code line by line: items dict ప్రతి item kind చెప్తుంది; place dict ఆ kind ఎక్కడికి వెళ్తుందో; os.environ.get key లేకపోతే \"not set\" ఇస్తుంది. Code లో key ఎప్పుడూ రాయము; మీ own computer లో .env project folder లోనే ఉంటుంది.",
+   "program": true,
+   "prompt": [
+    "import os",
+    "",
+    "items = {\"seed\": \"setting\", \"test_size\": \"setting\",",
+    "         \"split, fit, error\": \"step\", \"API_KEY\": \"secret\"}",
+    "place = {\"setting\": \"config.yaml\", \"step\": \"train.py\", \"secret\": \".env, never in Git\"}",
+    "for item, kind in items.items():",
+    "    print(f\"{item:18} > {place[kind]}\")",
+    "key = os.environ.get(\"FLAT_APP_API_KEY\", \"not set\")   # read from the machine, never typed in code",
+    "print(\"FLAT_APP_API_KEY:\", key)",
+    "print(\"a config holds only what you really change\")"
+   ],
+   "newLine": 8,
+   "answer": [
+    "seed               > config.yaml",
+    "test_size          > config.yaml",
+    "split, fit, error  > train.py",
+    "API_KEY            > .env, never in Git",
+    "FLAT_APP_API_KEY: not set",
+    "a config holds only what you really change"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import os",
+        "",
+        "items = {\"seed\": \"setting\", \"test_size\": \"setting\",",
+        "         \"split, fit, error\": \"step\", \"API_KEY\": \"secret\"}",
+        "place = {\"setting\": \"config.yaml\", \"step\": \"train.py\", \"secret\": \".env, never in Git\"}",
+        "for item, kind in items.items():",
+        "    print(f\"{item:18} > {place[kind]}\")",
+        "key = os.environ.get(\"FLAT_APP_API_KEY\", \"not set\")   # read from the machine, never typed in code",
+        "print(\"FLAT_APP_API_KEY:\", key)",
+        "print(\"a config holds only what you really change\")"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "seed               > config.yaml",
+        "test_size          > config.yaml",
+        "split, fit, error  > train.py",
+        "API_KEY            > .env, never in Git",
+        "FLAT_APP_API_KEY: not set",
+        "a config holds only what you really change"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Script, config.yaml and .gitignore",
+   "text": "ఈ lesson లో పేర్లు: script (src/train.py), config (config.yaml, YAML), .gitignore. train.py చివరి lines start button: if __name__ == \"__main__\". ఈ file ని నేరుగా run చేస్తే (python src/train.py) మాత్రమే అవి పనిచేస్తాయి; test file (1.4) దీన్ని import చేస్తే అవి run అవ్వవు, train function మాత్రమే వాడుకుంటుంది. ఈ code లో ఆ check నిజంగా run అవుతుంది. .gitignore లో .venv/, models/, data/, .env, __pycache__/ రాయండి: పెద్దవి, secret వి Git లోకి వద్దు (Git and GitHub course 8.2 .gitignore లో ఉంది). Data versions chapter 3 లో. గుర్తుంచుకోండి: steps code లో, settings config లో, ఒక్క command తో అంతా.",
+   "program": true,
+   "prompt": [
+    "def train(cfg):",
+    "    return \"model\", 2.69             # stands in for the real train(cfg) of step 3",
+    "",
+    "if __name__ == \"__main__\":           # true only when this file is run directly",
+    "    # cfg = yaml.safe_load(open(\"config.yaml\"))   (on your own computer)",
+    "    m, err = train({\"seed\": 7})",
+    "    print(\"error\", round(err, 2), \"lakh\")",
+    "",
+    "gitignore = [\".venv/\", \"models/\", \"data/\", \".env\", \"__pycache__/\"]",
+    "print(\".gitignore:\", \" \".join(gitignore))"
+   ],
+   "newLine": 3,
+   "answer": [
+    "error 2.69 lakh",
+    ".gitignore: .venv/ models/ data/ .env __pycache__/"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "def train(cfg):",
+        "    return \"model\", 2.69             # stands in for the real train(cfg) of step 3",
+        "",
+        "if __name__ == \"__main__\":           # true only when this file is run directly",
+        "    # cfg = yaml.safe_load(open(\"config.yaml\"))   (on your own computer)",
+        "    m, err = train({\"seed\": 7})",
+        "    print(\"error\", round(err, 2), \"lakh\")",
+        "",
+        "gitignore = [\".venv/\", \"models/\", \"data/\", \".env\", \"__pycache__/\"]",
+        "print(\".gitignore:\", \" \".join(gitignore))"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "error 2.69 lakh",
+        ".gitignore: .venv/ models/ data/ .env __pycache__/"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A project is one folder: data/ for CSVs, src/ for code, tests/ for checks, models/ for saved models, config.yaml and README.md at the top.",
+  "config.yaml holds what changes (data, features, test_size, seed, model_path); train.py holds the steps and reads cfg[...].",
+  "python src/train.py gave error 2.69 lakh, and 2.69 again (the real run). Changing only the features line gave 4.27, 3.4 and 2.69.",
+  "if __name__ == \"__main__\" is the start button: it runs when you run the file, not when a test imports it.",
+  "Passwords and keys go in neither file: .env, read with os.environ, and .gitignore keeps .env, data, models and .venv out of Git."
+ ],
+ "recap": [
+  "Every file in one clear place, so anyone can run the project without asking.",
+  "Settings in config, steps in code: an experiment is one line of config.",
+  "One command runs it all, and the same command gives the same number."
+ ]
+}

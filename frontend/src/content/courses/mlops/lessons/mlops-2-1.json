@@ -1,0 +1,599 @@
+{
+ "id": "mlops-2-1",
+ "course": "mlops",
+ "chapter": 2,
+ "n": 1,
+ "title": "Why results get lost",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student sees why a number you cannot repeat is lost, names the five things every run must save (settings, data, code, result, model), and keeps a first run log in a csv file.",
+ "words": [
+  {
+   "te": "ప్రయోగం",
+   "en": "experiment",
+   "meaning": "One goal you try many settings for, like pricing Hyderabad flats well."
+  },
+  {
+   "te": "ఒక్క ప్రయత్నం",
+   "en": "run",
+   "meaning": "One try: these settings on this data gave this result."
+  },
+  {
+   "te": "ఎంచుకున్న అమరికలు",
+   "en": "settings",
+   "meaning": "What you chose before training: the model, depth, columns and seed."
+  },
+  {
+   "te": "మళ్ళీ తేగలగడం",
+   "en": "reproducible",
+   "meaning": "Anyone can run it again and get the same number."
+  },
+  {
+   "te": "ప్రయత్నాల చిట్టా",
+   "en": "run log",
+   "meaning": "A file with one row per try: time, model, settings, seed and error."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "The best sambar ever: but what went into it?",
+   "text": "పోయిన week మీరు error 2.6 తెచ్చారు. Boss మళ్ళీ చూపించు అన్నారు; ఏ settings వాడారో గుర్తు లేదు, ఆ number పోయినట్టే. Experiment లో ఒక్కో try అంటే: ఈ settings, ఈ data, ఈ result. ఒక్కటి మర్చిపోయినా ఆ try పనికి రాదు. ఒకరోజు sambar అద్భుతంగా వచ్చింది, ఏం వేశారో రాసుకోలేదు; పది సార్లు చేసినా ఆ రుచి రాలేదు. ఎందుకు ముఖ్యం? మళ్ళీ తేలేని number ఒక కథ మాత్రమే; కథని ఎవరూ live లో పెట్టరు. ఎక్కడ బాధిస్తుంది? Team projects, college submission, interview లో \"How did you get 2.69?\" అని అడిగినప్పుడు. Example 1 (ఒక example page): notes dict లో ప్రతి రోజు note ఉంది; loop ప్రతి note లో model, columns, seed ఉన్నాయా అని చూసి, లేనివి print చేస్తుంది.",
+   "program": true,
+   "prompt": [
+    "notes = {\"mon\": \"2.9\", \"tue\": \"2.6 !!\", \"tue night\": \"better?\",",
+    "         \"wed\": \"3.4, why\", \"fri\": \"2.6 again?\"}     # example 1: a real-looking notebook page",
+    "need = [\"model\", \"columns\", \"seed\"]",
+    "",
+    "for day, note in notes.items():",
+    "    missing = [w for w in need if w not in note]",
+    "    print(f\"{day:9} | {note:10} | missing: {', '.join(missing)}\")",
+    "ok = sum(all(w in note for w in need) for note in notes.values())",
+    "print(\"notes you can repeat:\", ok, \"of\", len(notes))"
+   ],
+   "newLine": 4,
+   "answer": [
+    "mon       | 2.9        | missing: model, columns, seed",
+    "tue       | 2.6 !!     | missing: model, columns, seed",
+    "tue night | better?    | missing: model, columns, seed",
+    "wed       | 3.4, why   | missing: model, columns, seed",
+    "fri       | 2.6 again? | missing: model, columns, seed",
+    "notes you can repeat: 0 of 5"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "notes = {\"mon\": \"2.9\", \"tue\": \"2.6 !!\", \"tue night\": \"better?\",",
+        "         \"wed\": \"3.4, why\", \"fri\": \"2.6 again?\"}     # example 1: a real-looking notebook page",
+        "need = [\"model\", \"columns\", \"seed\"]",
+        "",
+        "for day, note in notes.items():",
+        "    missing = [w for w in need if w not in note]",
+        "    print(f\"{day:9} | {note:10} | missing: {', '.join(missing)}\")",
+        "ok = sum(all(w in note for w in need) for note in notes.values())",
+        "print(\"notes you can repeat:\", ok, \"of\", len(notes))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "mon       | 2.9        | missing: model, columns, seed",
+        "tue       | 2.6 !!     | missing: model, columns, seed",
+        "tue night | better?    | missing: model, columns, seed",
+        "wed       | 3.4, why   | missing: model, columns, seed",
+        "fri       | 2.6 again? | missing: model, columns, seed",
+        "notes you can repeat: 0 of 5"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Nine tries in one minute, gone tomorrow",
+   "text": "రెండో example (the real run): decision tree depth మారుస్తూ తొమ్మిది tries, ఒక్క minute లో. Video లో నిజంగా run చేస్తే depth 1 కి 8.13, depth 8 దగ్గర best 3.48, తర్వాత మళ్ళీ పెరిగింది (3.78, 3.88). Code line by line: comment లోని loop ప్రతి depth కి ఒక model fit చేసి error print చేస్తుంది; ఇక్కడ ఆ real numbers list లో ఉన్నాయి. min(..., key=...) అతి చిన్న error ఉన్న position ఇస్తుంది. బాగుంది, laptop మూసేశారు. రేపు ఆ screen ఉండదు: 9 numbers, ఏ file లోనూ save కాలేదు. రోజుకి 27 tries x 20 days = 540 results; ఇన్ని ఎవరికీ గుర్తుండవు. Problem మీ memory కాదు, పద్ధతి.",
+   "program": true,
+   "prompt": [
+    "# the video's loop (real run), in the project:",
+    "# for depth in [1, 2, 3, 4, 5, 6, 8, 10, 15]:",
+    "#     m = DecisionTreeRegressor(max_depth=depth).fit(X_train, y_train)",
+    "#     print(depth, error(m))",
+    "depths = [1, 2, 3, 4, 5, 6, 8, 10, 15]",
+    "errors = [8.13, 5.88, 4.97, 4.38, 4.05, 3.84, 3.48, 3.78, 3.88]   # lakh, the real run",
+    "",
+    "best = min(range(len(depths)), key=lambda k: errors[k])",
+    "print(\"best depth\", depths[best], \"error\", errors[best], \"lakh\")",
+    "print(\"numbers on the screen:\", len(errors), \"| saved in a file: 0\")",
+    "print(\"27 tries a day x 20 days =\", 27 * 20, \"results\")"
+   ],
+   "newLine": 8,
+   "answer": [
+    "best depth 8 error 3.48 lakh",
+    "numbers on the screen: 9 | saved in a file: 0",
+    "27 tries a day x 20 days = 540 results"
+   ],
+   "chart": {
+    "kind": "line",
+    "title": "Error by depth (lakh)",
+    "labels": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "8",
+     "10",
+     "15"
+    ],
+    "series": [
+     {
+      "name": "err",
+      "values": [
+       8.13,
+       5.88,
+       4.97,
+       4.38,
+       4.05,
+       3.84,
+       3.48,
+       3.78,
+       3.88
+      ]
+     }
+    ]
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# the video's loop (real run), in the project:",
+        "# for depth in [1, 2, 3, 4, 5, 6, 8, 10, 15]:",
+        "#     m = DecisionTreeRegressor(max_depth=depth).fit(X_train, y_train)",
+        "#     print(depth, error(m))",
+        "depths = [1, 2, 3, 4, 5, 6, 8, 10, 15]",
+        "errors = [8.13, 5.88, 4.97, 4.38, 4.05, 3.84, 3.48, 3.78, 3.88]   # lakh, the real run",
+        "",
+        "best = min(range(len(depths)), key=lambda k: errors[k])",
+        "print(\"best depth\", depths[best], \"error\", errors[best], \"lakh\")",
+        "print(\"numbers on the screen:\", len(errors), \"| saved in a file: 0\")",
+        "print(\"27 tries a day x 20 days =\", 27 * 20, \"results\")"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "chart",
+       "chart": "line",
+       "name": "Error by depth (lakh)",
+       "labels": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "8",
+        "10",
+        "15"
+       ],
+       "series": [
+        {
+         "name": "err",
+         "values": [
+          8.13,
+          5.88,
+          4.97,
+          4.38,
+          4.05,
+          3.84,
+          3.48,
+          3.78,
+          3.88
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "best depth 8 error 3.48 lakh",
+        "numbers on the screen: 9 | saved in a file: 0",
+        "27 tries a day x 20 days = 540 results"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "The five things every run must save",
+   "text": "ప్రతి try కి ఐదు things save చేయాలి. Settings: model, depth, columns, seed. Data: ఏ file, ఏ version. Code: ఏ Git commit (commit అంటే ఏమిటో Git and GitHub course లోని 2.3 git commit lesson (/me/courses/git/git-2-3) లో ఉంది; ఇక్కడ మళ్ళీ చెప్పం). Result: \"బాగుంది\" కాదు, ఒక number. చివరిది model file. Code line by line: run అనే dict లో ఈ ఐదు keys ఉన్నాయి; loop ఒక్కో key, value ని row లాగా print చేస్తుంది; చివరి line ఎన్ని things save అయ్యాయో count చేస్తుంది. ఈ ఐదు ఉంటే ఆరు నెలల తర్వాత కూడా అదే number మళ్ళీ తేవచ్చు.",
+   "program": true,
+   "prompt": [
+    "run = {",
+    "    \"settings\": {\"model\": \"tree\", \"depth\": 8, \"seed\": 7},",
+    "    \"data\": \"data/flats.csv, 1200 rows, version of 2 Jan\",",
+    "    \"code\": \"git commit 3f9c2a1\",",
+    "    \"result\": {\"error\": 3.48},              # a number, not \"good\"",
+    "    \"model\": \"models/tree-8.joblib\",        # the file itself",
+    "}",
+    "for thing, value in run.items():",
+    "    print(f\"{thing:8} | {value}\")",
+    "print(\"saved\", len(run), \"of 5 things\")"
+   ],
+   "newLine": 1,
+   "answer": [
+    "settings | {'model': 'tree', 'depth': 8, 'seed': 7}",
+    "data     | data/flats.csv, 1200 rows, version of 2 Jan",
+    "code     | git commit 3f9c2a1",
+    "result   | {'error': 3.48}",
+    "model    | models/tree-8.joblib",
+    "saved 5 of 5 things"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "run = {",
+        "    \"settings\": {\"model\": \"tree\", \"depth\": 8, \"seed\": 7},",
+        "    \"data\": \"data/flats.csv, 1200 rows, version of 2 Jan\",",
+        "    \"code\": \"git commit 3f9c2a1\",",
+        "    \"result\": {\"error\": 3.48},              # a number, not \"good\"",
+        "    \"model\": \"models/tree-8.joblib\",        # the file itself",
+        "}",
+        "for thing, value in run.items():",
+        "    print(f\"{thing:8} | {value}\")",
+        "print(\"saved\", len(run), \"of 5 things\")"
+       ],
+       "cur": 1
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "settings | {'model': 'tree', 'depth': 8, 'seed': 7}",
+        "data     | data/flats.csv, 1200 rows, version of 2 Jan",
+        "code     | git commit 3f9c2a1",
+        "result   | {'error': 3.48}",
+        "model    | models/tree-8.joblib",
+        "saved 5 of 5 things"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Example 3: one row in a csv file after every try",
+   "text": "మూడో example: tool లేకుండా మొదలుపెడదాం. ప్రతి try చివర ఒక csv file లో ఒక row రాయండి: time, model, depth, seed, error. ఐదు minutes పని. Code line by line: csv.writer ఒక row ని commas తో రాస్తుంది; ఇక్కడ io.StringIO ఒక file లాగా పనిచేస్తుంది (project లో open(\"runs.csv\", \"a\"): \"a\" అంటే old rows పోకుండా చివర add). తర్వాత DictReader తో rows చదివి, min తో అతి చిన్న error వెతుకుతాం. ఇప్పుడు boss అడిగితే answer ఉంది: linear model, error 2.69, ఏ time కి చేశారో కూడా ఉంది. కానీ csv కి limits ఉన్నాయి: ఇద్దరు ఒకేసారి రాస్తే గొడవ, new setting వస్తే new column, graphs లేవు, model file వేరే చోట.",
+   "program": true,
+   "prompt": [
+    "import csv, io",
+    "",
+    "log = io.StringIO()                          # in the project: open(\"runs.csv\", \"a\")",
+    "w = csv.writer(log)",
+    "w.writerow([\"time\", \"model\", \"depth\", \"seed\", \"error\"])",
+    "for row in [[\"10:02\", \"tree\", 6, 7, 3.84], [\"10:03\", \"tree\", 8, 7, 3.48],",
+    "            [\"10:04\", \"tree\", 10, 7, 3.78], [\"10:09\", \"linear\", \"-\", 7, 2.69]]:",
+    "    w.writerow(row)                          # one row at the end of every try",
+    "",
+    "log.seek(0)",
+    "rows = list(csv.DictReader(log))",
+    "best = min(rows, key=lambda r: float(r[\"error\"]))",
+    "print(len(rows), \"runs saved\")",
+    "print(\"boss asks: how did you get\", best[\"error\"], \"?\")",
+    "print(\"answer:\", best[\"model\"], \"model, seed\", best[\"seed\"], \"at\", best[\"time\"])"
+   ],
+   "newLine": 8,
+   "answer": [
+    "4 runs saved",
+    "boss asks: how did you get 2.69 ?",
+    "answer: linear model, seed 7 at 10:09"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import csv, io",
+        "",
+        "log = io.StringIO()                          # in the project: open(\"runs.csv\", \"a\")",
+        "w = csv.writer(log)",
+        "w.writerow([\"time\", \"model\", \"depth\", \"seed\", \"error\"])",
+        "for row in [[\"10:02\", \"tree\", 6, 7, 3.84], [\"10:03\", \"tree\", 8, 7, 3.48],",
+        "            [\"10:04\", \"tree\", 10, 7, 3.78], [\"10:09\", \"linear\", \"-\", 7, 2.69]]:",
+        "    w.writerow(row)                          # one row at the end of every try",
+        "",
+        "log.seek(0)",
+        "rows = list(csv.DictReader(log))",
+        "best = min(rows, key=lambda r: float(r[\"error\"]))",
+        "print(len(rows), \"runs saved\")",
+        "print(\"boss asks: how did you get\", best[\"error\"], \"?\")",
+        "print(\"answer:\", best[\"model\"], \"model, seed\", best[\"seed\"], \"at\", best[\"time\"])"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "4 runs saved",
+        "boss asks: how did you get 2.69 ?",
+        "answer: linear model, seed 7 at 10:09"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "A note says forest, 300 trees, 3.00: enough?",
+   "text": "ఒక చిన్న check. ఒక note ఉంది: \"forest, 300 trees, 3.00\". మళ్ళీ అదే number తేవాలంటే ఇంకా ఏం కావాలి? A) data version, seed; B) మీ laptop model. Code note లో ఉన్న keys ని run కి కావాల్సిన వాటితో compare చేస్తుంది. Answer చూసే ముందు guess చేయండి.",
+   "program": true,
+   "prompt": [
+    "note = {\"model\": \"forest\", \"trees\": 300, \"error\": 3.00}",
+    "need = [\"model\", \"trees\", \"data version\", \"seed\", \"error\"]",
+    "",
+    "missing = [k for k in need if k not in note]",
+    "print(\"missing:\", \", \".join(missing))",
+    "print(\"same settings on other data: another number\")",
+    "print(\"same settings with another seed: another number too\")"
+   ],
+   "newLine": 3,
+   "answer": [
+    "missing: data version, seed",
+    "same settings on other data: another number",
+    "same settings with another seed: another number too"
+   ],
+   "guess": {
+    "question": "A note says \"forest, 300 trees, 3.00\". What is missing to repeat it?",
+    "options": [
+     "The data version and the seed",
+     "The laptop model"
+    ],
+    "answer": 0,
+    "explain": "The same settings on different data give a different number, and so does a different seed. The laptop does not change the result."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "note = {\"model\": \"forest\", \"trees\": 300, \"error\": 3.00}",
+        "need = [\"model\", \"trees\", \"data version\", \"seed\", \"error\"]",
+        "",
+        "missing = [k for k in need if k not in note]",
+        "print(\"missing:\", \", \".join(missing))",
+        "print(\"same settings on other data: another number\")",
+        "print(\"same settings with another seed: another number too\")"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "note = {\"model\": \"forest\", \"trees\": 300, \"error\": 3.00}",
+        "need = [\"model\", \"trees\", \"data version\", \"seed\", \"error\"]",
+        "",
+        "missing = [k for k in need if k not in note]",
+        "print(\"missing:\", \", \".join(missing))",
+        "print(\"same settings on other data: another number\")",
+        "print(\"same settings with another seed: another number too\")"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "missing: data version, seed",
+        "same settings on other data: another number",
+        "same settings with another seed: another number too"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: saving only the best run",
+   "text": "ఒక common mistake: best run మాత్రమే రాసుకోవడం. Bad runs కూడా రాయండి; లేకపోతే రెండు weeks తర్వాత అదే పని మళ్ళీ చేస్తారు. Code line by line: tried dict లో video లోని తొమ్మిది depths, వాటి errors (real run) ఉన్నాయి; best_only లో depth 8 ఒక్కటే. plan అంటే రెండు weeks తర్వాత try చేద్దాం అనుకున్న depths. Loop ప్రతి depth కి రెండు notes ఏం చెప్తాయో print చేస్తుంది. Best-only notes ప్రకారం depth 4, 15 new లాగా కనిపిస్తాయి; full log చెప్తుంది అవి ఇంతకుముందే చేశాం, 4.38, 3.88 వచ్చాయి అని. Bad runs కూడా నేర్పిస్తాయి: ఒకే పని రెండుసార్లు చేయకుండా ఆపుతాయి.",
+   "program": true,
+   "prompt": [
+    "tried = {1: 8.13, 2: 5.88, 3: 4.97, 4: 4.38, 5: 4.05,",
+    "         6: 3.84, 8: 3.48, 10: 3.78, 15: 3.88}     # depth: error, the real run",
+    "best_only = {8: 3.48}                              # the notes of someone who saved only the best",
+    "plan = [4, 8, 12, 15]                              # two weeks later",
+    "",
+    "for d in plan:",
+    "    full = f\"tried, error {tried[d]}\" if d in tried else \"new, try it\"",
+    "    only = \"tried\" if d in best_only else \"looks new\"",
+    "    print(f\"depth {d:2}: best-only says {only:9} | full log says {full}\")",
+    "twice = sum(1 for d in plan if d in tried and d not in best_only)",
+    "print(\"tries done twice with best-only notes:\", twice)"
+   ],
+   "newLine": 7,
+   "answer": [
+    "depth  4: best-only says looks new | full log says tried, error 4.38",
+    "depth  8: best-only says tried     | full log says tried, error 3.48",
+    "depth 12: best-only says looks new | full log says new, try it",
+    "depth 15: best-only says looks new | full log says tried, error 3.88",
+    "tries done twice with best-only notes: 2"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "tried = {1: 8.13, 2: 5.88, 3: 4.97, 4: 4.38, 5: 4.05,",
+        "         6: 3.84, 8: 3.48, 10: 3.78, 15: 3.88}     # depth: error, the real run",
+        "best_only = {8: 3.48}                              # the notes of someone who saved only the best",
+        "plan = [4, 8, 12, 15]                              # two weeks later",
+        "",
+        "for d in plan:",
+        "    full = f\"tried, error {tried[d]}\" if d in tried else \"new, try it\"",
+        "    only = \"tried\" if d in best_only else \"looks new\"",
+        "    print(f\"depth {d:2}: best-only says {only:9} | full log says {full}\")",
+        "twice = sum(1 for d in plan if d in tried and d not in best_only)",
+        "print(\"tries done twice with best-only notes:\", twice)"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "depth  4: best-only says looks new | full log says tried, error 4.38",
+        "depth  8: best-only says tried     | full log says tried, error 3.48",
+        "depth 12: best-only says looks new | full log says new, try it",
+        "depth 15: best-only says looks new | full log says tried, error 3.88",
+        "tries done twice with best-only notes: 2"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Experiment, run and settings",
+   "text": "ఈ lesson లో పేర్లు: experiment (ఒక goal, example: flats ధర బాగా చెప్పడం), run (ఒక్క try: ఈ settings, ఈ data, ఈ result), settings (మీరు ఎంచుకున్నవి: model, depth, columns, seed). Csv ఒక మంచి మొదలు, కానీ పై limits వల్ల ఒక tool కావాలి: అదే MLflow. అదే idea, బాగా చేసిన tool; మన code కి 3 extra lines కలిపితే చాలు, తర్వాతి lesson 2.2 లో చూద్దాం. గుర్తుంచుకోండి: రుచి బాగా వచ్చిన రోజు recipe రాసుకోండి. మళ్ళీ తేలేకపోతే, అది మీ దగ్గర లేనట్టే.",
+   "program": true,
+   "prompt": [
+    "words = {\"experiment\": \"one goal, many tries: price the flats well\",",
+    "         \"run\": \"one try: these settings + this data = this result\",",
+    "         \"settings\": \"what you chose: model, depth, columns, seed\"}",
+    "for w, meaning in words.items():",
+    "    print(f\"{w:10} | {meaning}\")",
+    "",
+    "csv_breaks = [\"two people write at once\", \"you add a new setting\",",
+    "              \"you want graphs\", \"you want the model file too\"]",
+    "print(\"the csv breaks when:\", \"; \".join(csv_breaks))",
+    "print(\"next lesson: MLflow, the same idea done properly\")"
+   ],
+   "newLine": 7,
+   "answer": [
+    "experiment | one goal, many tries: price the flats well",
+    "run        | one try: these settings + this data = this result",
+    "settings   | what you chose: model, depth, columns, seed",
+    "the csv breaks when: two people write at once; you add a new setting; you want graphs; you want the model file too",
+    "next lesson: MLflow, the same idea done properly"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "words = {\"experiment\": \"one goal, many tries: price the flats well\",",
+        "         \"run\": \"one try: these settings + this data = this result\",",
+        "         \"settings\": \"what you chose: model, depth, columns, seed\"}",
+        "for w, meaning in words.items():",
+        "    print(f\"{w:10} | {meaning}\")",
+        "",
+        "csv_breaks = [\"two people write at once\", \"you add a new setting\",",
+        "              \"you want graphs\", \"you want the model file too\"]",
+        "print(\"the csv breaks when:\", \"; \".join(csv_breaks))",
+        "print(\"next lesson: MLflow, the same idea done properly\")"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "experiment | one goal, many tries: price the flats well",
+        "run        | one try: these settings + this data = this result",
+        "settings   | what you chose: model, depth, columns, seed",
+        "the csv breaks when: two people write at once; you add a new setting; you want graphs; you want the model file too",
+        "next lesson: MLflow, the same idea done properly"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A run is one try: these settings on this data gave this result. Lose one of them and the number cannot be repeated.",
+  "A number you cannot repeat is only a story; nobody puts a story live.",
+  "The video's nine tree depths took one minute (the real run: best depth 8, error 3.48 lakh) and were gone when the laptop closed; 27 tries a day for 20 days is 540 results.",
+  "Save five things for every run: settings, data (file and version), code (the Git commit), the result as a number, and the model file.",
+  "Start simple: one csv row at the end of every try, bad runs too. The csv breaks with two writers, new settings, graphs and model files, so lesson 2.2 uses MLflow."
+ ],
+ "recap": [
+  "If you cannot repeat it, you do not have it: write the recipe on the day the sambar comes out well.",
+  "A note like \"forest, 300 trees, 3.00\" still needs the data version and the seed.",
+  "Save the bad runs too, so you never try the same thing twice."
+ ]
+}

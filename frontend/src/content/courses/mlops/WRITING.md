@@ -34,7 +34,10 @@ API), and nothing about running a model for real users yet. Telugu-first, long f
 - **Never put real-looking passwords or keys in code**: no password, token or key, not even a fake one that looks
   real (`sk-...`, `ghp_...`, `AKIA...`, `password = "..."`). Secrets come from the platform: `${{ secrets.GITHUB_TOKEN }}` in a workflow,
   `os.environ["API_KEY"]` in Python, with a sentence saying where the value is kept (checked).
-- No links out of nm7 (checked: no `http`, `www.` or `.com`). Write "the Docker website", never its address.
+- No links out of nm7 (checked: no `http`, `www.` or `.com`). Write "the Docker website", never its address. Inside
+  code only (a step's code and output, a cheat sheet example, a solution), an address on the student's own computer
+  is allowed as the video shows it: `http://localhost:5000`, `http://localhost:8000/predict`, or a Compose service by
+  its name and port, `http://api:8000` (`CODE_ADDRESSES` in `lib/mlopscourse/check.js`); never in the text.
 - Telugu text shows in Noto Sans Telugu everywhere, also inside code (`src/styles/teluguFont.test.js`).
 - Lesson titles are fixed: they match the video files (`content/mlopscourse/videos.txt`, "<number> <title>.mp4", which
   Admin's Upload many matches on the number, so a file name that drops a comma, "9.1 Kubernetes the idea.mp4", still
@@ -119,7 +122,7 @@ app (`flats.csv`, 1200 rows; `size, metro_km, age` to `price` in lakh; LinearReg
 | 0.2 MLOps around you in India | live models in a day; fresh data, speed, safety, cost; the four questions |
 | 0.3 Your tools | the seven tools, one job each; the venv, the installs, the versions; the project folder |
 | 1.1 Why notebooks break | hidden state, cell order, no seed; restart and run all |
-| 1.2 Folders, scripts and settings | data/, src/, tests/, models/, config.yaml; `train.py` from the command line |
+| 1.2 Folders, scripts and settings | data/, src/, tests/, models/, config.yaml; `train.py` from the command line; `.gitignore`, keys in `.env` |
 | 1.3 Virtual environments and versions | venv, `pip freeze`, pinned `requirements.txt`, version errors |
 | 1.4 Testing data and models | pytest; tests for data (ranges, missing) and for the model (bigger costs more, error limit) |
 | 2.1 Why results get lost | a run = code, data, settings, result; why a notebook page is not enough |

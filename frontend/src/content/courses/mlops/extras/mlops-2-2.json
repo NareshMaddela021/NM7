@@ -1,0 +1,95 @@
+{
+ "lesson": "mlops-2-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "mlflow.set_tracking_uri(\"sqlite:///mlflow.db\") and mlflow.set_experiment(\"flat-price\") open the diary.",
+   "with mlflow.start_run(run_name=\"...\"): one page; log_params for what you set, log_metric for what you got.",
+   "mlflow.sklearn.log_model(m, name=\"model\", input_example=...) saves the model, its library versions and a sample input.",
+   "Trees and forests need skops_trusted_types=[\"sklearn.tree._tree.Tree\"], only for your own models.",
+   "mlflow ui --backend-store-uri sqlite:///mlflow.db, then open localhost:5000 in the browser."
+  ],
+  "syntax": [
+   {
+    "code": "# MLflow, to read (run it on your own computer):\n# import mlflow\n# mlflow.set_tracking_uri(\"sqlite:///mlflow.db\")\n# mlflow.set_experiment(\"flat-price\")\n# with mlflow.start_run(run_name=\"forest-300\"):\n#     mlflow.log_params({\"model\": \"forest\", \"trees\": 300, \"seed\": 7})\n#     mlflow.log_metric(\"error\", 3.0)\n",
+    "note": "One run with its params and one metric. Run it on your own computer after pip install mlflow."
+   },
+   {
+    "code": "# MLflow, to read (run it on your own computer):\n# mlflow.sklearn.log_model(m, name=\"model\",\n#     input_example=b.iloc[:2],\n#     skops_trusted_types=[\"sklearn.tree._tree.Tree\"])\n",
+    "note": "Save the model file in the same run. The trusted types line is needed for trees and forests you trained yourself."
+   },
+   {
+    "code": "settings = {\"trees\": 300, \"seed\": 7}\nnumbers = {\"error\": 3.0}\nprint(\"params\", settings, \"| metrics\", numbers)\n",
+    "note": "A run page in plain Python: two dicts, what you set and what you got."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Naming runs test, test2, new.",
+    "fix": "Name each run by what changed: forest-300, no-age-column."
+   },
+   {
+    "mistake": "Adding skops_trusted_types for a model file someone sent you.",
+    "fix": "Trust only models you trained yourself; a file from outside can run harmful code when loaded."
+   },
+   {
+    "mistake": "Starting with autolog and drowning in logged things.",
+    "fix": "Log by hand first (params, the error, the model); try autolog once you know what matters."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Which of these is a metric?",
+   "options": [
+    "depth = 8",
+    "seed = 7",
+    "error = 3.48",
+    "model = \"linear\""
+   ],
+   "answer": 2,
+   "explain": "A metric is what the run gave you; depth, seed and model are params you set."
+  },
+  {
+   "q": "Where does MLflow keep the diary in this lesson?",
+   "options": [
+    "On a website far away",
+    "In mlflow.db on your own laptop",
+    "Inside the model file"
+   ],
+   "answer": 1,
+   "explain": "set_tracking_uri(\"sqlite:///mlflow.db\") keeps everything in one file on your laptop; the data goes nowhere."
+  },
+  {
+   "q": "A tree model stops with \"untrusted types ['sklearn.tree._tree.Tree']\". It is your own model. What do you do?",
+   "options": [
+    "Switch to a linear model",
+    "Add skops_trusted_types=[\"sklearn.tree._tree.Tree\"] to log_model",
+    "Delete mlflow.db",
+    "Rename the run"
+   ],
+   "answer": 1,
+   "explain": "The check protects you from model files you did not make; for your own tree, list that one type as trusted."
+  },
+  {
+   "q": "In the video's real run of five models, which had the smallest test error?",
+   "options": [
+    "linear, 2.69",
+    "forest 300, 3.00",
+    "tree full, 3.96",
+    "tree 3, 4.97"
+   ],
+   "answer": 0,
+   "explain": "The data was made with a straight-line formula, so the simple linear model won."
+  },
+  {
+   "q": "Which run name is best?",
+   "options": [
+    "test2",
+    "new",
+    "no-age-column"
+   ],
+   "answer": 2,
+   "explain": "A name that says what changed still makes sense a month later."
+  }
+ ]
+}

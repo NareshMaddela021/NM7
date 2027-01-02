@@ -1,0 +1,99 @@
+{
+ "lesson": "mlops-1-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "A notebook remembers what you ran in click order; the screen does not show it (hidden state).",
+   "A cell that changes a value in place gives another result every time it runs again.",
+   "Give every random step a seed: train_test_split(..., random_state=7).",
+   "Use paths relative to the project folder (data/flats.csv), never C:/Users/<name>/Desktop.",
+   "Before you trust a notebook: Kernel > Restart and Run All. Then move the steps into a script."
+  ],
+  "syntax": [
+   {
+    "code": "from sklearn.model_selection import train_test_split\n\nX = [[1], [2], [3], [4], [5], [6], [7], [8]]\ny = [10, 20, 30, 40, 50, 60, 70, 80]\na, b, c, d = train_test_split(X, y, test_size=0.25, random_state=7)\nprint(d)   # the same test rows on every run\n",
+    "note": "random_state fixes how the rows are shuffled, so the split and the error repeat."
+   },
+   {
+    "code": "from pathlib import Path\n\npath = Path(\"data\") / \"flats.csv\"\nprint(path)   # data/flats.csv: works wherever the project is\n",
+    "note": "A path inside the project folder works on every laptop and on the server."
+   },
+   {
+    "code": "sizes = [1100, 1166]\nsizes = [s * 0.0929 for s in sizes]   # run this once only\nprint([round(s, 1) for s in sizes])\n",
+    "note": "A step that changes data in place belongs in a script that runs each line once."
+   },
+   {
+    "code": "x = 10\nx = x + 5\nx = x + 5   # the same cell, clicked again\nprint(x)    # 20, not 15\n",
+    "note": "Memory counts every click, even when the screen shows the cell once."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Reporting the best of several runs with no seed (2.61 of 2.61 to 3.34).",
+    "fix": "Fix the seed and report that one run, or report the average."
+   },
+   {
+    "mistake": "Keeping flats_final, flats_final2 and flats_final2_REAL.",
+    "fix": "One file, with its history in Git (Git and GitHub course, 1.1 Why save versions)."
+   },
+   {
+    "mistake": "Trusting a notebook because it ran once on your laptop.",
+    "fix": "Restart and Run All; if it stops, fix the order before anyone else uses it."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Cell 3 prints size * rate / 1e5 and gave 72.0. A later cell sets rate = 7000 and you run cell 3 again. What does it print?",
+   "options": [
+    "72.0, the code did not change",
+    "84.0",
+    "An error",
+    "0.0"
+   ],
+   "answer": 1,
+   "explain": "The memory now has rate = 7000, so 1200 x 7000 / 100000 = 84.0. The code is the same, the click order changed the answer."
+  },
+  {
+   "q": "The cell df[\"size\"] *= 0.0929 ran twice by mistake. What happens?",
+   "options": [
+    "Python stops with an error",
+    "Nothing, it is the same as once",
+    "Sizes become tiny (average 9.35) and no error shows"
+   ],
+   "answer": 2,
+   "explain": "Each run multiplies again: 100.7 after one run, 9.35 after two (the real run), with no error."
+  },
+  {
+   "q": "The same training code with no seed gave errors from 2.61 to 3.34 lakh. What is the fix?",
+   "options": [
+    "Give the split a seed, like random_state=7",
+    "Report the best run, 2.61",
+    "Run it until it gives 2.61 again",
+    "Use a bigger test part"
+   ],
+   "answer": 0,
+   "explain": "A seed starts the random split the same way every time; with random_state=7 the real run gives 2.69 every time."
+  },
+  {
+   "q": "What is the honest test of a notebook?",
+   "options": [
+    "It ran once on my laptop",
+    "The output looks right",
+    "Save it as final2",
+    "Kernel > Restart and Run All"
+   ],
+   "answer": 3,
+   "explain": "An empty memory and every cell once, top to bottom: if it passes, others can run it too; if it fails, it worked by luck."
+  },
+  {
+   "q": "pd.read_csv(\"C:/Users/Ravi/Desktop/flats final 2.csv\") works for Ravi. What happens on the server?",
+   "options": [
+    "It works, the file name is the same",
+    "FileNotFoundError: that path is only on Ravi's laptop",
+    "It reads an empty table"
+   ],
+   "answer": 1,
+   "explain": "The server has no Ravi and no Desktop. Use a path inside the project, like data/flats.csv, kept in config.yaml (1.2)."
+  }
+ ]
+}

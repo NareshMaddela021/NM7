@@ -1,0 +1,792 @@
+{
+ "lesson": "mlops-2-4",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Many shirts on the rack, one on display. Changing the display takes a minute, and no shirt is thrown away."
+  },
+  "example": "The flat app asks for models:/flat-price@live. With the label on version 1 a flat costs 67.0 lakh, on version 2 it costs 69.5; moving the label back gives 67.0 again, and the app never changed.",
+  "name": "The model registry",
+  "definition": "A shelf of numbered model versions with labels such as live and test; the app asks for a label, so moving it changes or rolls back the live model.",
+  "usedIn": "Banks that must show which model refused a loan, food and shopping apps that change models often, and any team with a live model."
+ },
+ "questions": [
+  {
+   "id": "mlops-2-4-q1",
+   "display": "2.4.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Which version is live",
+   "prompt": "The first line is n. Then n lines: a label and the version it is on, like live 1. The last line is the label the app asks for.\nPrint <label> is version <v>, or Registered model alias <label> not found when no such label exists.",
+   "tests": [
+    {
+     "in": "1\nlive 1\nlive\n",
+     "out": "live is version 1"
+    },
+    {
+     "in": "2\nlive 1\ntest 2\nliv\n",
+     "out": "Registered model alias liv not found"
+    },
+    {
+     "in": "2\nlive 4\ntest 5\ntest\n",
+     "out": "test is version 5"
+    },
+    {
+     "in": "1\ntest 3\nlive\n",
+     "out": "Registered model alias live not found"
+    },
+    {
+     "in": "3\nlive 7\ntest 8\nold 2\nlive\n",
+     "out": "live is version 7"
+    },
+    {
+     "in": "1\nlive 2\nLive\n",
+     "out": "Registered model alias Live not found"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The video: the live label is on version 1, so the app gets version 1."
+    },
+    {
+     "test": 1,
+     "why": "The video's spelling mistake: \"liv\" is not a label, so loading stops loudly with the real error text."
+    },
+    {
+     "test": 2,
+     "why": "Two labels: test points at version 5, the one being checked."
+    }
+   ],
+   "hints": {
+    "idea": "A label is a name that points at one version; the app asks for the name.",
+    "approach": "Keep the labels in a dict; look the asked label up; a missing key gives the not found line.",
+    "outline": "labels[name] = int(v); if ask in labels: print the version, else the not found line."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the labels into a dict.",
+     "Read the asked label.",
+     "Print its version or the not found message."
+    ],
+    "why": "A dict lookup is O(1). Stopping on a missing label is better than quietly serving a wrong model."
+   },
+   "solution": {
+    "python": "labels = {}\nfor _ in range(int(input())):\n    name, v = input().split()\n    labels[name] = int(v)\nask = input().strip()\nif ask in labels:\n    print(f\"{ask} is version {labels[ask]}\")\nelse:\n    print(f\"Registered model alias {ask} not found\")\n"
+   },
+   "starter": {
+    "python": "labels = {}\nfor _ in range(int(input())):\n    name, v = input().split()\n    labels[name] = int(v)\nask = input().strip()\nprint(f\"{ask} is version 1\")\n"
+   },
+   "mistake": {
+    "text": "Falling back to some version when the label is missing.",
+    "why": "A silent fallback serves a wrong model; stop with the not found message instead."
+   }
+  },
+  {
+   "id": "mlops-2-4-q2",
+   "display": "2.4.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Created version",
+   "prompt": "Line 1: the version numbers already on the shelf, separated by spaces, or none. Line 2: how many models you register now.\nEach new model gets the biggest number so far + 1 (1 when the shelf is empty). Print Created version '<v>' of model 'flat-price' for each, then versions <all numbers on the shelf, separated by spaces>.",
+   "tests": [
+    {
+     "in": "none\n1\n",
+     "out": "Created version '1' of model 'flat-price'\nversions 1"
+    },
+    {
+     "in": "1\n1\n",
+     "out": "Created version '2' of model 'flat-price'\nversions 1 2"
+    },
+    {
+     "in": "1 2 3\n2\n",
+     "out": "Created version '4' of model 'flat-price'\nCreated version '5' of model 'flat-price'\nversions 1 2 3 4 5"
+    },
+    {
+     "in": "none\n3\n",
+     "out": "Created version '1' of model 'flat-price'\nCreated version '2' of model 'flat-price'\nCreated version '3' of model 'flat-price'\nversions 1 2 3"
+    },
+    {
+     "in": "1 2 4\n1\n",
+     "out": "Created version '5' of model 'flat-price'\nversions 1 2 4 5"
+    },
+    {
+     "in": "2 5\n2\n",
+     "out": "Created version '6' of model 'flat-price'\nCreated version '7' of model 'flat-price'\nversions 2 5 6 7"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "An empty shelf: the first model becomes version 1, the real message of the video."
+    },
+    {
+     "test": 1,
+     "why": "Version 1 is there, so the better model of example 2 becomes version 2."
+    },
+    {
+     "test": 2,
+     "why": "Three versions on the shelf: the next two are 4 and 5."
+    }
+   ],
+   "hints": {
+    "idea": "Versions are numbered in order: the next one is one more than the biggest on the shelf.",
+    "approach": "Read the numbers (none means an empty list); each new version is max(shelf, default=0) + 1.",
+    "outline": "v = max(shelf, default=0) + 1; shelf.append(v); print the message; at the end print the shelf."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the shelf.",
+     "For every new model take the biggest number + 1.",
+     "Add it and print the message.",
+     "Print all versions."
+    ],
+    "why": "max with default=0 handles the empty shelf. O(versions) per new model."
+   },
+   "solution": {
+    "python": "line = input().strip()\nshelf = [] if line == \"none\" else [int(x) for x in line.split()]\nfor _ in range(int(input())):\n    v = max(shelf, default=0) + 1\n    shelf.append(v)\n    print(f\"Created version '{v}' of model 'flat-price'\")\nprint(\"versions\", *shelf)\n"
+   },
+   "starter": {
+    "python": "line = input().strip()\nfor _ in range(int(input())):\n    print(\"Created version '1' of model 'flat-price'\")\n"
+   }
+  },
+  {
+   "id": "mlops-2-4-q3",
+   "display": "2.4.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Price from live",
+   "prompt": "The first line is n. Then n lines: a version and the price it gives for one flat, like 1 67.0. The last line is the version the live label is on.\nPrint live is version <v>: <price, 1 decimal> lakh, then versions on the shelf <n>.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "2\n1 67.0\n2 69.5\n2\n",
+     "out": "live is version 2: 69.5 lakh\nversions on the shelf 2"
+    },
+    {
+     "in": "2\n1 67.0\n2 69.5\n1\n",
+     "out": "live is version 1: 67.0 lakh\nversions on the shelf 2"
+    },
+    {
+     "in": "3\n1 62.4\n2 64.1\n3 63.8\n3\n",
+     "out": "live is version 3: 63.8 lakh\nversions on the shelf 3"
+    },
+    {
+     "in": "1\n4 71.2\n4\n",
+     "out": "live is version 4: 71.2 lakh\nversions on the shelf 1"
+    },
+    {
+     "in": "4\n1 45.5\n2 47.0\n3 46.2\n4 44.9\n2\n",
+     "out": "live is version 2: 47.0 lakh\nversions on the shelf 4"
+    },
+    {
+     "in": "2\n7 80.3\n8 79.6\n8\n",
+     "out": "live is version 8: 79.6 lakh\nversions on the shelf 2"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The video's flat (the real run): with the label on version 2 the app says 69.5 lakh."
+    },
+    {
+     "test": 1,
+     "why": "The label moved back to version 1: 67.0 again, with no change to the app."
+    },
+    {
+     "test": 2,
+     "why": "Three versions, live on 3: the app gets 63.8."
+    }
+   ],
+   "hints": {
+    "idea": "The app always asks for live; which price it gets depends only on where the label is.",
+    "approach": "Keep version: price in a dict and look up the live version.",
+    "outline": "price[int(v)] = float(p); print the live line with :.1f and the count."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the versions and prices.",
+     "Read the live version.",
+     "Print its price and the count of versions."
+    ],
+    "why": "This is example 2 of the video in a few lines: moving the label changes the answer. O(n)."
+   },
+   "solution": {
+    "python": "price = {}\nn = int(input())\nfor _ in range(n):\n    v, p = input().split()\n    price[int(v)] = float(p)\nlive = int(input())\nprint(f\"live is version {live}: {price[live]:.1f} lakh\")\nprint(\"versions on the shelf\", n)\n"
+   },
+   "starter": {
+    "python": "price = {}\nn = int(input())\nfor _ in range(n):\n    v, p = input().split()\n    price[int(v)] = float(p)\nlive = int(input())\nprint(f\"live is version {live}\")\n"
+   }
+  },
+  {
+   "id": "mlops-2-4-q4",
+   "display": "2.4.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Label or number",
+   "prompt": "The first line is n. Then n model addresses from app code, like models:/flat-price@live.\nPrint <address> label ok when it asks for a label (it contains @), <address> number fixed in the app when the part after the last / is a number, else <address> not a model address (it must start with models:/). Last print fix <count of addresses that are not label ok>.",
+   "tests": [
+    {
+     "in": "2\nmodels:/flat-price@live\nmodels:/flat-price/4\n",
+     "out": "models:/flat-price@live label ok\nmodels:/flat-price/4 number fixed in the app\nfix 1"
+    },
+    {
+     "in": "1\nfinal2_real.joblib\n",
+     "out": "final2_real.joblib not a model address\nfix 1"
+    },
+    {
+     "in": "2\nmodels:/flat-price@test\nmodels:/flat-price@live\n",
+     "out": "models:/flat-price@test label ok\nmodels:/flat-price@live label ok\nfix 0"
+    },
+    {
+     "in": "3\nmodels:/flat-price/12\nmodels:/loan-check/3\nmodels:/loan-check@live\n",
+     "out": "models:/flat-price/12 number fixed in the app\nmodels:/loan-check/3 number fixed in the app\nmodels:/loan-check@live label ok\nfix 2"
+    },
+    {
+     "in": "2\nmodel.pkl\nmodels:/flat-price@liv\n",
+     "out": "model.pkl not a model address\nmodels:/flat-price@liv label ok\nfix 1"
+    },
+    {
+     "in": "1\nmodels:/flat-price/latest\n",
+     "out": "models:/flat-price/latest not a model address\nfix 1"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The label address is right; \"models:/flat-price/4\" fixes the number in the app, the common mistake."
+    },
+    {
+     "test": 1,
+     "why": "A file name in the app: nobody knows which model that is."
+    },
+    {
+     "test": 2,
+     "why": "Both addresses ask for labels: nothing to fix."
+    }
+   ],
+   "hints": {
+    "idea": "An app should name a label, so the live model can change without a new app.",
+    "approach": "Check startswith(\"models:/\") and \"@\"; else look at the part after the last / with rsplit and isdigit.",
+    "outline": "if a.startswith(\"models:/\") and \"@\" in a: label ok; elif the last part isdigit: number; else not a model address; count the fixes."
+   },
+   "tutorial": {
+    "steps": [
+     "Read each address.",
+     "A models:/ address with @ is a label.",
+     "A models:/ address ending in a number fixes the version.",
+     "Anything else is not a model address.",
+     "Print the count to fix."
+    ],
+    "why": "A code review check in a few lines: it finds the hard-coded version numbers before they ship. O(n)."
+   },
+   "solution": {
+    "python": "bad = 0\nfor _ in range(int(input())):\n    a = input().strip()\n    if a.startswith(\"models:/\") and \"@\" in a:\n        print(a, \"label ok\")\n        continue\n    bad += 1\n    if a.startswith(\"models:/\") and a.rsplit(\"/\", 1)[1].isdigit():\n        print(a, \"number fixed in the app\")\n    else:\n        print(a, \"not a model address\")\nprint(\"fix\", bad)\n"
+   },
+   "starter": {
+    "python": "for _ in range(int(input())):\n    a = input().strip()\n    print(a, \"label ok\")\n"
+   },
+   "mistake": {
+    "text": "Counting \"models:/flat-price@liv\" as wrong here.",
+    "why": "It is a label address; the spelling is caught when it loads (alias not found), which stops loudly."
+   }
+  },
+  {
+   "id": "mlops-2-4-q5",
+   "display": "2.4.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Move and go back",
+   "prompt": "The first line is n, then n lines: a version and its price for one flat. Then m, then m commands: set <v> moves the live label to version v, ask asks the app for the price.\nset prints live is version <v>, or version <v> does not exist (the label stays). ask prints ask: <price, 1 decimal> lakh from version <v>, or no live model yet.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "2\n1 67.0\n2 69.5\n6\nset 1\nask\nset 2\nask\nset 1\nask\n",
+     "out": "live is version 1\nask: 67.0 lakh from version 1\nlive is version 2\nask: 69.5 lakh from version 2\nlive is version 1\nask: 67.0 lakh from version 1"
+    },
+    {
+     "in": "2\n1 67.0\n2 69.5\n4\nask\nset 3\nset 2\nask\n",
+     "out": "no live model yet\nversion 3 does not exist\nlive is version 2\nask: 69.5 lakh from version 2"
+    },
+    {
+     "in": "3\n1 50.2\n2 51.0\n3 49.7\n4\nset 3\nask\nset 9\nask\n",
+     "out": "live is version 3\nask: 49.7 lakh from version 3\nversion 9 does not exist\nask: 49.7 lakh from version 3"
+    },
+    {
+     "in": "2\n4 72.5\n5 88.0\n4\nset 5\nask\nset 4\nask\n",
+     "out": "live is version 5\nask: 88.0 lakh from version 5\nlive is version 4\nask: 72.5 lakh from version 4"
+    },
+    {
+     "in": "1\n1 40.0\n3\nset 1\nask\nask\n",
+     "out": "live is version 1\nask: 40.0 lakh from version 1\nask: 40.0 lakh from version 1"
+    },
+    {
+     "in": "3\n2 61.1\n3 60.4\n4 62.9\n6\nset 2\nset 4\nask\nset 2\nask\nset 0\n",
+     "out": "live is version 2\nlive is version 4\nask: 62.9 lakh from version 4\nlive is version 2\nask: 61.1 lakh from version 2\nversion 0 does not exist"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The video's real run: 67.0, then 69.5 after moving to version 2, then 67.0 again after going back. The app never changed."
+    },
+    {
+     "test": 1,
+     "why": "Asking before any label is set has no answer; a label cannot move to version 3, which does not exist."
+    },
+    {
+     "test": 2,
+     "why": "A wrong version number leaves the label where it was: the app still gets 49.7."
+    }
+   ],
+   "hints": {
+    "idea": "Moving the label changes the answer at once; a move to a missing version must not break the live model.",
+    "approach": "Keep price in a dict and live = None; set checks the version first; ask reads price[live].",
+    "outline": "if cmd[0] == \"set\": check v in price, move or refuse; elif live is None: no live model yet; else print the price."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the versions and their prices.",
+     "Start with no live label.",
+     "set: move only to an existing version.",
+     "ask: print the live price, or no live model yet."
+    ],
+    "why": "Going back is just another set: one line, no new app, as in the video. O(1) per command."
+   },
+   "solution": {
+    "python": "price = {}\nfor _ in range(int(input())):\n    v, p = input().split()\n    price[int(v)] = float(p)\nlive = None\nfor _ in range(int(input())):\n    cmd = input().split()\n    if cmd[0] == \"set\":\n        v = int(cmd[1])\n        if v in price:\n            live = v\n            print(\"live is version\", v)\n        else:\n            print(f\"version {v} does not exist\")\n    elif live is None:\n        print(\"no live model yet\")\n    else:\n        print(f\"ask: {price[live]:.1f} lakh from version {live}\")\n"
+   },
+   "starter": {
+    "python": "price = {}\nfor _ in range(int(input())):\n    v, p = input().split()\n    price[int(v)] = float(p)\nfor _ in range(int(input())):\n    cmd = input().split()\n    print(cmd)\n"
+   }
+  },
+  {
+   "id": "mlops-2-4-q6",
+   "display": "2.4.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Rules for the label",
+   "prompt": "Line 1: the people who may move the live label. Line 2: the version live is on now. Then n, then n moves: who, the version, pass or fail for the tests, and a note of why (the note may be missing), like asha 3 pass better on new flats.\nCheck in this order: who may move it (else refused: <who> cannot move the label), tests pass (else refused: tests must pass first), a note (else refused: write why, in one line). If all are fine move the label and print moved to version <v>: <note>. Last print live is version <v>.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "asha ravi\n1\n3\nkiran 2 pass new data\nasha 2 fail better error\nravi 2 pass better error on all groups\n",
+     "out": "refused: kiran cannot move the label\nrefused: tests must pass first\nmoved to version 2: better error on all groups\nlive is version 2"
+    },
+    {
+     "in": "asha ravi\n2\n1\nasha 3 pass\n",
+     "out": "refused: write why, in one line\nlive is version 2"
+    },
+    {
+     "in": "meena\n4\n2\nmeena 5 pass trained on more months\nmeena 4 pass going back, v5 wrong\n",
+     "out": "moved to version 5: trained on more months\nmoved to version 4: going back, v5 wrong\nlive is version 4"
+    },
+    {
+     "in": "asha ravi\n1\n2\nlakshmi 2 pass new model\nsuresh 2 pass new model\n",
+     "out": "refused: lakshmi cannot move the label\nrefused: suresh cannot move the label\nlive is version 1"
+    },
+    {
+     "in": "ravi\n3\n3\nravi 4 fail quick fix\nravi 4 pass\nravi 4 pass tests green, error 2.69\n",
+     "out": "refused: tests must pass first\nrefused: write why, in one line\nmoved to version 4: tests green, error 2.69\nlive is version 4"
+    },
+    {
+     "in": "asha ravi\n6\n2\nasha 7 pass smaller file\nravi 8 pass new columns\n",
+     "out": "moved to version 7: smaller file\nmoved to version 8: new columns\nlive is version 8"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The video's rules: kiran is not one of the two people, asha's move fails the tests, ravi's move passes every rule. Live ends on version 2."
+    },
+    {
+     "test": 1,
+     "why": "Tests pass but there is no note: nobody will know why the label moved, so it is refused."
+    },
+    {
+     "test": 2,
+     "why": "Going back follows the same rules: meena moves to 5, then back to 4 with a note."
+    }
+   ],
+   "hints": {
+    "idea": "Moving the live label changes what every customer gets, so it has rules: who, tests, a note.",
+    "approach": "Read the allowed names into a set; split each move with who, v, tests, *note; check the rules in order.",
+    "outline": "if who not in allowed ... elif tests != \"pass\" ... elif not note ... else move and print; print the live version at the end."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the allowed people and the live version.",
+     "For each move, check who, then the tests, then the note.",
+     "Print the first rule that fails, or move the label.",
+     "Print where live ends."
+    ],
+    "why": "Only the first failed rule is printed, like a real review. *note collects the rest of the line, which may be empty. O(moves)."
+   },
+   "solution": {
+    "python": "allowed = set(input().split())\nlive = int(input())\nfor _ in range(int(input())):\n    who, v, tests, *note = input().split()\n    if who not in allowed:\n        print(f\"refused: {who} cannot move the label\")\n    elif tests != \"pass\":\n        print(\"refused: tests must pass first\")\n    elif not note:\n        print(\"refused: write why, in one line\")\n    else:\n        live = int(v)\n        print(f\"moved to version {v}: {' '.join(note)}\")\nprint(\"live is version\", live)\n"
+   },
+   "starter": {
+    "python": "allowed = set(input().split())\nlive = int(input())\nfor _ in range(int(input())):\n    who, v, tests, *note = input().split()\n    live = int(v)\nprint(\"live is version\", live)\n"
+   }
+  },
+  {
+   "id": "mlops-2-4-q7",
+   "display": "2.4.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "The way back",
+   "prompt": "Line 1: the versions the live label has been on, oldest first; the last one is live now, like 1 2 4 5. Line 2: the versions that were deleted, separated by spaces, or none.\nThe way back is the latest earlier live version that is not deleted and is not the live one. Print live now <v>, then set_alias live <w> for that version, or no way back: keep old versions.",
+   "tests": [
+    {
+     "in": "1 2 3 4 5\nnone\n",
+     "out": "live now 5\nset_alias live 4"
+    },
+    {
+     "in": "1 2 3 4 5\n4\n",
+     "out": "live now 5\nset_alias live 3"
+    },
+    {
+     "in": "1 2\n1\n",
+     "out": "live now 2\nno way back: keep old versions"
+    },
+    {
+     "in": "3\nnone\n",
+     "out": "live now 3\nno way back: keep old versions"
+    },
+    {
+     "in": "1 2 3 2\nnone\n",
+     "out": "live now 2\nset_alias live 3"
+    },
+    {
+     "in": "2 4 6 8\n6 4\n",
+     "out": "live now 8\nset_alias live 2"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The check question of the video: version 5 is live and wrong, version 4 was fine: move the label back to 4."
+    },
+    {
+     "test": 1,
+     "why": "Version 4 was deleted to \"clean up\": the way back now skips to version 3."
+    },
+    {
+     "test": 2,
+     "why": "The only old version was deleted: there is no way back. This is why old versions are kept."
+    }
+   ],
+   "hints": {
+    "idea": "Going back means moving the label to the last good version; a deleted version is not a way back.",
+    "approach": "Walk the earlier live versions, skip deleted ones and the current one, take the last that is left.",
+    "outline": "back = [v for v in history[:-1] if v not in deleted and v != now]; back[-1] if back else the no way back line."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the history and the deleted versions.",
+     "The live version is the last one.",
+     "Keep earlier versions that still exist and are not the live one.",
+     "Print the latest of them, or no way back."
+    ],
+    "why": "Rolling back is one line only while old versions exist. O(history)."
+   },
+   "solution": {
+    "python": "history = [int(x) for x in input().split()]\nline = input().strip()\ndeleted = set() if line == \"none\" else {int(x) for x in line.split()}\nnow = history[-1]\nprint(\"live now\", now)\nback = [v for v in history[:-1] if v not in deleted and v != now]\nif back:\n    print(\"set_alias live\", back[-1])\nelse:\n    print(\"no way back: keep old versions\")\n"
+   },
+   "starter": {
+    "python": "history = [int(x) for x in input().split()]\nline = input().strip()\nprint(\"live now\", history[-1])\nprint(\"set_alias live\", history[-2])\n"
+   },
+   "mistake": {
+    "text": "Rolling back to history[-2] without checking it still exists.",
+    "why": "A deleted version cannot be loaded; skip it and go further back."
+   }
+  },
+  {
+   "id": "mlops-2-4-q8",
+   "display": "2.4.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Test first, then live",
+   "prompt": "The first line is n, then n commands. register adds the next version (1, 2, ...) and prints version <v> registered. test <v> puts the test label on v (test is version <v>). pass <v> or fail <v> is the result of the checks and needs v to be on test (version <v> passed, version <v> failed, else version <v> is not on test). live <v> moves the live label only to a version that passed (live is version <v>, else refused: version <v> has not passed on test). Any command with a version that is not registered prints version <v> does not exist. Last print live <v or none> test <v or none>.",
+   "tests": [
+    {
+     "in": "7\nregister\ntest 1\npass 1\nlive 1\nregister\ntest 2\nlive 2\n",
+     "out": "version 1 registered\ntest is version 1\nversion 1 passed\nlive is version 1\nversion 2 registered\ntest is version 2\nrefused: version 2 has not passed on test\nlive 1 test 2"
+    },
+    {
+     "in": "5\nregister\nregister\ntest 2\nfail 2\nlive 2\n",
+     "out": "version 1 registered\nversion 2 registered\ntest is version 2\nversion 2 failed\nrefused: version 2 has not passed on test\nlive none test 2"
+    },
+    {
+     "in": "5\nregister\npass 1\ntest 1\npass 1\nlive 1\n",
+     "out": "version 1 registered\nversion 1 is not on test\ntest is version 1\nversion 1 passed\nlive is version 1\nlive 1 test 1"
+    },
+    {
+     "in": "3\nregister\ntest 3\nlive 1\n",
+     "out": "version 1 registered\nversion 3 does not exist\nrefused: version 1 has not passed on test\nlive none test none"
+    },
+    {
+     "in": "7\nregister\nregister\nregister\ntest 3\npass 3\nlive 3\ntest 1\n",
+     "out": "version 1 registered\nversion 2 registered\nversion 3 registered\ntest is version 3\nversion 3 passed\nlive is version 3\ntest is version 1\nlive 3 test 1"
+    },
+    {
+     "in": "8\nregister\ntest 1\npass 1\nregister\ntest 2\npass 2\nlive 2\nlive 1\n",
+     "out": "version 1 registered\ntest is version 1\nversion 1 passed\nversion 2 registered\ntest is version 2\nversion 2 passed\nlive is version 2\nlive is version 1\nlive 1 test 2"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Example 4 of the video: version 1 goes test, passes, then live. Version 2 is on test but has not passed, so live stays on 1."
+    },
+    {
+     "test": 1,
+     "why": "Version 2 fails its checks: it never reaches customers."
+    },
+    {
+     "test": 2,
+     "why": "A pass before the test label counts for nothing; only after test 1 does the pass count."
+    }
+   ],
+   "hints": {
+    "idea": "Two labels: test for the version being checked, live for customers. A version reaches live only through test.",
+    "approach": "Keep the shelf, a set of passed versions and a labels dict; check that a version exists before anything else.",
+    "outline": "register appends; for others: exists? then test sets the label, pass and fail need labels[\"test\"] == v, live needs v in passed."
+   },
+   "tutorial": {
+    "steps": [
+     "Keep the shelf, the passed set and the labels.",
+     "register adds the next number.",
+     "Refuse versions that do not exist.",
+     "test, pass, fail and live follow their rules.",
+     "Print both labels at the end."
+    ],
+    "why": "It is the two-label habit of the video as rules a program enforces. Each command is O(1) with a set and a dict."
+   },
+   "solution": {
+    "python": "shelf, passed = [], set()\nlabels = {}\nfor _ in range(int(input())):\n    cmd, *arg = input().split()\n    if cmd == \"register\":\n        shelf.append(len(shelf) + 1)\n        print(\"version\", shelf[-1], \"registered\")\n        continue\n    v = int(arg[0])\n    if v not in shelf:\n        print(f\"version {v} does not exist\")\n    elif cmd == \"test\":\n        labels[\"test\"] = v\n        print(f\"test is version {v}\")\n    elif cmd in (\"pass\", \"fail\"):\n        if labels.get(\"test\") != v:\n            print(f\"version {v} is not on test\")\n        elif cmd == \"pass\":\n            passed.add(v)\n            print(f\"version {v} passed\")\n        else:\n            print(f\"version {v} failed\")\n    elif cmd == \"live\":\n        if v in passed:\n            labels[\"live\"] = v\n            print(f\"live is version {v}\")\n        else:\n            print(f\"refused: version {v} has not passed on test\")\nprint(\"live\", labels.get(\"live\", \"none\"), \"test\", labels.get(\"test\", \"none\"))\n"
+   },
+   "starter": {
+    "python": "labels = {}\nfor _ in range(int(input())):\n    cmd, *arg = input().split()\n    print(cmd)\nprint(\"live none test none\")\n"
+   }
+  },
+  {
+   "id": "mlops-2-4-q9",
+   "display": "2.4.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "A small registry",
+   "prompt": "The first line is n, then n commands for the model flat-price:\nregister <run id>: the next version (one more than the biggest ever given, even if that one was deleted); print Created version '<v>' of model 'flat-price'.\nalias <label> <v>: put the label on v (<label> is version <v>), or version <v> not found.\nload <address>: for models:/flat-price@<label> print loaded version <v> (run <id>) or Registered model alias <label> not found; for models:/flat-price/<v> print loaded version <v> (run <id>): number fixed in the app, or version <v> not found.\ndelete <v>: refused: version <v> has <its labels, sorted, joined by \", \"> when a label is on it, version <v> not found, else deleted version <v>.\nlist: one line per version, oldest first: version <v> run <id>, then its labels as @<label>, sorted, separated by spaces.",
+   "tests": [
+    {
+     "in": "5\nregister a1f3\nalias live 1\nload models:/flat-price@live\nload models:/flat-price@liv\nlist\n",
+     "out": "Created version '1' of model 'flat-price'\nlive is version 1\nloaded version 1 (run a1f3)\nRegistered model alias liv not found\nversion 1 run a1f3 @live"
+    },
+    {
+     "in": "8\nregister a1f3\nregister b7c2\nalias live 2\nalias test 2\ndelete 2\ndelete 1\nlist\nload models:/flat-price/1\n",
+     "out": "Created version '1' of model 'flat-price'\nCreated version '2' of model 'flat-price'\nlive is version 2\ntest is version 2\nrefused: version 2 has live, test\ndeleted version 1\nversion 2 run b7c2 @live @test\nversion 1 not found"
+    },
+    {
+     "in": "8\nregister r1\nregister r2\nregister r3\nalias live 3\nalias live 2\nload models:/flat-price@live\nload models:/flat-price/3\nlist\n",
+     "out": "Created version '1' of model 'flat-price'\nCreated version '2' of model 'flat-price'\nCreated version '3' of model 'flat-price'\nlive is version 3\nlive is version 2\nloaded version 2 (run r2)\nloaded version 3 (run r3): number fixed in the app\nversion 1 run r1\nversion 2 run r2 @live\nversion 3 run r3"
+    },
+    {
+     "in": "5\nalias live 1\nregister x9\nload models:/flat-price@live\ndelete 5\nlist\n",
+     "out": "version 1 not found\nCreated version '1' of model 'flat-price'\nRegistered model alias live not found\nversion 5 not found\nversion 1 run x9"
+    },
+    {
+     "in": "9\nregister p1\nregister p2\nalias live 1\nalias test 2\nlist\ndelete 2\nalias test 1\ndelete 2\nlist\n",
+     "out": "Created version '1' of model 'flat-price'\nCreated version '2' of model 'flat-price'\nlive is version 1\ntest is version 2\nversion 1 run p1 @live\nversion 2 run p2 @test\nrefused: version 2 has test\ntest is version 1\ndeleted version 2\nversion 1 run p1 @live @test"
+    },
+    {
+     "in": "7\nregister k1\nregister k2\ndelete 2\nregister k3\nalias live 3\nload models:/flat-price/2\nlist\n",
+     "out": "Created version '1' of model 'flat-price'\nCreated version '2' of model 'flat-price'\ndeleted version 2\nCreated version '3' of model 'flat-price'\nlive is version 3\nversion 2 not found\nversion 1 run k1\nversion 3 run k3 @live"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The video's registry: version 1 with the live label; \"liv\" stops with the real message, and list shows @live on version 1, like the MLflow screen."
+    },
+    {
+     "test": 1,
+     "why": "Version 2 holds live and test, so it cannot be deleted; version 1 has no label and can go, but then there is no way back, and loading /1 fails."
+    },
+    {
+     "test": 2,
+     "why": "Moving live from 3 back to 2 is one command; loading /3 still works but fixes the number in the app."
+    }
+   ],
+   "hints": {
+    "idea": "A registry keeps versions, labels and the runs they came from; a version with a label must not be deleted.",
+    "approach": "Use two dicts: versions (v: run id) and labels (label: v). Each command checks its own rules.",
+    "outline": "register: a counter of the biggest number ever given, + 1; alias: check v exists; load: split on @ or the last /; delete: refuse when a label points at v; list: loop versions with their labels."
+   },
+   "tutorial": {
+    "steps": [
+     "Keep versions and labels in two dicts.",
+     "register and alias with their checks.",
+     "load by label or by number with the right messages.",
+     "delete only a version without labels.",
+     "list every version with its labels."
+    ],
+    "why": "This is the MLflow registry in miniature. A deleted number is never given again, so version 2 always means the same model. Every command is O(versions) at most."
+   },
+   "solution": {
+    "python": "versions = {}                 # version: run id\nlabels = {}                   # label: version\nlast = 0                      # the biggest number ever given\nfor _ in range(int(input())):\n    cmd, *arg = input().split()\n    if cmd == \"register\":\n        last += 1\n        v = last\n        versions[v] = arg[0]\n        print(f\"Created version '{v}' of model 'flat-price'\")\n    elif cmd == \"alias\":\n        label, v = arg[0], int(arg[1])\n        if v in versions:\n            labels[label] = v\n            print(f\"{label} is version {v}\")\n        else:\n            print(f\"version {v} not found\")\n    elif cmd == \"load\":\n        uri = arg[0]\n        if \"@\" in uri:\n            label = uri.split(\"@\")[1]\n            if label in labels:\n                v = labels[label]\n                print(f\"loaded version {v} (run {versions[v]})\")\n            else:\n                print(f\"Registered model alias {label} not found\")\n        else:\n            v = int(uri.rsplit(\"/\", 1)[1])\n            print(f\"loaded version {v} (run {versions[v]}): number fixed in the app\" if v in versions else f\"version {v} not found\")\n    elif cmd == \"delete\":\n        v = int(arg[0])\n        held = sorted(l for l, x in labels.items() if x == v)\n        if v not in versions:\n            print(f\"version {v} not found\")\n        elif held:\n            print(f\"refused: version {v} has {', '.join(held)}\")\n        else:\n            del versions[v]\n            print(f\"deleted version {v}\")\n    elif cmd == \"list\":\n        for v, run in versions.items():\n            tags = \" \".join(\"@\" + l for l, x in sorted(labels.items()) if x == v)\n            print(f\"version {v} run {run} {tags}\".rstrip())\n"
+   },
+   "starter": {
+    "python": "versions, labels = {}, {}\nfor _ in range(int(input())):\n    cmd, *arg = input().split()\n    if cmd == \"register\":\n        versions[len(versions) + 1] = arg[0]\n"
+   }
+  },
+  {
+   "id": "mlops-2-4-q10",
+   "display": "2.4.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Which model said no?",
+   "prompt": "The first line is n, then n label moves in time order: a time HH:MM and the version live moved to, like 09:00 1. Then m, then m loan requests: a time and a request id, like 10:15 L101.\nA request is answered by the version live was on at that time (the last move at or before it). Print <id> at <time>: version <v>, or <id> at <time>: no live model before the first move. Last print version <v> answered <count> for each version that answered, smallest version first.",
+   "tests": [
+    {
+     "in": "3\n09:00 1\n12:00 2\n12:20 1\n4\n10:15 L101\n12:05 L102\n12:20 L103\n15:40 L104\n",
+     "out": "L101 at 10:15: version 1\nL102 at 12:05: version 2\nL103 at 12:20: version 1\nL104 at 15:40: version 1\nversion 1 answered 3\nversion 2 answered 1"
+    },
+    {
+     "in": "1\n10:00 3\n3\n09:59 L1\n10:00 L2\n18:30 L3\n",
+     "out": "L1 at 09:59: no live model\nL2 at 10:00: version 3\nL3 at 18:30: version 3\nversion 3 answered 2"
+    },
+    {
+     "in": "4\n08:00 4\n08:30 5\n09:00 4\n09:30 5\n5\n08:10 A\n08:45 B\n09:10 C\n09:45 D\n09:20 E\n",
+     "out": "A at 08:10: version 4\nB at 08:45: version 5\nC at 09:10: version 4\nD at 09:45: version 5\nE at 09:20: version 4\nversion 4 answered 3\nversion 5 answered 2"
+    },
+    {
+     "in": "2\n00:00 1\n23:00 2\n2\n22:59 X\n23:01 Y\n",
+     "out": "X at 22:59: version 1\nY at 23:01: version 2\nversion 1 answered 1\nversion 2 answered 1"
+    },
+    {
+     "in": "2\n11:00 7\n11:05 8\n4\n11:04 P\n11:05 Q\n11:06 R\n10:00 S\n",
+     "out": "P at 11:04: version 7\nQ at 11:05: version 8\nR at 11:06: version 8\nS at 10:00: no live model\nversion 7 answered 1\nversion 8 answered 2"
+    },
+    {
+     "in": "3\n06:00 2\n14:00 3\n14:10 2\n5\n13:59 T1\n14:05 T2\n14:10 T3\n20:00 T4\n14:09 T5\n",
+     "out": "T1 at 13:59: version 2\nT2 at 14:05: version 3\nT3 at 14:10: version 2\nT4 at 20:00: version 2\nT5 at 14:09: version 3\nversion 2 answered 3\nversion 3 answered 2"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Live was version 1, moved to 2 at 12:00 and back to 1 at 12:20 (like the video's example 2). L102 was answered by version 2; a move at 12:20 already answers a 12:20 request."
+    },
+    {
+     "test": 1,
+     "why": "A request at 09:59 came before any model was live."
+    },
+    {
+     "test": 2,
+     "why": "The label moved four times; every request still has exactly one answer."
+    }
+   ],
+   "hints": {
+    "idea": "A bank must show which model said no to a loan. With the history of label moves, every request can be traced to one version.",
+    "approach": "Turn HH:MM into minutes; for each request take the last move whose time is at or before it; count per version.",
+    "outline": "minutes(t) = h * 60 + m; live = [v for when, v in moves if when <= minutes(t)]; live[-1] or no live model; then the counts sorted by version."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the moves as (minutes, version).",
+     "For each request find the last move at or before its time.",
+     "Print the version or no live model and count it.",
+     "Print the counts, smallest version first."
+    ],
+    "why": "The registry keeps the versions, and a log of label moves answers \"which model said no?\". A scan per request is O(moves); with many moves, bisect makes it O(log moves)."
+   },
+   "solution": {
+    "python": "def minutes(t):\n    h, m = t.split(\":\")\n    return int(h) * 60 + int(m)\n\nmoves = []\nfor _ in range(int(input())):\n    t, v = input().split()\n    moves.append((minutes(t), int(v)))\ncount = {}\nfor _ in range(int(input())):\n    t, rid = input().split()\n    live = [v for when, v in moves if when <= minutes(t)]\n    if live:\n        count[live[-1]] = count.get(live[-1], 0) + 1\n        print(f\"{rid} at {t}: version {live[-1]}\")\n    else:\n        print(f\"{rid} at {t}: no live model\")\nfor v in sorted(count):\n    print(f\"version {v} answered {count[v]}\")\n"
+   },
+   "starter": {
+    "python": "moves = []\nfor _ in range(int(input())):\n    t, v = input().split()\n    moves.append((t, int(v)))\nfor _ in range(int(input())):\n    t, rid = input().split()\n    print(f\"{rid} at {t}: version {moves[-1][1]}\")\n"
+   }
+  },
+  {
+   "id": "mlops-2-4-q11",
+   "display": "Assignment 2.4",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Release with a way back",
+   "prompt": "Line 1: the most live error you accept, in lakh. Then n, then n commands:\nregister <e>: the next version (1, 2, ...) with test error e; print version <v> registered (error <e>).\npromote <v>: make v live when nothing is live or its error is smaller than the live version's (live is version <v>), else refused: version <v> is not better than live version <w>.\nwatch <e>: the live error seen today. At most the limit: ok: <e> on version <v>. Above it: go back to the version that was live before (rollback: version <bad> to version <good> (<e> is above <limit>)), or with none alarm: <e> on version <v>, no version to go back to. With nothing live: nothing is live.\nLast print live is version <v or none> and way back <the earlier live versions, oldest first, or none>. Numbers with 2 decimals.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "4\n6\nregister 2.79\npromote 1\nregister 2.70\npromote 2\nwatch 3.1\nwatch 5.1\n",
+     "out": "version 1 registered (error 2.79)\nlive is version 1\nversion 2 registered (error 2.70)\nlive is version 2\nok: 3.10 on version 2\nrollback: version 2 to version 1 (5.10 is above 4.00)\nlive is version 1\nway back none"
+    },
+    {
+     "in": "4\n5\nregister 2.69\npromote 1\nregister 3.18\npromote 2\nwatch 2.9\n",
+     "out": "version 1 registered (error 2.69)\nlive is version 1\nversion 2 registered (error 3.18)\nrefused: version 2 is not better than live version 1\nok: 2.90 on version 1\nlive is version 1\nway back none"
+    },
+    {
+     "in": "3.5\n4\nwatch 2.0\nregister 3.0\npromote 1\nwatch 4.2\n",
+     "out": "nothing is live\nversion 1 registered (error 3.00)\nlive is version 1\nalarm: 4.20 on version 1, no version to go back to\nlive is version 1\nway back none"
+    },
+    {
+     "in": "5\n8\nregister 4.0\nregister 3.5\nregister 3.2\npromote 1\npromote 2\npromote 3\nwatch 6.0\nwatch 5.5\n",
+     "out": "version 1 registered (error 4.00)\nversion 2 registered (error 3.50)\nversion 3 registered (error 3.20)\nlive is version 1\nlive is version 2\nlive is version 3\nrollback: version 3 to version 2 (6.00 is above 5.00)\nrollback: version 2 to version 1 (5.50 is above 5.00)\nlive is version 1\nway back none"
+    },
+    {
+     "in": "3\n7\nregister 2.9\npromote 1\nregister 2.8\npromote 2\nregister 2.7\npromote 3\nwatch 2.5\n",
+     "out": "version 1 registered (error 2.90)\nlive is version 1\nversion 2 registered (error 2.80)\nlive is version 2\nversion 3 registered (error 2.70)\nlive is version 3\nok: 2.50 on version 3\nlive is version 3\nway back 1 2"
+    },
+    {
+     "in": "4.5\n5\nregister 3.3\nregister 2.95\npromote 2\npromote 1\nwatch 4.51\n",
+     "out": "version 1 registered (error 3.30)\nversion 2 registered (error 2.95)\nlive is version 2\nrefused: version 1 is not better than live version 2\nalarm: 4.51 on version 2, no version to go back to\nlive is version 2\nway back none"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Version 2 is better on test (2.70 against 2.79) and goes live, but live it shows 5.10, above 4: the label goes back to version 1 at once."
+    },
+    {
+     "test": 1,
+     "why": "Version 2 (3.18) is worse than live version 1 (2.69): it never reaches customers."
+    },
+    {
+     "test": 2,
+     "why": "Only one version was ever live, so an alarm is all that is left: there is no way back."
+    }
+   ],
+   "hints": {
+    "idea": "A release is safe only with a way back: promote a better version, watch it live, and move the label back when it goes wrong.",
+    "approach": "Keep error per version and a history list of live versions; the live one is history[-1]; a rollback pops it.",
+    "outline": "register: error[v] = e; promote: compare with error[history[-1]]; watch: ok, rollback (pop) or alarm; print the live version and history[:-1]."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the limit.",
+     "register stores each version's error.",
+     "promote only a better version, pushing it on the history.",
+     "watch: within the limit is ok; above it pop the live version and go back, or raise an alarm.",
+     "Print the live version and the way back."
+    ],
+    "why": "It joins the lesson: versions, the live label, the rule before moving it, watching after, and going back by moving the label. The history list is the way back, so it is never cleaned up. O(1) per command."
+   },
+   "solution": {
+    "python": "limit = float(input())\nerror = {}\nhistory = []\nfor _ in range(int(input())):\n    cmd, *arg = input().split()\n    if cmd == \"register\":\n        v = len(error) + 1\n        error[v] = float(arg[0])\n        print(f\"version {v} registered (error {error[v]:.2f})\")\n    elif cmd == \"promote\":\n        v = int(arg[0])\n        live = history[-1] if history else None\n        if live is None or error[v] < error[live]:\n            history.append(v)\n            print(\"live is version\", v)\n        else:\n            print(f\"refused: version {v} is not better than live version {live}\")\n    elif cmd == \"watch\":\n        seen = float(arg[0])\n        if not history:\n            print(\"nothing is live\")\n        elif seen <= limit:\n            print(f\"ok: {seen:.2f} on version {history[-1]}\")\n        elif len(history) == 1:\n            print(f\"alarm: {seen:.2f} on version {history[-1]}, no version to go back to\")\n        else:\n            bad = history.pop()\n            print(f\"rollback: version {bad} to version {history[-1]} ({seen:.2f} is above {limit:.2f})\")\nprint(\"live is version\", history[-1] if history else \"none\")\nprint(\"way back\", *history[:-1]) if len(history) > 1 else print(\"way back none\")\n"
+   },
+   "starter": {
+    "python": "limit = float(input())\nfor _ in range(int(input())):\n    cmd, *arg = input().split()\n    print(cmd, *arg)\n"
+   }
+  }
+ ]
+}

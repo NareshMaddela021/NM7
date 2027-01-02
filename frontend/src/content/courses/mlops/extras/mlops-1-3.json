@@ -1,0 +1,99 @@
+{
+ "lesson": "mlops-1-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "python -m venv .venv makes the room; activate enters it; (.venv) at the start of the line shows it.",
+   "pip freeze > requirements.txt writes every library with ==; pip install -r requirements.txt rebuilds it.",
+   "A live app pins with ==; a bare name gives any version, >= gives that or newer.",
+   "Major.minor.patch: a new major version can remove names (np.float_ in numpy 2).",
+   "A venv changes libraries, not Python: write the Python version in the README."
+  ],
+  "syntax": [
+   {
+    "code": "# on your own computer, to read:\n# python -m venv .venv\n# source .venv/bin/activate      (Windows: .venv\\Scripts\\activate)\n# pip install -r requirements.txt\n# pip freeze > requirements.txt\n",
+    "note": "Make the room, enter it, install the pinned list, write the list after a change."
+   },
+   {
+    "code": "print(\"1.10.0\" < \"1.7.2\")   # True as text: wrong\nprint((1, 10, 0) < (1, 7, 2))   # False as numbers: right\n",
+    "note": "Compare versions as tuples of numbers, never as text."
+   },
+   {
+    "code": "import sys\n\nprint(sys.version_info[:2])   # the Python this code runs on, like (3, 13)\n",
+    "note": "Print the Python version when something differs between two machines."
+   },
+   {
+    "code": "import numpy as np\n\nx = np.float64(3)   # the new name; np.float_ was removed in NumPy 2.0\nprint(x)\n",
+    "note": "Use the names of the version you pinned."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "pip install before activate: No module named pandas when you run.",
+    "fix": "Activate first; check for (.venv) at the start of the line."
+   },
+   {
+    "mistake": "Committing the .venv folder to Git.",
+    "fix": "Commit requirements.txt only; .venv/ goes in .gitignore."
+   },
+   {
+    "mistake": "Updating every library the day before the demo.",
+    "fix": "Update on a quiet day, run the tests, then pip freeze again."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "The code and the data are the same, but a friend's laptop gives an error. What is the most likely cause?",
+   "options": [
+    "Other library versions",
+    "The laptop is slower",
+    "The data is older",
+    "Python cannot run the file"
+   ],
+   "answer": 0,
+   "explain": "Same code, other libraries: that is what a venv and a pinned requirements.txt prevent."
+  },
+  {
+   "q": "What does scikit-learn==1.10.0 in requirements.txt mean?",
+   "options": [
+    "1.10.0 or newer",
+    "Any version of scikit-learn",
+    "Exactly version 1.10.0"
+   ],
+   "answer": 2,
+   "explain": "== pins the exact version; >= would allow newer ones, and a bare name allows any."
+  },
+  {
+   "q": "A RandomForest saved with scikit-learn 1.10.0 is loaded with 1.7.2. What happened in the video's real run?",
+   "options": [
+    "It loaded with a warning only",
+    "It did not load: TypeError: __cinit__() takes exactly 3 positional arguments (4 given)",
+    "It gave the same answer",
+    "pip refused to install"
+   ],
+   "answer": 1,
+   "explain": "The LinearRegression loaded with a warning, but the RandomForest did not load at all, and the error says nothing about versions."
+  },
+  {
+   "q": "Which is newer: 1.10.0 or 1.7.2?",
+   "options": [
+    "1.7.2, because 7 is bigger than 1",
+    "They are the same",
+    "1.10.0, because 10 is bigger than 7"
+   ],
+   "answer": 2,
+   "explain": "Compare part by part as numbers: major 1 and 1, then minor 10 against 7."
+  },
+  {
+   "q": "What does a venv NOT change?",
+   "options": [
+    "The libraries installed",
+    "The versions of pandas",
+    "The version of Python itself",
+    "What pip freeze prints"
+   ],
+   "answer": 2,
+   "explain": "A venv holds libraries; Python stays what it is. Write it in the README, or use Docker (Chapter 5)."
+  }
+ ]
+}

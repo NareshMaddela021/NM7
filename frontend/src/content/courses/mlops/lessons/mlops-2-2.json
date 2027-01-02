@@ -1,0 +1,572 @@
+{
+ "id": "mlops-2-2",
+ "course": "mlops",
+ "chapter": 2,
+ "n": 2,
+ "title": "MLflow tracking",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student logs a run with MLflow (params, metrics, the model), reads the untrusted types error and its fix, compares five models in the MLflow screen, and names runs by what changed.",
+ "words": [
+  {
+   "te": "తనే నిండే డైరీ",
+   "en": "tracking",
+   "meaning": "Saving every run's settings, numbers and model file while you train, so nothing is lost."
+  },
+  {
+   "te": "మీరు పెట్టినవి",
+   "en": "params",
+   "meaning": "What you set before training: the model, depth, seed, columns."
+  },
+  {
+   "te": "మీకు వచ్చినవి",
+   "en": "metrics",
+   "meaning": "What the run gave you, as numbers: the test error, the train error."
+  },
+  {
+   "te": "నమ్మకమైన రకాలు",
+   "en": "trusted types",
+   "meaning": "Parts of a saved model file you allow to load; only for models you trained yourself."
+  },
+  {
+   "te": "తనంతట తానే రాయడం",
+   "en": "autolog",
+   "meaning": "One MLflow line that logs every fit by itself; quick, but it logs many things."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A scorer who writes down every ball",
+   "text": "మీరు train చేస్తూ ఉండండి; పక్కన ఎవరో కూర్చుని ప్రతి try రాసుకుంటారు: settings, error, model file. ఆ మనిషి పేరు MLflow. MLflow tracking అంటే train చేస్తుంటే తనే నిండే diary: free, మీ laptop లోనే నడుస్తుంది, data ఎక్కడికీ వెళ్ళదు. Cricket scorer six మాత్రమే కాదు, dot ball కూడా రాస్తాడు. ఎందుకు? మీరు గుర్తుంచుకోవాల్సిన పని లేదు; ఆరు నెలల తర్వాత \"which settings gave 2.69?\" అని చూడొచ్చు. ఐదు మాటలు: experiment (ఒక goal), run (ఒక్క try), params (మీరు పెట్టినవి), metrics (మీకు వచ్చినవి), model (తయారైన file). Example 1: diary open చేయడం. మీ own computer లో pip install mlflow (video లో 3.19.0); set_tracking_uri అంటే diary mlflow.db అనే file లో, set_experiment అంటే goal పేరు.",
+   "program": true,
+   "prompt": [
+    "# MLflow, to read (run it on your own computer):",
+    "# import mlflow",
+    "# mlflow.set_tracking_uri(\"sqlite:///mlflow.db\")   # the diary is one file: mlflow.db",
+    "# mlflow.set_experiment(\"flat-price\")              # one goal",
+    "",
+    "words = {\"experiment\": \"one goal: flat-price\", \"run\": \"one try\",",
+    "         \"params\": \"what you set\", \"metrics\": \"what you got\",",
+    "         \"model\": \"the file it made\"}",
+    "for w, meaning in words.items():",
+    "    print(f\"{w:10} | {meaning}\")"
+   ],
+   "newLine": 5,
+   "answer": [
+    "experiment | one goal: flat-price",
+    "run        | one try",
+    "params     | what you set",
+    "metrics    | what you got",
+    "model      | the file it made"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# MLflow, to read (run it on your own computer):",
+        "# import mlflow",
+        "# mlflow.set_tracking_uri(\"sqlite:///mlflow.db\")   # the diary is one file: mlflow.db",
+        "# mlflow.set_experiment(\"flat-price\")              # one goal",
+        "",
+        "words = {\"experiment\": \"one goal: flat-price\", \"run\": \"one try\",",
+        "         \"params\": \"what you set\", \"metrics\": \"what you got\",",
+        "         \"model\": \"the file it made\"}",
+        "for w, meaning in words.items():",
+        "    print(f\"{w:10} | {meaning}\")"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "experiment | one goal: flat-price",
+        "run        | one try",
+        "params     | what you set",
+        "metrics    | what you got",
+        "model      | the file it made"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "One page of the diary: params and metrics",
+   "text": "ఇప్పుడు ఒక page. start_run అంటే page open చేయి; లోపల మామూలు training (LinearRegression fit, test error). తర్వాత log_params: ఏం పెట్టామో (model, seed). log_metric: ఏం వచ్చిందో (error). with block అయిపోతే page తనే close అవుతుంది. Comment లో నిజమైన MLflow code ఉంది; కింద plain Python లో అదే page ఒక dict: params, metrics అనే రెండు parts. Video లో నిజంగా run చేస్తే linear error 2.69 lakh. Line by line: page dict start_run open చేసే page; params.update అంటే log_params; metrics[\"error\"] అంటే log_metric. Metric ఎప్పుడూ ఒక number; \"good\" అని log చేయలేం.",
+   "program": true,
+   "prompt": [
+    "# MLflow, to read (run it on your own computer):",
+    "# with mlflow.start_run(run_name=\"linear\"):",
+    "#     m = LinearRegression().fit(a, c)",
+    "#     err = abs(m.predict(b) - d).mean()",
+    "#     mlflow.log_params({\"model\": \"linear\", \"seed\": 7})",
+    "#     mlflow.log_metric(\"error\", err)",
+    "",
+    "page = {\"run_name\": \"linear\", \"params\": {}, \"metrics\": {}}   # start_run opens a page",
+    "page[\"params\"].update({\"model\": \"linear\", \"seed\": 7})       # log_params: what you set",
+    "page[\"metrics\"][\"error\"] = 2.69                              # log_metric: what you got (real run)",
+    "for part, value in page.items():",
+    "    print(f\"{part:8} | {value}\")"
+   ],
+   "newLine": 9,
+   "answer": [
+    "run_name | linear",
+    "params   | {'model': 'linear', 'seed': 7}",
+    "metrics  | {'error': 2.69}"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# MLflow, to read (run it on your own computer):",
+        "# with mlflow.start_run(run_name=\"linear\"):",
+        "#     m = LinearRegression().fit(a, c)",
+        "#     err = abs(m.predict(b) - d).mean()",
+        "#     mlflow.log_params({\"model\": \"linear\", \"seed\": 7})",
+        "#     mlflow.log_metric(\"error\", err)",
+        "",
+        "page = {\"run_name\": \"linear\", \"params\": {}, \"metrics\": {}}   # start_run opens a page",
+        "page[\"params\"].update({\"model\": \"linear\", \"seed\": 7})       # log_params: what you set",
+        "page[\"metrics\"][\"error\"] = 2.69                              # log_metric: what you got (real run)",
+        "for part, value in page.items():",
+        "    print(f\"{part:8} | {value}\")"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "run_name | linear",
+        "params   | {'model': 'linear', 'seed': 7}",
+        "metrics  | {'error': 2.69}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Example 2: save the model too, and the trees' extra line",
+   "text": "రెండో example: model ని కూడా అదే page లో పెడదాం: log_model. Model ఒక్కటే కాదు; ఏ library versions, input ఎలా ఉండాలి (input_example, 2 flats) కూడా save అవుతాయి. Chapter 1.3 లో versions గొడవ గుర్తుందా? Tree, forest models కి video లో ఈ real error వచ్చింది: untrusted types ['sklearn.tree._tree.Tree']. ఎవరో ఇచ్చిన model file ప్రమాదం కావచ్చు, అందుకే అడుగుతుంది. మీరే train చేసిన model అయితే skops_trusted_types లో ఆ type పేరు రాసి trust చేయండి; బయట నుంచి వచ్చిన file కి అలా చేయకండి. కింద code అదే check: trusted list లో లేని type ఉంటే stop.",
+   "program": true,
+   "prompt": [
+    "# MLflow, to read (run it on your own computer):",
+    "#     mlflow.sklearn.log_model(m, name=\"model\", input_example=b.iloc[:2])",
+    "# a tree stops with the real error:",
+    "#   MlflowException: The saved sklearn model references untrusted types ['sklearn.tree._tree.Tree']",
+    "#     mlflow.sklearn.log_model(m, name=\"model\", skops_trusted_types=[\"sklearn.tree._tree.Tree\"])",
+    "",
+    "print(\"log_model saves: the model, its library versions, a sample input\")",
+    "inside = {\"linear\": [], \"tree\": [\"sklearn.tree._tree.Tree\"]}",
+    "trusted = []",
+    "for name, types in inside.items():",
+    "    odd = [t for t in types if t not in trusted]",
+    "    print(name, \"saved\" if not odd else f\"stops: untrusted types {odd}\")",
+    "trusted.append(\"sklearn.tree._tree.Tree\")        # only for a model YOU trained",
+    "print(\"tree after the fix:\", \"saved\" if all(t in trusted for t in inside[\"tree\"]) else \"stops\")"
+   ],
+   "newLine": 11,
+   "answer": [
+    "log_model saves: the model, its library versions, a sample input",
+    "linear saved",
+    "tree stops: untrusted types ['sklearn.tree._tree.Tree']",
+    "tree after the fix: saved"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# MLflow, to read (run it on your own computer):",
+        "#     mlflow.sklearn.log_model(m, name=\"model\", input_example=b.iloc[:2])",
+        "# a tree stops with the real error:",
+        "#   MlflowException: The saved sklearn model references untrusted types ['sklearn.tree._tree.Tree']",
+        "#     mlflow.sklearn.log_model(m, name=\"model\", skops_trusted_types=[\"sklearn.tree._tree.Tree\"])",
+        "",
+        "print(\"log_model saves: the model, its library versions, a sample input\")",
+        "inside = {\"linear\": [], \"tree\": [\"sklearn.tree._tree.Tree\"]}",
+        "trusted = []",
+        "for name, types in inside.items():",
+        "    odd = [t for t in types if t not in trusted]",
+        "    print(name, \"saved\" if not odd else f\"stops: untrusted types {odd}\")",
+        "trusted.append(\"sklearn.tree._tree.Tree\")        # only for a model YOU trained",
+        "print(\"tree after the fix:\", \"saved\" if all(t in trusted for t in inside[\"tree\"]) else \"stops\")"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "log_model saves: the model, its library versions, a sample input",
+        "linear saved",
+        "tree stops: untrusted types ['sklearn.tree._tree.Tree']",
+        "tree after the fix: saved"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Example 3: five models, one loop, and the MLflow screen",
+   "text": "మూడో example: ఐదు models, ఒక loop, ప్రతి దానికి ఒక page. Video లో నిజంగా run చేస్తే: linear 2.69, tree 3 4.97, tree full 3.96, forest 50 3.06, forest 300 3.00. Simple linear గెలిచింది! ఎందుకు? మా data ఒక straight line formula తోనే తయారైంది. Diary చూడడం: మీ own computer terminal లో mlflow ui --backend-store-uri sqlite:///mlflow.db, తర్వాత browser లో localhost:5000. ఇది మీ laptop లోనే నడిచే page, internet లో ఎవరికీ కనిపించదు. Screen లో ఐదు runs, new ది పైన; పేరు మీద click చేస్తే settings, error కనిపిస్తాయి. Runs కనిపించకపోతే, train చేసిన folder లోనే ఆ command ఇచ్చారా చూడండి (అదే mlflow.db).",
+   "program": true,
+   "prompt": [
+    "# MLflow, to read (run it on your own computer):",
+    "# for name, m in models.items():",
+    "#     with mlflow.start_run(run_name=name):",
+    "#         m.fit(a, c)",
+    "#         mlflow.log_metric(\"error\", error(m, b, d))",
+    "# then: mlflow ui --backend-store-uri sqlite:///mlflow.db",
+    "#       open  http://localhost:5000",
+    "",
+    "errors = {\"linear\": 2.69, \"tree 3\": 4.97, \"tree full\": 3.96,",
+    "          \"forest 50\": 3.06, \"forest 300\": 3.0}          # lakh, the real run",
+    "for name, e in errors.items():",
+    "    print(f\"run {name:10} error {e:.2f}\")",
+    "win = min(errors, key=errors.get)",
+    "print(\"winner:\", win, errors[win], \"lakh (the data was made with a straight-line formula)\")"
+   ],
+   "newLine": 10,
+   "answer": [
+    "run linear     error 2.69",
+    "run tree 3     error 4.97",
+    "run tree full  error 3.96",
+    "run forest 50  error 3.06",
+    "run forest 300 error 3.00",
+    "winner: linear 2.69 lakh (the data was made with a straight-line formula)"
+   ],
+   "chart": {
+    "kind": "bars",
+    "title": "Test error (lakh)",
+    "labels": [
+     "linear",
+     "tree 3",
+     "tree full",
+     "forest 50",
+     "forest 300"
+    ],
+    "series": [
+     {
+      "name": "err",
+      "values": [
+       2.69,
+       4.97,
+       3.96,
+       3.06,
+       3
+      ]
+     }
+    ]
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# MLflow, to read (run it on your own computer):",
+        "# for name, m in models.items():",
+        "#     with mlflow.start_run(run_name=name):",
+        "#         m.fit(a, c)",
+        "#         mlflow.log_metric(\"error\", error(m, b, d))",
+        "# then: mlflow ui --backend-store-uri sqlite:///mlflow.db",
+        "#       open  http://localhost:5000",
+        "",
+        "errors = {\"linear\": 2.69, \"tree 3\": 4.97, \"tree full\": 3.96,",
+        "          \"forest 50\": 3.06, \"forest 300\": 3.0}          # lakh, the real run",
+        "for name, e in errors.items():",
+        "    print(f\"run {name:10} error {e:.2f}\")",
+        "win = min(errors, key=errors.get)",
+        "print(\"winner:\", win, errors[win], \"lakh (the data was made with a straight-line formula)\")"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "chart",
+       "chart": "bars",
+       "name": "Test error (lakh)",
+       "labels": [
+        "linear",
+        "tree 3",
+        "tree full",
+        "forest 50",
+        "forest 300"
+       ],
+       "series": [
+        {
+         "name": "err",
+         "values": [
+          2.69,
+          4.97,
+          3.96,
+          3.06,
+          3
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "run linear     error 2.69",
+        "run tree 3     error 4.97",
+        "run tree full  error 3.96",
+        "run forest 50  error 3.06",
+        "run forest 300 error 3.00",
+        "winner: linear 2.69 lakh (the data was made with a straight-line formula)"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "depth = 8, error = 3.48: which is which?",
+   "text": "ఒక చిన్న check. Depth 8, error 3.48. ఇందులో param ఏది, metric ఏది? Code మీరు పెట్టిన దాన్ని, మీకు వచ్చిన దాన్ని రెండు dicts లో ఉంచి, ఒక్కో key ఏ రకమో print చేస్తుంది. Answer చూసే ముందు guess చేయండి.",
+   "program": true,
+   "prompt": [
+    "you_set = {\"depth\": 8}",
+    "you_got = {\"error\": 3.48}",
+    "",
+    "for key, value in {**you_set, **you_got}.items():",
+    "    kind = \"param (you set it)\" if key in you_set else \"metric (you got it)\"",
+    "    print(f\"{key} = {value}: {kind}\")"
+   ],
+   "newLine": 3,
+   "answer": [
+    "depth = 8: param (you set it)",
+    "error = 3.48: metric (you got it)"
+   ],
+   "guess": {
+    "question": "depth = 8 and error = 3.48. Which is a param and which is a metric?",
+    "options": [
+     "depth is a param, error is a metric",
+     "depth is a metric, error is a param",
+     "Both are params"
+    ],
+    "answer": 0,
+    "explain": "You set the depth before training, so it is a param. The error is what the run gave you, so it is a metric."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "you_set = {\"depth\": 8}",
+        "you_got = {\"error\": 3.48}",
+        "",
+        "for key, value in {**you_set, **you_got}.items():",
+        "    kind = \"param (you set it)\" if key in you_set else \"metric (you got it)\"",
+        "    print(f\"{key} = {value}: {kind}\")"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "you_set = {\"depth\": 8}",
+        "you_got = {\"error\": 3.48}",
+        "",
+        "for key, value in {**you_set, **you_got}.items():",
+        "    kind = \"param (you set it)\" if key in you_set else \"metric (you got it)\"",
+        "    print(f\"{key} = {value}: {kind}\")"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "depth = 8: param (you set it)",
+        "error = 3.48: metric (you got it)"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: runs named test, test2, new",
+   "text": "ఒక common mistake: runs కి test, test2, new అని పేర్లు పెట్టడం. ఒక నెల తర్వాత అవి ఏమీ చెప్పవు. ఏం మార్చారో అదే పేరు పెట్టండి: forest-300, no-age-column. Code line by line: vague అనే set లో ఏమీ చెప్పని మాటలు; rstrip(\"0123456789\") చివర digits తీసేస్తుంది, అప్పుడు test2 కూడా test అవుతుంది. ఆ మిగిలినది vague లో ఉంటే rename చేయమని చెప్తుంది. పేరు run_name లో పెడతారు: mlflow.start_run(run_name=\"forest-300\").",
+   "program": true,
+   "prompt": [
+    "names = [\"test\", \"test2\", \"new\", \"forest-300\", \"no-age-column\"]",
+    "vague = {\"test\", \"new\", \"final\", \"run\", \"try\"}",
+    "",
+    "for n in names:",
+    "    base = n.rstrip(\"0123456789\")",
+    "    print(f\"{n:14} {'says nothing: rename it' if base in vague else 'says what changed'}\")"
+   ],
+   "newLine": 4,
+   "answer": [
+    "test           says nothing: rename it",
+    "test2          says nothing: rename it",
+    "new            says nothing: rename it",
+    "forest-300     says what changed",
+    "no-age-column  says what changed"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "names = [\"test\", \"test2\", \"new\", \"forest-300\", \"no-age-column\"]",
+        "vague = {\"test\", \"new\", \"final\", \"run\", \"try\"}",
+        "",
+        "for n in names:",
+        "    base = n.rstrip(\"0123456789\")",
+        "    print(f\"{n:14} {'says nothing: rename it' if base in vague else 'says what changed'}\")"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "test           says nothing: rename it",
+        "test2          says nothing: rename it",
+        "new            says nothing: rename it",
+        "forest-300     says what changed",
+        "no-age-column  says what changed"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Experiment, run, params and metrics",
+   "text": "ఈ lesson లో పేర్లు: experiment, run, params, metrics. ఒక shortcut కూడా ఉంది: autolog. ఒక్క line రాస్తే fit చేసినప్పుడల్లా తనే రాసుకుంటుంది, కానీ చాలా ఎక్కువ things రాస్తుంది. ముందు చేత్తో నేర్చుకోండి, తర్వాత ఇది వాడండి. Own computer లో steps: 1) pip install mlflow, 2) train script లో పై lines కలపండి, run చేయండి, 3) mlflow ui తో localhost:5000 చూడండి, 4) tree కి untrusted types error వస్తే skops_trusted_types line కలపండి. గుర్తుంచుకోండి: six మాత్రమే కాదు, dot ball కూడా రాయాలి.",
+   "program": true,
+   "prompt": [
+    "# MLflow, to read (run it on your own computer): the shortcut",
+    "# mlflow.sklearn.autolog()",
+    "# m.fit(a, c)          # logs by itself, but MANY things",
+    "",
+    "by_hand = [\"model\", \"seed\", \"error\"]",
+    "print(\"by hand:\", len(by_hand), \"things you chose:\", \", \".join(by_hand))",
+    "print(\"autolog: quick, but it logs many things; start by hand, then try it\")",
+    "print(\"params = what you set, metrics = what you got\")"
+   ],
+   "newLine": 5,
+   "answer": [
+    "by hand: 3 things you chose: model, seed, error",
+    "autolog: quick, but it logs many things; start by hand, then try it",
+    "params = what you set, metrics = what you got"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# MLflow, to read (run it on your own computer): the shortcut",
+        "# mlflow.sklearn.autolog()",
+        "# m.fit(a, c)          # logs by itself, but MANY things",
+        "",
+        "by_hand = [\"model\", \"seed\", \"error\"]",
+        "print(\"by hand:\", len(by_hand), \"things you chose:\", \", \".join(by_hand))",
+        "print(\"autolog: quick, but it logs many things; start by hand, then try it\")",
+        "print(\"params = what you set, metrics = what you got\")"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "by hand: 3 things you chose: model, seed, error",
+        "autolog: quick, but it logs many things; start by hand, then try it",
+        "params = what you set, metrics = what you got"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "MLflow tracking is a diary that fills itself while you train: free, on your own laptop, the data goes nowhere.",
+  "Five words: experiment (one goal), run (one try), params (what you set), metrics (what you got), model (the file).",
+  "A run is a with mlflow.start_run(run_name=...) block with log_params, log_metric and log_model inside; log_model also saves the library versions and a sample input.",
+  "A tree or forest stops with the real error \"untrusted types ['sklearn.tree._tree.Tree']\"; add skops_trusted_types only for a model you trained yourself.",
+  "In the video's real run linear won (2.69) over tree 3 (4.97), tree full (3.96), forest 50 (3.06) and forest 300 (3.00). See them with mlflow ui at localhost:5000.",
+  "Name each run by what changed (forest-300, no-age-column), never test or new."
+ ],
+ "recap": [
+  "Params are what you set, metrics are what you got: depth 8 is a param, error 3.48 is a metric.",
+  "Log every run, the dot balls too; MLflow keeps them in mlflow.db on your laptop.",
+  "Learn by hand first; autolog is a shortcut that logs many things."
+ ]
+}

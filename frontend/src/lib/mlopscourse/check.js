@@ -13,13 +13,17 @@
 // the gate's metrics.json and live_metrics.json), so the hidden tests change the data. A problem that prints a number
 // with decimals has a "tolerance" (lib/coding/stdio.js), and random numbers are seeded. The tools' own code appears only
 // in the step-through and the cheat sheet, as comments to read and run on your own computer.
-import { courseFileProblems as geCourseFile, importsOf, STDLIB, stepsProblems as geSteps } from '../gecourse/check';
+import { courseFileProblems as geCourseFile, extrasProblems as geExtras, importsOf, STDLIB, stepsProblems as geSteps } from '../gecourse/check';
 import DATASETS from '../../content/mlopscourse/datasets.json';
 import { lessonEntry } from './order';
 
-export { HINTS, LABELS, LEVELS, NO_LINKS, PRACTICE, STAGES, STDLIB, codeOnly, extrasProblems, importsOf, introProblems, programProblems, wordsProblems } from '../gecourse/check';
+export { HINTS, LABELS, LEVELS, NO_LINKS, PRACTICE, STAGES, STDLIB, codeOnly, importsOf, introProblems, linksOut, programProblems, wordsProblems } from '../gecourse/check';
 
-const MLOPS = { id: 'mlops', lessonEntry };
+/** The addresses a lesson may show inside code (never in its text): the student's own computer, http://localhost or
+ *  http://localhost:8000, and a Compose service by its name and port, http://api:8000 (5.4). No https, no dots, so no
+ *  site out of nm7 gets through. */
+export const CODE_ADDRESSES = /\bhttp:\/\/(?:localhost(?::\d{2,5})?|127\.0\.0\.1(?::\d{2,5})?|[a-z][a-z0-9_-]*:\d{2,5})(?![\w.:])/g;
+const MLOPS = { id: 'mlops', lessonEntry, codeAddresses: CODE_ADDRESSES };
 /** The course CSV files by name: { "flats.csv": ["size", ...] }. */
 export const DATASET_COLUMNS = Object.fromEntries(DATASETS.datasets.map((d) => [d.file, d.columns.map((c) => c.name)]));
 /** The course JSON files by name: { "metrics.json": ["error", ...] } (their top-level keys). */
@@ -29,7 +33,8 @@ export const MLOPS_PACKAGES = ['numpy', 'pandas', 'scikit-learn'];
 /** The modules a step-through program may import: what the browser has (the tools' lines are comments to read). */
 export const STEP_MODULES = new Set([...STDLIB, 'numpy', 'pandas', 'sklearn']);
 /** The tools that run only on your own computer: shown to read, never run here. */
-export const LOCAL_ONLY = /\b(?:mlflow|MlflowClient|dvc|fastapi|FastAPI|uvicorn|pydantic|BaseModel|evidently|Evidently|docker|Docker|kubectl|pytest|TestClient|httpx|yaml)\b/;
+/** (yaml counts only as the library, import yaml or yaml.safe_load: the file name config.yaml is a plain word.) */
+export const LOCAL_ONLY = /\b(?:mlflow|MlflowClient|dvc|fastapi|FastAPI|uvicorn|pydantic|BaseModel|evidently|Evidently|docker|Docker|kubectl|pytest|TestClient|httpx)\b|\bimport yaml\b|(?<![\w.])yaml\.\w/;
 /** The words that mark such code as code to read: it runs on your own computer. */
 export const LOCAL_NOTE = /own computer/;
 
@@ -95,5 +100,7 @@ export const courseFileProblems = (file, lessonId) => [
   ...geCourseFile(file, lessonId, MLOPS),
   ...(Array.isArray(file?.questions) ? file.questions.flatMap(mlopsProblems) : []),
 ];
+/** A finished lesson's extras: a cheat sheet and 5 MCQs (addresses on your own computer allowed inside code only). */
+export const extrasProblems = (x, lessonId) => geExtras(x, lessonId, MLOPS);
 /** A finished lesson's step-through (frames as lib/gecourse/frames.js gives, written by scripts/mlops-steps.mjs). */
 export const stepsProblems = (lesson, lessonId) => [...geSteps(lesson, lessonId, MLOPS), ...stepCodeProblems(lesson)];

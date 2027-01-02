@@ -1,0 +1,100 @@
+{
+ "lesson": "mlops-1-4",
+ "cheatSheet": {
+  "keyPoints": [
+   "A test function's name starts with test_; assert says what must be true.",
+   "Data tests: df[col].between(lo, hi).all() for ranges, df.isna().sum().sum() == 0 for missing values.",
+   "Model tests: a bigger flat costs more; the error is below a limit (err < 4).",
+   "pytest -q: . is a pass, F is a fail, then the count and the FAILED names.",
+   "Run data tests before training and model tests after; ship only when all pass."
+  ],
+  "syntax": [
+   {
+    "code": "import pandas as pd\n\nmonths = pd.DataFrame({\"rain_mm\": [12, 0, 85, -4]})\nprint(months[\"rain_mm\"].between(0, 500).all())   # False: -4 mm is not possible\n",
+    "note": "between(lo, hi) includes both ends; .all() is True only when every row is inside."
+   },
+   {
+    "code": "def test_total_is_positive():\n    total = 120 + 80\n    assert total > 0\n\ntest_total_is_positive()\nprint(\"no AssertionError: the test passed\")\n",
+    "note": "assert does nothing when true; it raises AssertionError when false, and pytest shows F."
+   },
+   {
+    "code": "# pytest, to read (run it on your own computer):\n# pytest -q\n# > .F..F                    [100%]\n# > FAILED test_price_is_in_lakh\n# > 2 failed, 3 passed\n",
+    "note": "Read the position of each F and the FAILED names to know where to look."
+   },
+   {
+    "code": "import pandas as pd\n\nd = pd.DataFrame({\"a\": [1, None], \"b\": [None, None]})\nprint(d.isna().sum().to_dict())   # missing per column\n",
+    "note": "isna().sum() counts the missing values per column; .sum() again gives the total."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "assert err == 2.69: it fails on every tiny change, so the team deletes the tests.",
+    "fix": "Use a limit: assert err < 4."
+   },
+   {
+    "mistake": "Changing the model for a week when the error rises to 6.04.",
+    "fix": "Run the data tests first: the size test named the 40 zeros in one second."
+   },
+   {
+    "mistake": "Naming a test check_price.",
+    "fix": "pytest only runs functions whose names start with test_."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "One flat's price was typed in rupees. What did training do in the video's real run?",
+   "options": [
+    "It stopped with an error",
+    "It trained and saved the model; the error became 10923.68 lakh",
+    "It skipped that row",
+    "It changed the price back to lakh"
+   ],
+   "answer": 1,
+   "explain": "Bad data does not crash. Only the tests noticed: 2 failed, 3 passed."
+  },
+  {
+   "q": "pytest -q prints .F..F. What does it mean?",
+   "options": [
+    "5 tests passed",
+    "2 tests failed: the second and the fifth",
+    "The tests did not run",
+    "F means finished"
+   ],
+   "answer": 1,
+   "explain": "A dot is a pass and F is a fail, in order; the FAILED lines name the two tests."
+  },
+  {
+   "q": "The age of a flat is -3 years. Which kind of test catches it?",
+   "options": [
+    "A code test",
+    "A model test",
+    "A data test"
+   ],
+   "answer": 2,
+   "explain": "A data test checks that values are possible: assert df[\"age\"].between(0, 100).all()."
+  },
+  {
+   "q": "Which model test keeps working after small, harmless changes?",
+   "options": [
+    "assert err < 4",
+    "assert err == 2.69",
+    "assert round(err, 2) == 2.69",
+    "assert err > 2.69"
+   ],
+   "answer": 0,
+   "explain": "A limit says what is acceptable; an exact number breaks on every tiny change."
+  },
+  {
+   "q": "In which order do the checks run before a model goes live?",
+   "options": [
+    "Train, save, then the data tests",
+    "Model tests, data tests, then train",
+    "Data tests, train, model tests, then save and ship",
+    "Only the model tests"
+   ],
+   "answer": 2,
+   "explain": "Data tests first, so no time is spent training on bad data; model tests after training; ship only when all pass."
+  }
+ ]
+}

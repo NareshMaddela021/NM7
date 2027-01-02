@@ -1,0 +1,95 @@
+{
+ "lesson": "mlops-2-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "Experiment = one goal; run = one try: settings + data = result.",
+   "Every run saves five things: settings, data version, code commit, result (a number), model file.",
+   "A notebook page with \"2.6 !!\" saves only the feeling: no model, no columns, no seed.",
+   "A csv run log is a fine start: one row per try, opened in append mode so old rows stay.",
+   "Keep bad runs too; they stop you from trying the same thing twice."
+  ],
+  "syntax": [
+   {
+    "code": "import csv, io\n\nbuf = io.StringIO()\ncsv.writer(buf).writerow([\"11:40\", \"forest\", 300, 21, 3.0])\nprint(buf.getvalue().strip())   # 11:40,forest,300,21,3.0\n",
+    "note": "csv.writer turns a list into one comma-separated row. In a project, write to open(\"runs.csv\", \"a\") so every try adds a row."
+   },
+   {
+    "code": "import datetime\n\nstamp = datetime.datetime(2027, 1, 2, 10, 9)\nprint(stamp.strftime(\"%H:%M\"))   # 10:09\n",
+    "note": "Save the time of every run; strftime(\"%H:%M\") gives the hour and minute as text."
+   },
+   {
+    "code": "recipe = {\"model\": \"linear\", \"seed\": 7}\nneeded = [\"model\", \"seed\", \"data\"]\nprint([k for k in needed if k not in recipe])   # ['data']\n",
+    "note": "A list comprehension over the needed keys shows what a saved run is missing."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Writing \"2.6 !!\" or \"better?\" in a notebook and nothing else.",
+    "fix": "Save the settings, the data version, the commit, the number and the model file for every run."
+   },
+   {
+    "mistake": "Saving only the best run.",
+    "fix": "Save every run; the bad ones stop you from repeating a try that already failed."
+   },
+   {
+    "mistake": "Opening the run log with \"w\", which empties it every time.",
+    "fix": "Open it with \"a\" (append) so the old rows stay."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "What is a run?",
+   "options": [
+    "One try: these settings on this data gave this result",
+    "The final model only",
+    "A notebook page",
+    "A Git branch"
+   ],
+   "answer": 0,
+   "explain": "A run is one try; settings, data and result together. Lose one and it cannot be repeated."
+  },
+  {
+   "q": "A note says \"forest, 300 trees, 3.00\". What is still needed to repeat it?",
+   "options": [
+    "The laptop's name",
+    "The data version and the seed",
+    "Nothing, it is complete"
+   ],
+   "answer": 1,
+   "explain": "The same settings on other data, or with another seed, give another number."
+  },
+  {
+   "q": "In the video's real run of nine tree depths, which depth had the smallest error?",
+   "options": [
+    "1",
+    "15",
+    "4",
+    "8"
+   ],
+   "answer": 3,
+   "explain": "Depth 8 gave 3.48 lakh; deeper trees got worse again (3.78 and 3.88)."
+  },
+  {
+   "q": "Which is a result you should save?",
+   "options": [
+    "\"good\"",
+    "error 3.48",
+    "\"better?\""
+   ],
+   "answer": 1,
+   "explain": "Save the number, not the feeling: only a number can be compared later."
+  },
+  {
+   "q": "When does a simple csv run log start to break?",
+   "options": [
+    "When two people write at once or a new setting needs a new column",
+    "When you have more than 3 rows",
+    "Never",
+    "When the error is below 3"
+   ],
+   "answer": 0,
+   "explain": "Two writers, new settings, graphs and model files are where the csv stops; that is why lesson 2.2 uses MLflow."
+  }
+ ]
+}

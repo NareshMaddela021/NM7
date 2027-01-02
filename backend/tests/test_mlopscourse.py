@@ -73,13 +73,17 @@ def test_the_catalog_follows_the_course_order():
     assert C.code_keys("mlops")["titles"]["mlops-ch7"] == "Watching a live model"
     assert [c["lang"] for c in order["chapters"]] == ["python"] * 10
     assert course_module("mlops") is G and G.RUN_LANGS == ("python",)
-    assert C.LESSONS["mlops"] == ("mlops-7-3",)  # the sample lesson is live, the other 36 are coming soon
-    assert C.QUIZZES["mlops"] == {}  # chapter quizzes are named once their files are written
+    # Chapters 1 to 3 and the sample lesson 7.3 are live, the other 25 lessons are coming soon
+    done = tuple(f"mlops-{c}-{k}" for c, n in ((1, 4), (2, 4), (3, 3)) for k in range(1, n + 1))
+    assert C.LESSONS["mlops"] == (*done, "mlops-7-3")
+    assert C.QUIZZES["mlops"] == {f"mlops-ch{n}": f"mlops-q{n}" for n in (1, 2, 3)}  # once their files exist
     for lesson, k in C.code_keys("mlops")["lessons"].items():
         assert len(k["practice"]) == 10 and k["assignment"] and k["assignment"] not in k["practice"], lesson
         assert all(x.startswith(f"{lesson}-") for x in [*k["practice"], k["assignment"]]), lesson
-    levels = [C.code_keys("mlops")["questions"][f"mlops-7-3-q{n}"]["level"] for n in range(1, 12)]
-    assert levels == ["Easy"] * 4 + ["Medium"] * 4 + ["Hard"] * 3  # the assignment is Hard
+    assert set(C.code_keys("mlops")["lessons"]) == set(C.LESSONS["mlops"])
+    for lesson in C.LESSONS["mlops"]:
+        levels = [C.code_keys("mlops")["questions"][f"{lesson}-q{n}"]["level"] for n in range(1, 12)]
+        assert levels[:10] == ["Easy"] * 4 + ["Medium"] * 4 + ["Hard"] * 2 and levels[10] in ("Medium", "Hard"), lesson
 
 
 async def test_no_quick_check_and_nothing_skipped(db):

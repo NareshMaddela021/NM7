@@ -1,0 +1,574 @@
+{
+ "id": "mlops-2-4",
+ "course": "mlops",
+ "chapter": 2,
+ "n": 4,
+ "title": "The model registry",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student registers model versions, puts the live label on one, lets the app ask for the label, moves it forward and back, and keeps rules and old versions for a safe way back.",
+ "words": [
+  {
+   "te": "మోడళ్ళ అర",
+   "en": "model registry",
+   "meaning": "One shelf that keeps numbered versions of a model and labels on them."
+  },
+  {
+   "te": "ఉంచుకున్న రూపం",
+   "en": "version",
+   "meaning": "A run you chose to keep on the shelf; numbered 1, 2, 3 and never reused."
+  },
+  {
+   "te": "గుర్తు పేరు",
+   "en": "alias (label)",
+   "meaning": "A name such as live or test stuck on one version; moving it changes the model the app gets."
+  },
+  {
+   "te": "వెనక్కి వెళ్ళడం",
+   "en": "rollback",
+   "meaning": "Moving the live label back to the last good version."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Many shirts on the rack, one on display",
+   "text": "మన app లో ఇప్పుడు ఏ model నడుస్తోంది? \"final2_real.joblib\" అని answer వస్తే పెద్ద problem ఉన్నట్టే. Model registry అంటే ఒక shelf: దాని మీద model versions 1, 2, 3; live లో ఉన్న దాని మీద ఒక label. బట్టల షాపు rack మీద చాలా shirts, display లో ఒకటే; రేపు ఇంకోటి పెట్టాలంటే ఒక్క minute. ఎందుకు? App code ముట్టుకోకుండా live model మార్చడానికి, ఏదైనా పాడైతే ఒక్క second లో వెనక్కి వెళ్ళడానికి. ఎక్కడ? Live model ఉన్న ప్రతి team లో; bank లో ఇంకా ముఖ్యం: ఈ loan వద్దు అని ఏ model చెప్పిందో proof చూపించాలి. Example 1 (the real run): register_model ఒక run లోని model ని shelf మీద పెడుతుంది, \"Created version 1\" అని చెప్తుంది. కింద plain Python లో shelf ఒక dict.",
+   "program": true,
+   "prompt": [
+    "# MLflow, to read (run it on your own computer):",
+    "# mlflow.register_model(f\"runs:/{run_id}/model\", \"flat-price\")",
+    "# > Created version '1' of model 'flat-price'      (the real run)",
+    "",
+    "shelf = {}                                   # version number: the run it came from",
+    "def register(run_id):",
+    "    v = max(shelf, default=0) + 1",
+    "    shelf[v] = run_id",
+    "    print(f\"Created version '{v}' of model 'flat-price' (from run {run_id})\")",
+    "    return v",
+    "",
+    "register(\"a1f3\")",
+    "print(\"versions on the shelf:\", list(shelf))"
+   ],
+   "newLine": 5,
+   "answer": [
+    "Created version '1' of model 'flat-price' (from run a1f3)",
+    "versions on the shelf: [1]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# MLflow, to read (run it on your own computer):",
+        "# mlflow.register_model(f\"runs:/{run_id}/model\", \"flat-price\")",
+        "# > Created version '1' of model 'flat-price'      (the real run)",
+        "",
+        "shelf = {}                                   # version number: the run it came from",
+        "def register(run_id):",
+        "    v = max(shelf, default=0) + 1",
+        "    shelf[v] = run_id",
+        "    print(f\"Created version '{v}' of model 'flat-price' (from run {run_id})\")",
+        "    return v",
+        "",
+        "register(\"a1f3\")",
+        "print(\"versions on the shelf:\", list(shelf))"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Created version '1' of model 'flat-price' (from run a1f3)",
+        "versions on the shelf: [1]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Stick the label, and let the app ask for the label",
+   "text": "మూడు మాటలు: run అంటే ఒక try, hundreds లో ఉంటాయి; version అంటే అందులో మీరు ఉంచాలనుకున్నది; alias అంటే ఒక label (live, test). Label అతికించడం ఒక్క line: set_registered_model_alias(\"flat-price\", \"live\", 1). App ఎలా అడుగుతుంది? \"models:/flat-price@live\". Version number ఎక్కడా లేదు: app కి number తెలియదు, అవసరం లేదు; live ది ఇవ్వు అంటుంది, అంతే. Code line by line: aliases dict label నుంచి version కి; load() \"@\" తర్వాత label తీసుకుని, aliases లో version వెతికి, ఆ version ని ఇస్తుంది.",
+   "program": true,
+   "prompt": [
+    "# MLflow, to read (run it on your own computer):",
+    "# c = MlflowClient()",
+    "# c.set_registered_model_alias(\"flat-price\", \"live\", 1)",
+    "# m = mlflow.sklearn.load_model(\"models:/flat-price@live\")",
+    "",
+    "aliases = {\"live\": 1}                        # label: version",
+    "def load(uri):",
+    "    label = uri.split(\"@\")[1]",
+    "    return aliases[label]",
+    "",
+    "print(\"the app asks for models:/flat-price@live\")",
+    "print(\"it gets version\", load(\"models:/flat-price@live\"))"
+   ],
+   "newLine": 8,
+   "answer": [
+    "the app asks for models:/flat-price@live",
+    "it gets version 1"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# MLflow, to read (run it on your own computer):",
+        "# c = MlflowClient()",
+        "# c.set_registered_model_alias(\"flat-price\", \"live\", 1)",
+        "# m = mlflow.sklearn.load_model(\"models:/flat-price@live\")",
+        "",
+        "aliases = {\"live\": 1}                        # label: version",
+        "def load(uri):",
+        "    label = uri.split(\"@\")[1]",
+        "    return aliases[label]",
+        "",
+        "print(\"the app asks for models:/flat-price@live\")",
+        "print(\"it gets version\", load(\"models:/flat-price@live\"))"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "the app asks for models:/flat-price@live",
+        "it gets version 1"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Example 2: change the live model, and go back",
+   "text": "రెండో example (the real run): version 1 live లో ఉంది; ఒక flat కి 67.0 lakh. Better model వచ్చింది, version 2. Label ని 2 కి మార్చాం: అదే app, 69.5. ఏదో problem అనుకోండి; label మళ్ళీ 1 కి, వెంటనే 67.0. App ఒక్క letter కూడా మారలేదు. Code line by line: price dict ప్రతి version ఈ flat కి చెప్పిన ధర (video numbers); set_alias label ని కదుపుతుంది; ask() ఎప్పుడూ \"@live\" నే అడుగుతుంది. నిజమైన MLflow screen లో flat-price కి రెండు versions, Aliases column లో version 1 పక్కన @live: team లో ఎవరైనా ఒక్క చూపులో ఏది live లో ఉందో చెప్పగలరు.",
+   "program": true,
+   "prompt": [
+    "# MLflow, to read (run it on your own computer):",
+    "# c.set_registered_model_alias(\"flat-price\", \"live\", 2)",
+    "",
+    "price = {1: 67.0, 2: 69.5}                   # lakh for the same flat (the real run)",
+    "aliases = {\"live\": 1}",
+    "def set_alias(label, v): aliases[label] = v",
+    "def ask(): return price[aliases[\"live\"]]      # the app: always \"@live\"",
+    "",
+    "print(\"v1 live:\", ask())",
+    "set_alias(\"live\", 2); print(\"v2 live:\", ask())",
+    "set_alias(\"live\", 1); print(\"back to v1:\", ask())"
+   ],
+   "newLine": 9,
+   "answer": [
+    "v1 live: 67.0",
+    "v2 live: 69.5",
+    "back to v1: 67.0"
+   ],
+   "chart": {
+    "kind": "bars",
+    "title": "Same flat, price from live (lakh)",
+    "labels": [
+     "v1 live",
+     "v2 live",
+     "back to v1"
+    ],
+    "series": [
+     {
+      "name": "p",
+      "values": [
+       67,
+       69.5,
+       67
+      ]
+     }
+    ]
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# MLflow, to read (run it on your own computer):",
+        "# c.set_registered_model_alias(\"flat-price\", \"live\", 2)",
+        "",
+        "price = {1: 67.0, 2: 69.5}                   # lakh for the same flat (the real run)",
+        "aliases = {\"live\": 1}",
+        "def set_alias(label, v): aliases[label] = v",
+        "def ask(): return price[aliases[\"live\"]]      # the app: always \"@live\"",
+        "",
+        "print(\"v1 live:\", ask())",
+        "set_alias(\"live\", 2); print(\"v2 live:\", ask())",
+        "set_alias(\"live\", 1); print(\"back to v1:\", ask())"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "chart",
+       "chart": "bars",
+       "name": "Same flat, price from live (lakh)",
+       "labels": [
+        "v1 live",
+        "v2 live",
+        "back to v1"
+       ],
+       "series": [
+        {
+         "name": "p",
+         "values": [
+          67,
+          69.5,
+          67
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "v1 live: 67.0",
+        "v2 live: 69.5",
+        "back to v1: 67.0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Example 3 and 4: rules for the label, and two labels",
+   "text": "మూడో example: label మార్చడానికి rules. ఎవరు మార్చొచ్చు? ఇద్దరు, పది మంది కాదు. ముందు అన్ని tests pass కావాలి. తర్వాత ఒక రోజు errors చూడండి. ఎందుకు మార్చారో ఒక్క line రాయండి. నాలుగో example: labels రెండు పెట్టొచ్చు: live (customers కి), test (check చేస్తున్నది). New version 3 ముందు test label తో ఉంటుంది; అన్నీ బాగుంటే live. Code line by line: move() ముందు rules check చేస్తుంది (who, tests, note); ఒక్కటి fail అయినా label కదలదు, కారణం print అవుతుంది.",
+   "program": true,
+   "prompt": [
+    "ALLOWED = {\"asha\", \"ravi\"}                   # two people, not ten",
+    "aliases = {\"live\": 2}",
+    "",
+    "def move(label, v, who, tests_pass, note):",
+    "    if who not in ALLOWED: return print(f\"refused: {who} cannot move labels\")",
+    "    if not tests_pass: return print(\"refused: tests must pass first\")",
+    "    if not note: return print(\"refused: write why, in one line\")",
+    "    aliases[label] = v",
+    "    print(f\"{label} is now version {v} ({note}); watch errors for a day\")",
+    "",
+    "move(\"test\", 3, \"kiran\", True, \"new data\")",
+    "move(\"test\", 3, \"asha\", True, \"trained on new months\")",
+    "move(\"live\", 3, \"ravi\", False, \"looks fine\")",
+    "move(\"live\", 3, \"ravi\", True, \"passed a day on test\")",
+    "print(aliases)"
+   ],
+   "newLine": 4,
+   "answer": [
+    "refused: kiran cannot move labels",
+    "test is now version 3 (trained on new months); watch errors for a day",
+    "refused: tests must pass first",
+    "live is now version 3 (passed a day on test); watch errors for a day",
+    "{'live': 3, 'test': 3}"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "ALLOWED = {\"asha\", \"ravi\"}                   # two people, not ten",
+        "aliases = {\"live\": 2}",
+        "",
+        "def move(label, v, who, tests_pass, note):",
+        "    if who not in ALLOWED: return print(f\"refused: {who} cannot move labels\")",
+        "    if not tests_pass: return print(\"refused: tests must pass first\")",
+        "    if not note: return print(\"refused: write why, in one line\")",
+        "    aliases[label] = v",
+        "    print(f\"{label} is now version {v} ({note}); watch errors for a day\")",
+        "",
+        "move(\"test\", 3, \"kiran\", True, \"new data\")",
+        "move(\"test\", 3, \"asha\", True, \"trained on new months\")",
+        "move(\"live\", 3, \"ravi\", False, \"looks fine\")",
+        "move(\"live\", 3, \"ravi\", True, \"passed a day on test\")",
+        "print(aliases)"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "refused: kiran cannot move labels",
+        "test is now version 3 (trained on new months); watch errors for a day",
+        "refused: tests must pass first",
+        "live is now version 3 (passed a day on test); watch errors for a day",
+        "{'live': 3, 'test': 3}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Version 5 answers wrong: the fastest fix?",
+   "text": "ఒక చిన్న check. Version 5 live లో ఉంది, wrong answers ఇస్తోంది. Version 4 బాగుండేది. అన్నిటికంటే fast fix ఏంటి? Code shelf లో ఉన్న versions, live label చూపిస్తుంది; ఏ line label ని మారుస్తుందో గమనించండి. Answer చూసే ముందు guess చేయండి.",
+   "program": true,
+   "prompt": [
+    "shelf = [1, 2, 3, 4, 5]",
+    "aliases = {\"live\": 5}",
+    "print(\"live now: version\", aliases[\"live\"], \"(wrong answers)\")",
+    "",
+    "aliases[\"live\"] = 4                          # set_alias(\"live\", 4): one line, the app is untouched",
+    "print(\"live now: version\", aliases[\"live\"])",
+    "print(\"customers are safe; find the reason for version 5 after that\")"
+   ],
+   "newLine": 4,
+   "answer": [
+    "live now: version 5 (wrong answers)",
+    "live now: version 4",
+    "customers are safe; find the reason for version 5 after that"
+   ],
+   "guess": {
+    "question": "Version 5 is live and answers wrong. Version 4 was fine. What is the fastest fix?",
+    "options": [
+     "Retrain a new model first",
+     "Move the live label back to version 4",
+     "Change the app code to load version 4"
+    ],
+    "answer": 1,
+    "explain": "Move the label: set_alias(\"live\", 4) takes a second and needs no new app. Protect the customers first, then look for the reason."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "shelf = [1, 2, 3, 4, 5]",
+        "aliases = {\"live\": 5}",
+        "print(\"live now: version\", aliases[\"live\"], \"(wrong answers)\")",
+        "",
+        "aliases[\"live\"] = 4                          # set_alias(\"live\", 4): one line, the app is untouched",
+        "print(\"live now: version\", aliases[\"live\"])",
+        "print(\"customers are safe; find the reason for version 5 after that\")"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "shelf = [1, 2, 3, 4, 5]",
+        "aliases = {\"live\": 5}",
+        "print(\"live now: version\", aliases[\"live\"], \"(wrong answers)\")",
+        "",
+        "aliases[\"live\"] = 4                          # set_alias(\"live\", 4): one line, the app is untouched",
+        "print(\"live now: version\", aliases[\"live\"])",
+        "print(\"customers are safe; find the reason for version 5 after that\")"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "live now: version 5 (wrong answers)",
+        "live now: version 4",
+        "customers are safe; find the reason for version 5 after that"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: the version number in the app",
+   "text": "ఒక common mistake: app code లో version number రాసేయడం, \"models:/flat-price/4\". అప్పుడు model మార్చిన ప్రతిసారీ app కూడా మార్చాలి. Number కాదు, label రాయండి. Label spelling wrong అయితే? Video లో real run: \"liv\" అని రాస్తే \"Registered model alias liv not found\" అని వెంటనే ఆగిపోయింది. ఇది మంచిదే: silent గా wrong model ఇవ్వడం కంటే ఆగిపోవడం మేలు. ఇంకోటి: old versions ని clean చేద్దాం అని delete చేయకండి; వెనక్కి వెళ్ళడానికి మీకున్న దారి అదే. Code: load() label లేకపోతే అదే error తో ఆగుతుంది.",
+   "program": true,
+   "prompt": [
+    "aliases = {\"live\": 1, \"test\": 2}",
+    "",
+    "def load(uri):",
+    "    name, label = uri.split(\":/\")[1].split(\"@\")",
+    "    if label not in aliases:",
+    "        raise KeyError(f\"Registered model alias {label} not found\")",
+    "    return aliases[label]",
+    "",
+    "for uri in [\"models:/flat-price@live\", \"models:/flat-price@liv\"]:",
+    "    try:",
+    "        print(uri, \"gives version\", load(uri))",
+    "    except KeyError as e:",
+    "        print(uri, \"stops:\", e.args[0])",
+    "print(\"models:/flat-price/4 works too, but the number is fixed in the app\")"
+   ],
+   "newLine": 4,
+   "answer": [
+    "models:/flat-price@live gives version 1",
+    "models:/flat-price@liv stops: Registered model alias liv not found",
+    "models:/flat-price/4 works too, but the number is fixed in the app"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "aliases = {\"live\": 1, \"test\": 2}",
+        "",
+        "def load(uri):",
+        "    name, label = uri.split(\":/\")[1].split(\"@\")",
+        "    if label not in aliases:",
+        "        raise KeyError(f\"Registered model alias {label} not found\")",
+        "    return aliases[label]",
+        "",
+        "for uri in [\"models:/flat-price@live\", \"models:/flat-price@liv\"]:",
+        "    try:",
+        "        print(uri, \"gives version\", load(uri))",
+        "    except KeyError as e:",
+        "        print(uri, \"stops:\", e.args[0])",
+        "print(\"models:/flat-price/4 works too, but the number is fixed in the app\")"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "models:/flat-price@live gives version 1",
+        "models:/flat-price@liv stops: Registered model alias liv not found",
+        "models:/flat-price/4 works too, but the number is fixed in the app"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Registry, version and alias",
+   "text": "ఈ lesson లో పేర్లు: registry (versions ఉన్న shelf), version (మీరు ఉంచిన try), alias (live, test లాంటి label). మీ own computer లో steps: 1) 2.2 లోని ఒక run_id తీసుకుని register_model, \"Created version 1\" చూడండి; 2) set_registered_model_alias తో live label; 3) mlflow ui లో Models page లో @live చూడండి; 4) \"models:/flat-price@live\" తో load చేయండి. గుర్తుంచుకోండి: shirts rack మీదే ఉంటాయి, display లో ఏముందో మాత్రమే మారుతుంది. App ని కాదు, label ని కదపండి.",
+   "program": true,
+   "prompt": [
+    "# MLflow, to read (run it on your own computer):",
+    "# mlflow.register_model(f\"runs:/{run_id}/model\", \"flat-price\")",
+    "# MlflowClient().set_registered_model_alias(\"flat-price\", \"live\", 1)",
+    "# mlflow.sklearn.load_model(\"models:/flat-price@live\")",
+    "",
+    "words = {\"registry\": \"one shelf with numbered versions\",",
+    "         \"version\": \"a try you chose to keep\",",
+    "         \"alias\": \"a label such as live or test\"}",
+    "for w, meaning in words.items():",
+    "    print(f\"{w:8} | {meaning}\")",
+    "print(\"move the label, not the app\")"
+   ],
+   "newLine": 5,
+   "answer": [
+    "registry | one shelf with numbered versions",
+    "version  | a try you chose to keep",
+    "alias    | a label such as live or test",
+    "move the label, not the app"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# MLflow, to read (run it on your own computer):",
+        "# mlflow.register_model(f\"runs:/{run_id}/model\", \"flat-price\")",
+        "# MlflowClient().set_registered_model_alias(\"flat-price\", \"live\", 1)",
+        "# mlflow.sklearn.load_model(\"models:/flat-price@live\")",
+        "",
+        "words = {\"registry\": \"one shelf with numbered versions\",",
+        "         \"version\": \"a try you chose to keep\",",
+        "         \"alias\": \"a label such as live or test\"}",
+        "for w, meaning in words.items():",
+        "    print(f\"{w:8} | {meaning}\")",
+        "print(\"move the label, not the app\")"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "registry | one shelf with numbered versions",
+        "version  | a try you chose to keep",
+        "alias    | a label such as live or test",
+        "move the label, not the app"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A model registry is a shelf of numbered versions with labels; the live label marks what customers get.",
+  "register_model puts a run's model on the shelf (the real run: \"Created version '1' of model 'flat-price'\").",
+  "The app loads \"models:/flat-price@live\" and never names a version number, so the live model changes without a new app.",
+  "In the real run the same flat got 67.0 lakh from version 1, 69.5 from version 2 and 67.0 again after moving the label back.",
+  "Rules for the label: two people may move it, tests pass first, watch errors for a day after, note why. A wrong label such as \"liv\" stops loudly.",
+  "Never hard-code \"models:/flat-price/4\" in the app, and keep the last few old versions: they are your way back."
+ ],
+ "recap": [
+  "Many shirts on the rack, one on display: the registry keeps every version and the label says which one is live.",
+  "Version 5 answers wrong? set_alias(\"live\", 4) first, find the reason after.",
+  "Move the label, not the app."
+ ]
+}

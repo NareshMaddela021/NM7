@@ -1,0 +1,822 @@
+{
+ "lesson": "mlops-2-2",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A cricket scorer writes down every ball, the dot balls too, not only the sixes."
+  },
+  "example": "You try five models for the flat prices. MLflow writes each one down while you train: linear 2.69, tree 3 4.97, forest 300 3.00, with the settings and the model file.",
+  "name": "MLflow tracking",
+  "definition": "A free tool that records every training run on your own laptop: the params you set, the metrics you got and the model file.",
+  "usedIn": "Data teams at startups and banks, research labs, and student projects where many tries must be compared later."
+ },
+ "questions": [
+  {
+   "id": "mlops-2-2-q1",
+   "display": "2.2.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Param or metric",
+   "prompt": "The first line is n. Then n lines, each a name and a value, like depth 8.\nParams (what you set) are model, depth, seed, trees, columns and test_size; metrics (what you got) are error, train_error, worst and ms. For each line print param <name> <value>, metric <name> <value>, or unknown <name>. Last print params <count> metrics <count>.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "2\ndepth 8\nerror 3.48\n",
+     "out": "param depth 8\nmetric error 3.48\nparams 1 metrics 1"
+    },
+    {
+     "in": "4\nmodel linear\nseed 7\nerror 2.69\ntrain_error 2.86\n",
+     "out": "param model linear\nparam seed 7\nmetric error 2.69\nmetric train_error 2.86\nparams 2 metrics 2"
+    },
+    {
+     "in": "3\ntrees 300\nms 26.1\nmood good\n",
+     "out": "param trees 300\nmetric ms 26.1\nunknown mood\nparams 1 metrics 1"
+    },
+    {
+     "in": "2\ntest_size 0.25\nworst 10.1\n",
+     "out": "param test_size 0.25\nmetric worst 10.1\nparams 1 metrics 1"
+    },
+    {
+     "in": "5\ncolumns 3\nseed 11\ndepth 5\nerror 4.05\nowner ravi\n",
+     "out": "param columns 3\nparam seed 11\nparam depth 5\nmetric error 4.05\nunknown owner\nparams 3 metrics 1"
+    },
+    {
+     "in": "1\nms 0.5\n",
+     "out": "metric ms 0.5\nparams 0 metrics 1"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The check question of the video: you set the depth (a param) and got the error (a metric)."
+    },
+    {
+     "test": 1,
+     "why": "The video's linear run: model and seed are params; error 2.69 and train error 2.86 are metrics."
+    },
+    {
+     "test": 2,
+     "why": "\"mood good\" is neither: a feeling is not something MLflow can log."
+    }
+   ],
+   "hints": {
+    "idea": "Params go in before training, metrics come out after it. Two fixed sets decide which is which.",
+    "approach": "Keep two sets of names; check the name against each and count.",
+    "outline": "PARAMS = {...}; METRICS = {...}; for each line: if name in PARAMS ... elif name in METRICS ... else unknown; print the counts."
+   },
+   "tutorial": {
+    "steps": [
+     "Write the two sets of names.",
+     "Read n lines of name and value.",
+     "Print param, metric or unknown for each, and count.",
+     "Print the two counts."
+    ],
+    "why": "log_params and log_metric keep the two apart in MLflow; knowing which is which is the first step. O(n)."
+   },
+   "solution": {
+    "python": "PARAMS = {\"model\", \"depth\", \"seed\", \"trees\", \"columns\", \"test_size\"}\nMETRICS = {\"error\", \"train_error\", \"worst\", \"ms\"}\np = m = 0\nfor _ in range(int(input())):\n    name, value = input().split()\n    if name in PARAMS:\n        p += 1\n        print(\"param\", name, value)\n    elif name in METRICS:\n        m += 1\n        print(\"metric\", name, value)\n    else:\n        print(\"unknown\", name)\nprint(\"params\", p, \"metrics\", m)\n"
+   },
+   "starter": {
+    "python": "for _ in range(int(input())):\n    name, value = input().split()\n    print(\"param\", name, value)\n"
+   }
+  },
+  {
+   "id": "mlops-2-2-q2",
+   "display": "2.2.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "A metric is a number",
+   "prompt": "The first line is n. Then n lines, each a metric name and a value, like error 2.69.\nlog_metric takes numbers only. For each line print logged <name> <value> when the value is a number (float() works on it), else cannot log <name>: <value> is not a number. Last print logged <count> of <n>.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "2\nerror 2.69\nresult good\n",
+     "out": "logged error 2.69\ncannot log result: good is not a number\nlogged 1 of 2"
+    },
+    {
+     "in": "3\nerror 4.97\ntrain_error 4.71\nworst 17.4\n",
+     "out": "logged error 4.97\nlogged train_error 4.71\nlogged worst 17.4\nlogged 3 of 3"
+    },
+    {
+     "in": "2\nerror better?\nms 0.5\n",
+     "out": "cannot log error: better? is not a number\nlogged ms 0.5\nlogged 1 of 2"
+    },
+    {
+     "in": "4\nerror 3.06\nfeel great\nworst 12.0\nms fast\n",
+     "out": "logged error 3.06\ncannot log feel: great is not a number\nlogged worst 12.0\ncannot log ms: fast is not a number\nlogged 2 of 4"
+    },
+    {
+     "in": "1\nerror -\n",
+     "out": "cannot log error: - is not a number\nlogged 0 of 1"
+    },
+    {
+     "in": "2\nerror 3.0\nsize_mb 35\n",
+     "out": "logged error 3.0\nlogged size_mb 35\nlogged 2 of 2"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "2.69 is logged; \"good\" is a feeling, not a number, so the result must be saved as the error itself."
+    },
+    {
+     "test": 1,
+     "why": "Three numbers from a tree 3 run, all logged."
+    },
+    {
+     "test": 2,
+     "why": "\"better?\" from a notebook page cannot be a metric; 0.5 ms can."
+    }
+   ],
+   "hints": {
+    "idea": "A metric must be a number, so it can be sorted and drawn later. \"good\" or \"better?\" cannot.",
+    "approach": "Try float(value); catch ValueError for the ones that are not numbers.",
+    "outline": "try: float(value) except ValueError: print the cannot line and continue; else count and print logged."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n.",
+     "For each line try float(value).",
+     "On ValueError print the cannot line.",
+     "Else count it and print logged.",
+     "Print the total."
+    ],
+    "why": "try and except is how Python tells a number from text without guessing. O(n)."
+   },
+   "solution": {
+    "python": "n = int(input())\nok = 0\nfor _ in range(n):\n    name, value = input().split()\n    try:\n        float(value)\n    except ValueError:\n        print(f\"cannot log {name}: {value} is not a number\")\n        continue\n    ok += 1\n    print(\"logged\", name, value)\nprint(\"logged\", ok, \"of\", n)\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nfor _ in range(n):\n    name, value = input().split()\n    print(\"logged\", name, value)\nprint(\"logged\", n, \"of\", n)\n"
+   }
+  },
+  {
+   "id": "mlops-2-2-q3",
+   "display": "2.2.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Which model won",
+   "prompt": "The first line is n (at least 2). Then n lines: a run name and its test error, like linear 2.69. No two errors are equal.\nPrint winner <name> <error> and then ahead of <second best name> by <the difference>, errors and the difference with 2 decimals.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "5\nlinear 2.69\ntree-3 4.97\ntree-full 3.96\nforest-50 3.06\nforest-300 3.0\n",
+     "out": "winner linear 2.69\nahead of forest-300 by 0.31"
+    },
+    {
+     "in": "2\nforest-50 3.06\nforest-300 3.0\n",
+     "out": "winner forest-300 3.00\nahead of forest-50 by 0.06"
+    },
+    {
+     "in": "3\ntree-5 4.05\ntree-8 3.48\ntree-6 3.84\n",
+     "out": "winner tree-8 3.48\nahead of tree-6 by 0.36"
+    },
+    {
+     "in": "3\nno-age-column 3.4\nlinear 2.69\nsize-only 4.27\n",
+     "out": "winner linear 2.69\nahead of no-age-column by 0.71"
+    },
+    {
+     "in": "2\ntree-3 4.97\ntree-full 3.96\n",
+     "out": "winner tree-full 3.96\nahead of tree-3 by 1.01"
+    },
+    {
+     "in": "4\nforest-100 3.02\nlinear-seed-11 2.75\nforest-300 3.0\ntree-5 4.05\n",
+     "out": "winner linear-seed-11 2.75\nahead of forest-300 by 0.25"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The video's five models (the real run): linear wins at 2.69, 0.31 ahead of forest 300."
+    },
+    {
+     "test": 1,
+     "why": "Forest 300 beats forest 50 by only 0.06 lakh, for six times the trees."
+    },
+    {
+     "test": 2,
+     "why": "Depth 8 wins among these trees."
+    }
+   ],
+   "hints": {
+    "idea": "Sort the runs by error: the first is the winner, the second tells you by how much it won.",
+    "approach": "Keep (error, name) tuples and sort them; rsplit(\" \", 1) splits off the last number even if the name has spaces.",
+    "outline": "res.append((float(e), name)); res.sort(); print the first, then the second minus the first."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n lines into (error, name) pairs.",
+     "Sort the list.",
+     "Print the winner.",
+     "Print the second best and the difference."
+    ],
+    "why": "Sorting is O(n log n); the gap to the second best matters, because a tiny gap may be a tie (lesson 2.3)."
+   },
+   "solution": {
+    "python": "n = int(input())\nres = []\nfor _ in range(n):\n    name, e = input().rsplit(\" \", 1)\n    res.append((float(e), name))\nres.sort()\n(e1, w), (e2, s) = res[0], res[1]\nprint(f\"winner {w} {e1:.2f}\")\nprint(f\"ahead of {s} by {e2 - e1:.2f}\")\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nfor _ in range(n):\n    name, e = input().rsplit(\" \", 1)\nprint(\"winner\", name, e)\n"
+   }
+  },
+  {
+   "id": "mlops-2-2-q4",
+   "display": "2.2.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Names that say what changed",
+   "prompt": "The first line is n. Then n run names, one per line.\nA name says nothing when, after removing the digits at its end, it is one of test, new, final, run, try. For each name print <name> ok or <name> rename it. Last print rename <count>.",
+   "tests": [
+    {
+     "in": "5\ntest\ntest2\nnew\nforest-300\nno-age-column\n",
+     "out": "test rename it\ntest2 rename it\nnew rename it\nforest-300 ok\nno-age-column ok\nrename 3"
+    },
+    {
+     "in": "3\nlinear\nfinal2\ntree-depth-8\n",
+     "out": "linear ok\nfinal2 rename it\ntree-depth-8 ok\nrename 1"
+    },
+    {
+     "in": "3\nrun1\nrun22\ntry\n",
+     "out": "run1 rename it\nrun22 rename it\ntry rename it\nrename 3"
+    },
+    {
+     "in": "2\nforest-50\nseed-11\n",
+     "out": "forest-50 ok\nseed-11 ok\nrename 0"
+    },
+    {
+     "in": "3\nnew3\nsize-only\ntest\n",
+     "out": "new3 rename it\nsize-only ok\ntest rename it\nrename 2"
+    },
+    {
+     "in": "2\nfinal\ntesting\n",
+     "out": "final rename it\ntesting ok\nrename 1"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The video's names: test, test2 and new say nothing; forest-300 and no-age-column say what changed."
+    },
+    {
+     "test": 1,
+     "why": "final2 is final with a digit: rename it."
+    },
+    {
+     "test": 2,
+     "why": "run1, run22 and try tell a reader nothing a month later."
+    }
+   ],
+   "hints": {
+    "idea": "A good run name says what changed in that try.",
+    "approach": "rstrip(\"0123456789\") removes the digits at the end; then check the set of vague words.",
+    "outline": "if name.rstrip(\"0123456789\") in vague: rename it, count; else ok."
+   },
+   "tutorial": {
+    "steps": [
+     "Keep the vague words in a set.",
+     "Read each name, strip the end digits.",
+     "Print rename it or ok and count.",
+     "Print the count."
+    ],
+    "why": "Only the end digits are removed, so testing stays a real word and is ok. O(n)."
+   },
+   "solution": {
+    "python": "vague = {\"test\", \"new\", \"final\", \"run\", \"try\"}\nbad = 0\nfor _ in range(int(input())):\n    name = input().strip()\n    if name.rstrip(\"0123456789\") in vague:\n        bad += 1\n        print(name, \"rename it\")\n    else:\n        print(name, \"ok\")\nprint(\"rename\", bad)\n"
+   },
+   "starter": {
+    "python": "for _ in range(int(input())):\n    name = input().strip()\n    print(name, \"ok\")\n"
+   }
+  },
+  {
+   "id": "mlops-2-2-q5",
+   "display": "2.2.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Newest on top",
+   "prompt": "The first line is n. Then n runs in the order they ran: a name and its error, like linear 2.69.\nThe MLflow screen numbers the runs 1 to n in the order they ran and lists the newest on top. Print #<k> <name> <error> for every run, newest first, errors with 2 decimals. Last print best #<k> <name> (the smallest error; no ties).",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "5\nlinear 2.69\ntree-3 4.97\ntree-full 3.96\nforest-50 3.06\nforest-300 3.0\n",
+     "out": "#5 forest-300 3.00\n#4 forest-50 3.06\n#3 tree-full 3.96\n#2 tree-3 4.97\n#1 linear 2.69\nbest #1 linear"
+    },
+    {
+     "in": "2\ntree-8 3.48\ntree-10 3.78\n",
+     "out": "#2 tree-10 3.78\n#1 tree-8 3.48\nbest #1 tree-8"
+    },
+    {
+     "in": "3\nsize-only 4.27\nsize-metro 3.4\nall-three 2.69\n",
+     "out": "#3 all-three 2.69\n#2 size-metro 3.40\n#1 size-only 4.27\nbest #3 all-three"
+    },
+    {
+     "in": "1\nforest-100 3.02\n",
+     "out": "#1 forest-100 3.02\nbest #1 forest-100"
+    },
+    {
+     "in": "4\nlinear 2.75\nforest-300 3.0\ntree-5 4.05\nlinear-seed-7 2.69\n",
+     "out": "#4 linear-seed-7 2.69\n#3 tree-5 4.05\n#2 forest-300 3.00\n#1 linear 2.75\nbest #4 linear-seed-7"
+    },
+    {
+     "in": "3\ntree-2 5.88\ntree-1 8.13\ntree-4 4.38\n",
+     "out": "#3 tree-4 4.38\n#2 tree-1 8.13\n#1 tree-2 5.88\nbest #3 tree-4"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The video's five runs: forest-300 ran last so it is on top; the best is #1, linear."
+    },
+    {
+     "test": 1,
+     "why": "Depth 10 ran last, but depth 8 (#1) is still the best."
+    },
+    {
+     "test": 2,
+     "why": "The three feature sets of lesson 1.2: all three columns win at 2.69."
+    }
+   ],
+   "hints": {
+    "idea": "The screen shows the newest run first, but the run numbers stay the order they ran.",
+    "approach": "Store (k, name, error); print reversed(rows); min with key=lambda r: r[2] for the best.",
+    "outline": "rows.append((k, name, float(e))); for k, name, e in reversed(rows): print; best = min(rows, key=...)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the runs and number them from 1.",
+     "Print them in reverse order.",
+     "Find the smallest error.",
+     "Print its number and name."
+    ],
+    "why": "A run number never changes, so you can tell a teammate \"look at run 1\" even after 50 more runs. O(n)."
+   },
+   "solution": {
+    "python": "n = int(input())\nrows = []\nfor k in range(1, n + 1):\n    name, e = input().split()\n    rows.append((k, name, float(e)))\nfor k, name, e in reversed(rows):\n    print(f\"#{k} {name} {e:.2f}\")\nk, name, e = min(rows, key=lambda r: r[2])\nprint(f\"best #{k} {name}\")\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nfor k in range(1, n + 1):\n    name, e = input().split()\n    print(f\"#{k} {name} {e}\")\n"
+   }
+  },
+  {
+   "id": "mlops-2-2-q6",
+   "display": "2.2.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Trusted types",
+   "prompt": "The first line lists the types you trust, separated by commas (or none). Then n, then n lines: a model name and the types its file uses, separated by commas (or - for none), like tree sklearn.tree._tree.Tree.\nFor each model print <name> saved when every type it uses is trusted, else <name> stops: untrusted <the untrusted types, joined by \", \">. Last print stopped <count> of <n>.",
+   "tests": [
+    {
+     "in": "none\n3\nlinear -\ntree-3 sklearn.tree._tree.Tree\nforest-300 sklearn.tree._tree.Tree\n",
+     "out": "linear saved\ntree-3 stops: untrusted sklearn.tree._tree.Tree\nforest-300 stops: untrusted sklearn.tree._tree.Tree\nstopped 2 of 3"
+    },
+    {
+     "in": "sklearn.tree._tree.Tree\n2\nlinear -\ntree-full sklearn.tree._tree.Tree\n",
+     "out": "linear saved\ntree-full saved\nstopped 0 of 2"
+    },
+    {
+     "in": "sklearn.tree._tree.Tree\n2\nforest-50 sklearn.tree._tree.Tree,sklearn.ensemble._forest.RandomForestRegressor\nlinear -\n",
+     "out": "forest-50 stops: untrusted sklearn.ensemble._forest.RandomForestRegressor\nlinear saved\nstopped 1 of 2"
+    },
+    {
+     "in": "none\n1\nlinear -\n",
+     "out": "linear saved\nstopped 0 of 1"
+    },
+    {
+     "in": "sklearn.tree._tree.Tree,numpy.dtype\n2\ntree-5 sklearn.tree._tree.Tree,numpy.dtype\nodd-model pickle.loads\n",
+     "out": "tree-5 saved\nodd-model stops: untrusted pickle.loads\nstopped 1 of 2"
+    },
+    {
+     "in": "numpy.dtype\n2\ntree-8 sklearn.tree._tree.Tree\nlinear numpy.dtype\n",
+     "out": "tree-8 stops: untrusted sklearn.tree._tree.Tree\nlinear saved\nstopped 1 of 2"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Nothing trusted yet: the linear model saves, both trees stop with the real error of the video."
+    },
+    {
+     "test": 1,
+     "why": "After trusting the tree type (your own model), the full tree saves too."
+    },
+    {
+     "test": 2,
+     "why": "A forest file uses a second type that is not on the list: it still stops, with only that type named."
+    }
+   ],
+   "hints": {
+    "idea": "A model file can hold code; MLflow saves (and loads) only the types you trust, and trusting is for your own models only.",
+    "approach": "Make a set of trusted types; for each model list the used types that are not in it.",
+    "outline": "trusted = set() or the split first line; odd = [t for t in used if t not in trusted]; print stops or saved, count."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the trusted types into a set.",
+     "Read n models, each with its list of types.",
+     "Find the types that are not trusted.",
+     "Print saved or stops with those types, and count.",
+     "Print the count of stopped models."
+    ],
+    "why": "This is the skops check behind the untrusted types error, in plain Python. A set makes each lookup O(1)."
+   },
+   "solution": {
+    "python": "line = input().strip()\ntrusted = set() if line == \"none\" else {t.strip() for t in line.split(\",\")}\nn = int(input())\nstopped = 0\nfor _ in range(n):\n    name, types = input().split()\n    used = [] if types == \"-\" else types.split(\",\")\n    odd = [t for t in used if t not in trusted]\n    if odd:\n        stopped += 1\n        print(f\"{name} stops: untrusted {', '.join(odd)}\")\n    else:\n        print(name, \"saved\")\nprint(\"stopped\", stopped, \"of\", n)\n"
+   },
+   "starter": {
+    "python": "line = input().strip()\nn = int(input())\nfor _ in range(n):\n    name, types = input().split()\n    print(name, \"saved\")\n"
+   },
+   "mistake": {
+    "text": "Trusting every type a file names, so the check never stops anything.",
+    "why": "Trust only the types of models you trained yourself; a file from outside stays untrusted."
+   }
+  },
+  {
+   "id": "mlops-2-2-q7",
+   "display": "2.2.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Dot balls too",
+   "prompt": "One line: the errors of your tries in the order you ran them, like 8.13 5.88 4.97.\nA best-only notebook keeps a try only when its error is smaller than every earlier one. Print diary keeps <all tries>, best-only keeps <count>: <those errors, 2 decimals, separated by spaces>, then lost <count> tries: <the lost errors in order, 2 decimals> (or lost 0 tries).",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "8.13 5.88 4.97 4.38 4.05 3.84 3.48 3.78 3.88\n",
+     "out": "diary keeps 9\nbest-only keeps 7: 8.13 5.88 4.97 4.38 4.05 3.84 3.48\nlost 2 tries: 3.78 3.88"
+    },
+    {
+     "in": "2.69 4.97 3.96 3.06 3.0\n",
+     "out": "diary keeps 5\nbest-only keeps 1: 2.69\nlost 4 tries: 4.97 3.96 3.06 3.00"
+    },
+    {
+     "in": "4.27 3.4 2.69\n",
+     "out": "diary keeps 3\nbest-only keeps 3: 4.27 3.40 2.69\nlost 0 tries"
+    },
+    {
+     "in": "3.5 3.6 3.2 3.9 3.1 3.3\n",
+     "out": "diary keeps 6\nbest-only keeps 3: 3.50 3.20 3.10\nlost 3 tries: 3.60 3.90 3.30"
+    },
+    {
+     "in": "5.0\n",
+     "out": "diary keeps 1\nbest-only keeps 1: 5.00\nlost 0 tries"
+    },
+    {
+     "in": "3.06 3.02 3.0 3.11 2.98\n",
+     "out": "diary keeps 5\nbest-only keeps 4: 3.06 3.02 3.00 2.98\nlost 1 tries: 3.11"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The video's nine depths (the real run): every try improves until depth 8, then 3.78 and 3.88 are lost from a best-only notebook. Those are the ones you would try again."
+    },
+    {
+     "test": 1,
+     "why": "The five models in the video's order: linear came first at 2.69, so the other four never reach a best-only notebook."
+    },
+    {
+     "test": 2,
+     "why": "Each feature set beat the last: nothing is lost here."
+    }
+   ],
+   "hints": {
+    "idea": "A scorer writes the dot balls too. A notebook that keeps only records loses every try that did not win.",
+    "approach": "Walk the errors; keep one when it is below the last kept one, else put it in the lost list.",
+    "outline": "if not kept or e < kept[-1]: kept.append(e) else lost.append(e); print the three lines."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the errors.",
+     "Walk them, comparing with the last kept error.",
+     "Keep the records, collect the rest as lost.",
+     "Print the diary count, the kept list and the lost list."
+    ],
+    "why": "The last kept error is always the smallest so far, so one comparison per try is enough: O(n). MLflow keeps every run, dot balls included."
+   },
+   "solution": {
+    "python": "errs = [float(x) for x in input().split()]\nkept, lost = [], []\nfor e in errs:\n    if not kept or e < kept[-1]:\n        kept.append(e)\n    else:\n        lost.append(e)\nprint(\"diary keeps\", len(errs))\nprint(f\"best-only keeps {len(kept)}:\", \" \".join(f\"{e:.2f}\" for e in kept))\nprint(f\"lost {len(lost)} tries\" + (\": \" + \" \".join(f\"{e:.2f}\" for e in lost) if lost else \"\"))\n"
+   },
+   "starter": {
+    "python": "errs = [float(x) for x in input().split()]\nprint(\"diary keeps\", len(errs))\n"
+   }
+  },
+  {
+   "id": "mlops-2-2-q8",
+   "display": "2.2.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Rebuild runs from a log",
+   "prompt": "Each input line is one logged thing: run id, kind (param or metric), key and value, like 1 metric error 2.69. Read lines until the input ends.\nFor each run, in the order its id first appears, print run <id>: params <key=value ...> | metrics <key=value ...> (each list in logged order, space-separated). A run with no error metric prints run <id>: no error logged instead. Last print runs <count> without error <count>.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "1 param model linear\n1 param seed 7\n1 metric error 2.69\n2 param model tree\n2 param depth 3\n2 metric error 4.97\n",
+     "out": "run 1: params model=linear seed=7 | metrics error=2.69\nrun 2: params model=tree depth=3 | metrics error=4.97\nruns 2 without error 0"
+    },
+    {
+     "in": "a param model forest\na param trees 300\nb param model forest\nb param trees 50\nb metric error 3.06\n",
+     "out": "run a: no error logged\nrun b: params model=forest trees=50 | metrics error=3.06\nruns 2 without error 1"
+    },
+    {
+     "in": "7 param model linear\n7 metric error 2.75\n7 param seed 11\n",
+     "out": "run 7: params model=linear seed=11 | metrics error=2.75\nruns 1 without error 0"
+    },
+    {
+     "in": "x param model tree\ny param model linear\nx metric error 3.96\nx param depth full\ny metric error 2.69\nz param model forest\n",
+     "out": "run x: params model=tree depth=full | metrics error=3.96\nrun y: params model=linear | metrics error=2.69\nrun z: no error logged\nruns 3 without error 1"
+    },
+    {
+     "in": "1 param model tree\n1 param depth 8\n1 metric error 3.48\n1 metric train_error 2.9\n",
+     "out": "run 1: params model=tree depth=8 | metrics error=3.48 train_error=2.9\nruns 1 without error 0"
+    },
+    {
+     "in": "p param model linear\nq param model tree\nq param depth 5\n",
+     "out": "run p: no error logged\nrun q: no error logged\nruns 2 without error 2"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Two runs, each with its params and its error: the video's linear (2.69) and tree 3 (4.97)."
+    },
+    {
+     "test": 1,
+     "why": "Run a has params but no error: it crashed or someone forgot log_metric. It cannot be compared."
+    },
+    {
+     "test": 2,
+     "why": "The seed was logged after the error; the page still holds all of them, in logged order."
+    }
+   ],
+   "hints": {
+    "idea": "An MLflow run is a page of params and metrics; a log line belongs to the page of its run id.",
+    "approach": "Keep a dict run id: {\"param\": [], \"metric\": []} with setdefault; dicts keep the first-seen order.",
+    "outline": "r = runs.setdefault(rid, {...}); r[kind].append((key, value)); then for each run check \"error\" in the metric keys and print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read every line and split it into four parts.",
+     "Add (key, value) to the run's param or metric list.",
+     "For each run, check for an error metric.",
+     "Print the page or the no error line.",
+     "Print the two counts."
+    ],
+    "why": "This is how the MLflow screen builds its table from what was logged. One pass over the lines: O(lines)."
+   },
+   "solution": {
+    "python": "import sys\n\nruns = {}\nfor line in sys.stdin.read().splitlines():\n    if not line.strip():\n        continue\n    rid, kind, key, value = line.split()\n    r = runs.setdefault(rid, {\"param\": [], \"metric\": []})\n    r[kind].append((key, value))\nbad = 0\nfor rid, r in runs.items():\n    if \"error\" not in dict(r[\"metric\"]):\n        bad += 1\n        print(f\"run {rid}: no error logged\")\n        continue\n    p = \" \".join(f\"{k}={v}\" for k, v in r[\"param\"])\n    m = \" \".join(f\"{k}={v}\" for k, v in r[\"metric\"])\n    print(f\"run {rid}: params {p} | metrics {m}\")\nprint(\"runs\", len(runs), \"without error\", bad)\n"
+   },
+   "starter": {
+    "python": "import sys\n\nfor line in sys.stdin.read().splitlines():\n    rid, kind, key, value = line.split()\n    print(f\"run {rid}: no error logged\")\n"
+   }
+  },
+  {
+   "id": "mlops-2-2-q9",
+   "display": "2.2.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "A mini tracker",
+   "prompt": "The first line is n, then n commands:\nstart <name>: open a run (if one is open print end the run first). param <key> <value> and metric <key> <value>: log into the open run (with no open run print no active run). A param cannot change: logging a key again with another value prints param <key> already logged as <old value> and keeps the old one; the same value again is fine. A metric logged again keeps the last value. end: print run <name>: params <key=value ...> | metrics <key=value ...> (logged order, metrics with 2 decimals) and close it (with no open run print no active run).",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "5\nstart linear\nparam model linear\nparam seed 7\nmetric error 2.69\nend\n",
+     "out": "run linear: params model=linear seed=7 | metrics error=2.69"
+    },
+    {
+     "in": "7\nmetric error 3.0\nstart forest-300\nparam trees 300\nparam trees 500\nmetric error 3.0\nend\nend\n",
+     "out": "no active run\nparam trees already logged as 300\nrun forest-300: params trees=300 | metrics error=3.00\nno active run"
+    },
+    {
+     "in": "6\nstart tree-8\nparam depth 8\nmetric error 3.9\nmetric error 3.48\nstart tree-10\nend\n",
+     "out": "end the run first\nrun tree-8: params depth=8 | metrics error=3.48"
+    },
+    {
+     "in": "6\nstart a\nparam seed 7\nparam seed 7\nmetric error 2.75\nend\nparam seed 11\n",
+     "out": "run a: params seed=7 | metrics error=2.75\nno active run"
+    },
+    {
+     "in": "9\nstart tree-3\nparam depth 3\nmetric error 4.97\nmetric train_error 4.71\nend\nstart tree-full\nparam depth full\nmetric error 3.96\nend\n",
+     "out": "run tree-3: params depth=3 | metrics error=4.97 train_error=4.71\nrun tree-full: params depth=full | metrics error=3.96"
+    },
+    {
+     "in": "7\nend\nstart b\nparam model forest\nparam model tree\nmetric worst 11.5\nmetric error 3.02\nend\n",
+     "out": "no active run\nparam model already logged as forest\nrun b: params model=forest | metrics worst=11.50 error=3.02"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "One page like the video's linear run: two params and the error 2.69."
+    },
+    {
+     "test": 1,
+     "why": "A metric before start has nowhere to go; changing trees from 300 to 500 inside the run is refused, as MLflow refuses to change a logged param; the last end has no open run."
+    },
+    {
+     "test": 2,
+     "why": "The error logged twice keeps 3.48; starting tree-10 while tree-8 is open is refused."
+    }
+   ],
+   "hints": {
+    "idea": "start_run, log_param, log_metric and the end of the with block, as a small state machine: one run open at a time.",
+    "approach": "Keep active = None or a dict with name, params and metrics; check the rules in the order the prompt gives.",
+    "outline": "if cmd == \"start\": ...; elif cmd in (\"param\", \"metric\") and not active: no active run; param: compare with the old value; metric: overwrite; end: print and set active = None."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n commands.",
+     "start opens a run unless one is open.",
+     "param and metric need an open run; a param keeps its first value.",
+     "end prints the page and closes the run.",
+     "Print the messages in the order they happen."
+    ],
+    "why": "A param is a fact about how the run was made, so it must never change; a metric can be updated. That is the MLflow rule. O(commands)."
+   },
+   "solution": {
+    "python": "active = None\nfor _ in range(int(input())):\n    cmd, *args = input().split()\n    if cmd == \"start\":\n        if active:\n            print(\"end the run first\")\n        else:\n            active = {\"name\": args[0], \"params\": {}, \"metrics\": {}}\n    elif cmd in (\"param\", \"metric\") and not active:\n        print(\"no active run\")\n    elif cmd == \"param\":\n        key, value = args\n        old = active[\"params\"].get(key)\n        if old is not None and old != value:\n            print(f\"param {key} already logged as {old}\")\n        else:\n            active[\"params\"][key] = value\n    elif cmd == \"metric\":\n        active[\"metrics\"][args[0]] = float(args[1])\n    elif cmd == \"end\":\n        if not active:\n            print(\"no active run\")\n            continue\n        p = \" \".join(f\"{k}={v}\" for k, v in active[\"params\"].items())\n        m = \" \".join(f\"{k}={v:.2f}\" for k, v in active[\"metrics\"].items())\n        print(f\"run {active['name']}: params {p} | metrics {m}\")\n        active = None\n"
+   },
+   "starter": {
+    "python": "active = None\nfor _ in range(int(input())):\n    cmd, *args = input().split()\n    # start, param, metric and end\n    print(cmd)\n"
+   },
+   "mistake": {
+    "text": "Letting a param change in the middle of a run.",
+    "why": "Then the page no longer says how the model was made; MLflow refuses it, and so should your tracker."
+   }
+  },
+  {
+   "id": "mlops-2-2-q10",
+   "display": "2.2.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "One table for every setting",
+   "prompt": "The first line is n. Then n run pages: a run name and its key=value pairs, like tree-3 model=tree depth=3 error=4.97. Different runs may log different keys.\nPrint one csv table: the header run,<every key in the order it first appears>, then one row per run with - for a key the run did not log. Last print columns <count of keys> empty cells <how many cells hold a dash>.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "3\nlinear model=linear seed=7 error=2.69\ntree-3 model=tree depth=3 seed=7 error=4.97\nforest-300 model=forest trees=300 seed=7 error=3.0\n",
+     "out": "run,model,seed,error,depth,trees\nlinear,linear,7,2.69,-,-\ntree-3,tree,7,4.97,3,-\nforest-300,forest,7,3.0,-,300\ncolumns 5 empty cells 4"
+    },
+    {
+     "in": "2\na seed=7 error=3.1\nb seed=7 columns=2 error=3.4\n",
+     "out": "run,seed,error,columns\na,7,3.1,-\nb,7,3.4,2\ncolumns 3 empty cells 1"
+    },
+    {
+     "in": "3\nx error=2.5\ny error=2.7\nz error=2.9\n",
+     "out": "run,error\nx,2.5\ny,2.7\nz,2.9\ncolumns 1 empty cells 0"
+    },
+    {
+     "in": "3\nr1 model=tree depth=8 error=3.48\nr2 model=linear no_age=yes error=3.4\nr3 model=tree depth=5 seed=11 error=4.05\n",
+     "out": "run,model,depth,error,no_age,seed\nr1,tree,8,3.48,-,-\nr2,linear,-,3.4,yes,-\nr3,tree,5,4.05,-,11\ncolumns 5 empty cells 5"
+    },
+    {
+     "in": "1\nonly model=forest trees=50\n",
+     "out": "run,model,trees\nonly,forest,50\ncolumns 2 empty cells 0"
+    },
+    {
+     "in": "4\np1 model=linear error=2.69\np2 model=linear test_size=0.2 error=2.72\np3 model=linear seed=11 error=2.75\np4 model=tree error=3.96\n",
+     "out": "run,model,error,test_size,seed\np1,linear,2.69,-,-\np2,linear,2.72,0.2,-\np3,linear,2.75,-,11\np4,tree,3.96,-,-\ncolumns 4 empty cells 6"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Trees log depth and the forest logs trees: a csv needs a column for each, with - where a run has none. This is the \"new setting needs a new column\" limit of the csv."
+    },
+    {
+     "test": 1,
+     "why": "Run b added a new setting (columns): the table grows a column and run a gets -."
+    },
+    {
+     "test": 2,
+     "why": "Every run logs only the error: one column, nothing empty."
+    }
+   ],
+   "hints": {
+    "idea": "A fixed csv header breaks when a new setting appears. MLflow keeps any keys per run; to see them as one table you join all keys.",
+    "approach": "Collect the keys in first-seen order in a list; for each run use page.get(k, \"-\").",
+    "outline": "page = dict(p.split(\"=\") for p in pairs); add new keys; print the header; each row with get(k, \"-\"); count the - cells."
+   },
+   "tutorial": {
+    "steps": [
+     "Read each page into a dict.",
+     "Add every new key to the key list in order.",
+     "Print the header.",
+     "Print each run's row with - for missing keys, counting them.",
+     "Print the two counts."
+    ],
+    "why": "This is what the MLflow table does when runs log different params: it shows every column and leaves gaps. O(runs x keys)."
+   },
+   "solution": {
+    "python": "n = int(input())\npages, keys = [], []\nfor _ in range(n):\n    name, *pairs = input().split()\n    page = dict(p.split(\"=\") for p in pairs)\n    for k in page:\n        if k not in keys:\n            keys.append(k)\n    pages.append((name, page))\nprint(\",\".join([\"run\"] + keys))\nempty = 0\nfor name, page in pages:\n    row = [page.get(k, \"-\") for k in keys]\n    empty += row.count(\"-\")\n    print(\",\".join([name] + row))\nprint(\"columns\", len(keys), \"empty cells\", empty)\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nfor _ in range(n):\n    name, *pairs = input().split()\n    print(name, *pairs)\n"
+   }
+  },
+  {
+   "id": "mlops-2-2-q11",
+   "display": "Assignment 2.2",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Track three feature sets",
+   "prompt": "flats.csv (size, metro_km, age, price) is a part of the project data. The first input line is the seed; then feature sets, one per line, like size,metro_km, until a line end.\nFor each set train LinearRegression on those columns with train_test_split(X, y, test_size=0.25, random_state=seed), and work out the test error (the average of abs(predicted - real price)). Print run <the columns joined by +> | params features=<the line> seed=<seed> | metrics error=<error, 2 decimals>. Last print best run <name> error <error> for the smallest error.",
+   "packages": [
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "size,metro_km,age,price\n1331.0,4.0,0,75.3\n1233.0,2.8,6,71.8\n912.0,0.9,11,50.8\n1239.0,1.9,3,69.6\n732.0,2.1,17,29.0\n721.0,3.7,0,33.5\n867.0,5.8,12,42.1\n1017.0,9.9,17,44.9\n1108.0,1.6,12,62.6\n832.0,1.9,8,44.3\n922.0,3.2,2,53.8\n1157.0,4.1,4,62.4\n1294.0,2.5,11,66.9\n979.0,1.2,14,48.1\n1326.0,5.0,4,76.1\n872.0,1.2,11,36.6\n973.0,1.8,10,53.7\n1199.0,2.0,19,65.7\n790.0,1.8,2,47.2\n1187.0,2.8,10,70.1\n1214.0,1.2,11,68.0\n1350.0,1.9,0,78.0\n945.0,13.8,16,19.7\n1169.0,3.5,9,65.0\n1164.0,8.8,5,55.8\n1529.0,0.9,11,87.4\n903.0,0.7,5,52.8\n1047.0,11.1,5,51.3\n1182.0,0.8,16,65.3\n480.0,6.1,17,15.8\n1250.0,4.2,19,67.9\n1456.0,5.6,6,80.6\n868.0,5.9,15,41.2\n887.0,8.6,13,36.2\n1355.0,1.2,14,79.6\n1230.0,2.8,4,76.7\n1637.0,3.3,5,93.3\n995.0,3.7,15,53.1\n821.0,8.6,13,37.8\n1085.0,3.6,7,62.3\n1084.0,0.9,0,63.6\n911.0,7.2,14,36.9\n1087.0,3.5,5,65.5\n889.0,1.7,13,48.2\n1033.0,1.0,6,61.5\n1073.0,7.0,11,50.7\n998.0,4.1,10,55.6\n1079.0,1.7,7,63.8\n986.0,12.2,13,41.3\n1113.0,7.3,1,59.5\n1250.0,15.6,4,57.0\n1065.0,2.2,14,54.4\n1531.0,2.0,2,90.4\n1275.0,16.3,13,54.9\n1228.0,5.2,13,63.8\n1054.0,2.1,12,55.7\n1084.0,3.5,0,70.3\n1298.0,1.3,13,69.0\n862.0,0.8,8,49.8\n1073.0,1.4,9,58.9\n1083.0,4.6,12,56.4\n1123.0,3.9,14,60.3\n1090.0,1.2,0,59.3\n947.0,6.1,1,52.1\n1343.0,4.3,12,75.5\n713.0,6.7,7,28.5\n1082.0,2.5,8,57.8\n856.0,3.9,3,37.2\n999.0,7.4,1,50.1\n1333.0,2.7,11,70.1\n1085.0,0.5,16,59.1\n995.0,7.9,0,48.8\n918.0,8.0,2,44.4\n951.0,2.9,13,46.2\n1115.0,3.3,3,60.3\n1000.0,6.6,15,40.6\n710.0,1.2,4,44.6\n798.0,5.2,4,42.4\n1277.0,4.1,6,78.9\n1147.0,1.7,16,63.9\n729.0,0.9,7,41.2\n616.0,3.3,8,28.5\n885.0,4.5,3,50.1\n1104.0,5.3,10,56.3\n1043.0,3.1,0,60.5\n1156.0,4.8,17,61.9\n1424.0,2.8,10,76.0\n957.0,6.9,16,47.7\n998.0,4.1,18,52.7\n1077.0,3.8,17,53.9\n1265.0,8.3,12,60.6\n1326.0,3.5,4,79.0\n863.0,4.8,16,40.1\n1133.0,2.8,2,66.2\n1479.0,10.1,12,66.6\n1069.0,9.5,5,49.3\n918.0,2.6,2,56.6\n1166.0,9.2,7,59.2\n1059.0,0.2,6,60.6\n1050.0,1.8,13,59.0\n1061.0,1.0,5,60.6\n687.0,3.3,0,32.6\n716.0,3.8,4,36.5\n1240.0,2.7,9,74.9\n911.0,2.0,18,44.9\n922.0,1.5,1,48.2\n772.0,2.4,3,37.7\n1423.0,1.7,17,78.1\n1240.0,12.3,0,63.3\n1023.0,2.3,4,69.6\n765.0,7.7,2,42.0\n1127.0,3.4,4,62.4\n1442.0,2.2,2,89.5\n1032.0,2.3,4,63.0\n1057.0,5.1,2,54.0\n1311.0,3.7,10,69.9\n1128.0,0.9,7,63.2\n1435.0,2.6,14,78.3\n951.0,3.1,17,46.1\n1048.0,2.5,6,57.4\n1253.0,3.0,9,68.5\n1658.0,5.9,13,95.1\n899.0,3.9,16,45.7\n934.0,3.2,4,53.6\n1093.0,17.2,12,31.6\n990.0,4.9,18,45.7\n861.0,6.5,7,44.8\n972.0,3.0,0,57.7\n1127.0,11.7,1,58.3\n1124.0,4.4,10,63.7\n1060.0,2.5,0,58.3\n931.0,1.8,18,44.3\n948.0,4.9,10,46.1\n1220.0,4.0,6,63.0\n1095.0,0.9,13,59.6\n1019.0,0.8,1,59.9\n1345.0,1.9,0,81.5\n760.0,0.8,9,45.0\n1450.0,1.8,11,79.3\n952.0,3.7,16,47.7\n1150.0,2.1,4,73.4\n1073.0,1.7,2,63.6\n1111.0,4.7,6,61.9\n604.0,8.3,3,23.2\n1292.0,2.0,0,75.3\n724.0,3.0,1,40.0\n1331.0,3.7,7,72.3\n1410.0,3.0,6,80.8\n1540.0,6.7,6,84.1\n1279.0,7.1,14,69.1\n1038.0,0.6,8,60.4\n1243.0,7.3,17,56.2\n1336.0,1.1,10,73.6\n932.0,4.2,0,50.7\n1016.0,8.0,10,49.6\n1212.0,1.9,4,70.4\n1211.0,2.6,17,58.0\n1301.0,4.3,17,71.5\n636.0,9.8,4,19.6\n1553.0,6.6,11,84.3\n1148.0,4.7,17,61.1\n992.0,3.7,18,44.2\n1087.0,3.5,12,60.4\n1453.0,7.2,1,73.2\n941.0,1.0,13,52.2\n1428.0,2.2,16,76.2\n1201.0,5.1,14,64.1\n896.0,3.8,13,50.2\n1190.0,1.7,8,62.2\n1086.0,4.9,9,58.2\n1390.0,5.1,4,74.8\n1090.0,0.9,12,60.5\n1085.0,5.8,10,51.4\n912.0,1.5,4,47.0\n1206.0,1.1,8,66.3\n1187.0,2.3,16,56.0\n1047.0,3.5,14,50.7\n1354.0,2.4,14,78.0\n962.0,2.9,9,56.3\n1265.0,1.5,2,77.1\n1608.0,4.3,15,84.4\n1030.0,2.4,12,53.3\n937.0,0.9,6,55.0\n1087.0,4.0,12,53.6\n1216.0,1.2,9,65.7\n1236.0,1.4,14,67.3\n870.0,0.9,15,41.1\n1377.0,2.4,4,84.4\n1059.0,6.4,4,57.2\n1148.0,3.6,0,64.2\n1120.0,10.0,11,48.9\n1120.0,1.4,11,64.6\n1020.0,6.6,13,48.1\n1375.0,0.4,14,72.7\n1427.0,2.4,17,72.8\n1016.0,1.1,3,59.4\n1211.0,2.5,10,65.7\n976.0,0.6,11,50.4\n728.0,10.5,14,24.5\n1240.0,2.7,15,65.0\n1382.0,1.4,6,78.0\n1406.0,2.5,5,85.0\n898.0,3.2,0,54.9\n671.0,1.9,5,41.0\n983.0,7.7,9,46.1\n861.0,1.0,8,45.8\n1033.0,2.9,13,56.7\n1262.0,3.0,3,73.5\n898.0,7.9,6,43.4\n986.0,1.3,4,59.3\n1208.0,1.0,4,74.5\n918.0,0.6,10,47.9\n763.0,6.1,1,32.7\n1222.0,10.7,19,55.4\n1080.0,2.6,10,54.9\n1483.0,3.6,15,82.4\n1055.0,3.1,3,65.6\n1229.0,2.2,1,77.5\n1395.0,2.6,8,82.7\n738.0,1.8,17,36.0\n631.0,3.5,9,35.0\n1051.0,2.3,19,56.5\n1107.0,1.4,4,65.3\n1048.0,3.1,0,52.9\n851.0,6.1,17,36.6\n871.0,0.2,11,43.3\n1399.0,9.0,14,63.9\n1093.0,3.2,15,53.6\n1168.0,3.0,2,65.8\n1151.0,2.8,3,67.5\n1333.0,5.7,18,69.3\n1657.0,5.2,9,88.7\n960.0,6.7,8,47.2\n1252.0,0.6,13,70.1\n880.0,3.2,8,45.5\n1070.0,13.1,6,45.2\n1075.0,6.2,5,53.0\n1288.0,4.9,14,64.3\n1126.0,6.3,6,62.0\n672.0,1.9,4,37.3\n1652.0,8.7,1,86.0\n1280.0,0.6,15,80.0\n1247.0,1.8,4,79.6\n1184.0,4.7,2,72.4\n1145.0,4.9,4,62.2\n867.0,11.3,3,39.8\n1311.0,4.1,19,67.1\n998.0,6.6,19,46.2\n1094.0,6.4,2,60.9\n1000.0,2.6,14,53.8\n1120.0,2.4,7,63.5\n823.0,4.9,19,37.8\n1099.0,1.3,12,63.9\n913.0,1.4,5,49.6\n1092.0,1.9,17,57.2\n936.0,4.1,3,46.2\n891.0,7.4,18,36.0\n1093.0,3.0,1,55.8\n982.0,3.3,16,44.5\n1047.0,5.0,6,61.5\n895.0,7.1,13,38.8\n1089.0,2.3,11,58.2\n1247.0,7.1,19,59.8\n1155.0,1.4,18,59.4\n1239.0,3.3,6,74.7\n1009.0,9.2,15,42.2\n816.0,3.0,19,38.3\n1113.0,4.5,16,56.1\n1242.0,6.2,11,66.3\n1045.0,6.3,13,43.8\n928.0,2.7,1,52.8\n1133.0,3.8,17,61.0\n959.0,3.6,8,56.8\n1118.0,5.9,6,61.6\n1148.0,3.0,18,57.1\n951.0,6.4,19,38.5\n1177.0,5.4,0,69.9\n738.0,2.1,9,41.4\n925.0,2.8,18,49.7\n1107.0,2.3,0,64.7\n1033.0,3.4,0,59.3\n800.0,2.7,9,37.5\n882.0,4.1,9,46.1\n1241.0,4.4,19,62.0\n1283.0,4.8,13,66.7\n1222.0,0.9,3,78.4\n1219.0,3.5,0,71.0\n1306.0,2.8,5,74.5\n1097.0,6.0,12,55.0\n1124.0,0.9,4,69.5\n1142.0,7.5,13,57.7\n1277.0,0.5,12,72.3\n1315.0,7.6,9,72.3\n1545.0,8.4,6,86.2\n885.0,4.4,12,40.7\n1078.0,1.7,5,76.4\n979.0,9.6,4,43.8\n1178.0,4.3,16,57.9\n1069.0,5.6,6,54.4\n1290.0,1.1,15,70.3\n"
+   },
+   "tests": [
+    {
+     "in": "7\nsize\nsize,metro_km\nsize,metro_km,age\nend\n",
+     "out": "run size | params features=size seed=7 | metrics error=4.49\nrun size+metro_km | params features=size,metro_km seed=7 | metrics error=3.63\nrun size+metro_km+age | params features=size,metro_km,age seed=7 | metrics error=2.70\nbest run size+metro_km+age error 2.70",
+     "files": {
+      "flats.csv": "size,metro_km,age,price\n1331.0,4.0,0,75.3\n1233.0,2.8,6,71.8\n912.0,0.9,11,50.8\n1239.0,1.9,3,69.6\n732.0,2.1,17,29.0\n721.0,3.7,0,33.5\n867.0,5.8,12,42.1\n1017.0,9.9,17,44.9\n1108.0,1.6,12,62.6\n832.0,1.9,8,44.3\n922.0,3.2,2,53.8\n1157.0,4.1,4,62.4\n1294.0,2.5,11,66.9\n979.0,1.2,14,48.1\n1326.0,5.0,4,76.1\n872.0,1.2,11,36.6\n973.0,1.8,10,53.7\n1199.0,2.0,19,65.7\n790.0,1.8,2,47.2\n1187.0,2.8,10,70.1\n1214.0,1.2,11,68.0\n1350.0,1.9,0,78.0\n945.0,13.8,16,19.7\n1169.0,3.5,9,65.0\n1164.0,8.8,5,55.8\n1529.0,0.9,11,87.4\n903.0,0.7,5,52.8\n1047.0,11.1,5,51.3\n1182.0,0.8,16,65.3\n480.0,6.1,17,15.8\n1250.0,4.2,19,67.9\n1456.0,5.6,6,80.6\n868.0,5.9,15,41.2\n887.0,8.6,13,36.2\n1355.0,1.2,14,79.6\n1230.0,2.8,4,76.7\n1637.0,3.3,5,93.3\n995.0,3.7,15,53.1\n821.0,8.6,13,37.8\n1085.0,3.6,7,62.3\n1084.0,0.9,0,63.6\n911.0,7.2,14,36.9\n1087.0,3.5,5,65.5\n889.0,1.7,13,48.2\n1033.0,1.0,6,61.5\n1073.0,7.0,11,50.7\n998.0,4.1,10,55.6\n1079.0,1.7,7,63.8\n986.0,12.2,13,41.3\n1113.0,7.3,1,59.5\n1250.0,15.6,4,57.0\n1065.0,2.2,14,54.4\n1531.0,2.0,2,90.4\n1275.0,16.3,13,54.9\n1228.0,5.2,13,63.8\n1054.0,2.1,12,55.7\n1084.0,3.5,0,70.3\n1298.0,1.3,13,69.0\n862.0,0.8,8,49.8\n1073.0,1.4,9,58.9\n1083.0,4.6,12,56.4\n1123.0,3.9,14,60.3\n1090.0,1.2,0,59.3\n947.0,6.1,1,52.1\n1343.0,4.3,12,75.5\n713.0,6.7,7,28.5\n1082.0,2.5,8,57.8\n856.0,3.9,3,37.2\n999.0,7.4,1,50.1\n1333.0,2.7,11,70.1\n1085.0,0.5,16,59.1\n995.0,7.9,0,48.8\n918.0,8.0,2,44.4\n951.0,2.9,13,46.2\n1115.0,3.3,3,60.3\n1000.0,6.6,15,40.6\n710.0,1.2,4,44.6\n798.0,5.2,4,42.4\n1277.0,4.1,6,78.9\n1147.0,1.7,16,63.9\n729.0,0.9,7,41.2\n616.0,3.3,8,28.5\n885.0,4.5,3,50.1\n1104.0,5.3,10,56.3\n1043.0,3.1,0,60.5\n1156.0,4.8,17,61.9\n1424.0,2.8,10,76.0\n957.0,6.9,16,47.7\n998.0,4.1,18,52.7\n1077.0,3.8,17,53.9\n1265.0,8.3,12,60.6\n1326.0,3.5,4,79.0\n863.0,4.8,16,40.1\n1133.0,2.8,2,66.2\n1479.0,10.1,12,66.6\n1069.0,9.5,5,49.3\n918.0,2.6,2,56.6\n1166.0,9.2,7,59.2\n1059.0,0.2,6,60.6\n1050.0,1.8,13,59.0\n1061.0,1.0,5,60.6\n687.0,3.3,0,32.6\n716.0,3.8,4,36.5\n1240.0,2.7,9,74.9\n911.0,2.0,18,44.9\n922.0,1.5,1,48.2\n772.0,2.4,3,37.7\n1423.0,1.7,17,78.1\n1240.0,12.3,0,63.3\n1023.0,2.3,4,69.6\n765.0,7.7,2,42.0\n1127.0,3.4,4,62.4\n1442.0,2.2,2,89.5\n1032.0,2.3,4,63.0\n1057.0,5.1,2,54.0\n1311.0,3.7,10,69.9\n1128.0,0.9,7,63.2\n1435.0,2.6,14,78.3\n951.0,3.1,17,46.1\n1048.0,2.5,6,57.4\n1253.0,3.0,9,68.5\n1658.0,5.9,13,95.1\n899.0,3.9,16,45.7\n934.0,3.2,4,53.6\n1093.0,17.2,12,31.6\n990.0,4.9,18,45.7\n861.0,6.5,7,44.8\n972.0,3.0,0,57.7\n1127.0,11.7,1,58.3\n1124.0,4.4,10,63.7\n1060.0,2.5,0,58.3\n931.0,1.8,18,44.3\n948.0,4.9,10,46.1\n1220.0,4.0,6,63.0\n1095.0,0.9,13,59.6\n1019.0,0.8,1,59.9\n1345.0,1.9,0,81.5\n760.0,0.8,9,45.0\n1450.0,1.8,11,79.3\n952.0,3.7,16,47.7\n1150.0,2.1,4,73.4\n1073.0,1.7,2,63.6\n1111.0,4.7,6,61.9\n604.0,8.3,3,23.2\n1292.0,2.0,0,75.3\n724.0,3.0,1,40.0\n1331.0,3.7,7,72.3\n1410.0,3.0,6,80.8\n1540.0,6.7,6,84.1\n1279.0,7.1,14,69.1\n1038.0,0.6,8,60.4\n1243.0,7.3,17,56.2\n1336.0,1.1,10,73.6\n932.0,4.2,0,50.7\n1016.0,8.0,10,49.6\n1212.0,1.9,4,70.4\n1211.0,2.6,17,58.0\n1301.0,4.3,17,71.5\n636.0,9.8,4,19.6\n1553.0,6.6,11,84.3\n1148.0,4.7,17,61.1\n992.0,3.7,18,44.2\n1087.0,3.5,12,60.4\n1453.0,7.2,1,73.2\n941.0,1.0,13,52.2\n1428.0,2.2,16,76.2\n1201.0,5.1,14,64.1\n896.0,3.8,13,50.2\n1190.0,1.7,8,62.2\n1086.0,4.9,9,58.2\n1390.0,5.1,4,74.8\n1090.0,0.9,12,60.5\n1085.0,5.8,10,51.4\n912.0,1.5,4,47.0\n1206.0,1.1,8,66.3\n1187.0,2.3,16,56.0\n1047.0,3.5,14,50.7\n1354.0,2.4,14,78.0\n962.0,2.9,9,56.3\n1265.0,1.5,2,77.1\n1608.0,4.3,15,84.4\n1030.0,2.4,12,53.3\n937.0,0.9,6,55.0\n1087.0,4.0,12,53.6\n1216.0,1.2,9,65.7\n1236.0,1.4,14,67.3\n870.0,0.9,15,41.1\n1377.0,2.4,4,84.4\n1059.0,6.4,4,57.2\n1148.0,3.6,0,64.2\n1120.0,10.0,11,48.9\n1120.0,1.4,11,64.6\n1020.0,6.6,13,48.1\n1375.0,0.4,14,72.7\n1427.0,2.4,17,72.8\n1016.0,1.1,3,59.4\n1211.0,2.5,10,65.7\n976.0,0.6,11,50.4\n728.0,10.5,14,24.5\n1240.0,2.7,15,65.0\n1382.0,1.4,6,78.0\n1406.0,2.5,5,85.0\n898.0,3.2,0,54.9\n671.0,1.9,5,41.0\n983.0,7.7,9,46.1\n861.0,1.0,8,45.8\n1033.0,2.9,13,56.7\n1262.0,3.0,3,73.5\n898.0,7.9,6,43.4\n986.0,1.3,4,59.3\n1208.0,1.0,4,74.5\n918.0,0.6,10,47.9\n763.0,6.1,1,32.7\n1222.0,10.7,19,55.4\n1080.0,2.6,10,54.9\n1483.0,3.6,15,82.4\n1055.0,3.1,3,65.6\n1229.0,2.2,1,77.5\n1395.0,2.6,8,82.7\n738.0,1.8,17,36.0\n631.0,3.5,9,35.0\n1051.0,2.3,19,56.5\n1107.0,1.4,4,65.3\n1048.0,3.1,0,52.9\n851.0,6.1,17,36.6\n871.0,0.2,11,43.3\n1399.0,9.0,14,63.9\n1093.0,3.2,15,53.6\n1168.0,3.0,2,65.8\n1151.0,2.8,3,67.5\n1333.0,5.7,18,69.3\n1657.0,5.2,9,88.7\n960.0,6.7,8,47.2\n1252.0,0.6,13,70.1\n880.0,3.2,8,45.5\n1070.0,13.1,6,45.2\n1075.0,6.2,5,53.0\n1288.0,4.9,14,64.3\n1126.0,6.3,6,62.0\n672.0,1.9,4,37.3\n1652.0,8.7,1,86.0\n1280.0,0.6,15,80.0\n1247.0,1.8,4,79.6\n1184.0,4.7,2,72.4\n1145.0,4.9,4,62.2\n867.0,11.3,3,39.8\n1311.0,4.1,19,67.1\n998.0,6.6,19,46.2\n1094.0,6.4,2,60.9\n1000.0,2.6,14,53.8\n1120.0,2.4,7,63.5\n823.0,4.9,19,37.8\n1099.0,1.3,12,63.9\n913.0,1.4,5,49.6\n1092.0,1.9,17,57.2\n936.0,4.1,3,46.2\n891.0,7.4,18,36.0\n1093.0,3.0,1,55.8\n982.0,3.3,16,44.5\n1047.0,5.0,6,61.5\n895.0,7.1,13,38.8\n1089.0,2.3,11,58.2\n1247.0,7.1,19,59.8\n1155.0,1.4,18,59.4\n1239.0,3.3,6,74.7\n1009.0,9.2,15,42.2\n816.0,3.0,19,38.3\n1113.0,4.5,16,56.1\n1242.0,6.2,11,66.3\n1045.0,6.3,13,43.8\n928.0,2.7,1,52.8\n1133.0,3.8,17,61.0\n959.0,3.6,8,56.8\n1118.0,5.9,6,61.6\n1148.0,3.0,18,57.1\n951.0,6.4,19,38.5\n1177.0,5.4,0,69.9\n738.0,2.1,9,41.4\n925.0,2.8,18,49.7\n1107.0,2.3,0,64.7\n1033.0,3.4,0,59.3\n800.0,2.7,9,37.5\n882.0,4.1,9,46.1\n1241.0,4.4,19,62.0\n1283.0,4.8,13,66.7\n1222.0,0.9,3,78.4\n1219.0,3.5,0,71.0\n1306.0,2.8,5,74.5\n1097.0,6.0,12,55.0\n1124.0,0.9,4,69.5\n1142.0,7.5,13,57.7\n1277.0,0.5,12,72.3\n1315.0,7.6,9,72.3\n1545.0,8.4,6,86.2\n885.0,4.4,12,40.7\n1078.0,1.7,5,76.4\n979.0,9.6,4,43.8\n1178.0,4.3,16,57.9\n1069.0,5.6,6,54.4\n1290.0,1.1,15,70.3\n"
+     }
+    },
+    {
+     "in": "7\nmetro_km\nsize,age\nend\n",
+     "out": "run metro_km | params features=metro_km seed=7 | metrics error=11.01\nrun size+age | params features=size,age seed=7 | metrics error=4.01\nbest run size+age error 4.01",
+     "files": {
+      "flats.csv": "size,metro_km,age,price\n1640.0,1.5,4,97.6\n1476.0,3.2,0,79.9\n480.0,6.1,17,15.8\n988.0,3.4,2,61.1\n683.0,13.4,18,11.4\n782.0,4.0,3,35.0\n1290.0,1.1,15,70.3\n826.0,2.6,10,41.2\n1181.0,3.1,15,61.4\n1136.0,1.7,16,59.2\n1453.0,7.2,1,73.2\n981.0,1.5,16,50.9\n739.0,2.3,8,39.7\n945.0,3.8,9,50.3\n936.0,3.9,8,52.9\n903.0,0.7,5,52.8\n1436.0,3.6,14,73.2\n1293.0,1.7,2,72.1\n1091.0,1.8,19,55.7\n998.0,1.0,2,59.5\n1110.0,5.5,17,47.1\n700.0,0.9,3,38.9\n946.0,1.3,2,63.1\n1375.0,0.4,14,72.7\n965.0,0.7,8,54.4\n963.0,7.5,3,49.1\n1118.0,1.5,18,63.2\n1075.0,6.2,5,53.0\n1208.0,12.2,15,51.2\n1250.0,15.6,4,57.0\n1262.0,5.0,12,58.9\n1594.0,3.1,9,91.4\n1108.0,1.6,7,57.4\n1122.0,1.1,6,61.2\n1094.0,1.9,14,58.7\n1080.0,2.6,10,54.9\n1175.0,1.5,6,75.0\n1254.0,1.6,18,70.4\n1035.0,1.4,16,53.2\n1201.0,5.1,14,64.1\n857.0,2.8,3,51.0\n936.0,4.1,3,46.2\n1070.0,12.2,11,46.1\n1232.0,3.3,6,69.0\n1178.0,1.8,11,66.5\n1236.0,1.4,14,67.3\n1311.0,3.8,14,67.0\n1292.0,2.0,0,75.3\n879.0,5.1,7,45.4\n1561.0,1.0,17,93.4\n856.0,3.3,17,37.1\n1283.0,3.5,3,68.9\n1049.0,4.4,0,58.4\n727.0,4.9,9,34.5\n893.0,7.6,6,39.1\n1092.0,1.9,17,57.2\n1255.0,3.0,17,63.8\n1264.0,9.0,4,67.6\n833.0,0.4,1,50.5\n1252.0,0.6,13,70.1\n1325.0,3.3,13,76.8\n1241.0,4.4,19,62.0\n1312.0,6.4,5,61.8\n1145.0,7.4,16,53.2\n1071.0,0.6,5,55.2\n835.0,3.9,4,38.8\n1147.0,4.6,19,56.6\n1244.0,1.4,8,75.9\n1088.0,1.6,19,54.6\n1069.0,9.5,5,49.3\n1157.0,4.1,4,62.4\n1145.0,3.3,16,65.0\n847.0,2.2,6,45.5\n1065.0,10.7,0,51.6\n905.0,0.3,11,56.7\n1054.0,2.1,12,55.7\n1270.0,7.3,11,59.2\n1285.0,3.7,7,69.1\n979.0,9.6,4,43.8\n1003.0,2.4,11,55.6\n832.0,1.9,8,44.3\n1210.0,8.0,16,60.6\n849.0,5.1,5,41.0\n1384.0,1.1,1,79.2\n1077.0,3.8,17,53.9\n1069.0,7.2,9,51.5\n999.0,0.6,1,62.2\n1333.0,2.7,11,70.1\n1553.0,6.6,11,84.3\n1361.0,6.7,8,64.7\n1483.0,3.6,15,82.4\n1000.0,6.6,15,40.6\n821.0,8.6,13,37.8\n1146.0,2.5,2,68.4\n1342.0,2.1,10,73.0\n851.0,6.1,17,36.6\n1014.0,3.4,0,55.1\n977.0,5.5,10,50.5\n1602.0,4.4,2,97.0\n919.0,4.0,7,48.3\n1341.0,0.2,18,83.0\n1112.0,1.2,1,69.0\n989.0,3.2,17,42.1\n1218.0,5.0,1,76.0\n1124.0,4.3,16,59.0\n1089.0,1.9,14,63.3\n1030.0,3.0,4,55.1\n847.0,5.5,3,45.9\n1148.0,3.6,0,64.2\n887.0,6.7,13,39.0\n887.0,8.6,13,36.2\n1020.0,2.6,4,64.2\n794.0,2.0,12,40.4\n1120.0,1.4,11,64.6\n899.0,2.5,11,46.5\n616.0,3.3,8,28.5\n1264.0,2.4,3,74.6\n1007.0,3.8,16,47.7\n847.0,1.1,5,48.8\n1116.0,8.9,19,45.2\n1211.0,2.5,10,65.7\n1209.0,1.6,17,71.2\n1006.0,11.1,13,35.8\n854.0,12.8,11,30.1\n951.0,2.9,13,46.2\n1090.0,1.2,0,59.3\n546.0,2.3,3,27.6\n960.0,5.2,6,48.1\n1428.0,2.2,16,76.2\n875.0,5.9,8,41.6\n1114.0,2.1,3,59.1\n1244.0,5.7,18,57.0\n1073.0,7.0,11,50.7\n1020.0,6.6,13,48.1\n948.0,5.0,3,58.1\n1170.0,2.9,12,60.9\n1078.0,1.7,5,76.4\n1230.0,6.3,13,63.5\n931.0,1.8,18,44.3\n1253.0,3.0,9,68.5\n1419.0,2.1,1,81.0\n1108.0,5.3,7,58.5\n1025.0,1.9,4,59.2\n1134.0,6.9,10,55.6\n1160.0,4.7,1,69.2\n992.0,10.2,2,39.3\n999.0,7.4,1,50.1\n682.0,4.2,10,33.2\n1511.0,3.6,16,82.1\n861.0,6.5,7,44.8\n990.0,7.4,1,52.6\n1104.0,5.3,10,56.3\n990.0,4.9,18,45.7\n739.0,0.3,1,43.3\n1291.0,6.5,13,70.0\n1109.0,3.2,9,63.2\n1166.0,2.0,2,75.1\n1156.0,0.8,13,63.8\n1141.0,1.1,13,64.7\n1095.0,0.3,13,61.8\n945.0,13.8,16,19.7\n638.0,9.2,5,32.5\n1091.0,4.6,11,50.3\n856.0,1.6,18,42.1\n972.0,3.0,0,57.7\n1513.0,2.2,14,88.3\n1416.0,5.2,18,78.8\n1050.0,1.8,13,59.0\n1100.0,0.9,2,65.4\n1250.0,4.2,19,67.9\n724.0,1.9,4,34.7\n603.0,8.0,11,25.7\n1046.0,4.1,3,57.4\n1377.0,2.4,4,84.4\n882.0,2.9,5,51.8\n816.0,10.9,0,37.8\n1022.0,8.4,14,44.0\n1012.0,4.5,12,53.7\n1062.0,2.0,7,53.3\n1333.0,6.3,5,73.3\n1220.0,4.0,6,63.0\n1182.0,2.8,0,65.3\n1253.0,4.1,2,71.5\n959.0,3.6,8,56.8\n1295.0,4.4,2,66.7\n904.0,3.3,6,47.5\n1135.0,0.5,9,64.0\n962.0,2.9,9,56.3\n1250.0,6.0,0,69.2\n1385.0,2.3,11,76.4\n1155.0,1.4,18,59.4\n898.0,7.9,6,43.4\n1007.0,1.6,14,53.6\n609.0,4.4,17,21.8\n1520.0,2.1,15,82.9\n1043.0,2.0,15,54.4\n1178.0,4.2,5,61.2\n765.0,7.9,7,31.1\n1115.0,3.3,3,60.3\n1055.0,5.7,5,50.0\n934.0,2.3,16,42.0\n964.0,1.9,5,53.3\n1040.0,1.3,14,57.6\n1089.0,0.8,14,56.2\n1334.0,5.2,5,69.6\n819.0,1.5,12,38.4\n1069.0,5.6,6,54.4\n981.0,3.5,10,52.7\n780.0,1.1,17,36.5\n891.0,7.4,18,36.0\n918.0,6.2,13,42.9\n1174.0,6.4,7,58.3\n1108.0,5.5,7,57.0\n915.0,10.3,5,36.7\n952.0,3.7,16,47.7\n1073.0,1.4,9,58.9\n1615.0,6.9,16,81.2\n1430.0,0.3,10,79.5\n878.0,1.4,10,51.0\n1065.0,1.7,18,54.9\n1208.0,0.8,4,64.5\n1050.0,2.2,5,61.3\n979.0,1.2,14,48.1\n1270.0,10.6,7,58.9\n951.0,0.1,8,53.2\n796.0,2.5,4,40.8\n925.0,2.8,18,49.7\n1277.0,4.1,6,78.9\n902.0,0.6,8,51.1\n834.0,2.4,1,48.9\n1118.0,0.3,3,69.4\n1322.0,4.5,11,74.2\n1395.0,2.6,8,82.7\n1421.0,0.6,16,81.9\n1211.0,2.9,9,60.5\n1075.0,3.0,17,53.0\n755.0,4.9,9,39.6\n1211.0,2.6,16,66.9\n1485.0,9.5,10,76.1\n1265.0,1.5,2,77.1\n965.0,6.8,10,42.2\n871.0,2.9,17,43.0\n1125.0,11.8,13,43.8\n1162.0,3.5,11,61.2\n1186.0,6.2,1,65.8\n1174.0,1.2,13,66.3\n1178.0,4.5,11,58.2\n1545.0,8.4,6,86.2\n943.0,0.8,1,55.5\n1079.0,1.8,16,57.5\n1319.0,2.4,19,73.5\n1085.0,7.5,18,54.9\n856.0,3.1,9,48.4\n816.0,5.5,17,34.5\n1274.0,2.4,5,71.5\n1240.0,2.7,15,65.0\n1219.0,3.5,0,71.0\n940.0,11.4,2,37.2\n1493.0,0.2,19,80.8\n1099.0,1.7,18,54.2\n1086.0,3.8,7,58.3\n1045.0,4.4,7,55.6\n954.0,2.8,7,48.8\n1345.0,1.9,0,81.5\n1073.0,6.9,2,53.0\n1298.0,1.3,13,69.0\n1011.0,1.6,16,51.5\n1045.0,3.0,6,56.7\n1195.0,8.7,11,54.3\n897.0,5.5,15,43.4\n1222.0,0.9,3,78.4\n1087.0,8.0,3,55.9\n1059.0,1.5,5,64.6\n951.0,3.1,17,46.1\n870.0,11.8,1,35.9\n778.0,4.4,17,34.2\n985.0,11.8,6,34.5\n1107.0,8.1,1,52.1\n1329.0,6.4,14,62.3\n1362.0,1.4,9,85.3\n1034.0,3.1,17,50.9\n1033.0,3.4,0,59.3\n1066.0,3.5,17,54.5\n1115.0,5.5,6,58.8\n1338.0,1.8,17,73.5\n1274.0,0.5,7,81.1\n1182.0,1.0,2,68.5\n947.0,6.1,1,52.1\n1297.0,5.8,9,67.4\n1155.0,1.9,7,66.5\n1339.0,2.5,17,65.8\n1170.0,2.6,7,70.0\n1004.0,1.1,10,55.6\n1545.0,1.3,16,91.2\n863.0,1.2,6,46.3\n1506.0,2.8,0,87.9\n1536.0,12.8,11,72.3\n928.0,2.1,5,44.6\n1233.0,1.5,11,65.5\n1156.0,4.8,17,61.9\n"
+     }
+    },
+    {
+     "in": "11\nsize\nsize,metro_km\nsize,metro_km,age\nend\n",
+     "out": "run size | params features=size seed=11 | metrics error=4.45\nrun size+metro_km | params features=size,metro_km seed=11 | metrics error=3.38\nrun size+metro_km+age | params features=size,metro_km,age seed=11 | metrics error=2.59\nbest run size+metro_km+age error 2.59",
+     "files": {
+      "flats.csv": "size,metro_km,age,price\n1082.0,3.8,8,55.9\n1265.0,1.5,2,77.1\n1148.0,3.6,0,64.2\n922.0,4.3,8,50.0\n1269.0,4.2,13,68.2\n1017.0,9.9,17,44.9\n922.0,2.7,7,55.5\n1302.0,0.3,12,74.4\n1395.0,4.8,7,70.9\n1303.0,2.6,13,74.8\n1182.0,4.1,2,72.3\n1263.0,3.4,17,70.7\n970.0,4.6,19,45.9\n1038.0,4.3,18,50.3\n1120.0,1.4,11,64.6\n1061.0,2.2,11,52.2\n819.0,1.5,12,38.4\n973.0,8.5,2,46.4\n1086.0,3.8,7,58.3\n1267.0,3.1,0,79.8\n1100.0,0.9,2,65.4\n683.0,13.4,18,11.4\n1262.0,4.8,3,71.3\n700.0,4.7,12,33.3\n1116.0,8.9,19,45.2\n1377.0,3.1,11,72.8\n1246.0,1.9,13,70.9\n982.0,1.1,1,57.4\n847.0,2.2,6,45.5\n1262.0,3.0,3,73.5\n1156.0,0.8,13,63.8\n1341.0,2.8,4,79.9\n1291.0,6.5,13,70.0\n1273.0,6.2,4,74.4\n847.0,5.5,3,45.9\n1126.0,6.3,6,62.0\n976.0,3.4,11,48.4\n863.0,4.8,16,40.1\n1148.0,4.7,4,62.2\n810.0,3.8,8,43.1\n1116.0,0.5,8,62.8\n1285.0,3.7,7,69.1\n1105.0,3.0,9,59.8\n1124.0,4.4,10,63.7\n1059.0,5.9,11,49.2\n1666.0,5.4,1,96.1\n1214.0,1.2,11,68.0\n1350.0,2.6,1,80.0\n1057.0,6.2,1,57.8\n940.0,11.4,2,37.2\n1195.0,1.6,5,68.7\n1097.0,6.0,12,55.0\n961.0,0.9,5,54.6\n1032.0,1.7,4,56.6\n1358.0,0.8,3,83.1\n1222.0,3.0,18,65.0\n1352.0,2.9,11,74.5\n902.0,0.6,8,51.1\n1274.0,2.4,5,71.5\n1093.0,6.7,10,55.8\n1045.0,3.0,6,56.7\n1362.0,1.9,4,87.8\n806.0,2.4,10,41.3\n973.0,2.8,11,47.6\n858.0,3.4,6,48.1\n1311.0,3.7,10,69.9\n1118.0,5.8,19,53.3\n1225.0,6.8,5,57.9\n1184.0,1.9,7,67.1\n917.0,7.9,7,41.0\n1352.0,4.9,1,75.9\n1277.0,4.1,6,78.9\n879.0,5.1,7,45.4\n905.0,0.3,11,56.7\n1142.0,0.8,3,73.4\n1135.0,3.8,8,59.9\n961.0,5.3,2,53.8\n1073.0,1.4,9,58.9\n995.0,4.6,1,52.8\n1512.0,2.6,12,89.0\n1100.0,5.5,14,51.9\n1125.0,11.8,13,43.8\n782.0,4.0,3,35.0\n887.0,3.4,1,47.3\n901.0,5.4,3,50.3\n873.0,3.7,7,49.0\n1108.0,4.0,17,54.4\n992.0,6.2,16,41.5\n1328.0,3.6,11,74.9\n1200.0,2.6,5,73.8\n893.0,2.7,14,47.7\n1345.0,4.0,5,78.6\n861.0,1.0,8,45.8\n852.0,5.5,14,33.7\n940.0,7.3,9,49.9\n1256.0,0.9,15,61.6\n1181.0,3.1,15,61.4\n972.0,3.0,0,57.7\n1366.0,1.1,11,76.2\n1262.0,5.0,12,58.9\n1085.0,0.5,16,59.1\n942.0,4.2,0,58.5\n1007.0,1.6,14,53.6\n1025.0,7.6,9,47.1\n1030.0,3.0,4,55.1\n1301.0,4.3,17,71.5\n1232.0,3.3,6,69.0\n1257.0,3.7,14,63.1\n1046.0,3.5,1,52.3\n765.0,7.9,7,31.1\n1073.0,6.9,2,53.0\n1090.0,1.2,0,59.3\n1394.0,2.3,11,82.2\n1038.0,0.6,8,60.4\n1239.0,1.9,3,69.6\n1341.0,0.2,18,83.0\n1170.0,2.9,12,60.9\n834.0,2.4,1,48.9\n1118.0,3.9,10,56.7\n1228.0,0.1,13,70.6\n1280.0,0.6,15,80.0\n1229.0,2.2,1,77.5\n1022.0,8.4,14,44.0\n806.0,5.2,19,36.2\n915.0,10.3,5,36.7\n757.0,2.7,0,47.3\n1175.0,5.6,1,68.2\n957.0,6.9,16,47.7\n992.0,10.2,2,39.3\n1479.0,10.1,12,66.6\n1051.0,2.3,19,56.5\n995.0,0.6,17,51.4\n1211.0,2.5,10,65.7\n1239.0,3.3,6,74.7\n1127.0,5.6,5,62.1\n877.0,3.8,4,44.1\n881.0,4.5,5,46.2\n814.0,2.2,6,47.1\n802.0,5.9,9,34.5\n855.0,5.2,15,35.1\n1004.0,1.1,10,55.6\n912.0,0.3,1,56.5\n943.0,2.3,0,54.7\n1357.0,0.9,7,73.2\n1033.0,3.4,0,59.3\n1020.0,2.6,4,64.2\n665.0,0.8,5,39.4\n826.0,2.6,10,41.2\n1315.0,7.6,9,72.3\n809.0,1.3,15,39.3\n871.0,2.9,17,43.0\n1307.0,0.8,5,77.0\n795.0,2.0,5,46.2\n1164.0,8.8,5,55.8\n878.0,1.4,10,51.0\n616.0,3.3,8,28.5\n1657.0,5.2,9,88.7\n1233.0,2.8,6,71.8\n1000.0,6.6,15,40.6\n1165.0,12.8,0,52.1\n851.0,6.1,17,36.6\n976.0,0.6,11,50.4\n1073.0,1.7,2,63.6\n1067.0,11.5,15,43.9\n1421.0,0.6,16,81.9\n609.0,4.4,17,21.8\n1099.0,1.7,18,54.2\n1101.0,10.0,5,52.5\n1139.0,2.1,11,63.3\n1051.0,4.4,19,52.0\n1128.0,0.9,7,63.2\n1085.0,1.4,4,56.3\n1035.0,0.9,17,58.4\n1183.0,1.8,6,69.5\n1176.0,1.5,5,71.4\n1410.0,3.0,6,80.8\n1243.0,1.9,19,68.3\n1303.0,0.4,11,75.2\n1095.0,1.2,14,61.9\n1179.0,3.7,16,59.8\n897.0,5.5,15,43.4\n1107.0,1.4,4,65.3\n1107.0,2.3,0,64.7\n1041.0,4.4,19,49.7\n1135.0,0.5,9,64.0\n1372.0,2.3,8,77.2\n1025.0,8.3,1,42.9\n638.0,9.2,5,32.5\n986.0,12.2,13,41.3\n1099.0,2.8,14,54.2\n941.0,4.9,14,44.5\n1183.0,2.9,17,60.4\n1491.0,3.3,10,84.9\n964.0,1.9,5,53.3\n1133.0,2.8,2,66.2\n1338.0,1.8,17,73.5\n1246.0,3.3,5,67.4\n1055.0,5.7,5,50.0\n1012.0,0.3,19,58.1\n823.0,4.9,19,37.8\n1094.0,6.4,2,60.9\n1298.0,1.3,13,69.0\n1086.0,4.9,9,58.2\n911.0,7.2,14,36.9\n760.0,0.8,9,45.0\n1023.0,2.5,19,55.3\n1019.0,4.5,12,51.6\n1070.0,13.1,6,45.2\n1282.0,6.3,16,66.1\n763.0,6.1,1,32.7\n1540.0,6.7,6,84.1\n1012.0,4.5,12,53.7\n867.0,5.8,12,42.1\n1545.0,1.3,16,91.2\n1136.0,1.7,16,59.2\n1208.0,1.0,4,74.5\n1417.0,4.1,19,79.2\n1227.0,6.8,13,59.2\n855.0,2.5,0,52.5\n713.0,6.7,7,28.5\n1253.0,3.0,9,68.5\n1295.0,9.9,7,66.3\n958.0,3.6,9,56.1\n1069.0,9.5,5,49.3\n1002.0,4.5,1,53.6\n1156.0,4.8,17,61.9\n1088.0,2.7,10,57.3\n1019.0,0.8,1,59.9\n1088.0,1.6,19,54.6\n603.0,8.0,11,25.7\n1283.0,4.8,13,66.7\n1647.0,1.9,15,95.5\n825.0,4.7,5,38.0\n911.0,2.0,18,44.9\n1058.0,0.3,1,62.6\n1211.0,2.6,17,58.0\n1155.0,1.4,18,59.4\n757.0,0.8,2,42.3\n1248.0,1.2,15,70.0\n1043.0,3.1,0,60.5\n1145.0,3.9,18,57.6\n1103.0,9.6,6,51.9\n1075.0,6.2,5,53.0\n1030.0,5.4,8,41.8\n1349.0,3.1,12,71.8\n880.0,3.2,8,45.5\n1178.0,4.2,5,61.2\n710.0,1.2,4,44.6\n1018.0,5.5,5,54.2\n1511.0,1.7,18,81.3\n936.0,3.9,8,52.9\n979.0,9.6,4,43.8\n1149.0,2.3,18,60.9\n1147.0,1.0,2,71.2\n1239.0,16.1,0,56.1\n1367.0,6.0,7,79.4\n1136.0,1.4,19,58.7\n600.0,4.5,17,19.0\n1222.0,10.7,19,55.4\n797.0,1.9,0,47.8\n998.0,7.1,17,39.2\n1088.0,5.8,9,51.3\n1070.0,12.2,11,46.1\n968.0,7.2,13,47.1\n842.0,6.9,1,45.6\n1040.0,1.3,14,57.6\n1079.0,1.8,16,57.5\n734.0,2.0,18,38.7\n899.0,4.9,16,42.1\n1089.0,0.8,14,56.2\n1140.0,0.9,12,60.2\n1419.0,2.1,1,81.0\n1061.0,2.2,4,63.7\n1148.0,3.0,18,57.1\n1108.0,5.3,7,58.5\n1075.0,3.7,12,56.7\n816.0,10.9,0,37.8\n1083.0,4.3,9,52.8\n1355.0,1.2,14,79.6\n1242.0,6.2,11,66.3\n981.0,3.5,10,52.7\n1329.0,3.3,7,74.9\n1110.0,1.5,5,66.2\n1036.0,2.0,14,46.8\n1037.0,1.5,6,56.8\n968.0,2.8,2,52.2\n1076.0,9.1,18,46.5\n1168.0,5.1,16,60.5\n961.0,18.5,14,23.8\n1252.0,0.6,13,70.1\n887.0,6.7,13,39.0\n914.0,1.9,0,58.8\n1291.0,4.5,11,70.8\n1052.0,6.2,9,54.2\n886.0,4.1,7,50.8\n1147.0,4.4,0,75.2\n1543.0,2.2,1,95.3\n1069.0,5.6,6,54.4\n1085.0,5.8,10,51.4\n1208.0,12.2,15,51.2\n"
+     }
+    },
+    {
+     "in": "21\nage\nsize,metro_km,age\nend\n",
+     "out": "run age | params features=age seed=21 | metrics error=11.18\nrun size+metro_km+age | params features=size,metro_km,age seed=21 | metrics error=2.66\nbest run size+metro_km+age error 2.66",
+     "files": {
+      "flats.csv": "size,metro_km,age,price\n1100.0,5.5,14,51.9\n965.0,6.8,10,42.2\n1256.0,0.9,15,61.6\n1391.0,1.7,0,85.8\n1065.0,10.7,0,51.6\n1186.0,0.9,9,60.9\n683.0,13.4,18,11.4\n1275.0,16.3,13,54.9\n749.0,2.4,10,41.3\n629.0,3.5,8,31.2\n1049.0,4.4,0,58.4\n1264.0,9.0,4,67.6\n1124.0,0.9,4,69.5\n951.0,0.1,8,53.2\n1160.0,3.9,18,57.0\n480.0,6.1,17,15.8\n1030.0,3.0,4,55.1\n1153.0,6.5,14,55.1\n878.0,1.4,10,51.0\n986.0,12.2,13,41.3\n1115.0,5.5,6,58.8\n1052.0,2.6,11,62.5\n1597.0,5.1,14,81.7\n1177.0,5.4,0,69.9\n995.0,7.9,0,48.8\n820.0,1.5,5,45.5\n1195.0,4.8,17,60.8\n700.0,4.7,12,33.3\n724.0,1.9,4,34.7\n1035.0,3.6,5,59.0\n1061.0,1.0,5,60.6\n1345.0,1.9,0,81.5\n976.0,0.6,11,50.4\n1333.0,2.7,11,70.1\n800.0,2.7,9,37.5\n1023.0,2.5,19,55.3\n835.0,3.9,4,38.8\n1101.0,10.0,5,52.5\n928.0,2.7,1,52.8\n1362.0,11.2,3,63.4\n1297.0,5.8,9,67.4\n954.0,2.8,7,48.8\n999.0,7.4,1,50.1\n1272.0,4.5,4,70.5\n956.0,4.0,6,54.1\n941.0,4.9,14,44.5\n1608.0,4.3,15,84.4\n1364.0,5.6,15,77.0\n1270.0,7.3,11,59.2\n739.0,0.3,1,43.3\n1179.0,8.0,10,54.3\n1561.0,1.0,17,93.4\n998.0,7.1,17,39.2\n996.0,1.6,0,57.1\n973.0,8.5,2,46.4\n600.0,4.5,17,19.0\n1105.0,3.0,9,59.8\n1313.0,2.8,0,76.7\n1041.0,4.4,19,49.7\n863.0,4.8,16,40.1\n911.0,7.2,14,36.9\n1055.0,3.1,3,65.6\n1326.0,5.0,4,76.1\n729.0,0.9,7,41.2\n1118.0,3.9,10,56.7\n1298.0,5.5,15,67.8\n942.0,4.2,0,58.5\n1609.0,2.2,7,94.4\n1166.0,6.1,8,58.8\n738.0,3.7,6,39.9\n795.0,2.0,5,46.2\n1157.0,3.3,12,62.7\n925.0,2.8,18,49.7\n1048.0,2.5,6,57.4\n1226.0,15.7,8,49.1\n1602.0,4.4,2,97.0\n1003.0,2.8,14,47.1\n865.0,3.5,13,43.7\n1451.0,5.7,11,80.7\n861.0,1.0,8,45.8\n1450.0,1.8,11,79.3\n832.0,1.9,8,44.3\n1210.0,8.0,16,60.6\n1283.0,4.8,13,66.7\n729.0,9.4,15,25.8\n887.0,6.7,13,39.0\n1118.0,5.9,6,61.6\n937.0,3.5,5,46.7\n1246.0,4.2,1,65.5\n1658.0,5.9,13,95.1\n1395.0,4.8,7,70.9\n1043.0,1.7,7,55.7\n942.0,5.7,5,50.1\n1140.0,0.9,12,60.2\n815.0,2.9,9,46.9\n1093.0,8.6,2,59.5\n940.0,7.3,9,49.9\n1174.0,1.4,9,63.0\n1127.0,5.6,5,62.1\n1111.0,1.5,3,61.8\n1435.0,4.2,10,75.5\n929.0,7.6,5,45.4\n981.0,3.9,12,53.9\n1180.0,8.7,12,56.2\n1066.0,3.5,17,54.5\n870.0,0.9,15,41.1\n1025.0,1.9,4,59.2\n885.0,4.4,12,40.7\n1115.0,3.3,3,60.3\n1045.0,4.4,7,55.6\n717.0,3.2,7,37.1\n1082.0,2.5,8,57.8\n1175.0,5.6,1,68.2\n861.0,4.5,5,49.4\n1165.0,12.8,0,52.1\n1366.0,7.2,17,73.1\n1135.0,3.8,8,59.9\n902.0,5.2,16,42.5\n833.0,1.2,16,46.9\n1178.0,4.3,16,57.9\n1435.0,2.6,14,78.3\n1396.0,2.0,17,75.1\n1435.0,2.6,7,82.0\n1016.0,8.0,10,49.6\n852.0,1.9,19,41.5\n902.0,0.6,8,51.1\n1333.0,5.7,18,69.3\n1394.0,2.3,11,82.2\n988.0,3.4,2,61.1\n1055.0,9.6,17,39.7\n716.0,3.8,4,36.5\n1147.0,1.0,2,71.2\n904.0,2.6,11,45.6\n1145.0,7.4,16,53.2\n1108.0,5.3,7,58.5\n1509.0,1.4,19,87.5\n1255.0,3.5,11,71.0\n1157.0,4.9,4,63.1\n1118.0,0.3,3,69.4\n885.0,3.0,14,42.5\n836.0,3.2,9,41.5\n1017.0,9.9,17,44.9\n1124.0,4.3,16,59.0\n1329.0,3.3,7,74.9\n855.0,5.2,15,35.1\n1247.0,1.8,4,79.6\n1098.0,1.8,19,56.5\n900.0,4.5,3,44.2\n1280.0,0.6,15,80.0\n857.0,2.8,3,51.0\n780.0,5.0,17,30.5\n887.0,3.4,1,47.3\n1032.0,2.3,4,63.0\n1247.0,1.2,9,65.5\n912.0,3.6,13,46.6\n782.0,1.8,6,45.3\n1045.0,3.0,6,56.7\n919.0,1.3,18,44.2\n1093.0,3.0,1,55.8\n995.0,0.6,17,51.4\n934.0,6.6,1,48.7\n1021.0,2.9,19,45.2\n1182.0,4.1,2,72.3\n1126.0,3.4,2,70.7\n1416.0,5.2,18,78.8\n948.0,5.0,3,58.1\n1227.0,6.8,13,59.2\n1053.0,1.5,4,65.9\n1236.0,4.1,0,70.0\n1070.0,12.2,11,46.1\n1212.0,1.9,4,70.4\n991.0,0.8,13,50.6\n1328.0,5.3,17,69.2\n1012.0,0.3,19,58.1\n1594.0,3.1,9,91.4\n968.0,3.3,10,52.0\n667.0,1.7,13,30.0\n1086.0,4.5,16,48.3\n1047.0,5.5,13,55.8\n1046.0,3.5,1,52.3\n1118.0,1.5,18,63.2\n1050.0,5.0,12,44.7\n1118.0,5.8,19,53.3\n990.0,4.9,18,45.7\n871.0,0.2,11,43.3\n919.0,4.0,7,48.3\n1148.0,4.7,17,61.1\n1242.0,6.2,11,66.3\n826.0,2.6,10,41.2\n1246.0,3.3,5,67.4\n1071.0,0.6,5,55.2\n1262.0,3.0,3,73.5\n856.0,3.3,17,37.1\n1196.0,1.1,15,68.8\n1302.0,0.3,12,74.4\n754.0,1.9,12,41.8\n934.0,4.7,19,40.6\n862.0,0.8,8,49.8\n1136.0,1.4,19,58.7\n1127.0,3.4,4,62.4\n1164.0,3.0,1,69.5\n1449.0,3.7,17,76.0\n979.0,9.6,4,43.8\n915.0,10.3,5,36.7\n768.0,1.9,6,35.5\n1290.0,1.1,15,70.3\n1425.0,3.3,10,85.6\n1074.0,1.6,13,54.9\n926.0,3.3,1,51.0\n1020.0,6.6,13,48.1\n1014.0,4.7,4,57.0\n963.0,0.8,16,45.6\n1406.0,2.5,5,85.0\n1018.0,5.5,5,54.2\n1160.0,4.7,1,69.2\n1082.0,1.5,0,64.0\n948.0,4.9,10,46.1\n1193.0,1.8,14,65.4\n1075.0,6.2,5,53.0\n755.0,4.9,9,39.6\n1377.0,1.0,9,82.4\n872.0,1.2,11,36.6\n1071.0,3.3,13,54.2\n1190.0,1.7,8,62.2\n1520.0,2.1,15,82.9\n1170.0,1.0,5,66.6\n1142.0,7.5,13,57.7\n1082.0,2.0,6,54.6\n867.0,5.8,12,42.1\n961.0,0.9,5,54.6\n1270.0,10.6,7,58.9\n1050.0,5.3,18,50.6\n981.0,1.1,19,50.3\n1089.0,9.2,10,48.4\n1491.0,3.4,3,87.8\n982.0,1.1,1,57.4\n1280.0,1.3,13,72.2\n927.0,1.5,10,49.3\n1252.0,0.6,13,70.1\n1285.0,3.7,7,69.1\n1059.0,1.5,5,64.6\n882.0,2.9,5,51.8\n1116.0,3.2,13,56.4\n1072.0,8.0,16,43.8\n1331.0,3.7,7,72.3\n1247.0,7.1,19,59.8\n1326.0,4.7,3,77.0\n885.0,5.7,19,39.1\n887.0,2.0,12,49.0\n1221.0,6.7,17,59.0\n1155.0,1.9,7,66.5\n1136.0,1.7,16,59.2\n1014.0,3.4,0,55.1\n1331.0,4.0,0,75.3\n1233.0,2.8,6,71.8\n687.0,3.3,0,32.6\n1652.0,8.7,1,86.0\n1085.0,7.5,18,54.9\n934.0,3.2,4,53.6\n999.0,1.9,18,49.3\n1232.0,3.3,6,69.0\n1099.0,1.7,18,54.2\n833.0,0.4,1,50.5\n1218.0,5.0,1,76.0\n1207.0,2.1,17,64.6\n1077.0,3.8,17,53.9\n904.0,3.3,6,47.5\n1041.0,1.8,9,53.1\n1019.0,4.5,12,51.6\n1022.0,4.4,9,52.1\n1006.0,11.1,13,35.8\n1295.0,4.4,2,66.7\n1209.0,1.6,17,71.2\n1091.0,0.7,11,65.3\n1168.0,5.1,16,60.5\n1156.0,0.8,13,63.8\n1427.0,2.4,17,72.8\n1433.0,3.1,11,81.8\n1186.0,4.8,8,62.4\n1209.0,1.0,15,68.4\n1178.0,5.5,17,58.1\n1047.0,5.0,6,61.5\n1111.0,1.7,0,61.1\n1184.0,1.9,7,67.1\n973.0,1.8,10,53.7\n1511.0,1.7,18,81.3\n1088.0,1.6,19,54.6\n809.0,8.1,3,37.6\n978.0,2.8,10,48.6\n1112.0,1.3,10,58.5\n672.0,1.9,4,37.3\n1295.0,2.7,4,74.0\n1352.0,2.9,11,74.5\n1201.0,4.0,18,61.9\n1350.0,2.8,7,75.9\n939.0,2.0,8,55.4\n1147.0,1.2,2,73.4\n1222.0,3.0,18,65.0\n1529.0,0.9,11,87.4\n951.0,2.9,13,46.2\n"
+     }
+    },
+    {
+     "in": "3\nmetro_km,age\nsize\nend\n",
+     "out": "run metro_km+age | params features=metro_km,age seed=3 | metrics error=10.78\nrun size | params features=size seed=3 | metrics error=4.52\nbest run size error 4.52",
+     "files": {
+      "flats.csv": "size,metro_km,age,price\n603.0,8.0,11,25.7\n1056.0,2.3,7,60.4\n806.0,2.4,10,41.3\n794.0,2.0,12,40.4\n1196.0,1.1,15,68.8\n700.0,4.7,12,33.3\n1186.0,6.2,1,65.8\n1164.0,3.0,1,69.5\n1430.0,0.3,10,79.5\n1278.0,14.7,18,54.8\n1111.0,4.7,6,61.9\n947.0,6.1,1,52.1\n870.0,1.3,14,47.3\n1393.0,1.7,14,73.8\n1184.0,4.7,2,72.4\n979.0,9.6,4,43.8\n937.0,0.9,6,55.0\n1303.0,2.6,13,74.8\n1112.0,4.7,13,58.2\n968.0,7.2,13,47.1\n942.0,5.7,5,50.1\n1036.0,0.8,17,55.2\n1292.0,2.0,0,75.3\n1115.0,3.3,3,60.3\n982.0,1.1,1,57.4\n1143.0,2.0,7,61.8\n832.0,3.3,13,43.7\n493.0,6.7,6,20.9\n765.0,7.9,7,31.1\n1410.0,2.5,6,81.8\n998.0,7.1,17,39.2\n1093.0,3.2,15,53.6\n877.0,3.8,4,44.1\n855.0,5.2,15,35.1\n1395.0,2.6,8,82.7\n1263.0,3.4,17,70.7\n1476.0,3.2,0,79.9\n1047.0,3.5,14,50.7\n958.0,1.2,9,55.9\n1039.0,0.8,11,53.6\n1157.0,3.3,12,62.7\n956.0,4.0,6,54.1\n1637.0,3.3,5,93.3\n1132.0,0.4,15,63.7\n724.0,3.0,1,40.0\n1016.0,9.8,16,46.8\n1264.0,2.4,3,74.6\n1180.0,1.7,17,65.7\n1399.0,9.0,14,63.9\n1380.0,3.9,8,81.6\n933.0,8.9,11,43.5\n1257.0,3.7,14,63.1\n929.0,7.6,5,45.4\n873.0,3.7,7,49.0\n1085.0,0.5,16,59.1\n571.0,4.6,17,22.1\n1185.0,2.5,8,64.9\n856.0,3.3,17,37.1\n1118.0,3.9,10,56.7\n1012.0,9.4,6,48.6\n1361.0,6.7,8,64.7\n887.0,6.7,13,39.0\n1445.0,2.1,2,89.4\n1022.0,4.4,9,52.1\n1543.0,2.2,1,95.3\n1093.0,13.4,18,33.2\n1202.0,4.3,12,65.7\n1149.0,2.3,18,60.9\n1331.0,4.0,0,75.3\n1451.0,5.7,11,80.7\n785.0,5.8,2,39.8\n1118.0,5.9,6,61.6\n1164.0,8.8,5,55.8\n1336.0,1.1,10,73.6\n1006.0,1.8,7,59.6\n1269.0,4.2,13,68.2\n1057.0,5.1,2,54.0\n1149.0,0.6,7,63.3\n1236.0,1.4,14,67.3\n660.0,1.9,13,30.0\n1050.0,5.1,17,52.8\n1243.0,7.3,17,56.2\n1229.0,4.9,5,66.0\n1094.0,6.4,2,60.9\n1052.0,2.6,11,62.5\n809.0,1.3,15,39.3\n1018.0,3.5,0,57.0\n1082.0,2.2,14,64.3\n665.0,0.8,5,39.4\n928.0,3.0,0,56.7\n1187.0,2.3,16,56.0\n1088.0,8.5,11,52.4\n1561.0,1.0,17,93.4\n1025.0,5.5,11,52.4\n1182.0,1.0,2,68.5\n1295.0,8.3,2,70.8\n1200.0,2.6,5,73.8\n1333.0,5.7,18,69.3\n1040.0,0.6,4,63.7\n796.0,2.5,4,40.8\n868.0,8.5,14,37.4\n801.0,0.4,1,47.8\n1493.0,0.2,19,80.8\n1233.0,2.5,11,63.8\n1012.0,0.3,19,58.1\n1091.0,4.6,3,58.2\n1536.0,4.4,18,78.7\n1101.0,10.0,5,52.5\n683.0,13.4,18,11.4\n1051.0,2.3,19,56.5\n1352.0,4.9,1,75.9\n1277.0,4.1,6,78.9\n868.0,5.9,15,41.2\n925.0,2.8,18,49.7\n1406.0,2.5,5,85.0\n1230.0,2.8,4,76.7\n1213.0,5.3,3,65.1\n682.0,4.2,10,33.2\n1295.0,9.9,7,66.3\n1107.0,8.1,1,52.1\n1210.0,8.0,16,60.6\n961.0,0.9,5,54.6\n1449.0,3.7,17,76.0\n1157.0,4.1,4,62.4\n1180.0,8.7,12,56.2\n1095.0,0.9,13,59.6\n643.0,7.9,2,29.6\n1609.0,2.2,7,94.4\n1046.0,4.1,3,57.4\n962.0,2.9,9,56.3\n1107.0,1.4,4,65.3\n988.0,3.4,2,61.1\n672.0,1.9,4,37.3\n703.0,14.8,15,11.7\n1417.0,4.1,19,79.2\n1316.0,5.9,1,74.6\n767.0,13.8,18,20.7\n1117.0,4.5,6,55.2\n1054.0,0.2,7,61.4\n1292.0,8.1,9,65.6\n1077.0,3.6,18,49.7\n1070.0,12.2,11,46.1\n981.0,5.5,9,46.0\n995.0,4.6,1,52.8\n867.0,11.3,3,39.8\n847.0,8.6,8,30.7\n1125.0,11.8,13,43.8\n1240.0,12.3,0,63.3\n877.0,1.5,9,49.4\n919.0,1.3,18,44.2\n636.0,9.8,4,19.6\n918.0,2.6,2,56.6\n1181.0,7.6,9,59.6\n1022.0,8.4,14,44.0\n1177.0,5.4,0,69.9\n1186.0,0.9,9,60.9\n881.0,4.5,5,46.2\n662.0,4.4,8,26.3\n1079.0,1.8,3,66.5\n782.0,4.0,3,35.0\n1227.0,6.8,13,59.2\n816.0,3.0,19,38.3\n861.0,6.5,7,44.8\n1068.0,3.7,10,58.5\n814.0,2.2,6,47.1\n1325.0,3.3,13,76.8\n1345.0,4.0,5,78.6\n893.0,7.6,6,39.1\n1120.0,2.5,16,62.0\n867.0,5.8,12,42.1\n1280.0,0.6,15,80.0\n1265.0,1.5,2,77.1\n990.0,4.9,18,45.7\n1075.0,3.7,12,56.7\n856.0,3.9,3,37.2\n895.0,7.1,13,38.8\n875.0,5.9,8,41.6\n1160.0,3.3,4,68.1\n1093.0,8.6,2,59.5\n1103.0,9.6,6,51.9\n1396.0,2.0,17,75.1\n1111.0,1.7,0,61.1\n1095.0,1.2,14,61.9\n936.0,4.1,3,46.2\n1170.0,2.9,12,60.9\n750.0,1.1,16,45.7\n854.0,12.8,11,30.1\n1165.0,2.1,17,57.9\n1222.0,3.0,18,65.0\n1341.0,2.8,4,79.9\n1183.0,1.8,6,69.5\n616.0,3.3,8,28.5\n1099.0,1.7,18,54.2\n1211.0,2.5,10,65.7\n1405.0,2.0,4,78.9\n990.0,5.0,9,47.5\n872.0,1.2,11,36.6\n1101.0,1.5,2,64.2\n1124.0,0.9,4,69.5\n954.0,7.8,9,41.6\n941.0,1.0,13,52.2\n1437.0,0.9,17,78.9\n806.0,5.2,19,36.2\n1097.0,0.5,12,64.2\n1023.0,2.3,4,69.6\n1062.0,2.0,7,53.3\n989.0,3.2,17,42.1\n1069.0,7.2,9,51.5\n995.0,3.7,15,53.1\n976.0,3.4,11,48.4\n1290.0,1.1,15,70.3\n1098.0,1.8,19,56.5\n826.0,2.6,10,41.2\n965.0,6.8,10,42.2\n1194.0,2.6,3,76.3\n1000.0,2.6,14,53.8\n1064.0,2.8,10,54.8\n1000.0,6.6,15,40.6\n1045.0,6.3,13,43.8\n1219.0,2.5,3,67.7\n904.0,3.3,6,47.5\n1294.0,2.5,11,66.9\n1339.0,2.5,17,65.8\n1271.0,3.9,9,70.4\n1028.0,4.5,0,55.1\n1209.0,1.0,15,68.4\n1100.0,0.4,14,61.1\n1074.0,1.6,13,54.9\n1038.0,0.6,8,60.4\n1200.0,2.3,4,65.8\n1322.0,4.5,11,74.2\n1310.0,1.1,7,75.7\n1450.0,1.8,11,79.3\n1014.0,3.4,0,55.1\n988.0,1.2,18,53.3\n1406.0,0.8,1,88.0\n1115.0,3.5,1,60.9\n862.0,0.8,8,49.8\n1114.0,1.4,14,65.9\n1218.0,5.0,1,76.0\n1047.0,5.5,13,55.8\n1129.0,0.4,4,67.6\n1113.0,7.3,1,59.5\n1087.0,5.7,15,55.5\n930.0,6.3,13,38.5\n1018.0,8.6,4,50.6\n1185.0,3.1,10,72.6\n667.0,1.7,13,30.0\n878.0,1.4,10,51.0\n1236.0,4.1,0,70.0\n1059.0,6.4,4,57.2\n1019.0,4.5,12,51.6\n1350.0,1.9,0,78.0\n1072.0,8.0,16,43.8\n1311.0,4.1,19,67.1\n893.0,2.7,14,47.7\n896.0,3.8,13,50.2\n1330.0,7.2,19,62.9\n1345.0,1.1,3,79.7\n1270.0,7.3,11,59.2\n1187.0,2.8,10,70.1\n868.0,0.8,1,48.2\n1133.0,2.8,2,66.2\n1079.0,1.8,16,57.5\n1253.0,4.1,2,71.5\n1666.0,5.4,1,96.1\n951.0,6.4,19,38.5\n902.0,0.6,8,51.1\n1030.0,3.0,4,55.1\n1506.0,2.8,0,87.9\n1134.0,2.5,18,59.1\n1264.0,2.6,5,71.0\n815.0,2.9,9,46.9\n1244.0,1.4,8,75.9\n814.0,3.1,10,37.5\n1456.0,5.6,6,80.6\n879.0,5.1,7,45.4\n1126.0,3.4,2,70.7\n1262.0,5.0,12,58.9\n1064.0,5.5,2,61.6\n1178.0,4.3,16,57.9\n1035.0,1.4,16,53.2\n940.0,7.3,9,49.9\n928.0,2.1,5,44.6\n871.0,2.9,17,43.0\n873.0,8.7,19,37.1\n1368.0,4.4,2,73.3\n1141.0,1.1,13,64.7\n891.0,7.4,18,36.0\n941.0,4.9,14,44.5\n1058.0,0.3,1,62.6\n1264.0,0.7,2,75.3\n957.0,4.7,2,54.4\n928.0,2.7,1,52.8\n1334.0,5.2,5,69.6\n1195.0,8.7,11,54.3\n1026.0,4.0,17,48.3\n842.0,1.7,13,39.4\n629.0,3.5,8,31.2\n982.0,3.3,16,44.5\n"
+     }
+    },
+    {
+     "in": "42\nsize,age\nsize,metro_km\nsize,metro_km,age\nend\n",
+     "out": "run size+age | params features=size,age seed=42 | metrics error=3.70\nrun size+metro_km | params features=size,metro_km seed=42 | metrics error=3.14\nrun size+metro_km+age | params features=size,metro_km,age seed=42 | metrics error=3.00\nbest run size+metro_km+age error 3.00",
+     "files": {
+      "flats.csv": "size,metro_km,age,price\n727.0,4.9,9,34.5\n919.0,4.0,7,48.3\n867.0,5.8,12,42.1\n917.0,7.9,7,41.0\n1364.0,5.6,15,77.0\n1073.0,6.9,2,53.0\n1175.0,5.6,1,68.2\n1265.0,1.5,2,77.1\n988.0,3.4,2,61.1\n543.0,6.2,4,23.2\n1511.0,3.6,16,82.1\n1268.0,2.8,10,69.0\n1048.0,2.5,6,57.4\n1294.0,2.8,0,73.8\n887.0,8.6,13,36.2\n713.0,6.7,7,28.5\n896.0,3.8,13,50.2\n1185.0,3.1,10,72.6\n778.0,4.4,17,34.2\n1088.0,2.7,10,57.3\n1247.0,1.2,9,65.5\n1012.0,4.5,12,53.7\n1170.0,2.9,12,60.9\n922.0,1.5,1,48.2\n1141.0,1.1,13,64.7\n1225.0,4.1,14,65.2\n870.0,0.9,15,41.1\n839.0,10.5,0,34.3\n1367.0,6.0,7,79.4\n748.0,2.4,18,43.1\n1079.0,6.6,2,58.8\n1362.0,1.4,9,85.3\n1336.0,1.1,10,73.6\n982.0,1.1,1,57.4\n1148.0,3.0,18,57.1\n1239.0,2.0,13,71.8\n1017.0,0.8,16,51.6\n1060.0,2.5,0,58.3\n905.0,3.2,10,45.5\n1282.0,6.3,16,66.1\n942.0,5.7,5,50.1\n757.0,2.7,0,47.3\n1115.0,5.5,6,58.8\n1155.0,1.9,7,66.5\n651.0,3.1,5,30.9\n1131.0,4.1,7,58.0\n930.0,3.5,9,53.8\n1148.0,1.2,15,61.8\n915.0,10.3,5,36.7\n1088.0,8.5,11,52.4\n820.0,1.5,5,45.5\n1449.0,3.7,17,76.0\n1209.0,1.0,15,68.4\n1016.0,8.0,10,49.6\n926.0,3.3,1,51.0\n948.0,5.0,3,58.1\n922.0,4.3,8,50.0\n1095.0,0.3,13,61.8\n996.0,1.6,0,57.1\n1055.0,5.7,5,50.0\n1118.0,3.9,10,56.7\n1059.0,1.5,5,64.6\n1026.0,4.0,17,48.3\n1313.0,5.4,17,70.8\n1032.0,2.3,4,63.0\n821.0,8.6,13,37.8\n768.0,3.7,17,31.8\n873.0,8.7,19,37.1\n769.0,11.2,6,24.5\n1211.0,2.9,9,60.5\n1020.0,2.6,4,64.2\n1061.0,1.1,17,58.6\n1424.0,2.8,10,76.0\n885.0,5.8,2,39.0\n1030.0,3.0,4,55.1\n1201.0,7.4,18,54.4\n835.0,3.9,4,38.8\n1293.0,1.7,2,72.1\n941.0,1.0,13,52.2\n1045.0,4.4,7,55.6\n1275.0,16.3,13,54.9\n852.0,1.9,19,41.5\n1052.0,2.6,11,62.5\n798.0,5.2,4,42.4\n1075.0,6.2,5,53.0\n1124.0,4.4,10,63.7\n1185.0,2.5,8,64.9\n1250.0,6.0,0,69.2\n732.0,2.1,17,29.0\n874.0,1.3,16,44.9\n1278.0,14.7,18,54.8\n1350.0,2.6,1,80.0\n871.0,0.2,11,43.3\n1093.0,3.0,1,55.8\n1041.0,1.8,9,53.1\n1377.0,1.0,9,82.4\n1012.0,0.3,19,58.1\n1115.0,4.2,10,64.2\n1368.0,4.4,2,73.3\n1216.0,1.2,9,65.7\n643.0,7.9,2,29.6\n1004.0,1.1,6,57.7\n1112.0,1.2,1,69.0\n660.0,5.7,0,34.7\n1089.0,0.8,14,56.2\n1330.0,7.2,19,62.9\n1264.0,9.0,4,67.6\n885.0,3.0,14,42.5\n1018.0,8.1,2,50.3\n1022.0,8.4,14,44.0\n881.0,4.5,5,46.2\n1160.0,3.9,18,57.0\n1486.0,0.9,12,86.1\n922.0,3.2,2,53.8\n960.0,5.2,6,48.1\n1410.0,3.0,6,80.8\n949.0,0.5,15,47.0\n1085.0,1.4,4,56.3\n832.0,3.3,13,43.7\n1035.0,3.6,5,59.0\n1161.0,7.1,9,58.3\n1608.0,4.3,15,84.4\n1041.0,4.4,19,49.7\n1047.0,11.1,5,51.3\n1520.0,2.1,15,82.9\n1247.0,1.8,4,79.6\n782.0,1.8,6,45.3\n1405.0,2.0,4,78.9\n1105.0,10.9,0,55.7\n1222.0,10.7,19,55.4\n1350.0,2.8,7,75.9\n1251.0,1.1,16,67.5\n889.0,1.7,13,48.2\n1025.0,8.3,1,42.9\n1047.0,3.5,14,50.7\n1084.0,3.5,0,70.3\n1088.0,1.6,19,54.6\n1288.0,4.9,14,64.3\n914.0,1.9,0,58.8\n1077.0,3.8,17,53.9\n1149.0,0.6,7,63.3\n1018.0,1.7,10,52.4\n963.0,7.5,3,49.1\n1181.0,7.6,9,59.6\n1127.0,5.6,5,62.1\n955.0,0.8,17,51.7\n600.0,4.5,17,19.0\n928.0,2.1,5,44.6\n969.0,3.9,7,58.7\n1261.0,0.6,3,83.3\n1069.0,7.2,9,51.5\n1087.0,3.5,5,65.5\n721.0,3.7,0,33.5\n703.0,6.5,19,26.0\n1155.0,1.4,18,59.4\n1051.0,4.4,19,52.0\n770.0,1.3,14,37.8\n1174.0,1.2,13,66.3\n1147.0,1.7,16,63.9\n1349.0,3.1,12,71.8\n1087.0,3.5,12,60.4\n1178.0,1.8,11,66.5\n1280.0,1.3,13,72.2\n851.0,6.1,17,36.6\n1118.0,5.9,6,61.6\n738.0,2.1,9,41.4\n1082.0,3.8,8,55.9\n958.0,3.6,9,56.1\n1244.0,1.4,8,75.9\n885.0,4.5,3,50.1\n750.0,1.1,16,45.7\n767.0,3.9,7,38.8\n1177.0,5.4,0,69.9\n1283.0,3.5,3,68.9\n941.0,4.9,14,44.5\n1546.0,3.7,8,84.9\n1135.0,3.8,8,59.9\n1073.0,1.4,9,58.9\n856.0,3.9,3,37.2\n1549.0,3.4,9,92.5\n927.0,1.5,10,49.3\n1248.0,1.2,15,70.0\n893.0,7.6,6,39.1\n1390.0,5.1,4,74.8\n1479.0,10.1,12,66.6\n1097.0,11.4,18,49.1\n856.0,3.1,9,48.4\n1545.0,8.4,6,86.2\n1061.0,2.2,11,52.2\n1430.0,0.3,10,79.5\n961.0,5.3,2,53.8\n1178.0,5.5,17,58.1\n1116.0,3.2,13,56.4\n861.0,6.5,7,44.8\n1082.0,1.5,0,64.0\n861.0,4.5,5,49.4\n1240.0,12.3,0,63.3\n1083.0,4.6,12,56.4\n1006.0,11.1,13,35.8\n1460.0,5.6,5,77.4\n868.0,8.5,14,37.4\n1441.0,2.9,18,78.2\n665.0,0.8,5,39.4\n1022.0,4.4,9,52.1\n643.0,1.3,11,30.3\n1152.0,3.4,11,65.1\n1157.0,1.9,5,61.7\n1594.0,3.1,9,91.4\n1299.0,6.4,3,77.7\n1329.0,6.4,14,62.3\n780.0,5.0,17,30.5\n1178.0,4.3,16,57.9\n1083.0,4.3,9,52.8\n1290.0,1.1,15,70.3\n858.0,3.4,6,48.1\n1200.0,2.3,4,65.8\n629.0,3.5,8,31.2\n1012.0,9.4,6,48.6\n868.0,5.9,15,41.2\n1147.0,4.6,19,56.6\n834.0,2.4,1,48.9\n1273.0,9.8,14,61.4\n1307.0,0.8,5,77.0\n935.0,2.0,12,51.1\n1311.0,3.8,14,67.0\n1147.0,4.4,0,75.2\n1076.0,1.9,13,61.7\n1291.0,4.5,11,70.8\n870.0,1.3,14,47.3\n1316.0,5.9,1,74.6\n1419.0,2.1,1,81.0\n981.0,3.9,12,53.9\n972.0,3.0,0,57.7\n901.0,5.4,3,50.3\n1124.0,4.3,16,59.0\n918.0,0.6,10,47.9\n1068.0,7.3,4,52.3\n967.0,4.0,10,48.2\n1065.0,2.2,14,54.4\n1329.0,3.3,7,74.9\n1146.0,2.5,2,68.4\n959.0,5.1,5,46.7\n1270.0,10.6,7,58.9\n925.0,2.8,18,49.7\n493.0,6.7,6,20.9\n968.0,7.2,13,47.1\n934.0,3.2,4,53.6\n928.0,2.7,1,52.8\n1345.0,4.0,5,78.6\n847.0,5.5,3,45.9\n1084.0,0.9,0,63.6\n880.0,3.2,8,45.5\n1077.0,3.6,18,49.7\n1089.0,9.2,10,48.4\n1279.0,7.1,14,69.1\n1178.0,4.5,11,58.2\n908.0,3.2,19,45.2\n985.0,11.8,6,34.5\n1024.0,13.1,17,44.9\n664.0,2.4,18,29.8\n1136.0,1.7,16,59.2\n1257.0,1.9,10,74.0\n1211.0,2.6,17,58.0\n1151.0,2.8,3,67.5\n1017.0,9.9,17,44.9\n1243.0,7.3,17,56.2\n1354.0,2.4,14,78.0\n959.0,4.6,0,49.5\n757.0,0.8,2,42.3\n1091.0,4.2,9,60.4\n885.0,2.1,1,51.1\n904.0,2.6,11,50.1\n1059.0,6.4,4,57.2\n724.0,3.0,1,40.0\n1132.0,0.4,15,63.7\n1089.0,2.5,1,59.5\n1013.0,6.7,4,54.3\n1126.0,3.4,2,70.7\n1030.0,2.4,12,53.3\n729.0,0.9,7,41.2\n903.0,1.5,8,46.2\n1123.0,3.9,14,60.3\n1036.0,0.8,17,55.2\n1109.0,3.2,9,63.2\n1097.0,0.5,12,64.2\n1110.0,5.5,17,47.1\n1081.0,2.7,15,53.1\n1249.0,2.9,12,63.1\n1031.0,1.4,2,60.5\n1210.0,8.0,16,60.6\n1647.0,1.9,15,95.5\n1194.0,2.6,3,76.3\n1099.0,1.7,18,54.2\n910.0,3.7,10,38.2\n936.0,4.1,3,46.2\n1175.0,1.5,6,75.0\n672.0,1.9,4,37.3\n896.0,4.1,9,42.4\n932.0,4.2,0,50.7\n1102.0,1.1,13,60.8\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The three feature sets of lesson 1.2 on 300 flats: more columns, smaller error. Best run size+metro_km+age error 2.70. (On all 1200 flats the video got 4.27, 3.4 and 2.69.)"
+    },
+    {
+     "test": 1,
+     "why": "metro_km alone knows little about a price; size and age do better. Best run size+age error 4.01."
+    },
+    {
+     "test": 2,
+     "why": "Another seed gives other test flats and other errors: that is why seed is a param on every page. Best run size+metro_km+age error 2.59."
+    }
+   ],
+   "hints": {
+    "idea": "Each feature set is one run: params are what you chose (the columns and the seed), the metric is the test error you got.",
+    "approach": "Loop over the lines until \"end\" (iter(input, \"end\")), split the columns on commas, train, work out the error, keep (error, name) pairs.",
+    "outline": "a, b, c, d = train_test_split(df[cols], df[\"price\"], test_size=0.25, random_state=seed); m = LinearRegression().fit(a, c); err = abs(m.predict(b) - d).mean(); print the page; best = min(runs)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv and the seed.",
+     "For every feature line, split it into columns.",
+     "Split the data, fit LinearRegression, work out the average absolute error.",
+     "Print the run page: name, params, metric.",
+     "Print the run with the smallest error."
+    ],
+    "why": "This is the loop of the video with the MLflow lines replaced by prints: on your own computer, wrap each set in mlflow.start_run and log the same params and metric. Training is fast here: a few hundred rows."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import train_test_split\n\ndf = pd.read_csv(\"flats.csv\")\nseed = int(input())\nruns = []\nfor line in iter(input, \"end\"):\n    cols = line.split(\",\")\n    a, b, c, d = train_test_split(df[cols], df[\"price\"], test_size=0.25, random_state=seed)\n    m = LinearRegression().fit(a, c)\n    err = float(abs(m.predict(b) - d).mean())\n    name = \"+\".join(cols)\n    runs.append((err, name))\n    print(f\"run {name} | params features={line} seed={seed} | metrics error={err:.2f}\")\nerr, name = min(runs)\nprint(f\"best run {name} error {err:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import train_test_split\n\ndf = pd.read_csv(\"flats.csv\")\nseed = int(input())\nfor line in iter(input, \"end\"):\n    # train on these columns and log the run\n    print(\"run\", line)\n"
+   }
+  }
+ ]
+}

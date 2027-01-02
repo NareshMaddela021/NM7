@@ -1,0 +1,858 @@
+{
+ "lesson": "mlops-2-1",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "The best sambar ever, and nobody wrote down what went into it."
+  },
+  "example": "Last week you got an error of 2.6 lakh. Today the boss asks you to show it again, and you do not remember the model, the columns or the seed. The number is lost.",
+  "name": "Experiments and runs",
+  "definition": "An experiment is one goal with many tries. A run is one try: these settings on this data gave this result, saved with its code and model file.",
+  "usedIn": "Team projects where many people train models, college project submissions, and interviews that ask how you got your number."
+ },
+ "questions": [
+  {
+   "id": "mlops-2-1-q1",
+   "display": "2.1.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "What the note is missing",
+   "prompt": "One line: the things a note saved, separated by commas, like settings, result.\nA run needs five things, in this order: settings, data, code, result, model. Print missing <the missing things in that order, joined by \", \"> (or missing none), then can repeat yes when nothing is missing, else can repeat no.",
+   "tests": [
+    {
+     "in": "settings, result\n",
+     "out": "missing data, code, model\ncan repeat no"
+    },
+    {
+     "in": "result\n",
+     "out": "missing settings, data, code, model\ncan repeat no"
+    },
+    {
+     "in": "model, result, code, data, settings\n",
+     "out": "missing none\ncan repeat yes"
+    },
+    {
+     "in": "data, code\n",
+     "out": "missing settings, result, model\ncan repeat no"
+    },
+    {
+     "in": "settings, data, code, result\n",
+     "out": "missing model\ncan repeat no"
+    },
+    {
+     "in": "result, model\n",
+     "out": "missing settings, data, code\ncan repeat no"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The note has the settings and the result, but not the data, the code commit or the model file, so the number cannot be repeated."
+    },
+    {
+     "test": 1,
+     "why": "Only a result, like \"2.6 !!\" on a notebook page: four of the five things are missing."
+    },
+    {
+     "test": 2,
+     "why": "All five are there, in another order; the order of the note does not matter, so it can be repeated."
+    }
+   ],
+   "hints": {
+    "idea": "A run can be repeated only when all five things were saved: settings, data, code, result and model.",
+    "approach": "Split the line on commas and strip the spaces; then walk the five needed things in order and keep the ones not in the note.",
+    "outline": "need = [...]; have = {x.strip() for x in input().split(\",\")}; missing = [x for x in need if x not in have]; print the two lines."
+   },
+   "tutorial": {
+    "steps": [
+     "Write the five needed things in their order.",
+     "Split the input on commas and strip each part.",
+     "Keep the needed things that are not in the note.",
+     "Print missing with \", \" (or none) and can repeat yes or no."
+    ],
+    "why": "Walking the fixed list keeps the missing things in one order for every note. This is the check a team does on every saved run: O(5)."
+   },
+   "solution": {
+    "python": "need = [\"settings\", \"data\", \"code\", \"result\", \"model\"]\nhave = {x.strip() for x in input().split(\",\")}\nmissing = [x for x in need if x not in have]\nprint(\"missing\", \", \".join(missing) if missing else \"none\")\nprint(\"can repeat\", \"no\" if missing else \"yes\")\n"
+   },
+   "starter": {
+    "python": "need = [\"settings\", \"data\", \"code\", \"result\", \"model\"]\nhave = input().split(\",\")\n# which of need are not in have?\nprint(\"missing none\")\nprint(\"can repeat yes\")\n"
+   },
+   "mistake": {
+    "text": "Forgetting .strip(), so \" result\" with its space never matches \"result\".",
+    "why": "Split on commas leaves the spaces; strip every part before comparing."
+   }
+  },
+  {
+   "id": "mlops-2-1-q2",
+   "display": "2.1.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Results add up",
+   "prompt": "One line: how many tries you ran on each day, like 27 27 30.\nPrint results <the total>, then average <tries per day, 1 decimal>. Last print too many to remember when the total is above 50, else still small.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "27 27 27 27 27 27 27 27 27 27 27 27 27 27 27 27 27 27 27 27\n",
+     "out": "results 540\naverage 27.0\ntoo many to remember"
+    },
+    {
+     "in": "5 8 3\n",
+     "out": "results 16\naverage 5.3\nstill small"
+    },
+    {
+     "in": "12 15 30 9\n",
+     "out": "results 66\naverage 16.5\ntoo many to remember"
+    },
+    {
+     "in": "40\n",
+     "out": "results 40\naverage 40.0\nstill small"
+    },
+    {
+     "in": "27 30 25 28 22\n",
+     "out": "results 132\naverage 26.4\ntoo many to remember"
+    },
+    {
+     "in": "2 2 1 4 6 9\n",
+     "out": "results 24\naverage 4.0\nstill small"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The video's numbers: 27 tries a day for 20 days is 540 results. No human remembers 540 results."
+    },
+    {
+     "test": 1,
+     "why": "16 tries in three days: still small, but it grows fast."
+    },
+    {
+     "test": 2,
+     "why": "66 tries in four days, 16.5 a day on average: already too many to keep in your head."
+    }
+   ],
+   "hints": {
+    "idea": "Results add up: every day's tries join the pile. Above a few dozen, memory fails and a log is needed.",
+    "approach": "Read the counts as ints, add them, and divide by how many days there are.",
+    "outline": "tries = [...]; total = sum(tries); print results, the average with :.1f, then the if-else line."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the counts.",
+     "total = sum(tries).",
+     "average = total / len(tries), 1 decimal.",
+     "Print too many to remember when total > 50, else still small."
+    ],
+    "why": "The video's point: the problem is not your memory, it is the method. 540 results need a file. O(days)."
+   },
+   "solution": {
+    "python": "tries = [int(x) for x in input().split()]\ntotal = sum(tries)\nprint(\"results\", total)\nprint(f\"average {total / len(tries):.1f}\")\nprint(\"too many to remember\" if total > 50 else \"still small\")\n"
+   },
+   "starter": {
+    "python": "tries = [int(x) for x in input().split()]\nprint(\"results\", len(tries))\n"
+   }
+  },
+  {
+   "id": "mlops-2-1-q3",
+   "display": "2.1.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "The best depth",
+   "prompt": "The first line is n. Then n lines, each a tree depth and its test error in lakh, like 8 3.48. No two errors are equal.\nPrint best depth <d> error <e> for the smallest error and worst depth <d> error <e> for the biggest, errors with 2 decimals.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "9\n1 8.13\n2 5.88\n3 4.97\n4 4.38\n5 4.05\n6 3.84\n8 3.48\n10 3.78\n15 3.88\n",
+     "out": "best depth 8 error 3.48\nworst depth 1 error 8.13"
+    },
+    {
+     "in": "4\n2 6.1\n4 4.72\n6 4.31\n8 4.5\n",
+     "out": "best depth 6 error 4.31\nworst depth 2 error 6.10"
+    },
+    {
+     "in": "3\n3 5.02\n12 3.35\n20 3.91\n",
+     "out": "best depth 12 error 3.35\nworst depth 3 error 5.02"
+    },
+    {
+     "in": "2\n1 7.9\n2 6.2\n",
+     "out": "best depth 2 error 6.20\nworst depth 1 error 7.90"
+    },
+    {
+     "in": "5\n5 4.0\n7 3.71\n9 3.6\n11 3.66\n13 3.92\n",
+     "out": "best depth 9 error 3.60\nworst depth 5 error 4.00"
+    },
+    {
+     "in": "4\n10 3.3\n3 4.9\n6 3.9\n1 8.4\n",
+     "out": "best depth 10 error 3.30\nworst depth 1 error 8.40"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The video's real run: depth 8 is best at 3.48 lakh, depth 1 the worst at 8.13. These are the nine numbers lost when the laptop closed."
+    },
+    {
+     "test": 1,
+     "why": "Depth 6 wins with 4.31; deeper (depth 8) is already worse."
+    },
+    {
+     "test": 2,
+     "why": "Depth 12 at 3.35 beats depth 20 at 3.91: deeper is not always better."
+    }
+   ],
+   "hints": {
+    "idea": "Keep each try as (error, depth) so min and max compare the error first.",
+    "approach": "Read the pairs into a list of tuples; min gives the best, max the worst.",
+    "outline": "tries.append((float(e), int(d))); best, worst = min(tries), max(tries); print both with :.2f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n.",
+     "For each line store (error, depth).",
+     "best = min(tries), worst = max(tries).",
+     "Print the two lines with 2 decimals."
+    ],
+    "why": "Putting the error first in the tuple makes min and max compare errors. One pass: O(n)."
+   },
+   "solution": {
+    "python": "n = int(input())\ntries = []\nfor _ in range(n):\n    d, e = input().split()\n    tries.append((float(e), int(d)))\nbest, worst = min(tries), max(tries)\nprint(f\"best depth {best[1]} error {best[0]:.2f}\")\nprint(f\"worst depth {worst[1]} error {worst[0]:.2f}\")\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nfor _ in range(n):\n    d, e = input().split()\n# keep the smallest and the biggest error\nprint(\"best depth 1 error 0\")\n"
+   }
+  },
+  {
+   "id": "mlops-2-1-q4",
+   "display": "2.1.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "One row for the run log",
+   "prompt": "One line: time, model, depth, seed and error separated by spaces, like 10:03 tree 8 7 3.4812. A model with no depth has depth -.\nPrint the csv row the run log keeps: the five values joined by commas, with the error rounded to 2 decimals, like 10:03,tree,8,7,3.48.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "10:03 tree 8 7 3.4812\n",
+     "out": "10:03,tree,8,7,3.48"
+    },
+    {
+     "in": "10:09 linear - 7 2.6891\n",
+     "out": "10:09,linear,-,7,2.69"
+    },
+    {
+     "in": "11:40 forest 300 21 3.0012\n",
+     "out": "11:40,forest,300,21,3.00"
+    },
+    {
+     "in": "09:15 tree 3 42 4.9693\n",
+     "out": "09:15,tree,3,42,4.97"
+    },
+    {
+     "in": "14:02 forest 50 7 3.0631\n",
+     "out": "14:02,forest,50,7,3.06"
+    },
+    {
+     "in": "16:30 linear - 11 2.7512\n",
+     "out": "16:30,linear,-,11,2.75"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The video's depth 8 try: 3.4812 rounds to 3.48 and the five values are joined by commas, one row of runs.csv."
+    },
+    {
+     "test": 1,
+     "why": "The linear model has no depth, so the row keeps -. This is the 2.69 the boss asks about."
+    },
+    {
+     "test": 2,
+     "why": "A forest with 300 trees and seed 21; 3.0012 becomes 3.00 (two decimals, so later rows line up)."
+    }
+   ],
+   "hints": {
+    "idea": "A run log row is the five values of one try joined by commas, in a fixed order.",
+    "approach": "Split the line into five parts; format the error with :.2f; join with \",\".",
+    "outline": "time, model, depth, seed, err = input().split(); print(\",\".join([time, model, depth, seed, f\"{float(err):.2f}\"]))."
+   },
+   "tutorial": {
+    "steps": [
+     "Split the line into the five values.",
+     "Round the error to 2 decimals with an f-string.",
+     "Join the five with commas and print."
+    ],
+    "why": "csv.writer does the same join for you in a project; a fixed column order is what lets anyone read the log later. O(1)."
+   },
+   "solution": {
+    "python": "time, model, depth, seed, err = input().split()\nprint(\",\".join([time, model, depth, seed, f\"{float(err):.2f}\"]))\n"
+   },
+   "starter": {
+    "python": "time, model, depth, seed, err = input().split()\nprint(time, model, depth, seed, err)\n"
+   }
+  },
+  {
+   "id": "mlops-2-1-q5",
+   "display": "2.1.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "How did you get 2.69?",
+   "prompt": "runs.csv (run, model, seed, train_error, error, worst, ms, size_mb) is your run log. The input is a number the boss asks about, like 2.69.\nFind the runs whose error, rounded to 2 decimals, is that number. For each, in file order, print <run> <model> seed <seed> error <error with 2 decimals>. If there is none, print no run gave <the number>: it is only a story.",
+   "tolerance": 0.01,
+   "files": {
+    "runs.csv": "run,model,seed,train_error,error,worst,ms,size_mb\nr1,linear,7,2.86,2.69,10.1,0.5,0.001\nr2,tree 3,7,4.71,4.97,17.4,0.8,0.004\nr3,tree full,7,0.01,3.96,21.2,0.9,0.3\nr4,forest 50,7,1.31,3.06,12.0,3.5,5.9\nr5,forest 300,7,1.24,3.0,11.5,26.1,35.0\n"
+   },
+   "tests": [
+    {
+     "in": "2.69\n",
+     "out": "r1 linear seed 7 error 2.69",
+     "files": {
+      "runs.csv": "run,model,seed,train_error,error,worst,ms,size_mb\nr1,linear,7,2.86,2.69,10.1,0.5,0.001\nr2,tree 3,7,4.71,4.97,17.4,0.8,0.004\nr3,tree full,7,0.01,3.96,21.2,0.9,0.3\nr4,forest 50,7,1.31,3.06,12.0,3.5,5.9\nr5,forest 300,7,1.24,3.0,11.5,26.1,35.0\n"
+     }
+    },
+    {
+     "in": "2.98\n",
+     "out": "r4 forest 50 seed 21 error 2.98",
+     "files": {
+      "runs.csv": "run,model,seed,train_error,error,worst,ms,size_mb\nr1,linear,21,2.55,3.02,11.0,0.5,0.001\nr2,tree 3,42,5.0,4.9,16.0,1.0,0.004\nr3,tree full,3,0.01,4.19,23.1,0.9,0.3\nr4,forest 50,21,0.97,2.98,10.3,3.1,5.6\nr5,forest 300,42,1.24,2.99,10.0,21.3,35.8\nr6,tree 5,3,3.97,4.36,16.5,1.0,0.01\n"
+     }
+    },
+    {
+     "in": "2.61\n",
+     "out": "no run gave 2.61: it is only a story",
+     "files": {
+      "runs.csv": "run,model,seed,train_error,error,worst,ms,size_mb\nr1,forest 100,3,1.54,3.1,11.5,10.0,12.8\nr2,linear,11,2.83,2.59,8.2,0.6,0.001\nr3,tree 5,7,3.81,4.38,14.3,1.0,0.01\nr4,forest 50,3,1.21,2.83,11.8,3.2,5.5\n"
+     }
+    },
+    {
+     "in": "4.89\n",
+     "out": "r2 tree 3 seed 11 error 4.89\nr6 tree 3 seed 11 error 4.89",
+     "files": {
+      "runs.csv": "run,model,seed,train_error,error,worst,ms,size_mb\nr1,linear,42,2.61,2.98,10.3,0.5,0.001\nr2,tree 3,11,4.67,4.89,17.7,0.8,0.004\nr3,tree full,3,0.01,4.12,19.4,1.1,0.3\nr4,forest 50,7,1.2,2.77,11.2,3.5,6.0\nr5,forest 300,42,1.07,3.35,10.6,26.0,37.8\nr6,tree 3,11,4.67,4.89,17.7,0.8,0.004\n"
+     }
+    },
+    {
+     "in": "5.00\n",
+     "out": "r3 tree 3 seed 42 error 5.00",
+     "files": {
+      "runs.csv": "run,model,seed,train_error,error,worst,ms,size_mb\nr1,linear,7,3.18,2.4,8.7,0.6,0.001\nr2,linear,42,2.72,2.86,9.5,0.6,0.001\nr3,tree 3,42,4.63,5.0,17.0,0.9,0.004\nr4,forest 300,3,1.43,3.34,9.7,23.9,38.2\n"
+     }
+    },
+    {
+     "in": "3.33\n",
+     "out": "no run gave 3.33: it is only a story",
+     "files": {
+      "runs.csv": "run,model,seed,train_error,error,worst,ms,size_mb\nr1,linear,3,2.9,3.02,10.0,0.5,0.001\nr2,tree 3,7,4.65,5.31,16.3,0.8,0.004\nr3,tree full,3,0.01,3.85,20.2,1.0,0.3\nr4,forest 50,11,1.61,2.86,12.2,3.4,5.3\nr5,forest 300,11,1.06,2.92,9.9,23.2,33.0\nr6,forest 100,11,1.01,3.17,12.4,7.4,11.1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The log has r1, the linear model with seed 7 at 2.69 lakh (the video's real number): now you can answer the boss."
+    },
+    {
+     "test": 1,
+     "why": "The number belongs to r4, a forest 50 run: the log says which model and seed."
+    },
+    {
+     "test": 2,
+     "why": "No run in the log gave 2.61: without a saved run, that number is only a story."
+    }
+   ],
+   "hints": {
+    "idea": "The run log answers \"how did you get this number?\": look for the row with that error and read its model and seed.",
+    "approach": "Read runs.csv with csv.DictReader; compare round(float(error), 2) with the asked number; count the matches.",
+    "outline": "for r in csv.DictReader(open(\"runs.csv\")): if round(float(r[\"error\"]), 2) == round(ask, 2): print the run; after the loop, if nothing matched print the story line."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the asked number as a float.",
+     "Walk the rows of runs.csv with DictReader.",
+     "Print every row whose rounded error equals the number.",
+     "If none matched, print the story line."
+    ],
+    "why": "One pass over the log: O(runs). Comparing rounded numbers avoids trouble with floats like 2.6899999."
+   },
+   "solution": {
+    "python": "import csv\n\nask = float(input())\nfound = 0\nfor r in csv.DictReader(open(\"runs.csv\")):\n    if round(float(r[\"error\"]), 2) == round(ask, 2):\n        found += 1\n        print(r[\"run\"], r[\"model\"], \"seed\", r[\"seed\"], f\"error {float(r['error']):.2f}\")\nif found == 0:\n    print(f\"no run gave {ask:.2f}: it is only a story\")\n"
+   },
+   "starter": {
+    "python": "import csv\n\nask = float(input())\nrows = list(csv.DictReader(open(\"runs.csv\")))\n# find the rows with that error\nprint(\"no run gave\", ask)\n"
+   }
+  },
+  {
+   "id": "mlops-2-1-q6",
+   "display": "2.1.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Tried it before?",
+   "prompt": "The first line is n, then n lines of your run log: model, setting and error, like tree 8 3.48. Then m, then m lines of tries you plan: model and setting, like tree 12. No try is twice in the log.\nFor each planned try print <model> <setting>: tried, error <e> (2 decimals) when the log has it, else <model> <setting>: new, try it. Last print new tries <count> of <m>.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "4\ntree 1 8.13\ntree 4 4.38\ntree 8 3.48\ntree 15 3.88\n4\ntree 4\ntree 8\ntree 12\ntree 15\n",
+     "out": "tree 4: tried, error 4.38\ntree 8: tried, error 3.48\ntree 12: new, try it\ntree 15: tried, error 3.88\nnew tries 1 of 4"
+    },
+    {
+     "in": "2\nforest 50 3.06\nforest 300 3.0\n2\nforest 100\nforest 300\n",
+     "out": "forest 100: new, try it\nforest 300: tried, error 3.00\nnew tries 1 of 2"
+    },
+    {
+     "in": "1\nlinear - 2.69\n3\ntree 3\ntree 5\nlinear -\n",
+     "out": "tree 3: new, try it\ntree 5: new, try it\nlinear -: tried, error 2.69\nnew tries 2 of 3"
+    },
+    {
+     "in": "3\ntree 3 4.97\ntree 5 4.05\nforest 50 3.06\n3\ntree 3\ntree 5\nforest 50\n",
+     "out": "tree 3: tried, error 4.97\ntree 5: tried, error 4.05\nforest 50: tried, error 3.06\nnew tries 0 of 3"
+    },
+    {
+     "in": "1\ntree 6 3.84\n1\nforest 200\n",
+     "out": "forest 200: new, try it\nnew tries 1 of 1"
+    },
+    {
+     "in": "4\ntree 2 5.88\ntree 6 3.84\nforest 100 3.02\nlinear - 2.69\n5\ntree 2\ntree 10\nforest 100\nforest 500\nlinear -\n",
+     "out": "tree 2: tried, error 5.88\ntree 10: new, try it\nforest 100: tried, error 3.02\nforest 500: new, try it\nlinear -: tried, error 2.69\nnew tries 2 of 5"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The video's depths: 4, 8 and 15 were tried already (4.38, 3.48, 3.88); only depth 12 is new. A best-only note would have hidden 4 and 15."
+    },
+    {
+     "test": 1,
+     "why": "forest 300 was tried (3.00); forest 100 is new."
+    },
+    {
+     "test": 2,
+     "why": "The linear model is in the log at 2.69; both trees are new."
+    }
+   ],
+   "hints": {
+    "idea": "A full run log, bad runs included, tells you which tries are already done.",
+    "approach": "Keep the log in a dict with the key (model, setting); look each planned try up in it.",
+    "outline": "log[(model, setting)] = float(err); for each plan: if (model, setting) in log print tried, else new; count the new ones."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the log into a dict keyed by (model, setting).",
+     "Read m.",
+     "For each planned try, look it up and print tried with its error, or new.",
+     "Count the new ones and print the last line."
+    ],
+    "why": "A dict lookup is O(1), so checking m plans against the log is O(n + m). This is the \"bad runs teach too\" mistake of the lesson, in code."
+   },
+   "solution": {
+    "python": "log = {}\nfor _ in range(int(input())):\n    model, setting, err = input().split()\n    log[(model, setting)] = float(err)\nm = int(input())\nnew = 0\nfor _ in range(m):\n    model, setting = input().split()\n    if (model, setting) in log:\n        print(f\"{model} {setting}: tried, error {log[(model, setting)]:.2f}\")\n    else:\n        new += 1\n        print(f\"{model} {setting}: new, try it\")\nprint(\"new tries\", new, \"of\", m)\n"
+   },
+   "starter": {
+    "python": "log = {}\nfor _ in range(int(input())):\n    model, setting, err = input().split()\nm = int(input())\nfor _ in range(m):\n    model, setting = input().split()\n    print(f\"{model} {setting}: new, try it\")\n"
+   }
+  },
+  {
+   "id": "mlops-2-1-q7",
+   "display": "2.1.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Runs you can repeat",
+   "prompt": "runs.csv (run, model, seed, train_error, error, worst, ms, size_mb) is a run log where some cells were never filled (empty).\nA run can be repeated only when its model, seed and error are all filled. For every run that cannot, in file order, print <run> missing <the empty ones, in the order model, seed, error, joined by \" and \">. Then print can repeat <k> of <n>, and last best you can repeat <run> <model> <error, 2 decimals> (the smallest error among the runs that can be repeated).",
+   "tolerance": 0.01,
+   "files": {
+    "runs.csv": "run,model,seed,train_error,error,worst,ms,size_mb\nr1,linear,7,2.86,2.69,10.1,0.5,0.001\nr2,tree 3,,4.71,4.97,17.4,0.8,0.004\nr3,tree full,7,0.01,3.96,21.2,0.9,0.3\nr4,forest 50,,1.31,,12.0,3.5,5.9\nr5,forest 300,7,1.24,3.0,11.5,26.1,35.0\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "r2 missing seed\nr4 missing seed and error\ncan repeat 3 of 5\nbest you can repeat r1 linear 2.69",
+     "files": {
+      "runs.csv": "run,model,seed,train_error,error,worst,ms,size_mb\nr1,linear,7,2.86,2.69,10.1,0.5,0.001\nr2,tree 3,,4.71,4.97,17.4,0.8,0.004\nr3,tree full,7,0.01,3.96,21.2,0.9,0.3\nr4,forest 50,,1.31,,12.0,3.5,5.9\nr5,forest 300,7,1.24,3.0,11.5,26.1,35.0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "r1 missing seed\nr6 missing model\ncan repeat 4 of 6\nbest you can repeat r5 forest 300 3.00",
+     "files": {
+      "runs.csv": "run,model,seed,train_error,error,worst,ms,size_mb\nr1,linear,,2.93,2.39,12.1,0.5,0.001\nr2,tree 3,11,4.57,5.05,18.3,1.0,0.004\nr3,tree full,7,0.01,4.29,22.0,0.9,0.3\nr4,forest 50,7,1.12,3.19,13.2,3.5,6.2\nr5,forest 300,21,1.4,3.0,13.0,31.3,33.4\nr6,,11,1.52,2.82,12.2,8.5,11.8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "can repeat 3 of 3\nbest you can repeat r1 linear 2.54",
+     "files": {
+      "runs.csv": "run,model,seed,train_error,error,worst,ms,size_mb\nr1,linear,3,2.86,2.54,10.4,0.5,0.001\nr2,tree 5,7,3.85,3.75,15.8,0.8,0.01\nr3,forest 50,3,1.51,2.89,10.1,3.4,5.8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "r1 missing error\nr3 missing seed\ncan repeat 3 of 5\nbest you can repeat r4 forest 50 2.83",
+     "files": {
+      "runs.csv": "run,model,seed,train_error,error,worst,ms,size_mb\nr1,linear,21,3.16,,10.4,0.6,0.001\nr2,tree 3,42,4.37,4.65,18.8,1.0,0.004\nr3,tree full,,0.01,4.1,21.2,0.9,0.3\nr4,forest 50,11,1.59,2.83,11.8,3.4,5.4\nr5,forest 300,21,0.93,3.29,12.9,22.4,32.6\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "r4 missing model and seed\ncan repeat 3 of 4\nbest you can repeat r3 forest 300 3.28",
+     "files": {
+      "runs.csv": "run,model,seed,train_error,error,worst,ms,size_mb\nr1,tree 3,42,4.67,4.94,15.6,0.9,0.004\nr2,tree 5,7,4.05,4.34,17.2,0.9,0.01\nr3,forest 300,21,1.11,3.28,9.8,23.8,35.0\nr4,,,2.85,2.76,9.7,0.5,0.001\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "r2 missing model\nr5 missing error\nr7 missing seed\ncan repeat 4 of 7\nbest you can repeat r1 linear 2.60",
+     "files": {
+      "runs.csv": "run,model,seed,train_error,error,worst,ms,size_mb\nr1,linear,42,3.18,2.6,8.9,0.5,0.001\nr2,,11,4.56,5.21,18.4,0.8,0.004\nr3,tree full,7,0.01,3.67,22.6,0.8,0.3\nr4,forest 50,11,1.25,2.72,13.6,4.0,5.8\nr5,forest 300,7,1.21,,9.8,28.3,34.3\nr6,tree 5,21,4.22,3.87,16.4,0.9,0.01\nr7,forest 100,,0.99,3.15,12.6,7.5,10.7\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "r2 and r4 have no seed, and r4 has no error either: only 3 of the 5 runs can be repeated. The best of them is the linear model at 2.69."
+    },
+    {
+     "test": 1,
+     "why": "A run with no model name cannot be repeated either, whatever its error."
+    },
+    {
+     "test": 2,
+     "why": "Every cell is filled: all runs can be repeated, and the best is the smallest error of all."
+    }
+   ],
+   "hints": {
+    "idea": "A number without its model and seed is a story: only complete runs may be trusted or chosen.",
+    "approach": "Read rows with csv.DictReader; an empty cell is the empty string. Collect the complete runs, then take the min by error.",
+    "outline": "empty = [c for c in [\"model\", \"seed\", \"error\"] if r[c].strip() == \"\"]; print the missing line or keep the row; then the count and min(good, key=...)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read all rows with DictReader.",
+     "For each row find which of model, seed and error are empty.",
+     "Print the missing line, or keep the row as repeatable.",
+     "Print the count, then the repeatable run with the smallest error."
+    ],
+    "why": "Choosing only among repeatable runs is the lesson's rule: a great number you cannot repeat is not a result. O(runs)."
+   },
+   "solution": {
+    "python": "import csv\n\nrows = list(csv.DictReader(open(\"runs.csv\")))\ngood = []\nfor r in rows:\n    empty = [c for c in [\"model\", \"seed\", \"error\"] if r[c].strip() == \"\"]\n    if empty:\n        print(r[\"run\"], \"missing\", \" and \".join(empty))\n    else:\n        good.append(r)\nprint(\"can repeat\", len(good), \"of\", len(rows))\nbest = min(good, key=lambda r: float(r[\"error\"]))\nprint(\"best you can repeat\", best[\"run\"], best[\"model\"], f\"{float(best['error']):.2f}\")\n"
+   },
+   "starter": {
+    "python": "import csv\n\nrows = list(csv.DictReader(open(\"runs.csv\")))\nprint(\"can repeat\", len(rows), \"of\", len(rows))\n"
+   }
+  },
+  {
+   "id": "mlops-2-1-q8",
+   "display": "2.1.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Same settings, other data",
+   "prompt": "Each input line is one run: model, setting, data version and error, like forest 300 v1 3.00. Read lines until the input ends.\nGroup the runs by model and setting, in the order the groups first appear. For a group with one run print <model> <setting>: one run. For the others print <model> <setting>: <data> <error>, ... (each run in input order, errors with 2 decimals, joined by \", \") difference <biggest error - smallest, 2 decimals>. Last print groups where the data changed the number <count of groups with a difference above 0>.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "forest 300 v1 3.0\nlinear - v1 2.69\nforest 300 v2 3.21\nlinear - v2 3.18\n",
+     "out": "forest 300: v1 3.00, v2 3.21 difference 0.21\nlinear -: v1 2.69, v2 3.18 difference 0.49\ngroups where the data changed the number 2"
+    },
+    {
+     "in": "tree 8 v1 3.48\ntree 8 v2 3.61\ntree 8 v3 3.52\n",
+     "out": "tree 8: v1 3.48, v2 3.61, v3 3.52 difference 0.13\ngroups where the data changed the number 1"
+    },
+    {
+     "in": "linear - v1 2.69\ntree 5 v1 4.05\n",
+     "out": "linear -: one run\ntree 5: one run\ngroups where the data changed the number 0"
+    },
+    {
+     "in": "forest 50 v2 3.11\nforest 50 v1 3.06\ntree 3 v2 4.97\n",
+     "out": "forest 50: v2 3.11, v1 3.06 difference 0.05\ntree 3: one run\ngroups where the data changed the number 1"
+    },
+    {
+     "in": "linear - v1 2.69\nlinear - v1 2.69\ntree 6 v1 3.84\n",
+     "out": "linear -: v1 2.69, v1 2.69 difference 0.00\ntree 6: one run\ngroups where the data changed the number 0"
+    },
+    {
+     "in": "tree 10 v1 3.78\nforest 100 v1 3.02\ntree 10 v2 4.12\nforest 100 v3 2.95\nforest 100 v2 3.3\n",
+     "out": "tree 10: v1 3.78, v2 4.12 difference 0.34\nforest 100: v1 3.02, v3 2.95, v2 3.30 difference 0.35\ngroups where the data changed the number 2"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The same forest 300 settings gave 3.00 on v1 and 3.21 on v2; the linear model 2.69 and 3.18. The settings alone do not fix the number: the data version must be saved too."
+    },
+    {
+     "test": 1,
+     "why": "One setting, three data versions, three errors (difference 0.13)."
+    },
+    {
+     "test": 2,
+     "why": "Every group has one run: nothing to compare, and no group changed."
+    }
+   ],
+   "hints": {
+    "idea": "Group the runs by their settings; if one group has several data versions, the data is what changed the number.",
+    "approach": "Read all lines; a dict with setdefault((model, setting), []) keeps the groups in first-seen order.",
+    "outline": "groups.setdefault(key, []).append((data, float(err))); for each group: one run, or the parts joined and max - min; count the groups with a difference above 0."
+   },
+   "tutorial": {
+    "steps": [
+     "Read every line of the input.",
+     "Group (data, error) pairs by (model, setting).",
+     "For a single run print one run.",
+     "Else print every data and error, and the biggest minus the smallest.",
+     "Count the groups whose difference is above 0."
+    ],
+    "why": "Python dicts keep insertion order, so the groups print in the order they first appear. One pass: O(runs). It shows the lesson's check answer: settings without the data version cannot be repeated."
+   },
+   "solution": {
+    "python": "import sys\n\ngroups = {}\nfor line in sys.stdin.read().splitlines():\n    if line.strip():\n        model, setting, data, err = line.split()\n        groups.setdefault((model, setting), []).append((data, float(err)))\nchanged = 0\nfor (model, setting), runs in groups.items():\n    if len(runs) == 1:\n        print(f\"{model} {setting}: one run\")\n        continue\n    errs = [e for _, e in runs]\n    diff = max(errs) - min(errs)\n    changed += diff > 0\n    parts = \", \".join(f\"{d} {e:.2f}\" for d, e in runs)\n    print(f\"{model} {setting}: {parts} difference {diff:.2f}\")\nprint(\"groups where the data changed the number\", changed)\n"
+   },
+   "starter": {
+    "python": "import sys\n\nfor line in sys.stdin.read().splitlines():\n    model, setting, data, err = line.split()\n    print(f\"{model} {setting}: one run\")\n"
+   }
+  },
+  {
+   "id": "mlops-2-1-q9",
+   "display": "2.1.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "The depth search report",
+   "prompt": "runs.csv (run, model, seed, train_error, error, worst, ms, size_mb) mixes many models. A tree with a depth has the model tree <depth>, like tree 8 (tree full has no depth: skip it, like the other models).\nFor every depth keep its smallest error. Print depth <d> error <e> for each depth, smallest depth first, then best depth <d> error <e>. Then: error kept going down: try deeper trees if the best is the deepest, error went up from the start if it is the shallowest, else error went down until depth <d>, then up. Last print runs used <tree runs with a depth> of <all runs>. Errors with 2 decimals; no two depths share the best error.",
+   "tolerance": 0.01,
+   "files": {
+    "runs.csv": "run,model,seed,train_error,error,worst,ms,size_mb\nr1,tree 1,7,6.09,8.13,27.9,1.1,0.01\nr2,forest 300,7,1.79,2.88,9.2,1.1,0.01\nr3,tree 6,7,1.8,3.84,16.8,1.0,0.01\nr4,tree 5,7,2.37,4.05,15.3,1.1,0.01\nr5,tree 2,7,3.78,5.88,22.1,1.2,0.01\nr6,tree full,7,0.01,3.69,15.9,1.1,0.01\nr7,tree 4,7,2.92,4.38,14.7,0.7,0.01\nr8,tree 15,7,2.14,3.88,17.4,0.9,0.01\nr9,linear,7,0.66,2.73,13.1,1.1,0.01\nr10,tree 10,7,2.38,3.78,18.1,1.1,0.01\nr11,tree 8,7,2.3,3.48,14.2,0.6,0.01\nr12,tree 3,7,3.53,4.97,19.0,1.0,0.01\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "depth 1 error 8.13\ndepth 2 error 5.88\ndepth 3 error 4.97\ndepth 4 error 4.38\ndepth 5 error 4.05\ndepth 6 error 3.84\ndepth 8 error 3.48\ndepth 10 error 3.78\ndepth 15 error 3.88\nbest depth 8 error 3.48\nerror went down until depth 8, then up\nruns used 9 of 12",
+     "files": {
+      "runs.csv": "run,model,seed,train_error,error,worst,ms,size_mb\nr1,tree 1,7,6.09,8.13,27.9,1.1,0.01\nr2,forest 300,7,1.79,2.88,9.2,1.1,0.01\nr3,tree 6,7,1.8,3.84,16.8,1.0,0.01\nr4,tree 5,7,2.37,4.05,15.3,1.1,0.01\nr5,tree 2,7,3.78,5.88,22.1,1.2,0.01\nr6,tree full,7,0.01,3.69,15.9,1.1,0.01\nr7,tree 4,7,2.92,4.38,14.7,0.7,0.01\nr8,tree 15,7,2.14,3.88,17.4,0.9,0.01\nr9,linear,7,0.66,2.73,13.1,1.1,0.01\nr10,tree 10,7,2.38,3.78,18.1,1.1,0.01\nr11,tree 8,7,2.3,3.48,14.2,0.6,0.01\nr12,tree 3,7,3.53,4.97,19.0,1.0,0.01\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "depth 2 error 6.02\ndepth 4 error 4.71\ndepth 6 error 4.18\ndepth 8 error 3.93\nbest depth 8 error 3.93\nerror kept going down: try deeper trees\nruns used 4 of 5",
+     "files": {
+      "runs.csv": "run,model,seed,train_error,error,worst,ms,size_mb\nr1,tree 4,7,3.2,4.71,18.6,1.1,0.01\nr2,tree 2,7,3.53,6.02,25.0,1.0,0.01\nr3,tree 8,7,3.59,3.93,18.6,1.0,0.01\nr4,tree 6,7,2.52,4.18,13.9,0.9,0.01\nr5,linear,7,1.68,3.27,10.8,0.8,0.01\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "depth 3 error 3.71\ndepth 5 error 4.12\ndepth 7 error 4.55\nbest depth 3 error 3.71\nerror went up from the start\nruns used 3 of 5",
+     "files": {
+      "runs.csv": "run,model,seed,train_error,error,worst,ms,size_mb\nr1,tree 5,7,3.1,4.12,13.8,0.7,0.01\nr2,forest 50,7,3.49,4.06,12.4,0.9,0.01\nr3,tree 3,7,3.24,3.71,15.7,0.8,0.01\nr4,tree 7,7,2.26,4.55,19.6,1.1,0.01\nr5,tree full,7,0.01,3.39,14.6,1.1,0.01\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "depth 1 error 7.90\ndepth 3 error 5.10\ndepth 5 error 3.95\ndepth 7 error 4.02\ndepth 9 error 4.30\nbest depth 5 error 3.95\nerror went down until depth 5, then up\nruns used 6 of 8",
+     "files": {
+      "runs.csv": "run,model,seed,train_error,error,worst,ms,size_mb\nr1,tree 5,7,2.92,4.11,19.2,1.2,0.01\nr2,forest 100,7,2.55,2.8,8.5,0.9,0.01\nr3,tree 3,7,2.69,5.1,19.9,1.1,0.01\nr4,linear,7,1.73,3.47,10.7,0.9,0.01\nr5,tree 1,7,6.22,7.9,26.2,0.7,0.01\nr6,tree 7,7,2.28,4.02,14.5,1.0,0.01\nr7,tree 5,7,3.11,3.95,12.5,0.8,0.01\nr8,tree 9,7,2.29,4.3,15.9,0.9,0.01\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "depth 4 error 4.40\ndepth 8 error 3.62\ndepth 12 error 3.57\ndepth 16 error 3.80\nbest depth 12 error 3.57\nerror went down until depth 12, then up\nruns used 4 of 7",
+     "files": {
+      "runs.csv": "run,model,seed,train_error,error,worst,ms,size_mb\nr1,linear,7,1.84,3.42,14.6,1.1,0.01\nr2,tree 12,7,3.27,3.57,15.9,1.0,0.01\nr3,forest 50,7,2.55,4.2,13.5,0.8,0.01\nr4,tree 4,7,2.37,4.4,16.5,0.7,0.01\nr5,tree 16,7,2.7,3.8,14.0,0.7,0.01\nr6,tree 8,7,2.51,3.62,12.7,1.0,0.01\nr7,tree full,7,0.01,3.82,12.3,0.7,0.01\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "depth 2 error 5.50\ndepth 6 error 3.75\ndepth 10 error 4.60\nbest depth 6 error 3.75\nerror went down until depth 6, then up\nruns used 4 of 4",
+     "files": {
+      "runs.csv": "run,model,seed,train_error,error,worst,ms,size_mb\nr1,tree 2,7,3.17,5.5,17.6,0.8,0.01\nr2,tree 6,7,3.44,3.75,17.9,0.7,0.01\nr3,tree 6,7,2.22,3.9,12.4,1.2,0.01\nr4,tree 10,7,3.58,4.6,15.0,1.1,0.01\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The video's nine depths (the real run) in a shuffled log: rebuilt in order, the error falls to 3.48 at depth 8 and then rises. The report brings back the graph that was lost when the laptop closed."
+    },
+    {
+     "test": 1,
+     "why": "The deepest tree (8) is the best so far: the search should go deeper."
+    },
+    {
+     "test": 2,
+     "why": "Depth 3 is already the best and the error only rises: smaller trees, or another model."
+    }
+   ],
+   "hints": {
+    "idea": "A run log is only useful if you can read it back: here you rebuild the depth curve from a mixed log.",
+    "approach": "Keep a dict depth: smallest error. Split the model name; use it only when it is \"tree\" and a number. Sort the depths, then look where the best sits.",
+    "outline": "best_of[d] = min(e, best_of.get(d, e)); print the sorted depths; best = min(depths, key=best_of.get); the three-way if on best == depths[-1] or depths[0]; count the tree runs."
+   },
+   "tutorial": {
+    "steps": [
+     "Read runs.csv with DictReader.",
+     "Keep rows whose model is \"tree\" and a whole number; store the smallest error per depth.",
+     "Print the depths in order and the best one.",
+     "Say where the best sits: deepest, shallowest, or in the middle.",
+     "Print how many runs were used."
+    ],
+    "why": "This turns a pile of runs back into the video's line graph. A dict and one sort: O(runs + depths log depths). A repeated depth keeps its best try, like the search does."
+   },
+   "solution": {
+    "python": "import csv\n\nrows = list(csv.DictReader(open(\"runs.csv\")))\nbest_of = {}\nfor r in rows:\n    parts = r[\"model\"].split()\n    if len(parts) == 2 and parts[0] == \"tree\" and parts[1].isdigit():\n        d, e = int(parts[1]), float(r[\"error\"])\n        best_of[d] = min(e, best_of.get(d, e))\ndepths = sorted(best_of)\nfor d in depths:\n    print(f\"depth {d} error {best_of[d]:.2f}\")\nbest = min(depths, key=lambda d: best_of[d])\nprint(f\"best depth {best} error {best_of[best]:.2f}\")\nif best == depths[-1]:\n    print(\"error kept going down: try deeper trees\")\nelif best == depths[0]:\n    print(\"error went up from the start\")\nelse:\n    print(f\"error went down until depth {best}, then up\")\nprint(\"runs used\", sum(1 for r in rows if r[\"model\"].split()[0] == \"tree\" and r[\"model\"].split()[-1].isdigit()), \"of\", len(rows))\n"
+   },
+   "starter": {
+    "python": "import csv\n\nrows = list(csv.DictReader(open(\"runs.csv\")))\nfor r in rows:\n    if r[\"model\"].startswith(\"tree\"):\n        print(r[\"model\"], r[\"error\"])\n"
+   }
+  },
+  {
+   "id": "mlops-2-1-q10",
+   "display": "2.1.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Notebook notes to a run log",
+   "prompt": "The first line is n. Then n notebook notes like wed | 3.4, why (the day, \" | \", the note).\nA note's result is its first number with a decimal point; a note without one prints <day>: no number. Else print <day>: result <r> | model <m> | seed <s>, where m is the first of the words linear, tree, forest in the note and s the number after \"seed \" (write ? for either when it is not there). Then print results <notes with a result> of <n>, and can repeat <results that have both a model and a seed>.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "5\nmon | 2.9\ntue | 2.6 !!\ntue night | better?\nwed | 3.4, why\nfri | 2.6 again?\n",
+     "out": "mon: result 2.9 | model ? | seed ?\ntue: result 2.6 | model ? | seed ?\ntue night: no number\nwed: result 3.4 | model ? | seed ?\nfri: result 2.6 | model ? | seed ?\nresults 4 of 5\ncan repeat 0"
+    },
+    {
+     "in": "4\nmon | linear seed 7 2.69\ntue | tree 8 gave 3.48\nwed | forest 300 seed 21 3.00\nthu | nothing works\n",
+     "out": "mon: result 2.69 | model linear | seed 7\ntue: result 3.48 | model tree | seed ?\nwed: result 3.00 | model forest | seed 21\nthu: no number\nresults 3 of 4\ncan repeat 2"
+    },
+    {
+     "in": "3\nday 1 | tried a tree, 4.97\nday 2 | tree depth 8 seed 7: 3.48\nday 3 | seed 11 linear 2.75\n",
+     "out": "day 1: result 4.97 | model tree | seed ?\nday 2: result 3.48 | model tree | seed 7\nday 3: result 2.75 | model linear | seed 11\nresults 3 of 3\ncan repeat 2"
+    },
+    {
+     "in": "2\nmon | slow day\ntue | still slow\n",
+     "out": "mon: no number\ntue: no number\nresults 0 of 2\ncan repeat 0"
+    },
+    {
+     "in": "3\njan 3 | forest 50 seed 7 3.06 ok\njan 4 | linear 2.69 seed 7\njan 5 | 3.1 with new columns?\n",
+     "out": "jan 3: result 3.06 | model forest | seed 7\njan 4: result 2.69 | model linear | seed 7\njan 5: result 3.1 | model ? | seed ?\nresults 3 of 3\ncan repeat 2"
+    },
+    {
+     "in": "4\nsat | tree seed 42 3.9\nsun | linear seed 7\nmon | forest 3.02 seed 11\ntue | tired\n",
+     "out": "sat: result 3.9 | model tree | seed 42\nsun: no number\nmon: result 3.02 | model forest | seed 11\ntue: no number\nresults 2 of 4\ncan repeat 2"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The video's notebook page (an example): four notes hold a number but none says the model or the seed, so not one of them can be repeated."
+    },
+    {
+     "test": 1,
+     "why": "Only the notes with both a model word and \"seed N\" can be repeated: linear seed 7 and forest seed 21."
+    },
+    {
+     "test": 2,
+     "why": "\"seed 11 linear 2.75\": the order in the note does not matter; the model and seed are both there."
+    }
+   ],
+   "hints": {
+    "idea": "Old notes can be turned into a log, but only what was written survives: the model and the seed are usually missing.",
+    "approach": "Use re.search: r\"\\d+\\.\\d+\" for the result, r\"\\b(linear|tree|forest)\\b\" for the model, r\"seed (\\d+)\" for the seed.",
+    "outline": "split(\" | \", 1); num = re.search(...); if not num: no number; else find model and seed, print, and count both results and repeatable ones."
+   },
+   "tutorial": {
+    "steps": [
+     "Split each line into the day and the note.",
+     "Find the first decimal number; without one print no number.",
+     "Find the model word and the seed number; write ? when missing.",
+     "Print the line and count results and repeatable notes.",
+     "Print the two totals."
+    ],
+    "why": "Regular expressions read the free text of a notebook; the count at the end shows how little a page of feelings can be trusted. O(total text)."
+   },
+   "solution": {
+    "python": "import re\n\nn = int(input())\nresults = repeat = 0\nfor _ in range(n):\n    day, note = input().split(\" | \", 1)\n    num = re.search(r\"\\d+\\.\\d+\", note)\n    if not num:\n        print(f\"{day}: no number\")\n        continue\n    results += 1\n    model = re.search(r\"\\b(linear|tree|forest)\\b\", note)\n    seed = re.search(r\"seed (\\d+)\", note)\n    m = model.group(1) if model else \"?\"\n    s = seed.group(1) if seed else \"?\"\n    if model and seed:\n        repeat += 1\n    print(f\"{day}: result {num.group()} | model {m} | seed {s}\")\nprint(\"results\", results, \"of\", n)\nprint(\"can repeat\", repeat)\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nfor _ in range(n):\n    day, note = input().split(\" | \", 1)\n    print(f\"{day}: no number\")\n"
+   }
+  },
+  {
+   "id": "mlops-2-1-q11",
+   "display": "Assignment 2.1",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "A tiny run tracker",
+   "prompt": "The first line is n, then n commands:\nlog key=value ... : save a run, like log model=tree depth=8 seed=7 data=v1 error=3.48. A run needs model, seed, data and error; if any is missing print refused: missing <them, in that order, joined by \", \"> and do not save it, else print saved run <its number> (runs are numbered 1, 2, ... in the order saved).\nask <number>: for every saved run whose error, rounded to 2 decimals, equals it, print run <k>: <its key=value pairs except error, in the order logged>; if none, print no run gave <number with 2 decimals>: only a story.\nbest: print best run <k>: <model> error <e> (2 decimals) for the smallest error (the first saved on a tie), or no runs yet.\ncount: print runs <how many are saved>.",
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "7\nlog time=10:02 model=tree depth=6 seed=7 data=v1 error=3.84\nlog time=10:03 model=tree depth=8 seed=7 data=v1 error=3.48\nlog time=10:04 model=tree depth=10 data=v1 error=3.78\nlog time=10:09 model=linear seed=7 data=v1 error=2.69\nask 2.69\nbest\ncount\n",
+     "out": "saved run 1\nsaved run 2\nrefused: missing seed\nsaved run 3\nrun 3: time=10:09 model=linear seed=7 data=v1\nbest run 3: linear error 2.69\nruns 3"
+    },
+    {
+     "in": "6\nbest\nlog model=forest trees=300 error=3.00\nlog model=forest trees=300 seed=21 data=v2 error=3.00\nask 3.00\nask 2.6\ncount\n",
+     "out": "no runs yet\nrefused: missing seed, data\nsaved run 1\nrun 1: model=forest trees=300 seed=21 data=v2\nno run gave 2.60: only a story\nruns 1"
+    },
+    {
+     "in": "4\nlog model=linear seed=7 data=v1 error=2.69\nlog model=linear seed=11 data=v1 error=2.75\nask 2.75\nbest\n",
+     "out": "saved run 1\nsaved run 2\nrun 2: model=linear seed=11 data=v1\nbest run 1: linear error 2.69"
+    },
+    {
+     "in": "5\nlog model=tree depth=3 seed=7 data=v1 error=4.97\nlog model=tree depth=3 seed=42 data=v1 error=4.97\nask 4.97\ncount\nbest\n",
+     "out": "saved run 1\nsaved run 2\nrun 1: model=tree depth=3 seed=7 data=v1\nrun 2: model=tree depth=3 seed=42 data=v1\nruns 2\nbest run 1: tree error 4.97"
+    },
+    {
+     "in": "5\nlog model=forest trees=50 seed=7 error=3.06\nlog error=2.1\ncount\nbest\nask 2.1\n",
+     "out": "refused: missing data\nrefused: missing model, seed, data\nruns 0\nno runs yet\nno run gave 2.10: only a story"
+    },
+    {
+     "in": "7\nlog model=tree depth=5 seed=7 data=v2 error=4.05\nlog model=forest trees=100 seed=7 data=v2 error=3.02\nlog model=linear seed=7 data=v2 error=3.18\nbest\nask 3.18\nask 3.02\ncount\n",
+     "out": "saved run 1\nsaved run 2\nsaved run 3\nbest run 2: forest error 3.02\nrun 3: model=linear seed=7 data=v2\nrun 2: model=forest trees=100 seed=7 data=v2\nruns 3"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The video's csv rows as a tracker: the depth 10 run has no seed, so it is refused; the boss asks about 2.69 and gets the linear model, seed 7, data v1, at 10:09."
+    },
+    {
+     "test": 1,
+     "why": "A note like \"forest, 300 trees, 3.00\" without data and seed is refused; the complete one is saved and can answer the question."
+    },
+    {
+     "test": 2,
+     "why": "Two linear runs with different seeds give 2.69 and 2.75: the seed is part of the recipe."
+    }
+   ],
+   "hints": {
+    "idea": "A tracker saves every complete run and can answer two questions: how did you get this number, and which run is best.",
+    "approach": "Keep runs in a list of dicts; parse key=value pairs with split(\"=\"). Refuse a run that lacks a needed key. ask and best walk the list.",
+    "outline": "for each command: log (dict of pairs, check missing, append), ask (match rounded errors, print the recipe), best (min by error), count (len)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n and loop over the commands.",
+     "log: build the dict, refuse it if model, seed, data or error is missing, else save it and print its number.",
+     "ask: print the recipe of every run with that error, or the story line.",
+     "best: the run with the smallest error, or no runs yet.",
+     "count: the number of saved runs."
+    ],
+    "why": "This is what MLflow does for you in lesson 2.2: every run is saved with its settings, and any number can be traced back to them. O(runs) per ask or best."
+   },
+   "solution": {
+    "python": "n = int(input())\nruns = []\nfor _ in range(n):\n    cmd, *rest = input().split(\" \", 1)\n    if cmd == \"log\":\n        run = dict(p.split(\"=\") for p in rest[0].split())\n        missing = [k for k in [\"model\", \"seed\", \"data\", \"error\"] if k not in run]\n        if missing:\n            print(\"refused: missing\", \", \".join(missing))\n        else:\n            runs.append(run)\n            print(\"saved run\", len(runs))\n    elif cmd == \"ask\":\n        want = round(float(rest[0]), 2)\n        hits = [k for k, r in enumerate(runs, 1) if round(float(r[\"error\"]), 2) == want]\n        for k in hits:\n            r = runs[k - 1]\n            recipe = \" \".join(f\"{a}={b}\" for a, b in r.items() if a != \"error\")\n            print(f\"run {k}: {recipe}\")\n        if not hits:\n            print(f\"no run gave {want:.2f}: only a story\")\n    elif cmd == \"best\":\n        if runs:\n            k = min(range(len(runs)), key=lambda i: float(runs[i][\"error\"]))\n            print(f\"best run {k + 1}: {runs[k]['model']} error {float(runs[k]['error']):.2f}\")\n        else:\n            print(\"no runs yet\")\n    elif cmd == \"count\":\n        print(\"runs\", len(runs))\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nruns = []\nfor _ in range(n):\n    cmd, *rest = input().split(\" \", 1)\n    # log, ask, best and count\n    print(cmd)\n"
+   },
+   "mistake": {
+    "text": "Saving a run that has no seed or data version.",
+    "why": "It looks fine today, but nobody can repeat it later: refuse it when it is saved."
+   }
+  }
+ ]
+}

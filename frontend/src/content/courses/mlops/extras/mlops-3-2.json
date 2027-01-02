@@ -1,0 +1,101 @@
+{
+ "lesson": "mlops-3-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "DVC = Git for big files: the token (a .dvc file with md5, size, path) goes in Git, the file goes in the cache and in storage.",
+   "Once: pip install dvc, git init, dvc init, git commit. Each new version: dvc add, git commit, git tag.",
+   "Go back: git checkout <tag>, then dvc checkout. Forget the second and you train on the old data.",
+   "dvc remote add -d store <folder> sets the storage; dvc push sends the current version, dvc push --all-tags every tagged one.",
+   "A teammate: git clone, then dvc pull (\"1 file fetched and 1 file added\")."
+  ],
+  "syntax": [
+   {
+    "code": "# DVC, to read (run it on your own computer):\n# pip install dvc\n# git init\n# dvc init\n# git commit -m \"start dvc\"\n# dvc add data/flats.csv\n# git add data/flats.csv.dvc data/.gitignore\n# git commit -m \"data v1: 1200 flats\"\n# git tag v1\n",
+    "note": "Switch DVC on once, then give it the data and keep its token in Git with a tag."
+   },
+   {
+    "code": "# DVC, to read (run it on your own computer):\n# git checkout v1\n# dvc checkout\n# python src/train.py      > error 2.69\n# git checkout main\n# dvc checkout\n# python src/train.py      > error 3.18\n",
+    "note": "Travel in time: Git moves the token, DVC moves the data to match it (the real run of the video)."
+   },
+   {
+    "code": "# DVC, to read (run it on your own computer):\n# dvc remote add -d store D:/dvc-store\n# dvc push --all-tags     > 1 file pushed\n# teammate: git clone ... then dvc pull\n",
+    "note": "Storage outside the laptop; push every tagged version so any tag can be pulled later."
+   },
+   {
+    "code": "sizes = {\"token\": 90, \"leaf photos\": 100 * 10**9}\nfor name, b in sizes.items():\n    print(name, b, \"bytes\")\n",
+    "note": "Whatever the size of the data, the token in Git stays about 90 bytes."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "git checkout v1 and training straight away.",
+    "fix": "Run dvc checkout after every git checkout, or the data on disk is still the old version."
+   },
+   {
+    "mistake": "dvc push on one version and expecting a teammate to pull an old tag.",
+    "fix": "dvc push --all-tags sends the data of every tag."
+   },
+   {
+    "mistake": "dvc add and no git commit.",
+    "fix": "Commit the .dvc token (and push Git); without the token nobody can get the bag."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "After dvc add data/flats.csv, which two small files appear?",
+   "options": [
+    "data/flats.csv.dvc and data/.gitignore",
+    "dvc.yaml and dvc.lock",
+    "model.joblib and config.yaml",
+    "requirements.txt and .dvc/config"
+   ],
+   "answer": 0,
+   "explain": "flats.csv.dvc is the token (md5, size, path); .gitignore hides the real csv from Git."
+  },
+  {
+   "q": "What is inside the token data/flats.csv.dvc?",
+   "options": [
+    "All 1200 rows, compressed",
+    "The md5, the size and the path of the file",
+    "The trained model",
+    "The storage password"
+   ],
+   "answer": 1,
+   "explain": "About 90 bytes: md5 11a0cd5dc45e4b605e8e118de0eac48b, size 21849, path flats.csv in the video."
+  },
+  {
+   "q": "You ran git checkout v1 and trained, and got 3.18 instead of 2.69. What was forgotten?",
+   "options": [
+    "dvc push",
+    "git tag",
+    "dvc checkout",
+    "pip install dvc"
+   ],
+   "answer": 2,
+   "explain": "Git changed the token; dvc checkout brings the data that matches it."
+  },
+  {
+   "q": "You were on v2 and ran dvc push. A teammate runs git checkout v1 and dvc pull. What happens?",
+   "options": [
+    "It works, push sends every version",
+    "ERROR: failed to pull data, because only v2 was pushed",
+    "Git downloads v1 itself",
+    "The teammate gets v2 with the name v1"
+   ],
+   "answer": 1,
+   "explain": "dvc push sends only the version checked out now. dvc push --all-tags fixes it, as in the video."
+  },
+  {
+   "q": "Which command makes a new token after the data changed?",
+   "options": [
+    "dvc status",
+    "dvc pull",
+    "dvc checkout",
+    "dvc add"
+   ],
+   "answer": 3,
+   "explain": "dvc status tells you that it changed; dvc add makes the new token, which you then commit and tag."
+  }
+ ]
+}

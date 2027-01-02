@@ -1,0 +1,512 @@
+{
+ "id": "mlops-1-3",
+ "course": "mlops",
+ "chapter": 1,
+ "n": 3,
+ "title": "Virtual environments and versions",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student sees why the same code breaks with other library versions, makes a venv, writes a pinned requirements.txt with pip freeze, and reads the version errors of the video.",
+ "words": [
+  {
+   "te": "వేరే గది",
+   "en": "virtual environment (venv)",
+   "meaning": "A separate room of libraries for one project; what you install there stays there."
+  },
+  {
+   "te": "గదిలోకి వెళ్ళడం",
+   "en": "activate",
+   "meaning": "Switching the terminal into the venv; (.venv) then shows at the start of the line."
+  },
+  {
+   "te": "గదిలో ఉన్న list",
+   "en": "pip freeze",
+   "meaning": "Prints every library in the venv with its exact version, name==version."
+  },
+  {
+   "te": "అవసరాల list",
+   "en": "requirements.txt",
+   "meaning": "The pinned list of libraries; pip install -r requirements.txt builds the same room anywhere."
+  },
+  {
+   "te": "version కట్టడం",
+   "en": "pinning (==)",
+   "meaning": "Writing the exact version, so every install gets the same one."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Separate tiffin boxes",
+   "text": "\"నా laptop లో పనిచేస్తోంది!\" ఈ మాట ప్రతి team లో వినిపిస్తుంది. Code same, data same, అయినా పక్కవాళ్ళ laptop లో error. ఎందుకు? Code same, కానీ libraries వేరు. Virtual environment (venv) అంటే ఒక్కో project కి libraries తో ఒక separate గది: అక్కడ install చేసింది అక్కడే ఉంటుంది. ఇంట్లో ముగ్గురు పిల్లలకి separate lunch boxes: ఒకరికి కారం, ఒకరికి వద్దు; కలిపేస్తే అందరికీ గొడవ. ఎందుకు ముఖ్యం? Project A కి pandas 2, project B కి pandas 3 కావాలి; గది ఒకటే అయితే ఒకటే ఉంటుంది. ఎక్కడ? ప్రతి company లో, ప్రతి Python project లో. ఇక్కడ code: ఒకే గదిలో రెండు projects ఏమవుతుందో చూపిస్తుంది.",
+   "program": true,
+   "prompt": [
+    "needs = {\"project A\": \"pandas 2\", \"project B\": \"pandas 3\"}",
+    "one_room = {}",
+    "for project, lib in needs.items():",
+    "    one_room[\"pandas\"] = lib          # one laptop, one room: the last install wins",
+    "for project, lib in needs.items():",
+    "    ok = one_room[\"pandas\"] == lib",
+    "    print(project, \"needs\", lib, \"| has\", one_room[\"pandas\"], \"|\", \"works\" if ok else \"breaks\")",
+    "print(\"with a venv each: both work\")"
+   ],
+   "newLine": 3,
+   "answer": [
+    "project A needs pandas 2 | has pandas 3 | breaks",
+    "project B needs pandas 3 | has pandas 3 | works",
+    "with a venv each: both work"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "needs = {\"project A\": \"pandas 2\", \"project B\": \"pandas 3\"}",
+        "one_room = {}",
+        "for project, lib in needs.items():",
+        "    one_room[\"pandas\"] = lib          # one laptop, one room: the last install wins",
+        "for project, lib in needs.items():",
+        "    ok = one_room[\"pandas\"] == lib",
+        "    print(project, \"needs\", lib, \"| has\", one_room[\"pandas\"], \"|\", \"works\" if ok else \"breaks\")",
+        "print(\"with a venv each: both work\")"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "project A needs pandas 2 | has pandas 3 | breaks",
+        "project B needs pandas 3 | has pandas 3 | works",
+        "with a venv each: both work"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Example 1: a name disappears",
+   "text": "మొదటి example (the real run). Old code లో np.float_(3). numpy 1 లో పనిచేస్తుంది. numpy 2 లో? ఈ పేరు తీసేశాం అంటుంది: AttributeError: `np.float_` was removed in the NumPy 2.0 release. మీ code same; library మారింది. Major version (మొదటి number) మారితే ఇలాంటివి వస్తాయి. ఇప్పుడు code line by line: removed dict లో numpy 2 తీసేసిన పేరు, దాని new పేరు. run function numpy major version చూసి, పేరు removed అయితే video లోని error చూపిస్తుంది. దీనికి fix: np.float64 వాడండి, లేదా requirements లో numpy version pin చేయండి. తర్వాత ఈ error ఎవరికీ సర్ప్రైజ్ కాదు.",
+   "program": true,
+   "prompt": [
+    "removed = {\"np.float_\": \"np.float64\"}            # gone in the NumPy 2.0 release",
+    "",
+    "def run(code, numpy_major):",
+    "    for old, new in removed.items():",
+    "        if old in code and numpy_major >= 2:",
+    "            return f\"AttributeError: `{old}` was removed in the NumPy 2.0 release (use {new})\"",
+    "    return \"works\"",
+    "",
+    "code = \"x = np.float_(3)\"",
+    "for major in (1, 2):",
+    "    print(f\"numpy {major}:\", run(code, major))"
+   ],
+   "newLine": 3,
+   "answer": [
+    "numpy 1: works",
+    "numpy 2: AttributeError: `np.float_` was removed in the NumPy 2.0 release (use np.float64)"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "removed = {\"np.float_\": \"np.float64\"}            # gone in the NumPy 2.0 release",
+        "",
+        "def run(code, numpy_major):",
+        "    for old, new in removed.items():",
+        "        if old in code and numpy_major >= 2:",
+        "            return f\"AttributeError: `{old}` was removed in the NumPy 2.0 release (use {new})\"",
+        "    return \"works\"",
+        "",
+        "code = \"x = np.float_(3)\"",
+        "for major in (1, 2):",
+        "    print(f\"numpy {major}:\", run(code, major))"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "numpy 1: works",
+        "numpy 2: AttributeError: `np.float_` was removed in the NumPy 2.0 release (use np.float64)"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Examples 2 and 3: a saved model meets an old library",
+   "text": "రెండో example (the real run). Model ని scikit-learn 1.10.0 తో save చేశాం; server లో 1.7.2. LinearRegression load చేస్తే warning: InconsistentVersionWarning, versions కలవలేదు, జాగ్రత్త అంటోంది; ఈసారి answer వచ్చింది. మూడో example: అవే versions, కానీ RandomForest. ఈసారి load కూడా అవ్వలేదు: TypeError: __cinit__() takes exactly 3 positional arguments (4 given). Error లో versions గురించి ఒక్క మాట లేదు; రాత్రంతా వెతుకుతారు! ఇప్పుడు code line by line: v() version ని numbers tuple చేస్తుంది, అందుకే 1.10 > 1.7 సరిగ్గా వస్తుంది. Text గా compare చేస్తే \"1.10.0\" < \"1.7.2\" True అంటుంది: అది wrong. చివరి lines video లోని రెండు results.",
+   "program": true,
+   "prompt": [
+    "def v(text):",
+    "    return tuple(int(x) for x in text.split(\".\"))",
+    "",
+    "saved, server = \"1.10.0\", \"1.7.2\"",
+    "print(\"as text, is saved older?\", saved < server)          # the wrong way",
+    "print(\"as numbers, is saved older?\", v(saved) < v(server))",
+    "print(\"the same version?\", v(saved) == v(server))",
+    "",
+    "results = {\"LinearRegression\": \"InconsistentVersionWarning ...might lead to breaking code\",",
+    "           \"RandomForest\": \"TypeError: __cinit__() takes exactly 3 positional arguments (4 given)\"}",
+    "for model, result in results.items():                      # the real run",
+    "    print(f\"{model}: {result}\")"
+   ],
+   "newLine": 4,
+   "answer": [
+    "as text, is saved older? True",
+    "as numbers, is saved older? False",
+    "the same version? False",
+    "LinearRegression: InconsistentVersionWarning ...might lead to breaking code",
+    "RandomForest: TypeError: __cinit__() takes exactly 3 positional arguments (4 given)"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "def v(text):",
+        "    return tuple(int(x) for x in text.split(\".\"))",
+        "",
+        "saved, server = \"1.10.0\", \"1.7.2\"",
+        "print(\"as text, is saved older?\", saved < server)          # the wrong way",
+        "print(\"as numbers, is saved older?\", v(saved) < v(server))",
+        "print(\"the same version?\", v(saved) == v(server))",
+        "",
+        "results = {\"LinearRegression\": \"InconsistentVersionWarning ...might lead to breaking code\",",
+        "           \"RandomForest\": \"TypeError: __cinit__() takes exactly 3 positional arguments (4 given)\"}",
+        "for model, result in results.items():                      # the real run",
+        "    print(f\"{model}: {result}\")"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "as text, is saved older? True",
+        "as numbers, is saved older? False",
+        "the same version? False",
+        "LinearRegression: InconsistentVersionWarning ...might lead to breaking code",
+        "RandomForest: TypeError: __cinit__() takes exactly 3 positional arguments (4 given)"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "The fix: a room and a list",
+   "text": "ఇప్పుడు fix, మీ own computer లో. Step 1, గది కట్టండి: python -m venv .venv; తర్వాత activate (Windows: .venv\\Scripts\\activate, Mac, Linux: source .venv/bin/activate). Line ముందు (.venv) కనిపిస్తే మీరు గది లోపల ఉన్నట్టు. Step 2: pip install scikit-learn pandas, తర్వాత pip freeze > requirements.txt: ఈ గదిలో ఏమేం ఉన్నాయో versions తో సహా file లో రాయి. == అంటే exactly ఇదే version. ఈ చిన్న file ని Git లో పెట్టండి, .venv folder ని కాదు. Step 3, friend laptop: git clone (Git and GitHub course 6.4 git clone), venv, activate, pip install -r requirements.txt, python src/train.py: error 2.69, మీ laptop లో వచ్చిన అదే number (the real run).",
+   "program": true,
+   "prompt": [
+    "# on your own computer, to read:",
+    "# python -m venv .venv",
+    "# .venv\\Scripts\\activate          (Windows)   source .venv/bin/activate   (Mac, Linux)",
+    "# pip install scikit-learn pandas",
+    "# pip freeze > requirements.txt",
+    "requirements = \"\"\"joblib==1.6.0",
+    "numpy==2.6.0",
+    "pandas==3.1.2",
+    "scikit-learn==1.10.0",
+    "scipy==1.18.1\"\"\"                              # the real file of the video",
+    "lines = requirements.splitlines()",
+    "print(len(lines), \"packages,\", sum(\"==\" in l for l in lines), \"pinned with ==\")",
+    "friend = [\"git clone ...\", \"python -m venv .venv\", \"activate\", \"pip install -r requirements.txt\", \"python src/train.py\"]",
+    "print(\" | \".join(friend))",
+    "print(\"> error 2.69 lakh, the same number as yours\")"
+   ],
+   "newLine": 11,
+   "answer": [
+    "5 packages, 5 pinned with ==",
+    "git clone ... | python -m venv .venv | activate | pip install -r requirements.txt | python src/train.py",
+    "> error 2.69 lakh, the same number as yours"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# on your own computer, to read:",
+        "# python -m venv .venv",
+        "# .venv\\Scripts\\activate          (Windows)   source .venv/bin/activate   (Mac, Linux)",
+        "# pip install scikit-learn pandas",
+        "# pip freeze > requirements.txt",
+        "requirements = \"\"\"joblib==1.6.0",
+        "numpy==2.6.0",
+        "pandas==3.1.2",
+        "scikit-learn==1.10.0",
+        "scipy==1.18.1\"\"\"                              # the real file of the video",
+        "lines = requirements.splitlines()",
+        "print(len(lines), \"packages,\", sum(\"==\" in l for l in lines), \"pinned with ==\")",
+        "friend = [\"git clone ...\", \"python -m venv .venv\", \"activate\", \"pip install -r requirements.txt\", \"python src/train.py\"]",
+        "print(\" | \".join(friend))",
+        "print(\"> error 2.69 lakh, the same number as yours\")"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "5 packages, 5 pinned with ==",
+        "git clone ... | python -m venv .venv | activate | pip install -r requirements.txt | python src/train.py",
+        "> error 2.69 lakh, the same number as yours"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Installed, yet No module named pandas",
+   "text": "ఒక చిన్న check. pip install pandas, installed అంటోంది. కానీ python నడిపితే No module named pandas అంటోంది. ఏం మర్చిపోయారు? ఈ code రెండు గదులను చూపిస్తుంది: pip ఒక గదిలో install చేసింది, python ఇంకో గదిలో వెతుకుతోంది. Answer చూసే ముందు guess చేయండి.",
+   "program": true,
+   "prompt": [
+    "rooms = {\"system Python\": [\"pip\"], \".venv\": [\"pip\"]}",
+    "prompt = \"C:\\\\flat>\"                           # no (.venv) in front",
+    "where = \".venv\" if prompt.startswith(\"(.venv)\") else \"system Python\"",
+    "rooms[where].append(\"pandas\")                  # pip install pandas went here",
+    "print(\"pip installed pandas into:\", where)",
+    "print(\"your project runs in .venv, which has\", rooms[\".venv\"])",
+    "print(\"fix: activate, then pip install inside the room\")"
+   ],
+   "newLine": 3,
+   "answer": [
+    "pip installed pandas into: system Python",
+    "your project runs in .venv, which has ['pip']",
+    "fix: activate, then pip install inside the room"
+   ],
+   "guess": {
+    "question": "pip install pandas said installed, but python says No module named pandas. What did you forget?",
+    "options": [
+     "To restart the laptop",
+     "To activate the venv",
+     "To pin pandas with =="
+    ],
+    "answer": 1,
+    "explain": "Activate. It was installed in one room and run in another. Check that (.venv) shows at the start of the line before you install."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "rooms = {\"system Python\": [\"pip\"], \".venv\": [\"pip\"]}",
+        "prompt = \"C:\\\\flat>\"                           # no (.venv) in front",
+        "where = \".venv\" if prompt.startswith(\"(.venv)\") else \"system Python\"",
+        "rooms[where].append(\"pandas\")                  # pip install pandas went here",
+        "print(\"pip installed pandas into:\", where)",
+        "print(\"your project runs in .venv, which has\", rooms[\".venv\"])",
+        "print(\"fix: activate, then pip install inside the room\")"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "rooms = {\"system Python\": [\"pip\"], \".venv\": [\"pip\"]}",
+        "prompt = \"C:\\\\flat>\"                           # no (.venv) in front",
+        "where = \".venv\" if prompt.startswith(\"(.venv)\") else \"system Python\"",
+        "rooms[where].append(\"pandas\")                  # pip install pandas went here",
+        "print(\"pip installed pandas into:\", where)",
+        "print(\"your project runs in .venv, which has\", rooms[\".venv\"])",
+        "print(\"fix: activate, then pip install inside the room\")"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "pip installed pandas into: system Python",
+        "your project runs in .venv, which has ['pip']",
+        "fix: activate, then pip install inside the room"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: updating the day before the demo",
+   "text": "ఒక common mistake: demo ముందు రోజు అన్ని libraries update చేయడం. వద్దు! పని తక్కువ ఉన్న రోజు చేయండి, tests (1.4) run చేయండి, తర్వాత మళ్ళీ freeze. ఎంత strict గా రాయాలి? పేరు మాత్రమే రాస్తే ఏదైనా రావొచ్చు, తర్వాత surprise. >= అయితే అది లేదా new ది. == అయితే exactly అదే. Live app కి ==. ఇక్కడ code: ప్రతి రకం line ఏం ఇస్తుందో table గా print చేస్తుంది; kind() function ముందు == చూస్తుంది, తర్వాత >=, ఏదీ లేకపోతే any.",
+   "program": true,
+   "prompt": [
+    "def kind(line):",
+    "    if \"==\" in line:",
+    "        return \"exactly this\"",
+    "    if \">=\" in line:",
+    "        return \"this or newer\"",
+    "    return \"any. Surprise later\"",
+    "",
+    "for line in [\"scikit-learn\", \"scikit-learn>=1.10\", \"scikit-learn==1.10.0\"]:",
+    "    print(f\"{line:22} | {kind(line)}\")",
+    "print(\"update on a quiet day, run the tests, then pip freeze again\")"
+   ],
+   "newLine": 0,
+   "answer": [
+    "scikit-learn           | any. Surprise later",
+    "scikit-learn>=1.10     | this or newer",
+    "scikit-learn==1.10.0   | exactly this",
+    "update on a quiet day, run the tests, then pip freeze again"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "def kind(line):",
+        "    if \"==\" in line:",
+        "        return \"exactly this\"",
+        "    if \">=\" in line:",
+        "        return \"this or newer\"",
+        "    return \"any. Surprise later\"",
+        "",
+        "for line in [\"scikit-learn\", \"scikit-learn>=1.10\", \"scikit-learn==1.10.0\"]:",
+        "    print(f\"{line:22} | {kind(line)}\")",
+        "print(\"update on a quiet day, run the tests, then pip freeze again\")"
+       ],
+       "cur": 0
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "scikit-learn           | any. Surprise later",
+        "scikit-learn>=1.10     | this or newer",
+        "scikit-learn==1.10.0   | exactly this",
+        "update on a quiet day, run the tests, then pip freeze again"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "venv, pip freeze and requirements.txt",
+   "text": "ఈ lesson లో పేర్లు: venv (ఒక project కి ఒక గది), pip freeze (గదిలో ఉన్నవన్నీ versions తో), requirements.txt (ఆ list, == తో pinned). ఒకటి మర్చిపోకండి: Python కి కూడా versions ఉన్నాయి, 3.11, 3.12, 3.13. venv libraries ని మారుస్తుంది, Python ని కాదు. అందుకే README లో Python version రాయండి. పూర్తి fix Docker (chapter 5): Python తో సహా మొత్తం setup ఒకే box లో. Docker ని chapter 5 లో మీ own computer లో install చేస్తాం. గుర్తుంచుకోండి: ప్రతి project కి separate box; box లో ఏముందో ఒక list.",
+   "program": true,
+   "prompt": [
+    "setup = {\"libraries\": \"venv + requirements.txt (==)\",",
+    "         \"Python itself\": \"README: Python 3.13 (a venv does not change it)\",",
+    "         \"everything, Python too\": \"Docker (Chapter 5)\"}",
+    "for what, how in setup.items():",
+    "    print(f\"{what:22} > {how}\")"
+   ],
+   "newLine": 0,
+   "answer": [
+    "libraries              > venv + requirements.txt (==)",
+    "Python itself          > README: Python 3.13 (a venv does not change it)",
+    "everything, Python too > Docker (Chapter 5)"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "setup = {\"libraries\": \"venv + requirements.txt (==)\",",
+        "         \"Python itself\": \"README: Python 3.13 (a venv does not change it)\",",
+        "         \"everything, Python too\": \"Docker (Chapter 5)\"}",
+        "for what, how in setup.items():",
+        "    print(f\"{what:22} > {how}\")"
+       ],
+       "cur": 0
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "libraries              > venv + requirements.txt (==)",
+        "Python itself          > README: Python 3.13 (a venv does not change it)",
+        "everything, Python too > Docker (Chapter 5)"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Same code, other libraries: numpy 2 removed np.float_ (AttributeError), and scikit-learn 1.10.0 against 1.7.2 gave a warning and then a TypeError (the real runs).",
+  "A venv is one room of libraries per project: python -m venv .venv, then activate; (.venv) shows you are inside.",
+  "pip freeze > requirements.txt writes the room down; == means exactly this version. Commit the file, not the .venv folder.",
+  "On a friend's laptop: clone, venv, activate, pip install -r requirements.txt, and python src/train.py gives the same 2.69.",
+  "Compare versions as numbers, never as text: 1.10.0 is newer than 1.7.2.",
+  "A venv does not change Python itself: write the Python version in the README; Docker (Chapter 5) fixes that too."
+ ],
+ "recap": [
+  "One project, one room: libraries of one project never break another.",
+  "A pinned list (==) builds the same room on every laptop and server.",
+  "Update on a quiet day, run the tests, then freeze again."
+ ]
+}
